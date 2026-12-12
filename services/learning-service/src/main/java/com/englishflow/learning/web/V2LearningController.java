@@ -3,8 +3,11 @@ package com.englishflow.learning.web;
 import com.englishflow.learning.application.PlanDayFacts;
 import com.englishflow.learning.domain.ReviewBudget;
 import com.englishflow.learning.domain.Sm2Scheduler;
+import com.englishflow.learning.domain.LearningPeriodReport;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -96,6 +99,7 @@ public class V2LearningController {
         data.put("targetMinutes", plan.get("targetMinutes"));
         data.put("count", due.size());
         data.put("items", items);
+        data.put("completedTodayCount", completedToday(subject));
         data.put("deferredCount", deferred);
         data.put("algorithmVersion", Sm2Scheduler.ALGORITHM_VERSION);
         data.put("emptyReason", emptyReason);
@@ -106,6 +110,18 @@ public class V2LearningController {
         }
         data.put("generatedAt", Instant.now().toString());
         return Map.of("data", data);
+    }
+
+    private int completedToday(String subject) {
+        var zone = LearningPeriodReport.LEARNING_DAY;
+        LocalDate today = LocalDate.now(zone);
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM learning_verified_practice
+                 WHERE principal_id = ? AND tenant_id = ? AND practice_kind = 'TODAY'
+                   AND settled_at >= ? AND settled_at < ?
+                """, Integer.class, subject, TENANT, Timestamp.from(today.atStartOfDay(zone).toInstant()),
+                Timestamp.from(today.plusDays(1).atStartOfDay(zone).toInstant()));
+        return count == null ? 0 : count;
     }
 
     private Map<String, Object> currentPlanRow(String subject) {
@@ -149,7 +165,12 @@ public class V2LearningController {
                     item.put("stage", String.valueOf(row.get("stage")));
                     item.put("dueAt", String.valueOf(row.get("due_at")));
                     Map<String, Object> ref = practiceRef(row.get("practice_ref_json"));
-                    if (ref != null) item.put("practiceRef", ref);
+                    if (ref != null) {
+                        item.put("practiceRef", ref);
+                        if (String.valueOf(row.get("item_id")).matches("[0-9]{1,15}")) {
+                            item.put("practiceTaskId", LearningPracticeController.TASK_PREFIX + row.get("item_id"));
+                        }
+                    }
                     return Map.copyOf(item);
                 }).toList();
     }
@@ -159,8 +180,7 @@ public class V2LearningController {
 
     private QueueFacts queueFacts(String subject) {
         Map<String, Object> counts = jdbc.queryForMap("""
-                SELECT COALESCE(SUM(CASE WHEN due_at <= CURRENT_TIMESTAMP(6)
-                          AND (stage = 'NEW' OR review_count = 0) THEN 1 ELSE 0 END), 0) AS open_due,
+                SELECT COALESCE(SUM(CASE WHEN due_at <= CURRENT_TIMESTAMP(6) THEN 1 ELSE 0 END), 0) AS open_due,
                        COALESCE(SUM(CASE WHEN stage = 'NEW' OR review_count = 0 THEN 1 ELSE 0 END), 0) AS unfinished,
                        COUNT(*) AS total_rows
                   FROM b25_learning_srs_state

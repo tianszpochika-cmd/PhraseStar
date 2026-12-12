@@ -18,6 +18,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -121,6 +122,29 @@ public final class PlacementBankSealedController {
         data.put("contentStateVersion", contentStateVersion(contentVersionId));
         data.put("items", List.copyOf(seeds));
         return Map.of("data", data);
+    }
+
+    /** Editorial relation between two distinct published questions on present-tense agreement. */
+    @GetMapping("/repair-variant")
+    public Map<String, Object> repairVariant(Authentication authentication,
+            @RequestParam long originalItemId, @RequestParam long contentVersionId) {
+        ContentHttpPrincipals.requireLearnerRead(authentication);
+        long variant = switch ((int) originalItemId) {
+            case 266004 -> 266005L;
+            case 266005 -> 266004L;
+            default -> 0L;
+        };
+        if (originalItemId != 266004L && originalItemId != 266005L || contentVersionId != 266100L) {
+            throw notFound("no published related variant");
+        }
+        List<Map<String, Object>> rows = bankRows();
+        List<Map<String, Object>> items = sealedItems(rows);
+        if (contentVersion(rows) != contentVersionId
+                || items.stream().noneMatch(row -> Long.valueOf(variant).equals(row.get("itemId")))) {
+            throw notFound("no published related variant");
+        }
+        return Map.of("data", Map.of("contentCode", B10_CONTENT_CODE, "contentVersionId", contentVersionId,
+                "questionItemId", Long.toString(variant), "relation", "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1"));
     }
 
     /**

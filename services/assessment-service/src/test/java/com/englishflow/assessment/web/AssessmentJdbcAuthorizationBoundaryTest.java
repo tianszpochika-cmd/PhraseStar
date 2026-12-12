@@ -53,7 +53,7 @@ class AssessmentJdbcAuthorizationBoundaryTest {
         deniedBeforeJdbc(jdbc, () -> controller.issueVariant(readOnly, 1L, Map.of(), "key"));
         deniedBeforeJdbc(jdbc, () -> controller.saveCheckpoint(readOnly, "session-1", "attempt-1", Map.of(), "key"));
         deniedBeforeJdbc(jdbc, () -> controller.readSession(writeOnly, "session-1"));
-        deniedBeforeJdbc(jdbc, () -> controller.listMistakes(writeOnly));
+        deniedBeforeJdbc(jdbc, () -> controller.listMistakes(writeOnly, null, null, null, null));
         deniedBeforeJdbc(jdbc, () -> controller.readReport(writeOnly, "report-1"));
     }
 
@@ -64,7 +64,8 @@ class AssessmentJdbcAuthorizationBoundaryTest {
         B10AssessmentJdbcController b10 = new B10AssessmentJdbcController(jdbc, new ObjectMapper(),
                 "http://127.0.0.1:18089");
         deniedBeforeJdbc(jdbc, () -> b25.dailyStream(authentication("assessment.session.write", null, null), null, 10));
-        deniedBeforeJdbc(jdbc, () -> b10.listMistakes(authentication("assessment.session.read", "PASSED", "WITHDRAWN")));
+        deniedBeforeJdbc(jdbc, () -> b10.listMistakes(authentication("assessment.session.read", "PASSED", "WITHDRAWN"),
+                null, null, null, null));
     }
 
     private static void deniedBeforeJdbc(JdbcTemplate jdbc, Executable request) {

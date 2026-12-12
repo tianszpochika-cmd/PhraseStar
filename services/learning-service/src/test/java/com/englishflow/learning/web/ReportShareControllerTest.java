@@ -37,24 +37,42 @@ import static org.mockito.Mockito.when;
 class ReportShareControllerTest {
 
     private static final String SHARE_KEY = "report-share-key-01";
+    private static final String REVOKE_KEY = "report-share-revoke1";
 
     @Test
     void issueStoresOnlyPublicFieldsAndTheRefIsUnguessable() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         when(jdbc.queryForList(contains("b3_learning_interaction"), any(Object[].class))).thenReturn(List.of());
-        when(jdbc.update(contains("b25_learning_report_share"), any(), any(), any(), any(), any(), any())).thenReturn(1);
+        String[] insertedRef = { null };
+        when(jdbc.update(contains("ON DUPLICATE KEY UPDATE"), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenAnswer(invocation -> {
+                    insertedRef[0] = invocation.getArgument(1);
+                    return 1;
+                });
+        when(jdbc.queryForList(contains("request_binding"), eq("platform"), eq("learner-share-test"), eq(SHARE_KEY)))
+                .thenAnswer(invocation -> {
+                    String sql = invocation.getArgument(0, String.class);
+                    if (!sql.contains("FOR UPDATE")) return List.of();
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("share_ref", insertedRef[0]);
+                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+                    row.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00.123456Z")));
+                    return List.of(row);
+                });
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
-        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", null);
+        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
 
         String ref = String.valueOf(issued.get("ref"));
         assertTrue(ref.matches("[0-9a-f]{32}"));
+        assertEquals(insertedRef[0], ref);
         assertEquals("/api/v1/public/learning/report-shares/" + ref, issued.get("publicPath"));
         assertFalse(issued.containsKey("token"));
         assertFalse(issued.containsKey("subject"));
         org.mockito.ArgumentCaptor<String> snapshot = org.mockito.ArgumentCaptor.forClass(String.class);
         verify(jdbc).update(contains("INSERT INTO b25_learning_report_share"),
-                eq(ref), eq("platform"), eq("learner-share-test"), eq("DAILY"), snapshot.capture(), any());
+                eq(ref), eq("platform"), eq("learner-share-test"), eq("DAILY"), snapshot.capture(), any(),
+                eq(SHARE_KEY), eq("DAILY|EXPLICIT|2026-10-11"));
         assertTrue(snapshot.getValue().contains("NEVER_STUDIED"));
         assertFalse(snapshot.getValue().contains("token"));
         assertFalse(snapshot.getValue().contains("\"subject\""));
@@ -84,20 +102,23 @@ class ReportShareControllerTest {
                 .thenReturn(List.of());
         row.put("principal_id", "someone-else");
         ResponseStatusException hidden = assertThrows(ResponseStatusException.class,
-                () -> controller.revokeReportShare(learner(), ref));
+                () -> controller.revokeReportShare(learner(), ref, REVOKE_KEY));
         assertEquals(HttpStatus.NOT_FOUND, hidden.getStatusCode());
+        assertEquals("share not found", hidden.getReason());
         verify(jdbc).queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test"));
+        verify(jdbc, never()).queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("someone-else"));
 
         ResponseStatusException malformed = assertThrows(ResponseStatusException.class,
-                () -> controller.revokeReportShare(learner(), "missing"));
+                () -> controller.revokeReportShare(learner(), "missing", REVOKE_KEY));
         assertEquals(HttpStatus.NOT_FOUND, malformed.getStatusCode());
         String absent = "cd".repeat(16);
         when(jdbc.queryForList(contains("FOR UPDATE"), eq(absent), eq("platform"), eq("learner-share-test")))
                 .thenReturn(List.of());
         ResponseStatusException unknown = assertThrows(ResponseStatusException.class,
-                () -> controller.revokeReportShare(learner(), absent));
+                () -> controller.revokeReportShare(learner(), absent, REVOKE_KEY));
         assertEquals(HttpStatus.NOT_FOUND, unknown.getStatusCode());
-        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"), any(), any(), any(), any());
+        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -106,17 +127,19 @@ class ReportShareControllerTest {
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
         String ref = "ab".repeat(16);
         Map<String, Object> locked = new LinkedHashMap<>();
+        locked.put("share_ref", ref);
         locked.put("revoked_at", null);
+        locked.put("revoke_idempotency_key", null);
         when(jdbc.queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test")))
                 .thenReturn(List.of(locked));
-        when(jdbc.update(contains("revoked_at IS NULL"), any(), eq(ref), eq("platform"), eq("learner-share-test")))
-                .thenReturn(1);
+        when(jdbc.update(contains("revoked_at IS NULL"), any(), eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"),
+                eq("learner-share-test"))).thenReturn(1);
 
-        Map<String, Object> first = controller.revokeReportShare(learner(), ref);
+        Map<String, Object> first = controller.revokeReportShare(learner(), ref, REVOKE_KEY);
         org.mockito.ArgumentCaptor<java.sql.Timestamp> written =
                 org.mockito.ArgumentCaptor.forClass(java.sql.Timestamp.class);
         verify(jdbc).update(contains("UPDATE b25_learning_report_share"),
-                written.capture(), eq(ref), eq("platform"), eq("learner-share-test"));
+                written.capture(), eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"), eq("learner-share-test"));
         Instant stored = written.getValue().toInstant();
         assertEquals(stored.truncatedTo(ChronoUnit.MICROS), stored);
         assertEquals(stored.toString(), first.get("revokedAt"));
@@ -124,11 +147,17 @@ class ReportShareControllerTest {
         assertEquals(ref, first.get("ref"));
 
         locked.put("revoked_at", written.getValue());
-        Map<String, Object> second = controller.revokeReportShare(learner(), ref);
+        locked.put("revoke_idempotency_key", REVOKE_KEY);
+        Map<String, Object> keyed = new LinkedHashMap<>();
+        keyed.put("share_ref", ref);
+        keyed.put("revoked_at", written.getValue());
+        when(jdbc.queryForList(contains("revoke_idempotency_key"), eq("platform"), eq("learner-share-test"),
+                eq(REVOKE_KEY))).thenReturn(List.of(keyed));
+        Map<String, Object> second = controller.revokeReportShare(learner(), ref, REVOKE_KEY);
         assertEquals(first.get("revokedAt"), second.get("revokedAt"));
         assertEquals(written.getValue().toInstant().toString(), second.get("revokedAt"));
         verify(jdbc, times(1)).update(contains("UPDATE b25_learning_report_share"),
-                any(), eq(ref), eq("platform"), eq("learner-share-test"));
+                any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -143,7 +172,8 @@ class ReportShareControllerTest {
                 LearningPeriodReport.parseInstant(offset).toString());
         assertStoredRevoke(jdbc, controller, "cc".repeat(16), local,
                 LearningPeriodReport.parseInstant(local).toString());
-        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"), any(), any(), any(), any());
+        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -152,51 +182,43 @@ class ReportShareControllerTest {
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
         String ref = "de".repeat(16);
         Map<String, Object> open = new LinkedHashMap<>();
+        open.put("share_ref", ref);
         open.put("revoked_at", null);
+        open.put("revoke_idempotency_key", null);
         when(jdbc.queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test")))
                 .thenReturn(List.of(open));
-        when(jdbc.update(contains("revoked_at IS NULL"), any(), eq(ref), eq("platform"), eq("learner-share-test")))
-                .thenReturn(0);
+        when(jdbc.update(contains("revoked_at IS NULL"), any(), eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"),
+                eq("learner-share-test"))).thenReturn(0);
 
         ResponseStatusException missing = assertThrows(ResponseStatusException.class,
-                () -> controller.revokeReportShare(learner(), ref));
+                () -> controller.revokeReportShare(learner(), ref, REVOKE_KEY));
         assertEquals(HttpStatus.NOT_FOUND, missing.getStatusCode());
         assertEquals("share not found", missing.getReason());
         verify(jdbc, times(1)).queryForList(contains("b25_learning_report_share"),
                 eq(ref), eq("platform"), eq("learner-share-test"));
         verify(jdbc, times(1)).update(contains("UPDATE b25_learning_report_share"),
-                any(), eq(ref), eq("platform"), eq("learner-share-test"));
+                any(), eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"), eq("learner-share-test"));
     }
 
     @Test
-    void issueWithoutAKeyMintsAFreshRefEachTime() {
+    void issueMissingOrBlankKeyIsRejectedBeforeMutation() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
-        when(jdbc.queryForList(contains("b3_learning_interaction"), any(Object[].class))).thenReturn(List.of());
-        when(jdbc.update(contains("INSERT INTO b25_learning_report_share"), any(), any(), any(), any(), any(), any()))
-                .thenReturn(1);
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
-        Map<String, Object> first = controller.issueReportShare(learner(), "DAILY", "2026-10-11", null);
-        Map<String, Object> second = controller.issueReportShare(learner(), "DAILY", "2026-10-11", null);
-        Map<String, Object> blank = controller.issueReportShare(learner(), "DAILY", "2026-10-11", "   ");
+        ResponseStatusException missing = assertThrows(ResponseStatusException.class,
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", null));
+        ResponseStatusException blank = assertThrows(ResponseStatusException.class,
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", "   "));
 
-        assertNotEquals(first.get("ref"), second.get("ref"));
-        assertNotEquals(first.get("ref"), blank.get("ref"));
-        assertNotEquals(second.get("ref"), blank.get("ref"));
-        for (Map<String, Object> issued : List.of(first, second, blank)) {
-            String ref = String.valueOf(issued.get("ref"));
-            assertTrue(ref.matches("[0-9a-f]{32}"));
-            assertEquals("/api/v1/public/learning/report-shares/" + ref, issued.get("publicPath"));
-            assertEquals("ACTIVE", issued.get("status"));
-            Instant expires = Instant.parse(String.valueOf(issued.get("expiresAt")));
-            assertEquals(expires.truncatedTo(ChronoUnit.MICROS), expires);
-        }
-        org.mockito.ArgumentCaptor<String> written = org.mockito.ArgumentCaptor.forClass(String.class);
-        verify(jdbc, times(3)).update(contains("INSERT INTO b25_learning_report_share"),
-                written.capture(), eq("platform"), eq("learner-share-test"), eq("DAILY"), any(), any());
-        assertEquals(List.of(first.get("ref"), second.get("ref"), blank.get("ref")), written.getAllValues());
-        verify(jdbc, never()).update(contains("idempotency_key"), any(), any(), any(), any(), any(), any(), any(), any());
-        verify(jdbc, never()).queryForList(contains("request_binding"), any(), any(), any());
+        assertEquals(HttpStatus.BAD_REQUEST, missing.getStatusCode());
+        assertEquals("Idempotency-Key is required", missing.getReason());
+        assertEquals(HttpStatus.BAD_REQUEST, blank.getStatusCode());
+        assertEquals("Idempotency-Key is required", blank.getReason());
+        verify(jdbc, never()).update(contains("b25_learning_report_share"), any(), any(), any(), any(), any(), any());
+        verify(jdbc, never()).update(contains("b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any(), any(), any());
+        verify(jdbc, never()).queryForList(contains("b25_learning_report_share"), any(), any(), any());
+        verify(jdbc, never()).queryForList(contains("b3_learning_interaction"), any(Object[].class));
     }
 
     @Test
@@ -283,6 +305,42 @@ class ReportShareControllerTest {
     }
 
     @Test
+    void sameKeyIsOwnerScopedAndDoesNotLeakAnotherOwner() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        Map<String, Object> ownerRow = new LinkedHashMap<>();
+        ownerRow.put("share_ref", "11".repeat(16));
+        ownerRow.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+        ownerRow.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00Z")));
+        when(jdbc.queryForList(contains("request_binding"), eq("platform"), eq("learner-share-test"), eq(SHARE_KEY)))
+                .thenReturn(List.of(ownerRow));
+        when(jdbc.queryForList(contains("b3_learning_interaction"), any(Object[].class))).thenReturn(List.of());
+        String otherRef = "22".repeat(16);
+        when(jdbc.queryForList(contains("request_binding"), eq("platform"), eq("other-share-owner"), eq(SHARE_KEY)))
+                .thenAnswer(invocation -> {
+                    String sql = invocation.getArgument(0, String.class);
+                    if (!sql.contains("FOR UPDATE")) return List.of();
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("share_ref", otherRef);
+                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+                    row.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00Z")));
+                    return List.of(row);
+                });
+        when(jdbc.update(contains("ON DUPLICATE KEY UPDATE"), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(1);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+
+        Map<String, Object> owner = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
+        Map<String, Object> other = controller.issueReportShare(learner("other-share-owner"), "DAILY", "2026-10-11",
+                SHARE_KEY);
+
+        assertEquals("11".repeat(16), owner.get("ref"));
+        assertEquals(otherRef, other.get("ref"));
+        assertNotEquals(owner.get("ref"), other.get("ref"));
+        verify(jdbc, never()).queryForList(contains("request_binding"), eq("platform"), eq("learner-share-test"),
+                eq("other-share-owner"));
+    }
+
+    @Test
     void unsafeIdempotencyKeyIsRejected() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
@@ -299,13 +357,109 @@ class ReportShareControllerTest {
         verify(jdbc, never()).queryForList(contains("b3_learning_interaction"), any(Object[].class));
     }
 
+    @Test
+    void revokeMissingOrMalformedKeyIsRejectedBeforeMutation() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        String ref = "ab".repeat(16);
+
+        ResponseStatusException missing = assertThrows(ResponseStatusException.class,
+                () -> controller.revokeReportShare(learner(), ref, null));
+        ResponseStatusException blank = assertThrows(ResponseStatusException.class,
+                () -> controller.revokeReportShare(learner(), ref, "   "));
+        ResponseStatusException malformed = assertThrows(ResponseStatusException.class,
+                () -> controller.revokeReportShare(learner(), ref, "too-short"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, missing.getStatusCode());
+        assertEquals("Idempotency-Key is required", missing.getReason());
+        assertEquals(HttpStatus.BAD_REQUEST, blank.getStatusCode());
+        assertEquals("Idempotency-Key is required", blank.getReason());
+        assertEquals(HttpStatus.BAD_REQUEST, malformed.getStatusCode());
+        assertEquals("Idempotency-Key must contain 16-128 safe characters", malformed.getReason());
+        verify(jdbc, never()).queryForList(contains("b25_learning_report_share"), any(), any(), any());
+        verify(jdbc, never()).update(contains("b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void revokeSameKeyReplaysAndADifferentRefConflicts() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        String ref = "ab".repeat(16);
+        String other = "cd".repeat(16);
+        java.sql.Timestamp revokedAt = java.sql.Timestamp.from(Instant.parse("2026-10-18T03:04:05.123456Z"));
+        Map<String, Object> keyed = new LinkedHashMap<>();
+        keyed.put("share_ref", ref);
+        keyed.put("revoked_at", revokedAt);
+        when(jdbc.queryForList(contains("revoke_idempotency_key"), eq("platform"), eq("learner-share-test"),
+                eq(REVOKE_KEY))).thenReturn(List.of(keyed));
+
+        Map<String, Object> replay = controller.revokeReportShare(learner(), ref, REVOKE_KEY);
+        assertEquals(ref, replay.get("ref"));
+        assertEquals("REVOKED", replay.get("status"));
+        assertEquals(revokedAt.toInstant().toString(), replay.get("revokedAt"));
+
+        ResponseStatusException conflict = assertThrows(ResponseStatusException.class,
+                () -> controller.revokeReportShare(learner(), other, REVOKE_KEY));
+        assertEquals(HttpStatus.CONFLICT, conflict.getStatusCode());
+        assertEquals("idempotency key was used for a different report share", conflict.getReason());
+        verify(jdbc, never()).queryForList(contains("FOR UPDATE"), any(), any(), any());
+        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void alreadyRevokedDifferentKeyReplaysWithoutOverwritingTheStoredKey() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        String ref = "ef".repeat(16);
+        java.sql.Timestamp revokedAt = java.sql.Timestamp.from(Instant.parse("2026-10-18T03:04:05.123456Z"));
+        Map<String, Object> locked = new LinkedHashMap<>();
+        locked.put("share_ref", ref);
+        locked.put("revoked_at", revokedAt);
+        locked.put("revoke_idempotency_key", REVOKE_KEY);
+        when(jdbc.queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test")))
+                .thenReturn(List.of(locked));
+
+        Map<String, Object> body = controller.revokeReportShare(learner(), ref, "report-share-other1");
+        assertEquals(ref, body.get("ref"));
+        assertEquals("REVOKED", body.get("status"));
+        assertEquals(revokedAt.toInstant().toString(), body.get("revokedAt"));
+        verify(jdbc, never()).update(contains("UPDATE b25_learning_report_share"),
+                any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void alreadyRevokedLegacyNullKeyBindsThisKeyWithoutRewritingRevokedAt() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        String ref = "aa".repeat(16);
+        java.sql.Timestamp revokedAt = java.sql.Timestamp.from(Instant.parse("2026-10-18T03:04:05.123456Z"));
+        Map<String, Object> locked = new LinkedHashMap<>();
+        locked.put("share_ref", ref);
+        locked.put("revoked_at", revokedAt);
+        locked.put("revoke_idempotency_key", null);
+        when(jdbc.queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test")))
+                .thenReturn(List.of(locked));
+        when(jdbc.update(contains("revoke_idempotency_key IS NULL"), eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"),
+                eq("learner-share-test"))).thenReturn(1);
+
+        Map<String, Object> body = controller.revokeReportShare(learner(), ref, REVOKE_KEY);
+        assertEquals(revokedAt.toInstant().toString(), body.get("revokedAt"));
+        verify(jdbc).update(contains("revoke_idempotency_key IS NULL"),
+                eq(REVOKE_KEY), eq(ref), eq(ref), eq("platform"), eq("learner-share-test"));
+        verify(jdbc, never()).update(contains("revoked_at IS NULL"), any(), any(), any(), any(), any(), any());
+    }
+
     private static void assertStoredRevoke(JdbcTemplate jdbc, B25LearningJdbcController controller, String ref,
             Object revokedAt, String expected) {
         Map<String, Object> row = new LinkedHashMap<>();
+        row.put("share_ref", ref);
         row.put("revoked_at", revokedAt);
+        row.put("revoke_idempotency_key", REVOKE_KEY);
         when(jdbc.queryForList(contains("FOR UPDATE"), eq(ref), eq("platform"), eq("learner-share-test")))
                 .thenReturn(List.of(row));
-        Map<String, Object> body = controller.revokeReportShare(learner(), ref);
+        Map<String, Object> body = controller.revokeReportShare(learner(), ref, REVOKE_KEY);
         assertEquals(expected, body.get("revokedAt"));
         assertEquals("REVOKED", body.get("status"));
         assertEquals(ref, body.get("ref"));

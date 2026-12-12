@@ -150,7 +150,8 @@ class B10ProtectedReadingSessionTest {
         Map<String, Object> created = harness.create("create-replay-submit",
                 createBody(CODE, VERSION, null, null));
         String sessionId = String.valueOf(created.get("sessionId"));
-        List<Map<String, Object>> submitted = List.of(submitted(9, "beta"));
+        List<Map<String, Object>> submitted = List.of(Map.of("itemId", 9, "sequence", 0,
+                "response", Map.of("responseType", "CHOICE", "selectedOptionIds", List.of("beta"))));
         Map<String, Object> body = submitBody("sub-replay-1", 1L, submitted, "snap_evil");
         int before = harness.trace.size();
         Map<String, Object> first = harness.submit(sessionId, "attempt-replay-1", body);

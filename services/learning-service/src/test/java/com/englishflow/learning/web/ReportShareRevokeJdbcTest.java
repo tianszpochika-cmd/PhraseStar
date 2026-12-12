@@ -63,7 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link B25LearningJdbcController#revokeReportShare}. Two calls use two
  * connections. An outer {@code TransactionTemplate} is not used.
  *
- * <p>Issue proof: the same proxy and the full Flyway chain, including V14.
+ * <p>Issue proof: the same proxy and the full Flyway chain, including V15.
  * The test holder gap-locks one absent idempotency key. Production issue does
  * not. Both proxied issues wait on that lock, then return the one stored row.
  */
@@ -142,14 +142,21 @@ class ReportShareRevokeJdbcTest {
                     """, ref, owner, "{\"availability\":\"EMPTY\",\"copy\":\"synthetic share\"}",
                     Timestamp.from(Instant.now().plus(Duration.ofDays(7)).truncatedTo(ChronoUnit.MICROS)));
             assertEquals(1, rowCount(jdbc));
+            assertEquals("ascii_bin", jdbc.queryForObject("""
+                    SELECT COLLATION_NAME
+                      FROM information_schema.COLUMNS
+                     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'b25_learning_report_share'
+                       AND COLUMN_NAME = 'revoke_idempotency_key'
+                    """, String.class, schema));
 
             CountDownLatch started = new CountDownLatch(2);
             Future<Map<String, Object>> left = null;
             Future<Map<String, Object>> right = null;
+            String revokeKey = "revoke-share-key-" + hex(4);
             try (Connection holder = openHolder(jdbcUrl, adminUser, adminPassword, schema)) {
                 lockShare(holder, ref, owner);
-                left = pool.submit(() -> revoke(controller, owner, ref, started));
-                right = pool.submit(() -> revoke(controller, owner, ref, started));
+                left = pool.submit(() -> revoke(controller, owner, ref, revokeKey, started));
+                right = pool.submit(() -> revoke(controller, owner, ref, revokeKey, started));
                 assertTrue(started.await(3, TimeUnit.SECONDS), "both revoke calls must start");
                 awaitTwoExclusiveRowLockWaits(jdbcUrl, adminUser, adminPassword, schema);
                 holder.commit();
@@ -174,7 +181,7 @@ class ReportShareRevokeJdbcTest {
             assertEquals(persisted.toString(), second.get("revokedAt"));
 
             ResponseStatusException hidden = assertThrows(ResponseStatusException.class,
-                    () -> controller.revokeReportShare(authentication(otherOwner), ref));
+                    () -> controller.revokeReportShare(authentication(otherOwner), ref, "other-revoke-key1"));
             assertEquals(HttpStatus.NOT_FOUND, hidden.getStatusCode());
             assertEquals("share not found", hidden.getReason());
             assertEquals(wall, storedWall(jdbc, ref));
@@ -334,23 +341,24 @@ class ReportShareRevokeJdbcTest {
             assertEquals(String.valueOf(lowerBody.get("ref")), persistedShare(jdbc, owner, lower)[0]);
             assertEquals(String.valueOf(upperBody.get("ref")), persistedShare(jdbc, owner, upper)[0]);
 
-            Map<String, Object> headerless = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", null);
-            Map<String, Object> whitespace = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", "   ");
-            assertNotEquals(headerless.get("ref"), whitespace.get("ref"));
-            assertNotEquals(ref, headerless.get("ref"));
-            assertNotEquals(ref, whitespace.get("ref"));
-            assertEquals("ACTIVE", headerless.get("status"));
-            assertEquals("ACTIVE", whitespace.get("status"));
+            ResponseStatusException headerless = assertThrows(ResponseStatusException.class,
+                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", null));
+            ResponseStatusException whitespace = assertThrows(ResponseStatusException.class,
+                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", "   "));
+            assertEquals(HttpStatus.BAD_REQUEST, headerless.getStatusCode());
+            assertEquals("Idempotency-Key is required", headerless.getReason());
+            assertEquals(HttpStatus.BAD_REQUEST, whitespace.getStatusCode());
+            assertEquals("Idempotency-Key is required", whitespace.getReason());
             Number nullKeys = jdbc.queryForObject("""
                     SELECT COUNT(*)
                       FROM b25_learning_report_share
                      WHERE principal_id = ? AND idempotency_key IS NULL
                     """, Number.class, owner);
-            assertEquals(2, nullKeys.intValue());
+            assertEquals(0, nullKeys.intValue());
             assertArrayEquals(winner, persistedShare(jdbc, owner, key));
-            assertEquals(6, rowCount(jdbc));
+            assertEquals(4, rowCount(jdbc));
 
-            Map<String, Object> revoked = controller.revokeReportShare(authentication(owner), ref);
+            Map<String, Object> revoked = controller.revokeReportShare(authentication(owner), ref, "revoke-share-key-" + hex(4));
             assertEquals(ref, revoked.get("ref"));
             assertEquals("REVOKED", revoked.get("status"));
             Map<String, Object> afterRevoke = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", key);
@@ -362,7 +370,7 @@ class ReportShareRevokeJdbcTest {
                     SELECT revoked_at FROM b25_learning_report_share WHERE share_ref = ?
                     """, Timestamp.class, ref);
             assertEquals(revokedAt.toInstant().toString(), revoked.get("revokedAt"));
-            assertEquals(6, rowCount(jdbc));
+            assertEquals(4, rowCount(jdbc));
         } finally {
             pool.shutdownNow();
             try {
@@ -376,9 +384,9 @@ class ReportShareRevokeJdbcTest {
     }
 
     private static Map<String, Object> revoke(B25LearningJdbcController controller, String owner, String ref,
-            CountDownLatch started) {
+            String key, CountDownLatch started) {
         started.countDown();
-        return controller.revokeReportShare(authentication(owner), ref);
+        return controller.revokeReportShare(authentication(owner), ref, key);
     }
 
     private static Map<String, Object> issue(B25LearningJdbcController controller, String owner, String reportType,
