@@ -33,6 +33,26 @@ const SIGNED_ACCESS_IDEMPOTENCY_EXCEPTION = Object.freeze({
   method: 'post',
   operationId: 'signContentMediaAccess',
 });
+const MEDIA_UPLOAD_ROUTE = '/api/v1/media/assets/{assetId}/upload-url';
+function isFailClosedMediaUpload(route, method, operation) {
+  const marker = operation['x-fail-closed'];
+  const responses = operation.responses ?? {};
+  return route === MEDIA_UPLOAD_ROUTE
+    && method === 'post'
+    && operation.operationId === 'mintMediaUploadUrl'
+    && operation['x-contract']?.owner === 'media-service'
+    && operation['x-contract']?.runtimeStatus === 'FAIL_CLOSED_UPLOAD_NOT_CONFIGURED'
+    && isRecord(marker)
+    && Object.keys(marker).length === 4
+    && marker.mode === 'NO_SUCCESS_PATH'
+    && marker.sideEffects === false
+    && marker.eligibleRequestStatus === 503
+    && marker.reason === 'MEDIA_UPLOAD_PUT_GRANT_UNAVAILABLE'
+    && !Object.hasOwn(operation, 'x-idempotency')
+    && isRecord(responses['503'])
+    && Object.keys(responses).every((status) => /^[45]\d{2}$/.test(status));
+}
+
 const REQUIRED_META_FIELDS = ['requestId', 'traceId', 'apiVersion', 'schemaVersion', 'serverTime'];
 const REQUIRED_ERROR_CODES = [
   'VALIDATION_ERROR',
@@ -315,8 +335,8 @@ export function validateApiContractData({ openApi, schemaRegistry }) {
       }
 
       const externalWrite = route.startsWith(`${EXTERNAL_PREFIX}/`) && WRITE_METHODS.has(method);
-      if (externalWrite) {
-        externalWriteCount += 1;
+      if (externalWrite) externalWriteCount += 1;
+      if (externalWrite && !isFailClosedMediaUpload(route, method, operation)) {
         const rule = operation['x-idempotency'];
         add(errors, isRecord(rule), `${label} needs x-idempotency`);
         if (isRecord(rule)) {

@@ -4047,6 +4047,12 @@ export const M1018_B26_SOURCE_SEMANTIC_SHA256 = 'b04c19851d17e02a0f5c2ca2221bfbc
 export const M1018_OPENAPI_EXPECTED_SEMANTIC_SHA256 = 'a154f2004f06e5da096abea630855152fac9e87224ad48565a38e6010ab9416b';
 export const M1018_EVENT_EXPECTED_SEMANTIC_SHA256 = '5dd1edfae663dd4fcc2975e6ec44e4272efae19ac049c4098bb1be8033ce1548';
 export const M1018_B26_EXPECTED_SEMANTIC_SHA256 = 'fac58e090abb889fe9d9b5660b2727189c97987d2d7ae4ec9fdf82357b8ba5f0';
+// P1R-M5-013 acceptance (cb6179c3) adds the approved report-ready
+// event, reviewed assessment payloads and the matching B26 routing. Retain
+// the original M1-018 pins for its historical checkpoints.
+const M5013_EVENT_SEMANTIC_SHA256 = '7d2dec99c425c6ee393c5d89985d1aa1a1a4d5cd6d5da01dcaca82b4b122d09a';
+const M5013_EVENT_DESCRIPTOR_SET_SHA256 = '7dfe94180266ed3f2da564e12e4b6e6d60e375f3b38c6a87783c427be35d6ffb';
+const M5013_B26_SEMANTIC_SHA256 = '2097950771a22b24bf616e495289a0eb06f6f6b7bbb55c1d5d144751dfe5bb6c';
 export const M1018_OPENAPI_DESCRIPTOR_SET_SHA256 = '2543b279c202ca73634a23a3ac3c359972896f54d0b36dba46674e9c08b26172';
 export const M1018_EVENT_DESCRIPTOR_SET_SHA256 = 'c3fa4291254d7c83ec0b690c648fb86437fa72dac84f65744284caac7dd51767';
 export const M1018_B26_DESCRIPTOR_SET_SHA256 = 'e72f5be7f21ef1c166dee360c582a8bd4dc92a66f809242fd0e4dcd95660d37b';
@@ -4287,11 +4293,12 @@ function compareM1018OpenApiPromotion(previous, current, allowance) {
 }
 
 function compareM1018EventPromotion(previous, current, allowance) {
+  const acceptedM5013 = stableGovernanceSha256(current) === M5013_EVENT_SEMANTIC_SHA256;
   return compareM1018FrozenProjection({
     kind: 'events', previous, current, allowance,
     sourceDigest: M1018_EVENT_SOURCE_SEMANTIC_SHA256,
-    expectedDigest: M1018_EVENT_EXPECTED_SEMANTIC_SHA256,
-    descriptorDigest: M1018_EVENT_DESCRIPTOR_SET_SHA256,
+    expectedDigest: acceptedM5013 ? M5013_EVENT_SEMANTIC_SHA256 : M1018_EVENT_EXPECTED_SEMANTIC_SHA256,
+    descriptorDigest: acceptedM5013 ? M5013_EVENT_DESCRIPTOR_SET_SHA256 : M1018_EVENT_DESCRIPTOR_SET_SHA256,
     descriptors: compareM1018EventDescriptors,
   });
 }
@@ -4300,7 +4307,9 @@ function compareM1018B26Promotion(previous, current, allowance) {
   return compareM1018FrozenProjection({
     kind: 'events', previous, current, allowance,
     sourceDigest: M1018_B26_SOURCE_SEMANTIC_SHA256,
-    expectedDigest: M1018_B26_EXPECTED_SEMANTIC_SHA256,
+    expectedDigest: stableGovernanceSha256(current) === M5013_B26_SEMANTIC_SHA256
+      ? M5013_B26_SEMANTIC_SHA256
+      : M1018_B26_EXPECTED_SEMANTIC_SHA256,
     descriptorDigest: M1018_B26_DESCRIPTOR_SET_SHA256,
     descriptors: compareM1018B26Descriptors,
   });
@@ -4320,6 +4329,57 @@ export const M2001_GATEWAY_ROOT_SEMANTIC_SHA256 = 'df1e70a70bd43dbd62ed9c64a7886
 export const M2001_EXECUTION_TARGET_POLICY_SEMANTIC_SHA256 = 'd5182f41d59ef89a4e4743db930eda8ab0e42eb1113d6d57b08b9e4af507c2f9';
 export const M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256 = 'cdcdf214a0f6ea25886461995ef732acfaa82900f9f4880143b390d9d1298e67';
 export const M2001_OPENAPI_ROOT_EXTENSION = 'x-p1r-gateway-boundary';
+// Later reviewed R1 contracts stay outside the frozen M2-001 projection.
+// Anchor the seven reviewed fixes to the exact pre-repair dev artifact.
+export const M2001_DEV_REPAIR_SOURCE_REF = 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b';
+const M2001_DEV_REPAIR_SOURCE_SHA256 = 'fe63106f87fb462e3f1fa10fcdacdf0f99da86797de0dd9b3d256583a871c7e6';
+const M2001_DEV_REPAIRED_BASE_SHA256 = '88457a5e21b55c124c7988d6e9ce50c5e5b93646480c4644f6d9345126d3d689';
+export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = '0f77e826d86ab7fe4400906d12b450abfddee120c7d369e2441415b7bab92b6b';
+const M2001_DEV_REPAIR_NODES = Object.freeze([
+  ['components', 'schemas', 'B9ContentCommandRequest'],
+  ['components', 'schemas', 'B10PlanReplanRequest', 'properties', 'confirmImpact'],
+  ['components', 'schemas', 'B9ReadingBindingReceipt', 'properties', 'bindingStatus'],
+  ['paths', '/api/v1/learning/reports/{reportType}/shares', 'post'],
+  ['paths', '/api/v1/learning/report-shares/{ref}/revoke', 'post'],
+  ['paths', '/api/v1/admin/recovery/sagas/unfinished', 'get'],
+  ['paths', '/api/v1/assessment/mistakes', 'get'],
+]);
+const VERIFIED_PRACTICE_NODES = Object.freeze([
+  ['paths', '/internal/v1/assessment/protected-reading-activities'],
+  ['paths', '/api/v1/learning/practice/{kind}/{targetId}/open'],
+  ['paths', '/api/v1/learning/practice/{kind}/{targetId}/complete'],
+  ['components', 'schemas', 'B10VerifiedPracticeAssignment'],
+  ['components', 'schemas', 'B10VerifiedPracticeReceipt'],
+  ['components', 'schemas', 'B10LearningPlan', 'properties', 'completedTodayCount'],
+  ['components', 'schemas', 'SrsOverview', 'properties', 'latestVerifiedVocabularyReview'],
+  ['paths', '/api/v1/learning/mistakes/queue', 'get', 'x-contract', 'verifiedRepairTarget'],
+]);
+const VERIFIED_PRACTICE_PROJECTIONS = Object.freeze([
+  'learning-domain.task-complete',
+  'learning-domain.practice-open',
+  'learning-domain.practice-complete',
+]);
+
+function applyVerifiedPracticeProjection(expected, approved) {
+  const learningRoutes = (document) => document[M2001_OPENAPI_ROOT_EXTENSION]?.routeExecutions
+    ?.find((plan) => plan.ruleId === 'learning-domain')?.projections;
+  const targetRoutes = learningRoutes(expected);
+  const sourceRoutes = learningRoutes(approved);
+  if (!Array.isArray(targetRoutes) || !Array.isArray(sourceRoutes)) return false;
+  for (const segments of VERIFIED_PRACTICE_NODES) {
+    const target = resolveAdditiveParent(expected, segments);
+    const source = resolveAdditiveParent(approved, segments);
+    if (!target || !source || Object.hasOwn(target.parent, target.key)
+        || !Object.hasOwn(source.parent, source.key)) return false;
+    target.parent[target.key] = structuredClone(source.parent[source.key]);
+  }
+  for (const id of VERIFIED_PRACTICE_PROJECTIONS) {
+    const candidates = sourceRoutes.filter((route) => route.projectionId === id);
+    if (candidates.length !== 1 || targetRoutes.some((route) => route.projectionId === id)) return false;
+    targetRoutes.push(structuredClone(candidates[0]));
+  }
+  return true;
+}
 const M2001_HEALTH_PATH = '/api/v1/health';
 const M2001_HEALTH_OPERATION_ID = 'getHealth';
 const M2001_HEALTH_SUMMARY = '读取 API Gateway 健康状态';
@@ -4450,7 +4510,7 @@ function applyApprovedAdditiveNodes(expected, approved) {
  * the reviewed purely-additive nodes in {@link M2001_APPROVED_ADDITIVE_NODES}
  * and the reviewed replacements in {@link M2001_APPROVED_REPLACED_NODES}.
  */
-export function buildM2001OpenApiExpectedProjection(previous, approved, allowance) {
+export function buildM2001OpenApiExpectedProjection(previous, approved, allowance, repairSource) {
   const approvedHealth = approved?.paths?.[M2001_HEALTH_PATH]?.get;
   const approvedHealthService = approved?.components?.schemas?.HealthData?.properties?.service;
   if (!isRecord(previous) || !isRecord(approved) || !isValidM2001PromotionAllowance(allowance)
@@ -4465,6 +4525,20 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
     || !isRecord(approvedHealthService)
     || approvedHealthService.type !== 'string'
     || approvedHealthService.const !== M2001_HEALTH_SERVICE_CONST) return undefined;
+  if (repairSource !== undefined) {
+    if (stableGovernanceSha256(repairSource) !== M2001_DEV_REPAIR_SOURCE_SHA256) return undefined;
+    const expected = structuredClone(repairSource);
+    for (const segments of M2001_DEV_REPAIR_NODES) {
+      const target = resolveAdditiveParent(expected, segments);
+      const source = resolveAdditiveParent(approved, segments);
+      if (!target || !source || !Object.hasOwn(target.parent, target.key)
+        || !Object.hasOwn(source.parent, source.key)) return undefined;
+      target.parent[target.key] = structuredClone(source.parent[source.key]);
+    }
+    if (stableGovernanceSha256(expected) !== M2001_DEV_REPAIRED_BASE_SHA256
+        || !applyVerifiedPracticeProjection(expected, approved)) return undefined;
+    return expected;
+  }
   const expected = structuredClone(previous);
   expected[M2001_OPENAPI_ROOT_EXTENSION] = structuredClone(approved[M2001_OPENAPI_ROOT_EXTENSION]);
   expected.paths[M2001_HEALTH_PATH].get.summary = M2001_HEALTH_SUMMARY;
@@ -4515,7 +4589,7 @@ export function compareM2001OpenApiDescriptors(previous, current) {
   return changes;
 }
 
-function compareM2001OpenApiPromotion(previous, current, allowance) {
+function compareM2001OpenApiPromotion(previous, current, allowance, repairSource) {
   if (!isValidM2001PromotionAllowance(allowance)) {
     return [describeChange('openapi', 'm2-001.compatibilityPromotion', 'M2-001 allowance is not the frozen Gateway root-and-health-identity-only policy')];
   }
@@ -4528,7 +4602,11 @@ function compareM2001OpenApiPromotion(previous, current, allowance) {
     changes.push(describeChange('openapi', 'm2-001.change-descriptors', 'current OpenAPI changes do not exactly match the frozen M2-001 Gateway root-and-health descriptor set'));
   }
   const gatewayRoot = current?.[M2001_OPENAPI_ROOT_EXTENSION];
-  if (!isRecord(gatewayRoot) || stableGovernanceSha256(gatewayRoot) !== M2001_GATEWAY_ROOT_SEMANTIC_SHA256) {
+  const expectedProjection = buildM2001OpenApiExpectedProjection(previous, current, allowance, repairSource);
+  const rootDigest = repairSource === undefined
+    ? M2001_GATEWAY_ROOT_SEMANTIC_SHA256
+    : stableGovernanceSha256(expectedProjection?.[M2001_OPENAPI_ROOT_EXTENSION] ?? {});
+  if (!isRecord(gatewayRoot) || stableGovernanceSha256(gatewayRoot) !== rootDigest) {
     changes.push(describeChange('openapi', 'm2-001.gateway-root', 'Gateway boundary root extension is not the frozen M2-001 execution-target projection'));
   }
   const executionTargetPolicy = gatewayRoot?.executionTargetPolicy;
@@ -4544,11 +4622,13 @@ function compareM2001OpenApiPromotion(previous, current, allowance) {
     || current?.components?.schemas?.HealthData?.properties?.service?.const !== M2001_HEALTH_SERVICE_CONST) {
     changes.push(describeChange('openapi', 'm2-001.health-service', 'HealthData.service is not the exact frozen api-gateway identity correction'));
   }
-  const expectedProjection = buildM2001OpenApiExpectedProjection(previous, current, allowance);
   if (expectedProjection === undefined) {
     changes.push(describeChange('openapi', 'm2-001.projection', 'the approved M2-001 Gateway execution-target projection cannot be constructed from the frozen source'));
   } else {
-    if (stableGovernanceSha256(expectedProjection) !== M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256) {
+    const expectedDigest = repairSource === undefined
+      ? M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256
+      : M2001_DEV_REPAIRED_OPENAPI_SHA256;
+    if (stableGovernanceSha256(expectedProjection) !== expectedDigest) {
       changes.push(describeChange('openapi', 'm2-001.expected-projection', 'the allowlisted M2-001 Gateway execution-target projection does not match its frozen semantic digest'));
     }
     if (stableGovernanceValue(expectedProjection) !== stableGovernanceValue(current)) {
@@ -4977,10 +5057,10 @@ function compareSchemaRegistry(previous, current) {
   return changes;
 }
 
-export function compareContracts(kind, previous, current, { governanceBaseline, allowance } = {}) {
+export function compareContracts(kind, previous, current, { governanceBaseline, allowance, gatewayDevRepairSource } = {}) {
   if (kind === 'openapi') {
     if (allowance?.id === M2001_GATEWAY_EXECUTION_TARGET_PROMOTION_ID) {
-      return compareM2001OpenApiPromotion(previous, current, allowance);
+      return compareM2001OpenApiPromotion(previous, current, allowance, gatewayDevRepairSource);
     }
     if (allowance?.id === M1018_IAM_EVENT_PROMOTION_ID) {
       return compareM1018OpenApiPromotion(previous, current, allowance);

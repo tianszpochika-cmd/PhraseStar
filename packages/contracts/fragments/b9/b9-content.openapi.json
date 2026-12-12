@@ -2022,7 +2022,9 @@
           },
           "bindingStatus": {
             "type": "string",
-            "const": "ACTIVE",
+            "enum": [
+              "ACTIVE"
+            ],
             "readOnly": true
           },
           "replayed": {
@@ -3044,6 +3046,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3061,11 +3103,71 @@
             ],
             "not": {
               "anyOf": [
-                { "required": ["reasonCode"] },
-                { "required": ["reviewDecision"] },
-                { "required": ["reviewNote"] },
-                { "required": ["schedule"] },
-                { "required": ["scheduledPublishTaskId"] }
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
               ]
             }
           },
@@ -3112,6 +3214,46 @@
                 {
                   "required": [
                     "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3161,6 +3303,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3169,7 +3351,87 @@
             "properties": {
               "command": {
                 "enum": [
-                  "REVIEW_FIRST",
+                  "REVIEW_FIRST"
+                ]
+              }
+            },
+            "required": [
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
                   "REVIEW_FINAL"
                 ]
               }
@@ -3202,6 +3464,46 @@
                 {
                   "required": [
                     "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3249,6 +3551,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3290,6 +3632,31 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
                 }
               ]
             }
@@ -3330,6 +3697,46 @@
                 {
                   "required": [
                     "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3377,6 +3784,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3419,6 +3866,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3448,6 +3935,11 @@
                 },
                 {
                   "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
                     "reviewDecision"
                   ]
                 },
@@ -3468,12 +3960,32 @@
                 },
                 {
                   "required": [
-                    "content"
+                    "pronunciation"
                   ]
                 },
                 {
                   "required": [
-                    "pronunciation"
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3487,6 +3999,9 @@
                 ]
               }
             },
+            "required": [
+              "lexemeId"
+            ],
             "not": {
               "anyOf": [
                 {
@@ -3533,6 +4048,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3541,12 +4081,12 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_REVIEW_FIRST",
-                  "LEXEME_REVIEW_FINAL"
+                  "LEXEME_REVIEW_FIRST"
                 ]
               }
             },
             "required": [
+              "lexemeId",
               "reviewDecision"
             ],
             "not": {
@@ -3585,6 +4125,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3593,13 +4158,89 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_PUBLISH",
-                  "LEXEME_UNPUBLISH",
-                  "LEXEME_ARCHIVE"
+                  "LEXEME_REVIEW_FINAL"
                 ]
               }
             },
             "required": [
+              "lexemeId",
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_PUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
               "reasonCode"
             ],
             "not": {
@@ -3643,6 +4284,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3651,12 +4317,258 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_PRONUNCIATION_UPSERT",
+                  "LEXEME_UNPUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_ARCHIVE"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_PRONUNCIATION_UPSERT"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "pronunciation"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
                   "LEXEME_PRONUNCIATION_QC"
                 ]
               }
             },
             "required": [
+              "lexemeId",
               "pronunciation"
             ],
             "not": {
@@ -3695,6 +4607,31 @@
                   "required": [
                     "lexeme"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -3724,6 +4661,11 @@
                 },
                 {
                   "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
                     "reviewDecision"
                   ]
                 },
@@ -3744,17 +4686,32 @@
                 },
                 {
                   "required": [
-                    "content"
-                  ]
-                },
-                {
-                  "required": [
                     "lexeme"
                   ]
                 },
                 {
                   "required": [
                     "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3768,6 +4725,9 @@
                 ]
               }
             },
+            "required": [
+              "itemId"
+            ],
             "not": {
               "anyOf": [
                 {
@@ -3817,7 +4777,27 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3827,12 +4807,12 @@
             "properties": {
               "command": {
                 "enum": [
-                  "ITEM_REVIEW_FIRST",
-                  "ITEM_REVIEW_FINAL"
+                  "ITEM_REVIEW_FIRST"
                 ]
               }
             },
             "required": [
+              "itemId",
               "reviewDecision"
             ],
             "not": {
@@ -3874,7 +4854,27 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -3884,13 +4884,89 @@
             "properties": {
               "command": {
                 "enum": [
-                  "ITEM_PUBLISH",
-                  "ITEM_UNPUBLISH",
-                  "ITEM_ARCHIVE"
+                  "ITEM_REVIEW_FINAL"
                 ]
               }
             },
             "required": [
+              "itemId",
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_PUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
               "reasonCode"
             ],
             "not": {
@@ -3937,7 +5013,191 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_UNPUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_ARCHIVE"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -5897,17 +7157,31 @@
           },
           "gender": {
             "type": "string",
-            "enum": ["MASCULINE", "FEMININE", "NEUTER"],
+            "enum": [
+              "MASCULINE",
+              "FEMININE",
+              "NEUTER"
+            ],
             "description": "Grammatical gender (B4 morphology ribbon). Required for fr-* NOUN rows; French uses MASCULINE/FEMININE."
           },
           "number": {
             "type": "string",
-            "enum": ["SINGULAR", "PLURAL"],
+            "enum": [
+              "SINGULAR",
+              "PLURAL"
+            ],
             "description": "Grammatical number (B4 morphology ribbon). Required for fr-* NOUN rows (citation SINGULAR unless the lemma is plural-only)."
           },
           "grammaticalCase": {
             "type": "string",
-            "enum": ["NOMINATIVE", "ACCUSATIVE", "DATIVE", "GENITIVE", "INSTRUMENTAL", "PREPOSITIONAL"],
+            "enum": [
+              "NOMINATIVE",
+              "ACCUSATIVE",
+              "DATIVE",
+              "GENITIVE",
+              "INSTRUMENTAL",
+              "PREPOSITIONAL"
+            ],
             "description": "Grammatical case (B4 morphology ribbon). French rows omit it; German nouns carry it when declined."
           },
           "conjugation": {
@@ -6063,17 +7337,31 @@
           },
           "gender": {
             "type": "string",
-            "enum": ["MASCULINE", "FEMININE", "NEUTER"],
+            "enum": [
+              "MASCULINE",
+              "FEMININE",
+              "NEUTER"
+            ],
             "description": "Grammatical gender (B4 morphology ribbon)."
           },
           "number": {
             "type": "string",
-            "enum": ["SINGULAR", "PLURAL"],
+            "enum": [
+              "SINGULAR",
+              "PLURAL"
+            ],
             "description": "Grammatical number (B4 morphology ribbon)."
           },
           "grammaticalCase": {
             "type": "string",
-            "enum": ["NOMINATIVE", "ACCUSATIVE", "DATIVE", "GENITIVE", "INSTRUMENTAL", "PREPOSITIONAL"],
+            "enum": [
+              "NOMINATIVE",
+              "ACCUSATIVE",
+              "DATIVE",
+              "GENITIVE",
+              "INSTRUMENTAL",
+              "PREPOSITIONAL"
+            ],
             "description": "Grammatical case (B4 morphology ribbon)."
           },
           "conjugation": {

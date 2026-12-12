@@ -87,14 +87,12 @@ import {
   M1014_EVENT_EXPECTED_CHANGE_DESCRIPTORS,
   M1014_EVENT_EXPECTED_SEMANTIC_SHA256,
   M1014_GAMIFICATION_SOCIAL_PROMOTION_ID,
-  M1014_NEW_EVENT_NAMES,
   M1014_OPENAPI_EXPECTED_CHANGE_DESCRIPTORS,
   M1014_OPENAPI_EXPECTED_SEMANTIC_SHA256,
   M1014_SOURCE_CONTRACT_BASELINE_REF,
   M1015_B26_EXPECTED_CHANGE_DESCRIPTORS,
   M1015_B26_EXPECTED_SEMANTIC_SHA256,
   M1015_COMMERCE_PROMOTION_ID,
-  M1015_EVENT_NAMES,
   M1015_EVENT_EXPECTED_CHANGE_DESCRIPTORS,
   M1015_EVENT_EXPECTED_SEMANTIC_SHA256,
   M1015_OPENAPI_GATEWAY_BASELINE_OPERATION_COUNT,
@@ -116,7 +114,8 @@ import {
   M2001_GATEWAY_EXECUTION_TARGET_PROMOTION_ID,
   M2001_OPENAPI_DESCRIPTOR_SET_SHA256,
   M2001_OPENAPI_EXPECTED_CHANGE_DESCRIPTORS,
-  M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256,
+  M2001_DEV_REPAIR_SOURCE_REF,
+  M2001_DEV_REPAIRED_OPENAPI_SHA256,
   M2001_OPENAPI_SOURCE_SEMANTIC_SHA256,
   M1017_PRIVACY_ANALYTICS_AUDIT_PROMOTION_ID,
   M1016_SOURCE_CONTRACT_BASELINE_REF,
@@ -155,7 +154,6 @@ import {
 } from '../../scripts/contracts/compatibility-git-baseline.mjs';
 import { validateEventCatalog } from '../../scripts/contracts/validate-contracts.mjs';
 import { schemaToTs } from '../../scripts/contracts/schema-utils.mjs';
-import { M1018_IAM_CANONICAL_EVENT_GOVERNANCE } from '../../scripts/contracts/event-catalog-policy.mjs';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const openApiPath = path.join(root, 'packages', 'contracts', 'openapi', 'v1', 'openapi.json');
@@ -861,7 +859,17 @@ test('Git compatibility adds the fixed governance freeze when the historical bas
 
   const synchronizedCatalogDrift = structuredClone(eventCatalog);
   const canonicalEvents = synchronizedCatalogDrift.events.filter((event) => event.status === 'CANONICAL_D2');
-  assert.equal(canonicalEvents.length, 7 + M1008_CONTENT_EVENT_NAMES.length + 2 + 3 + M1014_NEW_EVENT_NAMES.length + M1015_EVENT_NAMES.length + M1016_EVENT_NAMES.length + 5 + Object.keys(M1018_IAM_CANONICAL_EVENT_GOVERNANCE).length);
+  const historicalCatalog = gitJson(
+    REQUIRED_M2001_SOURCE_CONTRACT_BASELINE_REF,
+    'packages/contracts/events/v1/catalog.json',
+  );
+  const historicalCanonicalNames = historicalCatalog.events
+    .filter((event) => event.status === 'CANONICAL_D2')
+    .map((event) => event.eventName);
+  assert.deepEqual(
+    canonicalEvents.map((event) => event.eventName).sort(),
+    [...historicalCanonicalNames, 'learning.report.ready.v1'].sort(),
+  );
   for (const canonical of canonicalEvents) {
     canonical['x-p1r-governance'].producer.service = 'audit-service';
     canonical['x-p1r-governance'].producer.dataOwner = 'audit-service';
@@ -2059,8 +2067,10 @@ function runM1018OpenApiPromotionWithMutation({ mutateOpenApi } = {}) {
   return { openApiChanges, compatible: openApiChanges.length === 0 };
 }
 
+const gatewayDevRepairSource = gitJson(M2001_DEV_REPAIR_SOURCE_REF, 'packages/contracts/openapi/v1/openapi.json');
+
 function m2001ExpectedOpenApiProjection(approved = openApi) {
-  const projection = buildM2001OpenApiExpectedProjection(m2001SourceOpenApi, approved, m2001Allowance);
+  const projection = buildM2001OpenApiExpectedProjection(m2001SourceOpenApi, approved, m2001Allowance, gatewayDevRepairSource);
   assert.ok(projection, 'frozen-source M2-001 Gateway execution-target projection must be constructible');
   return projection;
 }
@@ -2070,6 +2080,7 @@ function runM2001OpenApiPromotionWithMutation({ mutateOpenApi } = {}) {
   mutateOpenApi?.(mutatedOpenApi);
   const openApiChanges = compareContracts('openapi', m2001SourceOpenApi, mutatedOpenApi, {
     allowance: m2001Allowance,
+    gatewayDevRepairSource,
   });
   return { openApiChanges, compatible: openApiChanges.length === 0 };
 }
@@ -3301,7 +3312,7 @@ test('M1-018 exact OpenAPI API-repair projection is source-derived and descripto
   assert.deepEqual(runM1018OpenApiPromotionWithMutation(), { openApiChanges: [], compatible: true });
 });
 
-test('M2-001 Gateway root-and-health projection is source-derived and descriptor-bound', () => {
+test('Gateway compatibility retains the historical M2-001 boundary and projects the scoped dev repair', () => {
   assert.deepEqual(validateM2001CompatibilityPolicy(gatewayBoundaryContract), []);
   assert.equal(m2001Allowance.id, M2001_GATEWAY_EXECUTION_TARGET_PROMOTION_ID);
   assert.equal(m2001Allowance.sourceContractBaseline, REQUIRED_M2001_SOURCE_CONTRACT_BASELINE_REF);
@@ -3312,7 +3323,7 @@ test('M2-001 Gateway root-and-health projection is source-derived and descriptor
   const projection = m2001ExpectedOpenApiProjection();
   assert.deepEqual(projection, openApi);
   assert.equal(stableGovernanceSha256(m2001SourceOpenApi), M2001_OPENAPI_SOURCE_SEMANTIC_SHA256);
-  assert.equal(stableGovernanceSha256(projection), M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256);
+  assert.equal(stableGovernanceSha256(projection), M2001_DEV_REPAIRED_OPENAPI_SHA256);
   const descriptors = compareM2001OpenApiDescriptors(m2001SourceOpenApi, openApi);
   assert.deepEqual(
     descriptors.map((change) => [change.location, change.reason]),
@@ -3324,6 +3335,9 @@ test('M2-001 Gateway root-and-health projection is source-derived and descriptor
 
 test('M2-001 Gateway execution-target promotion rejects root, owner, target and unavailable-operation drift', () => {
   const mutations = [
+    ['repaired report share loses its required key', (document) => {
+      document.paths['/api/v1/learning/reports/{reportType}/shares'].post['x-idempotency'].required = false;
+    }],
     ['extra public route', (document) => {
       document.paths['/api/v1/m2-001-injected'] = { get: { responses: { 200: { description: 'injected' } } } };
     }],
@@ -3351,7 +3365,10 @@ test('M2-001 Gateway execution-target promotion rejects root, owner, target and 
 
   const sourceSpoof = structuredClone(m2001SourceOpenApi);
   sourceSpoof['x-m2-001-source-spoof'] = true;
-  assert.equal(buildM2001OpenApiExpectedProjection(sourceSpoof, openApi, m2001Allowance), undefined);
+  assert.equal(buildM2001OpenApiExpectedProjection(sourceSpoof, openApi, m2001Allowance, gatewayDevRepairSource), undefined);
+  const repairSourceSpoof = structuredClone(gatewayDevRepairSource);
+  repairSourceSpoof['x-injected'] = true;
+  assert.equal(buildM2001OpenApiExpectedProjection(m2001SourceOpenApi, openApi, m2001Allowance, repairSourceSpoof), undefined);
   for (const mutatePolicy of [
     (policy) => { policy.executionTargetPolicy.compatibilityPromotion.sourceContractBaseline = 'f'.repeat(40); },
     (policy) => { policy.executionTargetPolicy.compatibilityPromotion.previousPromotion = 'P1R-M1-017'; },

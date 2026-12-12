@@ -2488,6 +2488,113 @@
         }
       }
     },
+    "/api/v1/learning/reports/{reportType}/shares": {
+      "post": {
+        "tags": [
+          "b2-mastery"
+        ],
+        "operationId": "issueLearningReportShare",
+        "summary": "签发学习报告只读分享",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-idempotency": {
+          "required": true,
+          "strategy": "owner-report-share-ref",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "同一认证主体、租户与键，且报告类型和日期语义一致时，保留已存公开快照、首次随机引用和精确 expiresAt；响应只回放原始签发回执（ref、expiresAt、publicPath、status=ACTIVE），不在响应体中返回快照。该分享之后撤销或过期仍回放这份原始签发回执。键按 ASCII 大小写敏感区分。日期省略记为 ABSENT，缺省日期的重试跨过午夜仍回到原窗口；显式日期按解析后的日历日绑定。同键但报告类型或日期语义不同时返回 HTTP 409，且不改写已存快照。缺失或非法 Idempotency-Key 在耐久写入前返回 HTTP 400。"
+        },
+        "parameters": [
+          {
+            "name": "reportType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAILY",
+                "WEEKLY"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "回执只含 ref、expiresAt、publicPath 和原始签发 status=ACTIVE。相同 Idempotency-Key 且请求绑定一致时回放首次引用和精确 expiresAt，并保留已存快照；撤销或过期后仍是这份原始签发回执。"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/report-shares/{ref}/revoke": {
+      "post": {
+        "tags": [
+          "b2-mastery"
+        ],
+        "operationId": "revokeLearningReportShare",
+        "summary": "撤销自己签发的学习报告分享",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-idempotency": {
+          "required": true,
+          "strategy": "owner-revoke-share",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "同一认证主体、租户与键且引用一致时回放首次撤销回执（ref、status=REVOKED、revokedAt）。同键用于不同引用返回 HTTP 409。缺失或非法 Idempotency-Key 在耐久写入前返回 HTTP 400。他人引用对调用方呈现为 404，不泄露存在性。"
+        },
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
     "/api/v1/mastery/share-assets": {
       "post": {
         "tags": [

@@ -63,8 +63,9 @@ function compileFixture(source) {
 
 test('generated types are required M1-013 public promotion evidence', () => {
   assert.equal(policy.compatibilityPromotion.scope, 'OPENAPI_EVENT_GOVERNANCE_B26_STATIC');
-  assert.equal(policy.compatibilityPromotion.canonicalRoutes.length, 13);
-  const routeByOperation = new Map(policy.compatibilityPromotion.canonicalRoutes.map((route) => [route.operationId, route]));
+  const routes = [...policy.compatibilityPromotion.canonicalRoutes, ...policy.postPromotionCanonicalRoutes];
+  assert.equal(routes.length, 13);
+  const routeByOperation = new Map(routes.map((route) => [route.operationId, route]));
   for (const operationId of [
     'listB10LearningReviewQueue', 'completeB10LearningReview', 'getB10LearningMasteryProjection',
     'getB10LearningPlan', 'getB10LearningToday', 'reorderB10LearningPlan', 'completeB10LearningTask',

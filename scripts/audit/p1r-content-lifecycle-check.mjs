@@ -168,33 +168,52 @@ const COMMANDS = [
 ];
 const COMMAND_REQUEST_BASE_FIELDS = ['command', 'contentCode', 'expectedStateVersion'];
 const COMMAND_REQUEST_PROPERTIES = [
-  'command', 'contentCode', 'expectedStateVersion', 'targetVersionNumber', 'reasonCode',
-  'content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId',
+  ...COMMAND_REQUEST_BASE_FIELDS, 'targetVersionNumber', 'reasonCode', 'content',
+  'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId', 'lexeme',
+  'pronunciation', 'lexemeId', 'item', 'itemId', 'targetType', 'targetRef', 'cohort',
 ];
+
+// R1 added lexeme and item commands to the public request. The earlier content
+// version state machine above still governs only the original lifecycle.
+function commandFields(required, allowed = required) {
+  return { required, allowed: [...COMMAND_REQUEST_BASE_FIELDS, ...allowed] };
+}
+
 const B9_COMMAND_FIELD_POLICY = {
-  CREATE_DRAFT: { required: ['content'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'content'] },
-  SAVE_DRAFT: { required: ['content'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'content'] },
-  VALIDATE_DRAFT: { required: [], allowed: ['command', 'contentCode', 'expectedStateVersion'] },
-  SUBMIT_REVIEW: { required: [], allowed: ['command', 'contentCode', 'expectedStateVersion'] },
-  REVIEW_FIRST: { required: ['reviewDecision'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'reviewDecision', 'reviewNote'] },
-  REVIEW_FINAL: { required: ['reviewDecision'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'reviewDecision', 'reviewNote'] },
-  PUBLISH: { required: ['targetVersionNumber'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'targetVersionNumber'] },
-  SCHEDULE_PUBLISH: { required: ['schedule'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'schedule'] },
-  CANCEL_SCHEDULED_PUBLISH: { required: ['scheduledPublishTaskId'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'scheduledPublishTaskId', 'reasonCode'] },
-  UNPUBLISH: { required: ['reasonCode'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'reasonCode'] },
-  ROLLBACK: { required: ['targetVersionNumber', 'reasonCode'], allowed: ['command', 'contentCode', 'expectedStateVersion', 'targetVersionNumber', 'reasonCode'] },
+  CREATE_DRAFT: commandFields(['content']),
+  SAVE_DRAFT: commandFields(['content'], ['targetVersionNumber', 'content']),
+  VALIDATE_DRAFT: commandFields([]),
+  SUBMIT_REVIEW: commandFields([]),
+  REVIEW_FIRST: commandFields(['reviewDecision'], ['reviewDecision', 'reviewNote']),
+  REVIEW_FINAL: commandFields(['reviewDecision'], ['reviewDecision', 'reviewNote']),
+  PUBLISH: commandFields(['targetVersionNumber']),
+  SCHEDULE_PUBLISH: commandFields(['schedule'], ['schedule', 'targetType', 'targetRef', 'reasonCode', 'cohort']),
+  CANCEL_SCHEDULED_PUBLISH: commandFields(['scheduledPublishTaskId'], ['scheduledPublishTaskId', 'reasonCode']),
+  UNPUBLISH: commandFields(['reasonCode']),
+  ROLLBACK: commandFields(['targetVersionNumber', 'reasonCode']),
+  LEXEME_UPSERT: commandFields(['lexeme'], ['lexemeId', 'lexeme']),
+  LEXEME_SUBMIT_REVIEW: commandFields(['lexemeId']),
+  LEXEME_REVIEW_FIRST: commandFields(['lexemeId', 'reviewDecision'], ['lexemeId', 'reviewDecision', 'reviewNote']),
+  LEXEME_REVIEW_FINAL: commandFields(['lexemeId', 'reviewDecision'], ['lexemeId', 'reviewDecision', 'reviewNote']),
+  LEXEME_PUBLISH: commandFields(['lexemeId', 'reasonCode']),
+  LEXEME_UNPUBLISH: commandFields(['lexemeId', 'reasonCode']),
+  LEXEME_ARCHIVE: commandFields(['lexemeId', 'reasonCode']),
+  LEXEME_PRONUNCIATION_UPSERT: commandFields(['lexemeId', 'pronunciation']),
+  LEXEME_PRONUNCIATION_QC: commandFields(['lexemeId', 'pronunciation'], ['lexemeId', 'pronunciation', 'reasonCode']),
+  ITEM_UPSERT: commandFields(['item'], ['itemId', 'item']),
+  ITEM_SUBMIT_REVIEW: commandFields(['itemId']),
+  ITEM_REVIEW_FIRST: commandFields(['itemId', 'reviewDecision'], ['itemId', 'reviewDecision', 'reviewNote']),
+  ITEM_REVIEW_FINAL: commandFields(['itemId', 'reviewDecision'], ['itemId', 'reviewDecision', 'reviewNote']),
+  ITEM_PUBLISH: commandFields(['itemId', 'reasonCode']),
+  ITEM_UNPUBLISH: commandFields(['itemId', 'reasonCode']),
+  ITEM_ARCHIVE: commandFields(['itemId', 'reasonCode']),
 };
-const B9_COMMAND_ONE_OF = [
-  { commands: ['CREATE_DRAFT', 'SAVE_DRAFT'], required: ['content'], forbidden: ['targetVersionNumber', 'reasonCode', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['VALIDATE_DRAFT'], required: [], forbidden: ['targetVersionNumber', 'reasonCode', 'content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['SUBMIT_REVIEW'], required: [], forbidden: ['targetVersionNumber', 'reasonCode', 'content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['REVIEW_FIRST', 'REVIEW_FINAL'], required: ['reviewDecision'], forbidden: ['targetVersionNumber', 'reasonCode', 'content', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['PUBLISH'], required: ['targetVersionNumber'], forbidden: ['reasonCode', 'content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['SCHEDULE_PUBLISH'], required: ['schedule'], forbidden: ['targetVersionNumber', 'reasonCode', 'content', 'reviewDecision', 'reviewNote', 'scheduledPublishTaskId'] },
-  { commands: ['CANCEL_SCHEDULED_PUBLISH'], required: ['scheduledPublishTaskId'], forbidden: ['targetVersionNumber', 'content', 'reviewDecision', 'reviewNote', 'schedule'] },
-  { commands: ['UNPUBLISH'], required: ['reasonCode'], forbidden: ['targetVersionNumber', 'content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-  { commands: ['ROLLBACK'], required: ['targetVersionNumber', 'reasonCode'], forbidden: ['content', 'reviewDecision', 'reviewNote', 'schedule', 'scheduledPublishTaskId'] },
-];
+const B9_COMMAND_NAMES = Object.keys(B9_COMMAND_FIELD_POLICY);
+const B9_COMMAND_ONE_OF = Object.entries(B9_COMMAND_FIELD_POLICY).map(([command, policy]) => ({
+  commands: [command],
+  required: policy.required,
+  forbidden: COMMAND_REQUEST_PROPERTIES.filter((field) => !policy.allowed.includes(field)),
+}));
 const ACTOR_CLASSES = [
   { name: 'EDITOR', commands: ['CREATE_DRAFT', 'SAVE_DRAFT', 'VALIDATE_DRAFT', 'SUBMIT_REVIEW'], separation: ['CANNOT_REVIEW_OWN_SUBMISSION', 'CANNOT_RELEASE_OWN_SUBMISSION'] },
   { name: 'FIRST_REVIEWER', commands: ['REVIEW_FIRST'], separation: ['MUST_DIFFER_FROM_EDITOR', 'MUST_DIFFER_FROM_FINAL_REVIEWER', 'CANNOT_RELEASE_OWN_REVIEW'] },
@@ -585,7 +604,7 @@ function exactForbiddenConstraint(errors, actual, forbidden, label) {
 
 function checkCommandOneOf(request, errors) {
   const branches = request && request.oneOf;
-  add(errors, Array.isArray(branches) && branches.length === B9_COMMAND_ONE_OF.length, 'B9 command oneOf must contain exactly nine closed discriminator branches');
+  add(errors, Array.isArray(branches) && branches.length === B9_COMMAND_ONE_OF.length, 'B9 command oneOf must contain one closed discriminator branch per supported command');
   if (!Array.isArray(branches)) return;
   const coveredCommands = [];
   for (const [index, branch] of branches.entries()) {
@@ -601,7 +620,7 @@ function checkCommandOneOf(request, errors) {
     exact(errors, branch.required || [], spec.required, label + ' required fields');
     exactForbiddenConstraint(errors, branch.not, spec.forbidden, label + ' forbidden fields');
   }
-  const expectedCommands = COMMANDS.map(function (command) { return command.name; }).sort();
+  const expectedCommands = B9_COMMAND_NAMES.slice().sort();
   exact(errors, coveredCommands.slice().sort(), expectedCommands, 'B9 command oneOf discriminator coverage');
   add(errors, new Set(coveredCommands).size === coveredCommands.length, 'B9 command oneOf must not duplicate a command discriminator');
 }
@@ -726,7 +745,7 @@ function checkB9(policy, b9, b9Shared, catalog, errors) {
   const request = schema(b9, 'B9ContentCommandRequest');
   add(errors, request && request.additionalProperties === false, 'B9 content command request must be a closed object');
   const commandNames = (request && request.properties && request.properties.command && request.properties.command.enum) || [];
-  exact(errors, commandNames.slice().sort(), COMMANDS.map(function (command) { return command.name; }).sort(), 'B9 content command enum');
+  exact(errors, commandNames.slice().sort(), B9_COMMAND_NAMES.slice().sort(), 'B9 content command enum');
   add(errors, !commandNames.includes('VALIDATE'), 'B9 must use VALIDATE_DRAFT rather than ambiguous VALIDATE');
   exact(errors, request && request.required, COMMAND_REQUEST_BASE_FIELDS, 'B9 content command base required fields');
   exact(errors, Object.keys(request && request.properties || {}), COMMAND_REQUEST_PROPERTIES, 'B9 content command property set');

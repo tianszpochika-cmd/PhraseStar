@@ -102,6 +102,7 @@ import {
   M1018_B26_STATIC_POLICY_SEMANTIC_SHA256,
   isValidM1018PromotionAllowance,
   M2001_GATEWAY_EXECUTION_TARGET_PROMOTION_ID,
+  M2001_DEV_REPAIR_SOURCE_REF,
   M2001_SOURCE_CONTRACT_BASELINE_REF,
   M2001_OPENAPI_SOURCE_SEMANTIC_SHA256,
   M2001_PROMOTION_ALLOWANCE_KEYS,
@@ -1874,6 +1875,9 @@ export function runGitBaselineCompatibility({
   const gatewayExecutionSourceContractBaseline = useM2001Promotion
     ? loadM2001SourceContractBaseline(gatewayExecutionPromotion, git)
     : undefined;
+  const gatewayDevRepairSource = useM2001Promotion
+    ? JSON.parse(git(['show', M2001_DEV_REPAIR_SOURCE_REF + ':' + contractPaths.openapi]))
+    : undefined;
   const immutableBaselineIntegrityChanges = needsEventGovernance
     ? [
       ...compareContracts('events', sourceContractBaseline.catalog, immutableGovernanceBaseline.catalog),
@@ -2148,7 +2152,7 @@ export function runGitBaselineCompatibility({
           'openapi',
           gatewayExecutionSourceContractBaseline.openapi,
           current,
-          { allowance: gatewayExecutionPromotion },
+          { allowance: gatewayExecutionPromotion, gatewayDevRepairSource },
         ),
       ];
       const uniqueChanges = new Map();

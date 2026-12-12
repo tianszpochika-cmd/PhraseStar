@@ -19,6 +19,7 @@ import {
   M2001_APPROVED_ADDITIVE_NODES,
   M2001_OPENAPI_EXPECTED_CHANGE_DESCRIPTORS,
   M2001_SOURCE_CONTRACT_BASELINE_REF,
+  M2001_DEV_REPAIR_SOURCE_REF,
 } from '../../scripts/contracts/compatibility-diff.mjs';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
@@ -31,6 +32,11 @@ const m2001SourceCanonical = JSON.parse(execFileSync(
   { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
 ));
 const m2001Allowance = fragment[extension].executionTargetPolicy.compatibilityPromotion;
+const gatewayDevRepairSource = JSON.parse(execFileSync(
+  'git',
+  ['show', M2001_DEV_REPAIR_SOURCE_REF + ':packages/contracts/openapi/v1/openapi.json'],
+  { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+));
 
 function fixture() {
   return {
@@ -77,36 +83,37 @@ function assertMutationFails(mutate, expected, { syncProjection = true } = {}) {
 function m2001CompatibilityChanges(mutate) {
   const current = structuredClone(canonical);
   mutate(current);
-  return compareContracts('openapi', m2001SourceCanonical, current, { allowance: m2001Allowance });
+  return compareContracts('openapi', m2001SourceCanonical, current, { allowance: m2001Allowance, gatewayDevRepairSource });
 }
 
 test('Gateway contract audit passes the dedicated fragment and exact canonical projection', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
   assert.deepEqual(report.errors, []);
-  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 39);
-  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 39);
+  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 41);
+  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 41);
   assert.deepEqual(REVIEWED_INTERNAL_OPERATION_ADDITIONS, [
     'getIamLearningConsentFact',
     'matchB10AssessmentAttemptBinding',
     'bindB9PublishedReading',
     'scoreB10AssessmentContentSnapshot',
+    'getB10ProtectedReadingActivities',
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 75,
-    publicOperationCount: 404,
-    coveredPublicOperationCount: 404,
+    publicOperationCount: 406,
+    coveredPublicOperationCount: 406,
     publicCoverageErrorCount: 0,
     executionPlanCount: 75,
-    executionProjectionCount: 209,
-    availableExecutionOperationCount: 226,
-    unavailableExecutionOperationCount: 178,
+    executionProjectionCount: 212,
+    availableExecutionOperationCount: 229,
+    unavailableExecutionOperationCount: 177,
     executionTargetPlanDigest: FROZEN_EXECUTION_TARGET_PLAN_SHA256,
-    internalOperationCount: 70,
-    externalDeniedInternalOperationCount: 70,
+    internalOperationCount: 71,
+    externalDeniedInternalOperationCount: 71,
     canonicalProjectionMatches: true,
   });
-  assert.equal(report.summary.executionTargetPlanDigest, 'f6e9cb48732fd64abd8a89f5f7d9c1dd6892981c13722a0def638343ea5fb80d');
+  assert.equal(report.summary.executionTargetPlanDigest, '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e');
 });
 
 test('Gateway execution targets cannot drift to a different upstream owner or controller path', () => {
@@ -121,12 +128,12 @@ test('Gateway execution targets cannot drift to a different upstream owner or co
   }, /execution target plan digest drifted/);
 });
 
-test('M2-001 health identity is Gateway-owned and the compatibility projection permits exactly two scalar corrections plus the root plus reviewed additive nodes', () => {
+test('M2-001 health identity remains Gateway-owned in the scoped dev repair projection', () => {
   assert.equal(m2001Allowance.scope, 'OPENAPI_GATEWAY_ROOT_AND_HEALTH_IDENTITY_ONLY');
   assert.equal(canonical.paths['/api/v1/health'].get.operationId, 'getHealth');
   assert.equal(canonical.paths['/api/v1/health'].get.summary, '读取 API Gateway 健康状态');
   assert.equal(canonical.components.schemas.HealthData.properties.service.const, 'api-gateway');
-  const projection = buildM2001OpenApiExpectedProjection(m2001SourceCanonical, canonical, m2001Allowance);
+  const projection = buildM2001OpenApiExpectedProjection(m2001SourceCanonical, canonical, m2001Allowance, gatewayDevRepairSource);
   assert.deepEqual(projection, canonical);
   assert.deepEqual(
     compareM2001OpenApiDescriptors(m2001SourceCanonical, canonical).map((change) => [change.location, change.reason]),
@@ -302,14 +309,14 @@ test('M1-016 notification operations cannot be exposed under the public prefix',
 test('M1-017 has exactly eight public and nine internal operations with exact owner, security and authorization', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
-  assert.equal(report.summary.publicOperationCount, 404);
+  assert.equal(report.summary.publicOperationCount, 406);
   assert.equal(report.summary.routeRuleCount, 75);
   assert.equal(report.summary.executionPlanCount, 75);
-  assert.equal(report.summary.executionProjectionCount, 209);
-  assert.equal(report.summary.availableExecutionOperationCount, 226);
-  assert.equal(report.summary.unavailableExecutionOperationCount, 178);
-  assert.equal(report.summary.internalOperationCount, 70);
-  assert.equal(report.summary.executionTargetPlanDigest, 'f6e9cb48732fd64abd8a89f5f7d9c1dd6892981c13722a0def638343ea5fb80d');
+  assert.equal(report.summary.executionProjectionCount, 212);
+  assert.equal(report.summary.availableExecutionOperationCount, 229);
+  assert.equal(report.summary.unavailableExecutionOperationCount, 177);
+  assert.equal(report.summary.internalOperationCount, 71);
+  assert.equal(report.summary.executionTargetPlanDigest, '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e');
 });
 
 test('M1-017 public operations cannot weaken owner or authorization', () => {
@@ -348,12 +355,12 @@ test('M1-017 internal operations cannot be exposed under the public prefix', () 
   }, /M1-017 internal operation route must not be exposed publicly/);
 });
 
-test('one extra public operationId fails the reviewed 404 lock', () => {
+test('one extra public operationId fails the reviewed 406 lock', () => {
   assertMutationFails((document, canonicalOpenApi) => {
     const extra = structuredClone(canonicalOpenApi.paths['/api/v1/learning/plans/current']);
     extra.get.operationId = 'extraPublicOperation';
     canonicalOpenApi.paths['/api/v1/learning/plans/current-extra'] = extra;
-  }, /public operation baseline drift: expected 404, got 405/);
+  }, /public operation baseline drift: expected 406, got 407/);
 });
 
 test('internal inventory cannot replace a reviewed operation id', () => {

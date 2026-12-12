@@ -38,6 +38,14 @@ const m1016AddedExternalListOperations = [
   },
 ];
 
+const laterCursorLists = [
+  ['/api/v1/admin/recovery/sagas/unfinished', 'listUnfinishedSagas'],
+  ['/api/v1/assessment/mistakes', 'listAssessmentMistakes'],
+  ['/api/v1/admin/learners/search', 'listAdminLearnerSubjects'],
+  ['/api/v1/iam/accounts/locked', 'listB8LockedAccounts'],
+  ['/api/v1/admin/ops/risk/cases', 'listAdminRiskCases'],
+];
+
 function canonicalFixture() {
   const document = structuredClone(openApi);
   for (const [route, pathItem] of Object.entries(document.paths)) {
@@ -108,8 +116,14 @@ test('canonical external API fixture passes the P1R governance gate', () => {
     task: 'P1R-M1-016',
     canonical: true,
   })));
-  assert.equal(report.summary.listOperationCount, preM1016ExternalListOperationCount + m1016AddedExternalListOperations.length);
-  assert.equal(report.summary.cursorPaginatedOperationCount, preM1016CursorPaginatedOperationCount + m1016AddedExternalListOperations.length);
+  for (const [route, id] of laterCursorLists) {
+    const operation = document.paths[route]?.get;
+    assert.equal(operation?.operationId, id);
+    assert.equal(operation?.['x-pagination']?.mode, 'cursor');
+  }
+  const additions = m1016AddedExternalListOperations.length + laterCursorLists.length;
+  assert.equal(report.summary.listOperationCount, preM1016ExternalListOperationCount + additions);
+  assert.equal(report.summary.cursorPaginatedOperationCount, preM1016CursorPaginatedOperationCount + additions);
 });
 
 test('missing canonical error response and correlation headers fail closed', () => {

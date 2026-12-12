@@ -2873,6 +2873,43 @@
             "type": "integer",
             "minimum": 0
           },
+          "latestVerifiedVocabularyReview": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "itemId",
+              "scoreBucket",
+              "effectiveQuality",
+              "dueAt",
+              "completedAt"
+            ],
+            "description": "Most recent server-graded vocabulary review for the authenticated learner, omitted when there is no verified receipt.",
+            "properties": {
+              "itemId": {
+                "type": "string"
+              },
+              "scoreBucket": {
+                "type": "string",
+                "enum": [
+                  "FULL",
+                  "ZERO"
+                ]
+              },
+              "effectiveQuality": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "dueAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
           "last7DaysMasteryRate": {
             "type": "number",
             "minimum": 0,

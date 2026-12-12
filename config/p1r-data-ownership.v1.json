@@ -785,7 +785,7 @@
       {
         "service": "learning-service",
         "path": "services/learning-service/src/main/resources/db/migration",
-        "fileCount": 14
+        "fileCount": 16
       },
       {
         "service": "assessment-service",
