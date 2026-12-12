@@ -26,6 +26,7 @@
 
 ## 按任务的阅读路径
 
+- **了解实际能用的功能**：[功能盘点与本机复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md)汇总四端浏览器观察、功能覆盖、Grok 交接和仍待复验的环节。
 - **接手本分支开发**：[当前进度](06-design/v2-980plus/redesign/CURRENT-PROGRESS.md) → [根交接](../CURRENT-HANDOFF.md) → [R1 卡计划](06-design/v2-980plus/redesign/dev-plan-R1.md) → [文档治理](00-vision/document-governance.md) → [v2 设计](06-design/v2-980plus/README.md) → [目标架构](02-architecture/v2-microservices-architecture.md)。
 - **查任务与验收状态**：从[迭代 2 当前进度](06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)进入[状态总览](STATUS.md)和具名 R1 卡证据，核对提交与环境；[P1R 台账](../requirements/backlog/v2-phase1-rebaseline/02-编号任务台账.md)只保留原计划状态，不是本分支任务队列。
 - **改接口或数据结构**：先看 [05-api/](05-api/README.md) 与 `packages/contracts/`，并判断是否需要新增 ADR。

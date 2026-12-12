@@ -1,0 +1,1353 @@
+{
+  "date": "2026-12-11",
+  "environment": "local Docker on dev at b714ef84, working tree changes present",
+  "services": [
+    {
+      "name": "api-gateway",
+      "ready": true
+    },
+    {
+      "name": "iam-service",
+      "ready": true
+    },
+    {
+      "name": "learner-service",
+      "ready": true
+    },
+    {
+      "name": "content-service",
+      "ready": true
+    },
+    {
+      "name": "assessment-service",
+      "ready": true
+    },
+    {
+      "name": "learning-service",
+      "ready": true
+    },
+    {
+      "name": "workflow-service",
+      "ready": true
+    },
+    {
+      "name": "media-service",
+      "ready": true
+    },
+    {
+      "name": "audit-service",
+      "ready": true
+    },
+    {
+      "name": "notification-service",
+      "ready": true
+    },
+    {
+      "name": "gamification-service",
+      "ready": true
+    },
+    {
+      "name": "commerce-service",
+      "ready": true
+    },
+    {
+      "name": "social-service",
+      "ready": true
+    },
+    {
+      "name": "admin-ops-service",
+      "ready": true
+    },
+    {
+      "name": "analytics-service",
+      "ready": true
+    }
+  ],
+  "frontendTests": {
+    "official-site": {
+      "tests": 57,
+      "pass": 56,
+      "fail": 1
+    },
+    "learner-web": {
+      "tests": 243,
+      "pass": 243,
+      "fail": 0
+    },
+    "mobile": {
+      "tests": 692,
+      "pass": 692,
+      "fail": 0
+    },
+    "admin-web": {
+      "tests": 65,
+      "pass": 65,
+      "fail": 0
+    }
+  },
+  "p1r": {
+    "tests": 1499,
+    "pass": 1499,
+    "fail": 0
+  },
+  "officialSiteSSR": {
+    "http": 200,
+    "metrics": {
+      "courses": 1,
+      "plans": 0,
+      "downloads": 0
+    },
+    "facets": {
+      "courses": "ready",
+      "pricing": "ready",
+      "download": "empty",
+      "announcements": "empty",
+      "compliance": "empty"
+    },
+    "flags": {
+      "courses": {
+        "http": 200,
+        "coursePreparing": false,
+        "unpublishedCourse": false,
+        "pricingClosed": false,
+        "noPaymentEntrance": false,
+        "downloadClosed": false,
+        "noInstallEntry": false,
+        "binaryOrPurchase": false
+      },
+      "pricing": {
+        "http": 200,
+        "coursePreparing": false,
+        "unpublishedCourse": false,
+        "pricingClosed": true,
+        "noPaymentEntrance": true,
+        "downloadClosed": false,
+        "noInstallEntry": false,
+        "binaryOrPurchase": false
+      },
+      "download": {
+        "http": 200,
+        "coursePreparing": false,
+        "unpublishedCourse": false,
+        "pricingClosed": false,
+        "noPaymentEntrance": false,
+        "downloadClosed": true,
+        "noInstallEntry": true,
+        "binaryOrPurchase": false
+      }
+    }
+  },
+  "browser": {
+    "site": {
+      "uniqueEntries": 21,
+      "observations": 21,
+      "entries": [
+        {
+          "route": "/",
+          "openedAt": "/",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses",
+          "openedAt": "/courses",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/daily-words",
+          "openedAt": "/courses/daily-words",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/clear-grammar",
+          "openedAt": "/courses/clear-grammar",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/listening",
+          "openedAt": "/courses/listening",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/reading",
+          "openedAt": "/courses/reading",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/speaking",
+          "openedAt": "/courses/speaking",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses/writing",
+          "openedAt": "/courses/writing",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/pricing",
+          "openedAt": "/pricing",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/download",
+          "openedAt": "/download",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/announcements",
+          "openedAt": "/announcements",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/about",
+          "openedAt": "/about",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/compliance",
+          "openedAt": "/compliance",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/status",
+          "openedAt": "/status",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/privacy",
+          "openedAt": "/privacy",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/terms",
+          "openedAt": "/terms",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/minors",
+          "openedAt": "/minors",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/start",
+          "openedAt": "/start",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/help",
+          "openedAt": "/help",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/world",
+          "openedAt": "/world",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/method",
+          "openedAt": "/method",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        }
+      ],
+      "actions": [
+        {
+          "check": "首页试题答错与答对",
+          "passed": true
+        },
+        {
+          "check": "帮助搜索与问答展开",
+          "passed": true
+        },
+        {
+          "check": "公开课程与跳转注册",
+          "passed": true
+        }
+      ]
+    },
+    "web": {
+      "uniqueEntries": 35,
+      "observations": 35,
+      "entries": [
+        {
+          "route": "/",
+          "openedAt": "/home",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/support",
+          "openedAt": "/support",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/home",
+          "openedAt": "/home",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/onboarding",
+          "openedAt": "/onboarding",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/assessment",
+          "openedAt": "/assessment",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/today",
+          "openedAt": "/today",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/vocabulary",
+          "openedAt": "/vocabulary",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/learn/session",
+          "openedAt": "/learn/session",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/learn",
+          "openedAt": "/learn",
+          "http": null,
+          "errors": [
+            {
+              "method": "GET",
+              "path": "/api/v1/content/learner/DEMO-P5-VOCAB-A1",
+              "status": 404
+            }
+          ],
+          "pageErrors": 0
+        },
+        {
+          "route": "/practice",
+          "openedAt": "/practice",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/b2/report",
+          "openedAt": "/b2/report",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/reports/weakness",
+          "openedAt": "/reports/weakness",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/mistakes",
+          "openedAt": "/mistakes",
+          "http": null,
+          "errors": [
+            {
+              "method": "GET",
+              "path": "/api/v1/content/learner/DEMO-P5-VOCAB-A2",
+              "status": 404
+            }
+          ],
+          "pageErrors": 0
+        },
+        {
+          "route": "/messages",
+          "openedAt": "/messages",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/mastery",
+          "openedAt": "/mastery",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/plan-map",
+          "openedAt": "/plan-map",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/grammar",
+          "openedAt": "/grammar",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/writing",
+          "openedAt": "/writing",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/writing/practice",
+          "openedAt": "/writing/practice",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/listening",
+          "openedAt": "/listening",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/reading",
+          "openedAt": "/reading",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/reader",
+          "openedAt": "/reader",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/speaking",
+          "openedAt": "/speaking",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/world",
+          "openedAt": "/world",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/adult-gate",
+          "openedAt": "/onboarding",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/forbidden",
+          "openedAt": "/forbidden",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/commerce",
+          "openedAt": "/commerce",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/platform",
+          "openedAt": "/platform",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/courses",
+          "openedAt": "/courses",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/me",
+          "openedAt": "/settings/profile",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/settings",
+          "openedAt": "/settings/profile",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/share/reports/00000000000000000000000000000000",
+          "openedAt": "/share/reports/00000000000000000000000000000000",
+          "http": null,
+          "errors": [
+            {
+              "method": "GET",
+              "path": "/api/v1/public/learning/report-shares/[id]",
+              "status": 404
+            }
+          ],
+          "pageErrors": 0
+        },
+        {
+          "route": "/login",
+          "openedAt": "/login",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/register",
+          "openedAt": "/register",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/reset-password",
+          "openedAt": "/reset-password",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        }
+      ],
+      "actions": [
+        {
+          "check": "匿名访问受保护页面",
+          "passed": true,
+          "redirected": true
+        },
+        {
+          "check": "学员登录",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "check": "双周期报告与错题实际读取",
+          "passed": true
+        }
+      ]
+    },
+    "h5": {
+      "uniqueEntries": 33,
+      "observations": 35,
+      "entries": [
+        {
+          "route": "pages/home/home",
+          "openedAt": "pages/home/home",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/learn/learn",
+          "openedAt": "pages/learn/learn",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/practice/practice",
+          "openedAt": "pages/practice/practice",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b2-vocabulary/b2-vocabulary",
+          "openedAt": "pages/b2-vocabulary/b2-vocabulary",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b2-practice/b2-practice",
+          "openedAt": "pages/b2-practice/b2-practice",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b3-grammar/b3-grammar",
+          "openedAt": "pages/b3-grammar/b3-grammar",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b3-writing/b3-writing",
+          "openedAt": "pages/b3-writing/b3-writing",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b3-listening/b3-listening",
+          "openedAt": "pages/b3-listening/b3-listening",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b3-reading/b3-reading",
+          "openedAt": "pages/b3-reading/b3-reading",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b3-speaking/b3-speaking",
+          "openedAt": "pages/b3-speaking/b3-speaking",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b11-listening/b11-listening",
+          "openedAt": "pages/b11-listening/b11-listening",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b11-reading/b11-reading",
+          "openedAt": "pages/b11-reading/b11-reading",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b11-speaking/b11-speaking",
+          "openedAt": "pages/b11-speaking/b11-speaking",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/world/world",
+          "openedAt": "pages/world/world",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b5-commerce/b5-commerce",
+          "openedAt": "pages/b5-commerce/b5-commerce",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b6-platform/b6-platform",
+          "openedAt": "pages/b6-platform/b6-platform",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b4-games/b4-games",
+          "openedAt": "pages/b4-games/b4-games",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b4-social/b4-social",
+          "openedAt": "pages/b4-social/b4-social",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b4-avatar/b4-avatar",
+          "openedAt": "pages/b4-avatar/b4-avatar",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b4-offline/b4-offline",
+          "openedAt": "pages/b4-offline/b4-offline",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/profile/profile",
+          "openedAt": "pages/profile/profile",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/forbidden/forbidden",
+          "openedAt": "pages/forbidden/forbidden",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/onboarding/onboarding",
+          "openedAt": "pages/onboarding/onboarding",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/assessment/assessment",
+          "openedAt": "pages/assessment/assessment",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/today/today",
+          "openedAt": "pages/today/today",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/report-share/report-share",
+          "openedAt": "pages/report-share/report-share",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/b10-report/b10-report",
+          "openedAt": "pages/b10-report/b10-report",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/settings/settings",
+          "openedAt": "pages/settings/settings",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/devices/devices",
+          "openedAt": "pages/devices/devices",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/support/support",
+          "openedAt": "pages/support/support",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/login/login",
+          "openedAt": "pages/login/login",
+          "http": 200,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/register/register",
+          "openedAt": "pages/register/register",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "pages/reset-password/reset-password",
+          "openedAt": "pages/reset-password/reset-password",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        }
+      ],
+      "actions": [
+        {
+          "check": "匿名访问受保护页面",
+          "passed": true,
+          "redirected": true
+        },
+        {
+          "check": "学员登录",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "check": "双周期报告与错题实际读取",
+          "passed": true
+        }
+      ]
+    },
+    "admin": {
+      "uniqueEntries": 13,
+      "observations": 13,
+      "entries": [
+        {
+          "route": "/dashboard",
+          "openedAt": "/dashboard",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/content",
+          "openedAt": "/content",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/lexemes",
+          "openedAt": "/lexemes",
+          "http": null,
+          "errors": [
+            {
+              "method": "GET",
+              "path": "/api/v1/admin/content-commands/VOCAB-PHASE1",
+              "status": 404
+            }
+          ],
+          "pageErrors": 0
+        },
+        {
+          "route": "/items",
+          "openedAt": "/items",
+          "http": null,
+          "errors": [
+            {
+              "method": "GET",
+              "path": "/api/v1/admin/content-commands/VOCAB-PHASE1",
+              "status": 404
+            }
+          ],
+          "pageErrors": 0
+        },
+        {
+          "route": "/learners",
+          "openedAt": "/learners",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/phonetics",
+          "openedAt": "/phonetics",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/commerce",
+          "openedAt": "/commerce",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/audit",
+          "openedAt": "/audit",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/permissions",
+          "openedAt": "/permissions",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/release",
+          "openedAt": "/release",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/governance",
+          "openedAt": "/governance",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/support",
+          "openedAt": "/support",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        },
+        {
+          "route": "/recovery",
+          "openedAt": "/recovery",
+          "http": null,
+          "errors": [],
+          "pageErrors": 0
+        }
+      ],
+      "actions": [
+        {
+          "check": "匿名工作台访问",
+          "passed": true,
+          "redirected": true
+        },
+        {
+          "check": "合成只读后台身份登录",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "check": "审计刷新请求",
+          "passed": true,
+          "http": 200
+        },
+        {
+          "check": "已发布课文持久化读回",
+          "passed": false,
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:  404 !== 200 "
+        },
+        {
+          "check": "回收临时只读权限",
+          "passed": true
+        }
+      ]
+    }
+  },
+  "enrollment": {
+    "web": {
+      "passed": true,
+      "registrationHttp": 201,
+      "tls": true,
+      "placementAnswers": 10,
+      "planVersion": 2,
+      "todayTasks": 3
+    },
+    "h5": {
+      "passed": true,
+      "registrationHttp": 201,
+      "tls": true,
+      "placementAnswers": 10,
+      "planVersion": 2,
+      "todayTasks": 3
+    }
+  },
+  "freshLearning": [
+    {
+      "step": "web-today",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "TODAY",
+        "item": 266001,
+        "version": 1,
+        "grade": "FULL",
+        "status": "COMPLETED",
+        "score": 3,
+        "reviewCount": 1,
+        "dueUtc": "2026-12-12 08:14:02.664462",
+        "relation": null
+      }
+    },
+    {
+      "step": "web-vocabulary",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "VOCABULARY",
+        "item": 266002,
+        "version": 1,
+        "grade": "ZERO",
+        "status": "COMPLETED",
+        "score": 0,
+        "reviewCount": 1,
+        "dueUtc": "2026-12-12 08:14:03.953877",
+        "relation": null
+      }
+    },
+    {
+      "step": "web-repair",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "REPAIR",
+        "item": 266004,
+        "version": 1,
+        "grade": "FULL",
+        "status": "PASSED",
+        "score": null,
+        "reviewCount": null,
+        "dueUtc": null,
+        "relation": "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1"
+      }
+    },
+    {
+      "step": "h5-today",
+      "completedTodayCount": 1,
+      "remaining": 1
+    },
+    {
+      "step": "h5-vocabulary",
+      "item": 266002,
+      "effectiveQuality": 0,
+      "scoreBucket": "ZERO",
+      "nextDue": "2026-12-12T08:14:03.953877Z"
+    },
+    {
+      "step": "h5-repair",
+      "sourceItem": 266005,
+      "variantItem": 266004,
+      "status": "PASSED"
+    },
+    {
+      "step": "owner-receipt-count",
+      "before": 0,
+      "after": 3,
+      "new": 3
+    }
+  ],
+  "freshProtectedReading": {
+    "step": "Web 新受保护阅读落分及日报变化",
+    "passed": true,
+    "before": {
+      "daily": null,
+      "weekly": null
+    },
+    "after": {
+      "daily": 1,
+      "weekly": 1
+    },
+    "scoreBucket": "FULL",
+    "assessmentHttp": 200
+  },
+  "preferences": {
+    "firstSettingsSaveHttp": 200,
+    "readbackAndFixtureCleanup": [
+      {
+        "enrollment": "web",
+        "savedThemeReadback": "LIGHT",
+        "restoreHttp": 200,
+        "themeAfter": "SYSTEM"
+      },
+      {
+        "enrollment": "h5",
+        "savedThemeReadback": "LIGHT",
+        "restoreHttp": 200,
+        "themeAfter": "SYSTEM"
+      }
+    ],
+    "browserRestoreAfterReload": "A second save did not send a write in this attempt. Both fixtures were restored through the normal API."
+  },
+  "reportsAndSharing": [
+    {
+      "step": "protected-reading-owner-db",
+      "sessions": [
+        {
+          "client": "H5",
+          "status": "ASSESSED",
+          "grade": "FULL",
+          "attempts": 1,
+          "outbox": 1
+        },
+        {
+          "client": "WEB",
+          "status": "ASSESSED",
+          "grade": "FULL",
+          "attempts": 1,
+          "outbox": 1
+        }
+      ]
+    },
+    {
+      "step": "web-protected-reading-replay",
+      "http": 200,
+      "visible": true,
+      "duplicateOwnerAttempt": false
+    },
+    {
+      "step": "same-test-account",
+      "webHttp": 200,
+      "h5Http": 200,
+      "separateSessions": true
+    },
+    {
+      "step": "gateway-denies-assessment-owner-read",
+      "http": 404
+    },
+    {
+      "step": "cross-client-daily",
+      "webHttp": 200,
+      "h5Http": 200,
+      "samePeriodDigest": true,
+      "stats": {
+        "availability": "READY",
+        "newItems": 8,
+        "reviewItems": 3,
+        "accuracy": 45,
+        "activeMillis": null,
+        "durationStatus": "NOT_RECORDED",
+        "periodStart": "2026-12-11",
+        "periodEndExclusive": "2026-12-12",
+        "learningDayZone": "Asia/Shanghai"
+      },
+      "previously": {
+        "newItems": 6,
+        "reviewItems": 3,
+        "accuracy": 33
+      },
+      "visibleOnBoth": true
+    },
+    {
+      "step": "sharing-web-daily",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": false,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "sharing-h5-daily",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": true,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "cross-client-weekly",
+      "webHttp": 200,
+      "h5Http": 200,
+      "samePeriodDigest": true,
+      "stats": {
+        "availability": "READY",
+        "newItems": 8,
+        "reviewItems": 3,
+        "accuracy": 45,
+        "activeMillis": null,
+        "durationStatus": "NOT_RECORDED",
+        "periodStart": "2026-12-07",
+        "periodEndExclusive": "2026-12-14",
+        "learningDayZone": "Asia/Shanghai"
+      },
+      "previously": {
+        "newItems": 6,
+        "reviewItems": 3,
+        "accuracy": 33
+      },
+      "visibleOnBoth": true
+    },
+    {
+      "step": "sharing-web-weekly",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": false,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "sharing-h5-weekly",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": true,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    }
+  ],
+  "issues": {
+    "officialFixtureAssertion": "r1-001.test.mjs expected a permanently empty course catalogue; live projection was ready and had one published course.",
+    "iamRateLimit": {
+      "web": {
+        "affectedEntriesInInitialSweep": [
+          "/onboarding"
+        ],
+        "redirectedBackToLogin": [
+          "/onboarding",
+          "/assessment",
+          "/today",
+          "/vocabulary",
+          "/learn/session",
+          "/learn",
+          "/practice",
+          "/b2/report",
+          "/reports/weakness",
+          "/mistakes",
+          "/messages",
+          "/mastery",
+          "/plan-map",
+          "/grammar",
+          "/writing",
+          "/writing/practice",
+          "/listening",
+          "/reading",
+          "/reader",
+          "/speaking",
+          "/world",
+          "/adult-gate",
+          "/forbidden",
+          "/commerce",
+          "/platform",
+          "/courses",
+          "/me",
+          "/settings"
+        ]
+      },
+      "h5": {
+        "affectedEntriesInInitialSweep": [
+          "pages/b3-reading/b3-reading",
+          "pages/b3-speaking/b3-speaking",
+          "pages/b11-listening/b11-listening",
+          "pages/b11-reading/b11-reading",
+          "pages/world/world",
+          "pages/b5-commerce/b5-commerce",
+          "pages/b6-platform/b6-platform",
+          "pages/b4-games/b4-games",
+          "pages/b4-social/b4-social",
+          "pages/b4-avatar/b4-avatar",
+          "pages/b4-offline/b4-offline",
+          "pages/profile/profile",
+          "pages/onboarding/onboarding",
+          "pages/today/today",
+          "pages/report-share/report-share",
+          "pages/b10-report/b10-report",
+          "pages/settings/settings",
+          "pages/support/support"
+        ],
+        "redirectedBackToLogin": []
+      }
+    },
+    "adminDirectRefresh": {
+      "surface": "admin",
+      "target": "/dashboard",
+      "actual": "/login",
+      "http": 200,
+      "api": 1,
+      "bad": [
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/token/refresh",
+          "status": 403
+        }
+      ],
+      "errors": 0,
+      "ui": "把每一份用心，\n变成学习的进步。"
+    },
+    "adminRouteOnlyRole": {
+      "/dashboard": "/forbidden",
+      "/lexemes": "/forbidden",
+      "/items": "/forbidden",
+      "/commerce": "/forbidden",
+      "/recovery": "/forbidden"
+    },
+    "defaultVocabularyPack": {
+      "status": 404,
+      "path": "/api/v1/admin/content-commands/VOCAB-PHASE1",
+      "observedWithOwnerPermissions": true
+    }
+  }
+}

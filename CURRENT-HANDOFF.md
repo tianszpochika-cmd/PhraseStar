@@ -1,5 +1,7 @@
 # CloudStudy 接手入口
 
+2026-12-12　当前入口为[项目状态](docs/STATUS.md)及[人工验收准备清单](docs/takeover/DEV-TO-UAT-20261212.md)。四端、服务端、契约与迁移已纳入代码基线 `692e125c`。先核对远端待测版本和对应 CI，再准备隔离环境。下方记录保留当时的版本和证据范围。
+
 2026-11-08 第二次恢复已收口：B158—B160 已推送 dev；候选与 184 份恢复记录已远程归档。额度读取连续失败后恢复时剩余 12%，低于 20% 预留线，已停止本轮作业。 [Latest handoff](docs/takeover/mobile-figma-20261103/RESERVE-CLOSE-20261108-2.md)
 
 2026-11-08 第二次恢复：Grok CLI 从 dev 310a7d01 继续，保留 Codex 20%。[当前恢复与作业](docs/takeover/mobile-figma-20261103/RESUME-20261108-2.md)。下方收口记录作为历史保留。

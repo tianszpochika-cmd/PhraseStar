@@ -4,7 +4,7 @@
 
 dev 当前读取顺序：
 
-0. [当前状态总览](../STATUS.md)：分支、R1、部署版本（SJC `173.249.208.210`，`clyune.com`）。
+0. [当前状态总览](../STATUS.md)：分支、R1、当前线上入口与部署快照。
 1. [迭代 2 当前进度](../06-design/v2-980plus/redesign/CURRENT-PROGRESS.md) → [根交接](../../CURRENT-HANDOFF.md) → [R1 卡计划](../06-design/v2-980plus/redesign/dev-plan-R1.md)。
 2. [当前架构](../02-architecture/v2-microservices-architecture.md)、[本地开发指南](local-development.md)及 `config/` / canonical 契约。
 3. [2026-10-06 本机环境验证](local-environment-verification-2026-10-06.md)：只说明当次环境和测试范围，不改变 R1 卡验收。
@@ -14,7 +14,7 @@ dev 当前读取顺序：
 
 ## 当前部署
 
-2026-10-30 状态记录中的环境为 SJC `173.249.208.210` 和 `clyune.com`；运行版本记录为 `4990dd29`（2026-10-13）。部署前必须重新核实环境和版本；[单机预发布手册](clyunedev-single-host-pre-release-runbook.md)仅供参考编排原则，其中旧环境配置不可直接套用。
+2026-12-11 已核对 SJC、线上入口、逐服务镜像和健康探针，发布门禁结果见[线上发布门禁记录](sjc-release-gate-2026-12-11.md)。部署前重新核实环境和版本。[单机预发布手册](clyunedev-single-host-pre-release-runbook.md)保留初始环境操作记录，其中旧主机与域名仅供追溯。
 
 ## 历史快照清单
 

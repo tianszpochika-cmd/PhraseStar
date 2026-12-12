@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-11",
+  "environment": "PhraseStar dev, local Docker",
+  "browser": [
+    {
+      "check": "web-429-rate-limit-retry",
+      "passed": true,
+      "controlled429": 1,
+      "protectedCallsWhileUnverified": 0,
+      "recoveredHttp": 200,
+      "destination": "/today"
+    },
+    {
+      "check": "admin-temporary-grants-restored",
+      "passed": true
+    },
+    {
+      "check": "admin-iam-cookie-and-permissions",
+      "passed": true,
+      "restricted": {
+        "dashboardVisible": true,
+        "editorialMenuHidden": true,
+        "supportMenuHidden": true,
+        "recoveryHttp": 200,
+        "directEditorialDenied": true,
+        "secureHttpOnlyCookie": true,
+        "iamRefreshHttp": 200,
+        "iamLogoutHttp": 200
+      },
+      "editorial": {
+        "dashboardMetricsHttp": 200,
+        "lexemesAndItemsUsable": true,
+        "absentPackMessage": true,
+        "missingDetailRequests": 0
+      }
+    },
+    {
+      "check": "h5-rapid-navigation",
+      "passed": true,
+      "pages": 12,
+      "iamPrincipalReads": []
+    },
+    {
+      "check": "h5-first-preference-write",
+      "passed": true,
+      "theme": "LIGHT"
+    },
+    {
+      "check": "h5-theme-after-reload",
+      "passed": true,
+      "theme": "LIGHT"
+    },
+    {
+      "check": "h5-navigation-and-preference-round-trip",
+      "passed": true,
+      "rapidPages": 12,
+      "iamPrincipalReads": [],
+      "changed": "LIGHT",
+      "restored": "SYSTEM",
+      "uiWrites": [
+        200,
+        200
+      ]
+    }
+  ],
+  "reportsAndSharingRegression": [
+    {
+      "step": "protected-reading-owner-db",
+      "sessions": [
+        {
+          "client": "H5",
+          "status": "ASSESSED",
+          "grade": "FULL",
+          "attempts": 1,
+          "outbox": 1
+        },
+        {
+          "client": "WEB",
+          "status": "ASSESSED",
+          "grade": "FULL",
+          "attempts": 1,
+          "outbox": 1
+        }
+      ]
+    },
+    {
+      "step": "web-protected-reading-replay",
+      "http": 200,
+      "visible": true,
+      "duplicateOwnerAttempt": false
+    },
+    {
+      "step": "same-test-account",
+      "webHttp": 200,
+      "h5Http": 200,
+      "separateSessions": true
+    },
+    {
+      "step": "gateway-denies-assessment-owner-read",
+      "http": 404
+    },
+    {
+      "step": "cross-client-daily",
+      "webHttp": 200,
+      "h5Http": 200,
+      "samePeriodDigest": true,
+      "stats": {
+        "availability": "READY",
+        "newItems": 8,
+        "reviewItems": 3,
+        "accuracy": 45,
+        "activeMillis": null,
+        "durationStatus": "NOT_RECORDED",
+        "periodStart": "2026-12-11",
+        "periodEndExclusive": "2026-12-12",
+        "learningDayZone": "Asia/Shanghai"
+      },
+      "previously": {
+        "newItems": 6,
+        "reviewItems": 3,
+        "accuracy": 33
+      },
+      "visibleOnBoth": true
+    },
+    {
+      "step": "sharing-web-daily",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": false,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "sharing-h5-daily",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": true,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "cross-client-weekly",
+      "webHttp": 200,
+      "h5Http": 200,
+      "samePeriodDigest": true,
+      "stats": {
+        "availability": "READY",
+        "newItems": 8,
+        "reviewItems": 3,
+        "accuracy": 45,
+        "activeMillis": null,
+        "durationStatus": "NOT_RECORDED",
+        "periodStart": "2026-12-07",
+        "periodEndExclusive": "2026-12-14",
+        "learningDayZone": "Asia/Shanghai"
+      },
+      "previously": {
+        "newItems": 6,
+        "reviewItems": 3,
+        "accuracy": 33
+      },
+      "visibleOnBoth": true
+    },
+    {
+      "step": "sharing-web-weekly",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": false,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    },
+    {
+      "step": "sharing-h5-weekly",
+      "snapshotPinnedToPeriod": true,
+      "issueHttp": 200,
+      "copiedFromH5": true,
+      "anonymousHttp": 200,
+      "anonymousState": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "newItems": 8,
+      "reviewItems": 3,
+      "revokeHttp": 200,
+      "revokeReplayedHttp": 200,
+      "databaseRevokedRows": 1,
+      "anonymousAfterHttp": 200,
+      "anonymousAfter": "REVOKED"
+    }
+  ],
+  "tests": {
+    "frontend": {
+      "tests": 1057,
+      "pass": 1057,
+      "fail": 0
+    },
+    "p1r": {
+      "tests": 1499,
+      "pass": 1499,
+      "fail": 0
+    },
+    "iamCors": {
+      "tests": 6,
+      "fail": 0,
+      "errors": 0,
+      "skip": 0
+    },
+    "typecheck": {
+      "learner-web": true,
+      "admin-web": true,
+      "mobile": true
+    }
+  }
+}

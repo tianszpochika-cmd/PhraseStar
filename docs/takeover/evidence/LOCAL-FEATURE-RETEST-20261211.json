@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-11",
+  "sourceRevision": "b714ef84",
+  "environment": "local Docker Compose phrasestar-dev-u0vemm",
+  "scope": "Synthetic local test accounts, documents, and content",
+  "iam": {
+    "url": "https://127.0.0.1:18087",
+    "certificateVerification": "curl CA verification and exact certificate public-key pin in dedicated Chrome test processes",
+    "healthHttpStatus": 200,
+    "jwksKeyCount": 1,
+    "consentPublication": "local-uat-20261211-v2",
+    "requiredDocuments": 3,
+    "optionalOrCapabilityDocuments": 2
+  },
+  "learners": [
+    {
+      "surface": "web",
+      "registrationHttp": 201,
+      "registrationUsesTls": true,
+      "requiredConsentsGranted": 3,
+      "placementAcceptedSequences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "placementDatabaseResponseCount": 10,
+      "browserReportVisible": true,
+      "plan": {
+        "state": "ACTIVE",
+        "version": 2,
+        "dailyMinutes": 15,
+        "todayTaskCount": 3
+      },
+      "todayReadHttp": 200,
+      "publishedContentVisibleInBrowser": "local-uat-dual-193a971c"
+    },
+    {
+      "surface": "h5",
+      "registrationHttp": 201,
+      "registrationUsesTls": true,
+      "requiredConsentsGranted": 3,
+      "placementAcceptedSequences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "placementDatabaseResponseCount": 10,
+      "browserReportVisible": true,
+      "plan": {
+        "state": "ACTIVE",
+        "version": 2,
+        "dailyMinutes": 15,
+        "todayTaskCount": 3
+      },
+      "todayReadHttp": 200,
+      "planEnsureHttp": 200
+    }
+  ],
+  "contentRelease": {
+    "code": "local-uat-dual-193a971c",
+    "fixturePrerequisitesViaApi": [
+      "RELEASE_BIND_RIGHTS",
+      "RELEASE_BIND_REPORT"
+    ],
+    "browserActions": [
+      {
+        "name": "browser-login",
+        "role": "editor",
+        "http": 200
+      },
+      {
+        "name": "RELEASE_MODE",
+        "http": 200,
+        "mode": "SIMPLE"
+      },
+      {
+        "name": "RELEASE_MODE",
+        "http": 200,
+        "mode": "DUAL"
+      },
+      {
+        "name": "RELEASE_CREATE",
+        "http": 202,
+        "state": "DRAFT",
+        "mode": "DUAL",
+        "reviewRecords": 0,
+        "visibleNow": false
+      },
+      {
+        "name": "RELEASE_SUBMIT",
+        "http": 202,
+        "state": "IN_REVIEW",
+        "mode": "DUAL",
+        "reviewRecords": 0,
+        "visibleNow": false
+      },
+      {
+        "name": "RELEASE_REVIEW_L1",
+        "http": 403,
+        "code": "CONTENT_FORBIDDEN",
+        "message": "没有内容权限。"
+      },
+      {
+        "name": "browser-login",
+        "role": "l1",
+        "http": 200
+      },
+      {
+        "name": "RELEASE_MODE",
+        "http": 200,
+        "mode": "DUAL"
+      },
+      {
+        "name": "RELEASE_REVIEW_L1",
+        "http": 200,
+        "state": "IN_REVIEW",
+        "mode": "DUAL",
+        "reviewRecords": 1,
+        "visibleNow": false
+      },
+      {
+        "name": "browser-login",
+        "role": "l2",
+        "http": 200
+      },
+      {
+        "name": "RELEASE_MODE",
+        "http": 200,
+        "mode": "DUAL"
+      },
+      {
+        "name": "RELEASE_REVIEW_L2",
+        "http": 200,
+        "state": "APPROVED",
+        "mode": "DUAL",
+        "reviewRecords": 2,
+        "visibleNow": false
+      },
+      {
+        "name": "browser-login",
+        "role": "publisher",
+        "http": 200
+      },
+      {
+        "name": "RELEASE_MODE",
+        "http": 200,
+        "mode": "DUAL"
+      },
+      {
+        "name": "RELEASE_PUBLISH",
+        "http": 202,
+        "state": "PUBLISHED",
+        "mode": "DUAL",
+        "reviewRecords": 2,
+        "visibleNow": false
+      },
+      {
+        "name": "RELEASE_SYNC",
+        "http": 200,
+        "state": "PUBLISHED",
+        "mode": "DUAL",
+        "reviewRecords": 2,
+        "visibleNow": true
+      }
+    ],
+    "publisherLearnerCatalogReadHttp": 403,
+    "learnerWebCatalogVisible": true,
+    "storedStatus": "PUBLISHED",
+    "storedCatalogStatus": "PUBLISHED",
+    "reviewRecords": 2,
+    "modeAtPublish": "DUAL",
+    "defaultReviewModeRestored": "SIMPLE",
+    "temporaryStaffAccountsWithExtraPermissionsRemoved": 4
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-11",
+  "scope": "BC-008 / R1-008, synthetic learner on local Docker Compose phrasestar-dev-u0vemm",
+  "baseCommit": "b714ef84fa7b395b8b74d5dcd3d2ed699962277b",
+  "builtImage": "sha256:d2f82d2b7bfcc846a1eae0ef882ec0f9f6a686aa506ffec9e3e1698c6d7a5d31",
+  "sourceFileSha256": {
+    "apps/learner-web/src/api/learner-content.ts": "e587ae0cc715c7674a6d357898b01a7e18c006e7e5fc710fc49ee36df621ee30",
+    "apps/learner-web/src/domain/learner-content.ts": "568b258cf7b9e11190052650d899611456acfe9898eb1e4a848cc32ce26ba30a",
+    "apps/learner-web/src/domain/learning-consent-withdrawal.ts": "932d513f231b5f6e7e5682b3ab3031a020416a226746267f2be07ba1f2e34313",
+    "apps/learner-web/src/domain/onboarding-consent-copy.ts": "cfa0444523ca3020e5fc57e6de85421632a4c56fae882b770ccfba814281bca1",
+    "apps/learner-web/src/pages/OnboardingPage.vue": "3df1b073027e6d17e026088952f287a517c1d2e8092546b3ce30412c29e45b66",
+    "apps/learner-web/src/stores/learner-content.ts": "1c4a2028ab6fd7fc5de72e61c52ef9425d2313d269fbd8b3b6eaeb4883c59547"
+  },
+  "registration": {
+    "httpStatus": 201,
+    "iamTls": true
+  },
+  "consentPublication": "local-uat-independent-20261211",
+  "displayedVersions": {
+    "TERMS": "local-uat-web-terms-v3",
+    "PRIVACY": "local-uat-web-privacy-v4",
+    "ADULT_LEARNING": "local-uat-web-adult-v5"
+  },
+  "consents": [
+    {
+      "type": "TERMS",
+      "purpose": "ACCOUNT_TERMS",
+      "documentVersion": "local-uat-web-terms-v3",
+      "documentDigest": "e21b8cff52c11990efb35c4ccb1edc68b260834279da6d2daf280fdb8e6e538b",
+      "browserPutHttpStatus": 200,
+      "persistedState": "GRANTED",
+      "versionAndDigestMatchIamPublication": true
+    },
+    {
+      "type": "PRIVACY",
+      "purpose": "PRIVACY_NOTICE",
+      "documentVersion": "local-uat-web-privacy-v4",
+      "documentDigest": "83e09295bf9c201ff5a9289742f628f4d8f0563c2bd2767337ab338c89f3da83",
+      "browserPutHttpStatus": 200,
+      "persistedState": "GRANTED",
+      "versionAndDigestMatchIamPublication": true
+    },
+    {
+      "type": "ADULT_LEARNING",
+      "purpose": "ADULT_LEARNING_ELIGIBILITY",
+      "documentVersion": "local-uat-web-adult-v5",
+      "documentDigest": "2afb61c1b6eac6f7c9724c576e63cdefc0417d79554192863627d8ecd88c34cd",
+      "browserPutHttpStatus": 200,
+      "persistedState": "GRANTED",
+      "versionAndDigestMatchIamPublication": true
+    }
+  ],
+  "consentRowCount": 3,
+  "placement": {
+    "state": "COMPLETED",
+    "responses": 10
+  },
+  "today": {
+    "planState": "ACTIVE",
+    "planVersion": 2,
+    "tasks": 3,
+    "dailyMinutes": 15
+  },
+  "browserReportVisible": true,
+  "todayReadHttpStatus": 200
+}

@@ -1,6 +1,6 @@
 # clyunedev 单机预发布 Docker 资产
 
-> **2026-10-30 说明**：德国服务器 `37.120.160.36` 与 `clyunedev.com` 域名已不是当前环境。当前部署为 SJC `173.249.208.210`，`clyune.com` 下 `learn`/`admin`/`mobile`/`api`，运行 `4990dd29`（落后 `dev`），以 [STATUS](../../../docs/STATUS.md) 为准。目录名沿用历史名称；下文的 clyunedev 域名描述为历史口径，Nginx/Compose 文件本次未改动。
+> **2026-12-11 说明**：现网已核实为 SJC，公网入口和运行镜像见[项目状态](../../../docs/STATUS.md#部署)。目录名和下文的 `clyunedev.com` 域名说明沿用初始环境记录，线上使用实际部署的 Nginx 虚拟主机和 Compose 项目。
 
 本目录承载 `clyunedev` 的受版本控制单机预发布编排。它服务于 `dev` 分支联调，不替代 Kubernetes/GitOps 目标架构，也不构成正式 `clyune.com` 生产发布。
 
