@@ -8,7 +8,10 @@ import tools.jackson.databind.node.ObjectNode;
 
 import com.englishflow.assessment.adapter.content.BankPracticeRuleProvider;
 import com.englishflow.assessment.adapter.content.HttpProtectedContentSnapshotTransport;
+import com.englishflow.assessment.adapter.jdbc.JdbcAssessmentMistakeList;
+import com.englishflow.assessment.domain.AssessmentDomainException;
 import com.englishflow.assessment.domain.AssessmentMistake;
+import com.englishflow.assessment.domain.MistakeListPaging;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import com.englishflow.assessment.domain.AssessmentPrincipal;
 import com.englishflow.assessment.domain.AttemptGuard;
@@ -23,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -33,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -47,6 +52,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -62,6 +68,8 @@ public class B10AssessmentJdbcController {
     private static final String TENANT = "platform";
     private static final String CONTENT_CODE = "course-b25-basics";
     private static final String SESSION_CREATE_OPERATION = "B10_SESSION_CREATE";
+    private static final int READING_REPORT_LIMIT = 1000;
+    private static final Pattern READING_ATTEMPT_ID = Pattern.compile("aatm_[a-f0-9]{32}");
     private static final long DEFAULT_CONTENT_VERSION = 25001L;
     private static final long CONTENT_EPOCH = 1L;
     private static final long SNAPSHOT_ID = 25001L;
@@ -73,6 +81,7 @@ public class B10AssessmentJdbcController {
     private final BankPracticeRuleProvider bankRules;
     private final PlacementRuleScorePort placementScores;
     private final HttpProtectedContentSnapshotTransport protectedContent;
+    private final JdbcAssessmentMistakeList mistakeList;
 
     public B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper, String contentBaseUrl) {
         this(jdbc, mapper, contentBaseUrl, null, (HttpProtectedContentSnapshotTransport) null);
@@ -100,6 +109,7 @@ public class B10AssessmentJdbcController {
         this.bankRules = new BankPracticeRuleProvider(mapper, contentBaseUrl);
         this.placementScores = placementScores;
         this.protectedContent = protectedContent;
+        this.mistakeList = new JdbcAssessmentMistakeList(jdbc);
     }
 
     @PostMapping("/sessions")
@@ -134,10 +144,14 @@ public class B10AssessmentJdbcController {
         // A second open of the same learnable pin reuses the in-progress session.
         // A new idempotency key still stores that same receipt. Reuse happens
         // before the pack check so a session that already opened can finish.
-        Map<String, Object> open = one("""
+        // A Learning assignment opens a separately bound session. Its exact key
+        // is replayed above, even when another session uses the same content.
+        boolean boundPractice = idempotencyKey.matches("learn_assign_[a-f0-9]{32}");
+        Map<String, Object> open = boundPractice ? null : one("""
                 SELECT * FROM b10_assessment_session
                  WHERE tenant_id = ? AND principal_id = ? AND status = 'IN_PROGRESS'
                    AND content_code = ? AND content_version_id = ? AND mode = ?
+                   AND LEFT(idempotency_key, 13) <> 'learn_assign_'
                  ORDER BY started_at
                  LIMIT 1
                 """, TENANT, principal.subject(), requestedCode, contentVersionId, mode);
@@ -196,6 +210,11 @@ public class B10AssessmentJdbcController {
         // before any idempotency claim and before the 7B substitute, so a
         // missing pack does not borrow another skill or stick a key.
         boolean namedItems = !valueList(body.get("itemIds")).isEmpty();
+        if (boundPractice && (rules.size() != 1 || !namedItems
+                || (bank == null && protectedRef == null)
+                || (bank != null && bank.ownerSnapshotRef() == null))) {
+            throw new ResponseStatusException(HttpStatus.GONE, "assigned content pin is unavailable");
+        }
         GrammarReadingPack.Selection pack = GrammarReadingPack.select(requestedCode, rules, namedItems);
         if (pack.closedMissing()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, GrammarReadingPack.CLOSED_MISSING);
@@ -379,6 +398,20 @@ public class B10AssessmentJdbcController {
             saveAttemptIdempotency(principal.subject(), idempotencyKey, requestDigest, text(duplicate.get("attempt_id")));
             return envelope(view);
         }
+        boolean assignedPractice = text(session.get("idempotency_key")).matches("learn_assign_[a-f0-9]{32}");
+        if (assignedPractice) {
+            session = lockOwnerSession(sessionId, principal.subject());
+            if (!"IN_PROGRESS".equals(session.get("status"))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "assigned practice was already assessed");
+            }
+            if (submissions.size() != 1) bad("one answer is required for assigned practice");
+            String selected = answerValue(submissions.getFirst().get("response"));
+            List<Map<String, Object>> displayed = objectList(learnerVisibleItems(session.get("items_json")));
+            if (displayed.size() != 1 || objectList(displayed.getFirst().get("options")).stream()
+                    .noneMatch(option -> selected.equals(option.get("optionId")))) {
+                bad("chosen option is outside the assigned item");
+            }
+        }
         long expectedStateVersion = positiveLong(body.get("expectedStateVersion"), 1L);
         long stateVersion = longValue(session.get("state_version"), 1L);
         if (expectedStateVersion != stateVersion) {
@@ -428,7 +461,15 @@ public class B10AssessmentJdbcController {
             List<Map<String, Object>> rules = rules(gradingCode, gradingVersion, null);
             if (rules.isEmpty() && BankPracticeRuleProvider.BANK_CONTENT_CODE.equals(gradingCode)) {
                 BankPracticeRuleProvider.BankRules bank = bankRules(gradingCode, gradingVersion, contextBearer());
-                if (bank != null) rules = bank.rows();
+                if (bank != null) {
+                    if (assignedPractice
+                            && (!bank.snapshotHash().equals(session.get("snapshot_hash"))
+                                || bank.contentEpoch() != longValue(session.get("content_epoch"), -1L)
+                                || !java.util.Objects.equals(bank.ownerSnapshotRef(), session.get("owner_snapshot_ref")))) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT, "assigned content pin changed");
+                    }
+                    rules = bank.rows();
+                }
             }
             // Grade only this session pin. Numeric ids and stable itemCode aliases
             // both resolve here. The same canonical rule twice, or an item outside
@@ -552,15 +593,27 @@ public class B10AssessmentJdbcController {
      * the caller's key via the shared attempt idempotency record.
      */
     @GetMapping("/mistakes")
-    public Map<String, Object> listMistakes(Authentication authentication) {
+    public Map<String, Object> listMistakes(Authentication authentication,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer pageSize,
+            @RequestHeader(value = "X-Request-Id", required = false) String requestId,
+            @RequestHeader(value = "X-Trace-Id", required = false) String traceId) {
         Principal principal = principal(authentication, "assessment.session.read");
-        List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT * FROM assessment_mistake WHERE tenant_id = ? AND subject_id = ?
-                 ORDER BY mistake_id
-                """, TENANT, principal.subject());
-        List<Map<String, Object>> items = new ArrayList<>();
-        for (Map<String, Object> row : rows) items.add(mistakeView(restoreMistake(row)));
-        return envelope(Map.of("items", items, "count", items.size()));
+        try {
+            MistakeListPaging.Page<Map<String, Object>> page = mistakeList.page(TENANT, principal.subject(), cursor,
+                    pageSize);
+            List<Map<String, Object>> items = new ArrayList<>();
+            for (Map<String, Object> row : page.items()) items.add(mistakeView(restoreMistake(row)));
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("items", items);
+            data.put("count", items.size());
+            return cursorPage(data, page.hasMore(), page.nextCursor(), page.pageSize(), requestId, traceId);
+        } catch (AssessmentDomainException invalid) {
+            if ("ASM_CURSOR_INVALID".equals(invalid.code()) || "ASM_PAGE_SIZE_INVALID".equals(invalid.code())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage(), invalid);
+            }
+            throw invalid;
+        }
     }
 
     @PostMapping("/mistakes/{mistakeId}/verify")
@@ -823,6 +876,23 @@ public class B10AssessmentJdbcController {
                 """, reportId, principal.subject(), TENANT);
         if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "assessment report not found");
         return envelope(reportView(row));
+    }
+
+    /** Same-learner owner read for Learning's repair assignment. Never returns answers. */
+    @GetMapping("/attempts/{attemptId}/learning-source")
+    public Map<String, Object> readLearningSource(Authentication authentication, @PathVariable String attemptId) {
+        Principal principal = principal(authentication, "assessment.session.read");
+        Map<String, Object> row = one("""
+                SELECT a.score_bucket, a.mistake_codes_json, s.content_code, s.content_version_id
+                  FROM b10_assessment_attempt a
+                  JOIN b10_assessment_session s ON s.session_id = a.session_id
+                   AND s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
+                 WHERE a.attempt_id = ? AND a.principal_id = ? AND a.tenant_id = ?
+                   AND a.status = 'ASSESSED' AND s.alternative_content_version_id IS NULL
+                """, attemptId, principal.subject(), TENANT);
+        if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "assessment source is unavailable");
+        return envelope(Map.of("contentCode", row.get("content_code"), "contentVersionId", row.get("content_version_id"),
+                "scoreBucket", row.get("score_bucket"), "mistakeCodes", parseJson(row.get("mistake_codes_json"), List.of())));
     }
 
     private Map<String, Object> sessionView(Map<String, Object> row) {
@@ -1403,6 +1473,13 @@ public class B10AssessmentJdbcController {
 
     private String answerValue(Object raw) {
         if (raw instanceof Map<?, ?> map) {
+            if ("CHOICE".equals(map.get("responseType")) && map.containsKey("selectedOptionIds")) {
+                if (map.get("selectedOptionIds") instanceof List<?> ids && ids.size() == 1
+                        && ids.getFirst() instanceof String value && !value.isBlank()) {
+                    return value;
+                }
+                bad("one option is required for a choice response");
+            }
             Object keys = map.get("selectedOptionKeys");
             if (keys instanceof List<?> list && !list.isEmpty()) return text(list.getFirst());
             return text(map.get("selectedOptionKey"), text(map.get("selectedKey"), text(map.get("text"))));
@@ -1824,6 +1901,23 @@ public class B10AssessmentJdbcController {
 
     private static String compactUuid() { return UUID.randomUUID().toString().replace("-", ""); }
     private static Map<String, Object> envelope(Object data) { return Map.of("data", data); }
+
+    private static Map<String, Object> cursorPage(Object data, boolean hasMore, String nextCursor, int pageSize,
+            String requestId, String traceId) {
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("requestId", canonicalRequestId(requestId));
+        meta.put("traceId", canonicalTraceId(traceId));
+        meta.put("apiVersion", "v1");
+        meta.put("schemaVersion", "1.0.0");
+        meta.put("serverTime", Instant.now().toString());
+        meta.put("hasMore", hasMore);
+        meta.put("pageSize", pageSize);
+        meta.put("nextCursor", nextCursor);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("data", data);
+        body.put("meta", meta);
+        return body;
+    }
     private static String timestamp(Object value) { return value == null ? null : value instanceof java.sql.Timestamp timestamp ? timestamp.toInstant().toString() : String.valueOf(value); }
     private static long number(Object value) { return number(value, 0L); }
     private static long number(Object value, long fallback) { return value instanceof Number number ? number.longValue() : fallback; }
@@ -1836,6 +1930,67 @@ public class B10AssessmentJdbcController {
     private static String upperText(Object value, String fallback) { return text(value, fallback).toUpperCase(java.util.Locale.ROOT); }
     private static void requireKey(String key) { if (key == null || key.isBlank() || key.length() > 192) bad("Idempotency-Key is required"); }
     private static void bad(String message) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
+
+    /** Learner-scoped owner facts for Learning's period report. Answer material stays in Assessment. */
+    @GetMapping("/protected-reading-activities")
+    public Map<String, Object> protectedReadingActivities(Authentication authentication,
+            @RequestParam Instant from, @RequestParam Instant to,
+            @RequestParam(required = false) String projectedAttempts) {
+        Principal principal = principal(authentication, "assessment.session.read");
+        if (!from.isBefore(to) || Duration.between(from, to).compareTo(Duration.ofDays(7)) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid learning report window");
+        }
+        List<String> candidates = projectedAttempts == null || projectedAttempts.isBlank()
+                ? List.of() : List.of(projectedAttempts.split(",", -1));
+        if (candidates.size() > 100 || candidates.stream().anyMatch(id -> !READING_ATTEMPT_ID.matcher(id).matches())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid projected attempt references");
+        }
+        List<String> protectedAttempts = candidates.isEmpty() ? List.of() : matchProtectedReadingAttempts(principal, candidates);
+        List<Map<String, Object>> items = jdbc.query("""
+                SELECT s.session_id, s.mode, r.score_bucket, a.created_at AS completed_at,
+                       JSON_LENGTH(s.items_json) AS objective_items,
+                       JSON_LENGTH(s.items_json) - JSON_LENGTH(r.mistake_codes_json) AS correct_items
+                  FROM b10_assessment_session s
+                  JOIN b10_assessment_attempt a ON a.tenant_id = s.tenant_id AND a.principal_id = s.principal_id
+                       AND a.session_id = s.session_id AND a.attempt_id = s.last_attempt_id AND a.status = 'ASSESSED'
+                  JOIN b10_assessment_report r ON r.tenant_id = s.tenant_id AND r.principal_id = s.principal_id
+                       AND r.session_id = s.session_id AND r.attempt_id = a.attempt_id
+                       AND r.report_id = s.last_report_id AND r.status = 'READY'
+                 WHERE s.tenant_id = ? AND s.principal_id = ?
+                   AND s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
+                   AND s.alternative_content_version_id IS NULL
+                   AND s.status = 'ASSESSED' AND s.mode IN ('PRACTICE', 'REVIEW')
+                   AND NOT REGEXP_LIKE(s.idempotency_key, '^learn_assign_[a-f0-9]{32}$', 'c')
+                   AND a.created_at >= ? AND a.created_at < ?
+                 ORDER BY a.created_at, s.session_id
+                 LIMIT ?
+                """, (row, index) -> Map.of("sessionId", row.getString("session_id"), "mode", row.getString("mode"),
+                        "scoreBucket", row.getString("score_bucket"),
+                        "objectiveItems", row.getInt("objective_items"), "correctItems", row.getInt("correct_items"),
+                        "completedAt", row.getTimestamp("completed_at").toInstant().toString()),
+                TENANT, principal.subject(), Timestamp.from(from), Timestamp.from(to), READING_REPORT_LIMIT + 1);
+        if (items.size() > READING_REPORT_LIMIT) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "learning report window exceeds owner read limit");
+        }
+        return envelope(Map.of("items", items, "protectedAttempts", protectedAttempts));
+    }
+
+    private List<String> matchProtectedReadingAttempts(Principal principal, List<String> candidates) {
+        List<Object> args = new ArrayList<>();
+        args.add(TENANT);
+        args.add(principal.subject());
+        args.addAll(candidates);
+        return jdbc.queryForList("""
+                SELECT a.attempt_id
+                  FROM b10_assessment_attempt a
+                  JOIN b10_assessment_session s ON s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
+                       AND s.session_id = a.session_id
+                 WHERE a.tenant_id = ? AND a.principal_id = ?
+                   AND s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
+                   AND a.attempt_id IN (%s)
+                """.formatted(String.join(",", java.util.Collections.nCopies(candidates.size(), "?"))),
+                String.class, args.toArray());
+    }
 
     private Map<String, Object> one(String sql, Object... args) { List<Map<String, Object>> rows = jdbc.queryForList(sql, args); return rows.isEmpty() ? null : rows.getFirst(); }
     private Object oneValue(String sql, Object... args) { List<Map<String, Object>> rows = jdbc.queryForList(sql, args); return rows.isEmpty() ? null : rows.getFirst().values().stream().findFirst().orElse(null); }

@@ -422,19 +422,25 @@ public class B3LearningJdbcController {
                    )
                  ORDER BY created_at DESC
                 """, TENANT, principal.subject());
+        java.util.Set<String> repaired = LearningPracticeController.passedRepairs(jdbc, principal.subject());
         List<Map<String, Object>> items = rows.stream()
                 .map(row -> {
                     Map<String, Object> result = parseResult(row.get("result_json"));
                     if (Boolean.TRUE.equals(result.get("correct"))) return null;
                     String resourceKey = String.valueOf(row.get("resource_key"));
-                    long mistakeId = numericId(principal.subject(), "mistake:" + resourceKey, resourceKey);
+                    long mistakeId = mistakeId(principal.subject(), resourceKey);
                     long remediationId = EmptyBook.remediationId(principal.subject(), String.valueOf(mistakeId));
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("mistakeId", mistakeId);
                     item.put("itemId", integerOrString(resourceKey));
                     item.put("errorCategory", "GRAMMAR_RULE");
-                    item.put("mistakeStatus", "OPEN");
+                    boolean passed = repaired.contains(Long.toString(mistakeId));
+                    item.put("mistakeStatus", passed ? "MASTERED" : "OPEN");
                     item.put("masteryStatus", "REVIEW");
+                    if (passed) item.put("variantStatus", "PASSED");
+                    else if (result.get("sourceAttemptId") instanceof String attempt && !attempt.isBlank()) {
+                        item.put("variantStatus", "CHECK_PUBLISHED");
+                    }
                     item.put("reasonTrace", List.of(Map.of("code", "RULE_RETRY", "label", "服务端规则判定为待复习")));
                     item.put("prompt", "语法练习 " + resourceKey);
                     item.put("contentVersionId", 301);
@@ -523,25 +529,16 @@ public class B3LearningJdbcController {
     }
 
     @PostMapping("/mastery/verifications/{verificationId}/submit")
-    @Transactional
     public Map<String, Object> submitVerification(@PathVariable String verificationId,
             Authentication authentication,
             @RequestBody Map<String, Object> body,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
-        Principal principal = principal(authentication, "learning.mastery.write");
+        principal(authentication, "learning.mastery.write");
         if (MasteryWrite.rejectsDirectStage(body)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, MasteryWrite.ILLEGAL);
         }
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("verificationId", integerOrString(verificationId));
-        result.put("mistakeId", body.getOrDefault("mistakeId", verificationId));
-        result.put("stage", "D0");
-        result.put("result", "PASSED");
-        result.put("score", 1.0);
-        result.put("maxScore", 1.0);
-        result.put("nextState", "REVIEW");
-        result.put("source", "mysql");
-        return store(principal, "MASTERY", "VERIFICATION_SUBMIT", verificationId, body, idempotencyKey, result);
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "UNTRUSTED_REVIEW_EVIDENCE: a linked variant and owner-verified assessment outcome are required");
     }
 
     @PostMapping("/speaking/roleplay/sessions")
@@ -721,6 +718,10 @@ public class B3LearningJdbcController {
     private static long numericId(String subject, String idempotencyKey, String resource) {
         String seed = subject + "|" + (idempotencyKey == null ? "" : idempotencyKey) + "|" + resource;
         return Integer.toUnsignedLong(UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).hashCode());
+    }
+
+    static long mistakeId(String subject, String resource) {
+        return numericId(subject, "mistake:" + resource, resource);
     }
 
     private static boolean answerContains(Object answer, String expected) {

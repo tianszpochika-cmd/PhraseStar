@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Daily and weekly report built only from learning-owned activity facts.
+ * Daily and weekly learning report built from verified owner activity facts.
  * A skipped placement is not this report. Counts are not a formal score.
  */
 public final class LearningPeriodReport {
@@ -35,9 +35,13 @@ public final class LearningPeriodReport {
             String id,
             Instant at,
             String lane,
-            Boolean correct,
+            int correctItems,
+            int objectiveItems,
             Long activeMillis,
             String segment) {
+        public Activity(String id, Instant at, String lane, Boolean correct, Long activeMillis, String segment) {
+            this(id, at, lane, Boolean.TRUE.equals(correct) ? 1 : 0, correct == null ? 0 : 1, activeMillis, segment);
+        }
     }
 
     public static Map<String, Object> unread(String reportType, LocalDate start, LocalDate end, Instant asOf) {
@@ -104,10 +108,8 @@ public final class LearningPeriodReport {
         for (Activity activity : once.values()) {
             if ("REVIEW".equals(lane(activity.lane))) reviewItems += 1;
             else newItems += 1;
-            if (activity.correct != null) {
-                graded += 1;
-                if (activity.correct) correct += 1;
-            }
+            graded += activity.objectiveItems;
+            correct += activity.correctItems;
             if (isPaused(activity.segment)) continue;
             if (activity.activeMillis != null && activity.activeMillis >= 0) {
                 durationRecorded = true;
@@ -240,9 +242,11 @@ public final class LearningPeriodReport {
 
     private static Activity merge(Activity prior, Activity next) {
         String lane = "REVIEW".equals(lane(prior.lane)) || "REVIEW".equals(lane(next.lane)) ? "REVIEW" : "NEW";
-        Boolean correct = prior.correct;
-        if (Boolean.FALSE.equals(next.correct) || correct == null) correct = next.correct;
-        return new Activity(prior.id, prior.at, lane, correct, prior.activeMillis, prior.segment);
+        Activity score = prior;
+        if (prior.objectiveItems == 0 || (prior.objectiveItems == 1 && next.objectiveItems == 1 && next.correctItems == 0)) {
+            score = next;
+        }
+        return new Activity(prior.id, prior.at, lane, score.correctItems, score.objectiveItems, prior.activeMillis, prior.segment);
     }
 
     private static String suggestion(String availability, int newItems, int reviewItems, int graded, int correct) {

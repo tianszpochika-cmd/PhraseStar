@@ -5,7 +5,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.englishflow.learning.domain.ZeroMistakeProjection;
 
@@ -31,9 +33,30 @@ public final class AssessmentMistakeQueueProjector {
         return new AssessmentMistakeQueueProjector(new HttpAssessmentMistakeFeed(mapper, assessmentBaseUrl), mapper);
     }
 
+    static AssessmentMistakeQueueProjector of(HttpAssessmentMistakeFeed feed, ObjectMapper mapper) {
+        return new AssessmentMistakeQueueProjector(feed, mapper);
+    }
+
     public void project(JdbcTemplate jdbc, String subject, String bearer) {
         if (feed == null || jdbc == null || subject == null || subject.isBlank()) return;
-        write(jdbc, subject, feed.list(bearer));
+        List<Map<String, Object>> admitted;
+        try {
+            admitted = feed.list(bearer);
+        } catch (AssessmentMistakeFeedException exception) {
+            throw toResponse(exception);
+        }
+        write(jdbc, subject, admitted);
+    }
+
+    private static ResponseStatusException toResponse(AssessmentMistakeFeedException exception) {
+        HttpStatus status = switch (exception.statusCode()) {
+            case 401 -> HttpStatus.UNAUTHORIZED;
+            case 403 -> HttpStatus.FORBIDDEN;
+            case 408, 504 -> HttpStatus.GATEWAY_TIMEOUT;
+            case 503 -> HttpStatus.SERVICE_UNAVAILABLE;
+            default -> HttpStatus.BAD_GATEWAY;
+        };
+        return new ResponseStatusException(status, exception.getMessage(), exception);
     }
 
     public int write(JdbcTemplate jdbc, String subject, List<Map<String, Object>> admitted) {

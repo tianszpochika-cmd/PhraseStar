@@ -105,6 +105,27 @@ class B10BankSessionCreationTest {
         return bankController(jdbc, "snap_p1.placement.v1-266100");
     }
 
+    @Test
+    void learningAssignmentsUseExactOwnerPinAndTheirOwnSessionKeys() {
+        Map<String, Object> body = Map.of("contentCode", "p1.placement.v1",
+                "contentVersionId", 266100, "mode", "PRACTICE", "itemIds", List.of(266004));
+        BankJdbc jdbc = new BankJdbc();
+        B10AssessmentJdbcController controller = bankController(jdbc);
+        String first = "learn_assign_" + "a".repeat(32);
+        String second = "learn_assign_" + "b".repeat(32);
+        Map<?, ?> issued = (Map<?, ?>) controller.createSession(learner(), body, first, "Bearer bank").get("data");
+        Map<?, ?> replay = (Map<?, ?>) controller.createSession(learner(), body, first, "Bearer bank").get("data");
+        Map<?, ?> other = (Map<?, ?>) controller.createSession(learner(), body, second, "Bearer bank").get("data");
+        assertEquals(issued.get("sessionId"), replay.get("sessionId"));
+        assertTrue(!issued.get("sessionId").equals(other.get("sessionId")));
+        assertEquals(2, jdbc.sessions.size());
+
+        B10AssessmentJdbcController withoutPin = bankController(new BankJdbc(), null);
+        ResponseStatusException failure = assertThrows(ResponseStatusException.class, () ->
+                withoutPin.createSession(learner(), body, first, "Bearer bank"));
+        assertEquals(HttpStatus.GONE, failure.getStatusCode());
+    }
+
     private B10AssessmentJdbcController bankController(BankJdbc jdbc, String ownerSnapshotRef) {
         return new B10AssessmentJdbcController(jdbc, mapper, "http://127.0.0.1:9") {
             @Override

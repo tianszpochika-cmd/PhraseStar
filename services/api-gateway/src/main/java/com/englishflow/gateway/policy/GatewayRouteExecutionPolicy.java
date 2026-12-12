@@ -99,6 +99,8 @@ public final class GatewayRouteExecutionPolicy {
             "services/learning-service/src/main/java/com/englishflow/learning/web/V2LearningController.java", "/api/v1/learning");
     private static final ControllerEvidence LEARNING_V2_PLANS = evidence("learning-service",
             "services/learning-service/src/main/java/com/englishflow/learning/web/V2PlansController.java", "/api/v1/learning");
+    private static final ControllerEvidence LEARNING_PRACTICE = evidence("learning-service",
+            "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java", "/api/v1/learning");
     private static final ControllerEvidence ASSESSMENT_B10 = evidence("assessment-service",
             "services/assessment-service/src/main/java/com/englishflow/assessment/web/B10AssessmentJdbcController.java", "/internal/v1/assessment");
     private static final ControllerEvidence ASSESSMENT_P1 = evidence("assessment-service",
@@ -569,6 +571,9 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("continue-context", "/api/v1/learning/continue-context", "/internal/v1/learning/continue-context", LEARNING_B25, HttpMethod.GET, HttpMethod.PUT),
                 preserve("plans-ensure", "/api/v1/learning/plans:ensure", LEARNING_V2_PLANS, HttpMethod.POST),
                 preserve("plans-replan", "/api/v1/learning/plans:replan", LEARNING_V2_PLANS, HttpMethod.POST),
+                preserve("task-complete", "/api/v1/learning/tasks/{taskId}/complete", LEARNING_PRACTICE, HttpMethod.POST),
+                preserve("practice-open", "/api/v1/learning/practice/{kind}/{targetId}/open", LEARNING_PRACTICE, HttpMethod.POST),
+                preserve("practice-complete", "/api/v1/learning/practice/{kind}/{targetId}/complete", LEARNING_PRACTICE, HttpMethod.POST),
                 rewrite("daily-report", "/api/v1/learning/stats/daily-report", "/internal/v1/learning/stats/daily-report", LEARNING_B25, HttpMethod.GET),
                 rewrite("weekly-report", "/api/v1/learning/stats/weekly-report", "/internal/v1/learning/stats/weekly-report", LEARNING_B25, HttpMethod.GET),
                 rewrite("report-share-issue", "/api/v1/learning/reports/{reportType}/shares", "/internal/v1/learning/reports/{reportType}/shares", LEARNING_B25, HttpMethod.POST),

@@ -16,6 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -51,6 +52,20 @@ class LearningJdbcPermissionBoundaryTest {
 
         assertForbidden(() -> controller.firstDay(learner("learning.review.read")));
         assertForbidden(() -> controller.today(learner("learning.plan.read")));
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test
+    void remediationCannotAwardAPassFromAClientAnswerWithoutVerifiedVariantEvidence() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B3LearningJdbcController controller = new B3LearningJdbcController(jdbc, new ObjectMapper());
+        Map<String, Object> answer = Map.of("answer", "A");
+
+        assertForbidden(() -> controller.submitVerification("1", learner("learning.mastery.read"), answer, "key-3"));
+        ResponseStatusException failure = assertThrows(ResponseStatusException.class,
+                () -> controller.submitVerification("1", learner("learning.mastery.write"), answer, "key-3"));
+        assertEquals(HttpStatus.CONFLICT, failure.getStatusCode());
+        assertTrue(failure.getReason().contains("UNTRUSTED_REVIEW_EVIDENCE"));
         verifyNoInteractions(jdbc);
     }
 

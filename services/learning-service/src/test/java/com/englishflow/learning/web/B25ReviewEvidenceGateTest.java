@@ -1,6 +1,7 @@
 package com.englishflow.learning.web;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,12 +13,20 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.englishflow.learning.adapter.http.AssessmentMistakeQueueProjector;
+import com.englishflow.learning.adapter.http.VerifiedPracticeUpstreams;
+import com.englishflow.learning.domain.LearningPeriodReport.Activity;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class B25ReviewEvidenceGateTest {
 
@@ -75,6 +84,66 @@ class B25ReviewEvidenceGateTest {
         assertEquals(false, period.get("officialScore"));
         org.mockito.Mockito.verify(jdbc).queryForList(org.mockito.ArgumentMatchers.contains("b3_learning_interaction"),
                 org.mockito.ArgumentMatchers.any(Object[].class));
+    }
+
+    @Test
+    void reportReadsMysqlLocalTimesInUtcAndExcludesCorrectionRegistrations() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        when(jdbc.queryForList(contains("action_code IN ('ATTEMPT', 'ASSESSMENT_ZERO', 'REVIEW', 'VERIFIED_PRACTICE')"),
+                eq("platform"), eq("learner-srs-test"))).thenReturn(List.of(Map.of(
+                        "interaction_id", 2, "action_code", "ASSESSMENT_ZERO",
+                        "created_at", LocalDateTime.parse("2026-09-22T17:00:00.123456"),
+                        "correct_value", "false")));
+
+        Map<?, ?> period = (Map<?, ?>) controller.dailyReport(
+                learner(List.of("learning.progress.read")), "2026-09-23").get("period");
+        assertEquals("READY", period.get("availability"));
+        assertEquals(1, period.get("newItems"));
+        assertEquals(0, period.get("reviewItems"));
+        assertEquals("NOT_RECORDED", period.get("durationStatus"));
+        assertNull(period.get("activeMillis"));
+    }
+
+    @Test
+    void bothPeriodsCountCompletedReadingOnceAndKeepUnrelatedMistakes() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        VerifiedPracticeUpstreams assessment = mock(VerifiedPracticeUpstreams.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(
+                jdbc, AssessmentMistakeQueueProjector.disabled(), assessment);
+        JwtAuthenticationToken learner = learner(List.of("learning.progress.read"));
+        String reading = "aatm_" + "a".repeat(32);
+        String grammar = "aatm_" + "b".repeat(32);
+        LocalDateTime projected = LocalDateTime.parse("2026-09-23T04:00:00");
+        when(jdbc.queryForList(contains("source_attempt_id"), eq("platform"), eq("learner-srs-test")))
+                .thenReturn(List.of(
+                        Map.of("interaction_id", 1, "action_code", "ASSESSMENT_ZERO", "created_at", projected,
+                                "source_attempt_id", reading, "correct_value", "false"),
+                        Map.of("interaction_id", 2, "action_code", "ASSESSMENT_ZERO", "created_at", projected,
+                                "source_attempt_id", grammar, "correct_value", "false")));
+        var ownerReading = new Activity("protected-reading:one", Instant.parse("2026-09-22T17:00:00Z"),
+                "NEW", 2, 4, null, null);
+        var facts = new VerifiedPracticeUpstreams.ReadingActivities(List.of(ownerReading), Set.of(reading));
+        when(assessment.protectedReading(eq("test-token"), any(), any(), eq(List.of(reading, grammar)))).thenReturn(facts);
+        for (var report : List.of(controller.dailyReport(learner, "2026-09-23"),
+                controller.weeklyReport(learner, "2026-09-23"))) {
+            Map<?, ?> period = (Map<?, ?>) report.get("period");
+            assertEquals("READY", period.get("availability"));
+            assertEquals(2, period.get("newItems"));
+            assertEquals(40, period.get("accuracy"));
+            assertNull(period.get("activeMillis"));
+        }
+        org.mockito.Mockito.verify(assessment).protectedReading("test-token", Instant.parse("2026-09-22T16:00:00Z"),
+                Instant.parse("2026-09-23T16:00:00Z"), List.of(reading, grammar));
+        org.mockito.Mockito.verify(assessment).protectedReading("test-token", Instant.parse("2026-09-20T16:00:00Z"),
+                Instant.parse("2026-09-27T16:00:00Z"), List.of(reading, grammar));
+
+        when(assessment.protectedReading(eq("test-token"), any(), any(), eq(List.of(reading, grammar))))
+                .thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
+        assertEquals("NOT_READY", ((Map<?, ?>) controller.dailyReport(learner, "2026-09-23").get("period")).get("availability"));
+        var failure = assertThrows(ResponseStatusException.class,
+                () -> controller.issueReportShare(learner, "DAILY", "2026-09-23", "test-reading-owner-unavailable"));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, failure.getStatusCode());
     }
 
     private static void assertEvidenceConflict(Runnable action) {
