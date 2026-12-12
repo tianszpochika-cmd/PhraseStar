@@ -1,6 +1,7 @@
 import { setMobileApiErrorHandler } from '../api/client'
 import { safeMobileReturnTo } from './gateway-auth'
 import { selectOnboardingResumeStep } from '../domain/onboarding-resume'
+import { mobileT } from '../platform/experience'
 import { getUniRuntime, openUniPage, type UniRuntime } from '../platform/uni-runtime'
 import { pinia } from '../stores/pinia'
 import { useLearnerContentStore } from '../stores/learner-content'
@@ -178,16 +179,7 @@ async function resolveBlockedNavigation(target: string): Promise<void> {
       openUniPage(FORBIDDEN_PATH)
       return
     }
-    if (isMobileLearningPath(target) && !session.isLearningReady) {
-      showOnboarding(target)
-      return
-    }
-    if (isMobileLearningPath(target) && await redirectIfResumeBlocksLearning(target)) return
-    if (isMobileLearningPath(target) && !await hydrateContentLocale()) {
-      if (!session.isAuthenticated) showLogin(target)
-      return
-    }
-    openUniPage(target)
+    if (await revalidateMobileAccess(target)) openUniPage(target)
   })().finally(() => { redirectPromise = null })
   return redirectPromise
 }
@@ -210,6 +202,7 @@ function interceptNavigation(options: RouteOptions): false | RouteOptions {
 }
 
 let gateTail: Promise<void> = Promise.resolve()
+const pendingGateChecks = new Map<string, Promise<boolean>>()
 
 function installHashRevalidation(): void {
   if (typeof window === 'undefined') return
@@ -238,8 +231,9 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
     return false
   }
   const wasReady = session.isLearningReady === true
+  let gateUnavailable = false
   if (typeof session.refreshGateFromServer === 'function') {
-    try { await session.refreshGateFromServer() } catch { /* keep the last verified snapshot */ }
+    try { await session.refreshGateFromServer(false) } catch { gateUnavailable = true }
   }
   if (rejectedAwayFromAccount(normalized)) {
     sendForbidden()
@@ -247,12 +241,24 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
   }
   const withdrawn = session.learningConsentWithdrawn === true
   if (!isMobileLearningPath(normalized) && normalized !== ONBOARDING_PATH) return true
+  if (withdrawn) {
+    sendForbidden()
+    return false
+  }
+  if (gateUnavailable) {
+    if (currentMobilePagePath() === normalized) {
+      runtime().showToast({ title: mobileT('accessCheckUnavailable'), icon: 'none' })
+    }
+    return false
+  }
   let resumeStep: ReturnType<typeof selectOnboardingResumeStep> | null = null
   let targetSavedGap = false
   const content = useLearnerContentStore(pinia)
   if (typeof content.loadOnboardingResume === 'function') {
     try {
-      const facts = await content.loadOnboardingResume(true)
+      // An established learner can reuse recent owner facts across consecutive
+      // routes. The onboarding flow still reads immediately after each write.
+      const facts = await content.loadOnboardingResume(!wasReady || normalized === ONBOARDING_PATH, 10_000)
       resumeStep = selectOnboardingResumeStep(facts)
       targetSavedGap = facts.target.readable && !facts.target.saved
     } catch { resumeStep = null }
@@ -262,7 +268,7 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
     return false
   }
   const consentIncomplete = resumeStep === 'gate' || resumeStep === 'consent'
-  if (withdrawn || (wasReady && consentIncomplete)) {
+  if (wasReady && consentIncomplete) {
     sendForbidden()
     return false
   }
@@ -277,11 +283,18 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
   return true
 }
 
-/** Re-read the adult gate and consent on every navigation, including a hash change that does not reload. */
+/** Check the current adult gate and consent on protected navigation, including hash changes. */
 export async function revalidateMobileAccess(target: string): Promise<boolean> {
   const normalized = normalizeMobilePagePath(target)
   if (!isMobileProtectedPath(normalized)) return true
-  const run = gateTail.catch(() => undefined).then(() => revalidateProtected(normalized))
+  const session = useSessionStore(pinia)
+  const key = `${session.identityRevision}:${normalized}`
+  const pending = pendingGateChecks.get(key)
+  if (pending) return pending
+  const run = gateTail.then(() => revalidateProtected(normalized)).finally(() => {
+    pendingGateChecks.delete(key)
+  })
+  pendingGateChecks.set(key, run)
   gateTail = run.then(() => undefined, () => undefined)
   return run
 }

@@ -1,6 +1,7 @@
 import { unavailableOperation } from './unavailable'
 import { mentionsClosedMissing, PACK_CLOSED_COPY } from '../domain/grammar-reading-pack'
 import { ApiError, apiClient, type ApiRequestOptions } from './client'
+import { createClientId } from '../platform/client-id'
 import { learnerI18n } from '../platform/v2-foundation'
 import type {
   B10DictionaryEntry,
@@ -35,8 +36,6 @@ export const B10_GATEWAY_ROUTES = {
     vocabularyBatch: '/learning/srs/batches',
     vocabularyReview: '/learning/srs/reviews',
     vocabularySync: '/learning/srs/reviews:sync',
-    readingProgress: '/reading/progress',
-    readingMining: '/reading/mining',
     reportDaily: '/learning/stats/daily-report',
     reportWeekly: '/learning/stats/weekly-report',
   },
@@ -100,6 +99,39 @@ function withB10Headers(stableKey?: string, options: ApiRequestOptions = {}): Ap
   headers.set('X-Content-Locale', learnerI18n.contentLocale || 'en-US')
   if (stableKey) headers.set('Idempotency-Key', stableKey)
   return { ...options, headers }
+}
+
+const REPORT_SHARE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$/
+
+function reportShareIdempotencyKey(share: { idempotencyKey?: string | null } | undefined, prefix: string): string {
+  if (share == null || !Object.prototype.hasOwnProperty.call(share, 'idempotencyKey')) return createClientId(prefix)
+  const provided = share.idempotencyKey
+  if (typeof provided !== 'string' || !REPORT_SHARE_KEY.test(provided)) {
+    throw new ApiError('Idempotency-Key must contain 16-128 safe characters', 400, { code: 'IDEMPOTENCY_KEY_INVALID' })
+  }
+  return provided
+}
+
+function shareWriteStatus(error: unknown): number | undefined {
+  if (error instanceof ApiError) return error.status
+  if (error && typeof error === 'object' && 'status' in error && typeof (error as { status: unknown }).status === 'number') {
+    return (error as { status: number }).status
+  }
+  return undefined
+}
+
+function isTransientShareWriteError(error: unknown): boolean {
+  const status = shareWriteStatus(error)
+  return status === 0 || status === 503 || status === 504
+}
+
+async function withShareWriteRetry<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send()
+  } catch (error) {
+    if (!isTransientShareWriteError(error)) throw error
+    return await send()
+  }
 }
 
 function assertPublished(value: RecordValue): void {
@@ -670,19 +702,25 @@ async function checkpointDigest(value: unknown): Promise<string> {
   return `${Math.abs(hash).toString(16).padStart(8, '0')}${'0'.repeat(56)}`
 }
 
-export async function issueReportShare(reportType: 'DAILY' | 'WEEKLY'): Promise<{ ref: string; expiresAt: string; publicPath: string }> {
-  const response = await apiClient.post<unknown>(`/learning/reports/${reportType}/shares`, {}, withB10Headers())
+export async function issueReportShare(
+  reportType: 'DAILY' | 'WEEKLY',
+  share?: { idempotencyKey?: string | null; date?: string },
+): Promise<{ ref: string; expiresAt: string; publicPath: string }> {
+  const key = reportShareIdempotencyKey(share, 'lw-report-share')
+  const path = `/learning/reports/${reportType}/shares${query({ date: share?.date })}`
+  const response = await withShareWriteRetry(() => apiClient.post<unknown>(path, {}, withB10Headers(key)))
   const source = recordValue(unwrap(response)) ?? {}
   const ref = stringValue(source.ref)
   if (!ref || !/^[0-9a-f]{32}$/.test(ref)) throw new Error('分享链接没有生成。')
   return { ref, expiresAt: stringValue(source.expiresAt) ?? '', publicPath: stringValue(source.publicPath) ?? `/api/v1/public/learning/report-shares/${ref}` }
 }
 
-export async function revokeReportShare(ref: string): Promise<void> {
-  await apiClient.post(`/learning/report-shares/${encodeURIComponent(ref)}/revoke`, {}, withB10Headers())
+export async function revokeReportShare(ref: string, share?: { idempotencyKey?: string | null }): Promise<void> {
+  const key = reportShareIdempotencyKey(share, 'lw-report-share-revoke')
+  await withShareWriteRetry(() => apiClient.post(`/learning/report-shares/${encodeURIComponent(ref)}/revoke`, {}, withB10Headers(key)))
 }
 
-export async function getLearningReport(reportType: 'DAILY' | 'WEEKLY' = 'DAILY', date = new Date().toISOString().slice(0, 10)): Promise<B10Report> {
+export async function getLearningReport(reportType: 'DAILY' | 'WEEKLY' = 'DAILY', date?: string): Promise<B10Report> {
   const path = reportType === 'DAILY' ? B10_GATEWAY_ROUTES.learning.reportDaily : B10_GATEWAY_ROUTES.learning.reportWeekly
   const response = await apiClient.get<unknown>(`${path}${query(reportType === 'DAILY' ? { date } : { weekStart: date })}`, withB10Headers())
   const report = parseReport(response, reportType)
@@ -736,12 +774,12 @@ export async function submitReadingQuiz(question: B10ReadingQuestion, answer: st
   return { ...attempt, attemptId: Number(attempt.attemptId) || 0, questionId: question.questionId, score: null, reviewSignal: null }
 }
 
-export async function saveReadingProgress(payload: { articleId: number; blockId: string; progressPercent: number; positionVersion: number; contentVersionId: number }, stableKey: string): Promise<void> {
-  await apiClient.put(B10_GATEWAY_ROUTES.learning.readingProgress, { ...payload, clientEventId: stableKey }, withB10Headers(stableKey))
+export async function saveReadingProgress(_payload: { articleId: number; blockId: string; progressPercent: number; positionVersion: number; contentVersionId: number }, _stableKey: string): Promise<void> {
+  return unavailableOperation()
 }
 
-export async function createReadingMining(articleId: number, blockId: string, selectedText: string, contentVersionId: number, stableKey: string): Promise<void> {
-  await apiClient.post(B10_GATEWAY_ROUTES.learning.readingMining, { articleId, blockId, selectedText, contentVersionId, clientEventId: stableKey }, withB10Headers(stableKey))
+export async function createReadingMining(_articleId: number, _blockId: string, _selectedText: string, _contentVersionId: number, _stableKey: string): Promise<void> {
+  return unavailableOperation()
 }
 
 export async function listGrammarPoints(): Promise<B10GrammarPoint[]> {

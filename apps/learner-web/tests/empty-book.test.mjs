@@ -32,14 +32,20 @@ for (const [name, path] of [
   })
 }
 
-test('both mistake surfaces share the projection and the empty copy', () => {
+test('both mistake surfaces render their owner projection, empty state, and remediation references', () => {
   const web = readFileSync(resolve('apps/learner-web/src/pages/MistakesPage.vue'), 'utf8')
   const mobile = readFileSync(resolve('apps/mobile/src/pages/b10-report/b10-report.vue'), 'utf8')
   for (const source of [web, mobile]) {
     assert.match(source, /data-empty-book/)
     assert.match(source, /data-projection-version/)
     assert.match(source, /data-remediation/)
-    assert.match(source, /emptyBook/)
-    assert.match(source, /IT4-MISTAKE-1|PROJECTION_VERSION/)
   }
+  assert.match(web, /serverEmptyCopy\.value \|\| emptyBook\(/)
+  assert.match(web, /book\.projectionVersion \|\| PROJECTION_VERSION/)
+  assert.match(web, /mistakes\.value\.find\(\(item\) => item\.remediationId\)/)
+  assert.match(mobile, /data-projection-version="store\.projectionVersion"/)
+  assert.match(mobile, /data-empty-book>\{\{ reportT\(mistakeBookEmptyTitle\(store\.emptyStatus\)\)/)
+  assert.match(mobile, /data-remediation="mistake\.remediationId \?\? null"/)
+  const mobileStore = readFileSync(resolve('apps/mobile/src/stores/b10-learning.ts'), 'utf8')
+  assert.match(mobileStore, /listMistakeBook\(context\(\)\)[\s\S]{0,180}emptyStatus\.value = remote\.emptyStatus/)
 })

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { consentCopy } from './support/onboarding-consent.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const read = (relativePath) => fs.readFileSync(path.join(appRoot, relativePath), 'utf8')
@@ -82,6 +83,7 @@ class ApiError extends Error {
 function portFor(request) {
   return load('src/api/learner-content.ts', {
     './client': { ApiError, apiClient: { request } },
+    '../domain/onboarding-consent-copy': consentCopy,
     '../domain/learner-content': { LearnerContentReadModelError: class extends Error {} },
     '../domain/b1': { assessmentQuestions: [], createDefaultAssessment: () => ({}), createDefaultOnboarding: () => ({}), dailyQuotaOptions: [5, 15, 30, 45], targetGoals: [] },
   }).learnerContentPort

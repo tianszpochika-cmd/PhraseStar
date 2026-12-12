@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
+import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
+import { mobileApiClient } from '../../api/client'
 import { mobileExperienceEngine, mobileT, useMobileExperience } from '../../platform/experience'
 const { experienceStyle, experienceMotion } = useMobileExperience()
 
@@ -15,6 +18,12 @@ import { vocabPlayable } from '../../domain/closed-practice'
 
 const store = useB10LearningStore()
 const session = useSessionStore()
+const gradedReview = ref(false)
+const latest = ref<LatestVerifiedVocabularyReview | null>(null)
+let latestRead = 0
+const nextReviewDate = computed(() => latest.value
+  ? new Intl.DateTimeFormat(b10UiLocale.value, { dateStyle: 'short', timeZone: 'Asia/Shanghai' }).format(new Date(latest.value.dueAt))
+  : '')
 const asset = {
   chev: '/static/figma-vocabulary-core/vocab-front-167-6151/56241daf-28ee-4ed6-95c7-f9e8a7ab7eac.svg',
   glowFront: '/static/figma-vocabulary-core/vocab-front-167-6151/5049469a-71df-4f14-a6d6-5578f1ef0e8f.svg',
@@ -282,6 +291,18 @@ async function reloadOwned(activeEpoch: number, owner: { subject: string; revisi
 async function reload(): Promise<void> {
   await reloadOwned(showEpoch, verifiedOwner())
 }
+async function readLatest(): Promise<void> {
+  const owner = verifiedOwner()
+  if (!owner) return
+  const run = ++latestRead
+  const isCurrent = () => run === latestRead && owner.revision === session.identityRevision && onVocabularyRoute()
+  try {
+    const result = parseLatestVocabularyReview(await mobileApiClient.request<unknown>('/learning/srs/overview'))
+    if (isCurrent()) latest.value = result
+  } catch {
+    if (isCurrent()) latest.value = null
+  }
+}
 function syncQueue(): void {
   if (!view.value.syncWaiting) return
   const request = generation
@@ -303,6 +324,7 @@ watch(() => `${store.batch?.snapshotId ?? ''}:${store.currentCard?.id ?? ''}:${s
 }, { flush: 'sync' })
 watch(() => session.identityRevision, () => {
   generation += 1
+  latest.value = null
   presentEpoch += 1
   frontGate.value = ''
   frontBlocked.value = false
@@ -321,10 +343,10 @@ onShow(async () => {
   if (!owner) return
   if (prior && (prior.subject !== owner.subject || prior.revision !== owner.revision)) return
   ownerRevision.value = owner.revision
-  await reloadOwned(epoch, owner)
+  await Promise.all([reloadOwned(epoch, owner), readLatest()])
 })
-onHide(() => { showEpoch += 1; generation += 1; clearFrontPresentation() })
-onUnmounted(() => { showEpoch += 1; generation += 1; clearFrontPresentation(); unsubscribeQuality() })
+onHide(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation() })
+onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation(); unsubscribeQuality() })
 </script>
 
 <template>
@@ -351,6 +373,14 @@ onUnmounted(() => { showEpoch += 1; generation += 1; clearFrontPresentation(); u
     <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" :back-icon-src="asset.chev" />
 
     <view class="vocab-body">
+      <view v-if="latest" class="vocab-card vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
+        <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
+        <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>
+      </view>
+      <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
+      <button v-else-if="session.isLearningReady && view.phase !== 'loading'" type="button" class="vocab-cta"
+        data-start-graded-vocabulary @click="gradedReview = true">{{ mobileT('verifiedPractice.vocabulary') }}</button>
+      <template v-if="!gradedReview">
       <view v-if="view.totalCount > 0" class="vocab-progress">
         <text class="vocab-progress-label">{{ mobileT('vocabularyPage.progressDone') }} {{ view.acceptedCount }} / {{ view.totalCount }}</text>
         <view class="vocab-track" aria-hidden="true"><view class="vocab-track-fill" :style="{ width: progressPercent + '%' }"></view></view>
@@ -471,10 +501,10 @@ onUnmounted(() => { showEpoch += 1; generation += 1; clearFrontPresentation(); u
         <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload">{{ mobileT('vocabularyPage.retry') }}</button>
         <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue">{{ mobileT('vocabularyPage.syncRetry') }}</button>
       </view>
-
+      </template>
     </view>
 
-    <view v-if="view.phase === 'front' || view.phase === 'back'" class="vocab-dock">
+    <view v-if="!gradedReview && (view.phase === 'front' || view.phase === 'back')" class="vocab-dock">
       <view class="vocab-dock-inner">
         <text v-if="statusFlags.loading && view.phase === 'front'" class="vocab-copy" role="status">{{ mobileT('vocabularyPage.revealing') }}</text>
         <button v-if="view.phase === 'front'" tabindex="0" role="button" class="vocab-cta" type="button" :disabled="!view.revealEnabled" @click="reveal">{{ mobileT('vocabularyPage.showAnswer') }}</button>
@@ -515,6 +545,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; clearFrontPresentation(); u
 .vocab-track-fill { height: 8px; border-radius: var(--v2-radius-pill); background: var(--v2-brand); }
 .vocab-glass, .vocab-tip, .vocab-next { position: relative; box-sizing: border-box; width: 100%; border: 1px solid var(--v2-line); background: var(--yx-r4-glass, var(--v2-card)); box-shadow: var(--v2-shadow); backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur, 0px))); }
 .vocab-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--v2-space-3); padding: var(--v2-space-5); border-radius: 24px; }
+.vocab-latest-review { border: 1px solid var(--v2-line); background: var(--v2-card); }
 .vocab-meta, .vocab-back-head, .vocab-sound-row, .vocab-tip-row, .vocab-due { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v2-space-2); width: 100%; min-width: 0; }
 .vocab-meta { justify-content: space-between; min-height: 28px; }
 .vocab-sound-row { justify-content: center; gap: var(--v2-space-3); }

@@ -107,6 +107,7 @@ test('device management remains reachable with an authenticated IAM session befo
   const navigation = load('src/auth/navigation.ts', {
     '../api/client': { setMobileApiErrorHandler: () => {} },
     './gateway-auth': { safeMobileReturnTo: (value) => value },
+    '../platform/experience': { mobileT: (key) => key },
     '../platform/uni-runtime': {
       getUniRuntime: () => { throw new Error('Device route must not redirect to onboarding') },
       openUniPage: (path) => opened.push(path),
@@ -542,11 +543,8 @@ test('H5 cookie restore keeps the subject-scoped placement checkpoint', async ()
   await completeRequest(refreshRequest, 200, { accessToken: 'token-A', sessionId: 'session-A' })
   await waitFor(() => env.requests.length === 2)
   await completeRequest(requestAt(env, '/iam/principal/me'), 200, principal('A'))
-  await waitFor(() => env.requests.length === 3)
-  const secondPermissions = env.requests[2]
-  assert.equal(new URL(secondPermissions.url).pathname, '/iam/principal/me')
-  await completeRequest(secondPermissions, 200, principal('A'))
   await restoring
+  assert.equal(env.requests.length, 2)
   assert.equal(env.session.verifiedSubject, fixtureSubject('A'))
   assert.equal(env.session.isAuthenticated, true)
   assert.equal(env.cacheWipes.count, 0)

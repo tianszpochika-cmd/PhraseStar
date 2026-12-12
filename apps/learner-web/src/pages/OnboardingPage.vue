@@ -4,7 +4,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiClient } from '../api/client'
 import { dailyQuotaOptions, subTags, targetGoals, type DailyQuotaMinutes, type SubTag } from '../domain/b1'
-import { emptyConsentChoices, readPublishedConsentVersion, requiredConsentItems } from '../domain/onboarding-consent-copy'
+import { CONSENT_VERSION_UNREAD, emptyConsentChoices, readRequiredConsentPublication, requiredConsentItems, type RequiredConsentPublication } from '../domain/onboarding-consent-copy'
 import { currentBirthYearMax, isSubmittableBirthYear } from '../domain/adult-birth-year'
 import { canonicalGoalOptions, mapUiGoal, onboardingProgressLabel, prefillSavedTarget, selectOnboardingResumeStep, type CanonicalTargetGoal, type OnboardingResumeStep } from '../domain/onboarding-resume'
 import { useLearnerContentStore } from '../stores/learner-content'
@@ -19,7 +19,7 @@ const step = ref<OnboardingResumeStep>('gate')
 const birthYear = ref<number | null>(null)
 const ageConfirmed = ref(false)
 const consentChecked = reactive(emptyConsentChoices())
-const publishedConsentVersion = ref<string | null>(null)
+const consentPublication = ref<RequiredConsentPublication | null>(null)
 const targetGoal = ref<CanonicalTargetGoal | null>(null)
 const selectedTags = ref<SubTag[]>([])
 const quota = ref<DailyQuotaMinutes>(15)
@@ -34,9 +34,13 @@ const birthYearMax = currentBirthYearMax()
 const adultBirthYearValid = computed(() => isSubmittableBirthYear(birthYear.value, birthYearMax))
 const targetDirty = computed(() => Boolean(savedGoal.value) && (targetGoal.value !== savedGoal.value || quota.value !== savedQuota.value))
 const requiredConsentsChecked = computed(() => requiredConsentItems.every((item) => consentChecked[item.purpose]))
+const consentsAlreadyCurrent = computed(() => {
+  const consent = store.onboardingResume?.consent
+  return consent?.accepted === true && requiredConsentItems.every((item) => !consent.unsatisfiedPurposes.includes(item.purpose))
+})
 const canContinue = computed(() => {
   if (step.value === 'gate') return adultBirthYearValid.value && ageConfirmed.value
-  if (step.value === 'consent') return requiredConsentsChecked.value && Boolean(publishedConsentVersion.value)
+  if (step.value === 'consent') return consentsAlreadyCurrent.value || (requiredConsentsChecked.value && Boolean(consentPublication.value))
   if (step.value === 'assessment') return true
   return Boolean(targetGoal.value && quota.value)
 })
@@ -45,19 +49,19 @@ let consentVersionRequest = 0
 function clearConsentChoices(): void {
   consentVersionRequest += 1
   for (const item of requiredConsentItems) consentChecked[item.purpose] = false
-  publishedConsentVersion.value = null
+  consentPublication.value = null
 }
 
-async function loadPublishedConsentVersion(): Promise<void> {
+async function loadConsentPublication(): Promise<void> {
   const request = ++consentVersionRequest
-  publishedConsentVersion.value = null
+  consentPublication.value = null
   try {
     const raw = await apiClient.request<unknown>('/iam/principal/me')
     if (request !== consentVersionRequest || step.value !== 'consent') return
-    publishedConsentVersion.value = readPublishedConsentVersion(raw)
+    consentPublication.value = readRequiredConsentPublication(raw)
   } catch {
     if (request !== consentVersionRequest || step.value !== 'consent') return
-    publishedConsentVersion.value = null
+    consentPublication.value = null
   }
 }
 const stepLabel = computed(() => step.value === 'gate' ? '确认成人身份' : step.value === 'consent' ? '必要同意' : step.value === 'assessment' ? '目标已保存' : '选择学习目标')
@@ -107,11 +111,11 @@ async function loadResume(): Promise<void> {
     if (step.value === 'goal' || step.value === 'assessment') {
       try { await store.loadOnboarding() } catch { /* the local goal catalog remains usable */ }
     }
-    if (step.value === 'consent') void loadPublishedConsentVersion()
+    if (step.value === 'consent') void loadConsentPublication()
   } catch (error) {
     resumeError.value = error instanceof Error ? error.message : '已保存进度暂时无法读取。'
     step.value = session.adultGate === 'PASSED' ? 'consent' : 'gate'
-    if (step.value === 'consent') void loadPublishedConsentVersion()
+    if (step.value === 'consent') void loadConsentPublication()
   }
 }
 
@@ -126,7 +130,8 @@ function back(): void {
   if (step.value === 'consent') step.value = 'gate'
   else if (step.value === 'goal') {
     step.value = 'consent'
-    void loadPublishedConsentVersion()
+    clearConsentChoices()
+    void loadConsentPublication()
   }
 }
 
@@ -160,11 +165,20 @@ async function next(): Promise<void> {
       }
       store.lastError = null
       step.value = 'consent'
-      void loadPublishedConsentVersion()
+      clearConsentChoices()
+      void loadConsentPublication()
       return
     }
     if (step.value === 'consent') {
-      if (await store.recordRequiredConsents()) step.value = 'goal'
+      if (consentsAlreadyCurrent.value) {
+        await loadResume()
+        return
+      }
+      const publication = consentPublication.value
+      if (!publication) return
+      const result = await store.recordRequiredConsents(publication)
+      if (result === 'saved') step.value = 'goal'
+      if (result === 'changed') await loadResume()
       return
     }
     const wireGoal = mapUiGoal(targetGoal.value)
@@ -224,7 +238,8 @@ async function cancel(): Promise<void> {
             出生年份
             <input id="adult-birth-year" v-model.number="birthYear" type="number" min="1900" :max="birthYearMax" autocomplete="bday-year" required />
           </label>
-          <div class="consent-list">
+          <p v-if="consentsAlreadyCurrent" class="policy-note">必要同意已保存，可以继续设置学习目标。</p>
+          <div v-else class="consent-list">
             <label class="check"><input v-model="ageConfirmed" type="checkbox" required /> <span>我确认自己已满 18 周岁</span></label>
           </div>
           <p class="policy-note">本页还没提交的内容只留在这一页，离开后不会保留。</p>
@@ -246,12 +261,13 @@ async function cancel(): Promise<void> {
                 <strong>{{ item.label }}</strong>
                 <small>用途码 {{ item.purpose }}</small>
                 <small>必要</small>
-                <small>已发布版本 {{ publishedConsentVersion || '版本未读到' }}</small>
+                <small>已发布版本 {{ consentPublication?.[item.purpose].documentVersion || CONSENT_VERSION_UNREAD }}</small>
               </span>
             </label>
           </div>
-          <p v-if="!requiredConsentsChecked" class="policy-note">未勾选时，受影响的是学习资格，不是把账号设置、帮助与反馈和退出登录一起禁掉。</p>
-          <p v-if="!publishedConsentVersion" class="policy-note">版本未读到。已发布版本暂时读不到，这一步先不提交同意。</p>
+          <p v-if="!consentsAlreadyCurrent && !requiredConsentsChecked" class="policy-note">未勾选时，受影响的是学习资格，不是把账号设置、帮助与反馈和退出登录一起禁掉。</p>
+          <p v-if="!consentsAlreadyCurrent && !consentPublication" class="policy-note">版本未读到。已发布版本暂时读不到，这一步先不提交同意。</p>
+          <button v-if="!consentsAlreadyCurrent && !consentPublication" class="button button--ghost" type="button" :disabled="saving" @click="loadResume">重新读取版本</button>
           <p class="policy-note">本页还没提交的内容只留在这一页，离开后不会保留。</p>
           <p v-if="resumeError" class="setup-error" role="alert">{{ resumeError }}</p>
           <p v-if="store.lastError" class="setup-error" role="alert">{{ userFacingError(store.lastError, '必要同意尚未保存。本页还没提交的内容，离开后不会保留。') }}</p>

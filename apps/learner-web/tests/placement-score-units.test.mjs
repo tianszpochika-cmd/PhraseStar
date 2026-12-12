@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { consentCopy } from './support/onboarding-consent.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const source = fs.readFileSync(path.join(appRoot, 'src/api/learner-content.ts'), 'utf8')
@@ -14,6 +15,7 @@ function placementPort(response) {
   const module = { exports: {} }
   const require = (name) => {
     if (name === './client') return { ApiError: class extends Error {}, apiClient: { request: async () => ({ data: response }) } }
+    if (name === '../domain/onboarding-consent-copy') return consentCopy
     if (name === '../domain/learner-content') return { LearnerContentReadModelError: class extends Error {} }
     if (name === '../domain/b1') return { assessmentQuestions: [], createDefaultAssessment: () => ({}), createDefaultOnboarding: () => ({}), dailyQuotaOptions: [], targetGoals: [] }
     throw new Error(`unexpected module: ${name}`)
@@ -66,6 +68,7 @@ test('web open uses the placement session route and keeps answer fields off the 
         sessionId: 'asess_open0001', status: 'CREATED', manifest: { totalItemCount: 10 }, currentItem: items[0], items,
       } } } },
     }
+    if (name === '../domain/onboarding-consent-copy') return consentCopy
     if (name === '../domain/learner-content') return { LearnerContentReadModelError: class extends Error {} }
     if (name === '../domain/b1') return { assessmentQuestions: [], createDefaultAssessment: () => ({}), createDefaultOnboarding: () => ({}), dailyQuotaOptions: [], targetGoals: [] }
     throw new Error(`unexpected module: ${name}`)

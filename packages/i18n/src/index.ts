@@ -512,3 +512,5 @@ export const operationAvailabilityMessages = {
   'zh-CN': { common: { featureUnavailable: '这项功能暂未开放，请查看服务公告。' } },
   'en-US': { common: { featureUnavailable: 'This feature is not available yet. Check service announcements.' } },
 } as const
+
+export { verifiedPracticeCopy } from './mobile-resources/verified-practice'

@@ -30,13 +30,15 @@ for (const [name, path] of [
 }
 
 test('mistake surfaces use the closure label', () => {
-  for (const path of [
-    'apps/learner-web/src/pages/MistakesPage.vue',
-    'apps/mobile/src/pages/b10-report/b10-report.vue',
-  ]) {
-    const source = readFileSync(resolve(path), 'utf8')
-    assert.match(source, /data-closure/)
-    assert.match(source, /closureLabel/)
-    assert.equal(source.includes('已掌握'), false)
-  }
+  const web = readFileSync(resolve('apps/learner-web/src/pages/MistakesPage.vue'), 'utf8')
+  const mobile = readFileSync(resolve('apps/mobile/src/pages/b10-report/b10-report.vue'), 'utf8')
+  assert.match(web, /data-closure>\{\{ mistakeClosure\(item\.mistakeStatus/)
+  assert.match(web, /status === 'MASTERED' \? closureLabel\(status\)/)
+  assert.match(mobile, /data-closure>\{\{ closureText\(mistake\) \}\}/)
+  assert.match(mobile, /data-closure>\{\{ closureText\(detailMistake\) \}\}/)
+  assert.match(mobile, /if \(mistake\.mistakeStatus === 'MASTERED'\) return statusText\(mistake\.mistakeStatus\)/)
+  assert.match(mobile, /v-if="mistake\.mistakeStatus !== 'MASTERED' && mistake\.masteryStatus"/)
+  const mobileCopy = load('packages/i18n/src/mobile-resources/report-page.ts')
+  assert.equal(mobileCopy.reportPageCopy(false).status.MASTERED, load('apps/mobile/src/domain/mistake-book.ts').PASSED_COPY)
+  assert.equal(mobileCopy.reportPageCopy(true).status.MASTERED, 'Review passed')
 })

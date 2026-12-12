@@ -222,7 +222,7 @@ export interface B10Mistake {
   itemId: number
   questionId: number | null
   mistakeStatus: 'PENDING_RETRY' | 'DELAY_VERIFY_D1' | 'DELAY_VERIFY_D7' | 'MASTERED' | 'REOPENED'
-  masteryStatus: B10MasteryStatus
+  masteryStatus: B10MasteryStatus | 'REVIEW'
   errorCategory: string
   reasonTrace: Array<{ code: string; label: string; evidence?: string }>
   prompt: string | null

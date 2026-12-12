@@ -22,6 +22,10 @@ onErrorCaptured((error) => {
 function retry(): void {
   errorMessage.value = null
 }
+
+function retrySession(): void {
+  window.location.reload()
+}
 </script>
 
 <template>
@@ -38,6 +42,11 @@ function retry(): void {
       <button class="button button--primary" type="button" @click="retry">重试</button>
     </div>
   </div>
+  <main v-else-if="session.restoreRateLimited && router.currentRoute.value.meta.requiresAuth" class="app-startup" role="status">
+    <h1>暂时无法确认登录状态</h1>
+    <p>身份核验请求过于频繁，请稍后重试。</p>
+    <button class="button button--primary" type="button" @click="retrySession">重试</button>
+  </main>
   <RouterView v-else>
     <template #default="{ Component, route }">
       <AppShell v-if="route.meta.shell || (route.meta.statusPage && session.isAuthenticated)">

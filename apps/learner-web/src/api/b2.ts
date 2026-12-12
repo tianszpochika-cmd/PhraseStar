@@ -273,7 +273,7 @@ export function isB2OfflineError(error: unknown): boolean {
 }
 
 /** P1R decision 1A: loop pages read owner projections directly (no local math). */
-export interface LoopMistake { interactionId: unknown; resourceKey: string | null; domainCode: string | null; actionCode: string | null; feedbackCode: string | null; message: string | null; errorCategory: string | null; mistakeStatus: string | null; remediationId: string | null }
+export interface LoopMistake { interactionId: unknown; resourceKey: string | null; domainCode: string | null; actionCode: string | null; feedbackCode: string | null; message: string | null; errorCategory: string | null; mistakeStatus: string | null; remediationId: string | null; repairTargetId?: string }
 export interface MistakeBook { items: LoopMistake[]; attemptCount: number; mistakeCount: number; emptyStatus: string | null; emptyCopy: string | null; projectionVersion: string }
 export interface LoopMastery { total: number; newCount: number; learningCount: number; reviewCount: number; masteredCount: number }
 export interface LoopPlan { status: string | null; targetMinutes: number | null; planVersion: number | null; updatedAt: string | null }
@@ -284,15 +284,17 @@ export async function fetchMistakesQueue(): Promise<MistakeBook> {
   const record = isRecord(payload) ? payload : {}
   const list = Array.isArray(payload) ? payload : isRecord(payload) && Array.isArray(payload.items) ? payload.items as unknown[] : []
   const items = list.filter(isRecord).map((row) => ({
-    interactionId: row.interaction_id ?? row.interactionId ?? null,
+    interactionId: row.interaction_id ?? row.interactionId ?? row.mistakeId ?? null,
     resourceKey: stringValue(row.resource_key ?? row.resourceKey),
-    domainCode: stringValue(row.domain_code ?? row.domainCode),
+    domainCode: stringValue(row.domain_code ?? row.domainCode ?? row.itemType),
     actionCode: stringValue(row.action_code ?? row.actionCode ?? row.action),
     feedbackCode: stringValue(row.feedback_code ?? row.feedbackCode),
     message: stringValue(row.message),
     errorCategory: stringValue(row.error_category ?? row.errorCategory),
     mistakeStatus: stringValue(row.mistake_status ?? row.mistakeStatus) ?? 'OPEN',
     remediationId: stringValue(row.remediationId ?? row.remediation_id) ?? (typeof (row.remediationId ?? row.remediation_id) === 'number' ? String(row.remediationId ?? row.remediation_id) : null),
+    ...(typeof row.repairTargetId === 'string' && /^[0-9]{1,15}$/.test(row.repairTargetId)
+      ? { repairTargetId: row.repairTargetId } : {}),
   }))
   return {
     items,

@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
 import { useMobileExperience, mobileT } from '../../platform/experience'
 import { b10ContentLocale, b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { mobileI18n } from '../../platform/v2-foundation'
@@ -13,7 +14,7 @@ import { useB10LearningStore } from '../../stores/b10-learning'
 import { b10LearningApi } from '../../api/b10'
 import type { B10Mistake } from '../../domain/b10'
 import { createClientId } from '../../platform/client-id'
-import { availabilityKind, confirmedReportSharePeriodChanged, inclusivePeriod, maskRef, publicSharePageUrl, reportShareDate, reportSharePeriodToken, shareReceipt } from './report-page'
+import { availabilityKind, confirmedReportSharePeriodChanged, inclusivePeriod, maskRef, mistakeBookEmptyTitle, publicSharePageUrl, reportShareDate, reportSharePeriodToken, shareReceipt } from './report-page'
 
 const { experienceStyle, experienceMotion } = useMobileExperience()
 const session = useSessionStore()
@@ -28,6 +29,7 @@ const initialized = ref(false)
 const accessDenied = ref(false)
 const retryingId = ref<number | null>(null)
 const retryNotice = ref('')
+const repairPracticeId = ref('')
 const detailOpen = ref(false)
 const detailBusy = ref(false)
 const detailError = ref('')
@@ -39,7 +41,9 @@ const shareBusy = ref(false)
 const shareNote = ref('')
 const shareError = ref('')
 interface ShareAttempt { key: string; kind: 'daily' | 'weekly'; token: string; date: string | null }
+interface RevokeAttempt { ref: string; key: string }
 let shareAttempt: ShareAttempt | null = null
+let revokeAttempt: RevokeAttempt | null = null
 let detailGeneration = 0
 let shareGeneration = 0
 let pageGeneration = 0
@@ -53,6 +57,10 @@ function statusText(value: string): string {
   const key = `status.${value}`
   const label = mobileT(`reportPage.${key}`)
   return label === `reportPage.${key}` ? reportT('availability.unknown') : label
+}
+function closureText(mistake: B10Mistake): string {
+  if (mistake.mistakeStatus === 'MASTERED') return statusText(mistake.mistakeStatus)
+  return mistake.closureCopy || statusText(mistake.mistakeStatus)
 }
 function masteryText(value: string): string {
   const key = `mastery.${value}`
@@ -154,6 +162,7 @@ const primaryDisabled = computed(() => shareBusy.value || retryingId.value !== n
 function clearShare(): void {
   shareGeneration += 1
   shareAttempt = null
+  revokeAttempt = null
   shareRef.value = ''
   shareNote.value = ''
   shareError.value = ''
@@ -223,6 +232,7 @@ function selectView(next: View): void {
   const revision = session.identityRevision
   clearShare()
   retryNotice.value = ''
+  repairPracticeId.value = ''
   detailOpen.value = false
   view.value = next
   if (next === 'mistakes') { initialized.value = true; return }
@@ -254,7 +264,14 @@ async function openDetail(mistake: B10Mistake): Promise<void> {
   detailError.value = ''
   detailMistake.value = null
   await nextTick()
+  if (generation !== detailGeneration) return
   if (typeof document !== 'undefined') document.querySelector<HTMLElement>('.report-detail-sheet .report-text-button')?.focus()
+  // The legacy projection carries the owner's explanation on the list row.
+  if (mistake.masteryStatus === 'REVIEW') {
+    detailMistake.value = mistake
+    detailBusy.value = false
+    return
+  }
   try {
     const detail = await b10LearningApi.getMistakeDetail({ uiLocale: b10UiLocale.value, contentLocale: b10ContentLocale.value }, mistake.mistakeId)
     if (generation !== detailGeneration) return
@@ -293,6 +310,7 @@ onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('keydown', onDetailKey)
   shareGeneration += 1
   shareAttempt = null
+  revokeAttempt = null
   shareBusy.value = false
 })
 async function issueShare(): Promise<void> {
@@ -325,13 +343,19 @@ async function revokeShare(): Promise<void> {
   const generation = ++shareGeneration
   const revision = session.identityRevision
   const attempt = shareAttempt
+  const ref = shareRef.value
+  if (!revokeAttempt || revokeAttempt.ref !== ref) {
+    revokeAttempt = { ref, key: createClientId('mb016-report-share-revoke') }
+  }
+  const revokeKey = revokeAttempt.key
   shareBusy.value = true
   shareError.value = ''
   try {
-    await b10LearningApi.revokeReportShare(shareRef.value)
+    await b10LearningApi.revokeReportShare(ref, { idempotencyKey: revokeKey })
     if (generation !== shareGeneration || revision !== session.identityRevision) return
     shareRef.value = ''
     if (shareAttempt === attempt) shareAttempt = null
+    if (revokeAttempt?.ref === ref) revokeAttempt = null
     shareNote.value = reportT('share.revoked')
   } catch {
     if (generation === shareGeneration && revision === session.identityRevision) shareError.value = reportT('share.revokeFailed')
@@ -417,13 +441,15 @@ onHide(() => {
     <view class="report-glow-wrap" aria-hidden="true"><image class="report-glow" :src="glowSrc" mode="aspectFit" /></view>
     <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" back-icon-src="/static/figma-report-mistakes-169-667/imgIconChevL.svg" />
     <view class="report-body">
-      <view v-if="view === 'mistakes'" class="report-title-block"><text class="report-title" role="heading" aria-level="1">{{ reportT('mistakes.title') }}</text><text class="report-subtitle">{{ reportT('mistakes.subtitle') }}</text></view>
+      <view v-if="view === 'mistakes'" class="report-title-block"><text class="report-title" role="heading" aria-level="1">{{ reportT('mistakes.title') }}</text><text class="report-subtitle" data-zero-only>{{ reportT('mistakes.subtitle') }}</text></view>
       <view class="report-tabs" role="tablist" :aria-label="reportT('tabs.aria')">
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'mistakes' }" :aria-selected="view === 'mistakes'" @click="selectView('mistakes')">{{ reportT('tabs.mistakes') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'daily' }" :aria-selected="view === 'daily'" @click="selectView('daily')">{{ reportT('tabs.daily') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'weekly' }" :aria-selected="view === 'weekly'" @click="selectView('weekly')">{{ reportT('tabs.weekly') }}</button>
       </view>
 
+      <LearningPracticePanel v-if="view === 'mistakes' && repairPracticeId" :key="repairPracticeId" kind="repair"
+        :target-id="repairPracticeId" @saved="store.loadMistakes()" @close="repairPracticeId = ''" />
       <view v-if="pageState === 'loading'" class="report-loading" role="status" aria-live="polite">
         <text class="report-loading-copy">{{ view === 'mistakes' ? reportT('mistakes.loading') : reportT('report.loading') }}</text>
         <view class="report-skeleton" aria-hidden="true"><view class="report-skeleton-title"></view><view class="report-skeleton-row"><view></view><view></view><view></view></view><view class="report-skeleton-line"></view></view>
@@ -437,27 +463,34 @@ onHide(() => {
       </view>
       <view v-else-if="pageState === 'error' || pageState === 'offline'" class="report-state-card" role="alert">
         <image class="report-mascot" src="/static/figma-report-error-169-921/imgMascot.svg" mode="aspectFit" aria-hidden="true" />
-        <text class="report-state-title">{{ pageState === 'offline' ? reportT('error.offlineTitle') : reportT('error.title') }}</text>
+        <text class="report-state-title">{{ pageState === 'offline' ? reportT('error.offlineTitle') : reportT(view === 'mistakes' ? 'mistakes.readFailed' : 'error.title') }}</text>
         <text class="report-state-body">{{ pageState === 'offline' ? reportT('error.offlineBody') : reportT('error.body') }}</text>
       </view>
-      <view v-else-if="view === 'mistakes'" class="report-mistakes">
+      <view v-else-if="view === 'mistakes'" class="report-mistakes" :data-projection-version="store.projectionVersion">
         <view v-if="pageState === 'empty'" class="report-empty-card">
           <image class="report-info-icon" src="/static/figma-report-mistakes-169-667/imgIconInfo.svg" mode="aspectFit" aria-hidden="true" />
-          <text class="report-empty-title">{{ reportT('mistakes.emptyTitle') }}</text>
-          <text class="report-state-body">{{ reportT('mistakes.emptyBody') }}</text>
+          <text class="report-empty-title" data-empty-book>{{ reportT(mistakeBookEmptyTitle(store.emptyStatus)) }}</text>
         </view>
         <view v-else>
 
           <view class="report-mistake-list">
-            <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card">
-              <view class="report-mistake-top"><text class="report-closure">{{ mistake.closureCopy || statusText(mistake.mistakeStatus) }}</text><text v-if="mistake.masteryStatus" class="report-mastery">{{ masteryText(mistake.masteryStatus) }}</text></view>
+            <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId">
+              <view class="report-mistake-top"><text class="report-closure" data-closure>{{ closureText(mistake) }}</text><text v-if="mistake.mistakeStatus !== 'MASTERED' && mistake.masteryStatus" class="report-mastery">{{ masteryText(mistake.masteryStatus) }}</text></view>
               <text class="report-mistake-category">{{ mistake.errorCategory }}</text>
               <text class="report-mistake-prompt">{{ mistake.prompt || mistake.errorCategory }}</text>
               <view class="report-reasons"><text v-for="reason in mistake.reasonTrace" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
-              <view class="report-mistake-actions"><button type="button" tabindex="0" class="report-text-button" @click="openDetail(mistake)">{{ reportT('mistakes.detail') }}</button><button type="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="retryMistake(mistake)">{{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT('mistakes.retry') }}</button></view>
+              <view class="report-mistake-actions">
+                <button type="button" role="button" tabindex="0" class="report-text-button" @click="openDetail(mistake)">{{ reportT('mistakes.detail') }}</button>
+                <button v-if="mistake.variantStatus === 'CHECK_PUBLISHED'" type="button" role="button" tabindex="0"
+                  class="report-secondary-button" data-start-verified-repair @click="repairPracticeId = String(mistake.mistakeId)">
+                  {{ mobileT('verifiedPractice.repair') }}
+                </button>
+                <button v-else type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="retryMistake(mistake)">
+                  {{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}
+                </button>
+              </view>
             </view>
           </view>
-          <text v-if="retryNotice" class="report-notice" role="status">{{ retryNotice }}</text>
         </view>
       </view>
 
@@ -499,19 +532,19 @@ onHide(() => {
     </view>
 
     <view v-if="primaryAction" class="report-action-bar">
-      <text v-if="retryNotice && view === 'mistakes'" class="report-action-note">{{ retryNotice }}</text>
+      <text v-if="retryNotice && view === 'mistakes'" class="report-action-note" role="status">{{ retryNotice }}</text>
       <button type="button" tabindex="0" class="report-primary" :disabled="primaryDisabled" :aria-busy="shareBusy || retryingId !== null ? 'true' : 'false'" @click="primaryClick">{{ primaryLabel }}</button>
     </view>
 
     <view v-if="detailOpen" class="report-detail-overlay" role="dialog" aria-modal="true" :aria-label="reportT('mistakes.detailTitle')" @click.self="closeDetail">
       <view class="report-detail-sheet">
-        <view class="report-detail-head"><text class="report-detail-title">{{ reportT('mistakes.detailTitle') }}</text><button ref="detailCloseButton" type="button" tabindex="0" class="report-text-button" @click="closeDetail">{{ reportT('mistakes.close') }}</button></view>
+        <view class="report-detail-head"><text class="report-detail-title">{{ reportT('mistakes.detailTitle') }}</text><button ref="detailCloseButton" type="button" role="button" tabindex="0" class="report-text-button" @click="closeDetail">{{ reportT('mistakes.close') }}</button></view>
         <text v-if="detailBusy" class="report-muted">{{ reportT('mistakes.detailLoading') }}</text>
         <text v-else-if="detailError" class="report-error-copy" role="alert">{{ detailError }}</text>
         <view v-else-if="detailMistake" class="report-detail-content">
           <text class="report-mistake-category">{{ detailMistake.errorCategory }}</text>
           <text class="report-mistake-prompt">{{ detailMistake.prompt || detailMistake.errorCategory }}</text>
-          <text class="report-closure">{{ detailMistake.closureCopy || statusText(detailMistake.mistakeStatus) }}</text>
+          <text class="report-closure" data-closure>{{ closureText(detailMistake) }}</text>
           <view class="report-reasons"><text v-for="reason in detailMistake.reasonTrace" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
         </view>
       </view>

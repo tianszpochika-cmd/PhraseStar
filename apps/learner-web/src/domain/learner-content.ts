@@ -11,6 +11,7 @@ import type {
   SubTag,
   TargetGoal,
 } from './b1'
+import type { RequiredConsentPublication } from './onboarding-consent-copy'
 
 export type ReadModelStatus =
   | 'idle'
@@ -168,7 +169,7 @@ export class LearnerContentReadModelError extends Error implements ReadModelErro
 export interface LearnerContentPort {
   readOnboarding(contentLocale: string): Promise<LearnerOnboardingReadModel>
   readOnboardingResume(): Promise<OnboardingResumeRead>
-  recordRequiredConsents(clientEventId: string): Promise<void>
+  recordRequiredConsents(clientEventId: string, publication: RequiredConsentPublication, isCurrent?: () => boolean): Promise<void>
   saveOnboarding(input: SaveOnboardingInput): Promise<LearnerOnboardingReadModel | null>
   readContent(contentId: string): Promise<LearnerContentDetail>
   readPlacement(input: { contentLocale: string; sessionId?: string | null }): Promise<PlacementReadModel>

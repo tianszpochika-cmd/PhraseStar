@@ -45,10 +45,10 @@ module.exports.__fixture = { status, publicShare, error: actionError, requesting
 `
   const compiled = ts.transpileModule(`${script}\n${exports}`, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }
-  const vuePort = { ...vue, onBeforeUnmount() {} }
+  const vuePort = { ...vue, onBeforeUnmount(cb) { lifecycle.unmount = cb } }
   const scope = vue.effectScope()
   scope.run(() => {
-    new Function('require', 'module', 'exports', compiled)((name) => {
+    new Function('require', 'module', 'exports', 'window', compiled)((name) => {
       const modules = {
         vue: vuePort,
         '@dcloudio/uni-app': { onLoad(cb) { lifecycle.load = cb }, onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
@@ -62,13 +62,13 @@ module.exports.__fixture = { status, publicShare, error: actionError, requesting
       }
       if (!(name in modules)) throw new Error(`unexpected import ${name} in ${PAGE}`)
       return modules[name]
-    }, module, module.exports)
+    }, module, module.exports, options.browser)
   })
   return {
     fixture: module.exports.__fixture, calls, behaviors, lifecycle, requests, b10ThemeMode,
     respond(index, statusCode, data) { const request = requests[index]; assert.ok(request, `missing request ${index}`); request.success({ statusCode, data }) },
     fail(index) { const request = requests[index]; assert.ok(request, `missing request ${index}`); request.fail(new Error('network')) },
-    dispose: () => scope.stop(),
+    dispose: () => { lifecycle.unmount?.(); scope.stop() },
   }
 }
 
@@ -196,6 +196,34 @@ test('report-share revoked and expired stay distinct from not found', () => {
 test('report-share invalid ref sends zero requests', () => {
   const page = loadPage()
   try { page.lifecycle.load({ ref: 'bad-ref' }); assert.equal(page.requests.length, 0); assert.equal(page.fixture.status.value, 'NOT_FOUND') } finally { page.dispose() }
+})
+
+test('report-share follows a new reference pasted into the same H5 tab', () => {
+  const listeners = new Map()
+  const browser = {
+    location: { hash: '' },
+    addEventListener(name, listener) { listeners.set(name, listener) },
+    removeEventListener(name, listener) { assert.equal(listeners.get(name), listener); listeners.delete(name) },
+  }
+  const page = loadPage({ browser })
+  const route = '#/pages/report-share/report-share'
+  try {
+    page.lifecycle.load({ ref: refA })
+    browser.location.hash = route + '?ref=' + refB
+    listeners.get('hashchange')()
+    assert.equal(page.requests.length, 2)
+    assert.ok(page.requests[1].url.endsWith('/' + refB))
+    page.respond(0, 200, active({ copy: 'stale' }))
+    assert.equal(page.fixture.publicShare.value, null)
+    page.respond(1, 200, active({ copy: 'current' }))
+    assert.equal(page.fixture.publicShare.value.copy, 'current')
+    browser.location.hash = route
+    listeners.get('hashchange')()
+    assert.equal(page.requests.length, 2)
+    assert.equal(page.fixture.status.value, 'NOT_FOUND')
+    assert.equal(page.fixture.publicShare.value, null)
+  } finally { page.dispose() }
+  assert.equal(listeners.size, 0)
 })
 
 test('report-share 404 is NOT_FOUND and 5xx/403/unknown are ERROR with retry', () => {

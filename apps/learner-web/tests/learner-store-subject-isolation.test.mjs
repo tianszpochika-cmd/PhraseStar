@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { consentCopy } from './support/onboarding-consent.mjs'
 
 const requirePackage = createRequire(import.meta.url)
 const vue = requirePackage('vue')
@@ -85,6 +86,7 @@ test('learner-content rejects A storage for B and discards A home response after
     '../api/plan-today': { readPlanTodayQueue: async () => ({ planId: '', planVersion: 0, itemCount: 0 }), ensureLearningPlan: async () => ({}), replanLearningPlan: async () => ({}) },
     '../domain/plan-today': { shouldEnsurePlan: () => false },
     '../domain/learner-content': f.learnerDomain,
+    '../domain/onboarding-consent-copy': consentCopy,
     '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
   }, [['import.meta.env.VITE_RUNTIME_MODE', "'local-real'"]])
   const store = storeModule.useLearnerContentStore()
@@ -125,6 +127,7 @@ test('learner-content A logout and A login rejects delayed response from the ear
     '../api/plan-today': { readPlanTodayQueue: async () => ({ planId: '', planVersion: 0, itemCount: 0 }), ensureLearningPlan: async () => ({}), replanLearningPlan: async () => ({}) },
     '../domain/plan-today': { shouldEnsurePlan: () => false },
     '../domain/learner-content': f.learnerDomain,
+    '../domain/onboarding-consent-copy': consentCopy,
     '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
   }, [['import.meta.env.VITE_RUNTIME_MODE', "'local-real'"]])
   const store = storeModule.useLearnerContentStore()

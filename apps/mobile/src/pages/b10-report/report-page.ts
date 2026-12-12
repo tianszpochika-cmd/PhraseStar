@@ -67,6 +67,12 @@ export function availabilityKind(value: unknown): ReportAvailability {
   return 'UNKNOWN'
 }
 
+export function mistakeBookEmptyTitle(status: string): 'mistakes.notPracticed' | 'mistakes.allCorrect' | 'mistakes.emptyTitle' {
+  if (status === 'NOT_PRACTICED') return 'mistakes.notPracticed'
+  if (status === 'ALL_CORRECT') return 'mistakes.allCorrect'
+  return 'mistakes.emptyTitle'
+}
+
 export function maskRef(ref: string): string {
   return ref.length >= 8 ? `${ref.slice(0, 4)}…${ref.slice(-4)}` : '…'
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onUnmounted, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
 import { backMobile, mobileT, useMobileExperience } from '../../platform/experience'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
 import { ensureMobilePageAccess } from '../../auth/navigation'
@@ -29,6 +30,7 @@ import {
 const { experienceStyle, experienceMotion } = useMobileExperience()
 const store = useLearnerContentStore()
 const session = useSessionStore()
+const practiceTaskId = ref('')
 let pageEpoch = 0
 let visible = false
 let activeEntry: { epoch: number; promise: Promise<void> } | null = null
@@ -39,10 +41,10 @@ function todayT(key: string, values?: Record<string, unknown>): string {
 }
 
 const dueRows = computed(() => {
-  if ((store.home?.tasks.length ?? 0) > 0) return []
   if (store.planQueueStatus !== 'ready') return []
   if (store.planQueue?.emptyReason !== 'READY') return []
-  return readableDueItems(store.planQueue?.arrangements)
+  const rows = readableDueItems(store.planQueue?.arrangements)
+  return (store.home?.tasks.length ?? 0) > 0 ? rows.filter(item => item.practiceTaskId) : rows
 })
 const visual = computed(() => todayVisual({
   homeStatus: store.homeStatus,
@@ -156,6 +158,10 @@ function taskMeta(task: MobileTask): string {
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" compact :title="todayT('navTitle')" :back-icon-src="frame.chev" :show-settings="false" />
+        <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
+          class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
+        <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"
+          @saved="store.refreshPlanQueue()" @close="practiceTaskId = ''" />
         <view v-if="visual === 'loading'" class="today-scroll" role="status"><text>{{ todayT('loading') }}</text></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
           <view class="today-center">
@@ -189,7 +195,7 @@ function taskMeta(task: MobileTask): string {
             <view class="today-card">
               <view class="today-list-head">
                 <text class="today-card-title">{{ todayT('listTitle') }}</text>
-                <text class="today-count">{{ todayT('itemCount', { count: (store.home?.tasks.length ?? 0) || dueRows.length }) }}</text>
+                <text class="today-count">{{ todayT('itemCount', { count: (store.home?.tasks.length ?? 0) + dueRows.length }) }}</text>
               </view>
               <template v-for="task in store.home?.tasks" :key="task.id">
                 <button v-if="canLaunchTask(task)" tabindex="0" role="button" type="button" class="today-row" :data-task-id="task.id" @click="viewTask(task)">
@@ -203,9 +209,16 @@ function taskMeta(task: MobileTask): string {
                   <image v-if="task.status === 'COMPLETED'" class="today-check" :src="TODAY_ASSETS.check" mode="aspectFit" aria-hidden="true" />
                 </view>
               </template>
-              <view v-for="item in dueRows" :key="item.itemId" class="today-row" :data-due-item-id="item.itemId">
-                <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemMeta') }}</text></view>
-              </view>
+              <template v-for="item in dueRows" :key="item.itemId">
+                <button v-if="item.practiceTaskId" type="button" role="button" class="today-row" :data-due-item-id="item.itemId"
+                  @click="practiceTaskId = item.practiceTaskId">
+                  <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemStart') }}</text></view>
+                  <image class="today-chev" :src="TODAY_ASSETS.chevR" mode="aspectFit" aria-hidden="true" />
+                </button>
+                <view v-else class="today-row" :data-due-item-id="item.itemId">
+                  <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemMeta') }}</text></view>
+                </view>
+              </template>
             </view>
           </view>
           <view v-else-if="visual === 'no-tasks'" class="today-state">

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { learnerI18n } from '../platform/v2-foundation'
 import { readAccessToken, useSessionStore } from './session'
 import { createClientId } from '../platform/client-id'
+import { ConsentPublicationChangedError, type RequiredConsentPublication } from '../domain/onboarding-consent-copy'
 import {
   calculateAssessmentReport,
   createDefaultAssessment,
@@ -957,25 +958,29 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     return facts
   }
 
-  async function recordRequiredConsents(): Promise<boolean> {
+  async function recordRequiredConsents(publication: RequiredConsentPublication): Promise<'saved' | 'changed' | 'failed'> {
     const owner = identity()
-    if (!stillCurrent(owner)) return false
+    if (!stillCurrent(owner)) return 'failed'
     lastError.value = null
     try {
-      await learnerContentPort.recordRequiredConsents(eventId('onboarding-consent'))
-      if (!stillCurrent(owner)) return false
+      await learnerContentPort.recordRequiredConsents(eventId('onboarding-consent'), publication, () => stillCurrent(owner))
+      if (!stillCurrent(owner)) return 'failed'
       resumeCache = null
       await loadOnboardingResume(true)
-      return true
+      return 'saved'
     } catch (error) {
       // Always surface the failure. If refresh cleared the session, stillCurrent
       // is false and the old early-return left the consent step looking inert.
       if (!stillCurrent(owner)) {
         lastError.value = '必要同意已保存，但登录状态已失效。请退出并重新登录后再继续。'
-        return false
+        return 'failed'
+      }
+      if (error instanceof ConsentPublicationChangedError) {
+        lastError.value = error.message
+        return 'changed'
       }
       lastError.value = messageFor(error, '必要同意尚未保存。本页还没提交的内容，离开后不会保留。')
-      return false
+      return 'failed'
     }
   }
 

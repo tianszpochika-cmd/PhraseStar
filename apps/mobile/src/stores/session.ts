@@ -91,6 +91,7 @@ export const useSessionStore = defineStore('session', () => {
       identityRevision.value += 1
     }
     setInMemoryRequestIdentity(getMobileApiIdentity(), identityRevision.value)
+    gateVerifiedAt = Date.now()
   }
   function getMobileApiIdentity(): { subject: string; revision: number } | null {
     const subject = verifiedSubject.value
@@ -147,9 +148,11 @@ export const useSessionStore = defineStore('session', () => {
         if (!restoredSession && (isNativeAppRuntime() ? Boolean(refreshToken.value) : hasMobileSessionHint())) restoredSession = await refreshSilently()
         if (epoch !== authEpoch) return
         if (!restoredSession) { clear(); return }
-        const snapshot = await adapter().getPermissions()
-        if (epoch !== authEpoch) return
-        acceptPermissions(snapshot)
+        if (!verifiedSubject.value) {
+          const snapshot = await adapter().getPermissions()
+          if (epoch !== authEpoch) return
+          acceptPermissions(snapshot)
+        }
         status.value = 'authenticated'
       } catch (error) { if (epoch === authEpoch) { clear(); lastError.value = error instanceof Error ? error.message : 'SESSION_RESTORE_FAILED' } } finally { restored.value = true; restorePromise = null }
     })()
@@ -384,24 +387,42 @@ export const useSessionStore = defineStore('session', () => {
   function markLearningConsentWithdrawn(): void {
     rememberWithdrawn()
     permissions.value = permissions.value.filter((item) => item !== 'learning.plan.read')
+    gateVerifiedAt = null
   }
-  async function refreshGateFromServer(): Promise<void> {
+  const gateValidityMs = 10_000
+  let gateVerifiedAt: number | null = null
+  let gateRequest: { epoch: number; promise: Promise<void> } | null = null
+
+  async function refreshGateFromServer(force = true): Promise<void> {
     if (status.value !== 'authenticated' || !accessToken.value) return
     const epoch = authEpoch, subject = verifiedSubject.value
-    try {
-      const snapshot = await adapter().getPermissions()
-      if (epoch !== authEpoch || subject !== verifiedSubject.value) return
-      if (snapshot?.principal?.subject?.trim() !== subject) throw new Error('资格读取未返回当前账号身份。')
-      acceptPermissions(snapshot)
-      if (learningConsentWithdrawn.value) permissions.value = permissions.value.filter((item) => item !== 'learning.plan.read')
-    } catch (error) {
-      if (epoch === authEpoch && subject === verifiedSubject.value) { adultGate.value = 'UNKNOWN'; adultLearningAccess.value = 'UNKNOWN' }
-      throw error
-    }
+    if (gateRequest?.epoch === epoch) return gateRequest.promise
+    if (!force && gateVerifiedAt !== null && Date.now() - gateVerifiedAt < gateValidityMs) return
+    const promise = (async () => {
+      try {
+        const snapshot = await adapter().getPermissions()
+        if (epoch !== authEpoch || subject !== verifiedSubject.value) return
+        if (snapshot?.principal?.subject?.trim() !== subject) throw new Error('资格读取未返回当前账号身份。')
+        acceptPermissions(snapshot)
+        if (learningConsentWithdrawn.value) permissions.value = permissions.value.filter((item) => item !== 'learning.plan.read')
+      } catch (error) {
+        if (epoch === authEpoch && subject === verifiedSubject.value) {
+          gateVerifiedAt = null
+          adultGate.value = 'UNKNOWN'
+          adultLearningAccess.value = 'UNKNOWN'
+        }
+        throw error
+      }
+    })().finally(() => {
+      if (gateRequest?.epoch === epoch) gateRequest = null
+    })
+    gateRequest = { epoch, promise }
+    return promise
   }
   function clear(): void {
     const withdrawn = withdrawnMarker()
     authEpoch += 1
+    gateVerifiedAt = null
     pendingAuthExpiryId = null
     invalidateLearningIdentity()
     accessToken.value = null

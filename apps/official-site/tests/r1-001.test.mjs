@@ -27,10 +27,27 @@ test("R1-001 PAGE canonical eleven original URLs remain direct 200 public pages"
   }
 });
 
-test("R1-001 honest course, price and download messages do not promise approved offers", async () => {
+test("R1-001 publishes available courses and keeps closed price and download actions honest", async () => {
+  const response = await fetch(origin + "/api/public-projection");
+  assert.equal(response.status, 200);
+  const catalogue = await response.json();
+  assert.ok(Array.isArray(catalogue.projection.courses));
   const courses = await read("/courses");
-  assert.match(courses, /课程准备中/);
-  assert.match(courses, /正式课程尚未发布/);
+  if (catalogue.projection.courses.length) {
+    assert.match(courses, /id="published-courses-title"/);
+    const headings = [...courses.matchAll(/<h3\b[^>]*>([^<]*)<\/h3>/g)].map((match) => match[1].trim());
+    for (const course of catalogue.projection.courses) {
+      const title = course.title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      assert.ok(headings.includes(title), "SSR renders the published course title");
+    }
+  } else {
+    assert.doesNotMatch(courses, /id="published-courses-title"/);
+    if (catalogue.facets.courses.state === "empty") {
+      assert.match(courses, /课程准备中/);
+      assert.match(courses, /正式课程尚未发布/);
+    }
+  }
   const pricing = await read("/pricing");
   assert.match(pricing, /收费方案暂未开放/);
   assert.match(pricing, /不提供购买或支付入口/);

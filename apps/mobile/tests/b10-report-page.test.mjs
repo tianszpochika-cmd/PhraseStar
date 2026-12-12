@@ -49,6 +49,20 @@ test('availability is mapped only from exact public facts and unknown stays unkn
   for (const value of ['PARTIALISH', 'ready', '', null, undefined, 'OPEN']) assert.equal(mapper.availabilityKind(value), 'UNKNOWN')
 })
 
+test('mistake book titles distinguish unstarted practice, all correct, and an unspecified empty result', () => {
+  const unstarted = mapper.mistakeBookEmptyTitle('NOT_PRACTICED')
+  const allCorrect = mapper.mistakeBookEmptyTitle('ALL_CORRECT')
+  assert.equal(zh[unstarted], '还没有开始练习')
+  assert.equal(en[unstarted], 'You haven’t started practicing yet')
+  assert.equal(zh[allCorrect], '这次练习都答对了')
+  assert.equal(en[allCorrect], 'You got this practice right')
+  for (const status of ['', 'UNKNOWN', undefined]) {
+    const empty = mapper.mistakeBookEmptyTitle(status)
+    assert.equal(zh[empty], '暂时没有错题')
+    assert.equal(en[empty], 'No mistakes yet')
+  }
+})
+
 test('share receipt rejects arbitrary 200 and arbitrary public paths without inventing an origin', () => {
   const ref = 'a'.repeat(32)
   const valid = mapper.shareReceipt({ ref, publicPath: `/api/v1/public/learning/report-shares/${ref}` })
@@ -155,7 +169,7 @@ test('hide invalidates late share replies and a confirmed replacement still clea
   const hide = source.slice(hideAt, source.indexOf('\n})', hideAt))
   assert.match(hide, /shareGeneration \+= 1/)
   assert.doesNotMatch(hide, /shareAttempt|shareRef|clearShare|issueShare|revokeShare|copyShare/)
-  assert.match(source, /function clearShare\(\): void \{\n  shareGeneration \+= 1\n  shareAttempt = null\n  shareRef\.value = ''/)
+  assert.match(source, /function clearShare\(\): void \{\n  shareGeneration \+= 1\n  shareAttempt = null\n  revokeAttempt = null\n  shareRef\.value = ''/)
   assert.match(source, /if \(!confirmedReportSharePeriodChanged\(\{/)
   assert.match(source, /date: reportShareDate\(period\.periodStart\)/)
   assert.match(source, /idempotencyKey: attempt\.key, date: attempt\.date/)
@@ -163,14 +177,17 @@ test('hide invalidates late share replies and a confirmed replacement still clea
   assert.match(source, /generation !== shareGeneration \|\| revision !== session\.identityRevision \|\| shareAttempt !== attempt/)
   const revoke = source.slice(source.indexOf('async function revokeShare'), source.indexOf('function copyTextToClipboard'))
   assert.match(revoke, /generation !== shareGeneration \|\| revision !== session\.identityRevision/)
+  assert.match(revoke, /createClientId\('mb016-report-share-revoke'\)/)
+  assert.match(revoke, /idempotencyKey: revokeKey/)
   const copy = source.slice(source.indexOf('async function copyShare'), source.indexOf('function previewShare'))
   assert.match(copy, /generation === shareGeneration/)
-  assert.match(source, /onBeforeUnmount\(\(\) => \{[\s\S]*?shareGeneration \+= 1\n  shareAttempt = null/)
+  assert.match(source, /onBeforeUnmount\(\(\) => \{[\s\S]*?shareGeneration \+= 1\n  shareAttempt = null\n  revokeAttempt = null/)
   assert.doesNotMatch(read('src/api/b10.ts'), /optionalReportShareDate|optionalReportShareKey/)
 })
 
 function loadIssueApi() {
   const requests = []
+  let sequence = 0
   let respond = async () => ({ ref: 'a'.repeat(32), publicPath: `/api/v1/public/learning/report-shares/${'a'.repeat(32)}` })
   const compiled = ts.transpileModule(read('src/api/b10.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }
@@ -187,7 +204,7 @@ function loadIssueApi() {
     '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
     './b3': { listGrammarExercises: async () => [] },
     '../domain/grammar-page': { grammarPreviewItems: () => [], grammarQuestionItemId: () => null, parseGrammarPointContent: () => null },
-    '../platform/client-id': { createClientId: (prefix = 'client') => `${prefix}-test` },
+    '../platform/client-id': { createClientId: (prefix = 'client') => `${prefix}-test-${String(++sequence).padStart(2, '0')}` },
   }
   new Function('require', 'module', 'exports', compiled)((name) => {
     if (!(name in stubs)) throw new Error(`unexpected import ${name}`)
@@ -196,28 +213,32 @@ function loadIssueApi() {
   return { api: module.exports.b10LearningApi, requests, setRespond(next) { respond = next }, MobileApiError }
 }
 
+function headerKey(request) {
+  return request.options.header['Idempotency-Key']
+}
+
 test('a supplied share key is sent or rejected before the network, and a typed date is not reinterpreted', async () => {
   const api = loadIssueApi()
   const key = 'mb016-report-share-1234567890abcdef'
-  const legacy = await api.api.issueReportShare('daily')
-  assert.equal(legacy.ref, 'a'.repeat(32))
+  const generated = await api.api.issueReportShare('daily')
+  assert.equal(generated.ref, 'a'.repeat(32))
   assert.equal(api.requests[0].path, '/learning/reports/DAILY/shares')
   assert.equal(api.requests[0].options.method, 'POST')
   assert.deepEqual(api.requests[0].options.data, {})
-  assert.equal(api.requests[0].options.header, undefined)
+  assert.match(headerKey(api.requests[0]), /^mb016-report-share-test-01$/)
 
   await api.api.issueReportShare('weekly', { idempotencyKey: key, date: '2026-10-14' })
   assert.equal(api.requests[1].path, '/learning/reports/WEEKLY/shares?date=2026-10-14')
-  assert.equal(api.requests[1].options.header['Idempotency-Key'], key)
+  assert.equal(headerKey(api.requests[1]), key)
   assert.deepEqual(api.requests[1].options.data, {})
 
   await api.api.issueReportShare('daily', { idempotencyKey: key, date: '2026-02-31' })
   assert.equal(api.requests[2].path, '/learning/reports/DAILY/shares?date=2026-02-31')
-  assert.equal(api.requests[2].options.header['Idempotency-Key'], key)
+  assert.equal(headerKey(api.requests[2]), key)
 
   await api.api.issueReportShare('daily', { idempotencyKey: key, date: null })
   assert.equal(api.requests[3].path, '/learning/reports/DAILY/shares')
-  assert.equal(api.requests[3].options.header['Idempotency-Key'], key)
+  assert.equal(headerKey(api.requests[3]), key)
 
   const beforeReject = api.requests.length
   await assert.rejects(
@@ -225,16 +246,70 @@ test('a supplied share key is sent or rejected before the network, and a typed d
     (error) => error instanceof api.MobileApiError && error.status === 400 && error.message === 'Idempotency-Key must contain 16-128 safe characters' && error.details.code === 'IDEMPOTENCY_KEY_INVALID',
   )
   await assert.rejects(() => api.api.issueReportShare('daily', { idempotencyKey: '' }), (error) => error.status === 400 && api.requests.length === beforeReject)
-  await assert.rejects(() => api.api.issueReportShare('daily', {}), (error) => error.status === 400)
+  await assert.rejects(() => api.api.issueReportShare('daily', { idempotencyKey: null }), (error) => error.status === 400 && api.requests.length === beforeReject)
   assert.equal(api.requests.length, beforeReject)
 
-  api.setRespond(async () => { throw Object.assign(new Error('unavailable'), { status: 503 }) })
-  await assert.rejects(() => api.api.issueReportShare('daily', { idempotencyKey: key, date: '2026-10-12' }), (error) => error.status === 503 && error.message === 'unavailable')
+  await api.api.issueReportShare('daily', {})
+  assert.match(headerKey(api.requests[beforeReject]), /^mb016-report-share-test-02$/)
+
   api.setRespond(async () => ({ ref: 'not-a-ref' }))
   await assert.rejects(() => api.api.issueReportShare('daily'), /分享链接没有生成/)
 
   const web = fs.readFileSync(path.resolve(appRoot, '../learner-web/src/api/b10.ts'), 'utf8')
-  const webIssue = web.slice(web.indexOf('export async function issueReportShare'), web.indexOf('export async function revokeReportShare'))
-  assert.doesNotMatch(webIssue, /Idempotency-Key|idempotencyKey/)
-  assert.match(webIssue, /\/learning\/reports\/\$\{reportType\}\/shares`, \{\}, withB10Headers\(\)/)
+  const webIssue = web.slice(web.indexOf('export async function issueReportShare'), web.indexOf('export async function getLearningReport'))
+  assert.match(webIssue, /idempotencyKey/)
+  assert.match(webIssue, /withB10Headers\(key\)/)
+  assert.match(webIssue, /lw-report-share-revoke/)
+  assert.match(web, /headers\.set\('Idempotency-Key', stableKey\)/)
+  assert.match(web, /withShareWriteRetry/)
+})
+
+test('one generated share key is reused on a transient retry and a new intent gets a new key', async () => {
+  const api = loadIssueApi()
+  const key = 'mb016-report-share-1234567890abcdef'
+  let failures = 1
+  api.setRespond(async () => {
+    if (failures > 0) {
+      failures -= 1
+      throw Object.assign(new Error('unavailable'), { status: 503 })
+    }
+    return { ref: 'a'.repeat(32), publicPath: `/api/v1/public/learning/report-shares/${'a'.repeat(32)}` }
+  })
+  await api.api.issueReportShare('daily', { idempotencyKey: key, date: '2026-10-12' })
+  assert.equal(api.requests.length, 2)
+  assert.equal(headerKey(api.requests[0]), key)
+  assert.equal(headerKey(api.requests[1]), key)
+  assert.equal(api.requests[0].path, api.requests[1].path)
+
+  api.setRespond(async () => { throw Object.assign(new Error('unavailable'), { status: 503 }) })
+  const beforeFail = api.requests.length
+  await assert.rejects(
+    () => api.api.issueReportShare('daily', { idempotencyKey: key, date: '2026-10-12' }),
+    (error) => error.status === 503 && error.message === 'unavailable',
+  )
+  assert.equal(api.requests.length, beforeFail + 2)
+  assert.equal(headerKey(api.requests[beforeFail]), key)
+  assert.equal(headerKey(api.requests[beforeFail + 1]), key)
+
+  api.setRespond(async () => ({ ref: 'a'.repeat(32), publicPath: `/api/v1/public/learning/report-shares/${'a'.repeat(32)}` }))
+  await api.api.issueReportShare('daily')
+  await api.api.issueReportShare('daily')
+  const generated = api.requests.slice(-2).map(headerKey)
+  assert.match(generated[0], /^mb016-report-share-test-01$/)
+  assert.match(generated[1], /^mb016-report-share-test-02$/)
+  assert.notEqual(generated[0], generated[1])
+
+  const revokeRef = 'b'.repeat(32)
+  await api.api.revokeReportShare(revokeRef)
+  await api.api.revokeReportShare(revokeRef, { idempotencyKey: 'mb016-report-share-revoke1' })
+  const revokeRequests = api.requests.slice(-2)
+  assert.equal(revokeRequests[0].path, `/learning/report-shares/${revokeRef}/revoke`)
+  assert.match(headerKey(revokeRequests[0]), /^mb016-report-share-revoke-test-03$/)
+  assert.equal(headerKey(revokeRequests[1]), 'mb016-report-share-revoke1')
+  const beforeMalformedRevoke = api.requests.length
+  await assert.rejects(
+    () => api.api.revokeReportShare(revokeRef, { idempotencyKey: 'short' }),
+    (error) => error instanceof api.MobileApiError && error.status === 400,
+  )
+  assert.equal(api.requests.length, beforeMalformedRevoke)
 })

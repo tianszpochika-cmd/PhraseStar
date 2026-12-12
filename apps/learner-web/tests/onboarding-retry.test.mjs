@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { consentCopy, publishedConsentDocuments } from './support/onboarding-consent.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const source = fs.readFileSync(path.join(appRoot, 'src/api/learner-content.ts'), 'utf8')
@@ -25,6 +26,7 @@ function portFor(request) {
   const module = { exports: {} }
   const require = (name) => {
     if (name === './client') return { ApiError, apiClient: { request } }
+    if (name === '../domain/onboarding-consent-copy') return consentCopy
     if (name === '../domain/learner-content') return { LearnerContentReadModelError }
     if (name === '../domain/b1') return {
       assessmentQuestions: [],
@@ -53,6 +55,7 @@ function owner({ failOnceAt }) {
   const request = async (path, options = {}) => {
     const method = options.method ?? 'GET'
     calls.push({ path, method, body: options.body, headers: options.headers })
+    if (path === '/iam/principal/me') return { data: { publishedConsentDocuments: publishedConsentDocuments() } }
     if (path === '/iam/consents' && method === 'PUT') return { data: { accepted: true } }
     if (path.startsWith('/learner/profile') && method === 'GET') return response(profile)
     if (path.startsWith('/learner/targets') && method === 'GET') {

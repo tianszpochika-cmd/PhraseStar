@@ -23,8 +23,8 @@ test('C08 mobile B3 reading keeps recovery explicit and does not invoke mining',
   assert.match(page, /currentMobilePagePath\(\)/)
   assert.doesNotMatch(page, /currentMobilePagePath\(ROUTE_PATH\)/)
   assert.doesNotMatch(page, /mine\(|mineReadingExpression|saveReadingProgress|submitReadingAttempt|saveReadingPosition/)
-  assert.match(api, /mineReadingExpression[\s\S]*selectedText, contentVersionId/)
-  assert.match(api, /async saveReadingProgress[\s\S]*method: 'PUT'/)
+  assert.match(api, /async mineReadingExpression[^\n]*\{\s*return unavailableOperation\(\)/)
+  assert.match(api, /async saveReadingProgress[^\n]*\{\s*return unavailableOperation\(\)/)
   assert.match(api, /async submitReadingAttempt[\s\S]*unavailableOperation/)
 })
 

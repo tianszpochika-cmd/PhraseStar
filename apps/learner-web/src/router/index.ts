@@ -265,6 +265,7 @@ router.beforeEach(async (to) => {
 
   if (to.meta.requiresAuth && !session.isAuthenticated && !preview) {
     session.setReturnTo(to.fullPath)
+    if (session.restoreRateLimited) return true
     return { name: 'login', query: { redirect: to.fullPath } }
   }
 

@@ -33,6 +33,8 @@ import {
   type SaveOnboardingInput,
 } from '../domain/learner-content'
 
+import { ConsentPublicationChangedError, readRequiredConsentPublication, requiredConsentItems, type RequiredConsentPublication } from '../domain/onboarding-consent-copy'
+
 type RecordValue = Record<string, unknown>
 
 const READ_MODEL_PATHS = {
@@ -643,39 +645,6 @@ function parsePlan(value: unknown): LearnerHomeReadModel['plan'] {
   return { planId, taskCount: tasks.length, tasks }
 }
 
-let cachedActiveConsentVersion: string | null = null
-let consentRefreshPromise: Promise<string> | null = null
-
-async function fetchActiveConsentVersion(): Promise<string> {
-  try {
-    const raw = await requestOptional<unknown>('/iam/principal/me')
-    const unwrapped = unwrap(raw)
-    if (isRecord(unwrapped)) {
-      const consentState = isRecord(unwrapped.consentState) ? unwrapped.consentState : undefined
-      if (consentState && typeof consentState.version === 'string' && consentState.version.trim()) {
-        return consentState.version.trim()
-      }
-    }
-  } catch {
-    // fallback to default
-  }
-  return 'b30-consent-v1'
-}
-
-async function refreshActiveConsentVersion(): Promise<string> {
-  if (!consentRefreshPromise) {
-    consentRefreshPromise = fetchActiveConsentVersion().then((v) => {
-      cachedActiveConsentVersion = v
-      consentRefreshPromise = null
-      return v
-    }).catch((err) => {
-      consentRefreshPromise = null
-      throw err
-    })
-  }
-  return consentRefreshPromise
-}
-
 function parseAdultGateFact(value: unknown): string {
   if (value === 'PASSED' || value === 'REJECTED' || value === 'REQUIRED') return value
   if (!isRecord(value)) return 'UNKNOWN'
@@ -695,14 +664,17 @@ function parseConsentFact(value: unknown): OnboardingResumeRead['consent'] {
   return { readable: true, accepted, unsatisfiedPurposes: purposes ?? [] }
 }
 
-async function readIamResumeFacts(): Promise<{ adultGate: string; consent: OnboardingResumeRead['consent'] }> {
-  const raw = await apiClient.request<unknown>('/iam/principal/me')
+function readIamFacts(raw: unknown): { adultGate: string; consent: OnboardingResumeRead['consent'] } {
   const source = unwrap(raw)
   const record = isRecord(source) ? source : {}
   const principal = isRecord(record.principal) ? record.principal : record
   const adultGate = parseAdultGateFact(record.adultGate ?? record.adultGateStatus ?? principal.adultGate ?? principal.adultGateStatus)
   const consentSource = isRecord(record.consentState) ? record.consentState : isRecord(principal.consentState) ? principal.consentState : null
   return { adultGate, consent: parseConsentFact(consentSource) }
+}
+
+async function readIamResumeFacts(): Promise<ReturnType<typeof readIamFacts>> {
+  return readIamFacts(await apiClient.request<unknown>('/iam/principal/me'))
 }
 
 async function readTargetFact(): Promise<OnboardingResumeRead['target'] & { consentRequired: boolean }> {
@@ -723,54 +695,53 @@ async function readTargetFact(): Promise<OnboardingResumeRead['target'] & { cons
   }
 }
 
-async function signConsent(type: string, keySuffix: string, clientEventId: string): Promise<void> {
-  // Read the published version first; the b30 constant is only a last-resort fallback.
-  const version = cachedActiveConsentVersion ?? await refreshActiveConsentVersion()
-  try {
-    await request<unknown>('/iam/consents', {
-      method: 'PUT',
-      body: { type, version, decision: 'ACCEPTED' },
-      ...withIdempotency(`${clientEventId}-${keySuffix}`),
-    })
-  } catch (error) {
-    const status = (error instanceof ApiError || error instanceof LearnerContentReadModelError)
-      ? error.status
-      : (isRecord(error) && typeof error.status === 'number' ? error.status : 0)
-    if (status === 409) {
-      let latestVersion = cachedActiveConsentVersion
-      if (latestVersion === version || !latestVersion) {
-        latestVersion = await refreshActiveConsentVersion()
-      }
-      if (latestVersion && latestVersion !== version) {
-        await request<unknown>('/iam/consents', {
-          method: 'PUT',
-          body: { type, version: latestVersion, decision: 'ACCEPTED' },
-          // A different body needs its own key; reusing the first key is rejected as key_reused.
-          ...withIdempotency(`${clientEventId}-${keySuffix}-${latestVersion}`),
-        })
-        return
-      }
-    }
-    throw error
+async function signRequiredConsents(
+  clientEventId: string,
+  shownPublication?: RequiredConsentPublication,
+  isCurrent?: () => boolean,
+): Promise<void> {
+  const assertCurrent = () => {
+    if (isCurrent?.() === false) throw new Error('登录身份已变化，请重新确认必要同意。')
   }
-}
+  assertCurrent()
+  const raw = await request<unknown>('/iam/principal/me')
+  assertCurrent()
+  const publication = readRequiredConsentPublication(raw)
+  if (shownPublication && (!publication || requiredConsentItems.some(({ purpose }) => {
+    const latest = publication[purpose]
+    const shown = shownPublication[purpose]
+    return latest.documentVersion !== shown.documentVersion || latest.documentDigest !== shown.documentDigest
+  }))) throw new ConsentPublicationChangedError()
+  if (!publication) {
+    if (readIamFacts(raw).consent.accepted === true) return
+    throw new Error('已发布的必要同意版本暂时读不到，请刷新后重试。')
+  }
 
-async function signRequiredConsents(clientEventId: string): Promise<void> {
-  await Promise.all([
-    signConsent('PRIVACY', 'privacy', clientEventId),
-    signConsent('TERMS', 'terms', clientEventId),
-    signConsent('ADULT_LEARNING', 'adult-learning', clientEventId),
-  ])
+  for (const { type, documentVersion, documentDigest } of Object.values(publication)) {
+    assertCurrent()
+    try {
+      await request<unknown>('/iam/consents', {
+        method: 'PUT',
+        body: { type, version: documentVersion, decision: 'ACCEPTED', expectedDocumentDigest: documentDigest },
+        ...withIdempotency(`${clientEventId}-${type.toLowerCase().replaceAll('_', '-')}`),
+      })
+    } catch (error) {
+      if (error instanceof LearnerContentReadModelError && error.status === 409) throw new ConsentPublicationChangedError()
+      throw error
+    }
+  }
   const [{ useSessionStore }, { pinia }] = await Promise.all([
     import('../stores/session'),
     import('../stores/pinia'),
   ])
+  assertCurrent()
   const session = useSessionStore(pinia)
   // Consents are already on the server. A refresh failure must not wipe the
   // session first or the onboarding page swallows the error and "继续" looks dead.
   if (!await session.refreshSilently({ clearOnFailure: false })) {
     throw new Error('必要同意已保存，但登录凭证未能更新。请退出并重新登录后再继续。')
   }
+  assertCurrent()
 }
 
 export const learnerContentPort: LearnerContentPort = {
@@ -814,8 +785,8 @@ export const learnerContentPort: LearnerContentPort = {
     return { adultGate: iam.adultGate, consent: iam.consent, target }
   },
 
-  async recordRequiredConsents(clientEventId: string) {
-    await signRequiredConsents(clientEventId)
+  async recordRequiredConsents(clientEventId, publication, isCurrent) {
+    await signRequiredConsents(clientEventId, publication, isCurrent)
     const iam = await readIamResumeFacts()
     const accepted = iam.consent.readable && iam.consent.accepted === true
       && !iam.consent.unsatisfiedPurposes.some((item) => item === 'ACCOUNT_TERMS' || item === 'PRIVACY_NOTICE' || item === 'ADULT_LEARNING_ELIGIBILITY')
@@ -832,14 +803,15 @@ export const learnerContentPort: LearnerContentPort = {
     }
     const targetLevel = input.profile.targetGoal === 'ZERO_BASIS' ? 'A1' : input.profile.targetGoal === 'CET_4_6' ? 'B1' : 'B2'
 
-    await signRequiredConsents(input.clientEventId)
-    const [{ useSessionStore }, { pinia }] = await Promise.all([
-      import('../stores/session'),
-      import('../stores/pinia'),
-    ])
-    const session = useSessionStore(pinia)
-    if (!session.isLearningReady && !input.consentsRecorded) {
-      throw new Error('学习资格尚未生效，请重新登录后继续。')
+    if (!input.consentsRecorded) {
+      await signRequiredConsents(input.clientEventId)
+      const [{ useSessionStore }, { pinia }] = await Promise.all([
+        import('../stores/session'),
+        import('../stores/pinia'),
+      ])
+      if (!useSessionStore(pinia).isLearningReady) {
+        throw new Error('学习资格尚未生效，请重新登录后继续。')
+      }
     }
     // Target and preferences carry the same learner-owned profile version.
     // Read the profile last so its version is the latest owner checkpoint.

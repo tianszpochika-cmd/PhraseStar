@@ -9,12 +9,14 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8')
 
 test('B11 learner API keeps Gateway/idempotency/content-version seams', () => {
   const source = read('src/api/b11.ts')
-  for (const marker of ['/media/assets/', '/speaking/recordings', '/sync/changes', '/learning/media-progress', 'Idempotency-Key', 'clientEventId', 'contentVersionId']) assert.match(source, new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  for (const marker of ['/media/assets/', '/learning/media-progress', 'Idempotency-Key', 'clientEventId', 'contentVersionId']) assert.match(source, new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   assert.doesNotMatch(source, /\/notifications\/preferences/)
   assert.match(read('src/pages/B11SyncPage.vue'), /to="\/settings\/notifications"/)
   assert.match(source, /source\.items/)
   assert.match(source, /item\.renditionKey/)
-  assert.match(source, /aiScoringEnabled:\s*false/)
+  for (const name of ['pushB11OfflineChanges', 'pullB11OfflineChanges', 'saveB11RecordingMetadata']) {
+    assert.match(source, new RegExp("async function " + name + "[^\n]*\\{\\s*return unavailableOperation\\(\\)"))
+  }
   assert.doesNotMatch(source, /rawAudio|audioBytes|base64Audio/)
 })
 
@@ -23,7 +25,7 @@ test('B11 store reuses B3 offline/media/recording adapters and does not put raw 
   assert.match(source, /queueProgress/)
   assert.match(source, /pending/)
   assert.match(source, /getMediaManifest/)
-  assert.match(`${source}\n${read('src/api/b11.ts')}`, /contentHash/)
+  assert.match(read('src/domain/b11.ts'), /contentHash: string/)
   assert.match(source, /aiScoringEnabled|aiScoringAvailable/)
   assert.doesNotMatch(source, /ref<Blob|ref<ArrayBuffer|rawRecording|rawAudio/)
 })

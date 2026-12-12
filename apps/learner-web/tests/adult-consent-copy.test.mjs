@@ -2,24 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import ts from 'typescript'
+import { consentCopy as copy, publishedConsentDocuments } from './support/onboarding-consent.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const read = (relativePath) => fs.readFileSync(path.join(appRoot, relativePath), 'utf8')
 
-function load(relativePath) {
-  const source = read(relativePath)
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText
-  const module = { exports: {} }
-  new Function('require', 'module', 'exports', compiled)(() => {
-    throw new Error(`unexpected import in ${relativePath}`)
-  }, module, module.exports)
-  return module.exports
-}
-
-const copy = load('src/domain/onboarding-consent-copy.ts')
 const page = read('src/pages/OnboardingPage.vue')
 const forbidden = read('src/pages/ForbiddenPage.vue')
 const resume = read('src/domain/onboarding-resume.ts')
@@ -32,49 +19,34 @@ const SENTENCES = [
   '版本未读到。已发布版本暂时读不到，这一步先不提交同意。',
 ]
 
-test('published consent version is the server document version or unread', () => {
-  assert.deepEqual(copy.requiredConsentItems.map((item) => item.purpose), [
-    'ACCOUNT_TERMS',
-    'PRIVACY_NOTICE',
-    'ADULT_LEARNING_ELIGIBILITY',
-  ])
-  assert.deepEqual(copy.requiredConsentItems.map((item) => item.label), ['账号条款', '隐私说明', '成人学习资格'])
-  assert.deepEqual(copy.emptyConsentChoices(), {
-    ACCOUNT_TERMS: false,
-    PRIVACY_NOTICE: false,
-    ADULT_LEARNING_ELIGIBILITY: false,
+test('each version and digest are read by the exact IAM type and purpose', () => {
+  const documents = publishedConsentDocuments()
+  const shown = copy.readRequiredConsentPublication({
+    data: { consentState: { version: 'summary-only' }, publishedConsentDocuments: [...documents].reverse() },
   })
-  assert.equal(copy.CONSENT_VERSION_UNREAD, '版本未读到')
-
-  const published = {
-    data: {
-      consentState: {
-        version: 'b30-consent-v1',
-        requiredPurposes: ['ACCOUNT_TERMS', 'PRIVACY_NOTICE', 'ADULT_LEARNING_ELIGIBILITY', 'PRODUCT_ANALYTICS'],
-      },
-    },
+  assert.deepEqual(Object.keys(shown), ['ACCOUNT_TERMS', 'PRIVACY_NOTICE', 'ADULT_LEARNING_ELIGIBILITY'])
+  for (const { purpose, type, documentVersion, documentDigest } of documents) {
+    assert.deepEqual(shown[purpose], { type, documentVersion, documentDigest })
   }
-  assert.equal(copy.readPublishedConsentVersion(published), 'b30-consent-v1')
-  assert.equal(copy.readPublishedConsentVersion({
-    principal: { consentState: published.data.consentState },
-  }), 'b30-consent-v1')
-  assert.equal(copy.readPublishedConsentVersion({ data: { consentState: { version: '  ', requiredPurposes: published.data.consentState.requiredPurposes } } }), null)
-  assert.equal(copy.readPublishedConsentVersion({ data: { consentState: { version: 'b30-consent-v1', requiredPurposes: ['ACCOUNT_TERMS', 'PRIVACY_NOTICE'] } } }), null)
-  assert.equal(copy.readPublishedConsentVersion({
-    data: { consentState: { version: 'b30-consent-v1', requiredPurposes: ['PRIVACY', 'TERMS', 'ADULT_LEARNING'] } },
-  }), null)
-  assert.equal(copy.readPublishedConsentVersion({ data: {} }), null)
-  assert.equal(copy.readPublishedConsentVersion(null), null)
+  assert.deepEqual(copy.readRequiredConsentPublication({ principal: { publishedConsentDocuments: documents } }), shown)
+  assert.equal(copy.readRequiredConsentPublication({ consentState: { version: 'summary-only' } }), null)
+  assert.equal(copy.readRequiredConsentPublication({ publishedConsentDocuments: documents.slice(1) }), null)
+  assert.equal(copy.readRequiredConsentPublication({ publishedConsentDocuments: [documents[0], documents[0], documents[2]] }), null)
+  for (const mutation of [{ purpose: 'ACCOUNT_TERMS' }, { documentVersion: ' ' }, { documentDigest: 'invalid' }]) {
+    assert.equal(copy.readRequiredConsentPublication({
+      publishedConsentDocuments: [documents[0], { ...documents[1], ...mutation }, documents[2]],
+    }), null)
+  }
 })
 
 test('wizard gate and consent copy names the three required items and does not invent a policy', () => {
   for (const sentence of SENTENCES) assert.match(page, new RegExp(sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   assert.match(page, /用途码 \{\{ item\.purpose \}\}/)
   assert.match(page, /<small>必要<\/small>/)
-  assert.match(page, /已发布版本 \{\{ publishedConsentVersion \|\| '版本未读到' \}\}/)
+  assert.match(page, /已发布版本 \{\{ consentPublication\?\.\[item\.purpose\]\.documentVersion \|\| CONSENT_VERSION_UNREAD \}\}/)
   assert.match(page, /emptyConsentChoices\(\)/)
-  assert.match(page, /requiredConsentsChecked\.value && Boolean\(publishedConsentVersion\.value\)/)
-  assert.match(page, /recordRequiredConsents\(\)/)
+  assert.match(page, /requiredConsentsChecked\.value && Boolean\(consentPublication\.value\)/)
+  assert.match(page, /recordRequiredConsents\(publication\)/)
   assert.match(page, /退出登录/)
   assert.match(page, /autocomplete="bday-year"/)
   assert.doesNotMatch(page, /出生月|出生日|type="date"|bday-day|bday-month/)

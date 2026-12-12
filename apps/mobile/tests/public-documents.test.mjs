@@ -1,23 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import path from 'node:path'
 import { register } from 'node:module'
-import { pathToFileURL } from 'node:url'
 
-const loaderDir = '/tmp/grok-mobile-auth-align-20261104'
-register(path.join(loaderDir, 'loader.mjs'), pathToFileURL(`${loaderDir}/`))
-
-const appRoot = path.resolve(import.meta.dirname, '..')
-const documentsUrl = pathToFileURL(path.join(appRoot, 'src/platform/public-documents.ts')).href
-const runtimeUrl = pathToFileURL(path.join(appRoot, 'src/platform/uni-runtime.ts')).href
-
-async function loadDocuments() {
-  return import(documentsUrl)
-}
-
-async function loadRuntime() {
-  return import(runtimeUrl)
-}
+register('./helpers/mobile-experience-runtime-loader.mjs', import.meta.url)
+const [documents, runtime] = await Promise.all([
+  import('../src/platform/public-documents.ts'),
+  import('../src/platform/uni-runtime.ts'),
+])
 
 function installWindow() {
   const calls = []
@@ -37,9 +26,7 @@ function installWindow() {
   }
 }
 
-test('production and native release without a public origin stay unavailable and do not open localhost', async () => {
-  const documents = await loadDocuments()
-  const runtime = await loadRuntime()
+test('production and native release without a public origin stay unavailable and do not open localhost', () => {
   const windowStub = installWindow()
   try {
     assert.equal(documents.publicSiteOrigin(), null)
@@ -55,8 +42,7 @@ test('production and native release without a public origin stay unavailable and
   }
 })
 
-test('development without a setting uses only the local official origin', async () => {
-  const documents = await loadDocuments()
+test('development without a setting uses only the local official origin', () => {
   const windowStub = installWindow()
   try {
     assert.equal(documents.publicSiteOrigin({ DEV: true }), 'http://127.0.0.1:18182')
@@ -73,8 +59,7 @@ test('development without a setting uses only the local official origin', async 
   }
 })
 
-test('configured https opens and drops query, hash, and a trailing slash', async () => {
-  const documents = await loadDocuments()
+test('configured https opens and drops query, hash, and a trailing slash', () => {
   const windowStub = installWindow()
   try {
     const env = { DEV: false, VITE_PUBLIC_SITE_ORIGIN: 'https://legal.example/ignored/?token=secret#frag' }
@@ -87,9 +72,7 @@ test('configured https opens and drops query, hash, and a trailing slash', async
   }
 })
 
-test('illegal http and credential URLs fail before any popup', async () => {
-  const documents = await loadDocuments()
-  const runtime = await loadRuntime()
+test('illegal http and credential URLs fail before any popup', () => {
   const windowStub = installWindow()
   try {
     assert.throws(() => documents.publicDocumentUrl('terms', { DEV: true, VITE_PUBLIC_SITE_ORIGIN: 'http://example.com' }), /HTTPS/)
@@ -103,8 +86,7 @@ test('illegal http and credential URLs fail before any popup', async () => {
   }
 })
 
-test('noopener popup that returns null is a successful open', async () => {
-  const runtime = await loadRuntime()
+test('noopener popup that returns null is a successful open', () => {
   const windowStub = installWindow()
   try {
     assert.doesNotThrow(() => runtime.openExternalUrl('https://legal.example/terms', { DEV: false }))
@@ -117,8 +99,7 @@ test('noopener popup that returns null is a successful open', async () => {
   }
 })
 
-test('native release without an opener fails and does not use window.open', async () => {
-  const runtime = await loadRuntime()
+test('native release without an opener fails and does not use window.open', () => {
   const windowStub = installWindow()
   const previous = globalThis.plus
   globalThis.plus = {}
@@ -132,8 +113,7 @@ test('native release without an opener fails and does not use window.open', asyn
   }
 })
 
-test('native opener is used when present and the browser popup is not', async () => {
-  const runtime = await loadRuntime()
+test('native opener is used when present and the browser popup is not', () => {
   const windowStub = installWindow()
   const opened = []
   const previous = globalThis.plus

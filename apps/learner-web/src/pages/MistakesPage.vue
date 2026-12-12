@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchMistakesQueue, type LoopMistake } from '../api/b2'
 import StatePanel from '../components/StatePanel.vue'
+import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
 import { PROJECTION_VERSION, ZERO_ONLY_COPY, closureLabel, emptyBook } from '../domain/mistake-book'
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'error'
@@ -21,6 +22,14 @@ const emptyLabel = computed(() => {
 })
 const remediationId = computed(() => mistakes.value.find((item) => item.remediationId)?.remediationId ?? '')
 const mistakeFilter = ref<'all' | 'pending' | 'verify'>('all')
+const repairTarget = ref('')
+const pendingLabels: Record<string, string> = {
+  PENDING_RETRY: '待补救', DELAY_VERIFY_D1: '待次日验证', DELAY_VERIFY_D7: '待七日验证',
+  REOPENED: '重新打开', OPEN: '待处理', NEW: '新错题',
+}
+function mistakeClosure(status: string | null): string {
+  return status === 'MASTERED' ? closureLabel(status) : pendingLabels[status ?? ''] ?? '待处理'
+}
 const filteredMistakes = computed(() => mistakes.value.filter((item) => {
   const status = (item.mistakeStatus ?? '').toUpperCase()
   if (mistakeFilter.value === 'pending') return status === 'PENDING_RETRY' || status === 'OPEN' || status === 'NEW' || status === 'REOPENED'
@@ -63,6 +72,8 @@ onMounted(() => { void load() })
     <p data-projection-version class="v2-sr-only">{{ projectionVersion }}</p>
     <p v-if="state === 'empty' || state === 'error'" data-empty-book>{{ emptyLabel }}</p>
     <p v-if="remediationId" data-remediation class="v2-sr-only">{{ remediationId }}</p>
+    <LearningPracticePanel v-if="repairTarget" :key="repairTarget" kind="repair" :target-id="repairTarget"
+      @saved="load" @close="repairTarget = ''" />
     <StatePanel
       v-if="state !== 'ready'"
       :state="state"
@@ -74,11 +85,13 @@ onMounted(() => { void load() })
     <section v-else class="info-card v2-mistakes" aria-label="错题列表">
       <div class="v2-mistakes-filter" role="group" aria-label="筛选错题"><button v-for="option in [{ key: 'all', label: '全部' }, { key: 'pending', label: '待补救' }, { key: 'verify', label: '待验证' }] as const" :key="option.key" type="button" class="v2-chip" :class="{ active: mistakeFilter === option.key }" :aria-pressed="mistakeFilter === option.key" @click="mistakeFilter = option.key">{{ option.label }}</button></div>
       <ul class="yx-mistake-list v2-mistakes-grid">
-        <li v-for="item in filteredMistakes" :key="String(item.interactionId ?? item.resourceKey)" class="v2-mistake-card">
-          <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ closureLabel(item.mistakeStatus, ({ PENDING_RETRY: '待补救', DELAY_VERIFY_D1: '待次日验证', DELAY_VERIFY_D7: '待七日验证', REOPENED: '重新打开', OPEN: '待处理', NEW: '新错题' } as Record<string, string>)[item.mistakeStatus ?? ''] ?? '待处理') }}</span><strong>{{ item.resourceKey ?? '练习题' }}</strong></div>
+        <li v-for="item in filteredMistakes" :key="String(item.interactionId ?? item.resourceKey)" class="v2-mistake-card" :data-mistake-item="item.resourceKey">
+          <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ mistakeClosure(item.mistakeStatus) }}</span><strong>{{ item.resourceKey ?? '练习题' }}</strong></div>
           <span class="yx-fact-tag v2-mistake-meta">{{ [({ GRAMMAR: '语法', VOCAB: '词汇', READING: '阅读', LISTENING: '听力' } as Record<string, string>)[item.domainCode ?? ''] ?? '', item.errorCategory ?? ''].filter(Boolean).join(' · ') }}</span>
           <p v-if="item.message">{{ item.message }}</p>
           <p v-if="item.feedbackCode" class="yx-fact-tag">反馈：{{ item.feedbackCode }}</p>
+          <button v-if="item.repairTargetId && item.mistakeStatus !== 'MASTERED'" type="button" class="button button--secondary"
+            data-start-verified-repair @click="repairTarget = item.repairTargetId">补救作答</button>
         </li>
       </ul>
       <p v-if="!filteredMistakes.length" class="muted v2-mistakes-none">这个分类下暂时没有错题。</p>

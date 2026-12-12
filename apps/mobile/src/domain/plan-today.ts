@@ -15,10 +15,12 @@ export interface DueArrangement {
   serverArrangement: 'DUE' | 'DEFERRED' | null
   /** Shape check only. The sealed ref is not kept and is not a lesson route. */
   confirmedPracticeRef: boolean
+  practiceTaskId?: string
 }
 
 export interface ReadableDueItem {
   itemId: string
+  practiceTaskId?: string
 }
 
 export interface PlanTodayQueue {
@@ -31,6 +33,7 @@ export interface PlanTodayQueue {
   explanationPinVersion: number | null
   firstLearning: { guideVisible: boolean; reason: FirstLearningReason } | null
   itemCount: number
+  completedTodayCount?: number
   algorithmVersion: string
   deferredCount: number
   arrangements: DueArrangement[]
@@ -108,6 +111,8 @@ export function parsePlanTodayQueue(value: unknown): PlanTodayQueue {
       : null,
     itemCount: items,
     algorithmVersion: text(source.algorithmVersion) ?? ALGORITHM_VERSION,
+    ...(typeof source.completedTodayCount === 'number' && Number.isSafeInteger(source.completedTodayCount)
+      && source.completedTodayCount >= 0 ? { completedTodayCount: source.completedTodayCount } : {}),
     deferredCount: whole(source.deferredCount) ?? 0,
     arrangements: parseArrangements(source.items, whole(source.targetMinutes) ?? 0),
   }
@@ -143,7 +148,7 @@ function confirmedPracticeRef(value: unknown): boolean {
 }
 
 /** Server DUE rows with a durable id and a confirmed sealed ref. Index ids and budget marks stay out. */
-export function readableDueItems(arrangements: readonly Pick<DueArrangement, 'durableItemId' | 'serverArrangement' | 'confirmedPracticeRef'>[] | null | undefined): ReadableDueItem[] {
+export function readableDueItems(arrangements: readonly Pick<DueArrangement, 'durableItemId' | 'serverArrangement' | 'confirmedPracticeRef' | 'practiceTaskId'>[] | null | undefined): ReadableDueItem[] {
   if (!arrangements) return []
   const seen = new Set<string>()
   const rows: ReadableDueItem[] = []
@@ -151,7 +156,7 @@ export function readableDueItems(arrangements: readonly Pick<DueArrangement, 'du
     const itemId = typeof item?.durableItemId === 'string' ? item.durableItemId.trim() : ''
     if (!itemId || item.serverArrangement !== 'DUE' || item.confirmedPracticeRef !== true || seen.has(itemId)) continue
     seen.add(itemId)
-    rows.push({ itemId })
+    rows.push(item.practiceTaskId ? { itemId, practiceTaskId: item.practiceTaskId } : { itemId })
   }
   return rows
 }
@@ -166,6 +171,7 @@ function parseArrangements(value: unknown, targetMinutes: number): DueArrangemen
     const server = text(item.arrangement)
     const serverArrangement = server === 'DUE' || server === 'DEFERRED' ? server : null
     const arrangement = serverArrangement ?? fallback[index] ?? 'DEFERRED'
+    const practiceTaskId = text(item.practiceTaskId)
     return [{
       itemId,
       arrangement,
@@ -173,6 +179,7 @@ function parseArrangements(value: unknown, targetMinutes: number): DueArrangemen
       durableItemId,
       serverArrangement,
       confirmedPracticeRef: confirmedPracticeRef(item.practiceRef),
+      ...(practiceTaskId && /^ltask_due_[0-9]{1,15}$/.test(practiceTaskId) ? { practiceTaskId } : {}),
     }]
   })
 }

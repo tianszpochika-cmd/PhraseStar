@@ -91,6 +91,18 @@ test('a true empty list remains empty and does not throw', async () => {
   assert.equal(result.attemptCount, 0)
 })
 
+test('the owner legacy projection preserves the open review fact and its explanation', async () => {
+  const row = base({ mistakeStatus: 'OPEN', masteryStatus: 'REVIEW', remediationId: 7 })
+  const owner = { source: 'mysql', projectionVersion: 'IT4-MISTAKE-1', emptyStatus: 'HAS_ITEMS', items: [row] }
+  const page = loadB10([owner, { ...owner, projectionVersion: 'unrecognized' }])
+  const result = await page.api.listMistakeBook(context)
+  assert.equal(result.items[0].mistakeStatus, 'PENDING_RETRY')
+  assert.equal(result.items[0].masteryStatus, 'REVIEW')
+  assert.equal(result.items[0].remediationId, 7)
+  assert.deepEqual(result.items[0].reasonTrace, row.reasonTrace)
+  await assert.rejects(() => page.api.listMistakeBook(context), /接口契约/)
+})
+
 test('string and non-integer mistake IDs reject instead of being coerced or dropped', async () => {
   for (const row of [base({ mistakeId: '1' }), base({ itemId: '2' }), base({ mistakeId: 1.5 }), base({ itemId: NaN }), base({ questionId: '3' }), base({ questionId: null })]) {
     const page = loadB10([{ data: [row] }])

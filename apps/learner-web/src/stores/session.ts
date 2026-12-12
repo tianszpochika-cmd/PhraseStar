@@ -76,6 +76,7 @@ export const useSessionStore = defineStore('session', () => {
   const isAdultGateRejected = computed(() => adultGate.value === 'REJECTED')
   let activeAdapter: JwtAuthAdapter | null = null
   let restorePromise: Promise<void> | null = null
+  const restoreRateLimited = ref(false)
   let refreshPromise: Promise<boolean> | null = null
   let memoryReturnTo: string | null = null
   let preferMemoryReturnTo = false
@@ -177,6 +178,7 @@ export const useSessionStore = defineStore('session', () => {
     restorePromise = (async () => {
       const generation = authEpoch.value
       status.value = 'restoring'
+      restoreRateLimited.value = false
       try {
         if (!accessToken.value && !hasSessionHint()) {
           clear()
@@ -206,6 +208,13 @@ export const useSessionStore = defineStore('session', () => {
         else status.value = 'unauthenticated'
       } catch (error) {
         if (generation !== authEpoch.value) return
+        if (error instanceof ApiError && error.status === 429) {
+          clear()
+          markSessionHint()
+          restoreRateLimited.value = true
+          restored.value = true
+          return
+        }
         clear()
         status.value = 'unauthenticated'
         if (error instanceof ApiError && (error.status === 401 || error.status === 404)) return
@@ -569,6 +578,7 @@ export const useSessionStore = defineStore('session', () => {
   }
   function clear(): void {
     authEpoch.value += 1
+    restoreRateLimited.value = false
     setInMemoryAuthSnapshot({ accessToken: null, subject: null, generation: authEpoch.value, authenticated: false })
     clearB1Snapshot()
     clearB4OfflineSnapshot()
@@ -589,6 +599,7 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   return {
+    restoreRateLimited,
     accessToken,
     deviceId,
     sessionId,

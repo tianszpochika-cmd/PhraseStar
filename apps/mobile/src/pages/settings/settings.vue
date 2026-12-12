@@ -33,6 +33,8 @@ let preferenceSubject: string | null = null
 let settingsVisible = false
 let saveEpoch = 0
 let notificationEpoch = 0
+let accountLoadEpoch = 0
+const preferencesReady = ref(false)
 function syncPreferenceSubject(subject: string | null | undefined): void {
   const scope = transitionMobilePreferenceSubject(preferenceSubject, subject, preferenceSyncStorage())
   preferenceSubject = scope.subject
@@ -115,6 +117,8 @@ watch([themeMode, highContrast, motionMode], () => {
   setPendingMobilePreferenceSync(subject, true, preferenceSyncStorage())
 }, { flush: 'sync' })
 watch([() => session.verifiedSubject, () => session.identityRevision], ([subject]) => {
+  preferencesReady.value = false
+  accountLoadEpoch += 1
   syncPreferenceSubject(subject)
   saveEpoch += 1
   saving.value = false
@@ -351,8 +355,9 @@ onShow(async () => {
   attachSettingsFocus()
   syncPreferenceSubject(session.verifiedSubject)
   void loadNotificationSettings()
+  const preferences = loadAccountPreferences()
   privacyLines.value = privacyNotices(await readMobileClosureBoard().catch(() => null))
-  await loadAccountPreferences()
+  await preferences
 })
 
 async function confirmWithdrawLearningConsent(): Promise<void> {
@@ -407,12 +412,15 @@ onBeforeUnmount(() => {
 async function loadAccountPreferences(): Promise<void> {
   const identity = session.getMobileApiIdentity()
   if (!identity) return
+  const epoch = ++accountLoadEpoch
+  preferencesReady.value = false
   syncPreferenceSubject(identity.subject)
   await store.loadAccount()
-  if (!sameMobilePreferenceIdentity(identity, session.getMobileApiIdentity())) return
+  if (epoch !== accountLoadEpoch || !sameMobilePreferenceIdentity(identity, session.getMobileApiIdentity())) return
   if (store.accountStatus !== 'ready' || store.lastError) return
   if (preferenceDraftDirty.value || hasPendingMobilePreferenceSync(identity.subject, preferenceSyncStorage())) {
     preferenceDraftDirty.value = true
+    preferencesReady.value = true
     return
   }
   applyingAccountPreferences = true
@@ -421,6 +429,7 @@ async function loadAccountPreferences(): Promise<void> {
     motionMode.value = store.account.motionMode
     highContrast.value = store.account.highContrast
   } finally { applyingAccountPreferences = false }
+  preferencesReady.value = true
 }
 
 async function loadNotificationSettings(): Promise<void> {
@@ -643,7 +652,7 @@ async function selectContentLocale(index: number): Promise<void> {
     :style="experienceStyle"
     :data-motion="experienceMotion"
     :data-resolved-theme="resolvedTheme"
-    :data-settings-state="accountError ? 'error' : accountLoading ? 'loading' : saved ? 'saved' : preferenceDraftDirty ? 'changed' : 'ready'"
+    :data-settings-state="accountError ? 'error' : accountLoading || !preferencesReady ? 'loading' : saved ? 'saved' : preferenceDraftDirty ? 'changed' : 'ready'"
   >
     <view class="settings-glow-wrap" aria-hidden="true"><image class="settings-glow" :src="iconGlow" mode="aspectFit" /></view>
 
@@ -679,7 +688,7 @@ async function selectContentLocale(index: number): Promise<void> {
               class="sp-segment"
               :class="{ 'is-selected': themeMode === option.value }"
               :aria-pressed="themeMode === option.value"
-              :disabled="saving || localeSaving"
+              :disabled="!preferencesReady || saving || localeSaving"
               @click="chooseTheme(option.value)"
             >
               <text class="sp-segment-title">{{ settingsT(option.labelKey) }}</text>
@@ -699,7 +708,7 @@ async function selectContentLocale(index: number): Promise<void> {
               class="sp-segment"
               :class="{ 'is-selected': motionMode === option.value }"
               :aria-pressed="motionMode === option.value"
-              :disabled="saving || localeSaving"
+              :disabled="!preferencesReady || saving || localeSaving"
               @click="chooseMotion(option.value)"
             >{{ settingsT(option.labelKey) }}</button>
           </view>
@@ -714,7 +723,7 @@ async function selectContentLocale(index: number): Promise<void> {
           </button>
 
           <view class="sp-restore">
-            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="saving || localeSaving" @click="restoreDisplayDefaults">{{ settingsT('appearance.restore') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="!preferencesReady || saving || localeSaving" @click="restoreDisplayDefaults">{{ settingsT('appearance.restore') }}</button>
             <text v-if="restoreNotice" class="sp-success" role="status">{{ restoreNotice }}</text>
           </view>
         </view>
@@ -883,7 +892,7 @@ async function selectContentLocale(index: number): Promise<void> {
           <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>
           <text class="sp-action-detail">{{ saving ? settingsT('appearance.savingDetail') : saved ? settingsT('appearance.savedDetail') : saveError || settingsT('appearance.saveScopeDetail') }}</text>
         </view>
-        <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save">
+        <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="!preferencesReady || saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save">
           {{ saving ? settingsT('common.saving') : saveError ? settingsT('common.retrySave') : settingsT('common.save') }}
         </button>
       </view>

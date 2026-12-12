@@ -38,6 +38,7 @@ interface TodayItem {
   stage: string
   dueAt: string | null
   practiceRef: PracticeTodayRef | null
+  hasVerifiedAssignment: boolean
 }
 
 function parseRef(value: unknown): PracticeTodayRef | null {
@@ -63,6 +64,7 @@ function parseTodayItems(response: unknown): TodayItem[] {
       stage,
       dueAt: text(entry.dueAt),
       practiceRef: parseRef(entry.practiceRef),
+      hasVerifiedAssignment: entry.practiceTaskId === 'ltask_due_' + itemId && /^[0-9]{1,15}$/.test(itemId),
     }]
   })
 }
@@ -77,7 +79,7 @@ function parseTodayItems(response: unknown): TodayItem[] {
  */
 export async function readPracticeToday(): Promise<PracticeTodayTask[]> {
   const items = parseTodayItems(await apiClient.get<unknown>('/learning/today'))
-  const refd = items.filter((item) => item.practiceRef !== null)
+  const refd = items.filter((item) => item.practiceRef !== null && !item.hasVerifiedAssignment)
   const groups = new Map<string, { ref: PracticeTodayRef; itemIds: string[]; stages: Map<string, string> }>()
   for (const item of refd) {
     const ref = item.practiceRef as PracticeTodayRef

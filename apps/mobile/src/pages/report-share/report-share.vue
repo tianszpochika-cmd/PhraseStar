@@ -133,8 +133,8 @@ async function returnHome(): Promise<void> {
   catch { actionError.value = shareT('navigationFailed') }
 }
 
-onLoad((query) => {
-  const next = String(query?.ref ?? '').trim()
+function loadReference(value: unknown): void {
+  const next = text(value)
   if (!/^[0-9a-f]{32}$/.test(next)) { invalidate(); return }
   if (next !== shareRef.value) {
     shareRef.value = next
@@ -142,7 +142,16 @@ onLoad((query) => {
     return
   }
   if (!requesting.value && status.value === 'LOADING') loadShare()
-})
+}
+function onShareHashChange(): void {
+  const hash = window.location.hash
+  const path = '#/pages/report-share/report-share'
+  if (hash !== path && !hash.startsWith(path + '?')) return
+  const refs = new URLSearchParams(hash.slice(path.length + 1)).getAll('ref')
+  loadReference(refs.length === 1 ? refs[0] : null)
+}
+
+onLoad((query) => { loadReference(query?.ref) })
 onShow(() => {
   visible = true
   if (shareRef.value && !requesting.value) loadShare()
@@ -153,7 +162,9 @@ onHide(() => {
   requesting.value = false
   retrying.value = false
 })
+if (typeof window !== 'undefined') window.addEventListener('hashchange', onShareHashChange)
 onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') window.removeEventListener('hashchange', onShareHashChange)
   visible = false
   generation += 1
 })
