@@ -11,6 +11,7 @@ import {
   legitimateAbsence,
   missingPackageIndexIds,
   parsePnpmLock,
+  platformMatches,
   recoverNodeLicenseInventory
 } from './p1r-node-license-inventory.mjs';
 
@@ -376,8 +377,8 @@ test('the installed G447 lock proves the napi package absence without skipping c
 test('fresh G447 install recovers a non-empty inventory when the linux optional index is the only reported gap', () => {
   const lockText = fs.readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8');
   const lock = parsePnpmLock(lockText, root);
-  // Inventory the install that belongs to this checkout. Darwin drops the linux
-  // optional on lock os; Linux Node 20 drops it on engines and must keep the gnu build.
+  // A fresh Linux install can contain both Rollup libc variants. An optional
+  // package may be absent, but its license must still be counted if installed.
   const platform = { os: process.platform, cpu: process.arch, libc: currentLibc() };
   const nodeVersion = process.version;
   const pnpmVersion = '10.19.0';
@@ -393,8 +394,13 @@ test('fresh G447 install recovers a non-empty inventory when the linux optional 
   assert.equal(result.ok, true, result.reason);
   const expectIncluded = (pkg) => {
     const id = `${pkg.name}@${pkg.version}`;
-    const absence = legitimateAbsence(pkg, platform, nodeVersion, pnpmVersion, satisfies);
-    assert.equal(names(result).includes(id), absence === null, `${id} ${absence ?? 'required'}`);
+    const manifest = path.join(virtualStore, id.replace('/', '+'), 'node_modules', pkg.name, 'package.json');
+    const present = fs.existsSync(manifest);
+    const absence = present ? null : legitimateAbsence(pkg, platform, nodeVersion, pnpmVersion, satisfies);
+    assert.ok(present || absence, `${id} is missing without an optional exclusion`);
+    const expected = present && platformMatches(pkg, platform);
+    assert.equal(names(result).includes(id), expected, `${id} ${absence ?? 'installed'}`);
+    if (expected) assert.equal(result.absences.some((entry) => entry.packageId === id), false, id);
     return absence;
   };
   const napi = lock.packages.get('@napi-rs/lzma-linux-x64-gnu@1.5.1');
