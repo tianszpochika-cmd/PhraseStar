@@ -1,0 +1,359 @@
+{
+  "localDate": "2026-12-11",
+  "scope": "Local PhraseStar dev. Chromium H5 with real local services and synthetic data",
+  "sourceBaseline": "b714ef84 plus local fixes",
+  "viewportPhone": [
+    390,
+    844
+  ],
+  "viewportTablet": [
+    1024,
+    768
+  ],
+  "h5Image": "cloudstudy-clyunedev/mobile-h5:local-acceptance-20261211-r5",
+  "assessmentProtectedReading": true,
+  "nativeAppResourceBuild": "PASS",
+  "routeCount": 33,
+  "routes": {
+    "pages/home/home": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/learn/learn": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/practice/practice": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b2-practice/b2-practice": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b3-grammar/b3-grammar": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b3-reading/b3-reading": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b10-report/b10-report": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/profile/profile": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/settings/settings": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/devices/devices": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/support/support": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b2-vocabulary/b2-vocabulary": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b3-writing/b3-writing": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b3-listening/b3-listening": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b3-speaking/b3-speaking": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b11-listening/b11-listening": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b11-reading/b11-reading": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b11-speaking/b11-speaking": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/world/world": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b5-commerce/b5-commerce": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b6-platform/b6-platform": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b4-games/b4-games": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b4-social/b4-social": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b4-avatar/b4-avatar": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/b4-offline/b4-offline": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/report-share/report-share": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/reset-password/reset-password": {
+      "observation": "rendered",
+      "scriptErrors": 0
+    },
+    "pages/login/login": {
+      "observation": "login-200",
+      "scriptErrors": 0
+    },
+    "pages/register/register": {
+      "observation": "registration-201",
+      "scriptErrors": 0
+    },
+    "pages/onboarding/onboarding": {
+      "observation": "three-consents-and-target",
+      "scriptErrors": 0
+    },
+    "pages/assessment/assessment": {
+      "observation": "ten-saved-responses",
+      "scriptErrors": 0
+    },
+    "pages/today/today": {
+      "observation": "three-owner-due-rows",
+      "scriptErrors": 0
+    },
+    "pages/forbidden/forbidden": {
+      "observation": "verified-age-rejection",
+      "scriptErrors": 0
+    }
+  },
+  "onboarding": {
+    "browserSteps": [
+      {
+        "name": "registration",
+        "http": 201,
+        "tls": true
+      },
+      {
+        "name": "adult-and-consent",
+        "requiredDocuments": 3,
+        "fixture": {
+          "TERMS": "local-uat-web-terms-v3",
+          "PRIVACY": "local-uat-web-privacy-v4",
+          "ADULT_LEARNING": "local-uat-web-adult-v5"
+        }
+      },
+      {
+        "name": "target-saved"
+      },
+      {
+        "name": "placement",
+        "answers": 10,
+        "report": true,
+        "score": "答对 3 题，共 10 题。"
+      }
+    ],
+    "recordedConsents": [
+      {
+        "purpose": "ADULT_LEARNING",
+        "version": "local-uat-web-adult-v5",
+        "status": "GRANTED"
+      },
+      {
+        "purpose": "PRIVACY_NOTICE",
+        "version": "local-uat-web-privacy-v4",
+        "status": "GRANTED"
+      },
+      {
+        "purpose": "TERMS_OF_SERVICE",
+        "version": "local-uat-web-terms-v3",
+        "status": "GRANTED"
+      }
+    ],
+    "placement": [
+      {
+        "status": "COMPLETED",
+        "responses": 10
+      }
+    ]
+  },
+  "homeAndPractice": {
+    "homeDueItems": {
+      "visible": 3,
+      "navigatesToToday": true
+    },
+    "grammar": [
+      {
+        "name": "grammar-assessment",
+        "settlements": [
+          {
+            "path": "/api/v1/assessment/sessions",
+            "code": 200
+          },
+          {
+            "path": "/api/v1/assessment/sessions/[ref]/attempts",
+            "code": 200
+          }
+        ],
+        "feedback": "服务端已确认 · 回答错误 · 需要再练 · 已保存 · 已保存",
+        "renderedReceipt": true
+      }
+    ],
+    "reading": [
+      {
+        "name": "reading-article-tools",
+        "articleId": 11936626,
+        "fontControl": true,
+        "translation": true,
+        "secondParagraph": true,
+        "network": []
+      },
+      {
+        "name": "reading-practice-saved",
+        "sessionHttp": 200,
+        "attemptHttp": 200,
+        "feedback": "正确",
+        "network": [
+          {
+            "path": "/api/v1/reading/articles",
+            "method": "GET",
+            "http": 200
+          },
+          {
+            "path": "/api/v1/reading/articles/11936626",
+            "method": "GET",
+            "http": 200
+          },
+          {
+            "path": "/api/v1/assessment/sessions",
+            "method": "POST",
+            "http": 200
+          },
+          {
+            "path": "/api/v1/assessment/sessions/[ref]",
+            "method": "GET",
+            "http": 200
+          },
+          {
+            "path": "/api/v1/assessment/sessions/[ref]/attempts",
+            "method": "POST",
+            "http": 200
+          }
+        ]
+      }
+    ],
+    "readingAttemptRows": [
+      {
+        "version": 266104,
+        "scoreBucket": "FULL",
+        "count": 1
+      }
+    ],
+    "readingFixture": {
+      "code": "mr-ab7511",
+      "articleId": 11936626
+    }
+  },
+  "mistakes": {
+    "visibleRows": 1,
+    "detailReasonCount": 1,
+    "retry": {
+      "name": "mistake-retry-confirmed",
+      "http": 200,
+      "pending": "PENDING",
+      "notices": 1
+    }
+  },
+  "reports": [
+    {
+      "name": "report-read",
+      "kind": "daily",
+      "http": 200,
+      "availability": "PARTIAL"
+    },
+    {
+      "name": "report-read",
+      "kind": "weekly",
+      "http": 200,
+      "availability": "PARTIAL"
+    }
+  ],
+  "account": [
+    {
+      "name": "settings-readback",
+      "patched": "LIGHT",
+      "stored": "LIGHT",
+      "expected": "LIGHT",
+      "selected": true
+    },
+    {
+      "name": "settings-restore",
+      "http": 200,
+      "value": "SYSTEM"
+    },
+    {
+      "name": "device-kickout",
+      "http": 200,
+      "current": true
+    },
+    {
+      "name": "short-permission-outage",
+      "requests": 1,
+      "redirected": false,
+      "hinted": true
+    },
+    {
+      "name": "post-outage-profile-read"
+    },
+    {
+      "name": "reset-password-entry"
+    },
+    {
+      "name": "underage-denial",
+      "text": "访问权限 · 语学星 · PhraseStar · 暂时无法开始学习 · 当前版本仅向年满18周岁的用户开放学习。你仍可管理账号或查看帮助。 · 管理账号 · 帮助与反馈 · 退出登录"
+    },
+    {
+      "name": "tablet-home",
+      "width": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "logout-and-protected-redirect",
+      "http": 200,
+      "returnedToLogin": true
+    }
+  ],
+  "mobileNodeTests": {
+    "tests": 691,
+    "pass": 691,
+    "fail": 0,
+    "skipped": 0
+  },
+  "p1rTests": {
+    "tests": 1499,
+    "pass": 1499,
+    "fail": 0,
+    "skipped": 0
+  }
+}

@@ -1,5 +1,25 @@
 # 项目状态总览
 
+**2026-12-12　当前进度**　四端与服务端改动已纳入 dev 的代码基线 `692e125c`。隔离的 MySQL 8.4 已从空库迁移至 V16，分享签发和撤销两项并发用例通过。历史日志可按[归档索引](takeover/ARCHIVED-LOGS-20261212.md)追溯。远端检查按实际推送的提交查询 [dev 工作流](https://github.com/tianszpochika-cmd/PhraseStar/actions/workflows/ci.yml?query=branch%3Adev)。下一步在独立测试环境核对同一版本的学习与内容发布流程。人工验收、R3 全量界面落地和生产发布仍待完成。[验收准备与范围](takeover/DEV-TO-UAT-20261212.md)
+
+2026-12-11 四端巡检发现的 IAM 限流误跳、后台刷新掉登录与权限错配、默认词包详情请求、H5 偏好恢复、官网状态断言均已在本机修复并复验。四端应用测试 `1,057/1,057`，`pnpm test:p1r` `1,499/1,499`。 [修复与浏览器复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#四端巡检问题修复与复验)
+
+2026-12-11 学员 Web 完成受保护阅读后，日报和周报均已纳入 Assessment 的真实作答。Web 与移动 H5 使用同一测试账号读回新学 8、复习 3，两端分别通过日报和周报的链接生成、匿名查看和撤销。 [双端学习报告及分享复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#学员-web-与移动-h5-学习报告及分享复验)
+
+2026-12-11 学员 Web 已用同一测试账号通过今日任务完成、服务端词汇评分和关联变式补救。3 条回执已落库，独立登录的移动 H5 读回相同完成数、复习评分和补救结果。 [Web 与 H5 同账号同步复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#学员-web-与移动-h5-同账号同步复验)
+
+2026-12-11 移动 H5 的今日任务完成写入、词汇服务端评分、错题关联变式作答均已在本机用同一测试账号跑通，3 条完成回执已逐条核对落库。日报和周报分享另有已通过的本机复验。 [移动 H5 三条链路复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#移动-h5-今日任务词汇评分与错题补救复验) · [报告分享复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#移动-h5-四条链路复验)
+
+2026-12-11 移动 H5 首轮功能验收覆盖 33 个入口。注册到今日、语法错题及订正登记、受保护阅读作答、设置保存、设备退出与账号退出均有本机回执。已修复临时权限失败误跳、首页到期复习误报和错题旧投影兼容。今日任务完成写入、词汇评分、完整报告分享和原生设备继续按功能验收。 [移动端功能验收](takeover/LOCAL-FEATURE-AUDIT-20261211.md#移动端首轮功能验收)
+
+2026-12-11 官网、学员 Web、移动端和管理后台的全量 Node 测试 1,054/1,054 通过，`pnpm test:p1r` 1,499/1,499 通过。补齐后台审计测试依赖和移动协议文档加载器，同时修复首次全量复跑发现的跨端协议源码比较。 [四端全量复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#四端全量测试复验)
+
+2026-12-11 学员 Web 全量 Node 测试 243/243 通过，`pnpm test:p1r` 1,499/1,499 通过。上轮 7 项失败已修复，涵盖跨端回归断言和移动错题本的空态、收录规则与补救文案。 [七项修复与复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md#学员-web-七项测试修复复验)
+
+2026-12-11 学员 Web 协议复验：账号条款、隐私说明、成人学习资格使用三个独立发布版本，从 HTTPS 注册走到今日任务。三个版本及摘要逐条核对 IAM，均已授予。今日读回 3 项任务。 [本机功能盘点](takeover/LOCAL-FEATURE-AUDIT-20261211.md#学员-web-独立协议版本复验)
+
+2026-12-11 本机复验：IAM 回环 HTTPS 和测试协议版本恢复。学员 Web 与 H5 分别完成注册、同意、目标、十题定级和今日任务读回，各 3 项任务。后台双审发布一篇合成课文，学员 Web 书架可见。官网匿名能力、原始提交的 11 项前端测试失败及逐页验收范围见[功能盘点与本机复验](takeover/LOCAL-FEATURE-AUDIT-20261211.md)。
+
 2026-11-08 第二次恢复已收口：B158—B160 已推送 dev；候选与 184 份恢复记录已远程归档。额度读取连续失败后恢复时剩余 12%，低于 20% 预留线，已停止本轮作业。 [Latest handoff](takeover/mobile-figma-20261103/RESERVE-CLOSE-20261108-2.md)
 
 2026-11-08 B160：修复许可证库存检查的可解释可选包缺失，并接入 CI 测试发现入口；独立 10/10 通过，Linux 与远程完整 CI 继续待验。 [B160](takeover/mobile-figma-20261103/reviews/INTEGRATION-B160-LICENSE-INVENTORY.md)
@@ -200,7 +220,9 @@
 
 ## 部署
 
-- SJC 服务器 `173.249.208.210`，域名 `clyune.com`：`learn.clyune.com`（学员 Web）、`admin.clyune.com`（后台）、`mobile.clyune.com`（移动 H5）、`api.clyune.com`（网关）。运行版本 `4990dd29`（2026-10-13），落后 `origin/dev`（截至 2026-10-30 落后 132 个提交）。
+- 2026-12-11 实测 SJC。公网入口为 `phrasestar.clyune.com`（官网）、`learn.clyune.com`（学员 Web）、`admin.phrasestar.clyune.com`（后台）、`mobile.phrasestar.clyune.com`（移动 H5）、`api.clyune.com`（网关）。旧后台和移动域名跳转到上述入口。
+- 现网使用多版本镜像，Gateway `bf9ee6b1`、IAM `b9a7739f`、官网 `58711c87-ps`。`4990dd29` 是服务器代码目录提交。15 个后端就绪探针均通过，登录后业务流程待验证。镜像清单和巡检范围见[线上发布门禁记录](07-operations/sjc-release-gate-2026-12-11.md)。
+- 2026-12-11 发布核查时，远端 `dev` 为 `b714ef84`，该提交的 CI 在 `pnpm test:p1r` 步骤失败。本次未启动发布前备份、迁移或部署。
 - 旧德国服务器 `37.120.160.36` 与 `clyunedev.com` 域名已不是当前环境；其过期记录已从当前工作树清理。
 - 编排资产仍在 `infra/docker/clyunedev/`（目录名沿用历史名称），操作步骤见[单机预发布手册](07-operations/clyunedev-single-host-pre-release-runbook.md)，域名与 IP 以本页为准。
 

@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-11",
+  "environment": {
+    "branch": "dev",
+    "baseCommit": "b714ef84",
+    "localWorkingTree": true,
+    "sameSyntheticAccount": true,
+    "browsers": "Chrome Web 1440x1000 and independent H5 390x844"
+  },
+  "baseline": [
+    {
+      "path": "today",
+      "http": 200,
+      "items": 0,
+      "state": "COMPLETED",
+      "verifiedContractVisible": 0
+    },
+    {
+      "path": "vocabulary",
+      "http": 200,
+      "items": 0,
+      "state": "RECOVERY_REQUIRED",
+      "verifiedContractVisible": 0
+    },
+    {
+      "path": "mistakes",
+      "http": 200,
+      "items": 8,
+      "state": null,
+      "verifiedContractVisible": 0
+    }
+  ],
+  "fixture": {
+    "scope": "only the same synthetic account",
+    "priorReceiptCount": 4,
+    "requeuedTwoExistingItemsByDueTime": [
+      266001,
+      266002
+    ],
+    "newRepairSourceThroughRealAssessment": {
+      "questionItemId": 266005,
+      "scoreBucket": "ZERO"
+    }
+  },
+  "webWriteChecks": [
+    {
+      "step": "web-login",
+      "http": 200,
+      "sameTestAccount": true
+    },
+    {
+      "step": "web-today",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "TODAY",
+        "item": 266001,
+        "version": 2,
+        "grade": "FULL",
+        "status": "COMPLETED",
+        "score": 3,
+        "reviewCount": 2,
+        "dueUtc": "2026-12-12 06:59:42.506345",
+        "relation": null
+      }
+    },
+    {
+      "step": "web-today-count",
+      "before": 2,
+      "after": 3
+    },
+    {
+      "step": "web-vocabulary",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "VOCABULARY",
+        "item": 266002,
+        "version": 2,
+        "grade": "ZERO",
+        "status": "COMPLETED",
+        "score": 0,
+        "reviewCount": 2,
+        "dueUtc": "2026-12-12 06:59:43.816715",
+        "relation": null
+      }
+    },
+    {
+      "step": "web-latest-vocabulary",
+      "item": 266002,
+      "score": 0
+    },
+    {
+      "step": "repair-source-fixture",
+      "item": 266005,
+      "grade": "ZERO",
+      "createdVia": "real Assessment scoring for same learner"
+    },
+    {
+      "step": "web-repair",
+      "openHttp": 200,
+      "assessedHttp": 200,
+      "writeHttp": 200,
+      "replayedHttp": 200,
+      "shown": true,
+      "durable": {
+        "kind": "REPAIR",
+        "item": 266004,
+        "version": 1,
+        "grade": "FULL",
+        "status": "PASSED",
+        "score": null,
+        "reviewCount": null,
+        "dueUtc": null,
+        "relation": "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1"
+      }
+    }
+  ],
+  "defectReproducedBeforeFinalBuild": "The persisted PASSED repair still displayed a pending label in Web.",
+  "finalReadback": [
+    {
+      "step": "web-login",
+      "http": 200,
+      "sameTestAccount": true
+    },
+    {
+      "step": "web-today-readback",
+      "count": 3,
+      "remaining": 0
+    },
+    {
+      "step": "web-vocabulary-readback",
+      "item": 266002,
+      "score": 0,
+      "nextDue": "2026-12-12T06:59:43.816715Z"
+    },
+    {
+      "step": "web-repair-readback",
+      "sourceItem": 266005,
+      "variantItem": 266004,
+      "status": "PASSED"
+    },
+    {
+      "step": "h5-login",
+      "http": 200,
+      "separateBrowserSession": true,
+      "sameTestAccount": true
+    },
+    {
+      "step": "h5-today",
+      "completedTodayCount": 3,
+      "remaining": 0
+    },
+    {
+      "step": "h5-vocabulary",
+      "item": 266002,
+      "effectiveQuality": 0,
+      "scoreBucket": "ZERO",
+      "nextDue": "2026-12-12T06:59:43.816715Z"
+    },
+    {
+      "step": "h5-repair",
+      "sourceItem": 266005,
+      "variantItem": 266004,
+      "status": "PASSED"
+    },
+    {
+      "step": "final-receipt-replay",
+      "kind": "TODAY",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "step": "final-receipt-replay",
+      "kind": "VOCABULARY",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "step": "final-receipt-replay",
+      "kind": "REPAIR",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "step": "owner-receipt-count",
+      "before": 7,
+      "after": 7,
+      "additionalWritesOnReadback": 0
+    }
+  ],
+  "tests": {
+    "twoFrontends": {
+      "passed": 935,
+      "failed": 0
+    },
+    "learningJava": {
+      "passed": 19,
+      "failed": 0
+    },
+    "p1r": {
+      "passed": 1499,
+      "failed": 0
+    },
+    "buildsAndTypechecks": "PASSED"
+  }
+}

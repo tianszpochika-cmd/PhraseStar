@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-11",
+  "environment": {
+    "branch": "dev",
+    "baseCommit": "b714ef84",
+    "localWorkingTree": true,
+    "browser": "Chrome H5 390x844",
+    "samePreviouslyProvisionedLearner": true,
+    "migration": "Learning V16",
+    "runtime": "PhraseStar local Compose"
+  },
+  "acceptance": [
+    {
+      "name": "login",
+      "http": 200,
+      "home": true,
+      "sameAcceptanceAccount": true,
+      "existingVerifiedRounds": 1
+    },
+    {
+      "name": "today",
+      "assignmentHttp": 200,
+      "assessmentHttp": 200,
+      "learningHttp": 200,
+      "replayHttp": 200,
+      "learnedSameKeyOnce": true,
+      "uiSaved": true,
+      "database": {
+        "kind": "TODAY",
+        "targetId": "ltask_due_266002",
+        "questionItemId": "266002",
+        "status": "COMPLETED",
+        "assessmentScore": "FULL",
+        "quality": 3,
+        "stage": "LEARNING",
+        "reviewCount": 1,
+        "dueMoved": true,
+        "relation": null
+      }
+    },
+    {
+      "name": "today-owner-readback",
+      "before": 2,
+      "after": 1,
+      "completedItemRemoved": true
+    },
+    {
+      "name": "vocabulary",
+      "assignmentHttp": 200,
+      "assessmentHttp": 200,
+      "learningHttp": 200,
+      "replayHttp": 200,
+      "learnedSameKeyOnce": true,
+      "uiSaved": true,
+      "database": {
+        "kind": "VOCABULARY",
+        "targetId": "266003",
+        "questionItemId": "266003",
+        "status": "COMPLETED",
+        "assessmentScore": "FULL",
+        "quality": 3,
+        "stage": "LEARNING",
+        "reviewCount": 1,
+        "dueMoved": true,
+        "relation": null
+      }
+    },
+    {
+      "name": "repair",
+      "assignmentHttp": 200,
+      "assessmentHttp": 200,
+      "learningHttp": 200,
+      "replayHttp": 200,
+      "learnedSameKeyOnce": true,
+      "uiSaved": true,
+      "database": {
+        "kind": "REPAIR",
+        "questionItemId": "266005",
+        "status": "PASSED",
+        "assessmentScore": "FULL",
+        "quality": null,
+        "stage": null,
+        "reviewCount": null,
+        "dueMoved": null,
+        "relation": "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1"
+      }
+    },
+    {
+      "name": "repair-owner-readback",
+      "closedAfterRefresh": true,
+      "masteryNotPromoted": true,
+      "originalItem": 266004,
+      "variantItem": 266005
+    },
+    {
+      "name": "database-total",
+      "before": 1,
+      "after": 4
+    }
+  ],
+  "persistedReadbackOnFinalRuntime": [
+    {
+      "name": "login",
+      "http": 200,
+      "home": true,
+      "sameAcceptanceAccount": true,
+      "existingVerifiedRounds": 4
+    },
+    {
+      "name": "today-persisted",
+      "http": 200,
+      "items": 0,
+      "emptyReason": "COMPLETED"
+    },
+    {
+      "name": "vocabulary-persisted",
+      "nextDueHttp": 404,
+      "noOtherDueVocab": true
+    },
+    {
+      "name": "unlinked-mistake",
+      "http": 404,
+      "newPracticeNotCreated": true
+    },
+    {
+      "name": "repair-persisted",
+      "originalItem": 266004,
+      "variantItem": 266005,
+      "stillClosed": true
+    },
+    {
+      "name": "after-restart-key-replay",
+      "kind": "TODAY",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "name": "after-restart-key-replay",
+      "kind": "VOCABULARY",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "name": "after-restart-key-replay",
+      "kind": "REPAIR",
+      "http": 200,
+      "sameReceipt": true
+    },
+    {
+      "name": "db-no-extra-writes",
+      "before": 4,
+      "after": 4
+    }
+  ],
+  "scope": {
+    "contentCode": "p1.placement.v1",
+    "contentVersion": 266100,
+    "existingIntegrationFixtureReceipts": 1,
+    "newAcceptedCases": 3,
+    "repairRequiresAnEditorialLink": true
+  },
+  "tests": {
+    "mobile": {
+      "passed": 692,
+      "failed": 0
+    },
+    "learningJava": {
+      "passed": 19,
+      "failed": 0
+    },
+    "assessmentJava": {
+      "passed": 19,
+      "failed": 0
+    },
+    "mobileTypecheck": "PASSED",
+    "h5Build": "PASSED",
+    "p1r": {
+      "passed": 1499,
+      "failed": 0
+    }
+  }
+}

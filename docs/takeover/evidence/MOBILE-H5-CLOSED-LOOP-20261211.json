@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-11",
+  "environment": {
+    "branch": "dev",
+    "baseCommit": "b714ef84",
+    "workspaceChanges": true,
+    "browser": "Chrome mobile viewport 390x844",
+    "h5ImageTag": "local-closed-loop-20261211-r2",
+    "learningImageTag": "local-closed-loop-20261211",
+    "learningMigration": 15
+  },
+  "reportBeforeRepair": "PARTIAL",
+  "results": [
+    {
+      "name": "today",
+      "httpRead": 200,
+      "pinnedRows": 3,
+      "displayed": 3,
+      "writeHttp": 404,
+      "reasonCode": "NOT_FOUND",
+      "actionable": 0,
+      "status": "BLOCKED"
+    },
+    {
+      "name": "vocabulary",
+      "httpBatch": 200,
+      "count": 0,
+      "batchStatus": "RECOVERY_REQUIRED",
+      "batchReason": "UNTRUSTED_REVIEW_EVIDENCE",
+      "writeHttp": 409,
+      "writeReason": null,
+      "status": "BLOCKED"
+    },
+    {
+      "name": "remediation",
+      "registrationHttp": 200,
+      "registration": "PENDING",
+      "registrationAdded": 1,
+      "submitHttp": 409,
+      "submitReason": null,
+      "newVerificationWrites": 0,
+      "status": "BLOCKED"
+    },
+    {
+      "name": "sharing-daily",
+      "reportHttp": 200,
+      "reportStatus": "READY",
+      "newItems": 1,
+      "reviewItems": 0,
+      "activeMillis": null,
+      "issueHttp": 200,
+      "copied": true,
+      "anonymousHttp": 200,
+      "anonymousStatus": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "revokeHttp": 200,
+      "revokeReplayHttp": 200,
+      "revokeDbRows": 1,
+      "anonymousReadAfterHttp": 200,
+      "anonymousAfter": "REVOKED",
+      "status": "PASSED"
+    },
+    {
+      "name": "sharing-weekly",
+      "reportHttp": 200,
+      "reportStatus": "READY",
+      "newItems": 1,
+      "reviewItems": 0,
+      "activeMillis": null,
+      "issueHttp": 200,
+      "copied": true,
+      "anonymousHttp": 200,
+      "anonymousStatus": "ACTIVE",
+      "anonymousOnlyAllowedFields": true,
+      "revokeHttp": 200,
+      "revokeReplayHttp": 200,
+      "revokeDbRows": 1,
+      "anonymousReadAfterHttp": 200,
+      "anonymousAfter": "REVOKED",
+      "status": "PASSED"
+    },
+    {
+      "name": "learning-owner-facts",
+      "before": {
+        "srs": {
+          "total": 3,
+          "new": 3,
+          "reviews": 0
+        },
+        "review": 0,
+        "legacy_task": 0,
+        "retry": 4,
+        "verification": 0
+      },
+      "after": {
+        "srs": {
+          "total": 3,
+          "new": 3,
+          "reviews": 0
+        },
+        "review": 0,
+        "legacy_task": 0,
+        "retry": 5,
+        "verification": 0
+      }
+    }
+  ],
+  "sameAnonymousTabOpenedDailyThenWeekly": true,
+  "reportSourceScope": {
+    "assessmentZeroProjected": 1,
+    "protectedReadingAttemptsInAssessment": 1,
+    "protectedReadingIncludedInLearningReport": false,
+    "retryRegistrationsCountAsActivities": false
+  },
+  "testShares": {
+    "issuedDuringTesting": 6,
+    "activeAfter": 0
+  },
+  "tests": {
+    "mobile": {
+      "passed": 692,
+      "failed": 0
+    },
+    "p1r": {
+      "passed": 1499,
+      "failed": 0
+    },
+    "learningJava": {
+      "passed": 29,
+      "failed": 0
+    },
+    "mobileTypecheck": "PASSED",
+    "mobileH5Build": "PASSED"
+  }
+}
