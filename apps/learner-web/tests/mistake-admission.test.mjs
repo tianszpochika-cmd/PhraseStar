@@ -30,12 +30,10 @@ for (const [name, path] of [
 }
 
 test('mistake surfaces say the book keeps only a missed practice', () => {
-  for (const path of [
-    'apps/learner-web/src/pages/MistakesPage.vue',
-    'apps/mobile/src/pages/b10-report/b10-report.vue',
-  ]) {
-    const source = readFileSync(resolve(path), 'utf8')
-    assert.match(source, /data-zero-only/)
-    assert.match(source, /ZERO_ONLY_COPY/)
-  }
+  const web = readFileSync(resolve('apps/learner-web/src/pages/MistakesPage.vue'), 'utf8')
+  const mobile = readFileSync(resolve('apps/mobile/src/pages/b10-report/b10-report.vue'), 'utf8')
+  assert.match(web, /data-zero-only[^>]*>\{\{ ZERO_ONLY_COPY \}\}/)
+  assert.match(mobile, /data-zero-only[^>]*>\{\{ reportT\('mistakes.subtitle'\) \}\}/)
+  const mobileCopy = load('packages/i18n/src/mobile-resources/report-page.ts')
+  assert.equal(mobileCopy.reportPageCopy(false).mistakes.subtitle, load('apps/mobile/src/domain/mistake-book.ts').ZERO_ONLY_COPY)
 })

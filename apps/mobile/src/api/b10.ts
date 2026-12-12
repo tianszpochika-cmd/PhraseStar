@@ -54,7 +54,6 @@ export const B10_GATEWAY_PATHS = {
     srsBatch: '/learning/srs/batches',
     srsReview: '/learning/srs/reviews',
     srsSync: '/learning/srs/reviews:sync',
-    readingProgress: '/reading/progress',
   },
   assessment: {
     dailyStream: '/assessment/daily-stream',
@@ -65,7 +64,6 @@ export const B10_GATEWAY_PATHS = {
     reportShare: '/learning/reports',
     reportShareRevoke: '/learning/report-shares',
     weeklyReport: '/learning/stats/weekly-report',
-    readingMining: '/reading/mining',
   },
 } as const
 
@@ -891,20 +889,23 @@ function mistakeRows(value: unknown): unknown[] {
   throw protocolError()
 }
 
-function parseMistake(value: unknown): B10Mistake {
+function parseMistake(value: unknown, legacyProjection = false): B10Mistake {
   if (!isRecord(value)) throw protocolError()
   const mistakeId = requiredInteger(value.mistakeId)
   const itemId = requiredInteger(value.itemId)
   const rawStatus = requiredExactString(value.mistakeStatus)
   const rawMastery = requiredExactString(value.masteryStatus)
-  if (!(MISTAKE_STATUSES as readonly string[]).includes(rawStatus)) throw protocolError()
-  if (!(MASTERY_STATUSES as readonly string[]).includes(rawMastery)) throw protocolError()
+  const legacyOpen = legacyProjection && rawStatus === 'OPEN' && rawMastery === 'REVIEW'
+  const legacyRepairPassed = legacyProjection && rawStatus === 'MASTERED' && rawMastery === 'REVIEW'
+    && value.variantStatus === 'PASSED'
+  if (!legacyOpen && !(MISTAKE_STATUSES as readonly string[]).includes(rawStatus)) throw protocolError()
+  if (!legacyOpen && !legacyRepairPassed && !(MASTERY_STATUSES as readonly string[]).includes(rawMastery)) throw protocolError()
   if (value.reasonTrace !== undefined && !Array.isArray(value.reasonTrace)) throw protocolError()
   return {
     mistakeId,
     itemId,
     questionId: optionalInteger(value.questionId),
-    mistakeStatus: rawStatus as B10Mistake['mistakeStatus'],
+    mistakeStatus: legacyOpen ? 'PENDING_RETRY' : rawStatus as B10Mistake['mistakeStatus'],
     masteryStatus: rawMastery as B10Mistake['masteryStatus'],
     errorCategory: requiredString(value.errorCategory),
     reasonTrace: Array.isArray(value.reasonTrace) ? value.reasonTrace.flatMap((item): Array<{ code: string; label: string; evidence?: string }> => {
@@ -993,6 +994,37 @@ function parseContentVersion(value: unknown): B10ContentVersionContext {
 }
 
 const REPORT_SHARE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$/
+
+function reportShareIdempotencyKey(share: { idempotencyKey?: string | null } | undefined, prefix: string): string {
+  if (share == null || !Object.prototype.hasOwnProperty.call(share, 'idempotencyKey')) return createClientId(prefix)
+  const provided = share.idempotencyKey
+  if (typeof provided !== 'string' || !REPORT_SHARE_KEY.test(provided)) {
+    throw new MobileApiError('Idempotency-Key must contain 16-128 safe characters', 400, { code: 'IDEMPOTENCY_KEY_INVALID' })
+  }
+  return provided
+}
+
+function shareWriteStatus(error: unknown): number | undefined {
+  if (error instanceof MobileApiError) return error.status
+  if (error && typeof error === 'object' && 'status' in error && typeof (error as { status: unknown }).status === 'number') {
+    return (error as { status: number }).status
+  }
+  return undefined
+}
+
+function isTransientShareWriteError(error: unknown): boolean {
+  const status = shareWriteStatus(error)
+  return status === 0 || status === 503 || status === 504
+}
+
+async function withShareWriteRetry<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send()
+  } catch (error) {
+    if (!isTransientShareWriteError(error)) throw error
+    return await send()
+  }
+}
 
 export function createB10ClientEventId(prefix: string): string {
   return createClientId(`b10-${prefix}`)
@@ -1096,8 +1128,10 @@ export const b10LearningApi = {
 
   async listMistakeBook(context: B10RequestContext): Promise<{ items: B10Mistake[]; attemptCount: number; mistakeCount: number; emptyStatus: string; emptyCopy: string; projectionVersion: string }> {
     const response = await mobileApiClient.request<unknown>(query(B10_GATEWAY_PATHS.assessment.masteryMistakes, { contentLocale: context.contentLocale }))
-    const source = isRecord(unwrap(response)) ? unwrap(response) as RecordValue : {}
-    const items = mistakeRows(response).map((item) => parseMistake(item))
+    const payload = unwrap(response)
+    const source = isRecord(payload) ? payload : {}
+    const legacyProjection = source.projectionVersion === 'IT4-MISTAKE-1' && source.source === 'mysql'
+    const items = mistakeRows(response).map((item) => parseMistake(item, legacyProjection))
     return {
       items,
       attemptCount: number(source.attemptCount, 0),
@@ -1129,27 +1163,26 @@ export const b10LearningApi = {
 
   async issueReportShare(period: 'daily' | 'weekly', share?: { idempotencyKey?: string | null; date?: string | null }): Promise<{ ref: string; publicPath: string }> {
     const type = period === 'weekly' ? 'WEEKLY' : 'DAILY'
-    let key: string | undefined
-    if (share !== undefined && share !== null) {
-      if (typeof share.idempotencyKey !== 'string' || !REPORT_SHARE_KEY.test(share.idempotencyKey)) {
-        throw new MobileApiError('Idempotency-Key must contain 16-128 safe characters', 400, { code: 'IDEMPOTENCY_KEY_INVALID' })
-      }
-      key = share.idempotencyKey
-    }
+    const key = reportShareIdempotencyKey(share, 'mb016-report-share')
     const date = typeof share?.date === 'string' ? share.date : undefined
-    const response = await mobileApiClient.request<unknown>(query(`${B10_GATEWAY_PATHS.assessment.reportShare}/${type}/shares`, { date }), {
+    const response = await withShareWriteRetry(() => mobileApiClient.request<unknown>(query(`${B10_GATEWAY_PATHS.assessment.reportShare}/${type}/shares`, { date }), {
       method: 'POST',
       data: {},
-      ...(key ? { header: { 'Idempotency-Key': key } } : {}),
-    })
+      header: { 'Idempotency-Key': key },
+    }))
     const source = isRecord(unwrap(response)) ? unwrap(response) as RecordValue : {}
     const ref = typeof source.ref === 'string' ? source.ref : ''
     if (!/^[0-9a-f]{32}$/.test(ref)) throw new Error('分享链接没有生成。')
     return { ref, publicPath: typeof source.publicPath === 'string' ? source.publicPath : `/api/v1/public/learning/report-shares/${ref}` }
   },
 
-  async revokeReportShare(ref: string): Promise<void> {
-    await mobileApiClient.request(`${B10_GATEWAY_PATHS.assessment.reportShareRevoke}/${encodeURIComponent(ref)}/revoke`, { method: 'POST', data: {} })
+  async revokeReportShare(ref: string, share?: { idempotencyKey?: string | null }): Promise<void> {
+    const key = reportShareIdempotencyKey(share, 'mb016-report-share-revoke')
+    await withShareWriteRetry(() => mobileApiClient.request(`${B10_GATEWAY_PATHS.assessment.reportShareRevoke}/${encodeURIComponent(ref)}/revoke`, {
+      method: 'POST',
+      data: {},
+      header: { 'Idempotency-Key': key },
+    }))
   },
 
   async readReport(context: B10RequestContext, period: 'daily' | 'weekly'): Promise<B10Report> {
@@ -1263,8 +1296,8 @@ export const b10LearningApi = {
     return opened
   },
 
-  async saveReadingProgress(context: B10RequestContext, article: B10ReadingArticle, blockId: string, progressPercent: number, positionVersion: number, clientEventId: string): Promise<void> {
-    await mobileApiClient.request(B10_GATEWAY_PATHS.learning.readingProgress, { method: 'PUT', data: { articleId: article.articleId, blockId, progressPercent, positionVersion, contentVersionId: article.contentVersionId, clientEventId }, header: headers(context, clientEventId) })
+  async saveReadingProgress(_context: B10RequestContext, _article: B10ReadingArticle, _blockId: string, _progressPercent: number, _positionVersion: number, _clientEventId: string): Promise<void> {
+    return unavailableOperation()
   },
 
   async listReadingQuestions(context: B10RequestContext, articleId: number): Promise<B10ReadingQuestion[]> {
@@ -1278,8 +1311,8 @@ export const b10LearningApi = {
     return { attemptId: nullableNumber(source.attemptId), questionId: question.questionId, correct: booleanOrNull(source.correct ?? source.isCorrect), score: typeof source.score === 'number' ? source.score : null, feedbackCode: text(source.feedbackCode) || null, reviewSignal: text(source.reviewSignal) || null, ruleVersion: text(source.ruleVersion) || null, contentVersionStale: source.contentVersionStale === true || source.status === 'CONTENT_VERSION_STALE' }
   },
 
-  async mineReadingExpression(context: B10RequestContext, article: B10ReadingArticle, blockId: string, selectedText: string, clientEventId: string): Promise<unknown> {
-    return mobileApiClient.request(B10_GATEWAY_PATHS.assessment.readingMining, { method: 'POST', data: { articleId: article.articleId, blockId, selectedText, contentVersionId: article.contentVersionId, clientEventId }, header: headers(context, clientEventId) })
+  async mineReadingExpression(_context: B10RequestContext, _article: B10ReadingArticle, _blockId: string, _selectedText: string, _clientEventId: string): Promise<unknown> {
+    return unavailableOperation()
   },
 
   async listWritingPrompts(context: B10RequestContext, promptType?: B10WritingPrompt['promptType']): Promise<B10WritingPrompt[]> {

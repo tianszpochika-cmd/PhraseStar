@@ -38,18 +38,25 @@ test('submission gaps, catalog states, and media boundary stay explicit', () => 
   }
 })
 
-test('dashboard and permission pages do not invent numbers or write actions', () => {
-  for (const api of clients) {
+test('dashboard uses recorded metrics and only the admin client offers scoped policy actions', () => {
+  const permissions = [[], [], ['submit', 'approve', 'activate']]
+  for (const [index, api] of clients.entries()) {
     assert.equal(api.dashboardMetric('ZERO', null).value, 0)
     assert.equal(api.dashboardMetric('EMPTY', 12).value, null)
     assert.equal(api.dashboardMetric('COMPUTING', 12).value, null)
     assert.equal(api.dashboardMetric('FAILED', 12).text, '读取失败')
-    assert.deepEqual(api.permissionPage().writeActions, [])
+    assert.deepEqual(api.permissionPage().writeActions, permissions[index])
+    assert.equal(api.permissionPage().readOnly, permissions[index].length === 0)
     assert.match(api.loginFailureCopy(), /不会说明账号是否存在/)
     assert.equal(api.loginReturn('/dashboard', ['/dashboard']), '/dashboard')
     assert.equal(api.loginReturn('/missing', ['/permissions']), '/permissions')
     assert.equal(api.learnerAuthoringActions().length, 0)
     assert.match(api.shelfNote([{ summary: '你正在学习的是已锁定的第 1 版。新版本不会替换这一版。' }]), /已锁定/)
     assert.equal(api.shelfNote([{ summary: '目录已同步，可以学习。' }]), '')
+  }
+  const adminPermissions = readFileSync(resolve('apps/admin-web/src/views/AdminPermissionsView.vue'), 'utf8')
+  for (const [action, status, can] of [ ['submit', 'DRAFT', 'canSubmit'], ['approve', 'SUBMITTED', 'canApprove'], ['activate', 'APPROVED', 'canActivate'] ]) {
+    assert.match(adminPermissions, new RegExp(`function ${can}\\(\\): boolean \\{ return session\\.can\\('iam\\.policy\\.${action}'\\) \\}`))
+    assert.match(adminPermissions, new RegExp(`policy\\.status === '${status}'[\\s\\S]{0,120}key: '${action}'[\\s\\S]{0,60}disabled: !${can}\\(\\)`))
   }
 })

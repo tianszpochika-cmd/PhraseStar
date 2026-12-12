@@ -32,15 +32,24 @@ for (const [name, api] of [['web', web], ['mobile', mobile]]) {
   })
 }
 
-test('grammar and reading pages show the pack notice', () => {
+test('Web shows pack notices and mobile shows server items or uses the published reading handoff', () => {
   for (const path of [
     'apps/learner-web/src/pages/B3GrammarPage.vue',
     'apps/learner-web/src/pages/B3ReadingPage.vue',
-    'apps/mobile/src/pages/b3-grammar/b3-grammar.vue',
-    'apps/mobile/src/pages/b3-reading/b3-reading.vue',
   ]) {
     const source = readFileSync(resolve(path), 'utf8')
     assert.match(source, /data-pack-notice/)
     assert.match(source, /packNotice\(/)
   }
+  const grammar = readFileSync(resolve('apps/mobile/src/pages/b3-grammar/b3-grammar.vue'), 'utf8')
+  assert.match(grammar, /grammarSession\.value\?\.exercises \?\? \[\]/)
+  assert.match(grammar, /grammarT\('exerciseProgress', \{ current: exerciseIndex \+ 1, total \}\)/)
+  assert.match(grammar, /nextSession\.exercises\.length \? 'ready' : 'empty'/)
+  assert.match(grammar, /status === 'empty'[^>]+>[\s\S]+?grammarT\('emptyBody'\)/)
+
+  const reading = readFileSync(resolve('apps/mobile/src/pages/b3-reading/b3-reading.vue'), 'utf8')
+  assert.match(reading, /data-action="published-practice"[\s\S]{0,600}:disabled="!practiceReady"/)
+  assert.match(reading, /practiceRef: source\.practiceRef/)
+  assert.match(reading, /openUniPage\(READING_PRACTICE_ENTRY_PATH\)/)
+  assert.doesNotMatch(reading, /data-pack-notice|packNotice\(|\/attempts|createAssessmentSession/)
 })

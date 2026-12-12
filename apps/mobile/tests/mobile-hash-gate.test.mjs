@@ -22,6 +22,7 @@ function harness(session, content) {
   const relaunched = []
   const listeners = {}
   const handlers = []
+  const notices = []
   globalThis.window = {
     location: { hash: '#/pages/settings/settings' },
     addEventListener(type, fn) { listeners[type] = fn },
@@ -29,11 +30,13 @@ function harness(session, content) {
   const navigation = load('src/auth/navigation.ts', {
     '../api/client': { setMobileApiErrorHandler(handler) { handlers.push(handler) } },
     './gateway-auth': { safeMobileReturnTo: (value) => value },
+    '../platform/experience': { mobileT: (key) => key },
     '../platform/uni-runtime': {
       getUniRuntime: () => ({
         reLaunch(options) { relaunched.push(options.url); return Promise.resolve() },
         navigateTo(options) { relaunched.push(options.url); return Promise.resolve() },
         addInterceptor() {},
+        showToast(options) { notices.push(options.title) },
       }),
       openUniPage: (path) => opened.push(path),
     },
@@ -42,7 +45,7 @@ function harness(session, content) {
     '../stores/session': { useSessionStore: () => session },
     '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
   })
-  return { navigation, opened, relaunched, listeners, handlers }
+  return { navigation, opened, relaunched, listeners, handlers, notices }
 }
 
 const incomplete = {
@@ -113,4 +116,42 @@ test('a new adult who never consented is sent to onboarding, not the forbidden p
   assert.equal(await navigation.revalidateMobileAccess('/pages/home/home'), false)
   assert.deepEqual(opened, [])
   assert.equal(relaunched[0].startsWith('/pages/onboarding/onboarding'), true)
+})
+
+test('same-route checks share one request and a temporary outage leaves the current route in place', async () => {
+  let requests = 0
+  let resumeReads = 0
+  const state = session({
+    isLearningReady: true,
+    identityRevision: 3,
+    getMobileApiIdentity: () => ({ subject: 'learner', revision: 3 }),
+    async refreshGateFromServer() {
+      requests += 1
+      state.isLearningReady = requests > 1
+      if (!state.isLearningReady) throw new Error('HTTP 429')
+    },
+  })
+  const { navigation, notices, relaunched, opened } = harness(state, {
+    accountStatus: 'ready',
+    async loadOnboardingResume() {
+      resumeReads += 1
+      return {
+        adultGate: 'PASSED',
+        adultLearningAccess: 'ELIGIBLE',
+        consent: { readable: true, accepted: true, unsatisfiedPurposes: [] },
+        target: { readable: true, saved: true, goal: 'ZERO_BASIS', quota: 15 },
+      }
+    },
+  })
+  const route = '/pages/home/home'
+  window.location.hash = `#${route}`
+  assert.deepEqual(await Promise.all([navigation.revalidateMobileAccess(route), navigation.ensureMobilePageAccess(route)]), [false, false])
+  assert.equal(requests, 1)
+  assert.equal(resumeReads, 0)
+  assert.deepEqual(notices, ['accessCheckUnavailable'])
+  assert.deepEqual(relaunched, [])
+  assert.deepEqual(opened, [])
+  assert.equal(await navigation.revalidateMobileAccess(route), true)
+  assert.equal(requests, 2)
+  assert.equal(resumeReads, 1)
 })

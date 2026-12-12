@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { consentCopy } from './support/onboarding-consent.mjs'
 
 const requirePackage = createRequire(import.meta.url)
 const vue = requirePackage('vue')
@@ -80,6 +81,7 @@ function webPort(handler) {
         },
       }
     }
+    if (name === '../domain/onboarding-consent-copy') return consentCopy
     if (name === '../domain/learner-content') return learnerDomain
     if (name === '../domain/b1') return b1Domain
     throw new Error(`unexpected module: ${name}`)
@@ -344,6 +346,7 @@ const storeModule = load('src/stores/learner-content.ts', {
   '../api/plan-today': { readPlanTodayQueue: async () => ({ planId: '', planVersion: 0, itemCount: 0 }), ensureLearningPlan: async () => ({}), replanLearningPlan: async () => ({}) },
   '../domain/plan-today': { shouldEnsurePlan: () => false },
   '../domain/learner-content': learnerDomain,
+  '../domain/onboarding-consent-copy': consentCopy,
   '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
 }, [['import.meta.env.VITE_RUNTIME_MODE', "'local-real'"]])
 

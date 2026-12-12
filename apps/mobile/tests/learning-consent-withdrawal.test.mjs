@@ -179,6 +179,7 @@ function loadNavigation(session, store) {
       '../api/client': { setMobileApiErrorHandler() {} },
       './gateway-auth': { safeMobileReturnTo: (value) => typeof value === 'string' && value.startsWith('/pages/') ? value.split(/[?#]/, 1)[0] : '/pages/home/home' },
       '../domain/onboarding-resume': { selectOnboardingResumeStep: () => 'assessment' },
+      '../platform/experience': { mobileT: (key) => key },
       '../platform/uni-runtime': {
         getUniRuntime: () => ({ reLaunch() {}, navigateTo() {} }),
         openUniPage(url) { opened.push(url) },

@@ -29,7 +29,10 @@ test('withdrawing ADULT_LEARNING sends WITHDRAWN and treats a learning 403 as su
   const calls = []
   const result = await withdrawal.runLearningConsentWithdrawal(async (path, init) => {
     calls.push({ path, ...init })
-    if (path === '/iam/principal/me') return { data: { consentState: { version: 'b30-consent-v1' } } }
+    if (path === '/iam/consents' && init.method === 'GET') return { data: { items: [
+      { type: 'TERMS', purpose: 'ACCOUNT_TERMS', document: { version: 'terms-v1', digest: 'a'.repeat(64) } },
+      { type: 'ADULT_LEARNING', purpose: 'ADULT_LEARNING_ELIGIBILITY', document: { version: 'adult-v2', digest: 'b'.repeat(64) } },
+    ] } }
     if (path === '/learner/targets') throw new withdrawal.ConsentHttpError(403)
     return { data: { decision: 'WITHDRAWN' } }
   }, 'withdraw-key')
@@ -39,7 +42,7 @@ test('withdrawing ADULT_LEARNING sends WITHDRAWN and treats a learning 403 as su
   assert.deepEqual(calls[1], {
     path: '/iam/consents',
     method: 'PUT',
-    body: { type: 'ADULT_LEARNING', version: 'b30-consent-v1', decision: 'WITHDRAWN' },
+    body: { type: 'ADULT_LEARNING', version: 'adult-v2', decision: 'WITHDRAWN', expectedDocumentDigest: 'b'.repeat(64) },
     idempotencyKey: 'withdraw-key',
   })
   assert.equal(calls[2].path, '/learner/targets')

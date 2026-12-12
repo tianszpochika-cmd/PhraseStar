@@ -9,6 +9,7 @@ export interface DueArrangement {
   itemId: string
   arrangement: 'DUE' | 'DEFERRED'
   arrangementCopy: string
+  practiceTaskId?: string
 }
 
 export interface PlanTodayQueue {
@@ -21,6 +22,7 @@ export interface PlanTodayQueue {
   explanationPinVersion: number | null
   firstLearning: { guideVisible: boolean; reason: FirstLearningReason } | null
   itemCount: number
+  completedTodayCount?: number
   algorithmVersion: string
   deferredCount: number
   arrangements: DueArrangement[]
@@ -85,6 +87,7 @@ export function parsePlanTodayQueue(value: unknown): PlanTodayQueue {
   const first = record(source.firstLearning) ? source.firstLearning : null
   const firstReason = text(first?.reason)
   const items = Array.isArray(source.items) ? source.items.length : whole(source.count) ?? 0
+  const completedTodayCount = whole(source.completedTodayCount)
   return {
     planId: text(source.planId) ?? '',
     status: text(source.status) ?? '',
@@ -97,6 +100,7 @@ export function parsePlanTodayQueue(value: unknown): PlanTodayQueue {
       ? { guideVisible: first.guideVisible === true, reason: firstReason as FirstLearningReason }
       : null,
     itemCount: items,
+    ...(completedTodayCount !== null && completedTodayCount >= 0 ? { completedTodayCount } : {}),
     algorithmVersion: text(source.algorithmVersion) ?? ALGORITHM_VERSION,
     deferredCount: whole(source.deferredCount) ?? 0,
     arrangements: parseArrangements(source.items, whole(source.targetMinutes) ?? 0),
@@ -132,7 +136,10 @@ function parseArrangements(value: unknown, targetMinutes: number): DueArrangemen
     const itemId = text(item.itemId) ?? String(index + 1)
     const server = text(item.arrangement)
     const arrangement = server === 'DUE' || server === 'DEFERRED' ? server : fallback[index]
-    return [{ itemId, arrangement, arrangementCopy: text(item.arrangementCopy) ?? (arrangement === 'DEFERRED' ? DEFERRED_COPY : '') }]
+    const taskId = text(item.practiceTaskId)
+    return [{ itemId, arrangement, arrangementCopy: text(item.arrangementCopy) ?? (arrangement === 'DEFERRED' ? DEFERRED_COPY : ''),
+      ...(server === 'DUE' && taskId === 'ltask_due_' + itemId && /^[0-9]{1,15}$/.test(itemId)
+        ? { practiceTaskId: taskId } : {}) }]
   })
 }
 

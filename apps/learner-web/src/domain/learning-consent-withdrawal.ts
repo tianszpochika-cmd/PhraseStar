@@ -23,38 +23,33 @@ export interface LearningConsentWithdrawalResult {
   withdrawn: boolean
   targetsStatus: number | null
   notice: string
-  version: string
-}
-
-export function adultLearningWithdrawalBody(version: string): { type: 'ADULT_LEARNING'; version: string; decision: 'WITHDRAWN' } {
-  return { type: 'ADULT_LEARNING', version, decision: 'WITHDRAWN' }
+  version: string | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Published document version from principal/me, otherwise the Phase 1 candidate version. */
-export function consentDocumentVersion(payload: unknown): string {
+function recordedAdultLearningDocument(payload: unknown): { version: string; digest: string } | null {
   const root = isRecord(payload) && isRecord(payload.data) ? payload.data : payload
-  const record = isRecord(root) ? root : null
-  const principal = record && isRecord(record.principal) ? record.principal : record
-  const consent = record && isRecord(record.consentState)
-    ? record.consentState
-    : principal && isRecord(principal.consentState)
-      ? principal.consentState
-      : null
-  const version = consent && typeof consent.version === 'string' ? consent.version.trim() : ''
-  return version || 'b30-consent-v1'
+  if (!isRecord(root) || !Array.isArray(root.items)) return null
+  const records = root.items.filter((item: unknown) => isRecord(item)
+    && item.type === 'ADULT_LEARNING' && item.purpose === 'ADULT_LEARNING_ELIGIBILITY')
+  if (records.length !== 1 || !isRecord(records[0]) || !isRecord(records[0].document)) return null
+  const { version, digest } = records[0].document
+  return typeof version === 'string' && Boolean(version.trim())
+    && typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest) ? { version, digest } : null
 }
 
 export async function runLearningConsentWithdrawal(request: ConsentRequest, idempotencyKey: string): Promise<LearningConsentWithdrawalResult> {
-  const me = await request('/iam/principal/me', { method: 'GET' })
-  const version = consentDocumentVersion(me)
+  let version: string | null = null
   try {
+    const document = recordedAdultLearningDocument(await request('/iam/consents', { method: 'GET' }))
+    if (!document) return { withdrawn: false, targetsStatus: null, notice: WITHDRAW_FAILED_COPY, version }
+    version = document.version
     await request('/iam/consents', {
       method: 'PUT',
-      body: adultLearningWithdrawalBody(version),
+      body: { type: 'ADULT_LEARNING', version, decision: 'WITHDRAWN', expectedDocumentDigest: document.digest },
       idempotencyKey,
     })
   } catch {

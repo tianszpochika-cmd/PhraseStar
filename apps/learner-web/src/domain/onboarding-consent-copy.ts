@@ -1,16 +1,24 @@
-// Visible consent facts for the onboarding wizard. DEC-02 is not approved, so this
-// module only names the server purpose codes and the one document version already
-// published on principal/me. It does not author a privacy policy.
+import type { B8PublishedConsentDocument } from '@englishflow/contracts'
 
 export const REQUIRED_CONSENT_PURPOSES = ['ACCOUNT_TERMS', 'PRIVACY_NOTICE', 'ADULT_LEARNING_ELIGIBILITY'] as const
 
 export type RequiredConsentPurpose = typeof REQUIRED_CONSENT_PURPOSES[number]
 
-export const requiredConsentItems: ReadonlyArray<{ purpose: RequiredConsentPurpose; label: string }> = [
-  { purpose: 'ACCOUNT_TERMS', label: '账号条款' },
-  { purpose: 'PRIVACY_NOTICE', label: '隐私说明' },
-  { purpose: 'ADULT_LEARNING_ELIGIBILITY', label: '成人学习资格' },
-]
+export const requiredConsentItems = [
+  { type: 'TERMS', purpose: 'ACCOUNT_TERMS', label: '账号条款' },
+  { type: 'PRIVACY', purpose: 'PRIVACY_NOTICE', label: '隐私说明' },
+  { type: 'ADULT_LEARNING', purpose: 'ADULT_LEARNING_ELIGIBILITY', label: '成人学习资格' },
+] as const
+
+type PublishedConsent = Pick<B8PublishedConsentDocument, 'type' | 'documentVersion' | 'documentDigest'>
+export type RequiredConsentPublication = Readonly<Record<RequiredConsentPurpose, PublishedConsent>>
+
+export class ConsentPublicationChangedError extends Error {
+  constructor() {
+    super('必要同意的发布版本已更新，请核对各项版本后重新确认。')
+    this.name = 'ConsentPublicationChangedError'
+  }
+}
 
 export const CONSENT_VERSION_UNREAD = '版本未读到'
 
@@ -26,26 +34,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function purposeCodes(value: unknown): string[] {
-  if (!Array.isArray(value)) return []
-  return value.filter((item): item is string => typeof item === 'string')
-}
+/** IAM's authenticated publication is the source of each required document's version and digest. */
+export function readRequiredConsentPublication(payload: unknown): RequiredConsentPublication | null {
+  const root = isRecord(payload) ? payload.data ?? payload.result ?? payload : payload
+  if (!isRecord(root)) return null
+  const principal = isRecord(root.principal) ? root.principal : root
+  const documents = Object.hasOwn(root, 'publishedConsentDocuments')
+    ? root.publishedConsentDocuments
+    : principal.publishedConsentDocuments
+  if (!Array.isArray(documents) || documents.length !== requiredConsentItems.length) return null
 
-/** One published document version, or null when it cannot be read for all three purposes. */
-export function readPublishedConsentVersion(payload: unknown): string | null {
-  const root = isRecord(payload) && 'data' in payload ? payload.data : payload
-  const record = isRecord(root) ? root : null
-  if (!record) return null
-  const principal = isRecord(record.principal) ? record.principal : record
-  const consentState = isRecord(record.consentState)
-    ? record.consentState
-    : isRecord(principal.consentState)
-      ? principal.consentState
-      : null
-  if (!consentState) return null
-  const version = typeof consentState.version === 'string' ? consentState.version.trim() : ''
-  if (!version) return null
-  const purposes = purposeCodes(consentState.requiredPurposes)
-  if (REQUIRED_CONSENT_PURPOSES.some((purpose) => !purposes.includes(purpose))) return null
-  return version
+  const entries: Array<[RequiredConsentPurpose, PublishedConsent]> = []
+  for (const { type, purpose } of requiredConsentItems) {
+    const document: unknown = documents.find((item: unknown) => isRecord(item) && item.type === type && item.purpose === purpose)
+    if (!isRecord(document)) return null
+    const { documentVersion, documentDigest } = document
+    if (typeof documentVersion !== 'string' || !documentVersion || documentVersion.length > 64
+      || documentVersion.trim() !== documentVersion || /[\u0000-\u001f\u007f]/.test(documentVersion)
+      || typeof documentDigest !== 'string' || !/^[0-9a-f]{64}$/.test(documentDigest)) return null
+    entries.push([purpose, { type, documentVersion, documentDigest }])
+  }
+  return Object.fromEntries(entries) as RequiredConsentPublication
 }

@@ -14,7 +14,7 @@ import type { MobileTask } from '../../domain/learner-content'
 import { homeContentHref, homeGuidePath, homePrivateReadAllowed, homeProgressPercent, homeStillOnPage, homeTaskHref } from '../../domain/home-page'
 import { homeTabletLayout, homeTabletMinuteGap, homeTabletRingSize, homeTabletTabBarAction, type HomeTabletLayout } from '../../domain/home-tablet'
 import { hasPlacementEntryReached, isPlacementSatisfied, onboardingRemainingStepLabels, selectOnboardingResumeStep, showOnboardingGuide } from '../../domain/onboarding-resume'
-import { isAccessibleContent, shelfSearchState, type EmptyReason, type ShelfSearchState } from '../../domain/plan-today'
+import { isAccessibleContent, readableDueItems, shelfSearchState, type EmptyReason, type ShelfSearchState } from '../../domain/plan-today'
 import { shelfNote } from '../../domain/content-release'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useSessionStore } from '../../stores/session'
@@ -326,12 +326,16 @@ function emptyCopy(reason: EmptyReason | null, guideActive: boolean): { title: s
 }
 const planSettled = computed(() => store.planQueueStatus === 'ready' || store.planQueueStatus === 'empty' || store.planQueueStatus === 'error')
 const planReadFailed = computed(() => store.planQueueStatus === 'error')
+const dueReviewCount = computed(() => {
+  if (!store.home || store.home.tasks.length || store.planQueueStatus !== 'ready' || store.planQueue?.emptyReason !== 'READY') return 0
+  return readableDueItems(store.planQueue.arrangements).length
+})
 const planEmpty = computed(() => {
   if (!store.home || store.home.tasks.length) return null
   if (store.planQueueStatus !== 'ready' && store.planQueueStatus !== 'empty') return null
   return emptyCopy(store.planQueue?.emptyReason ?? null, guideVisible.value)
 })
-const showNoTasks = computed(() => Boolean(store.home) && !store.home?.tasks.length && planSettled.value && !planReadFailed.value && !planEmpty.value)
+const showNoTasks = computed(() => Boolean(store.home) && !store.home?.tasks.length && !dueReviewCount.value && planSettled.value && !planReadFailed.value && !planEmpty.value)
 
 const guideStep = computed(() => store.onboardingResume ? selectOnboardingResumeStep(store.onboardingResume) : null)
 const placementDone = computed(() => {
@@ -887,6 +891,7 @@ onMounted(() => {
             <view class="home-section__head">
               <text class="home-section__title" role="heading" aria-level="2">{{ tr('tasks') }}</text>
               <text v-if="(store.home?.tasks.length ?? 0) > 0" class="home-section__count">{{ tabletTaskCount }}</text>
+              <text v-else-if="dueReviewCount" class="home-section__count">{{ tr('taskCount', { count: dueReviewCount }) }}</text>
             </view>
 
             <view v-if="planReadFailed" class="home-line home-line--error" role="alert">
@@ -898,6 +903,11 @@ onMounted(() => {
               <text class="home-empty__title">{{ planEmpty.title }}</text>
               <text v-if="planEmpty.description" class="home-empty__desc">{{ planEmpty.description }}</text>
               <button v-if="planEmpty.action" tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="runPlanEmpty">{{ planEmpty.action }}</button>
+            </view>
+
+            <view v-else-if="dueReviewCount" class="home-empty">
+              <text class="home-empty__desc">{{ tr('dueReviewSummary', { count: dueReviewCount }) }}</text>
+              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate('/pages/today/today', 'today')">{{ tr('viewTodayTasks') }}</button>
             </view>
 
             <view v-else-if="showNoTasks" class="home-empty">

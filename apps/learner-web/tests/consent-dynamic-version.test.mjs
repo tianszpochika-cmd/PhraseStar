@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { consentCopy, publishedConsentDocuments } from './support/onboarding-consent.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const source = fs.readFileSync(path.join(appRoot, 'src/api/learner-content.ts'), 'utf8')
@@ -29,6 +30,7 @@ function portFor(request) {
   const module = { exports: {} }
   const require = (name) => {
     if (name === './client') return { ApiError, apiClient: { request } }
+    if (name === '../domain/onboarding-consent-copy') return consentCopy
     if (name === '../domain/learner-content') return { LearnerContentReadModelError }
     if (name === '../domain/b1') return {
       assessmentQuestions: [],
@@ -48,184 +50,81 @@ function portFor(request) {
   return module.exports.learnerContentPort
 }
 
-test('BC-008: catches 409 CONSENT_VERSION_MISMATCH, re-fetches latest version and retries successfully', async () => {
-  const calls = []
-  let principalFetchCount = 0
+function principal(publication, accepted = false) {
+  return { data: { adultGate: 'PASSED', consentState: { accepted, unsatisfiedPurposes: [] }, publishedConsentDocuments: publication } }
+}
 
-  const request = async (path, options = {}) => {
-    const method = options.method ?? 'GET'
-    calls.push({ path, method, body: options.body, headers: options.headers })
-    if (path === '/iam/principal/me' && method === 'GET') {
-      principalFetchCount += 1
-      return {
-        data: {
-          consentState: {
-            required: true,
-            accepted: false,
-            version: 'b30-consent-v2',
-            requiredPurposes: ['PRIVACY', 'TERMS', 'ADULT_LEARNING'],
-          },
-        },
-      }
-    }
-    if (path === '/iam/consents' && method === 'PUT') {
-      if (options.body?.version === 'b30-consent-v1') {
-        throw new ApiError(409)
-      }
-      return { data: { accepted: true } }
-    }
-    if (path.startsWith('/learner/profile')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/targets')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/preferences')) return { data: { stateVersion: 1 } }
-    return { data: {} }
-  }
+function shown(documents) {
+  return consentCopy.readRequiredConsentPublication(principal(documents))
+}
 
-  const port = portFor(request)
-  await port.saveOnboarding({
-    clientEventId: 'evt-retry-1',
-    profile: {
-      birthYear: 1992,
-      ageConfirmed: true,
-      privacyConsent: true,
-      termsConsent: true,
-      targetGoal: 'WORKPLACE',
-      dailyQuotaMinutes: 30,
-    },
+test('BC-008 submits each confirmed IAM document version and digest once', async () => {
+  const documents = publishedConsentDocuments()
+  const writes = []
+  const port = portFor(async (path, options = {}) => {
+    if (path === '/iam/principal/me') return principal(writes.length ? undefined : documents, writes.length === 3)
+    assert.equal(path, '/iam/consents')
+    writes.push(options)
+    return { data: { accepted: true } }
   })
-
-  // Should have fetched principal/me to recover
-  assert.ok(principalFetchCount >= 1, 'should re-fetch latest consent version after 409')
-  // All three consent types eventually succeeded with b30-consent-v2
-  const successfulCalls = calls.filter((c) => c.path === '/iam/consents' && c.body?.version === 'b30-consent-v2')
-  assert.equal(successfulCalls.length, 3)
+  await port.recordRequiredConsents('evt-confirmed-v1', shown(documents))
+  assert.deepEqual(writes.map(({ body }) => body), documents.map(({ type, documentVersion, documentDigest }) => ({
+    type, version: documentVersion, decision: 'ACCEPTED', expectedDocumentDigest: documentDigest,
+  })))
+  assert.equal(new Set(writes.map(({ headers }) => new Headers(headers).get('Idempotency-Key'))).size, 3)
 })
 
-test('BC-008: retains refreshed version for subsequent save and signs with it', async () => {
-  const calls = []
-  let principalFetchCount = 0
-
-  const request = async (path, options = {}) => {
-    const method = options.method ?? 'GET'
-    calls.push({ path, method, body: options.body, headers: options.headers })
-    if (path === '/iam/principal/me' && method === 'GET') {
-      principalFetchCount += 1
-      return {
-        data: {
-          consentState: {
-            required: true,
-            accepted: false,
-            version: 'b30-consent-v2',
-            requiredPurposes: ['PRIVACY', 'TERMS', 'ADULT_LEARNING'],
-          },
-        },
-      }
-    }
-    if (path === '/iam/consents' && method === 'PUT') {
-      if (options.body?.version === 'b30-consent-v1') {
-        throw new ApiError(409)
-      }
-      return { data: { accepted: true } }
-    }
-    if (path.startsWith('/learner/profile')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/targets')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/preferences')) return { data: { stateVersion: 1 } }
-    return { data: {} }
+test('a newly published version or digest requires confirmation before any write', async () => {
+  const initial = publishedConsentDocuments()
+  for (const changed of [publishedConsentDocuments('v2'), initial.map((doc, index) => index === 1 ? { ...doc, documentDigest: 'a'.repeat(64) } : doc)]) {
+    const paths = []
+    const port = portFor(async (path) => {
+      paths.push(path)
+      return principal(changed)
+    })
+    await assert.rejects(port.recordRequiredConsents('evt-stale-v1', shown(initial)), consentCopy.ConsentPublicationChangedError)
+    assert.deepEqual(paths, ['/iam/principal/me'])
   }
-
-  const port = portFor(request)
-  // First save triggers 409 and recovers to b30-consent-v2
-  await port.saveOnboarding({
-    clientEventId: 'evt-first',
-    profile: {
-      birthYear: 1995,
-      ageConfirmed: true,
-      privacyConsent: true,
-      termsConsent: true,
-      targetGoal: 'WORKPLACE',
-      dailyQuotaMinutes: 15,
-    },
-  })
-
-  const initialSuccessful = calls.filter((c) => c.path === '/iam/consents' && c.body?.version === 'b30-consent-v2')
-  assert.equal(initialSuccessful.length, 3)
-
-  // Second save directly uses cached activeVersion b30-consent-v2 without 409
-  calls.length = 0
-  await port.saveOnboarding({
-    clientEventId: 'evt-second',
-    profile: {
-      birthYear: 1995,
-      ageConfirmed: true,
-      privacyConsent: true,
-      termsConsent: true,
-      targetGoal: 'WORKPLACE',
-      dailyQuotaMinutes: 15,
-    },
-  })
-
-  const secondConsentCalls = calls.filter((c) => c.path === '/iam/consents' && c.method === 'PUT')
-  assert.equal(secondConsentCalls.length, 3)
-  assert.ok(secondConsentCalls.every((c) => c.body?.version === 'b30-consent-v2'))
 })
 
-test('BC-008: falls back gracefully to default version when /iam/principal/me is unreachable', async () => {
+test('a server conflict stops the batch without re-signing any changed publication', async () => {
+  const documents = publishedConsentDocuments()
   const calls = []
-  const request = async (path, options = {}) => {
-    const method = options.method ?? 'GET'
-    calls.push({ path, method, body: options.body, headers: options.headers })
-    if (path === '/iam/principal/me' && method === 'GET') {
-      throw new ApiError(503)
-    }
-    if (path === '/iam/consents' && method === 'PUT') {
-      assert.equal(options.body?.version, 'b30-consent-v1')
-      return { data: { accepted: true } }
-    }
-    if (path.startsWith('/learner/profile')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/targets')) return { data: { stateVersion: 1 } }
-    if (path.startsWith('/learner/preferences')) return { data: { stateVersion: 1 } }
-    return { data: {} }
-  }
-
-  const port = portFor(request)
-  await port.saveOnboarding({
-    clientEventId: 'evt-fb-1',
-    profile: {
-      birthYear: 1990,
-      ageConfirmed: true,
-      privacyConsent: true,
-      termsConsent: true,
-      targetGoal: 'WORKPLACE',
-      dailyQuotaMinutes: 15,
-    },
+  const port = portFor(async (path, options = {}) => {
+    calls.push({ path, body: options.body })
+    if (path === '/iam/principal/me') return principal(documents)
+    if (options.body.type === 'PRIVACY') throw new ApiError(409)
+    return { data: { accepted: true } }
   })
-
-  const consentCalls = calls.filter((c) => c.path === '/iam/consents' && c.method === 'PUT')
-  assert.equal(consentCalls.length, 3)
-  assert.ok(consentCalls.every((c) => c.body?.version === 'b30-consent-v1'))
+  await assert.rejects(port.recordRequiredConsents('evt-conflict-v1', shown(documents)), consentCopy.ConsentPublicationChangedError)
+  assert.deepEqual(calls.map(({ path, body }) => [path, body?.type]), [
+    ['/iam/principal/me', undefined], ['/iam/consents', 'TERMS'], ['/iam/consents', 'PRIVACY'],
+  ])
 })
 
-test('clyunedev: never reuses an idempotency key for a different consent body', async () => {
-  const seen = new Map()
-  const request = async (path, options = {}) => {
-    const method = options.method ?? 'GET'
-    if (path === '/iam/principal/me' && method === 'GET') {
-      return { data: { consentState: { required: true, accepted: false, version: 'clyunedev-prerelease-v1', requiredPurposes: ['PRIVACY', 'TERMS', 'ADULT_LEARNING'] } } }
-    }
-    if (path === '/iam/consents' && method === 'PUT') {
-      const key = JSON.stringify(options.headers ?? options.idempotencyKey ?? null)
-      const body = JSON.stringify(options.body)
-      if (seen.has(key)) assert.equal(seen.get(key), body, 'idempotency key reused with a different body')
-      seen.set(key, body)
-      if (options.body?.version !== 'clyunedev-prerelease-v1') throw new ApiError(409)
-      return { data: { accepted: true } }
-    }
-    if (path.startsWith('/learner/')) return { data: { stateVersion: 1 } }
-    return { data: {} }
+test('an incomplete or unreachable publication cannot fall back to a different document version', async () => {
+  for (const missing of [principal(undefined), new ApiError(503)]) {
+    const calls = []
+    const port = portFor(async (path) => {
+      calls.push(path)
+      if (missing instanceof Error) throw missing
+      return missing
+    })
+    await assert.rejects(port.recordRequiredConsents('evt-missing-v1', shown(publishedConsentDocuments())))
+    assert.deepEqual(calls, ['/iam/principal/me'])
   }
-  await portFor(request).saveOnboarding({
-    clientEventId: 'evt-prerelease',
-    profile: { birthYear: 1995, ageConfirmed: true, privacyConsent: true, termsConsent: true, targetGoal: 'WORKPLACE', dailyQuotaMinutes: 15 },
+})
+
+test('a different signed-in identity cannot receive the rest of a pending decision', async () => {
+  let current = true
+  const documents = publishedConsentDocuments()
+  const writes = []
+  const port = portFor(async (path, options) => {
+    if (path === '/iam/principal/me') return principal(documents)
+    writes.push(options.body.type)
+    current = false
+    return { data: { accepted: true } }
   })
-  const bodies = [...seen.values()].map((b) => JSON.parse(b))
-  assert.ok(bodies.filter((b) => b.version === 'clyunedev-prerelease-v1').length >= 3)
+  await assert.rejects(port.recordRequiredConsents('evt-switch-owner', shown(documents), () => current), /登录身份已变化/)
+  assert.deepEqual(writes, ['TERMS'])
 })

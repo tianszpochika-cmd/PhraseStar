@@ -119,7 +119,7 @@ test('OnboardingPage submits a minor year and leaves for the forbidden page', as
     '../domain/b1': { dailyQuotaOptions: [15], subTags: [], targetGoals: [] },
     '../domain/onboarding-consent-copy': {
       emptyConsentChoices: () => ({ ACCOUNT_TERMS: false, PRIVACY_NOTICE: false, ADULT_LEARNING_ELIGIBILITY: false }),
-      readPublishedConsentVersion: () => null,
+      readRequiredConsentPublication: () => null,
       requiredConsentItems: [],
     },
     '../domain/adult-birth-year': birthYearModule,

@@ -193,6 +193,7 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
   const answerResults = ref<Record<string, B10AnswerResult>>({})
   const mistakes = ref<B10Mistake[]>([])
   const attemptCount = ref(0)
+  const emptyStatus = ref('')
   const emptyCopy = ref('')
   const projectionVersion = ref('IT4-MISTAKE-1')
   const remediationId = ref<number | null>(null)
@@ -224,7 +225,7 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
     restored.value = false
     status.value = 'idle'; message.value = null
     batch.value = null; currentIndex.value = 0; queuedReviews.value = []
-    practice.value = null; answers.value = {}; answerResults.value = {}; mistakes.value = []; attemptCount.value = 0; emptyCopy.value = ''; projectionVersion.value = 'IT4-MISTAKE-1'; remediationId.value = null; report.value = null
+    practice.value = null; answers.value = {}; answerResults.value = {}; mistakes.value = []; attemptCount.value = 0; emptyStatus.value = ''; emptyCopy.value = ''; projectionVersion.value = 'IT4-MISTAKE-1'; remediationId.value = null; report.value = null
     reportStatus.value = 'idle'; practiceStatus.value = 'idle'; practiceMessage.value = null
     clearReadingMemory()
   }
@@ -815,7 +816,19 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
     const owner = scope()
     if (!owner) { reset(); status.value = 'forbidden'; return }
     status.value = 'loading'; message.value = null
-    try { const remote = await b10LearningApi.listMistakeBook(context()); if (!stillCurrent(owner)) return; mistakes.value = remote.items; attemptCount.value = remote.attemptCount; emptyCopy.value = remote.emptyCopy; projectionVersion.value = remote.projectionVersion || 'IT4-MISTAKE-1'; const listed = remote.items.find((item) => item.remediationId)?.remediationId ?? null; if (listed) remediationId.value = listed; status.value = mistakes.value.length ? 'ready' : 'empty'; persist() }
+    try {
+      const remote = await b10LearningApi.listMistakeBook(context())
+      if (!stillCurrent(owner)) return
+      mistakes.value = remote.items
+      attemptCount.value = remote.attemptCount
+      emptyStatus.value = remote.emptyStatus
+      emptyCopy.value = remote.emptyCopy
+      projectionVersion.value = remote.projectionVersion || 'IT4-MISTAKE-1'
+      const listed = remote.items.find((item) => item.remediationId)?.remediationId ?? null
+      if (listed) remediationId.value = listed
+      status.value = mistakes.value.length ? 'ready' : 'empty'
+      persist()
+    }
     catch (error) { if (!stillCurrent(owner)) return; const info = b10ErrorInfo(error, '错题服务暂时不可用。'); status.value = info.kind; message.value = info.message; persist() }
   }
 
@@ -835,5 +848,5 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
     catch (error) { if (!stillCurrent(owner)) return; const info = b10ErrorInfo(error, '报告暂时不可用。'); reportStatus.value = info.kind; message.value = info.message; persist() }
   }
 
-  return { restored, status, message, batch, currentIndex, queuedReviews, practice, answers, answerResults, mistakes, attemptCount, emptyCopy, projectionVersion, remediationId, report, reportStatus, practiceStatus, practiceMessage, srsQueueCount, currentCard, currentExercise, restore, persist, loadSrs, loadCurrentFront, revealCard, rateCard, syncSrs, loadPractice, rememberReadingPractice, forgetReadingPractice, abandonReadingPracticeRead, readingPracticeEntryOpen, readingPracticeVisible, loadReadingPractice, submitAnswer, saveCheckpoint, completePractice, loadMistakes, startMistakeRetry, loadReport }
+  return { restored, status, message, batch, currentIndex, queuedReviews, practice, answers, answerResults, mistakes, attemptCount, emptyStatus, emptyCopy, projectionVersion, remediationId, report, reportStatus, practiceStatus, practiceMessage, srsQueueCount, currentCard, currentExercise, restore, persist, loadSrs, loadCurrentFront, revealCard, rateCard, syncSrs, loadPractice, rememberReadingPractice, forgetReadingPractice, abandonReadingPracticeRead, readingPracticeEntryOpen, readingPracticeVisible, loadReadingPractice, submitAnswer, saveCheckpoint, completePractice, loadMistakes, startMistakeRetry, loadReport }
 })

@@ -7,13 +7,12 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8')
 
-test('C08 learner reading API preserves dictionary, mining selection and progress contract', () => {
+test('C08 learner reading API preserves dictionary reads and keeps withheld writes closed', () => {
   const source = read('src/api/b10.ts')
   assert.match(source, /getReadingDictionary/)
   assert.match(source, /X-Snapshot-Id/)
-  assert.match(source, /readingProgress/)
-  assert.match(source, /createReadingMining\(articleId: number, blockId: string, selectedText: string/)
-  assert.match(source, /selectedText, contentVersionId/)
+  assert.match(source, /async function saveReadingProgress[^\n]*\{\s*return unavailableOperation\(\)/)
+  assert.match(source, /async function createReadingMining[^\n]*\{\s*return unavailableOperation\(\)/)
 })
 
 test('C08 learner reading persists version-bound position and distinguishes empty from errors', () => {

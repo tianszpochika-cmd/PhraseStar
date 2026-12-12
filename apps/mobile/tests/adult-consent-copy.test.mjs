@@ -53,20 +53,21 @@ const page = read('src/pages/onboarding/onboarding.vue')
 const forbidden = read('src/pages/forbidden/forbidden.vue')
 const forbiddenMessages = load('../../packages/i18n/src/mobile-experience.ts').mobileExperienceMessages
 const resume = read('src/domain/onboarding-resume.ts')
-const webCopy = fs.readFileSync(path.resolve(appRoot, '../learner-web/src/domain/onboarding-consent-copy.ts'), 'utf8')
+const webCopy = load('../learner-web/src/domain/onboarding-consent-copy.ts')
 
 test('legacy consent-summary parser retains compatibility but does not supply wizard signing authority', () => {
-  assert.equal(read('src/domain/onboarding-consent-copy.ts'), webCopy)
-  assert.deepEqual(copy.requiredConsentItems.map((item) => [item.purpose, item.label]), [
-    ['ACCOUNT_TERMS', '账号条款'],
-    ['PRIVACY_NOTICE', '隐私说明'],
-    ['ADULT_LEARNING_ELIGIBILITY', '成人学习资格'],
-  ])
-  assert.deepEqual(copy.emptyConsentChoices(), {
-    ACCOUNT_TERMS: false,
-    PRIVACY_NOTICE: false,
-    ADULT_LEARNING_ELIGIBILITY: false,
-  })
+  for (const client of [copy, webCopy]) {
+    assert.deepEqual(client.requiredConsentItems.map(({ purpose, label }) => [purpose, label]), [
+      ['ACCOUNT_TERMS', '账号条款'],
+      ['PRIVACY_NOTICE', '隐私说明'],
+      ['ADULT_LEARNING_ELIGIBILITY', '成人学习资格'],
+    ])
+    assert.deepEqual(client.emptyConsentChoices(), {
+      ACCOUNT_TERMS: false,
+      PRIVACY_NOTICE: false,
+      ADULT_LEARNING_ELIGIBILITY: false,
+    })
+  }
   assert.equal(copy.readPublishedConsentVersion({
     data: {
       consentState: {

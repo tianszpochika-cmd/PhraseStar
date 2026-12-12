@@ -54,6 +54,7 @@ function loadPage({ allowed = true, hash = '' } = {}) {
     '@dcloudio/uni-app': { onShow: (callback) => shown.push(callback), onHide: (callback) => hidden.push(callback) },
     '@englishflow/i18n': { interpolate: (message, values = {}) => String(message).replace(/\{(\w+)\}/g, (_match, key) => String(values[key] ?? '')) },
     '../../components/MobilePageHeader.vue': {},
+    '../../components/b10/LearningPracticePanel.vue': {},
     '../../platform/experience': {
       mobileT: (key) => `mobile.${key}`,
       backMobile: () => { calls.navigate.push('back') },
@@ -245,8 +246,8 @@ test('today keeps confirmed due rows on the ready list', async () => {
   const copy = load('../../packages/i18n/src/mobile-resources/today-page.ts', {})
   assert.equal(copy.todayPageCopy(false).dueItemTitle, '到期复习')
   assert.equal(copy.todayPageCopy(true).dueItemTitle, 'Due for review')
-  assert.equal(copy.todayPageCopy(false).dueItemMeta, '已排入今日复习')
-  assert.equal(copy.todayPageCopy(true).dueItemMeta, 'Scheduled for today')
+  assert.equal(copy.todayPageCopy(false).dueItemMeta, '已排入今日复习，暂不能在此作答')
+  assert.equal(copy.todayPageCopy(true).dueItemMeta, 'Scheduled for today. Practice is unavailable here.')
 
   const parsed = plan.parsePlanTodayQueue({
     data: {
@@ -260,7 +261,7 @@ test('today keeps confirmed due rows on the ready list', async () => {
       algorithmVersion: 'SM2_Q03_V1',
       items: [
         dueItem('266001'),
-        dueItem('266002'),
+        { ...dueItem('266002'), practiceTaskId: 'ltask_due_266002' },
         dueItem('266003'),
         dueItem('266001'),
         { itemId: '266004', stage: 'NEW', arrangement: 'DEFERRED', arrangementCopy: '今天排不下，已顺延，这不是欠账。', practiceRef: practiceRef('266004') },
@@ -273,7 +274,7 @@ test('today keeps confirmed due rows on the ready list', async () => {
     },
   })
   const rows = plan.readableDueItems(parsed.arrangements)
-  assert.deepEqual(rows, [{ itemId: '266001' }, { itemId: '266002' }, { itemId: '266003' }])
+  assert.deepEqual(rows, [{ itemId: '266001' }, { itemId: '266002', practiceTaskId: 'ltask_due_266002' }, { itemId: '266003' }])
   assert.deepEqual(Object.keys(rows[0]), ['itemId'])
   assert.equal(parsed.arrangements[0].durableItemId, '266001')
   assert.equal(parsed.arrangements[0].serverArrangement, 'DUE')
@@ -293,8 +294,9 @@ test('today keeps confirmed due rows on the ready list', async () => {
   const noTasksAt = vueSource.indexOf('v-else-if="visual === \'no-tasks\'"')
   assert.ok(readyAt >= 0 && dueAt > readyAt && noTasksAt > dueAt)
   assert.doesNotMatch(vueSource, /v-else-if="dueRows\.length"/)
-  assert.match(vueSource, /<view v-for="item in dueRows" :key="item\.itemId" class="today-row" :data-due-item-id="item\.itemId">/)
-  assert.doesNotMatch(vueSource, /data-due-item-id="item\.itemId"[^>]*@click/)
+  assert.match(vueSource, /<template v-for="item in dueRows" :key="item\.itemId">/)
+  assert.match(vueSource, /<button v-if="item\.practiceTaskId"[^>]*@click="practiceTaskId = item\.practiceTaskId"/)
+  assert.match(vueSource, /<view v-else class="today-row" :data-due-item-id="item\.itemId">/)
   assert.match(vueSource, /v-if="visual === 'ready' && \(store\.home\?\.tasks\.length \?\? 0\) > 0 && summary"/)
   assert.match(vueSource, /v-if="\(store\.home\?\.tasks\.length \?\? 0\) > 0 && measured"/)
   assert.match(vueSource, /v-else-if="visual === 'ready' && launchTask"/)
@@ -323,7 +325,7 @@ test('today keeps confirmed due rows on the ready list', async () => {
   }
   await flush()
   assert.equal(page.refs.visual.value, 'ready')
-  assert.deepEqual(page.refs.dueRows.value, [])
+  assert.deepEqual(page.refs.dueRows.value, [{ itemId: '266002', practiceTaskId: 'ltask_due_266002' }])
   assert.equal(page.refs.launchTask.value.id, 'live')
   page.test.viewTask(page.store.home.tasks[0])
   assert.deepEqual(page.calls.navigate, ['/pages/learn/learn?contentCode=live-1&taskId=live'])

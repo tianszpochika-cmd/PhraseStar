@@ -37,7 +37,7 @@ test("B3 Web grammar persists selected content, sentence drafts, and exercise an
   assert.match(store, /exerciseAnswers/u);
 });
 
-test("B3 mobile grammar persists the selected point and sentence construction drafts", async () => {
+test("B3 mobile grammar persists the selected point for its account and keeps exercise answers transient", async () => {
   const source = await read(
     new URL(
       "../../mobile/src/pages/b3-grammar/b3-grammar.vue",
@@ -45,9 +45,11 @@ test("B3 mobile grammar persists the selected point and sentence construction dr
     ),
   );
   assert.match(source, /yx\.b10\.mobile\.grammar-draft\.v1/u);
-  assert.match(source, /selectedPointId/u);
-  assert.match(source, /blockOrders/u);
-  assert.match(source, /slotValues/u);
-  assert.match(source, /watch\(blockOrder/u);
-  assert.match(source, /watch\(slotValues/u);
+  const draft = source.match(/interface MobileGrammarDraft \{ ([^\n]+) \}/u)?.[1];
+  assert.equal(draft, 'selectedPointId: number | null; contentVersions: Record<string, number | null>');
+  assert.match(source, /parsed\.subject !== scope\.subject/u);
+  assert.match(source, /if \(!isCurrent\(scope\)\) return; try \{ getUniRuntime\(\)\.setStorageSync\(GRAMMAR_DRAFT_KEY, JSON\.stringify\(\{ subject: scope\.subject, \.\.\.draft \}\)\)/u);
+  assert.match(source, /draft\.selectedPointId = point\.grammarPointId\s+persistDraft\(\)/u);
+  assert.match(source, /onHide\([^\n]+clearTransient\(\)/u);
+  assert.match(source, /<B10ExerciseCard[^>]+@answer="submitExerciseAnswer"/u);
 });

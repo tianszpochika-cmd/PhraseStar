@@ -114,6 +114,8 @@ test('home source uses the resume guide and does not paint a demo streak', () =>
   assert.match(page, /homeProgressPercent\(/)
   assert.match(page, /ensureMobilePageAccess\('\/pages\/home\/home'\)/)
   assert.match(page, /store\.loadHome\(\)/)
+  assert.match(page, /readableDueItems\(store\.planQueue\.arrangements\)\.length/)
+  assert.match(page, /v-else-if="dueReviewCount"[\s\S]*?navigate\('\/pages\/today\/today', 'today'\)/)
   assert.match(page, /contentCode/)
   assert.match(page, /watch\(\(\) => session\.identityRevision/)
   assert.doesNotMatch(page, /ONBOARDING_GUIDE_ACTION/)

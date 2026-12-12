@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
+import { verifiedPracticeCopy } from '@englishflow/i18n'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
+import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
+import { apiClient } from '../api/client'
 import { useLearningUi } from '../platform/learning-ui'
 import { useB10Store } from '../stores/b10'
+import { useSessionStore } from '../stores/session'
 import { vocabPlayable } from '../domain/closed-practice'
 import type { B10PerformanceLevel, B10ReviewQuality } from '../domain/b10'
 
@@ -11,6 +16,14 @@ import '../platform/b10-i18n'
 
 const ui = useLearningUi()
 const store = useB10Store()
+const session = useSessionStore()
+const gradedReview = ref(false)
+const latest = ref<LatestVerifiedVocabularyReview | null>(null)
+let latestRead = 0
+const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
+const nextDate = computed(() => latest.value
+  ? new Intl.DateTimeFormat(ui.locale.value, { dateStyle: 'short', timeZone: 'Asia/Shanghai' }).format(new Date(latest.value.dueAt))
+  : '')
 const card = computed(() => store.currentCard)
 const status = computed(() => store.vocabularyStatus)
 const qualityOptions = computed<Array<{ value: B10ReviewQuality; label: string; description: string }>>(() => [
@@ -20,7 +33,19 @@ const qualityOptions = computed<Array<{ value: B10ReviewQuality; label: string; 
   { value: 3, label: ui.t('b10.vocabulary.fluent'), description: ui.locale.value === 'zh-CN' ? '轻而易举' : 'Effortless' },
 ])
 
-onMounted(() => { store.restore(); void store.loadVocabulary() })
+async function readLatest(): Promise<void> {
+  const run = ++latestRead
+  const generation = session.authGeneration
+  try {
+    const next = parseLatestVocabularyReview(await apiClient.get<unknown>('/learning/srs/overview'))
+    if (run === latestRead && generation === session.authGeneration) latest.value = next
+  } catch {
+    if (run === latestRead && generation === session.authGeneration) latest.value = null
+  }
+}
+watch(() => session.authGeneration, () => { latest.value = null; gradedReview.value = false })
+onUnmounted(() => { latestRead += 1 })
+onMounted(() => { store.restore(); void store.loadVocabulary(); void readLatest() })
 function retry(): void { void store.loadVocabulary() }
 function sync(): void { void store.syncOffline() }
 function performance(level: B10PerformanceLevel): void { store.setPerformanceLevel(level) }
@@ -30,6 +55,13 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
 <template>
   <section class="b10-page v2-page v2-page--vocab" :data-performance="store.performanceLevel" aria-labelledby="vocabulary-title">
     <ExperienceHeader class="v2-vocab-head" page="Vocabulary" icon="cards" title-id="vocabulary-title" />
+    <section v-if="latest" class="v2-vocab-empty" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
+      <strong>{{ practiceCopy.latestScore }} {{ latest.effectiveQuality }}/3</strong>
+      <span>{{ practiceCopy.nextDue }} {{ nextDate }}</span>
+    </section>
+    <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
+    <button v-else class="primary-button" type="button" data-start-graded-vocabulary @click="gradedReview = true">{{ practiceCopy.vocabulary }}</button>
+    <template v-if="!gradedReview">
     <B10StatePanel v-if="status !== 'ready' || store.queueCount" class="v2-vocab-state" :status="status" :message="store.vocabularyMessage" :queue-count="store.queueCount" :cached="store.vocabularyCached" module-label="单词复习" :performance-level="store.performanceLevel" @retry="retry" @sync="sync" @performance="performance" />
     <section v-if="card" class="vocabulary-layout v2-vocab-layout">
       <article class="vocabulary-card v2-vocab-card" :class="{ 'vocabulary-card--static': store.performanceLevel === 'Performance' }" aria-live="polite">
@@ -47,6 +79,7 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
       <aside class="side-panel v2-vocab-side"><h3>{{ ui.t('b10.vocabulary.title') }}</h3><p>{{ card.position + 1 }} / {{ card.total || store.cards.length }}</p><p v-if="card.srs?.dueLocalDate">到期：{{ card.srs.dueLocalDate }}</p><p v-if="card.srs?.nextReviewLocalDate">下次复习：{{ card.srs.nextReviewLocalDate }}</p><p>复习次数：{{ card.srs?.reviewCount ?? 0 }}</p><p class="v2-sr-only">{{ ui.t('b10.common.version', { version: card.contentVersionId ?? '—' }) }}</p><button class="secondary-button" type="button" @click="sync">{{ ui.t('b10.common.sync') }}（{{ store.queueCount }}）</button></aside>
     </section>
     <section v-else-if="status === 'empty'" class="empty-panel v2-vocab-empty"><strong>{{ ui.t('b10.vocabulary.empty') }}</strong><p>{{ ui.t('b10.state.empty') }}</p></section>
+    </template>
   </section>
 </template>
 

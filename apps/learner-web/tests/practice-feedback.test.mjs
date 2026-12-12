@@ -33,22 +33,21 @@ for (const [name, api] of [['web', web], ['mobile', mobile]]) {
   })
 }
 
-test('practice surfaces render the saved receipt before the words', () => {
+test('answer surfaces render every saved receipt before feedback and the next question', () => {
+  // Mobile reading opens the published session in b2-practice, which renders both active and finished receipts.
+  const order = ['data-save-receipt', 'data-feedback-text', 'data-next-question']
   for (const path of [
     'apps/learner-web/src/pages/B3GrammarPage.vue',
     'apps/learner-web/src/pages/B3ReadingPage.vue',
     'apps/learner-web/src/pages/TodayPage.vue',
     'apps/mobile/src/pages/b2-practice/b2-practice.vue',
     'apps/mobile/src/components/b10/B10FeedbackCard.vue',
-    'apps/mobile/src/pages/b3-reading/b3-reading.vue',
   ]) {
     const source = readFileSync(resolve(path), 'utf8')
-    assert.match(source, /data-save-receipt/)
-    assert.match(source, /data-feedback-text/)
-    assert.match(source, /data-next-question/)
-    const saved = source.indexOf('data-save-receipt')
-    const words = source.indexOf('data-feedback-text')
-    const next = source.indexOf('data-next-question')
-    assert.ok(saved >= 0 && saved < words && words < next, path)
+    const markers = source.match(/data-(?:save-receipt|feedback-text|next-question)\b/g) ?? []
+    assert.ok(markers.length && markers.length % order.length === 0, path)
+    for (let index = 0; index < markers.length; index += order.length) {
+      assert.deepEqual(markers.slice(index, index + order.length), order, path)
+    }
   }
 })

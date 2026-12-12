@@ -58,7 +58,7 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
   const placementStatus = ref<MobileReadModelStatus>('idle')
   const onboardingStatus = ref<MobileReadModelStatus>('idle')
   const onboardingResume = ref<OnboardingResumeFacts | null>(null)
-  let resumeCache: { key: string; facts: OnboardingResumeFacts } | null = null
+  let resumeCache: { key: string; facts: OnboardingResumeFacts; verifiedAt: number } | null = null
   const homeStatus = ref<MobileReadModelStatus>('idle')
   const firstDayStatus = ref<MobileReadModelStatus>('idle')
   const lastError = ref<string | null>(null)
@@ -177,10 +177,12 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     if (!documents || documents.length !== 3) return summary
     return { ...summary, publishedDocuments: documents.map((document) => ({ ...document })) }
   }
-  async function loadOnboardingResume(force = false): Promise<OnboardingResumeFacts> {
+  async function loadOnboardingResume(force = false, maxAgeMs = Infinity): Promise<OnboardingResumeFacts> {
     const owner = scope()
     const key = resumeKey(owner)
-    if (!force && resumeCache && resumeCache.key === key) return resumeCache.facts
+    if (!force && resumeCache && resumeCache.key === key && Date.now() - resumeCache.verifiedAt < maxAgeMs) {
+      return resumeCache.facts
+    }
     const remote = await mobileLearnerContentApi.readOnboardingResume()
     if (!stillCurrent(owner)) throw new Error('账号已变化')
     const quota = remote.target.quota
@@ -198,7 +200,7 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     }
     if (facts.target.quota === null) facts.target.saved = false
     onboardingResume.value = facts
-    resumeCache = { key, facts }
+    resumeCache = { key, facts, verifiedAt: Date.now() }
     return facts
   }
   function forgetOnboardingResume(): void {
