@@ -30,12 +30,12 @@ export const DEFAULT_GENERATED_API_CLIENT = 'packages/api-client/src/generated/i
 // Candidate policy content is never accepted by calculating a replacement value at runtime.
 // Reviewed inventory adds POST /api/v1/learning/plans:ensure and plans:replan only.
 // The exact canonical route-key match stays.
-export const FROZEN_POLICY_SHA256 = 'db9871277991f8fcf072446de1a6c985f07ad6e3a6c4bdb4406014cb50c9df5c';
+export const FROZEN_POLICY_SHA256 = '629976c32fb819f34eb13475d337a46a480a5194a8db3b2289689426f9b70a77';
 
 const SOURCE_BASELINE = 'a07a58a7d245295c54d39487a6669545d077c513';
 const ROOT_KEYS = Object.freeze([
   '$schema', 'schemaVersion', 'task', 'phase', 'sourceBaseline', 'maturity', 'runtimeStatus',
-  'collectionPolicy', 'canonicalSources', 'compatibilityPromotion', 'firstDayProjection', 'runtimeBoundary', 'rulePackages',
+  'collectionPolicy', 'canonicalSources', 'compatibilityPromotion', 'postPromotionCanonicalRoutes', 'firstDayProjection', 'runtimeBoundary', 'rulePackages',
   'ownership', 'dailyPlan', 'srs', 'repair', 'mastery', 'report', 'offlineAndIdempotency',
   'deferredEventCandidates', 'adversarialCases',
 ]);
@@ -824,8 +824,19 @@ function checkEvents(policy, errors) {
   exact(errors, deferred, DEFERRED_EVENT_CANDIDATES, 'M1-013 deferred event candidates');
 }
 
+// Later reviewed routes must be audited at runtime contract boundaries without changing
+// the immutable M1-013 compatibility projection consumed by earlier checkpoints.
+function canonicalRoutes(policy) {
+  const historical = policy?.compatibilityPromotion?.canonicalRoutes;
+  const additional = policy?.postPromotionCanonicalRoutes;
+  return [
+    ...(Array.isArray(historical) ? historical : []),
+    ...(Array.isArray(additional) ? additional : []),
+  ];
+}
+
 function checkCanonicalRoutes(policy, input, errors) {
-  const routes = policy?.compatibilityPromotion?.canonicalRoutes;
+  const routes = canonicalRoutes(policy);
   const routeKeys = ['id', 'method', 'path', 'operationId', 'requestSchema', 'responseSchema', 'owner', 'requiredPermission', 'security', 'idempotency'];
   add(errors, Array.isArray(routes) && routes.length > 0, 'M1-013 must declare a non-empty exact canonical route inventory');
   add(errors, new Set((routes ?? []).map((route) => route?.id)).size === routes?.length, 'canonical route ids must be unique');
@@ -1053,7 +1064,7 @@ function checkGeneratedTypeProjection(policy, input, errors) {
   add(errors, generatedEvents.includes('GENERATED FILE'), 'generated event TypeScript must retain generated provenance');
   add(errors, generatedSchemas.includes('GENERATED FILE'), 'generated schema utility TypeScript must retain generated provenance');
   add(errors, generatedIndex.includes("export * from './openapi';") && generatedIndex.includes("export * from './events';") && generatedIndex.includes("export * from './schemas';"), 'generated contract barrel must export OpenAPI, event and schema artifacts');
-  for (const route of policy?.compatibilityPromotion?.canonicalRoutes ?? []) {
+  for (const route of canonicalRoutes(policy)) {
     const entry = generatedRegistryEntry(route);
     add(errors, generatedOpenApi.includes(entry), `generated OpenAPI registry must contain ${route?.operationId} with the frozen method/path`);
     add(errors, generatedApiClient.includes(entry), `generated API client registry must contain ${route?.operationId} with the frozen method/path`);

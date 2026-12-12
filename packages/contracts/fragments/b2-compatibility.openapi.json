@@ -598,7 +598,8 @@
           "legacyWirePreserved": true,
           "noIndependentCalculation": true,
           "noDoubleWrite": true,
-          "authority": "repair workflow state and verification schedule are learning-service facts"
+          "authority": "repair workflow state and verification schedule are learning-service facts",
+          "verifiedRepairTarget": "An item has repairTargetId when its source is a durable Assessment mistake."
         },
         "x-authorization": {
           "defaultDecision": "DENY",

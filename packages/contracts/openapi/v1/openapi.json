@@ -9322,7 +9322,8 @@
           "legacyWirePreserved": true,
           "noIndependentCalculation": true,
           "noDoubleWrite": true,
-          "authority": "repair workflow state and verification schedule are learning-service facts"
+          "authority": "repair workflow state and verification schedule are learning-service facts",
+          "verifiedRepairTarget": "An item has repairTargetId when its source is a durable Assessment mistake."
         },
         "x-authorization": {
           "defaultDecision": "DENY",
@@ -20857,10 +20858,10 @@
         ],
         "x-owner": "learning-service",
         "x-idempotency": {
-          "required": false,
-          "strategy": "optional-owner-report-share-ref",
+          "required": true,
+          "strategy": "owner-report-share-ref",
           "keyHeader": "Idempotency-Key",
-          "replayBehavior": "缺少 Idempotency-Key 时每次成功仍签发一个新的 32 位引用。同一认证主体、租户与键，且报告类型和日期语义一致时，保留已存公开快照、首次随机引用和精确 expiresAt；响应只回放原始签发回执（ref、expiresAt、publicPath、status=ACTIVE），不在响应体中返回快照。该分享之后撤销或过期仍回放这份原始签发回执，不另造公开链接，也不把公开读到的 REVOKED 或 EXPIRED 当作签发回执状态。键按 ASCII 大小写敏感区分。日期省略记为 ABSENT，缺省日期的重试跨过午夜仍回到原窗口；显式日期按解析后的日历日绑定，不按周一起始归一。同键但报告类型或日期语义不同时返回 HTTP 409，且不改写已存快照。"
+          "replayBehavior": "同一认证主体、租户与键，且报告类型和日期语义一致时，保留已存公开快照、首次随机引用和精确 expiresAt；响应只回放原始签发回执（ref、expiresAt、publicPath、status=ACTIVE），不在响应体中返回快照。该分享之后撤销或过期仍回放这份原始签发回执。键按 ASCII 大小写敏感区分。日期省略记为 ABSENT，缺省日期的重试跨过午夜仍回到原窗口；显式日期按解析后的日历日绑定。同键但报告类型或日期语义不同时返回 HTTP 409，且不改写已存快照。缺失或非法 Idempotency-Key 在耐久写入前返回 HTTP 400。"
         },
         "parameters": [
           {
@@ -20885,16 +20886,7 @@
             }
           },
           {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "description": "可选。缺失或空白时保持已部署移动端和 Web 的无键签发。存在时只在当前认证主体和 platform 租户内绑定首次分享。比较区分 ASCII 大小写。",
-            "schema": {
-              "type": "string",
-              "minLength": 16,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$"
-            }
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
           }
         ],
         "responses": {
@@ -20927,7 +20919,7 @@
           "required": true,
           "strategy": "owner-revoke-share",
           "keyHeader": "Idempotency-Key",
-          "replayBehavior": "同一引用重复撤销仍是已撤销"
+          "replayBehavior": "同一认证主体、租户与键且引用一致时回放首次撤销回执（ref、status=REVOKED、revokedAt）。同键用于不同引用返回 HTTP 409。缺失或非法 Idempotency-Key 在耐久写入前返回 HTTP 400。他人引用对调用方呈现为 404，不泄露存在性。"
         },
         "parameters": [
           {
@@ -20938,14 +20930,23 @@
               "type": "string",
               "pattern": "^[0-9a-f]{32}$"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
           }
         ],
         "responses": {
           "200": {
             "description": "Revoked"
           },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
           "404": {
             "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
           }
         }
       }
@@ -36775,20 +36776,73 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Unfinished saga ids",
+            "description": "Cursor page of unfinished saga ids",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 128
+                          },
+                          "maxItems": 100
+                        }
+                      }
+                    }
+                  ]
                 }
               }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
           }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
         }
       }
     },
@@ -37395,10 +37449,86 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Cursor page of owner-scoped mistake facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "items",
+                            "count"
+                          ],
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              },
+                              "maxItems": 100
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
           }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
         }
       }
     },
@@ -39894,6 +40024,341 @@
           },
           "409": {
             "$ref": "#/components/responses/B10AttemptBindingConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/practice/{kind}/{targetId}/open": {
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "summary": "Open a Learning assignment before answering",
+        "operationId": "openB10VerifiedPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-contract": {
+          "owner": "learning-service",
+          "authority": "Assessment owns the grade; Learning owns the target and receipt."
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "practice-target-revision",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same owner and open target revision reuse the Assessment session."
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "vocabulary",
+                "repair"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified practice assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/B10VerifiedPracticeAssignment"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "description": "No actionable target or no published related question"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/practice/{kind}/{targetId}/complete": {
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "summary": "Settle an assessed vocabulary or repair assignment",
+        "operationId": "completeB10VerifiedPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-contract": {
+          "owner": "learning-service",
+          "authority": "Assessment owns the grade; Learning owns the target and receipt."
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "practice-assessment-once",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same verified assignment and settlement key replay the first receipt."
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vocabulary",
+                "repair"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Durable Learning receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/B10VerifiedPracticeReceipt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "description": "No actionable target or no published related question"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/B10TaskCompletionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/assessment/protected-reading-activities": {
+      "get": {
+        "tags": [
+          "b10-assessment"
+        ],
+        "summary": "Read the current learner’s completed protected-reading activities for a learning report",
+        "operationId": "getB10ProtectedReadingActivities",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "consumer": "learning-service",
+          "access": "Forwarded verified learner JWT with assessment.session.read, scoped to the verified subject and tenant. Gateway exposure is denied.",
+          "projection": "One completed standalone practice or review session by final assessment time. Assigned practice is settled by Learning.",
+          "deduplication": "Returns the intersection of provided mistake-projection attempt references with protected reading attempts owned by the learner.",
+          "answerProtection": "No answer material, rule data or item records cross this boundary."
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Inclusive start of a learning-day report window (at most seven days).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Exclusive end of the report window.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "projectedAttempts",
+            "in": "query",
+            "description": "Comma-delimited references to at most 100 already-projected attempts.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "pattern": "^aatm_[a-f0-9]{32}$"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answer-free assessment facts and owner-confirmed protected attempt references",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "protectedAttempts"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 1000,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "sessionId",
+                              "mode",
+                              "scoreBucket",
+                              "objectiveItems",
+                              "correctItems",
+                              "completedAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "sessionId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "PRACTICE",
+                                  "REVIEW"
+                                ]
+                              },
+                              "scoreBucket": {
+                                "type": "string",
+                                "enum": [
+                                  "FULL",
+                                  "ZERO",
+                                  "PARTIAL"
+                                ]
+                              },
+                              "objectiveItems": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "correctItems": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "completedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "protectedAttempts": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^aatm_[a-f0-9]{32}$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
           },
           "503": {
             "$ref": "#/components/responses/ApiServiceUnavailable"
@@ -47868,6 +48333,43 @@
             "type": "integer",
             "minimum": 0
           },
+          "latestVerifiedVocabularyReview": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "itemId",
+              "scoreBucket",
+              "effectiveQuality",
+              "dueAt",
+              "completedAt"
+            ],
+            "description": "Most recent server-graded vocabulary review for the authenticated learner, omitted when there is no verified receipt.",
+            "properties": {
+              "itemId": {
+                "type": "string"
+              },
+              "scoreBucket": {
+                "type": "string",
+                "enum": [
+                  "FULL",
+                  "ZERO"
+                ]
+              },
+              "effectiveQuality": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "dueAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
           "last7DaysMasteryRate": {
             "type": "number",
             "minimum": 0,
@@ -53103,6 +53605,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53143,6 +53685,46 @@
                 {
                   "required": [
                     "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53192,6 +53774,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53240,6 +53862,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53248,7 +53910,87 @@
             "properties": {
               "command": {
                 "enum": [
-                  "REVIEW_FIRST",
+                  "REVIEW_FIRST"
+                ]
+              }
+            },
+            "required": [
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
                   "REVIEW_FINAL"
                 ]
               }
@@ -53281,6 +54023,46 @@
                 {
                   "required": [
                     "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53328,6 +54110,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53369,6 +54191,31 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
                 }
               ]
             }
@@ -53409,6 +54256,46 @@
                 {
                   "required": [
                     "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53456,6 +54343,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53498,6 +54425,46 @@
                   "required": [
                     "scheduledPublishTaskId"
                   ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53527,6 +54494,11 @@
                 },
                 {
                   "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
                     "reviewDecision"
                   ]
                 },
@@ -53547,12 +54519,32 @@
                 },
                 {
                   "required": [
-                    "content"
+                    "pronunciation"
                   ]
                 },
                 {
                   "required": [
-                    "pronunciation"
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53566,6 +54558,9 @@
                 ]
               }
             },
+            "required": [
+              "lexemeId"
+            ],
             "not": {
               "anyOf": [
                 {
@@ -53612,6 +54607,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53620,12 +54640,12 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_REVIEW_FIRST",
-                  "LEXEME_REVIEW_FINAL"
+                  "LEXEME_REVIEW_FIRST"
                 ]
               }
             },
             "required": [
+              "lexemeId",
               "reviewDecision"
             ],
             "not": {
@@ -53664,6 +54684,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53672,13 +54717,89 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_PUBLISH",
-                  "LEXEME_UNPUBLISH",
-                  "LEXEME_ARCHIVE"
+                  "LEXEME_REVIEW_FINAL"
                 ]
               }
             },
             "required": [
+              "lexemeId",
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_PUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
               "reasonCode"
             ],
             "not": {
@@ -53722,6 +54843,31 @@
                   "required": [
                     "pronunciation"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53730,12 +54876,258 @@
             "properties": {
               "command": {
                 "enum": [
-                  "LEXEME_PRONUNCIATION_UPSERT",
+                  "LEXEME_UNPUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_ARCHIVE"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "LEXEME_PRONUNCIATION_UPSERT"
+                ]
+              }
+            },
+            "required": [
+              "lexemeId",
+              "pronunciation"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
                   "LEXEME_PRONUNCIATION_QC"
                 ]
               }
             },
             "required": [
+              "lexemeId",
               "pronunciation"
             ],
             "not": {
@@ -53774,6 +55166,31 @@
                   "required": [
                     "lexeme"
                   ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "itemId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
                 }
               ]
             }
@@ -53803,6 +55220,11 @@
                 },
                 {
                   "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
                     "reviewDecision"
                   ]
                 },
@@ -53823,17 +55245,32 @@
                 },
                 {
                   "required": [
-                    "content"
-                  ]
-                },
-                {
-                  "required": [
                     "lexeme"
                   ]
                 },
                 {
                   "required": [
                     "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53847,6 +55284,9 @@
                 ]
               }
             },
+            "required": [
+              "itemId"
+            ],
             "not": {
               "anyOf": [
                 {
@@ -53896,7 +55336,27 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53906,12 +55366,12 @@
             "properties": {
               "command": {
                 "enum": [
-                  "ITEM_REVIEW_FIRST",
-                  "ITEM_REVIEW_FINAL"
+                  "ITEM_REVIEW_FIRST"
                 ]
               }
             },
             "required": [
+              "itemId",
               "reviewDecision"
             ],
             "not": {
@@ -53953,7 +55413,27 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -53963,13 +55443,89 @@
             "properties": {
               "command": {
                 "enum": [
-                  "ITEM_PUBLISH",
-                  "ITEM_UNPUBLISH",
-                  "ITEM_ARCHIVE"
+                  "ITEM_REVIEW_FINAL"
                 ]
               }
             },
             "required": [
+              "itemId",
+              "reviewDecision"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "reasonCode"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_PUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
               "reasonCode"
             ],
             "not": {
@@ -54016,7 +55572,191 @@
                 },
                 {
                   "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
                     "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_UNPUBLISH"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "command": {
+                "enum": [
+                  "ITEM_ARCHIVE"
+                ]
+              }
+            },
+            "required": [
+              "itemId",
+              "reasonCode"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "targetVersionNumber"
+                  ]
+                },
+                {
+                  "required": [
+                    "content"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewDecision"
+                  ]
+                },
+                {
+                  "required": [
+                    "reviewNote"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduledPublishTaskId"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexeme"
+                  ]
+                },
+                {
+                  "required": [
+                    "pronunciation"
+                  ]
+                },
+                {
+                  "required": [
+                    "lexemeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "item"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetType"
+                  ]
+                },
+                {
+                  "required": [
+                    "targetRef"
+                  ]
+                },
+                {
+                  "required": [
+                    "cohort"
                   ]
                 }
               ]
@@ -70303,6 +72043,11 @@
           "generatedAt": {
             "$ref": "#/components/schemas/B10DateTime"
           },
+          "completedTodayCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Settled today-task receipts in the current learning day. Omitted by read models without verified practice history."
+          },
           "emptyReason": {
             "type": "string",
             "enum": [
@@ -82389,7 +84134,9 @@
           },
           "confirmImpact": {
             "type": "boolean",
-            "const": true
+            "enum": [
+              true
+            ]
           },
           "clientEventId": {
             "type": "string",
@@ -83006,7 +84753,9 @@
           },
           "bindingStatus": {
             "type": "string",
-            "const": "ACTIVE",
+            "enum": [
+              "ACTIVE"
+            ],
             "readOnly": true
           },
           "replayed": {
@@ -83250,6 +84999,136 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/B10AttemptBinding"
+          }
+        }
+      },
+      "B10VerifiedPracticeAssignment": {
+        "type": "object",
+        "required": [
+          "targetId",
+          "sessionId",
+          "stateVersion",
+          "assessed",
+          "question",
+          "completion"
+        ],
+        "properties": {
+          "targetId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^asess_[A-Za-z0-9._:-]{8,127}$"
+          },
+          "stateVersion": {
+            "$ref": "#/components/schemas/B10StateVersion"
+          },
+          "assessed": {
+            "type": "boolean"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "question": {
+            "type": "object",
+            "required": [
+              "itemId",
+              "stem",
+              "options"
+            ],
+            "properties": {
+              "itemId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "stem": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "optionId",
+                    "label"
+                  ],
+                  "properties": {
+                    "optionId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "completion": {
+            "$ref": "#/components/schemas/B10TaskCompletionRequest"
+          }
+        }
+      },
+      "B10VerifiedPracticeReceipt": {
+        "type": "object",
+        "required": [
+          "status",
+          "scoreBucket",
+          "sourceAssessmentAttemptId",
+          "replayed",
+          "completedAt"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "PASSED",
+              "RETRY_REQUIRED"
+            ]
+          },
+          "scoreBucket": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ZERO"
+            ]
+          },
+          "sourceAssessmentAttemptId": {
+            "$ref": "#/components/schemas/B10AttemptId"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "completedAt": {
+            "$ref": "#/components/schemas/B10DateTime"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "mistakeId": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "effectiveQuality": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "stateVersion": {
+            "$ref": "#/components/schemas/B10StateVersion"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "algorithmVersion": {
+            "type": "string"
+          },
+          "dueAt": {
+            "$ref": "#/components/schemas/B10DateTime"
           }
         }
       }
@@ -86568,6 +88447,57 @@
             "targetPathTemplate": "/api/v1/learning/today",
             "controllerEvidence": {
               "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/V2LearningController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.task-complete",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/tasks/{taskId}/complete",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/tasks/{taskId}/complete",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.practice-open",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/open",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/open",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.practice-complete",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/complete",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/complete",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
               "requestMapping": "/api/v1/learning"
             }
           }

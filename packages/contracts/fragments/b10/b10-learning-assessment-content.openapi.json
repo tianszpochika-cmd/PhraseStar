@@ -347,6 +347,162 @@
         }
       }
     },
+    "/internal/v1/assessment/protected-reading-activities": {
+      "get": {
+        "tags": [
+          "b10-assessment"
+        ],
+        "summary": "Read the current learner’s completed protected-reading activities for a learning report",
+        "operationId": "getB10ProtectedReadingActivities",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "consumer": "learning-service",
+          "access": "Forwarded verified learner JWT with assessment.session.read, scoped to the verified subject and tenant. Gateway exposure is denied.",
+          "projection": "One completed standalone practice or review session by final assessment time. Assigned practice is settled by Learning.",
+          "deduplication": "Returns the intersection of provided mistake-projection attempt references with protected reading attempts owned by the learner.",
+          "answerProtection": "No answer material, rule data or item records cross this boundary."
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Inclusive start of a learning-day report window (at most seven days).",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Exclusive end of the report window.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "projectedAttempts",
+            "in": "query",
+            "description": "Comma-delimited references to at most 100 already-projected attempts.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "pattern": "^aatm_[a-f0-9]{32}$"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answer-free assessment facts and owner-confirmed protected attempt references",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "protectedAttempts"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 1000,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "sessionId",
+                              "mode",
+                              "scoreBucket",
+                              "objectiveItems",
+                              "correctItems",
+                              "completedAt"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "sessionId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "PRACTICE",
+                                  "REVIEW"
+                                ]
+                              },
+                              "scoreBucket": {
+                                "type": "string",
+                                "enum": [
+                                  "FULL",
+                                  "ZERO",
+                                  "PARTIAL"
+                                ]
+                              },
+                              "objectiveItems": {
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "correctItems": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "completedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "protectedAttempts": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^aatm_[a-f0-9]{32}$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
     "/internal/v1/content/placement-bank/plan-items": {
       "get": {
         "tags": [
@@ -2280,6 +2436,185 @@
         }
       }
     },
+    "/api/v1/learning/practice/{kind}/{targetId}/open": {
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "summary": "Open a Learning assignment before answering",
+        "operationId": "openB10VerifiedPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-contract": {
+          "owner": "learning-service",
+          "authority": "Assessment owns the grade; Learning owns the target and receipt."
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "practice-target-revision",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same owner and open target revision reuse the Assessment session."
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "vocabulary",
+                "repair"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified practice assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/B10VerifiedPracticeAssignment"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "description": "No actionable target or no published related question"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/practice/{kind}/{targetId}/complete": {
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "summary": "Settle an assessed vocabulary or repair assignment",
+        "operationId": "completeB10VerifiedPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learning-service",
+        "x-contract": {
+          "owner": "learning-service",
+          "authority": "Assessment owns the grade; Learning owns the target and receipt."
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "practice-assessment-once",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same verified assignment and settlement key replay the first receipt."
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vocabulary",
+                "repair"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Durable Learning receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/B10VerifiedPracticeReceipt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "description": "No actionable target or no published related question"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/B10TaskCompletionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/learning/tasks/{taskId}/complete": {
       "post": {
         "tags": [
@@ -2804,10 +3139,86 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Cursor page of owner-scoped mistake facts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "items",
+                            "count"
+                          ],
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              },
+                              "maxItems": 100
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
           }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
         }
       }
     },
@@ -4717,7 +5128,7 @@
           },
           "confirmImpact": {
             "type": "boolean",
-            "const": true
+            "enum": [true]
           },
           "clientEventId": {
             "type": "string",
@@ -6483,6 +6894,11 @@
           "generatedAt": {
             "$ref": "#/components/schemas/B10DateTime"
           },
+          "completedTodayCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Settled today-task receipts in the current learning day. Omitted by read models without verified practice history."
+          },
           "emptyReason": {
             "type": "string",
             "enum": [
@@ -6625,6 +7041,136 @@
             "type": "boolean"
           },
           "updatedAt": {
+            "$ref": "#/components/schemas/B10DateTime"
+          }
+        }
+      },
+      "B10VerifiedPracticeAssignment": {
+        "type": "object",
+        "required": [
+          "targetId",
+          "sessionId",
+          "stateVersion",
+          "assessed",
+          "question",
+          "completion"
+        ],
+        "properties": {
+          "targetId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^asess_[A-Za-z0-9._:-]{8,127}$"
+          },
+          "stateVersion": {
+            "$ref": "#/components/schemas/B10StateVersion"
+          },
+          "assessed": {
+            "type": "boolean"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "question": {
+            "type": "object",
+            "required": [
+              "itemId",
+              "stem",
+              "options"
+            ],
+            "properties": {
+              "itemId": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "stem": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "optionId",
+                    "label"
+                  ],
+                  "properties": {
+                    "optionId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "completion": {
+            "$ref": "#/components/schemas/B10TaskCompletionRequest"
+          }
+        }
+      },
+      "B10VerifiedPracticeReceipt": {
+        "type": "object",
+        "required": [
+          "status",
+          "scoreBucket",
+          "sourceAssessmentAttemptId",
+          "replayed",
+          "completedAt"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "PASSED",
+              "RETRY_REQUIRED"
+            ]
+          },
+          "scoreBucket": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ZERO"
+            ]
+          },
+          "sourceAssessmentAttemptId": {
+            "$ref": "#/components/schemas/B10AttemptId"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "completedAt": {
+            "$ref": "#/components/schemas/B10DateTime"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "mistakeId": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "effectiveQuality": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "stateVersion": {
+            "$ref": "#/components/schemas/B10StateVersion"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "algorithmVersion": {
+            "type": "string"
+          },
+          "dueAt": {
             "$ref": "#/components/schemas/B10DateTime"
           }
         }

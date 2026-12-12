@@ -16,7 +16,6 @@ import {
 import { validateM1018CompatibilityPolicy } from '../../scripts/contracts/compatibility-git-baseline.mjs';
 import { mergeEvents, projectCanonicalAsyncApi } from '../../scripts/contracts/merge-b1-fragments.mjs';
 import {
-  EXPECTED_EVENT_FRAGMENT_INVENTORY,
   M1018_IAM_GAP_D2_CLOSURE_TASKS,
   M1018_SOURCE_D2_CLOSED_EVENT_GAPS,
 } from '../../scripts/contracts/event-catalog-policy.mjs';
@@ -39,7 +38,9 @@ function readBaselineJson(relativePath, ref = M1018_SOURCE_CONTRACT_BASELINE_REF
 
 function buildExpectedCatalog() {
   const catalog = structuredClone(readBaselineJson('packages/contracts/events/v1/catalog.json'));
-  catalog['x-p1r-event-governance'].fragmentInventory = structuredClone(EXPECTED_EVENT_FRAGMENT_INVENTORY);
+  // M1-018 predates the report-ready fragment and uses its own handoff inventory.
+  const accepted = readBaselineJson('packages/contracts/events/v1/catalog.json', M2001_SOURCE_CONTRACT_BASELINE_REF);
+  catalog['x-p1r-event-governance'].fragmentInventory = structuredClone(accepted['x-p1r-event-governance'].fragmentInventory);
   catalog['x-p1r-event-governance'].plannedClosures = catalog['x-p1r-event-governance'].plannedClosures.map((closure) => {
     const d2ClosureTasks = M1018_IAM_GAP_D2_CLOSURE_TASKS[closure?.gapId];
     return {

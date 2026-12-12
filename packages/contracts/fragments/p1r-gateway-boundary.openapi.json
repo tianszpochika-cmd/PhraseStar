@@ -3318,6 +3318,57 @@
               "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/V2LearningController.java",
               "requestMapping": "/api/v1/learning"
             }
+          },
+          {
+            "projectionId": "learning-domain.task-complete",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/tasks/{taskId}/complete",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/tasks/{taskId}/complete",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.practice-open",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/open",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/open",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.practice-complete",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/complete",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/complete",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
           }
         ]
       },

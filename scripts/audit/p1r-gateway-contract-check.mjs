@@ -52,18 +52,21 @@ export const REVIEWED_PUBLIC_OPERATION_ADDITIONS = Object.freeze([
   'upsertMediaSubtitle',
   'mintMediaUploadUrl',
   'activateMediaAsset',
+  'openB10VerifiedPractice',
+  'completeB10VerifiedPractice',
 ]);
 const EXPECTED_PUBLIC_OPERATION_COUNT = FROZEN_PUBLIC_OPERATION_BASELINE + REVIEWED_PUBLIC_OPERATION_ADDITIONS.length;
 const FROZEN_PUBLIC_BASELINE_OPERATION_ID_SHA256 = '7a609b793e5372d7f65a352f08f38929922caf03c849735a56e0ecc7647f721c';
 const FROZEN_INTERNAL_OPERATION_BASELINE = 66;
 // The frozen 66 already includes learner target pin, placement-bank plan-items,
-// learning plans current-view, and placement-bank sealed. These four are the
+// learning plans current-view, and placement-bank sealed. These are the
 // only further internal additions. HEAD minus this set remains 66.
 export const REVIEWED_INTERNAL_OPERATION_ADDITIONS = Object.freeze([
   'getIamLearningConsentFact',
   'matchB10AssessmentAttemptBinding',
   'bindB9PublishedReading',
   'scoreB10AssessmentContentSnapshot',
+  'getB10ProtectedReadingActivities',
 ]);
 const EXPECTED_INTERNAL_OPERATION_COUNT = FROZEN_INTERNAL_OPERATION_BASELINE + REVIEWED_INTERNAL_OPERATION_ADDITIONS.length;
 const FROZEN_INTERNAL_BASELINE_OPERATION_ID_SHA256 = '3dcf74c3f6510daa9bb593482310e177ac655ca8d837c22996fef7c0eec22d92';
@@ -87,7 +90,7 @@ const EXPECTED_ROUTE_RULE_COUNT = 75;
 // into an arbitrary upstream proxy.
 // P4 demo loop (2026-09-26): 210 pre-existing available + the same 7 skill
 // reads moving unavailable -> available. Zero new operations at that edit.
-// The later public 365->404 and internal 66->70 residuals are the reviewed
+// The later public 365->404 and internal 66->71 residuals are the reviewed
 // inventories above. The M2-001 execution-target digest stays pinned.
 // B3 interaction (2026-09-27): +1 available (reading/questions, bound bank
 // items); plan and execution counts move together, no new operation.
@@ -98,11 +101,12 @@ const EXPECTED_ROUTE_RULE_COUNT = 75;
 // counts unchanged; target-plan digest line stays on its frozen drift).
 const EXPECTED_EXECUTION_PLAN_COUNT = 75;
 // R1-019: B25 POST /placement/start is no longer executed. 224 -> 223.
-const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 226;
+// Three exact writes admitted for verified Learning practice, including the existing task route.
+const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 229;
 // This is a reviewed semantic binding for the finite M2-001 target table. It
 // deliberately prevents a target from silently moving to a different, still
 // valid controller method without a corresponding Gateway parity change.
-export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = 'f6e9cb48732fd64abd8a89f5f7d9c1dd6892981c13722a0def638343ea5fb80d';
+export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e';
 const EXECUTION_POLICY_FIELDS = [
   'schemaVersion',
   'sourceOfTruth',
