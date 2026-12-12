@@ -40,6 +40,8 @@ function auditView(responses) {
     '../domain/b5': { toAudit: (row) => row },
     '../platform/v2-foundation': { adminI18n: { locale: 'zh-CN' } },
     '../stores/admin': { useAdminStore: () => session },
+    '../api/closure': { readClosureBoard: async () => null },
+    '../domain/it7-closure': { auditNotice: () => '' },
   }
   const module = { exports: {} }
   new Function('require', 'module', 'exports', code)((id) => {
@@ -102,8 +104,9 @@ test('loads 20 plus another page without duplicates and recovers after a page er
 })
 
 test('refresh and filter changes discard a late page; account changes discard old results', async () => {
-  const first = deferred(), oldPage = deferred(), refreshed = deferred(), filteredPage = deferred(), accountPage = deferred()
-  const { view, session } = auditView([first, oldPage, refreshed, filteredPage, accountPage])
+  const first = deferred(), oldPage = deferred(), refreshed = deferred(), filteredPage = deferred()
+  const oldAccountPage = deferred(), accountPage = deferred()
+  const { view, session } = auditView([first, oldPage, refreshed, filteredPage, oldAccountPage, accountPage])
   const loading = view.load()
   first.resolve(page([item('a-1')], 'cursor-a'))
   await loading
@@ -123,8 +126,12 @@ test('refresh and filter changes discard a late page; account changes discard ol
   assert.deepEqual(view.rows.value.map((row) => row.auditId), ['a-new'])
   assert.equal(view.nextCursor.value, 'cursor-new')
 
+  const loadingOldAccount = view.loadMore()
   session.principal = { subject: 'auditor-b' }
+  assert.deepEqual(view.rows.value, [])
   accountPage.resolve(page([item('b-1')]))
   await Vue.nextTick()
+  oldAccountPage.resolve(page([item('a-private')]))
+  await loadingOldAccount
   assert.deepEqual(view.rows.value.map((row) => row.auditId), ['b-1'])
 })

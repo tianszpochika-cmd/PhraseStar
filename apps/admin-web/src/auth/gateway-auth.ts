@@ -82,10 +82,10 @@ function parseSnapshot(value: unknown): AdminAuthSnapshot | null {
   }
 }
 
-export function createGatewayAdminAuthAdapter(options: { client: AdminApiClient }): AdminAuthAdapter {
+export function createGatewayAdminAuthAdapter(options: { client: AdminApiClient; iamClient: AdminApiClient }): AdminAuthAdapter {
   return {
     async login(input) {
-      return parsePair(await options.client.request('/auth/login', {
+      return parsePair(await options.iamClient.request('/auth/login', {
         method: 'POST',
         body: input,
         headers: { 'Idempotency-Key': authIdempotencyKey('login') },
@@ -97,7 +97,7 @@ export function createGatewayAdminAuthAdapter(options: { client: AdminApiClient 
       catch (error) { if (error instanceof AdminApiError && (error.status === 401 || error.status === 404)) return null; throw error }
     },
     async refresh(input) {
-      return parsePair(await options.client.request('/auth/token/refresh', {
+      return parsePair(await options.iamClient.request('/auth/token/refresh', {
         method: 'POST',
         body: input?.refreshToken ? { refreshToken: input.refreshToken } : undefined,
         headers: { 'Idempotency-Key': authIdempotencyKey('refresh') },
@@ -109,7 +109,7 @@ export function createGatewayAdminAuthAdapter(options: { client: AdminApiClient 
       catch (error) { if (error instanceof AdminApiError && (error.status === 401 || error.status === 404)) return null; throw error }
     },
     async logout(input) {
-      await options.client.request('/auth/logout', {
+      await options.iamClient.request('/auth/logout', {
         method: 'POST',
         body: input ?? {},
         headers: { 'Idempotency-Key': authIdempotencyKey('logout') },

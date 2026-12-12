@@ -86,8 +86,67 @@ export async function executeRecovery(recoveryId: string): Promise<RecoveryView 
   return viewOf(raw)
 }
 
-export async function listUnfinishedSagas(): Promise<string[]> {
-  const raw = await adminClient.request('/admin/recovery/sagas/unfinished')
+export interface UnfinishedSagaPage {
+  sagaIds: string[]
+  hasMore: boolean
+  nextCursor: string | null
+  pageSize: number
+}
+
+export async function listUnfinishedSagas(input?: {
+  cursor?: string
+  pageSize?: number
+}): Promise<UnfinishedSagaPage> {
+  const params = new URLSearchParams()
+  if (input?.cursor) params.set('cursor', input.cursor)
+  if (input?.pageSize != null) params.set('pageSize', String(input.pageSize))
+  const query = params.toString()
+  const raw = await adminClient.request(
+    `/admin/recovery/sagas/unfinished${query ? `?${query}` : ''}`,
+  )
   const data = unwrap(raw)
-  return Array.isArray(data) ? data.filter((x): x is string => typeof x === 'string') : []
+  const sagaIds = Array.isArray(data) ? data.filter((value): value is string => typeof value === 'string') : []
+  const meta = isRecord(raw) && isRecord(raw.meta) ? raw.meta : {}
+  const nextCursor = typeof meta.nextCursor === 'string' && meta.nextCursor.trim() ? meta.nextCursor : null
+  return {
+    sagaIds,
+    hasMore: meta.hasMore === true,
+    nextCursor,
+    pageSize: typeof meta.pageSize === 'number' ? meta.pageSize : sagaIds.length,
+  }
+}
+
+/** Fail-closed walk budget. Hitting it with hasMore still true is an error, not a 5000-row prefix. */
+export const UNFINISHED_SAGA_PAGE_BUDGET = 10_000
+
+export async function listAllUnfinishedSagaIds(): Promise<string[]> {
+  const sagaIds: string[] = []
+  const seenIds = new Set<string>()
+  const seenCursors = new Set<string>()
+  let cursor: string | undefined
+  for (let page = 0; page < UNFINISHED_SAGA_PAGE_BUDGET; page += 1) {
+    const result = await listUnfinishedSagas({ cursor, pageSize: 100 })
+    if (result.hasMore && result.sagaIds.length === 0) {
+      throw new Error('unfinished saga walk made no progress')
+    }
+    for (const id of result.sagaIds) {
+      if (seenIds.has(id)) {
+        throw new Error('unfinished saga walk duplicated an id')
+      }
+      seenIds.add(id)
+      sagaIds.push(id)
+    }
+    if (!result.hasMore) {
+      return sagaIds
+    }
+    if (!result.nextCursor) {
+      throw new Error('unfinished saga walk has more without a cursor')
+    }
+    if (result.nextCursor === cursor || seenCursors.has(result.nextCursor)) {
+      throw new Error('unfinished saga walk repeated a cursor')
+    }
+    seenCursors.add(result.nextCursor)
+    cursor = result.nextCursor
+  }
+  throw new Error('unfinished saga walk exceeded the page budget')
 }

@@ -68,6 +68,7 @@ function runtime(fetchImpl) {
 
   const platformModule = {
     getGatewayBaseUrl: () => 'https://gateway.example.test',
+    getIamAuthBaseUrl: () => 'https://iam.example.test',
     safeInternalReturnTo: (value, fallback = '/dashboard') => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : fallback,
   }
   const accessTokenModule = compile('src/auth/access-token.ts', () => { throw new Error('access-token has no runtime imports') })
@@ -115,6 +116,7 @@ function requestRecord(url, init) {
   const headers = new Headers(init.headers)
   return {
     path: new URL(url).pathname,
+    origin: new URL(url).origin,
     method: init.method,
     authorization: headers.get('Authorization'),
     idempotencyKey: headers.get('Idempotency-Key'),
@@ -131,7 +133,7 @@ function loginAndPermissions(fetch, owner = 'A') {
   return null
 }
 
-test('real admin store keeps login, restore, refresh, and logout on the Gateway auth adapter flow', async () => {
+test('real admin store sends cookie operations to IAM TLS and verifies the principal through Gateway', async () => {
   const calls = []
   const app = runtime(async (url, init) => {
     const item = requestRecord(url, init)
@@ -148,11 +150,13 @@ test('real admin store keeps login, restore, refresh, and logout on the Gateway 
     assert.equal(app.store.isAuthenticated, true)
     assert.equal(app.store.principal.subject, 'A')
     assert.deepEqual(calls.map(item => item.path), ['/auth/login', '/iam/permissions'])
+    assert.deepEqual(calls.map(item => item.origin), ['https://iam.example.test', 'https://gateway.example.test'])
     assert.equal(calls[1].authorization, 'Bearer token-A-1')
     assert.equal(app.accessTokenModule.getInMemoryAuthSnapshot().subject, 'A')
 
     assert.equal(await app.store.logout(), true)
     assert.equal(calls.at(-1).path, '/auth/logout')
+    assert.equal(calls.at(-1).origin, 'https://iam.example.test')
     assert.equal(calls.at(-1).authorization, 'Bearer token-A-1')
     assert.equal(calls.at(-1).credentials, 'include')
     assert.deepEqual(app.accessTokenModule.getInMemoryAuthSnapshot(), {

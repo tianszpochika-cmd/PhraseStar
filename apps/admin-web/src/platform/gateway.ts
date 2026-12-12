@@ -1,10 +1,12 @@
 export const DEFAULT_GATEWAY_BASE_URL = 'http://127.0.0.1:18070/api/v1'
+const DEFAULT_IAM_AUTH_BASE_URL = 'https://127.0.0.1:18087/api/v1'
 
 const SAFE_PROTOCOLS = new Set(['http:', 'https:'])
 
 export interface GatewayEnvironment {
   readonly VITE_GATEWAY_BASE_URL?: string
   readonly VITE_API_BASE_URL?: string
+  readonly VITE_IAM_AUTH_BASE_URL?: string
   readonly VITE_API_DOMAIN_FAMILIES?: string
 }
 
@@ -55,6 +57,18 @@ export function normalizeGatewayBaseUrl(value: unknown, fallback = DEFAULT_GATEW
 
 export function getGatewayBaseUrl(env: GatewayEnvironment = ((import.meta as ImportMeta & { readonly env?: GatewayEnvironment }).env ?? {})): string {
   return alignApiHostToPage(normalizeGatewayBaseUrl(env.VITE_GATEWAY_BASE_URL ?? env.VITE_API_BASE_URL), env.VITE_API_DOMAIN_FAMILIES, runtimePageHostname())
+}
+
+export function getIamAuthBaseUrl(env: GatewayEnvironment = ((import.meta as ImportMeta & { readonly env?: GatewayEnvironment }).env ?? {})): string {
+  const configured = env.VITE_IAM_AUTH_BASE_URL ?? env.VITE_GATEWAY_BASE_URL ?? env.VITE_API_BASE_URL
+  const candidate = normalizeGatewayBaseUrl(configured, DEFAULT_IAM_AUTH_BASE_URL)
+  try {
+    const url = new URL(candidate)
+    if (url.protocol === 'https:' && url.pathname === '/api/v1') {
+      return alignApiHostToPage(candidate, env.VITE_API_DOMAIN_FAMILIES, runtimePageHostname())
+    }
+  } catch { /* A relative API URL is unsuitable for the IAM cookie. */ }
+  return DEFAULT_IAM_AUTH_BASE_URL
 }
 
 export function safeInternalReturnTo(value: unknown, fallback = '/dashboard', origin = 'https://englishflow-admin.invalid'): string {

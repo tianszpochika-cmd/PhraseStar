@@ -16,8 +16,8 @@ import { recordList, text } from "../domain/b5";
 
 type Row = Record<string, unknown>;
 const session = useAdminStore();
-const canReadTickets = computed(() => session.can("admin.support.read"));
-const canReadMetrics = computed(() => session.can("admin.dashboard.read"));
+const canReadTickets = computed(() => session.can("admin.support.read") && session.can("support.ticket.read"));
+const canReadMetrics = computed(() => session.can("analytics.read"));
 const canRefund = computed(() => session.can("commerce.refund"));
 const ticketError = ref("");
 const metricError = ref("");

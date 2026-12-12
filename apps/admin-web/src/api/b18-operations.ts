@@ -1,7 +1,7 @@
 import { adminClient } from './client'
 
 export async function listB18SupportTickets(): Promise<unknown> {
-  return adminClient.request('/admin/ops/tickets?limit=50&includeAll=true')
+  return adminClient.request('/admin/ops/tickets?limit=50&includeAll=true', { handleForbiddenLocally: true })
 }
 
 export async function getB18SupportTicket(ticketId: string): Promise<unknown> {

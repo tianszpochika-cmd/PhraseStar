@@ -14,14 +14,15 @@ import java.util.Set;
 
 /**
  * Browser CORS for the direct IAM TLS auth entry only.
- * Learner Web and Mobile H5 are the only credentialed origins. Other routes stay closed.
+ * Only the explicitly trusted browser origins may use credentials on the IAM auth routes.
  */
 @Configuration(proxyBeanMethods = false)
 public class IamAuthCorsConfiguration {
 
     static final String LEARNER_WEB_ORIGIN = "http://127.0.0.1:18180";
+    static final String ADMIN_WEB_ORIGIN = "http://127.0.0.1:18181";
     static final String MOBILE_H5_ORIGIN = "http://127.0.0.1:18183";
-    private static final Set<String> LEARNER_ORIGINS = Set.of(LEARNER_WEB_ORIGIN, MOBILE_H5_ORIGIN);
+    private static final Set<String> LEARNER_ORIGINS = Set.of(LEARNER_WEB_ORIGIN, ADMIN_WEB_ORIGIN, MOBILE_H5_ORIGIN);
     /**
      * Deployed learner origins (e.g. https://learn.clyunedev.com) supplied by the server as an
      * exact, comma-separated https allowlist in IAM_TRUSTED_LEARNER_ORIGINS. Unset keeps the
@@ -118,7 +119,6 @@ public class IamAuthCorsConfiguration {
             String rawPath = uri.getRawPath();
             if (rawPath != null && !rawPath.isEmpty()) return null;
             int port = uri.getPort();
-            if (port != 18180 && port != 18183) return null;
             if (!"localhost".equalsIgnoreCase(host) && !"127.0.0.1".equals(host)) return null;
             return "http://127.0.0.1:" + port;
         } catch (IllegalArgumentException exception) {

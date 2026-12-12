@@ -7,6 +7,7 @@ export interface AdminRequestOptions {
   signal?: AbortSignal
   credentials?: RequestCredentials
   skipAuthRetry?: boolean
+  handleForbiddenLocally?: boolean
 }
 
 export interface AdminApiClient { request<T>(path: string, options?: AdminRequestOptions): Promise<T> }
@@ -22,7 +23,7 @@ export class AdminAuthContextChangedError extends Error {
   constructor() { super('认证身份已变化，请重新发起请求。'); this.name = 'AdminAuthContextChangedError' }
 }
 
-import { getGatewayBaseUrl, safeInternalReturnTo } from '../platform/gateway'
+import { getGatewayBaseUrl, getIamAuthBaseUrl, safeInternalReturnTo } from '../platform/gateway'
 import { adminT } from '../platform/admin-i18n'
 import { getInMemoryAdminAuthContext } from '../auth/access-token'
 
@@ -175,6 +176,7 @@ export function createAdminClient(baseUrl: string): AdminApiClient {
   const forbiddenHeaderNames = ['x-role', 'x-roles', 'x-tenant', 'x-tenant-id', 'x-owner', 'x-owner-id', 'x-user-id', 'x-permission', 'x-permissions', 'x-b5-role', 'x-authorization-context']
 
   async function request<T>(path: string, options: AdminRequestOptions = {}, retried = false): Promise<T> {
+    const startingPage = typeof window === 'undefined' ? null : window.location?.href
     const initialContext = captureContext(path)
     const headers = new Headers(options.headers)
     headers.set('Accept', 'application/json')
@@ -213,7 +215,10 @@ export function createAdminClient(baseUrl: string): AdminApiClient {
       }
     }
     if (response.status === 401 && !isAuthenticationPath(path)) await redirectToLogin(context)
-    if (response.status === 403 && !isAuthenticationPath(path)) await redirectToForbidden(details, context)
+    if (response.status === 403 && !isAuthenticationPath(path) && !options.handleForbiddenLocally
+      && startingPage === (typeof window === 'undefined' ? null : window.location?.href)) {
+      await redirectToForbidden(details, context)
+    }
     assertCurrentContext(context)
     if (!response.ok) throw new AdminApiError(errorMessage(response.status, details), response.status, details)
     return details as T
@@ -222,3 +227,4 @@ export function createAdminClient(baseUrl: string): AdminApiClient {
 }
 
 export const adminClient = createAdminClient(getGatewayBaseUrl())
+export const adminIamClient = createAdminClient(getIamAuthBaseUrl())

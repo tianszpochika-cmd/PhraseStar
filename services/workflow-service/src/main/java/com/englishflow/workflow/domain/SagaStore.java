@@ -46,12 +46,37 @@ public interface SagaStore {
     /** The steps of a saga in the order they were planned. */
     List<SagaStepRecord> steps(String sagaId);
 
-    /** Statuses of every unfinished saga, oldest first, for the recovery sweep. */
-    List<SagaRecord> unfinished(int limit);
+    /** One cursor page of unfinished sagas. {@code nextCursor} is derived from the last returned row. */
+    record UnfinishedPage(List<SagaRecord> items, boolean hasMore, String nextCursor, int pageSize) {
+        public UnfinishedPage {
+            items = items == null ? List.of() : List.copyOf(items);
+        }
+    }
 
-    /** A saga's own row. */
+    /**
+     * Unfinished sagas after owner/status filters, oldest first, then {@code saga_id}.
+     * {@code cursor} is opaque; a blank cursor is the first page.
+     */
+    UnfinishedPage unfinishedPage(String cursor, int pageSize);
+
+    /** Statuses of every unfinished saga, oldest first, for the recovery sweep. */
+    default List<SagaRecord> unfinished(int limit) {
+        return unfinishedPage(null, UnfinishedSagaPaging.clampLimit(limit)).items();
+    }
+
+    /**
+     * A saga's own row. The unfinished list keyset is {@code startedAt, sagaId}.
+     * {@code startedAt} is set at insert and is not {@code ON UPDATE}. {@code updatedAt}
+     * still records later status changes and must not participate in the keyset.
+     */
     record SagaRecord(String sagaId, String sagaName, String correlationId, SagaStatus status, String currentStep,
-                      int attemptCount, String lastErrorCode, String lastErrorMessage) {
+                      int attemptCount, String lastErrorCode, String lastErrorMessage, java.time.Instant updatedAt,
+                      java.time.Instant startedAt) {
+        public SagaRecord(String sagaId, String sagaName, String correlationId, SagaStatus status, String currentStep,
+                int attemptCount, String lastErrorCode, String lastErrorMessage, java.time.Instant updatedAt) {
+            this(sagaId, sagaName, correlationId, status, currentStep, attemptCount, lastErrorCode, lastErrorMessage,
+                    updatedAt, updatedAt);
+        }
     }
 
     /** A step's row. */

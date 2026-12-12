@@ -123,3 +123,16 @@ export const adminPages: Array<{
     keywords: "恢复 补偿 recovery",
   },
 ];
+
+type AdminAccess = { can(permission: string): boolean; roles?: readonly string[] };
+
+export function canOpenAdminPage(page: (typeof adminPages)[number], access: AdminAccess): boolean {
+  if (!access.can(page.permission)) return false;
+  if (page.key === "support") return access.can("support.ticket.read");
+  if (!["lexemes", "items", "phonetics"].includes(page.key)) return true;
+  return ["content:write", "content:review:first", "content:review:final", "content:publish"].some(
+    (permission) => access.can(permission),
+  ) || ["content-editor", "review-l1", "review-l2", "content-publisher"].some(
+    (role) => access.roles?.includes(role),
+  );
+}

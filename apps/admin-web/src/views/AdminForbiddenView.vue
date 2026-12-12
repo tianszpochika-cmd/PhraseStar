@@ -3,14 +3,14 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { loginReturn } from "../domain/content-release";
 import { useAdminStore } from "../stores/admin";
-import { adminPages, ui } from "../platform/experience";
+import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
 import AdminIcon from "../components/AdminIcon.vue";
 const session = useAdminStore();
 const router = useRouter();
 const busy = ref(false);
 function backToAllowed() {
   const allowed = adminPages
-    .filter((page) => session.can(page.permission))
+    .filter((page) => canOpenAdminPage(page, session))
     .map((page) => page.path);
   void router.replace(loginReturn("", allowed));
 }
@@ -20,7 +20,7 @@ async function retry() {
     await session.refreshSilently();
     await router.replace(
       session.isAuthenticated
-        ? (adminPages.find((p) => session.can(p.permission))?.path ??
+        ? (adminPages.find((page) => canOpenAdminPage(page, session))?.path ??
             "/forbidden")
         : "/login",
     );

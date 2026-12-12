@@ -206,7 +206,7 @@ class SagaServiceTest {
         @Override
         public Optional<SagaRecord> find(String sagaId) {
             return Optional.of(new SagaRecord(sagaId, "enrolment", "corr", SagaStatus.valueOf(status.get(sagaId)),
-                    currentStep, 1, errorCode, errorMessage));
+                    currentStep, 1, errorCode, errorMessage, java.time.Instant.EPOCH));
         }
 
         @Override
@@ -218,12 +218,14 @@ class SagaServiceTest {
         }
 
         @Override
-        public List<SagaRecord> unfinished(int limit) {
-            return status.entrySet().stream()
+        public UnfinishedPage unfinishedPage(String cursor, int pageSize) {
+            List<SagaRecord> rows = status.entrySet().stream()
                     .filter((entry) -> !SagaStatus.valueOf(entry.getValue()).isTerminal())
                     .map((entry) -> new SagaRecord(entry.getKey(), "enrolment", "corr",
-                            SagaStatus.valueOf(entry.getValue()), currentStep, 1, errorCode, errorMessage))
+                            SagaStatus.valueOf(entry.getValue()), currentStep, 1, errorCode, errorMessage,
+                            java.time.Instant.EPOCH))
                     .toList();
+            return com.englishflow.workflow.domain.UnfinishedSagaPaging.slice(rows, cursor, pageSize);
         }
 
         private Step step(String name) {

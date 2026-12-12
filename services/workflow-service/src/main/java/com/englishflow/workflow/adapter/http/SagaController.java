@@ -13,11 +13,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.englishflow.workflow.domain.SagaStore;
+import com.englishflow.workflow.domain.UnfinishedSagaPaging;
+
+import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The saga boundary.
@@ -85,8 +92,53 @@ public class SagaController {
 
     /** Sagas still in flight, for the recovery sweep and for an operator looking at what is stuck. */
     @GetMapping("/unfinished")
-    public ResponseEntity<List<String>> unfinished() {
-        return ResponseEntity.ok(service.unfinished(200));
+    public ResponseEntity<Map<String, Object>> unfinished(
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer pageSize,
+            @RequestHeader(value = "X-Request-Id", required = false) String requestId,
+            @RequestHeader(value = "X-Trace-Id", required = false) String traceId) {
+        try {
+            int size = UnfinishedSagaPaging.requestPageSize(pageSize);
+            SagaStore.UnfinishedPage page = service.unfinishedPage(cursor, size);
+            List<String> ids = page.items().stream().map(SagaStore.SagaRecord::sagaId).toList();
+            String resolvedRequestId = canonicalRequestId(requestId);
+            String resolvedTraceId = canonicalTraceId(traceId);
+            Map<String, Object> meta = new LinkedHashMap<>();
+            meta.put("requestId", resolvedRequestId);
+            meta.put("traceId", resolvedTraceId);
+            meta.put("apiVersion", "v1");
+            meta.put("schemaVersion", "1.0.0");
+            meta.put("serverTime", Instant.now().toString());
+            meta.put("hasMore", page.hasMore());
+            meta.put("pageSize", page.pageSize());
+            meta.put("nextCursor", page.nextCursor());
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("data", ids);
+            body.put("meta", meta);
+            return ResponseEntity.ok()
+                    .header("X-Request-Id", resolvedRequestId)
+                    .header("X-Trace-Id", resolvedTraceId)
+                    .header("X-API-Version", "v1")
+                    .body(body);
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage(), invalid);
+        }
+    }
+
+    private static String canonicalRequestId(String value) {
+        String candidate = value == null ? "" : value.trim();
+        if (candidate.matches("^[A-Za-z][A-Za-z0-9._-]{7,127}$")) {
+            return candidate;
+        }
+        return "req_" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private static String canonicalTraceId(String value) {
+        String candidate = value == null ? "" : value.trim();
+        if (candidate.matches("^[a-f0-9]{32}$")) {
+            return candidate;
+        }
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     /** The body of a start request. */

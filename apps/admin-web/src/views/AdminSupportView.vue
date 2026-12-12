@@ -130,7 +130,7 @@ function stateFrom(error: unknown): ViewState {
 }
 
 async function load(): Promise<void> {
-  if (!session.can("admin.support.read")) {
+  if (!session.can("admin.support.read") || !session.can("support.ticket.read")) {
     state.value = "permission";
     lastError.value = "当前会话没有客服读取权限。";
     return;

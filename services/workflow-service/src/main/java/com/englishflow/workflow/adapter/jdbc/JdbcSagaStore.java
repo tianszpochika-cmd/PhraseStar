@@ -2,8 +2,13 @@ package com.englishflow.workflow.adapter.jdbc;
 
 import com.englishflow.workflow.domain.SagaStatus;
 import com.englishflow.workflow.domain.SagaStore;
+import com.englishflow.workflow.domain.UnfinishedSagaPaging;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -98,13 +103,9 @@ public class JdbcSagaStore implements SagaStore {
     public Optional<SagaRecord> find(String sagaId) {
         List<SagaRecord> rows = jdbc.query(WorkflowTables.sql("""
                 SELECT saga_id, saga_name, correlation_id, status, current_step, attempt_count,
-                       last_error_code, last_error_message
+                       last_error_code, last_error_message, updated_at, started_at
                   FROM workflow_service.saga_instance WHERE saga_id = ?
-                """), (resultSet, index) -> new SagaRecord(
-                resultSet.getString("saga_id"), resultSet.getString("saga_name"),
-                resultSet.getString("correlation_id"), SagaStatus.valueOf(resultSet.getString("status")),
-                resultSet.getString("current_step"), resultSet.getInt("attempt_count"),
-                resultSet.getString("last_error_code"), resultSet.getString("last_error_message")), sagaId);
+                """), MAPPER, sagaId);
         return rows.stream().findFirst();
     }
 
@@ -122,19 +123,47 @@ public class JdbcSagaStore implements SagaStore {
     }
 
     @Override
-    public List<SagaRecord> unfinished(int limit) {
-        // Ordered oldest first and read in one statement, so a recovery sweep cannot walk the set twice and
-        // compensate the same saga in two passes.
-        return jdbc.query(WorkflowTables.sql("""
-                SELECT saga_id, saga_name, correlation_id, status, current_step, attempt_count,
-                       last_error_code, last_error_message
-                  FROM workflow_service.saga_instance
-                 WHERE status NOT IN ('COMPLETED','COMPENSATED','COMPENSATION_FAILED')
-                 ORDER BY updated_at, saga_id LIMIT ?
-                """), (resultSet, index) -> new SagaRecord(
-                resultSet.getString("saga_id"), resultSet.getString("saga_name"),
-                resultSet.getString("correlation_id"), SagaStatus.valueOf(resultSet.getString("status")),
-                resultSet.getString("current_step"), resultSet.getInt("attempt_count"),
-                resultSet.getString("last_error_code"), resultSet.getString("last_error_message")), limit);
+    public UnfinishedPage unfinishedPage(String cursor, int pageSize) {
+        int size = UnfinishedSagaPaging.requestPageSize(pageSize);
+        UnfinishedSagaPaging.Position after = UnfinishedSagaPaging.decode(cursor);
+        List<SagaRecord> fetched;
+        if (after == null) {
+            fetched = jdbc.query(WorkflowTables.sql("""
+                    SELECT saga_id, saga_name, correlation_id, status, current_step, attempt_count,
+                           last_error_code, last_error_message, updated_at, started_at
+                      FROM workflow_service.saga_instance
+                     WHERE status NOT IN ('COMPLETED','COMPENSATED','COMPENSATION_FAILED')
+                     ORDER BY started_at, saga_id LIMIT ?
+                    """), MAPPER, size + 1);
+        } else {
+            Timestamp startedAt = Timestamp.from(after.startedAt());
+            fetched = jdbc.query(WorkflowTables.sql("""
+                    SELECT saga_id, saga_name, correlation_id, status, current_step, attempt_count,
+                           last_error_code, last_error_message, updated_at, started_at
+                      FROM workflow_service.saga_instance
+                     WHERE status NOT IN ('COMPLETED','COMPENSATED','COMPENSATION_FAILED')
+                       AND (started_at > ? OR (started_at = ? AND saga_id > ?))
+                     ORDER BY started_at, saga_id LIMIT ?
+                    """), MAPPER, startedAt, startedAt, after.sagaId(), size + 1);
+        }
+        boolean hasMore = fetched.size() > size;
+        List<SagaRecord> items = hasMore ? List.copyOf(fetched.subList(0, size)) : List.copyOf(fetched);
+        String nextCursor = hasMore ? UnfinishedSagaPaging.encode(items.get(items.size() - 1)) : null;
+        return new UnfinishedPage(items, hasMore, nextCursor, size);
+    }
+
+    private static final RowMapper<SagaRecord> MAPPER = (resultSet, index) -> new SagaRecord(
+            resultSet.getString("saga_id"), resultSet.getString("saga_name"),
+            resultSet.getString("correlation_id"), SagaStatus.valueOf(resultSet.getString("status")),
+            resultSet.getString("current_step"), resultSet.getInt("attempt_count"),
+            resultSet.getString("last_error_code"), resultSet.getString("last_error_message"),
+            instantOf(resultSet.getTimestamp("updated_at"), "updated_at"),
+            instantOf(resultSet.getTimestamp("started_at"), "started_at"));
+
+    private static Instant instantOf(Timestamp value, String column) {
+        if (value == null) {
+            throw new IllegalStateException("saga " + column + " is missing");
+        }
+        return value.toInstant().truncatedTo(ChronoUnit.MICROS);
     }
 }

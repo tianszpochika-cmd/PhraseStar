@@ -181,8 +181,8 @@ class SagaCompensationExecutorTest {
         }
 
         @Override
-        public List<SagaRecord> unfinished(int limit) {
-            return List.of();
+        public UnfinishedPage unfinishedPage(String cursor, int pageSize) {
+            return com.englishflow.workflow.domain.UnfinishedSagaPaging.slice(List.of(), cursor, pageSize);
         }
 
         static final class Step {

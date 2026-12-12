@@ -3,12 +3,13 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { getDashboardMetrics } from "../api/b5";
 import { isRecord, unwrap } from "../domain/b5";
-import { adminPages, ui } from "../platform/experience";
+import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
 import { b3ReplayCopy, dashboardMetric, mediaBoundary } from "../domain/content-release";
 import { useAdminStore } from "../stores/admin";
 import { adminI18n } from "../platform/v2-foundation";
 import AdminIcon from "../components/AdminIcon.vue";
 const session = useAdminStore();
+const canReadMetrics = computed(() => session.can("analytics.read"));
 const showAll = ref(false);
 const loading = ref(true);
 const error = ref(false);
@@ -18,10 +19,14 @@ const releaseMetric = dashboardMetric("EMPTY", null);
 const mediaNote = mediaBoundary(false, true);
 const shortcuts = computed(() =>
   adminPages.filter(
-    (page) => page.key !== "dashboard" && session.can(page.permission),
+    (page) => page.key !== "dashboard" && canOpenAdminPage(page, session),
   ),
 );
 async function load() {
+  if (!canReadMetrics.value) {
+    loading.value = false;
+    return;
+  }
   if (!loading.value) error.value = false;
   loading.value = true;
   try {
@@ -62,7 +67,7 @@ onMounted(() => {
     <div class="dashboard-metrics">
       <el-card class="metric-card"
         ><span>{{ ui("dashboard.count") }}</span
-        ><strong>{{ loading || error ? "—" : metricRows.length }}</strong
+        ><strong>{{ loading || error || !canReadMetrics ? "—" : metricRows.length }}</strong
         ><small>{{ ui("dashboard.source") }}</small></el-card
       >
       <el-card class="metric-card"
@@ -144,6 +149,7 @@ onMounted(() => {
         </div></template
       >
       <el-skeleton v-if="loading" :rows="3" animated />
+      <el-alert v-else-if="!canReadMetrics" title="当前账号没有运营指标读取权限。" type="info" :closable="false" />
       <el-alert
         v-else-if="error"
         :title="ui('unavailable')"

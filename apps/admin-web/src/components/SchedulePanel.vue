@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { createContentServiceCommandAdapter } from "../api/content-service-command-adapter";
 import {
   getPackDetail,
   readScheduledTasks,
@@ -20,8 +21,11 @@ const props = defineProps<{
 }>();
 
 const session = useAdminStore();
+const catalogue = createContentServiceCommandAdapter();
 const tasks = ref<ScheduledTask[]>([]);
 const loading = ref(false);
+const packExists = ref(false);
+let loadVersion = 0;
 const targetRef = ref("");
 const runAtLocal = ref("");
 const reason = ref("SCHEDULED_PUBLISH");
@@ -32,15 +36,26 @@ const errorMessage = ref("");
 const canPublish = () => session.can("admin.content.publish");
 
 async function load(): Promise<void> {
+  const pack = props.packCode;
+  const version = ++loadVersion;
   loading.value = true;
+  tasks.value = [];
+  packExists.value = false;
   errorMessage.value = "";
   try {
-    tasks.value = readScheduledTasks(await getPackDetail(props.packCode));
+    if (!pack) return;
+    const { contents } = await catalogue.getWorkspaceProjection();
+    if (version !== loadVersion || !contents.some((content) => content.contentCode === pack)) return;
+    const detail = await getPackDetail(pack);
+    if (version !== loadVersion || detail.contentCode !== pack) return;
+    packExists.value = true;
+    tasks.value = readScheduledTasks(detail);
   } catch (error) {
+    if (version !== loadVersion) return;
     errorMessage.value =
       error instanceof Error ? error.message : "排期列表读取失败。";
   } finally {
-    loading.value = false;
+    if (version === loadVersion) loading.value = false;
   }
 }
 
@@ -52,7 +67,7 @@ function toIso(local: string): string {
 }
 
 async function create(): Promise<void> {
-  if (busy.value || !canPublish()) return;
+  if (busy.value || !canPublish() || !packExists.value) return;
   const target = props.targets.find((t) => t.ref === targetRef.value);
   if (!target) {
     ElMessage.error("请选择排期对象。");
@@ -102,9 +117,10 @@ async function cancel(task: ScheduledTask): Promise<void> {
   }
 }
 
-onMounted(() => {
+watch(() => props.packCode, () => {
+  targetRef.value = "";
   void load();
-});
+}, { immediate: true });
 </script>
 
 <template>
@@ -143,7 +159,7 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
-    <el-empty v-else description="暂无排期任务" />
+    <el-empty v-else :description="packExists ? '暂无排期任务' : '请先创建或选择已有词包，再设置排期。'" />
     <el-divider>新建排期</el-divider>
     <p v-if="!targets.length" class="hint">
       当前没有可排期的对象。请先完成内容审核，再回来设置发布时间。
@@ -186,7 +202,7 @@ onMounted(() => {
       <el-button
         type="primary"
         :loading="busy"
-        :disabled="!canPublish() || !targets.length"
+        :disabled="loading || !packExists || !canPublish() || !targets.length"
         @click="create()"
         >创建排期</el-button
       ><small v-if="!busy && (!canPublish() || !targets.length)" class="disabled-reason" data-disabled-reason>{{ !canPublish() ? '需要发布权限才能创建排期。' : '先在列表中勾选要排期的条目。' }}</small>

@@ -52,8 +52,8 @@ function withKey(prefix: string): { headers: { 'Idempotency-Key': string } } {
 }
 
 export function listB13AdminOrders(): Promise<unknown> { return adminClient.request(B13_ADMIN_PATHS.orders) }
-export function listB13SupportTickets(): Promise<unknown> { return adminClient.request(B13_ADMIN_PATHS.tickets) }
-export function listB13Metrics(): Promise<unknown> { return adminClient.request(B13_ADMIN_PATHS.metrics) }
+export function listB13SupportTickets(): Promise<unknown> { return adminClient.request(B13_ADMIN_PATHS.tickets, { handleForbiddenLocally: true }) }
+export function listB13Metrics(): Promise<unknown> { return adminClient.request(B13_ADMIN_PATHS.metrics, { handleForbiddenLocally: true }) }
 export async function listB13Audit(cursor?: string, pageSize = 20): Promise<B13AuditPage> {
   const boundedSize = Math.max(1, Math.min(pageSize, 100))
   const path = `${B13_ADMIN_PATHS.audit}?pageSize=${boundedSize}`
