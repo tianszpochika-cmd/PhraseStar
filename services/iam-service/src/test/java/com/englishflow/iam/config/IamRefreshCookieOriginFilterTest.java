@@ -44,9 +44,19 @@ class IamRefreshCookieOriginFilterTest {
     }
 
     @Test
-    void httpsPageAndAdminOriginAreClosed() throws Exception {
+    void configuredLocalAdminPageCanRefreshWithMatchingReferer() throws Exception {
+        MockHttpServletRequest request = refresh("http://127.0.0.1:18181");
+        request.addHeader(HttpHeaders.REFERER, "http://127.0.0.1:18181/dashboard");
+        assertPassed(request);
+        assertPassed(refresh("http://localhost:18181"));
+    }
+
+    @Test
+    void unconfiguredOriginsAndNullRemainClosed() throws Exception {
         assertDenied(refresh("https://127.0.0.1:18180"));
-        assertDenied(refresh("http://127.0.0.1:18181"));
+        assertDenied(refresh("https://127.0.0.1:18181"));
+        assertDenied(refresh("http://127.0.0.1:18182"));
+        assertDenied(refresh("http://example.test:18181"));
         assertDenied(refresh("null"));
     }
 
@@ -55,6 +65,9 @@ class IamRefreshCookieOriginFilterTest {
         MockHttpServletRequest request = refresh("http://127.0.0.1:18180");
         request.addHeader(HttpHeaders.REFERER, "http://localhost:18180/onboarding");
         assertDenied(request);
+        MockHttpServletRequest admin = refresh("http://127.0.0.1:18181");
+        admin.addHeader(HttpHeaders.REFERER, "http://127.0.0.1:18180/today");
+        assertDenied(admin);
     }
 
     @Test
