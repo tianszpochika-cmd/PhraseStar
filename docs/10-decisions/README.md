@@ -30,3 +30,5 @@ ADR-0001、ADR-0002、ADR-0003 与 ADR-0004 均为 superseded 但不删除，保
 本地运行补充：[ADR-0029：本地对象存储从固定官方源码构建](0029-local-object-storage-source-build.md)（仅本地维护采用，正式发布与供应链验收单独判断）。
 
 [ADR-0030: Mobile Vite security peer override](0030-mobile-vite-security-peer.md) accepted for this application composition; native and full CI remain pending.
+
+[ADR-0031 官网构建依赖的定向版本约束](0031-dev-dependency-overrides.md) 记录本轮依赖更新、Node 20 验证边界与退出条件。

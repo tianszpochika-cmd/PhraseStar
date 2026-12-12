@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-12　按 GitHub 的失败日志修正 Linux 许可证清单与后台续期来源测试，补拒绝场景。修正依赖覆盖检查对版本区间和带作用域包名的解析。更新 cross-spawn、ws 和 tar，使用锁文件安装后复核高危和严重项均为 0。[依赖决策及限制](docs/10-decisions/0031-dev-dependency-overrides.md)
+
 - 2026-12-12　修复 Node 20 测试加载共享练习文案失败的问题。学员 Web 使用 `@englishflow/i18n/verified-practice`，移动端仍使用同一份资源，增加中英文文案和包入口回归。
 
 - 2026-12-12　修复超过 1 MiB 的 Git 文件清单导致仓库审计中断的问题，补充含中文路径的超限回归。75 份原始日志改由[历史提交与校验值](docs/takeover/ARCHIVED-LOGS-20261212.md)追溯。同步契约、学习端、管理端、服务端和 V15/V16 迁移，隔离数据库并发验证通过。[验收准备清单](docs/takeover/DEV-TO-UAT-20261212.md)
