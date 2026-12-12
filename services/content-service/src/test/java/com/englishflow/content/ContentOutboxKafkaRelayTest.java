@@ -78,8 +78,9 @@ class ContentOutboxKafkaRelayTest {
         assertEquals(false, failure.exhausted);
         assertTrue(failure.availableAt.isAfter(NOW), "a retry must be scheduled in the future");
         long delay = Duration.between(NOW, failure.availableAt).toMillis();
-        assertTrue(delay > 1000 && delay <= 1200,
-                "the first retry uses the 1s base delay plus at most 20% jitter, got " + delay + "ms");
+        // The relay floors jitter to milliseconds. Zero is possible, the upper bound is exclusive.
+        assertTrue(delay >= 1000 && delay < 1200,
+                "the first retry must be in [1000, 1200) ms, got " + delay + "ms");
     }
 
     @Test
@@ -92,8 +93,8 @@ class ContentOutboxKafkaRelayTest {
         relay.poll();
 
         long delay = Duration.between(NOW, port.failed.get(0).availableAt).toMillis();
-        assertTrue(delay > 2000 && delay <= 2400,
-                "the second attempt waits on the doubled base delay, got " + delay + "ms");
+        assertTrue(delay >= 2000 && delay < 2400,
+                "the second retry must be in [2000, 2400) ms, got " + delay + "ms");
     }
 
     @Test
@@ -125,17 +126,15 @@ class ContentOutboxKafkaRelayTest {
     @Test
     void backoffGrowsExponentiallyAndStaysCapped() {
         ContentOutboxKafkaRelay relay = relay(new FakeRelayPort(List.of()), new FakeKafka(), 10);
-        long previous = 0;
-        for (int attempt = 1; attempt <= 10; attempt++) {
+        long[] baseMillis = {1000, 2000, 4000, 8000, 16000, 32000};
+        for (int attempt = 1; attempt <= baseMillis.length; attempt++) {
+            long base = baseMillis[attempt - 1];
             long millis = relay.backoff(attempt).toMillis();
-            assertTrue(millis <= 60_000, "backoff must stay within the 60s cap, got " + millis);
-            if (attempt > 1) {
-                assertTrue(millis >= previous, "backoff must not shrink between attempts");
-            }
-            previous = millis;
+            assertTrue(millis >= base && millis < base + base / 5,
+                    "unexpected backoff for attempt " + attempt + ": " + millis + "ms");
         }
-        assertTrue(relay.backoff(30).toMillis() <= 60_000,
-                "a very high attempt still resolves to at most the cap");
+        assertEquals(Duration.ofSeconds(60), relay.backoff(7));
+        assertEquals(Duration.ofSeconds(60), relay.backoff(30));
     }
 
     @Test
