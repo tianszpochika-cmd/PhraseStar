@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import type { B10VerifiedPracticeAssignment, B10VerifiedPracticeReceipt } from '@englishflow/contracts'
 import { practiceAnswer, practiceCompletePath, practiceOpenPath, type VerifiedPracticeKind } from '@englishflow/api-client'
-import { verifiedPracticeCopy } from '@englishflow/i18n'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import { ApiError, apiClient } from '../../api/client'
 import { createClientId } from '../../platform/client-id'
 import { useLearningUi } from '../../platform/learning-ui'

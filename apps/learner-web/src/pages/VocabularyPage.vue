@@ -2,7 +2,7 @@
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
-import { verifiedPracticeCopy } from '@englishflow/i18n'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
 import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
 import { apiClient } from '../api/client'

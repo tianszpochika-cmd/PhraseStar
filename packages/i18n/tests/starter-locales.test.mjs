@@ -8,6 +8,18 @@ import {
 } from '../src/index.ts'
 import { createElementPlusI18nAdapter, createNuxtI18nAdapter, createUniAppI18nAdapter, createVueWebI18nAdapter } from '../src/adapters.ts'
 import { adminStarterMessages, learnerStarterMessages } from '../src/starter-locales.ts'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
+
+test('practice copy is importable through the package and covers both UI languages', () => {
+  const zh = verifiedPracticeCopy(false)
+  const en = verifiedPracticeCopy(true)
+  assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort())
+  assert.equal(zh.submit, '提交答案')
+  assert.equal(en.submit, 'Submit answer')
+  for (const key of Object.keys(zh)) {
+    assert.ok(zh[key].trim() && en[key].trim(), key)
+  }
+})
 
 const ADMIN_SOURCE_KEYS = collectMessageKeys(adminStarterMessages['zh-CN'])
 const LEARNER_SOURCE_KEYS = collectMessageKeys(learnerStarterMessages['zh-CN'])

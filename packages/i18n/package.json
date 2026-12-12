@@ -32,6 +32,10 @@
       "types": "./src/mobile-experience.ts",
       "import": "./src/mobile-experience.ts"
     },
+    "./verified-practice": {
+      "types": "./src/mobile-resources/verified-practice.ts",
+      "import": "./src/mobile-resources/verified-practice.ts"
+    },
     "./learner-base": {
       "types": "./src/learner-base.ts",
       "import": "./src/learner-base.ts"
