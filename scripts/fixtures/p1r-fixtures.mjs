@@ -71,12 +71,14 @@ function gitRevision() {
 }
 
 function gitFiles() {
-  const output = execFileSync('git', ['ls-files'], {
+  const output = execFileSync('git', ['ls-files', '-z'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
+    // The tracked path list already exceeds Node's 1 MiB default. Match the evidence gate.
+    maxBuffer: 64 * 1024 * 1024,
     windowsHide: true
   });
-  return output.split(/\r?\n/).filter(Boolean);
+  return output.split('\0').filter(Boolean);
 }
 
 function inspectValue(value, location, errors) {
