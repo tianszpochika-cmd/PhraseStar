@@ -9,7 +9,7 @@ import {
   setInMemoryAccessToken,
   stageInMemoryAccessToken,
 } from '../auth/access-token'
-import { adminClient } from '../api/client'
+import { adminClient, adminIamClient } from '../api/client'
 
 export const pinia = createPinia()
 
@@ -47,7 +47,7 @@ let refreshPromise: { generation: number; promise: Promise<boolean> } | null = n
 let restorePromise: { generation: number; promise: Promise<void> } | null = null
 
 function adapter(): AdminAuthAdapter {
-  if (!activeAdapter) activeAdapter = createGatewayAdminAuthAdapter({ client: adminClient })
+  if (!activeAdapter) activeAdapter = createGatewayAdminAuthAdapter({ client: adminClient, iamClient: adminIamClient })
   return activeAdapter
 }
 

@@ -5,7 +5,7 @@ import { authT } from "../auth/i18n";
 import { loginFailureCopy } from "../domain/content-release";
 import { safeAdminReturnTo } from "../auth/gateway-auth";
 import { useAdminStore } from "../stores/admin";
-import { adminPages, ui } from "../platform/experience";
+import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
 import AdminIcon from "../components/AdminIcon.vue";
 import AdminPreferences from "../components/AdminPreferences.vue";
 import AdminLocaleSwitcher from "../components/AdminLocaleSwitcher.vue";
@@ -49,7 +49,7 @@ async function submit() {
     await router.replace(
       targetPage && session.can(targetPage.permission)
         ? target
-        : (adminPages.find((page) => session.can(page.permission))?.path ??
+        : (adminPages.find((page) => canOpenAdminPage(page, session))?.path ??
             "/forbidden"),
     );
   } catch {

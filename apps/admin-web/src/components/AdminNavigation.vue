@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useAdminStore } from "../stores/admin";
-import { adminPages, ui } from "../platform/experience";
+import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
 import AdminIcon from "./AdminIcon.vue";
 import V2Icon from "./V2Icon.vue";
 defineEmits<{ navigate: []; logout: [] }>();
@@ -13,7 +13,7 @@ const groups = computed(() =>
     .map((key) => ({
       key,
       pages: adminPages.filter(
-        (page) => page.group === key && session.can(page.permission),
+        (page) => page.group === key && canOpenAdminPage(page, session),
       ),
     }))
     .filter((group) => group.pages.length),

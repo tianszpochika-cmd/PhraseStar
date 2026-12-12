@@ -50,7 +50,6 @@ class IamAuthCorsConfigurationTest {
     void unknownOriginsAndNonAuthPathsStayClosed() throws Exception {
         Filter cors = new CorsFilter(new IamAuthCorsConfiguration().iamAuthCorsConfigurationSource());
         for (String origin : List.of(
-                "http://127.0.0.1:18181",
                 "http://127.0.0.1:18182",
                 "https://127.0.0.1:18180",
                 "http://evil.example",
@@ -64,6 +63,19 @@ class IamAuthCorsConfigurationTest {
         assertClosed(preflight(cors, "http://127.0.0.1:18180", "/api/v1/authentication", "POST", "content-type"));
         assertClosed(preflight(cors, "http://127.0.0.1:18180", "/api/v1/auth/../iam/principal/me", "POST", "content-type"));
         assertClosed(preflight(cors, "http://user@127.0.0.1:18180", "/api/v1/auth/register", "POST", "content-type"));
+    }
+
+    @Test
+    void adminWebCanUseCredentialedSessionEndpoints() throws Exception {
+        Filter cors = new CorsFilter(new IamAuthCorsConfiguration().iamAuthCorsConfigurationSource());
+        String origin = "http://127.0.0.1:18181";
+        for (String path : List.of("/api/v1/auth/login", "/api/v1/auth/token/refresh", "/api/v1/auth/logout")) {
+            MockHttpServletResponse response = preflight(cors, origin, path, "POST",
+                    "content-type, idempotency-key, authorization");
+            assertEquals(origin, response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+            assertEquals("true", response.getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
+        }
+        assertClosed(preflight(cors, origin, "/api/v1/iam/principal/me", "POST", "content-type"));
     }
 
     @Test

@@ -140,9 +140,9 @@ function openDiff(row: LexemeRow): void {
 }
 
 const scheduleTargets = computed(() => [
-  { type: "PACK" as const, ref: LEXEME_PACK, label: `词包 ${LEXEME_PACK}` },
+  ...(packCode.value ? [{ type: "PACK" as const, ref: packCode.value, label: `词包 ${packCode.value}` }] : []),
   ...rows.value
-    .filter((row) => row.availability === "APPROVED")
+    .filter((row) => row.packCode === packCode.value && row.availability === "APPROVED")
     .slice(0, 50)
     .map((row) => ({
       type: "LEXEME" as const,
@@ -1087,6 +1087,6 @@ onMounted(() => {
       </el-table>
     </el-dialog>
 
-    <SchedulePanel :pack-code="LEXEME_PACK" :targets="scheduleTargets" />
+    <SchedulePanel :pack-code="packCode" :targets="scheduleTargets" />
   </div>
 </template>

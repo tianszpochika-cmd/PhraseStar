@@ -15,7 +15,7 @@ import {
 import { useB8PolicyStore } from '../stores/b8-policy'
 import type { B8PolicyVersion } from '@englishflow/contracts'
 import { useAdminStore } from '../stores/admin'
-import { adminPages } from '../platform/experience'
+import { adminPages, canOpenAdminPage } from '../platform/experience'
 
 const permissionCopy = permissionPage()
 const store = useB8PolicyStore()
@@ -23,7 +23,7 @@ const session = useAdminStore()
 const router = useRouter()
 
 function backToAllowed(): void {
-  const allowed = adminPages.filter((page) => session.can(page.permission)).map((page) => page.path)
+  const allowed = adminPages.filter((page) => canOpenAdminPage(page, session)).map((page) => page.path)
   void router.push(loginReturn('', allowed))
 }
 

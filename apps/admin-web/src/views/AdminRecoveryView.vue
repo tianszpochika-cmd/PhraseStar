@@ -7,7 +7,7 @@ import { AdminApiError } from "../api/client";
 import {
   approveRecovery,
   executeRecovery,
-  listUnfinishedSagas,
+  listAllUnfinishedSagaIds,
   rejectRecovery,
   requestRecovery,
   type RecoveryView,
@@ -38,16 +38,20 @@ function stateFrom(error: unknown): ViewState {
 
 async function load(): Promise<void> {
   if (!session.can("admin.recovery.read")) {
+    sagas.value = [];
     state.value = "permission";
     lastError.value = "当前会话没有恢复读取权限。";
     return;
   }
   state.value = "loading";
   lastError.value = null;
+  sagas.value = [];
   try {
-    sagas.value = await listUnfinishedSagas();
-    state.value = current.value || sagas.value.length ? "ready" : "empty";
+    const ids = await listAllUnfinishedSagaIds();
+    sagas.value = ids;
+    state.value = current.value || ids.length ? "ready" : "empty";
   } catch (error) {
+    sagas.value = [];
     state.value = stateFrom(error);
     lastError.value =
       error instanceof Error ? error.message : "恢复列表读取失败。";

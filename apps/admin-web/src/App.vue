@@ -4,7 +4,7 @@ import { useRoute, useRouter, RouterView } from "vue-router";
 import { ElMessage } from "element-plus";
 import { useAdminStore } from "./stores/admin";
 import { authT } from "./auth/i18n";
-import { adminPages, ui } from "./platform/experience";
+import { adminPages, canOpenAdminPage, ui } from "./platform/experience";
 import AdminIcon from "./components/AdminIcon.vue";
 import AdminLocaleSwitcher from "./components/AdminLocaleSwitcher.vue";
 import AdminPreferences from "./components/AdminPreferences.vue";

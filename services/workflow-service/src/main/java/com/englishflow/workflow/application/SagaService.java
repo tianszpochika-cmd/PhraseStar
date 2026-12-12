@@ -119,6 +119,11 @@ public class SagaService {
         return store.unfinished(limit).stream().map(SagaStore.SagaRecord::sagaId).toList();
     }
 
+    /** Cursor page of unfinished saga ids for the recovery console. */
+    public SagaStore.UnfinishedPage unfinishedPage(String cursor, int pageSize) {
+        return store.unfinishedPage(cursor, pageSize);
+    }
+
     /** Whether a saga's status means an operator has to act. */
     public static boolean needsOperator(SagaStatus status) {
         return status.needsOperator();

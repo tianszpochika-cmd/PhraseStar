@@ -5,6 +5,7 @@ import {
 } from "vue-router";
 import { pinia, useAdminStore } from "../stores/admin";
 import { safeAdminReturnTo } from "../auth/gateway-auth";
+import { adminPages, canOpenAdminPage } from "../platform/experience";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -129,7 +130,8 @@ router.beforeEach(async (to) => {
       },
     };
   }
-  if (to.meta.permission && !session.can(to.meta.permission)) {
+  const page = adminPages.find((item) => item.path === to.path);
+  if (to.meta.permission && (page ? !canOpenAdminPage(page, session) : !session.can(to.meta.permission))) {
     const returnTo = safeAdminReturnTo(to.fullPath);
     session.markForbidden({
       path: returnTo,
