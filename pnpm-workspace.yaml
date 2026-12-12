@@ -85,3 +85,8 @@ overrides:
   '@vue/runtime-core@3.5.41': 3.5.45
   '@vue/runtime-dom@3.5.41': 3.5.45
   '@vue/reactivity@3.5.41': 3.5.45
+  # 2026-12-12. Keep the Node 20 compatible cross-spawn and ws major versions.
+  'cross-spawn': 7.1.2
+  '@nuxt/devtools>ws': 8.23.2
+  # Only the Nitro tracer uses node-pre-gyp here. See ADR-0031 for the scoped tar 8 boundary.
+  '@mapbox/node-pre-gyp>tar': 8.1.7

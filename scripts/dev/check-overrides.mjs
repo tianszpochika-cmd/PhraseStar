@@ -89,10 +89,12 @@ export function checkOverrides(root = repositoryRoot) {
   const checks = [];
   for (const [selector, range] of Object.entries(declared)) {
     const lockedRange = locked[selector];
-    // A selector is either "parent>child", which scopes the pin to one parent's subtree, or a bare
-    // package name, which applies everywhere that package is resolved.
-    const scoped = selector.includes('>');
-    const target = scoped ? selector.split('>').at(-1).trim() : selector;
+    // The ">" in pkg@>=2 <3 belongs to a version constraint, not a parent edge.
+    // A scoped package's first "@" is part of its name.
+    const child = selector.split(/>(?=[@a-zA-Z_])/u).at(-1).trim();
+    const versionAt = child.indexOf('@', 1);
+    const scoped = child !== selector || versionAt !== -1;
+    const target = versionAt === -1 ? child : child.slice(0, versionAt);
     const version = resolvedVersion(packages, target);
     const instances = version === null ? [] : (Array.isArray(version) ? version : [version]);
     // A scoped pin is satisfied when the pinned version is present: without walking the dependency
