@@ -1,16 +1,19 @@
 package com.englishflow.workflow.adapter.http;
 
 import com.englishflow.workflow.application.ManualRecoveryService;
+import com.englishflow.workflow.domain.ManualRecoveryRequest;
 import com.englishflow.workflow.application.WorkflowRequestIdempotency;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -36,6 +39,56 @@ public class ManualRecoveryController {
         this.idempotency = idempotency;
     }
 
+    @GetMapping
+    public ResponseEntity<Map<String, Object>> recent(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestHeader(value = "X-Request-Id", required = false) String requestId,
+            @RequestHeader(value = "X-Trace-Id", required = false) String traceId) {
+        requirePermission(jwt, "admin.recovery.read");
+        boolean reviewer = jwt.getClaimAsStringList("permissions").contains("admin.recovery.command");
+        if (pageSize < 1 || pageSize > 100 || cursor != null && !cursor.matches(
+                "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid cursor or page size");
+        }
+        // The cursor is the last returned server-issued UUID. Both it and the
+        // rows behind it must still be visible to this actor on every request.
+        var page = service.recent(subject(jwt), reviewer, cursor, pageSize + 1);
+        var rows = page.stream().limit(pageSize).map(row -> Map.of(
+                "recoveryId", row.recoveryId(), "requestedBy", row.requestedBy(), "status", row.status(),
+                "subjectType", row.subjectType(), "subjectId", row.subjectId(), "action", row.action())).toList();
+        String rid = SagaController.canonicalRequestId(requestId);
+        String tid = SagaController.canonicalTraceId(traceId);
+        var meta = new java.util.LinkedHashMap<String, Object>();
+        meta.put("requestId", rid);
+        meta.put("traceId", tid);
+        meta.put("serverTime", java.time.Instant.now().toString());
+        meta.put("apiVersion", "v1");
+        meta.put("schemaVersion", "1.0.0");
+        meta.put("pageSize", pageSize);
+        meta.put("hasMore", page.size() > pageSize);
+        meta.put("nextCursor", page.size() > pageSize ? page.get(pageSize - 1).recoveryId() : null);
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .header("X-Request-Id", rid).header("X-Trace-Id", tid).header("X-API-Version", "v1")
+                .body(Map.of("data", rows, "meta", meta));
+    }
+
+    @GetMapping("/{recoveryId}")
+    public ResponseEntity<Map<String, Object>> read(@AuthenticationPrincipal Jwt jwt,
+                                                    @PathVariable String recoveryId) {
+        requirePermission(jwt, "admin.recovery.read");
+        boolean reviewer = jwt.getClaimAsStringList("permissions").contains("admin.recovery.command");
+        var view = service.read(recoveryId, subject(jwt), reviewer)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "recovery unavailable"));
+        var projection = view.toMap();
+        // The recovery reason and execution detail may contain sensitive incident information.
+        projection.remove("reason");
+        projection.remove("failureMessage");
+        projection.remove("effectDetail");
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(projection);
+    }
+
     /** Asks for a recovery. The requester is taken from the token. */
     @PostMapping
     public ResponseEntity<Map<String, Object>> request(@AuthenticationPrincipal Jwt jwt,
@@ -47,6 +100,9 @@ public class ManualRecoveryController {
                 "MANUAL_RECOVERY_REQUEST", key, body,
                 () -> {
                     RecoveryRequestBody validated = recoveryRequest(body);
+                    if (!ManualRecoveryService.supported(validated.subjectType(), validated.action())) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "only TICKET/REOPEN is supported");
+                    }
                     return service.request(actor, validated.subjectType(), validated.subjectId(),
                             validated.action(), validated.reason()).toMap();
                 });
@@ -104,12 +160,24 @@ public class ManualRecoveryController {
         requirePermission(jwt, "admin.recovery.command");
         String actor = subject(jwt);
         Map<String, Object> input = body == null ? Map.of() : body;
-        return ResponseEntity.ok(idempotency.execute(jwt.getClaimAsString("tenant_id"), actor,
+        requirePermission(jwt, "support.ticket.manage");
+        var result = idempotency.execute(jwt.getClaimAsString("tenant_id"), actor,
                 "MANUAL_RECOVERY_EXECUTE", key, Map.of("recoveryId", recoveryId, "body", input),
                 () -> {
                     requireEmptyBody(input);
-                    return service.execute(recoveryId, actor, jwt.getTokenValue()).toMap();
-                }));
+                    try {
+                        return service.execute(recoveryId, actor, jwt.getTokenValue()).toMap();
+                    } catch (ManualRecoveryRequest.RecoveryNotAllowed refused) {
+                        // Commit the durable refusal and idempotency receipt before reporting the conflict.
+                        var view = service.read(recoveryId, actor, true);
+                        if (view.isEmpty() || !"FAILED".equals(view.get().status())) throw refused;
+                        return Map.of("recoveryId", recoveryId, "status", "FAILED");
+                    }
+                });
+        if ("FAILED".equals(result.get("status"))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "recovery execution refused");
+        }
+        return ResponseEntity.ok(result);
     }
 
     /**

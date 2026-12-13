@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import StudyEntry from '../components/StudyEntry.vue'
 import AppIcon, { type AppIconName } from '../components/AppIcon.vue'
 import { learnerThemeController } from '../platform/v2-foundation'
 import { useExperienceText } from '../platform/experience-ui'
@@ -77,7 +78,7 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
 </script>
 
 <template>
-  <div class="app-shell experience-shell v2-shell">
+  <div class="app-shell experience-shell v2-shell r5-shell">
     <a class="skip-link" href="#learning-content" @click.prevent="skipToContent">{{ t('skip') }}</a>
     <aside class="app-shell__sidebar v2-side" :aria-label="t('workspace')">
       <RouterLink class="brand v2-side-brand" :to="{ name: isRestricted ? 'forbidden' : 'home' }"><AppIcon name="spark" :size="32" /><span>{{ t('brand') }}<small>LEARN A LITTLE. EVERY DAY.</small></span></RouterLink>
@@ -100,6 +101,13 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
     </aside>
     <div class="app-shell__main v2-main">
       <header class="topbar v2-topbar">
+        <RouterLink class="r5-brand" :to="{name:isRestricted?'forbidden':'home'}">
+          <img src="/r5/logo.png" width="44" height="44" alt=""><strong>{{ t('brand') }}<small>PhraseStar</small></strong>
+        </RouterLink>
+        <nav v-if="!isRestricted" class="r5-nav" :aria-label="t('learnGroup')">
+          <RouterLink v-for="item in [primary[0],primary[2],practices[3],growth[1],growth[4]]" :key="item.name" :to="{name:item.name}" :aria-current="active(item)?'page':undefined">{{ t(item.key) }}</RouterLink>
+        </nav>
+        <button type="button" class="icon-button r5-more" :aria-label="t('openMenu')" @click="mobileDialog?.showModal()"><AppIcon name="menu" :size="20" /></button>
         <div class="topbar__title v2-crumb"><button type="button" class="icon-button mobile-menu-trigger v2-icon-btn" :aria-label="t('openMenu')" @click="mobileDialog?.showModal()"><AppIcon name="menu" /></button><span>{{ t('workspace') }}</span><AppIcon name="chevron" :size="13" /><strong>{{ current ? t(current) : route.meta.title }}</strong></div>
         <div class="topbar__actions">
           <button class="topbar-search v2-search" type="button" :aria-label="t('searchLabel')" @click="openSearch"><AppIcon name="search" :size="18" /><span>{{ t('search') }}</span><kbd>⌘ K</kbd></button>
@@ -108,7 +116,14 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
           <RouterLink class="profile-chip v2-user" :to="{ name: 'settings', params: { section: 'profile' } }" :aria-label="t('profile')"><span class="profile-chip__avatar"><AppIcon name="user" :size="19" /></span></RouterLink>
         </div>
       </header>
-      <main id="learning-content" class="app-shell__content v2-content" tabindex="-1"><slot /></main>
+      <main id="learning-content" class="app-shell__content v2-content" tabindex="-1">
+        <StudyEntry v-if="route.name==='today'" kind="pending" />
+        <StudyEntry v-if="route.name==='today'" kind="word" />
+        <StudyEntry v-if="route.name==='vocabulary'" kind="card" />
+        <StudyEntry v-if="route.name==='b3-reading'" kind="reading" />
+        <StudyEntry v-if="route.name==='b2-practice' || route.name==='b3-grammar'" kind="grammar" />
+        <slot />
+      </main>
       <footer class="workspace-footer v2-footer"><span>© {{ new Date().getFullYear() }} {{ t('brand') }}</span><span>{{ t('tagline') }}</span><RouterLink :to="{ name: 'commerce' }">{{ t('commerce') }}</RouterLink></footer>
     </div>
     <nav class="mobile-tabbar" :aria-label="t('workspace')">
@@ -178,4 +193,30 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
 .app-shell.v2-shell .v2-crumb { min-width: 0; white-space: nowrap; overflow: hidden; }
 .app-shell.v2-shell .v2-crumb strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1000px) { .app-shell.v2-shell .v2-crumb > span, .app-shell.v2-shell .v2-crumb > svg { display: none; } .app-shell.v2-shell .v2-search { width: 40px; min-width: 40px; justify-content: center; padding: 0; } .app-shell.v2-shell .v2-search > span, .app-shell.v2-shell .v2-search kbd { display: none; } }
+</style>
+
+<style>
+.r5-brand,.r5-nav,.r5-shell .r5-more { display:none; }
+.r5-shell { --v2-brand:var(--r5-accent); --v2-bg:var(--r5-canvas); --v2-ink:var(--r5-ink); --v2-surface:var(--r5-paper); --v2-soft:var(--r5-tint); }
+@media(min-width:981px){
+ .app-shell.experience-shell.r5-shell { --sidebar-width:0px; display:block; background:var(--r5-canvas); }
+ .r5-shell .app-shell__sidebar,.r5-shell .topbar__title { display:none; }
+ .app-shell.experience-shell.r5-shell .app-shell__main { margin:0; width:100%; min-width:0; }
+ .app-shell.r5-shell .topbar.v2-topbar { display:flex; gap:18px; align-items:center; padding:0 max(4%,(100% - 1310px)/2); min-height:86px; background:var(--r5-paper); }
+ .r5-shell .r5-brand { display:flex; gap:10px; color:var(--r5-ink); font-size:21px; align-items:center; line-height:1.25; }
+ .r5-shell .r5-brand small { display:block; font-size:13px; color:var(--r5-accent); }
+ .r5-shell .r5-nav { display:flex; flex:1; align-items:center; justify-content:center; gap:clamp(18px,3.7vw,64px); }
+ .r5-shell .r5-nav a { white-space:nowrap; display:flex; align-items:center; min-height:56px; font-size:16px; font-weight:650; color:var(--r5-ink); border-bottom:3px solid transparent; }
+ .r5-shell .r5-nav a[aria-current=page] { border-color:var(--r5-accent); color:var(--r5-accent); }
+ .r5-shell .r5-more { display:flex; flex-shrink:0; }
+ .r5-shell .topbar__actions .topbar-search { min-width:44px; width:44px; justify-content:center; padding:0; }
+ .r5-shell .topbar-search span,.r5-shell .topbar-search kbd { display:none; }
+ .app-shell.r5-shell .app-shell__content.v2-content { width:min(1310px,92%); padding:28px 0 48px; margin:auto; }
+ .r5-shell .home-greeting .experience-eyebrow { display:none; }
+}
+@media(min-width:981px) and (max-width:1140px) {
+ .r5-shell .topbar { gap:8px; padding:0 18px; }
+ .r5-shell .r5-nav { gap:16px; }
+ .r5-shell .r5-nav a { font-size:14px; }
+}
 </style>

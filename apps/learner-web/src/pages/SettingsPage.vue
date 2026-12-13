@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { revisionText } from '@englishflow/i18n/r5'
+import { useLearningUi } from '../platform/learning-ui'
+import { readCurrentPlan, replanLearningPlan } from '../api/plan-today'
+import { createClientId } from '../platform/client-id'
 import { RouterLink, useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/session'
 import { useExperienceText } from '../platform/experience-ui'
@@ -21,6 +25,10 @@ const props = defineProps<{ section?: string }>()
 const b1 = useB1Store()
 const quota = ref<DailyQuotaMinutes>(15)
 const saving = ref(false)
+const ui = useLearningUi()
+const plans = computed(() => revisionText(ui.locale.value))
+const replanPending = ref(false)
+let intent: { version: number; id: string; owner: string } | undefined
 const saved = ref(false)
 const section = computed(() => props.section ?? 'profile')
 const privacyLines = ref<string[]>([])
@@ -30,7 +38,18 @@ const withdrawNotice = ref('')
 
 onMounted(async () => {
   await b1.loadAccountData()
-  if (b1.profileStatus === 'ready') quota.value = b1.profile.dailyQuotaMinutes
+  if (b1.profileStatus === 'ready') {
+    quota.value = b1.profile.dailyQuotaMinutes
+    const owner = session.userId
+    const generation = session.authGeneration
+    if (section.value === 'profile' && session.isLearningReady) {
+      const plan = await readCurrentPlan().catch(() => null)
+      if (owner === session.userId && generation === session.authGeneration && !saving.value
+          && plan?.status === 'ACTIVE' && plan.targetMinutes !== b1.profile.dailyQuotaMinutes) {
+        replanPending.value = true
+      }
+    }
+  }
   privacyLines.value = privacyNotices(await readClosureBoard().catch(() => null))
 })
 
@@ -41,11 +60,34 @@ async function refreshProfile(): Promise<void> {
 }
 
 async function saveQuota(): Promise<void> {
+  if (saving.value || !session.userId) return
+  const owner = session.userId
+  const generation = session.authGeneration
+  const current = () => owner === session.userId && generation === session.authGeneration
   saving.value = true
   saved.value = false
   try {
-    saved.value = await b1.saveDailyQuota(quota.value)
-    if (saved.value) quota.value = b1.profile.dailyQuotaMinutes
+    if (!replanPending.value) {
+      if (!await b1.saveDailyQuota(quota.value) || !current()) return
+      quota.value = b1.profile.dailyQuotaMinutes
+      replanPending.value = true
+    }
+    const latest = await readCurrentPlan()
+    if (!current()) return
+    if (latest.status === 'ACTIVE' && latest.targetMinutes !== quota.value) {
+      if (!intent || intent.version !== latest.planVersion || intent.owner !== owner) {
+        intent = { version: latest.planVersion, owner, id: createClientId('quota') }
+      }
+      await replanLearningPlan(intent.version, intent.id)
+      if (!current()) return
+      const verified = await readCurrentPlan()
+      if (!current() || verified.targetMinutes !== quota.value || latest.planId !== verified.planId) return
+    }
+    replanPending.value = false
+    saved.value = true
+    intent = undefined
+  } catch {
+    if (current()) replanPending.value = true
   } finally {
     saving.value = false
   }
@@ -85,8 +127,10 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
         <button class="button button--secondary" type="button" @click="refreshProfile">{{ et('settingsRetry') }}</button>
       </div>
       <template v-else>
-        <label>{{ et('settingsDailyGoal') }}<select v-model="quota" :disabled="saving" @change="saved = false"><option v-for="item in dailyQuotaOptions" :key="item" :value="item">{{ item }} {{ et('minutes') }}</option></select></label>
-        <button class="button button--primary" type="button" :disabled="saving || quota === b1.profile.dailyQuotaMinutes" @click="saveQuota">{{ saving ? et('settingsSaving') : et('settingsSaveGoal') }}</button><small v-if="!saving && quota === b1.profile.dailyQuotaMinutes" class="disabled-reason" data-disabled-reason>调整每日目标后即可保存。</small>
+        <label>{{ et('settingsDailyGoal') }}<select v-model="quota" :disabled="saving || replanPending" @change="saved = false"><option v-for="item in dailyQuotaOptions" :key="item" :value="item">{{ item }} {{ et('minutes') }}</option></select></label>
+        <p class="muted" data-plan-impact>{{ plans.impact }}</p>
+        <p v-if="replanPending && !saving" class="error-text" role="alert">{{ plans.retryAdjust }}</p>
+        <button class="button button--primary" type="button" :disabled="saving || (!replanPending && quota === b1.profile.dailyQuotaMinutes)" @click="saveQuota">{{ saving ? et('settingsSaving') : replanPending ? plans.retryPlan : plans.adjustPlan }}</button><small v-if="!saving && quota === b1.profile.dailyQuotaMinutes" class="disabled-reason" data-disabled-reason>调整每日目标后即可保存。</small>
         <p v-if="saved" class="success-text" role="status">{{ et('settingsGoalSaved') }}</p>
       </template>
       <p class="muted">{{ et('settingsNicknameUnavailable') }}</p>
@@ -116,9 +160,16 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
       <div v-for="device in b1.deviceStatus === 'ready' ? b1.devices : []" :key="device.deviceId" class="device">
         <div><strong>{{ device.deviceName }}</strong><p>{{ et(device.deviceType === 'WEB' ? 'settingsWeb' : device.deviceType === 'H5' ? 'settingsMobileWeb' : 'settingsMobileDevice') }}</p></div>
         <span>{{ et(device.current ? 'settingsCurrentDevice' : device.status === 'ACTIVE' ? 'settingsSignedIn' : 'settingsSignedOut') }}</span>
-        <button v-if="!device.current && device.status === 'ACTIVE'" class="button button--ghost" type="button" @click="revokeDevice(device.deviceId)">{{ et('settingsRevokeDevice') }}</button>
+        <button v-if="!device.current && device.status === 'ACTIVE'" class="button button--ghost" type="button" :disabled="b1.deviceBusy" @click="revokeDevice(device.deviceId)">{{ et('settingsRevokeDevice') }}</button>
       </div>
-      <div class="device-actions"><button class="button button--secondary" type="button" :disabled="b1.deviceStatus === 'loading'" @click="refreshDevices">{{ et('settingsRefreshDevices') }}</button><button class="button button--secondary" type="button" :disabled="b1.deviceStatus !== 'ready' || !b1.devices.some((device) => !device.current && device.status === 'ACTIVE')" @click="revokeOthers">{{ et('settingsRevokeOthers') }}</button></div>
+      <p v-if="b1.deviceResult" role="status" data-device-result>
+        {{ b1.deviceResult.unknown ? et('batchUnknown') : ui.t('experience.batchResult', {
+          confirmed: b1.deviceResult.confirmed, failed: b1.deviceResult.failed,
+          remaining: b1.deviceResult.remaining, unsent: b1.deviceResult.unsent
+        }) }}
+        {{ b1.deviceResult.limited ? et('batchLimit') : '' }}
+      </p>
+      <div class="device-actions"><button class="button button--secondary" type="button" :disabled="b1.deviceBusy || b1.deviceStatus === 'loading'" @click="refreshDevices">{{ et('settingsRefreshDevices') }}</button><button class="button button--secondary" type="button" :disabled="b1.deviceBusy || !b1.devices.some(d => d.current && d.status === 'ACTIVE') || b1.deviceStatus !== 'ready' || !b1.devices.some((device) => !device.current && device.status === 'ACTIVE')" @click="revokeOthers">{{ et(b1.deviceResult?.remaining ? 'batchRetry' : 'settingsRevokeOthers') }}</button></div>
     </article>
     <aside class="v2-settings-side"><h3>学习同意与档案</h3><p class="muted">查看已签署的学习同意，管理数据导出与删除请求。</p><RouterLink class="button button--secondary" to="/settings/privacy">管理同意和隐私</RouterLink></aside>
     </div>

@@ -84,6 +84,7 @@ public class SecurityConfiguration {
             ObjectProvider<JwtDecoder> decoderProvider,
             ClientAuthorityHeaderFilter authorityHeaderFilter,
             LearningJwtAuthenticationConverter jwtAuthenticationConverter,
+            @org.springframework.beans.factory.annotation.Value("${IAM_SERVICE_BASE_URL:http://127.0.0.1:18087}") String iamOrigin,
             ObjectMapper objectMapper) throws Exception {
         AuthenticationEntryPoint entryPoint = (request, response, exception) ->
                 write(objectMapper, response, 401, "UNAUTHENTICATED", "authentication required");
@@ -110,7 +111,8 @@ public class SecurityConfiguration {
             });
             http.oauth2ResourceServer(oauth2 -> oauth2.authenticationEntryPoint(entryPoint)
                     .accessDeniedHandler(deniedHandler)
-                    .jwt(jwt -> jwt.decoder(decoder).jwtAuthenticationConverter(jwtAuthenticationConverter)));
+                    .jwt(jwt -> jwt.decoder(new LiveLearnerSession(decoder, iamOrigin))
+                            .jwtAuthenticationConverter(jwtAuthenticationConverter)));
         }
         return http.build();
     }

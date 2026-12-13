@@ -80,6 +80,38 @@ public class V2LearningController {
         return Map.of("data", data);
     }
 
+    /** Share the same owner facts and budget as today. The legacy singular
+     * route remains available for older clients. */
+    @GetMapping("/plans/current")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Map<String, Object> currentPlan(Authentication authentication) {
+        String subject = LearningHttpPrincipals.require(authentication, "learning.plan.read").subject();
+        Map<String, Object> plan = currentPlanRow(subject);
+        List<Map<String, Object>> items = mutableSlice(todayItems(subject), 50);
+        ReviewBudget.arrange(items, count(plan.get("targetMinutes")));
+        Map<String, Object> result = new LinkedHashMap<>(plan);
+        result.put("dailyBudgetMinutes", plan.get("targetMinutes"));
+        result.put("tasks", items);
+        if (!"EMPTY".equals(plan.get("status"))) {
+            var snapshots = jdbc.queryForList("""
+                    SELECT pin_version, explanation_text,
+                        JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.placementBaseline.resultKind')) AS result_kind,
+                        JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.placementBaseline.baselineConfidence')) AS confidence
+                      FROM learning_plan_input_snapshot
+                     WHERE tenant_id = ? AND principal_id = ? AND CONCAT('plan-',plan_id) = ?
+                     ORDER BY pin_version DESC LIMIT 1
+                    """, TENANT, subject, plan.get("planId"));
+            if (!snapshots.isEmpty()) {
+                var row = snapshots.getFirst();
+                result.put("planningInputPinVersion", row.get("pin_version"));
+                result.put("explanation", row.get("explanation_text"));
+                result.put("resultKind", row.get("result_kind"));
+                result.put("baselineConfidence", row.get("confidence"));
+            }
+        }
+        return Map.of("data", result);
+    }
+
     /** Today queue for the verified owner: due SRS items, owner-scoped, due-ordered. */
     @GetMapping("/today")
     public Map<String, Object> today(Authentication authentication) {
@@ -90,7 +122,8 @@ public class V2LearningController {
         int deferred = ReviewBudget.arrange(items, count(plan.get("targetMinutes")));
         QueueFacts facts = queueFacts(subject);
         boolean hasPlan = !"EMPTY".equals(plan.get("status"));
-        String emptyReason = PlanDayFacts.emptyReason(hasPlan, facts.openDue(), facts.total(), facts.unfinished());
+        int completed = completedToday(subject);
+        String emptyReason = PlanDayFacts.emptyReason(hasPlan, facts.openDue(), facts.total(), facts.unfinished(), completed);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("principalId", subject);
         data.put("planId", plan.get("planId"));
@@ -99,7 +132,7 @@ public class V2LearningController {
         data.put("targetMinutes", plan.get("targetMinutes"));
         data.put("count", due.size());
         data.put("items", items);
-        data.put("completedTodayCount", completedToday(subject));
+        data.put("completedTodayCount", completed);
         data.put("deferredCount", deferred);
         data.put("algorithmVersion", Sm2Scheduler.ALGORITHM_VERSION);
         data.put("emptyReason", emptyReason);

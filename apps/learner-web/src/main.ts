@@ -1,3 +1,5 @@
+import './platform/goal-handoff'
+import '@englishflow/design-tokens/r5.css'
 import { createApp } from 'vue'
 import { router } from './router'
 import { pinia } from './stores/pinia'

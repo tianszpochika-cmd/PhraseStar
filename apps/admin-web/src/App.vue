@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter, RouterView } from "vue-router";
-import { ElMessage } from "element-plus";
+import { consoleText } from '@englishflow/i18n/r5'
+import { adminI18n } from './platform/v2-foundation'
+import { ElMessageBox, ElMessage } from "element-plus";
 import { useAdminStore } from "./stores/admin";
 import { authT } from "./auth/i18n";
 import { adminPages, canOpenAdminPage, ui } from "./platform/experience";
@@ -9,6 +11,8 @@ import AdminIcon from "./components/AdminIcon.vue";
 import AdminLocaleSwitcher from "./components/AdminLocaleSwitcher.vue";
 import AdminPreferences from "./components/AdminPreferences.vue";
 import AdminNavigation from "./components/AdminNavigation.vue";
+const guideOpen=ref(false)
+const consoleCopy=computed(()=>consoleText(adminI18n.locale))
 const route = useRoute();
 const router = useRouter();
 const session = useAdminStore();
@@ -59,6 +63,8 @@ function keyboard(event: KeyboardEvent) {
   }
 }
 async function signOut() {
+  const text = consoleText(adminI18n.locale)
+  if (!await ElMessageBox.confirm(text.logout, text.confirmation, { confirmButtonText:text.submit, cancelButtonText:text.cancel }).then(()=>true,()=>false)) return
   const ok = await session.logout();
   menuOpen.value = false;
   await router.push({
@@ -116,10 +122,19 @@ onUnmounted(() => {
           >
             <AdminIcon name="search" :size="17" /><span>{{ ui("search") }}</span
             ><kbd>Ctrl K</kbd></button
-          ><AdminPreferences /><AdminLocaleSwitcher /><span
-            class="admin-avatar header-avatar"
-            ><AdminIcon name="people"
-          /></span>
+          ><AdminPreferences /><AdminLocaleSwitcher />
+          <button type="button" class="admin-icon-button" :aria-label="consoleCopy.roles" data-guide @click="guideOpen=true">
+            <AdminIcon name="people" />
+          </button>
+          <el-dialog v-model="guideOpen" :title="consoleCopy.guide" width="min(570px,94vw)" append-to-body>
+            <p v-if="session.can('admin.content.read')">{{ consoleCopy.howTo }}</p>
+            <p v-if="session.can('admin.recovery.read')">{{ consoleCopy.howRecovery }}</p>
+            <h3>{{ consoleCopy.roles }}</h3>
+            <p>{{ session.roles.join(' · ') }}</p>
+            <div class="r5-controls">
+              <RouterLink v-for="item in adminPages.filter(entry=>canOpenAdminPage(entry,session))" :key="item.path" class="r5-control alt" :to="item.path" @click="guideOpen=false">{{ ui('nav.'+item.key+'.title') }}</RouterLink>
+            </div>
+          </el-dialog>
         </div>
       </header>
       <main id="admin-main" class="admin-main" tabindex="-1">

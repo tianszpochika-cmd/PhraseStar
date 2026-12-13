@@ -22,11 +22,12 @@ class PlanDayFactsTest {
 
     @Test
     void emptyReasonSplitsTheFiveQueueStates() {
-        assertEquals("NO_PLAN", PlanDayFacts.emptyReason(false, 0, 0, 0));
-        assertEquals("READY", PlanDayFacts.emptyReason(true, 2, 2, 2));
-        assertEquals("NO_CONTENT", PlanDayFacts.emptyReason(true, 0, 0, 0));
-        assertEquals("NO_DUE_REVIEW", PlanDayFacts.emptyReason(true, 0, 3, 1));
-        assertEquals("COMPLETED", PlanDayFacts.emptyReason(true, 0, 3, 0));
+        assertEquals("NO_PLAN", PlanDayFacts.emptyReason(false, 0, 0, 0, 0));
+        assertEquals("READY", PlanDayFacts.emptyReason(true, 2, 2, 2, 0));
+        assertEquals("NO_CONTENT", PlanDayFacts.emptyReason(true, 0, 0, 0, 0));
+        assertEquals("NO_DUE_REVIEW", PlanDayFacts.emptyReason(true, 0, 3, 1, 0));
+        assertEquals("NO_DUE_REVIEW", PlanDayFacts.emptyReason(true, 0, 3, 0, 0));
+        assertEquals("COMPLETED", PlanDayFacts.emptyReason(true, 0, 3, 0, 3));
     }
 
     @Test

@@ -15,7 +15,7 @@ export async function searchAuditLogs(cursor?: string, pageSize = 20): Promise<B
 // command seams; it never accepts client tenant, owner, role, or permission facts.
 export const B13_ADMIN_COMMERCE_ROUTES = {
   orders: '/admin/ops/commerce/orders?limit=50',
-  tickets: '/admin/ops/tickets?limit=50&includeAll=true',
+  tickets: '/admin/ops/tickets?pageSize=50&includeAll=true',
   metrics: '/admin/ops/metrics?limit=50',
   paymentIntent: '/commerce/orders/{orderId}/payment-intents',
 } as const

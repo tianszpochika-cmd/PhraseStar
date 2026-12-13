@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import AppIcon from '../components/AppIcon.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiClient } from '../api/client'
@@ -22,7 +21,9 @@ const consentChecked = reactive(emptyConsentChoices())
 const consentPublication = ref<RequiredConsentPublication | null>(null)
 const targetGoal = ref<CanonicalTargetGoal | null>(null)
 const selectedTags = ref<SubTag[]>([])
-const quota = ref<DailyQuotaMinutes>(15)
+import { consumeMinutes } from '../platform/goal-handoff'
+const initialMinutes = consumeMinutes() ?? 15
+const quota = ref<DailyQuotaMinutes>(initialMinutes)
 const saving = ref(false)
 const savedGoal = ref<CanonicalTargetGoal | null>(null)
 const savedQuota = ref<number | null>(null)
@@ -106,7 +107,7 @@ async function loadResume(): Promise<void> {
       quota.value = filled.quota
     } else {
       targetGoal.value = null
-      quota.value = 15
+      quota.value = initialMinutes
     }
     if (step.value === 'goal' || step.value === 'assessment') {
       try { await store.loadOnboarding() } catch { /* the local goal catalog remains usable */ }
@@ -203,8 +204,8 @@ async function cancel(): Promise<void> {
     <section class="onboarding-flow v2-onboard-flow" aria-labelledby="onboarding-title" :aria-busy="saving || store.onboardingStatus === 'loading'">
       <header class="onboarding-flow__header v2-onboard-aside">
         <div class="brand">
-          <AppIcon name="spark" :size="32" />
-          <span>语学星</span>
+          <img src="/r5/logo.png" alt="" width="42" height="42" />
+          <span class="setup-wordmark">语学星<small>PhraseStar</small></span>
         </div>
         <p class="eyebrow">按已保存进度继续</p>
         <h1 id="onboarding-title">欢迎来到语学星</h1>
@@ -387,7 +388,9 @@ async function cancel(): Promise<void> {
 .public-page.v2-onboard .v2-onboard-flow { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 640px); grid-template-areas: "aside card" "aside cancel"; gap: 20px 40px; justify-content: center; align-items: start; max-width: 1120px; margin: 0 auto; }
 .public-page.v2-onboard .v2-onboard-flow > * { grid-column: 2; }
 .public-page.v2-onboard .v2-onboard-aside { grid-area: aside; grid-column: 1; position: sticky; top: 40px; padding: 32px; background: var(--v2-grad-soft); border: 1px solid var(--v2-line); border-radius: 24px; }
-.public-page.v2-onboard .v2-onboard-aside .brand { color: var(--v2-brand); }
+.public-page.v2-onboard .v2-onboard-aside .brand { color: var(--v2-ink); }
+.public-page.v2-onboard .brand > .setup-wordmark { display: block; line-height: 1.25; }
+.setup-wordmark small { display: block; font-size: 12px; font-weight: 550; letter-spacing: normal; }
 .public-page.v2-onboard .v2-onboard-aside h1 { font-size: 30px; letter-spacing: -1px; margin: 10px 0 6px; color: var(--v2-ink); }
 .public-page.v2-onboard .v2-onboard-aside .eyebrow { color: var(--v2-brand); font-weight: 700; font-size: 12px; }
 .public-page.v2-onboard .v2-onboard-aside .lead { color: var(--v2-mut); }

@@ -43,7 +43,12 @@ function submitPractice(taskId: string): void {
   if (!optionKey) return
   void store.submitPracticeTodayTask(taskId, optionKey)
 }
-onMounted(() => { store.restore(); void store.loadToday() })
+onMounted(async () => {
+  store.restore()
+  const requested=router.currentRoute.value.query.practice
+  await store.loadToday()
+  if(typeof requested==='string' && verifiedTasks.value.some(q=>q.practiceTaskId===requested))selectedTask.value=requested
+})
 function startTask(id: string): void {
   const task = tasks.value.find(item => item.id === id)
   if (!task) return

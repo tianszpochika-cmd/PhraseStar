@@ -1387,7 +1387,15 @@
         "x-authorization": {
           "requiredPermission": "assessment.session.write",
           "defaultDecision": "DENY",
-          "trustedFacts": ["subject", "tenant", "roles", "permissions", "adultGate", "consent", "resourceOwner"],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "roles",
+            "permissions",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
           "serviceSidePepRequired": true
         },
         "x-idempotency": {
@@ -1959,7 +1967,15 @@
                       ],
                       "properties": {
                         "data": {
-                          "$ref": "#/components/schemas/B10LearningPlan"
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/B10LearningPlan"
+                            },
+                            {
+                              "$ref": "#/components/schemas/B10CurrentPlanSummary"
+                            }
+                          ],
+                          "description": "The current owner projection supports the compact Phase 1 view and the fully materialised plan."
                         }
                       }
                     }
@@ -3131,7 +3147,15 @@
         "x-authorization": {
           "requiredPermission": "assessment.session.read",
           "defaultDecision": "DENY",
-          "trustedFacts": ["subject", "tenant", "roles", "permissions", "adultGate", "consent", "resourceOwner"],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "roles",
+            "permissions",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
           "serviceSidePepRequired": true
         },
         "security": [
@@ -3237,7 +3261,15 @@
         "x-authorization": {
           "requiredPermission": "assessment.session.write",
           "defaultDecision": "DENY",
-          "trustedFacts": ["subject", "tenant", "roles", "permissions", "adultGate", "consent", "resourceOwner"],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "roles",
+            "permissions",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
           "serviceSidePepRequired": true
         },
         "x-idempotency": {
@@ -3323,7 +3355,15 @@
         "x-authorization": {
           "requiredPermission": "assessment.session.write",
           "defaultDecision": "DENY",
-          "trustedFacts": ["subject", "tenant", "roles", "permissions", "adultGate", "consent", "resourceOwner"],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "roles",
+            "permissions",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
           "serviceSidePepRequired": true
         },
         "x-idempotency": {
@@ -3387,6 +3427,122 @@
           },
           "409": {
             "description": "Key reused with a different mistake request"
+          }
+        }
+      }
+    },
+    "/api/v1/assessment/study-rounds": {
+      "get": {
+        "tags": [
+          "b10-assessment"
+        ],
+        "summary": "Restore the signed-in learner’s first and latest study outcomes or check one uncertain submission",
+        "operationId": "readB10StudyRounds",
+        "x-owner": "assessment-service",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "write": false,
+          "resourceOwner": "authenticated principal",
+          "answerProtection": "Only the subject’s completed single-item study attempts are eligible. No stems, grading rules, raw answers or other subjects."
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "phase",
+            "contentRights",
+            "entitlement",
+            "resourceOwner",
+            "policyVersion"
+          ],
+          "resourceOwner": "server-derived session owner",
+          "serviceSidePepRequired": true,
+          "auditSensitiveFields": [
+            "rawResponse",
+            "answerKey",
+            "answerRule",
+            "ruleDigest",
+            "recording",
+            "recordingUrl"
+          ]
+        },
+        "x-audit": {
+          "required": true,
+          "event": "assessment.session.read.v1",
+          "correlation": "canonical-request-and-trace-ids",
+          "redacted": [
+            "sealedRuleReference",
+            "answerKey",
+            "protectedDraft",
+            "rawResponse"
+          ],
+          "logBoundary": "Session reads are learner-safe; raw responses, protected drafts and sealed rule references must not enter audit payloads or logs."
+        },
+        "parameters": [
+          {
+            "name": "submissionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^sub_study-[A-Za-z0-9-]{1,96}$"
+            },
+            "description": "Exact id for a pending receipt. Omit to read first and latest outcomes for recent question versions."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Study results by content version and question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/B10StudyReceipts"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
           }
         }
       }
@@ -5046,17 +5202,31 @@
       "B10EnsurePlanRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "placementReportId"
-        ],
-        "description": "The client supplies only a placement report pointer; target, placement, content and plan facts are all server-derived and verified.",
+        "required": [],
+        "description": "Exactly one server-owned source: the assessed report or the explicit SKIPPED session. No client score, level or authority.",
         "properties": {
           "placementReportId": {
             "type": "string",
             "minLength": 4,
             "maxLength": 128
+          },
+          "skippedSessionId": {
+            "type": "string",
+            "pattern": "^asess_[A-Za-z0-9._:-]{8,120}$"
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "placementReportId"
+            ]
+          },
+          {
+            "required": [
+              "skippedSessionId"
+            ]
+          }
+        ]
       },
       "B10EnsurePlanResult": {
         "type": "object",
@@ -5128,7 +5298,9 @@
           },
           "confirmImpact": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "clientEventId": {
             "type": "string",
@@ -5172,6 +5344,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 512
+          },
+          "targetMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "planInputVersion": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -8474,6 +8654,156 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/B10MasteryProjection"
+          }
+        }
+      },
+      "B10StudyReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contentCode": {
+            "type": "string"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "itemId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scoreBucket": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ZERO"
+            ]
+          },
+          "attemptId": {
+            "type": "string"
+          },
+          "optionId": {
+            "type": "string"
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "first": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contentCode",
+          "contentVersionId",
+          "itemId",
+          "scoreBucket",
+          "attemptId",
+          "optionId",
+          "submissionId",
+          "first"
+        ]
+      },
+      "B10StudyReceipts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/B10StudyReceipt"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "B10CurrentPlanSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "planVersion",
+          "targetMinutes",
+          "dailyBudgetMinutes",
+          "tasks"
+        ],
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EMPTY",
+              "ACTIVE",
+              "PAUSED",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "planVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "targetMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dailyBudgetMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "planningInputPinVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resultKind": {
+            "type": "string",
+            "enum": [
+              "SKIPPED",
+              "ASSESSED"
+            ]
+          },
+          "baselineConfidence": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "itemId",
+                "arrangement"
+              ],
+              "properties": {
+                "itemId": {
+                  "type": "string"
+                },
+                "arrangement": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string"
+                },
+                "dueAt": {
+                  "type": "string"
+                },
+                "practiceTaskId": {
+                  "type": "string"
+                },
+                "practiceRef": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }

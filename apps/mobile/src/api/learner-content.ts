@@ -1,3 +1,4 @@
+import type { B9StudyPinRequest } from '@englishflow/contracts'
 import { mobileApiClient, MobileApiError } from './client'
 import type { B8AdultGateResponse, B8PublishedConsentDocument } from '@englishflow/contracts'
 import type { MobileContentCard, MobileContentDetail, MobileFirstDayModel, MobileGoalOption, MobileHomeModel, MobileLearnerAccount, MobileMotionMode, MobileOnboardingModel, MobilePlacementModel, MobilePlacementQuestion, MobilePlacementReport, MobileTask, MobileThemeMode } from '../domain/learner-content'
@@ -327,7 +328,7 @@ function parsePlacement(value: unknown, reconciledWithoutReceipt = false): Mobil
   const acceptedSequence = readSequence(source.acceptedSequence) ?? 0
   const nextSequence = readSequence(source.nextSequence) ?? (source.acceptedSequence != null ? acceptedSequence + 1 : null)
   const completed = isRecord(source.completedResult) ? source.completedResult : isRecord(source.finalResult) ? source.finalResult : null
-  const current = selectPlacementItem(source, items, acceptedSequence, nextSequence, totalSteps)
+  const current = source.status === 'SKIPPED' ? null : selectPlacementItem(source, items, acceptedSequence, nextSequence, totalSteps)
   const stepHint = nextSequence != null && nextSequence >= 1 && (totalSteps == null || nextSequence <= totalSteps) ? nextSequence : null
   const sessionId = text(source.sessionId) || null
   const reportValue = source.report ?? source.finalReport ?? (completed && completed.resultKind !== 'SKIPPED' ? completed : null)
@@ -1012,6 +1013,16 @@ export const mobileLearnerContentApi = {
     return parsePlacement(await mobileApiClient.request<unknown>(`/assessment/placement/sessions/${encodeURIComponent(sessionId)}`))
   },
 
+  async skipToPlan(key: string): Promise<MobilePlacementModel> {
+    const response = await mobileApiClient.request<unknown>('/assessment/placement/baselines/skip', {
+      method: 'POST', data: {}, header: { 'Idempotency-Key': key },
+    })
+    const result = unwrap(response)
+    if (!isRecord(result) || result.confidence !== 'UNVERIFIED' || result.resultKind !== 'SKIPPED'
+        || result.coverage !== 0 || result.referenceLevel != null || result.aggregateScore != null) throw new Error('INVALID_SKIP')
+    return parsePlacement(result)
+  },
+
   async startPlacement(contentLocale = 'en-US', clientEventId: string): Promise<MobilePlacementModel> {
     void contentLocale
     return parsePlacement(await mobileApiClient.request<unknown>('/assessment/placement/sessions', {
@@ -1074,7 +1085,18 @@ export const mobileLearnerContentApi = {
   },
 
   async readContent(contentCode: string): Promise<MobileContentDetail> {
-    return parseContentDetail(await mobileApiClient.request<unknown>(`/content/learner/${encodeURIComponent(contentCode)}`))
+    const path = '/content/learner/' + encodeURIComponent(contentCode)
+    const result = await mobileApiClient.request<unknown>(path)
+    const projection = unwrap(result)
+    const content = isRecord(projection) ? projection.content : null
+    if (!isRecord(content) || typeof content.projectionKey !== 'string' ||
+      !content.projectionKey.startsWith('release:')) return parseContentDetail(result)
+    const version = content.versionNumber
+    if (typeof version !== 'number' || !Number.isSafeInteger(version) || version <= 0) throw new Error('INVALID_STUDY_VERSION')
+    const pin: B9StudyPinRequest = { version }
+    return parseContentDetail(await mobileApiClient.request<unknown>(path + '/study-pins', {
+      method: 'POST', data: pin, header: { 'Idempotency-Key': 'study-pin:' + content.projectionKey },
+    }))
   },
 
   async completeTask(taskId: string, clientEventId: string): Promise<MobileHomeModel | null> {

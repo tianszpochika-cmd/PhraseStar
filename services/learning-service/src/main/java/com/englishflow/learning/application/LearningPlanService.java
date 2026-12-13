@@ -2,6 +2,7 @@ package com.englishflow.learning.application;
 
 import com.englishflow.learning.domain.LearningDomainException;
 import com.englishflow.learning.domain.LearningPlan;
+import com.englishflow.learning.domain.LearningPlanStatus;
 import com.englishflow.learning.domain.LearningTask;
 import com.englishflow.learning.domain.LearningTenantScope;
 import com.englishflow.learning.domain.LearningDecisionCode;
@@ -104,6 +105,25 @@ public final class LearningPlanService {
                     store.savePlan(plan);
                     return plan;
                 }));
+    }
+
+    /** Called inside the owner projection transaction after its optimistic version check.
+     * Preserve the task identities and every existing grade. */
+    public LearningPlan reviseBudget(LearningPrincipalContext principal, long planId,
+            LearnerTargetPort.LearnerTargetSnapshot target, long newVersion) {
+        authorize(principal, PLAN_WRITE, "learning_plan", Long.toString(planId));
+        requireSameScope(principal.scope(), target.scope());
+        LearningPlan previous = store.findPlanById(principal.scope(), planId)
+                .orElseThrow(() -> new LearningDomainException(LearningDecisionCode.TARGET_NOT_FOUND, "plan missing"));
+        if (previous.contentVersionId() != target.contentVersionId()
+                || previous.version() >= newVersion || previous.status() != LearningPlanStatus.ACTIVE) {
+            throw new LearningDomainException(LearningDecisionCode.CONTENT_VERSION_MISMATCH, "stale plan");
+        }
+        LearningPlan updated = new LearningPlan(planId, previous.scope(), target.targetId(), target.goalCode(),
+                previous.contentVersionId(), previous.contentEpoch(), target.timeZoneId(), target.dailyQuotaMinutes(),
+                previous.status(), newVersion, previous.tasks(), previous.createdAt(), clock.instant());
+        store.savePlan(updated);
+        return updated;
     }
 
     public LearningCommandResult<LearningPlan> resumePlan(

@@ -42,7 +42,7 @@ public class JdbcRecoveryStore implements ManualRecoveryService.RecoveryStore {
     public void update(ManualRecoveryRequest request) {
         jdbc.update(WorkflowTables.sql("""
                 UPDATE workflow_service.manual_recovery_request
-                   SET status = ?, approved_by = ?, approved_at = CASE WHEN ? IS NULL THEN approved_at ELSE UTC_TIMESTAMP(6) END
+                   SET status = ?, approved_by = ?, approved_at = CASE WHEN ? IS NULL THEN approved_at ELSE COALESCE(approved_at, UTC_TIMESTAMP(6)) END
                  WHERE recovery_id = ?
                 """), request.status().name(), request.approvedBy(), request.approvedBy(), request.recoveryId());
     }
@@ -59,6 +59,23 @@ public class JdbcRecoveryStore implements ManualRecoveryService.RecoveryStore {
                     (receipt_id, subject_type, subject_id, operation, outcome, detail_json, actor, occurred_at)
                 VALUES (UUID(), 'manual_recovery', ?, 'execute', ?, NULL, ?, UTC_TIMESTAMP(6))
                 """), request.recoveryId(), request.status().name(), executor);
+    }
+
+    @Override
+    public List<ManualRecoveryService.StoredRecovery> recent(String actor, boolean reviewer, String before, int limit) {
+        return jdbc.query(WorkflowTables.sql("""
+                SELECT recovery_id, subject_type, subject_id, action, status, requested_by, approved_by
+                  FROM workflow_service.manual_recovery_request
+                 WHERE (requested_by = ? OR ? = TRUE)
+                   AND (? IS NULL OR (requested_at, recovery_id) < (
+                       SELECT requested_at, recovery_id FROM workflow_service.manual_recovery_request
+                        WHERE recovery_id = ? AND (requested_by = ? OR ? = TRUE)
+                   ))
+                 ORDER BY requested_at DESC, recovery_id DESC LIMIT ?
+                """), (rs, index) -> new ManualRecoveryService.StoredRecovery(
+                ManualRecoveryRequest.rehydrated(rs.getString("recovery_id"), rs.getString("requested_by"),
+                        ManualRecoveryRequest.Status.valueOf(rs.getString("status")), rs.getString("approved_by"), null),
+                rs.getString("subject_type"), rs.getString("subject_id"), rs.getString("action"), null), actor, reviewer, before, before, actor, reviewer, limit);
     }
 
     @Override

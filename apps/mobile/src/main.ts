@@ -1,3 +1,4 @@
+import '@englishflow/design-tokens/r5.css'
 import { createSSRApp } from 'vue'
 import App from './App.vue'
 import { installMobileKeyboard } from './platform/experience'

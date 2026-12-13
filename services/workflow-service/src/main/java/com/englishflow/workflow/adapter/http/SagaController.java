@@ -125,7 +125,7 @@ public class SagaController {
         }
     }
 
-    private static String canonicalRequestId(String value) {
+    static String canonicalRequestId(String value) {
         String candidate = value == null ? "" : value.trim();
         if (candidate.matches("^[A-Za-z][A-Za-z0-9._-]{7,127}$")) {
             return candidate;
@@ -133,7 +133,7 @@ public class SagaController {
         return "req_" + UUID.randomUUID().toString().replace("-", "");
     }
 
-    private static String canonicalTraceId(String value) {
+    static String canonicalTraceId(String value) {
         String candidate = value == null ? "" : value.trim();
         if (candidate.matches("^[a-f0-9]{32}$")) {
             return candidate;

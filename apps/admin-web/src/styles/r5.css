@@ -1,0 +1,52 @@
+/* R5 administrative shell, including role-filtered work queues. */
+.admin-shell,.login-page {
+ --el-color-primary:var(--r5-purple);
+ --admin-bg:var(--r5-canvas); --admin-surface:var(--r5-paper);
+ --admin-ink:var(--r5-ink); --admin-muted:var(--r5-muted);
+ --admin-brand:var(--r5-accent); --admin-line:var(--r5-line);
+ color:var(--r5-ink); background:var(--r5-canvas);
+}
+.admin-shell .admin-aside { background:var(--r5-paper); color:var(--r5-ink); border-right:1px solid var(--r5-line); }
+.admin-shell .admin-aside .admin-brand,.admin-shell .admin-aside .admin-brand strong,.admin-shell .admin-nav-link { color:var(--r5-ink); }
+.admin-shell .admin-brand__mark { background:none; }
+.admin-shell .admin-aside .admin-brand small { color:var(--r5-accent); font-size:13px; font-weight:700; }
+.admin-shell .admin-nav-group h2,.admin-shell .admin-aside .admin-logout { color:var(--r5-muted); }
+.admin-shell .admin-nav-link { min-height:48px; border-radius:12px; }
+.admin-shell .admin-nav-link.active { background:var(--r5-purple); color:var(--r5-inverse); }
+.admin-shell .admin-nav-link:not(.active):hover { background:var(--r5-tint); color:var(--r5-accent); }
+.admin-shell .admin-header { background:var(--r5-paper); }
+.admin-shell .admin-main { background:var(--r5-canvas); }
+.admin-shell .dashboard-hero { padding:34px; border-radius:24px; min-height:200px; background:var(--r5-night) url('/r5/walk.svg') right center / auto 100% no-repeat; color:var(--r5-inverse); }
+.admin-shell .dashboard-hero>div:first-child { background:var(--r5-night); padding:12px; border-radius:16px; }
+.admin-shell .dashboard-hero-art { display:none; }
+.admin-shell .dashboard-hero h2,.admin-shell .dashboard-hero p,.admin-shell .dashboard-hero small { color:inherit; }
+.admin-shell .el-card { border-radius:18px; background:var(--r5-paper); }
+.admin-shell .r5-control { font-size:14px; min-height:44px; padding:9px 18px; }
+.login-page.login-page { min-height:100vh; padding:24px; display:block; background:var(--r5-paper); position:relative; }
+.login-page .login-topbar { position:absolute; top:28px; right:28px; width:auto; z-index:2; border:0; }
+.login-page .login-topbar .admin-brand,.login-page .login-footer,.login-page .login-card .admin-header__eyebrow { display:none; }
+.login-page .login-layout { width:100%; max-width:1600px; margin:auto; display:grid; gap:0; grid-template-columns:45% 1fr; min-height:calc(100vh - 48px); }
+.login-page .login-story { padding:clamp(26px,3.6vw,64px); display:block; margin:0; border-radius:28px; background:var(--r5-purple) url('/r5/login.svg') center / cover no-repeat; color:var(--r5-inverse); }
+.login-page .login-story::before,.login-page .login-story::after { display:none; }
+.login-page .login-story h2 { color:inherit; font-size:clamp(26px,3.2vw,50px); margin:42px 0 20px; max-width:none; line-height:1.3; }
+.login-page .login-story p { color:inherit; font-size:20px; }
+.login-lockup { display:flex; gap:12px; align-items:center; font-size:24px; line-height:1.25; }
+.login-lockup small { display:block; font-size:14px; }
+.login-page .login-form-panel { display:grid; place-items:center; padding:42px 18px; background:var(--r5-paper); }
+.login-page .login-card { background:transparent; width:min(420px,100%); padding:0; border:none; box-shadow:none; }
+.login-page .login-card h1 { font-size:clamp(28px,2.7vw,40px); color:var(--r5-ink); }
+.login-page .login-card input { min-height:54px; }
+.login-page .login-card .login-submit { border-radius:999px; min-height:54px; background:var(--r5-purple); }
+.login-page .login-help summary { cursor:pointer; color:var(--r5-accent); min-height:44px; line-height:44px; }
+@media(max-width:900px){
+ .login-page.login-page { padding:12px; }
+ .login-page .login-layout { grid-template-columns:1fr; }
+ .login-page .login-story { padding:26px; min-height:212px; }
+ .login-page .login-story h2 { margin:28px 0 8px; }
+ .login-page .login-topbar { border-radius:16px; padding:4px; background:var(--r5-paper); right:20px; top:22px; }
+ .admin-shell .dashboard-hero { background-image:none; }
+}
+.admin-shell .admin-aside__footer,.admin-shell .admin-aside__footer strong,.admin-shell .admin-aside__footer .text-button { color:var(--r5-ink); }
+.admin-shell .admin-aside__footer .admin-avatar { background:var(--r5-tint); color:var(--r5-accent); }
+.login-page .login-story { min-height:unset; }
+.login-page .login-card .login-submit { justify-content:center; gap:20px; }

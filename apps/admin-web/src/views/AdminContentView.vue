@@ -2,6 +2,7 @@
 import { confirmDiscard, useUnsavedChanges } from "../platform/unsaved";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
+import ReleaseSchedule from "../components/ReleaseSchedule.vue";
 import AdminReleasePanel from "../components/AdminReleasePanel.vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -78,8 +79,8 @@ const selectedVersionMissing = computed(
   () => Boolean(selectedContent.value && !selectedContent.value.versionId),
 );
 const selectedReviewReady = ref(false);
-const canWrite = computed(() => session.can("admin.content.write"));
-const canPublish = computed(() => session.can("admin.content.publish"));
+const canWrite = computed(() => session.can("admin.content.write") && session.can("content:write"));
+const canPublish = computed(() => session.can("admin.content.publish") && session.can("content:publish"));
 const canRollback = computed(() => session.can("admin.content.rollback"));
 const finalApproval = computed(() =>
   reviewTasks.value.some(
@@ -183,6 +184,7 @@ function isSelfReview(task: ReviewTaskProjection): boolean {
 function canDecide(task: ReviewTaskProjection): boolean {
   return (
     session.can(task.requiredPermission) &&
+    session.can(task.stage === "FINAL" ? "content:review:final" : "content:review:first") &&
     task.status === "PENDING" &&
     !isSelfReview(task)
   );
@@ -628,6 +630,7 @@ onMounted(() => {
       ></AdminPageIntro
     >
     <AdminReleasePanel />
+    <ReleaseSchedule id="schedules" />
 
     <el-alert
       v-if="viewState === 'permission'"

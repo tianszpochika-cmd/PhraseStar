@@ -92,7 +92,7 @@ export interface AssessmentReport {
 }
 
 export interface AssessmentSkipBaseline {
-  reportId: string
+  reportId: null
   sessionId: string
   requestedStartingLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | null
   confidence: 'UNVERIFIED'

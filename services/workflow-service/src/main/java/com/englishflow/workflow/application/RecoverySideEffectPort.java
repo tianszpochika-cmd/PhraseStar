@@ -14,7 +14,7 @@ public interface RecoverySideEffectPort {
                  String bearerToken);
 
     /** Outcome unknown. The owner call is idempotent on the recovery id, so a retry is safe. */
-    final class SideEffectUncertain extends RuntimeException {
+    class SideEffectUncertain extends RuntimeException {
         public SideEffectUncertain(String message) {
             super(message);
         }
@@ -22,5 +22,10 @@ public interface RecoverySideEffectPort {
         public SideEffectUncertain(String message, Throwable cause) {
             super(message, cause);
         }
+    }
+
+    /** The owner declined this attempt before processing, for example due to a rate limit. */
+    final class SideEffectDeferred extends SideEffectUncertain {
+        public SideEffectDeferred(String message) { super(message); }
     }
 }

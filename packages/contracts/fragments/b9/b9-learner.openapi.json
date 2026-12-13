@@ -1104,10 +1104,9 @@
         "required": [
           "targetId",
           "contentVersionId",
-          "contentEpoch",
-          "placementReportId"
+          "contentEpoch"
         ],
-        "description": "Server-verified placement pin. Only learning-service calls this after verifying the placement report; learners never self-pin content.",
+        "description": "Exactly one server-owned source: the assessed report or the explicit SKIPPED session. No client score, level or authority.",
         "properties": {
           "targetId": {
             "type": "integer",
@@ -1125,8 +1124,24 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "skippedSessionId": {
+            "type": "string",
+            "pattern": "^asess_[A-Za-z0-9._:-]{8,120}$"
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "placementReportId"
+            ]
+          },
+          {
+            "required": [
+              "skippedSessionId"
+            ]
+          }
+        ]
       },
       "B9TargetPinResult": {
         "type": "object",

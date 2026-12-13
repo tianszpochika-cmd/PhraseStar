@@ -19,5 +19,8 @@ const catalogEmpty = computed(() => facet.value.state === "empty" || (facet.valu
 useOfficialSeo({ title: t("official.v1.experience.pricing.seoTitle"), description: t("official.v1.experience.pricing.seoDescription"), path: "/pricing" });
 </script>
 <template>
+  <div>
+  <TrialLink />
   <CatalogView kind="pricing" :state="facet.state" :empty="catalogEmpty" :updated-at="facet.updatedAt" :plans="plans" :channels="[]" @retry="load" />
+  </div>
 </template>

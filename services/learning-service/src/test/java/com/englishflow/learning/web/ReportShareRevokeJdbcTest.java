@@ -69,6 +69,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @EnabledIfSystemProperty(named = "learning.report-share.jdbc.integration", matches = "true")
 class ReportShareRevokeJdbcTest {
+    private static final java.time.LocalDate DAY = java.time.LocalDate.parse("2026-10-14");
+    private static final String DIGEST = com.englishflow.learning.domain.LearningPeriodReport.previewDigest(
+            com.englishflow.learning.domain.LearningPeriodReport.compose("fixture", "DAILY", DAY,
+                    DAY.plusDays(1), java.util.List.of(), java.time.Instant.EPOCH));
+    private static final String PREVIEW = "\"" + DIGEST + "\"";
+
 
     static final String PROOF_SCOPE = "Spring CGLIB proxy; B25LearningJdbcController.revokeReportShare @Transactional; two JDBC connections";
 
@@ -281,7 +287,7 @@ class ReportShareRevokeJdbcTest {
 
             String[] winner = persistedShare(jdbc, owner, key);
             assertEquals(ref, winner[0]);
-            assertEquals("DAILY|EXPLICIT|2026-10-14", winner[1]);
+            assertEquals("DAILY|EXPLICIT|2026-10-14|" + DIGEST, winner[1]);
             assertTrue(winner[2].matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{6}"), winner[2]);
             Instant persisted = LocalDateTime.parse(winner[2].replace(' ', 'T')).toInstant(ZoneOffset.UTC);
             assertEquals(persisted.toString(), first.get("expiresAt"));
@@ -311,22 +317,22 @@ class ReportShareRevokeJdbcTest {
             assertEquals(1, affected);
             assertArrayEquals(winner, persistedShare(jdbc, owner, key));
 
-            Map<String, Object> replay = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", key);
+            Map<String, Object> replay = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", key, PREVIEW);
             assertEquals(first, replay);
             assertArrayEquals(winner, persistedShare(jdbc, owner, key));
 
             ResponseStatusException weekly = assertThrows(ResponseStatusException.class,
-                    () -> controller.issueReportShare(authentication(owner), "WEEKLY", "2026-10-14", key));
+                    () -> controller.issueReportShare(authentication(owner), "WEEKLY", "2026-10-14", key, PREVIEW));
             assertEquals(HttpStatus.CONFLICT, weekly.getStatusCode());
             assertEquals("idempotency key was used for a different report share", weekly.getReason());
             assertArrayEquals(winner, persistedShare(jdbc, owner, key));
             ResponseStatusException otherDay = assertThrows(ResponseStatusException.class,
-                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-12", key));
+                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-12", key, PREVIEW));
             assertEquals(HttpStatus.CONFLICT, otherDay.getStatusCode());
             assertEquals("idempotency key was used for a different report share", otherDay.getReason());
             assertArrayEquals(winner, persistedShare(jdbc, owner, key));
 
-            Map<String, Object> other = controller.issueReportShare(authentication(otherOwner), "DAILY", "2026-10-14", key);
+            Map<String, Object> other = controller.issueReportShare(authentication(otherOwner), "DAILY", "2026-10-14", key, PREVIEW);
             assertNotEquals(ref, other.get("ref"));
             assertEquals("ACTIVE", other.get("status"));
             assertEquals(String.valueOf(other.get("ref")), persistedShare(jdbc, otherOwner, key)[0]);
@@ -335,16 +341,16 @@ class ReportShareRevokeJdbcTest {
             String lower = "case-share-key-" + hex(4);
             String upper = lower.toUpperCase(Locale.ROOT);
             assertNotEquals(lower, upper);
-            Map<String, Object> lowerBody = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", lower);
-            Map<String, Object> upperBody = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", upper);
+            Map<String, Object> lowerBody = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", lower, PREVIEW);
+            Map<String, Object> upperBody = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", upper, PREVIEW);
             assertNotEquals(lowerBody.get("ref"), upperBody.get("ref"));
             assertEquals(String.valueOf(lowerBody.get("ref")), persistedShare(jdbc, owner, lower)[0]);
             assertEquals(String.valueOf(upperBody.get("ref")), persistedShare(jdbc, owner, upper)[0]);
 
             ResponseStatusException headerless = assertThrows(ResponseStatusException.class,
-                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", null));
+                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", null, PREVIEW));
             ResponseStatusException whitespace = assertThrows(ResponseStatusException.class,
-                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", "   "));
+                    () -> controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", "   ", PREVIEW));
             assertEquals(HttpStatus.BAD_REQUEST, headerless.getStatusCode());
             assertEquals("Idempotency-Key is required", headerless.getReason());
             assertEquals(HttpStatus.BAD_REQUEST, whitespace.getStatusCode());
@@ -361,7 +367,7 @@ class ReportShareRevokeJdbcTest {
             Map<String, Object> revoked = controller.revokeReportShare(authentication(owner), ref, "revoke-share-key-" + hex(4));
             assertEquals(ref, revoked.get("ref"));
             assertEquals("REVOKED", revoked.get("status"));
-            Map<String, Object> afterRevoke = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", key);
+            Map<String, Object> afterRevoke = controller.issueReportShare(authentication(owner), "DAILY", "2026-10-14", key, PREVIEW);
             assertEquals(first, afterRevoke);
             assertEquals("ACTIVE", afterRevoke.get("status"));
             assertEquals(Map.of("status", "REVOKED"), controller.readReportShare(ref));
@@ -392,7 +398,7 @@ class ReportShareRevokeJdbcTest {
     private static Map<String, Object> issue(B25LearningJdbcController controller, String owner, String reportType,
             String date, String key, CountDownLatch started) {
         started.countDown();
-        return controller.issueReportShare(authentication(owner), reportType, date, key);
+        return controller.issueReportShare(authentication(owner), reportType, date, key, PREVIEW);
     }
 
     private static void awaitTwoExclusiveRowLockWaits(String url, String user, String password, String schema)

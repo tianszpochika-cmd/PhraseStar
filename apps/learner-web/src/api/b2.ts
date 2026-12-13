@@ -320,7 +320,7 @@ export async function fetchSrsOverview(): Promise<LoopMastery> {
 }
 
 export async function fetchPlanCurrent(): Promise<LoopPlan> {
-  const response = await apiClient.get<unknown>('/learning/plan/current')
+  const response = await apiClient.get<unknown>('/learning/plans/current')
   const data = unwrap(response)
   const row = isRecord(data) ? data : {}
   return {

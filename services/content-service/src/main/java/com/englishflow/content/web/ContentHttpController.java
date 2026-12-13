@@ -23,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -168,6 +169,23 @@ public final class ContentHttpController {
         return envelope(data, headers, false);
     }
 
+    @PostMapping("/api/v1/content/learner/{contentCode}/study-pins")
+    public Envelope<Map<String, Object>> beginLesson(@PathVariable String contentCode,
+            @org.springframework.web.bind.annotation.RequestBody Map<String, Object> input,
+            Authentication authentication, @RequestHeader HttpHeaders headers) {
+        var learner = ContentHttpPrincipals.requireLearnerRead(authentication);
+        if (!learner.permissions().contains("learning.progress.write")) {
+            throw com.englishflow.content.domain.ContentOperationException.forbidden(
+                    "STUDY_PERMISSION_REQUIRED", "缺少学习权限。");
+        }
+        if (input.size() != 1 || !(input.get("version") instanceof Integer version)) {
+            throw com.englishflow.content.domain.ContentOperationException.badRequest(
+                    "PIN_INPUT_REQUIRED", "需要明确的课程版本。");
+        }
+        return envelope(releaseStudio.beginStudy(learner.subject(), contentCode, version,
+                headers.getFirst("Idempotency-Key")), headers, false);
+    }
+
     @GetMapping("/api/v1/content/learner/{contentCode}")
     public Envelope<Map<String, Object>> learnerContent(
             @PathVariable String contentCode,
@@ -177,7 +195,7 @@ public final class ContentHttpController {
         ContentHttpPrincipals.requireLearnerRead(authentication);
         ContentActor actor = principals.from(authentication);
         if (releaseStudio.owns(contentCode)) {
-            return envelope(releaseStudio.learnerRead(contentCode, versionPin)
+            return envelope(releaseStudio.readFor(actor.subjectId(), contentCode, versionPin)
                     .orElseThrow(() -> com.englishflow.content.domain.ContentOperationException.notFound(
                             "CONTENT_NOT_VISIBLE", "内容不存在或还不能学习。")), headers, false);
         }
@@ -200,7 +218,7 @@ public final class ContentHttpController {
         long revision = projections.stream().mapToLong(ContentReadService.CatalogEntry::projectionVersion).max().orElse(1L);
         List<Map<String, Object>> items = new ArrayList<>();
         projections.stream().map(ContentHttpController::card).forEach(items::add);
-        for (Map<String, Object> extra : releaseStudio.learnerCards()) {
+        for (Map<String, Object> extra : releaseStudio.catalogCards()) {
             boolean known = items.stream().anyMatch(item -> extra.get("contentCode").equals(item.get("contentCode")));
             if (!known) {
                 items.add(extra);

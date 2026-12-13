@@ -74,11 +74,11 @@ export function planVersionFromEnsure(value: unknown): number {
   return whole(source.planVersion) ?? whole(nested?.planVersion) ?? 0
 }
 
-/** A formal report id may ensure a plan. A skip baseline must not. */
-export function shouldEnsurePlan(input: { reportId?: string | null; resultKind?: string | null } | null): boolean {
+/** Accept either a formal report or the separate server-owned session of a user skip. */
+export function shouldEnsurePlan(input: { reportId?: string | null; skippedSessionId?: string | null; resultKind?: string | null } | null): boolean {
   const reportId = input?.reportId?.trim()
-  if (!reportId) return false
-  return input?.resultKind !== 'SKIPPED'
+  if (input?.resultKind === 'SKIPPED') return !reportId && /^asess_[a-zA-Z0-9]{8,120}$/.test(input.skippedSessionId ?? '')
+  return !!reportId && !input?.skippedSessionId
 }
 
 export function parsePlanTodayQueue(value: unknown): PlanTodayQueue {

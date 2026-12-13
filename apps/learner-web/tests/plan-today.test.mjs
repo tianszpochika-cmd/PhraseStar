@@ -23,6 +23,8 @@ for (const [name, api] of [['web', web], ['mobile', mobile]]) {
   test(`${name} ensures only a formal report and keeps a stable key`, () => {
     assert.equal(api.shouldEnsurePlan(null), false)
     assert.equal(api.shouldEnsurePlan({ reportId: 'rpt_1', resultKind: 'SKIPPED' }), false)
+    assert.equal(api.shouldEnsurePlan({ skippedSessionId: 'asess_12345678', resultKind: 'SKIPPED' }), true)
+    assert.equal(api.shouldEnsurePlan({ skippedSessionId: 'invalid', resultKind: 'SKIPPED' }), false)
     assert.equal(api.shouldEnsurePlan({ reportId: 'rpt_1' }), true)
     assert.equal(api.shouldEnsurePlan({ reportId: 'rpt_1', resultKind: 'ASSESSED' }), true)
     assert.equal(api.ensureIdempotencyKey('rpt_1'), 'plan-ensure-rpt_1')
@@ -91,6 +93,6 @@ test('both stores ensure from a formal report and replan with the read version',
   }
   assert.match(webApi, /'If-Match': String\(planVersion\)/)
   assert.match(mobileApi, /'If-Match': String\(planVersion\)/)
-  assert.match(webApi, /ensureIdempotencyKey\(placementReportId\)/)
-  assert.match(mobileApi, /ensureIdempotencyKey\(placementReportId\)/)
+  assert.match(webApi, /ensureIdempotencyKey\(source\)/)
+  assert.match(mobileApi, /ensureIdempotencyKey\(source\)/)
 })

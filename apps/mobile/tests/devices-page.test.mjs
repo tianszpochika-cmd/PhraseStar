@@ -1049,3 +1049,16 @@ test('English inline refresh failure uses page locale copy and never replays the
     page.dispose()
   }
 })
+
+test('rate limiting stops the batch, with a read-back before another attempt', async () => {
+  const page = loadDevicesPage({ kickout: async () => { throw apiError(429, 'limited') } })
+  try {
+    await page.lifecycle.show()
+    page.fixture.openBulkConfirm()
+    await page.fixture.confirmAndRevoke()
+    assert.equal(page.calls.kickout.length, 1)
+    assert.equal(page.fixture.outcome.value.limited, true)
+    assert.equal(page.fixture.outcome.value.unsent, 1)
+    assert.equal(page.fixture.outcome.value.kind, 'bulk-partial')
+  } finally { page.dispose() }
+})

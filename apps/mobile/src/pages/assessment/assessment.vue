@@ -8,6 +8,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRouter } from 'vue-router'
 // #endif
 import { onBackPress, onHide, onReady, onShow } from '@dcloudio/uni-app'
+import { revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
@@ -26,6 +27,7 @@ const session = useSessionStore()
 const pageRoot = ref<{ $el?: HTMLElement } | null>(null)
 const selectedKey = ref('')
 const startedAt = ref(Date.now())
+const planCopy = computed(()=>revisionText(mobileI18n.locale))
 const guidePending = ref(false)
 const guideChecked = ref(false)
 const startRequested = ref(false)
@@ -519,7 +521,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
         <text class="assessment-result-heading" role="heading" aria-level="2">{{ mobileT('assessment.unverified') }}</text>
         <text data-placement-card class="assessment-description">{{ mobileT('assessment.skippedDescription') }}</text>
         <text class="assessment-description">{{ report?.requestedStartingLevel ? copy('startingLevel', { level: report.requestedStartingLevel }) : mobileT('assessment.startingLevelUnknown') }}</text>
-        <view class="assessment-actions"><button id="assessment-skipped-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="requestLeave('today')">{{ mobileT('assessment.today') }}</button></view>
+        <view class="assessment-actions"><button id="assessment-skipped-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || store.ensuringPlan" @click="store.planNotice ? store.skipToPlan() : requestLeave('today')">{{ store.ensuringPlan ? planCopy.savingPlan : store.planNotice ? planCopy.retryPlan : mobileT('assessment.today') }}</button></view>
       </view>
 
       <view v-else-if="!entryRevalidating && report" id="assessment-report" class="assessment-result">
@@ -577,8 +579,10 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
               <view class="assessment-guide-point"><view class="assessment-guide-icon"><image class="assessment-icon assessment-icon--brand" :src="visualAssets.chart" mode="aspectFit" aria-hidden="true" /></view><view><text class="assessment-point-title">{{ mobileT('assessment.viewResult') }}</text><text class="assessment-description assessment-reason">{{ mobileT('assessment.resultDescription') }}</text></view></view>
             </view>
           </view>
-          <view class="assessment-tip"><image class="assessment-dot assessment-icon assessment-icon--ink" :src="visualAssets.dot" mode="aspectFit" aria-hidden="true" /><text class="assessment-description assessment-reason">{{ mobileT('assessment.quickStartUnavailable') }}</text></view>
+          <view class="assessment-tip"><image class="assessment-dot assessment-icon assessment-icon--ink" :src="visualAssets.dot" mode="aspectFit" aria-hidden="true" /><text class="assessment-description assessment-reason">{{ planCopy.skipHint }}</text></view>
         </view>
+        <button id="assessment-quick-start" class="assessment-button assessment-secondary" type="button" tabindex="0" :disabled="busy" @click="store.skipToPlan()">{{ planCopy.skip }}</button>
+        <text v-if="store.lastError" role="alert">{{ store.lastError }}</text>
         <view class="assessment-actions assessment-dock"><button id="assessment-start" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="begin">{{ mobileT('assessment.start') }}</button><button id="assessment-home" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('home')">{{ mobileT('assessment.home') }}</button></view>
       </view>
 

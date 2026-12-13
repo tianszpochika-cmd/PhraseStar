@@ -190,6 +190,24 @@ public final class LearningPeriodReport {
         return view;
     }
 
+    /** Strong validator for exactly the anonymous projection. Length framing
+     * keeps nulls, strings, numbers and embedded delimiters distinct. */
+    public static String previewDigest(Map<String, Object> report) {
+        try {
+            MessageDigest digester = MessageDigest.getInstance("SHA-256");
+            publicFields(report).forEach((key, value) -> {
+                String field = value == null ? "-" : (value instanceof Number ? "N" : "S") + value;
+                byte[] bytes = field.getBytes(StandardCharsets.UTF_8);
+                digester.update(key.getBytes(StandardCharsets.US_ASCII));
+                digester.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.length).array());
+                digester.update(bytes);
+            });
+            return HexFormat.of().formatHex(digester.digest());
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
     public static Map<String, Object> publicFields(Map<String, Object> report) {
         Map<String, Object> fields = new LinkedHashMap<>();
         for (String key : List.of("availability", "copy", "periodStart", "periodEndExclusive", "newItems",

@@ -30,6 +30,8 @@ public final class SupportController {
 
     private final SupportTicketService service;
     private It7ClosureStudio closureStudio;
+    @Autowired
+    private TicketCursorCodec ticketCursors;
 
     public SupportController(SupportTicketService service) {
         this.service = service;
@@ -63,13 +65,25 @@ public final class SupportController {
         if ("it7".equals(projection)) {
             return closureBoard(request);
         }
-        AdminPrincipal current = principal();
-        List<Map<String, Object>> items = service.list(current, includeAll).stream()
-                .map(SupportController::ticketView)
-                .toList();
+        AdminPrincipal current = requirePrincipal();
+        boolean all = request.getRequestURI().endsWith("/admin-ops/tickets");
+        if (!all && includeAll) {
+            throw new AdminOpsException("SUPPORT_SCOPE_DENIED", "learner scope required", 403, false);
+        }
+        String size = parameter(request, "pageSize");
+        if (size == null) size = parameter(request, "limit");
+        if (size != null && !size.matches("[1-9][0-9]{0,2}")) {
+            throw AdminOpsException.invalid("SUPPORT_PAGE_SIZE_INVALID", "invalid ticket page size");
+        }
+        int pageSize = size == null ? 20 : Integer.parseInt(size);
+        String after = ticketCursors.decode(current, all, parameter(request, "cursor"));
+        var page = service.page(current, all, after, pageSize);
+        boolean more = page.size() > pageSize;
+        String next = more ? ticketCursors.encode(current, all, page.get(pageSize - 1).ticketId()) : null;
+        List<Map<String, Object>> items = page.stream().limit(pageSize).map(SupportController::ticketView).toList();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("items", items);
-        data.put("nextCursor", null);
+        data.put("nextCursor", next);
         if (closureStudio != null) {
             It7ClosureStudio.Actor actor = current == null
                     ? It7ClosureStudio.Actor.anonymous()
@@ -83,12 +97,34 @@ public final class SupportController {
                 data.put("auditSharedWithLearner", false);
             }
         }
-        return AdminOpsHttpSupport.envelope(data, request);
+        var response = AdminOpsHttpSupport.envelope(data, request);
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("service", "admin-ops-service");
+        meta.put("schemaVersion", "admin-ops.api.v1");
+        meta.put("requestId", response.get("requestId"));
+        meta.put("traceId", AdminOpsHttpSupport.traceId(request));
+        meta.put("apiVersion", "v1");
+        meta.put("serverTime", java.time.Instant.now());
+        meta.put("hasMore", more);
+        meta.put("nextCursor", next);
+        meta.put("pageSize", pageSize);
+        response.put("meta", meta);
+        return response;
+    }
+
+    private static String parameter(HttpServletRequest request, String key) {
+        String[] values = request.getParameterValues(key);
+        if (values == null) return null;
+        if (values.length != 1 || values[0].isBlank()) {
+            throw AdminOpsException.invalid("SUPPORT_PAGE_INVALID", "invalid pagination parameter");
+        }
+        return values[0];
     }
 
     @GetMapping("/tickets/{ticketId}")
     public Map<String, Object> get(@PathVariable String ticketId, HttpServletRequest request) {
-        return AdminOpsHttpSupport.envelope(ticketView(service.get(principal(), ticketId)), request);
+        boolean staff = request.getRequestURI().contains("/admin-ops/tickets/");
+        return AdminOpsHttpSupport.envelope(ticketView(service.detail(requirePrincipal(), ticketId, staff)), request);
     }
 
     @PostMapping("/tickets/{ticketId}/transitions/prepare")

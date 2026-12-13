@@ -31,7 +31,7 @@ export function parseB13AuditPage(response: unknown): B13AuditPage {
 
 export const B13_ADMIN_PATHS = {
   orders: '/admin/ops/commerce/orders?limit=50',
-  tickets: '/admin/ops/tickets?limit=50&includeAll=true',
+  tickets: '/admin/ops/tickets?pageSize=50&includeAll=true',
   metrics: '/admin/ops/metrics?limit=50',
   commands: '/admin/ops/commands',
   prepareCommand: '/admin/ops/commands/prepare',

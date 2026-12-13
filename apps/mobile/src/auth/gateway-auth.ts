@@ -168,12 +168,19 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       }))
     },
     async register(input) {
-      return parseTokenPair(await mobileIamAuthClient.request('/auth/register', {
+      // A reply can be lost after IAM commits. Retry transport loss once in memory.
+      const key = authIdempotencyKey('register')
+      const send = () => mobileIamAuthClient.request('/auth/register', {
         method: 'POST',
         data: input,
-        header: { 'Idempotency-Key': authIdempotencyKey('register') },
+        header: { 'Idempotency-Key': key },
         skipAuthRetry: true,
-      }))
+      })
+      const raw = await send().catch(error => {
+        if (!(error instanceof MobileApiError && error.status === 0)) throw error
+        return send()
+      })
+      return parseTokenPair(raw)
     },
     async requestPasswordReset(input) {
       await mobileIamAuthClient.request('/auth/password-reset/request', {

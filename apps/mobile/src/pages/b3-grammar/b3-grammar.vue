@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -268,6 +269,7 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
     <image class="grammar-glow" :src="glowSrc" mode="scaleToFill" aria-hidden="true" />
     <MobilePageHeader page="b3-grammar" compact :title="grammarT('navTitle')" :back-icon-src="grammarAssets.chevronBack" :show-settings="false" />
+      <StudyEntry kind="grammar" />
     <view class="grammar-scroll">
       <view v-if="status === 'loading'" class="grammar-skeleton" role="status"><text>{{ grammarT('loading') }}</text><view class="grammar-skeleton-block"/><view class="grammar-skeleton-block"/></view>
       <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry">{{ grammarT('back') }}</button></view>

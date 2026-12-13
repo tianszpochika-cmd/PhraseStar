@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { onHide, onShow } from '@dcloudio/uni-app'
+import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
@@ -31,6 +32,8 @@ const { experienceStyle, experienceMotion } = useMobileExperience()
 const store = useLearnerContentStore()
 const session = useSessionStore()
 const practiceTaskId = ref('')
+let requestedTask=''
+if(typeof onLoad==='function')onLoad((params)=>{requestedTask=typeof params?.practice==='string'?params.practice:''})
 let pageEpoch = 0
 let visible = false
 let activeEntry: { epoch: number; promise: Promise<void> } | null = null
@@ -103,6 +106,10 @@ async function enterToday(runEpoch: number): Promise<void> {
       if (leaveRoute() || !visible || runEpoch !== pageEpoch) return
       if (!allowed) return
       await store.loadHome()
+      if (requestedTask && visible && runEpoch===pageEpoch && dueRows.value.some(r=>r.practiceTaskId===requestedTask)) {
+        practiceTaskId.value=requestedTask
+        requestedTask=''
+      }
     })(),
   }
   activeEntry = entry
@@ -158,6 +165,7 @@ function taskMeta(task: MobileTask): string {
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" compact :title="todayT('navTitle')" :back-icon-src="frame.chev" :show-settings="false" />
+      <StudyEntry kind="pending" /><StudyEntry kind="word" />
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
         <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"

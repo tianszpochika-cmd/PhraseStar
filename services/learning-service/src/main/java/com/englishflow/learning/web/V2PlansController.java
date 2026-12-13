@@ -53,8 +53,7 @@ import tools.jackson.databind.ObjectMapper;
 /**
  * Plan wiring ("定级完成自动 pin 定级内容", ADR-0027).
  *
- * <p>POST /api/v1/learning/plans:ensure takes only a placement report
- * pointer. The server verifies the report with assessment-service, pins the
+ * <p>POST /api/v1/learning/plans:ensure takes a formal report or a skipped session pointer. The server verifies the report with assessment-service, pins the
  * verified content onto the learner target, creates (or replays) the domain
  * plan, assembles the immutable planning input, and projects B25-today facts.
  * The client auto-calls this right after placement completes; a future Kafka
@@ -107,21 +106,24 @@ public class V2PlansController {
         requireKey(idempotencyKey);
         String reportId = body != null && body.get("placementReportId") instanceof String text
                 && !text.isBlank() ? text : null;
-        if (reportId == null || reportId.length() > 128) {
-            throw unprocessable("placementReportId is required");
+        String skipped = body != null && body.get("skippedSessionId") instanceof String value ? value : null;
+        if (body == null || body.size() != 1 || (reportId == null) == (skipped == null)
+                || reportId != null && !reportId.matches("[a-zA-Z0-9._:-]{4,128}")) {
+            throw unprocessable("one placement source is required");
         }
         LearningPrincipalContext principal = context(authentication, verified);
         String bearer = BearerTokens.current(authentication);
         if (bearer == null) throw unavailable("verified caller JWT is required");
         LearningRequestMetadata metadata = metadata(headers);
 
-        PlacementPins pins = reports.verify(reportId, bearer);
+        PlacementPins pins = skipped == null ? reports.verify(reportId, bearer) : reports.verifySkipped(skipped, bearer);
         // Pin first: the target adapter reads the learner-served pin, so the
         // verified pin must land before any target resolution. The pin writer
         // refuses unknown or mismatched targets; the values below all come
         // from the verified report.
         try {
-            pinWriter.pinTarget(bearer, idempotencyKey, pins.targetId(),
+            if (skipped != null) pinWriter.pinSkipped(bearer, idempotencyKey, pins.targetId(), pins);
+            else pinWriter.pinTarget(bearer, idempotencyKey, pins.targetId(),
                     pins.contentVersionId(), pins.contentEpoch(), pins.reportId());
         } catch (IllegalStateException missing) {
             throw unprocessable("learner target is not available");
@@ -224,8 +226,8 @@ public class V2PlansController {
             }
             return ResponseEntity.ok(Map.of("data", replayReceipt(receipts.getFirst().get("result_json"))));
         }
-        List<Map<String, Object>> plans = jdbc.query(
-                "SELECT plan_id, plan_version, status FROM b25_learning_plan WHERE principal_id = ? AND tenant_id = ?",
+        List<Map<String, Object>> activePlans = jdbc.query(
+                "SELECT plan_id, plan_version, status FROM b25_learning_plan WHERE principal_id = ? AND tenant_id = ? FOR UPDATE",
                 (rs, rowNum) -> {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("plan_id", rs.getString("plan_id"));
@@ -233,14 +235,53 @@ public class V2PlansController {
                     row.put("status", rs.getString("status"));
                     return row;
                 }, subject, TENANT);
-        if (plans.isEmpty()) {
+        if (activePlans.isEmpty()) {
             throw unprocessable("learner plan is not available");
         }
-        Map<String, Object> current = plans.getFirst();
+        Map<String, Object> current = activePlans.getFirst();
         long planVersion = current.get("plan_version") instanceof Number number ? number.longValue() : 0L;
         if (planVersion != baseVersion) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "plan version is stale");
         }
+        String planKey = String.valueOf(current.get("plan_id"));
+        if (!"ACTIVE".equals(current.get("status")) || !planKey.matches("plan-[0-9]+")) {
+            throw unprocessable("no active plan to reschedule");
+        }
+        long planId = positiveLong(planKey.substring(5), "planId");
+        Map<String, Object> prior = latestInput(subject, planId);
+        LearningPrincipalContext principal = context(authentication, verified);
+        String bearer = BearerTokens.current(authentication);
+        if (!(prior.get("placementBaseline") instanceof Map<?, ?> baseline)) {
+            throw unprocessable("pinned placement is unavailable");
+        }
+        PlacementPins pins = "SKIPPED".equals(baseline.get("resultKind"))
+                ? reports.verifySkipped(String.valueOf(baseline.get("placementSessionId")), bearer)
+                : reports.verify(String.valueOf(baseline.get("reportId")), bearer);
+        if (positiveLong(prior.get("contentVersionId"), "pinned content") != pins.contentVersionId()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "previous plan content changed");
+        }
+        long targetId = targets.activeTargetId(bearer, pins.contentVersionId());
+        if ("SKIPPED".equals(pins.resultKind())) {
+            pinWriter.pinSkipped(bearer, idempotencyKey, targetId, pins);
+        } else {
+            pinWriter.pinTarget(bearer, idempotencyKey, targetId, pins.contentVersionId(), pins.contentEpoch(), pins.reportId());
+        }
+        LearnerTargetSnapshot target = targets.findTarget(principal, targetId)
+                .orElseThrow(() -> unprocessable("the current target is unavailable"));
+        if (target.contentVersionId() != pins.contentVersionId()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "target content changed");
+        }
+        var facts = profiles.read(bearer);
+        long rights = contents.findLearnerSnapshot(principal, pins.contentVersionId())
+                .map(snapshot -> snapshot.rightsStateVersion())
+                .orElseThrow(() -> unavailable("plan content snapshot is unavailable"));
+        LearningPlan revised = plans.reviseBudget(principal, planId, target, baseVersion + 1);
+        AssembledPlanView assembled = PlanningInputAssembler.assemble(pins, target, facts.profileVersion(),
+                facts.preferenceVersion(), facts.contentLocale(), facts.weeklyStudyDays(), revised, rights,
+                subject, TENANT, adultGate(authentication), consentState(authentication), Instant.now());
+        String newExplanation = PlanDayFacts.explanation(target.goalCode(), revised.dailyQuotaMinutes(), pins.resultKind());
+        saveInputSnapshot(subject, target, revised, assembled, newExplanation);
+        long inputVersion = positiveLong(latestInput(subject, planId).get("pinVersion"), "pinVersion");
         Integer preserved = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM b25_learning_srs_state
                  WHERE principal_id = ? AND tenant_id = ? AND (review_count > 0 OR stage <> 'NEW')
@@ -252,9 +293,9 @@ public class V2PlansController {
                 """, subject, TENANT);
         int bumped = jdbc.update("""
                 UPDATE b25_learning_plan
-                   SET plan_version = plan_version + 1
+                   SET plan_version = plan_version + 1, target_minutes = ?
                  WHERE principal_id = ? AND tenant_id = ? AND plan_version = ?
-                """, subject, TENANT, baseVersion);
+                """, revised.dailyQuotaMinutes(), subject, TENANT, baseVersion);
         if (bumped != 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "plan version is stale");
         }
@@ -263,6 +304,8 @@ public class V2PlansController {
         data.put("planVersion", baseVersion + 1L);
         data.put("replayed", false);
         data.put("rescheduledCount", rescheduled);
+        data.put("targetMinutes", revised.dailyQuotaMinutes());
+        data.put("planInputVersion", inputVersion);
         data.put("preservedCompletedCount", preserved == null ? 0 : preserved);
         String explanation = latestExplanation(subject);
         if (!explanation.isBlank()) {
@@ -280,12 +323,27 @@ public class V2PlansController {
         return ResponseEntity.ok(Map.of("data", data));
     }
 
+    private Map<String, Object> latestInput(String subject, long planId) {
+        var rows = jdbc.queryForList("""
+                SELECT input_json FROM learning_plan_input_snapshot
+                WHERE tenant_id = ? AND principal_id = ? AND plan_id = ?
+                ORDER BY pin_version DESC LIMIT 1
+                """, TENANT, subject, planId);
+        if (rows.isEmpty()) throw unprocessable("plan input is missing");
+        try {
+            return mapper.readValue(String.valueOf(rows.getFirst().get("input_json")),
+                    new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
+        } catch (RuntimeException invalid) {
+            throw unavailable("plan input is unreadable");
+        }
+    }
+
     private boolean saveInputSnapshot(String subject, LearnerTargetSnapshot target,
                                       LearningPlan plan, AssembledPlanView assembled, String explanation) {
         List<Map<String, Object>> existing = jdbc.queryForList("""
                 SELECT pin_version, pin_digest FROM learning_plan_input_snapshot
-                 WHERE tenant_id = ? AND principal_id = ? AND target_id = ? AND content_version_id = ?
-                """, TENANT, subject, target.targetId(), target.contentVersionId());
+                 WHERE tenant_id = ? AND principal_id = ? AND plan_id = ? AND content_version_id = ?
+                """, TENANT, subject, plan.planId(), target.contentVersionId());
         List<PlanInputHistory.Existing> rows = new ArrayList<>();
         for (Map<String, Object> row : existing) {
             long version = row.get("pin_version") instanceof Number number ? number.longValue() : 0L;
@@ -305,11 +363,17 @@ public class V2PlansController {
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(6))
                     """, TENANT, subject, target.targetId(), target.contentVersionId(), plan.contentEpoch(),
                     plan.planId(), assembled.pinId(), pinVersion, assembled.pinDigest(),
-                    assembled.watermark(), json(assembled.planningInput()), explanation);
+                    assembled.watermark(), json(withVersion(assembled.planningInput(), pinVersion)), explanation);
         } catch (DuplicateKeyException conflict) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "plan input snapshot is immutable");
         }
         return false;
+    }
+
+    private static Map<String, Object> withVersion(Map<String, Object> source, long version) {
+        Map<String, Object> result = new LinkedHashMap<>(source);
+        result.put("pinVersion", version);
+        return result;
     }
 
     private static String resultKind(AssembledPlanView assembled) {

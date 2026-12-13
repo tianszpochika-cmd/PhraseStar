@@ -66,7 +66,9 @@ public final class TargetPinController {
                 ? number.longValue() : badLong("contentEpoch must be non-negative");
         String reportId = body.get("placementReportId") instanceof String text && !text.isBlank()
                 && text.length() <= 128 ? text : null;
-        if (reportId == null) throw bad("placementReportId is required");
+        boolean skipped = body.get("skippedSessionId") instanceof String session
+                && session.matches("asess_[a-zA-Z0-9]{8,120}");
+        if ((reportId != null) == skipped || body.size() != 4) throw bad("one verified placement source is required");
         TargetPinService.TargetPin before = pins.findPin(principal.subject()).orElse(null);
         TargetPinService.TargetPin pinned;
         try {

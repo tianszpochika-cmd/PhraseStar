@@ -132,6 +132,7 @@ export interface B10ReportWeakness {
 export interface LearningPeriodView {
   availability: string
   copy: string
+  previewDigest?: string
   periodStart: string
   periodEndExclusive: string
   learningDayZone: string

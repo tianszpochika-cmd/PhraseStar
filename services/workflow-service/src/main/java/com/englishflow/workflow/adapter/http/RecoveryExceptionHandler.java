@@ -33,8 +33,9 @@ public class RecoveryExceptionHandler {
     @ExceptionHandler(com.englishflow.workflow.application.RecoverySideEffectPort.SideEffectUncertain.class)
     public ProblemDetail onUncertain(com.englishflow.workflow.application.RecoverySideEffectPort.SideEffectUncertain error) {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, error.getMessage());
-        detail.setTitle("recovery side effect outcome unknown");
-        detail.setProperty("code", "RECOVERY_EFFECT_UNCERTAIN");
+        boolean retry = error instanceof com.englishflow.workflow.application.RecoverySideEffectPort.SideEffectDeferred;
+        detail.setTitle(retry ? "retry recovery later" : "recovery side effect outcome unknown");
+        detail.setProperty("code", retry ? "RECOVERY_EFFECT_DEFERRED" : "RECOVERY_EFFECT_UNCERTAIN");
         detail.setProperty("retryable", true);
         return detail;
     }

@@ -79,10 +79,21 @@ class AttemptBindingWorkloadPepTest {
             exchange.getResponseBody().write(body);
             exchange.close();
         });
+        server.createContext("/api/v1/iam/principal/me", exchange -> {
+            byte[] body = """
+                    {"data":{"principalId":"learner-1","tenantId":"platform","sessionId":"test-session",
+                    "deviceId":"test-device","status":"ACTIVE","consentState":{"accepted":true}}}
+                    """.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
         server.start();
 
         context = new AnnotationConfigApplicationContext();
         context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("pep", Map.of(
+                "IAM_SERVICE_BASE_URL", "http://127.0.0.1:" + server.getAddress().getPort(),
                 "security.resource-server.enabled", "true",
                 "security.resource-server.issuer-uri", ISSUER,
                 "security.resource-server.jwk-set-uri",
@@ -243,6 +254,8 @@ class AttemptBindingWorkloadPepTest {
                 .notBeforeTime(Date.from(now))
                 .expirationTime(Date.from(now.plusSeconds(300)))
                 .jwtID("access-jti")
+                .claim("session_id", "test-session").claim("device_id", "test-device")
+                .claim("consent_state", "GRANTED")
                 .claim("token_type", "access")
                 .claim("scope", scope)
                 .claim("permissions", permissions)

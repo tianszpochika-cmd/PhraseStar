@@ -1796,6 +1796,23 @@
         "defaultStatus": "UNAVAILABLE",
         "projections": [
           {
+            "projectionId": "admin-recovery.recent",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/recovery/recoveries",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "workflow-service",
+            "targetUriConfig": "gateway.workflow.workflow-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/workflow/recoveries",
+            "controllerEvidence": {
+              "sourcePath": "services/workflow-service/src/main/java/com/englishflow/workflow/adapter/http/ManualRecoveryController.java",
+              "requestMapping": "/internal/v1/workflow/recoveries"
+            }
+          },
+          {
             "projectionId": "admin-recovery.recovery-request",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/admin/recovery/recoveries",
@@ -1807,6 +1824,23 @@
             "targetUriConfig": "gateway.workflow.workflow-base-url",
             "pathStrategy": "REWRITE_PATH",
             "targetPathTemplate": "/internal/v1/workflow/recoveries",
+            "controllerEvidence": {
+              "sourcePath": "services/workflow-service/src/main/java/com/englishflow/workflow/adapter/http/ManualRecoveryController.java",
+              "requestMapping": "/internal/v1/workflow/recoveries"
+            }
+          },
+          {
+            "projectionId": "admin-recovery.recovery-detail",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/recovery/recoveries/{recoveryId}",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "workflow-service",
+            "targetUriConfig": "gateway.workflow.workflow-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/workflow/recoveries/{recoveryId}",
             "controllerEvidence": {
               "sourcePath": "services/workflow-service/src/main/java/com/englishflow/workflow/adapter/http/ManualRecoveryController.java",
               "requestMapping": "/internal/v1/workflow/recoveries"
@@ -2810,6 +2844,23 @@
             }
           },
           {
+            "projectionId": "content-domain.start-lesson",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/content/learner/{contentCode}/study-pins",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/content/learner/{contentCode}/study-pins",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/ContentHttpController.java",
+              "requestMapping": "/api/v1/content/learner/{contentCode}/study-pins"
+            }
+          },
+          {
             "projectionId": "content-domain.learner-content",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/content/learner/{contentCode}",
@@ -3198,6 +3249,23 @@
             "controllerEvidence": {
               "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/B25LearningJdbcController.java",
               "requestMapping": "/internal/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.current-plan-v2",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/plans/current",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/plans/current",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/V2LearningController.java",
+              "requestMapping": "/api/v1/learning"
             }
           },
           {
@@ -3690,6 +3758,23 @@
             "targetPathTemplate": "/internal/v1/assessment/daily-stream",
             "controllerEvidence": {
               "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B25AssessmentJdbcController.java",
+              "requestMapping": "/internal/v1/assessment"
+            }
+          },
+          {
+            "projectionId": "assessment-domain.study-rounds",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/study-rounds",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/study-rounds",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B10AssessmentJdbcController.java",
               "requestMapping": "/internal/v1/assessment"
             }
           },

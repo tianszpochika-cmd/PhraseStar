@@ -530,7 +530,7 @@ export type B2AnswerResult = { requestId: string; exerciseId: number; accepted: 
 /**
  * Generated from the contract source.
  */
-export type B2Report = { reportId: number; reportType: "EXAM_DIAGNOSTIC" | "DAILY" | "WEEKLY"; status: "GENERATING" | "READY" | "PARTIAL" | "FAILED"; score?: number | null; reportedMaxScore?: number | null; percentile?: number | null; cohortCount?: number | null; calculationVersion: string; metrics?: Record<string, never>; evidence?: ReadonlyArray<Record<string, never>>; explanation?: Record<string, never>; };
+export type B2Report = { reportId: number; reportType: "EXAM_DIAGNOSTIC" | "DAILY" | "WEEKLY"; status: "GENERATING" | "READY" | "PARTIAL" | "FAILED"; score?: number | null; reportedMaxScore?: number | null; percentile?: number | null; cohortCount?: number | null; calculationVersion: string; metrics?: Record<string, never>; evidence?: ReadonlyArray<Record<string, never>>; explanation?: Record<string, never>; period?: { previewDigest?: string; }; };
 
 /**
  * Generated from the contract source.
@@ -895,7 +895,7 @@ export type B3DictionaryEntry = { tokenId: string; lemma: string; partOfSpeech?:
 /**
  * Generated from the contract source.
  */
-export type B3ReadingQuestion = { questionId: B3Id; questionType: "MAIN_IDEA" | "DETAIL" | "INFERENCE" | "VOCABULARY"; stemText: string; options: ReadonlyArray<{ optionCode: string; label: string; }>; contentVersionId: B3Id; };
+export type B3ReadingQuestion = { evidenceBlockId?: string; questionId: B3Id; questionType: "MAIN_IDEA" | "DETAIL" | "INFERENCE" | "VOCABULARY"; stemText: string; options: ReadonlyArray<{ optionCode: string; label: string; }>; contentVersionId: B3Id; };
 
 /**
  * Generated from the contract source.
@@ -1265,7 +1265,7 @@ export type B8PermissionsResponse = { permissions: ReadonlyArray<string>; roles:
 /**
  * 内容版本的只读摘要。canonical 持久状态只有 DRAFT、IN_REVIEW、APPROVED、PUBLISHED、ARCHIVED；UNPUBLISHED 和 ROLLED_BACK 仅为旧 v1 响应的 deprecated compatibility aliases，新实现不得产生。
  */
-export type B9ContentVersionSummary = { contentVersionId: B9ContentVersionId; versionNumber: number; status: "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "UNPUBLISHED" | "ROLLED_BACK" | "ARCHIVED"; contentHash: string; sourceCode?: string; licenseCode?: string; createdAt: B9DateTime; publishedAt?: B9DateTime; };
+export type B9ContentVersionSummary = { contentVersionId: B9ContentVersionId; versionNumber: number; status: "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "UNPUBLISHED" | "ROLLED_BACK" | "ARCHIVED"; contentHash: string; sourceCode?: string; licenseCode?: string; createdAt: B9DateTime; publishedAt?: B9DateTime; stateVersion?: B9StateVersion; };
 
 /**
  * Generated from the contract source.
@@ -4003,9 +4003,9 @@ export type PlacementBankSealedSnapshot = { bankCode: "P1_PLACEMENT_V1"; content
 export type PlacementBankSealedItem = { itemId: B10Int64Id; itemCode: string; itemType: "VOCABULARY" | "GRAMMAR" | "READING" | "LISTENING"; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING" | "LISTENING"; displayOrder: number; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption, ...Array<B10ContentItemOption>]; contentVersionId: B10Int64Id; };
 
 /**
- * Server-verified placement pin. Only learning-service calls this after verifying the placement report; learners never self-pin content.
+ * Exactly one server-owned source: the assessed report or the explicit SKIPPED session. No client score, level or authority.
  */
-export type B9TargetPinRequest = { targetId: number; contentVersionId: number; contentEpoch: number; placementReportId: string; };
+export type B9TargetPinRequest = { targetId: number; contentVersionId: number; contentEpoch: number; placementReportId?: string; skippedSessionId?: string; } & ({ placementReportId: string; } | { skippedSessionId: string; });
 
 /**
  * Generated from the contract source.
@@ -4028,9 +4028,9 @@ export type PlacementBankPlanItems = { bankCode: "P1_PLACEMENT_V1"; contentVersi
 export type PlacementBankPlanSeed = { itemId: B10Int64Id; itemCode: string; itemType: "VOCABULARY" | "GRAMMAR" | "READING" | "LISTENING"; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING" | "LISTENING"; displayOrder: number; practiceRef?: B10PracticeRef; };
 
 /**
- * The client supplies only a placement report pointer; target, placement, content and plan facts are all server-derived and verified.
+ * Exactly one server-owned source: the assessed report or the explicit SKIPPED session. No client score, level or authority.
  */
-export type B10EnsurePlanRequest = { placementReportId: string; };
+export type B10EnsurePlanRequest = { placementReportId?: string; skippedSessionId?: string; } & ({ placementReportId: string; } | { skippedSessionId: string; });
 
 /**
  * Ensured plan with its immutable planning input. planningInput/plan are present exactly when status is ACTIVE; EMPTY carries neither (honest empty, not a plan).
@@ -4090,7 +4090,7 @@ export type B10PlanReplanRequest = { baseStateVersion: number; confirmImpact: tr
 /**
  * Generated from the contract source.
  */
-export type B10PlanReplanResult = { planId: string; planVersion: number; replayed: boolean; rescheduledCount: number; preservedCompletedCount: number; explanation?: string; };
+export type B10PlanReplanResult = { planId: string; planVersion: number; replayed: boolean; rescheduledCount: number; preservedCompletedCount: number; explanation?: string; targetMinutes?: number; planInputVersion?: number; };
 
 /**
  * Server-published first-consent document. iam-service owns the exact UTF-8 body bytes and documentDigest. The client validates the type-purpose pair against the canonical set on B8PrincipalResponse.publishedConsentDocuments: TERMS with ACCOUNT_TERMS, PRIVACY with PRIVACY_NOTICE, and ADULT_LEARNING with ADULT_LEARNING_ELIGIBILITY. Each type and each purpose appears once in that array.
@@ -4191,6 +4191,36 @@ export type B10VerifiedPracticeAssignment = { targetId: string; sessionId: strin
  * Generated from the contract source.
  */
 export type B10VerifiedPracticeReceipt = { status: "COMPLETED" | "PASSED" | "RETRY_REQUIRED"; scoreBucket: "FULL" | "ZERO"; sourceAssessmentAttemptId: B10AttemptId; replayed: boolean; completedAt: B10DateTime; itemId?: string; mistakeId?: string; relation?: string; effectiveQuality?: number; stateVersion?: B10StateVersion; stage?: string; algorithmVersion?: string; dueAt?: B10DateTime; };
+
+/**
+ * Latest private draft and server-calculated actions. Only for kind=RELEASE. Review progress is distinct from catalogue visibility.
+ */
+export type B9ReleaseWorkspaceItem = { contentCode: string; title: string; body: string; versionNumber: number; stateVersion: number; status: string; catalogState: string; reviewMode: "DUAL" | "SIMPLE"; reviewRecords: number; gaps: ReadonlyArray<string>; allowedActions: ReadonlyArray<"EDIT" | "SUBMIT" | "REVIEW_L1" | "REVIEW_L2" | "PUBLISH" | "SYNC" | "UNPUBLISH" | "FORCE_OFFLINE">; liveVersion?: { versionNumber: number; title: string; body: string; }; previousPublication?: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10StudyReceipt = { contentCode: string; contentVersionId: number; itemId: number; scoreBucket: "FULL" | "ZERO"; attemptId: string; optionId: string; submissionId: string; first: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10StudyReceipts = { items: ReadonlyArray<B10StudyReceipt>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10CurrentPlanSummary = { planId?: string; status: "EMPTY" | "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED"; planVersion: number; targetMinutes: number; dailyBudgetMinutes: number; explanation?: string; planningInputPinVersion?: number; resultKind?: "SKIPPED" | "ASSESSED"; baselineConfidence?: string; updatedAt?: string; tasks: ReadonlyArray<{ itemId: string; arrangement: string; stage?: string; dueAt?: string; practiceTaskId?: string; practiceRef?: Record<string, never>; }>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10SkippedStart = { sessionId: string; resultKind: "SKIPPED"; status: "SKIPPED"; baselineSource: "USER_SKIP"; confidence: "UNVERIFIED"; coverage: 0; aggregateScore: null; referenceLevel: null; recordedAt: string; requestedStartingLevel?: Record<string, never>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B9StudyPinRequest = { version: number; };
 
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
@@ -4461,7 +4491,7 @@ export interface ApiOperationRegistry {
   getB9OfficialSiteProjection: { method: "GET"; path: "/api/v1/public/site/projection"; request: never; response: ApiSuccessEnvelope & { data: B9PublicSiteProjection; }; idempotent: false };
   listB9LearnerContentCatalog: { method: "GET"; path: "/api/v1/content/learner/catalog"; request: never; response: ApiCursorPageEnvelope & { data: ReadonlyArray<B9PublicContentCard>; }; idempotent: false };
   getB9LearnerContentProjection: { method: "GET"; path: "/api/v1/content/learner/{contentCode}"; request: never; response: ApiSuccessEnvelope & { data: B9LearnerContentProjection; }; idempotent: false };
-  listB9AdminContentStates: { method: "GET"; path: "/api/v1/admin/content-commands"; request: never; response: ApiCursorPageEnvelope & { data: ReadonlyArray<B9AdminContentState>; }; idempotent: false };
+  listB9AdminContentStates: { method: "GET"; path: "/api/v1/admin/content-commands"; request: never; response: ApiCursorPageEnvelope & ({ data: ReadonlyArray<B9AdminContentState | B9ReleaseWorkspaceItem>; }); idempotent: false };
   submitB9ContentCommand: { method: "POST"; path: "/api/v1/admin/content-commands"; request: B9ContentCommandRequest; response: ApiSuccessEnvelope & { data: B9ContentCommandAccepted; }; idempotent: true };
   getB9AdminContentState: { method: "GET"; path: "/api/v1/admin/content-commands/{contentCode}"; request: never; response: ApiSuccessEnvelope & { data: B9AdminContentState; }; idempotent: false };
   getB9InternalPublicProjection: { method: "GET"; path: "/internal/v1/content/public-projections/{projectionKey}"; request: never; response: B9InternalPublicProjectionResponse; idempotent: false };
@@ -4605,9 +4635,9 @@ export interface ApiOperationRegistry {
   createB10PlacementSession: { method: "POST"; path: "/api/v1/assessment/placement/sessions"; request: never; response: ApiSuccessEnvelope & { data: B10PlacementSession; }; idempotent: true };
   getB10PlacementSession: { method: "GET"; path: "/api/v1/assessment/placement/sessions/{sessionId}"; request: never; response: ApiSuccessEnvelope & { data: B10PlacementSession; }; idempotent: false };
   submitB10PlacementResponse: { method: "POST"; path: "/api/v1/assessment/placement/sessions/{sessionId}/responses"; request: B10PlacementResponseSubmitRequest; response: ApiSuccessEnvelope & { data: B10PlacementResponseReceipt; }; idempotent: true };
-  createB10PlacementSkipBaseline: { method: "POST"; path: "/api/v1/assessment/placement/baselines/skip"; request: B10PlacementSkipBaselineRequest; response: ApiSuccessEnvelope & { data: B10PlacementResult; }; idempotent: true };
+  createB10PlacementSkipBaseline: { method: "POST"; path: "/api/v1/assessment/placement/baselines/skip"; request: B10PlacementSkipBaselineRequest; response: ApiSuccessEnvelope & { data: B10SkippedStart; }; idempotent: true };
   getB10PlacementReport: { method: "GET"; path: "/api/v1/assessment/placement/reports/{reportId}"; request: never; response: ApiSuccessEnvelope & { data: B10PlacementReport; }; idempotent: false };
-  getB10LearningPlan: { method: "GET"; path: "/api/v1/learning/plans/current"; request: never; response: ApiSuccessEnvelope & { data: B10LearningPlan; }; idempotent: false };
+  getB10LearningPlan: { method: "GET"; path: "/api/v1/learning/plans/current"; request: never; response: ApiSuccessEnvelope & ({ data: B10LearningPlan | B10CurrentPlanSummary; }); idempotent: false };
   getB10LearningToday: { method: "GET"; path: "/api/v1/learning/today"; request: never; response: ApiSuccessEnvelope & { data: B10TodayLearningPlan; }; idempotent: false };
   reorderB10LearningPlan: { method: "POST"; path: "/api/v1/learning/plans/reorder"; request: B10PlanReorderRequest; response: ApiSuccessEnvelope & { data: B10PlanReorderResult; }; idempotent: true };
   completeB10LearningTask: { method: "POST"; path: "/api/v1/learning/tasks/{taskId}/complete"; request: B10TaskCompletionRequest; response: ApiSuccessEnvelope & { data: B10TaskCompletionResult; }; idempotent: true };
@@ -4643,6 +4673,7 @@ export interface ApiOperationRegistry {
   ingestM1017AnalyticsTelemetry: { method: "POST"; path: "/api/v1/analytics/telemetry"; request: M1017AnalyticsTelemetryRequest; response: ApiSuccessEnvelope & { data: M1017AnalyticsTelemetryReceipt; }; idempotent: true };
   resolveB9LearnerContentSubstitute: { method: "GET"; path: "/api/v1/content/learner/substitute"; request: never; response: { data: { unavailableCode: string; reasonCode: string; alternativeAction: string; substitute: { contentCode: string; contentVersionId: number; kind?: string; targetLevel?: string; title?: string; }; }; }; idempotent: false };
   requestWorkflowRecovery: { method: "POST"; path: "/api/v1/admin/recovery/recoveries"; request: { subjectType: string; subjectId: string; action: string; reason: string; }; response: Record<string, never>; idempotent: true };
+  listRecentWorkflowRecoveries: { method: "GET"; path: "/api/v1/admin/recovery/recoveries"; request: never; response: ApiCursorPageEnvelope & { data: ReadonlyArray<{ recoveryId: string; status: string; requestedBy: string; subjectType: string; subjectId: string; action: string; }>; }; idempotent: false };
   approveWorkflowRecovery: { method: "POST"; path: "/api/v1/admin/recovery/recoveries/{recoveryId}/approve"; request: Record<string, never>; response: Record<string, never>; idempotent: true };
   rejectWorkflowRecovery: { method: "POST"; path: "/api/v1/admin/recovery/recoveries/{recoveryId}/reject"; request: { reason?: string; }; response: Record<string, never>; idempotent: true };
   executeWorkflowRecovery: { method: "POST"; path: "/api/v1/admin/recovery/recoveries/{recoveryId}/execute"; request: Record<string, never>; response: Record<string, never>; idempotent: true };
@@ -4688,6 +4719,9 @@ export interface ApiOperationRegistry {
   openB10VerifiedPractice: { method: "POST"; path: "/api/v1/learning/practice/{kind}/{targetId}/open"; request: never; response: { data: B10VerifiedPracticeAssignment; }; idempotent: true };
   completeB10VerifiedPractice: { method: "POST"; path: "/api/v1/learning/practice/{kind}/{targetId}/complete"; request: B10TaskCompletionRequest; response: { data: B10VerifiedPracticeReceipt; }; idempotent: true };
   getB10ProtectedReadingActivities: { method: "GET"; path: "/internal/v1/assessment/protected-reading-activities"; request: never; response: { data: { items: ReadonlyArray<{ sessionId: string; mode: "PRACTICE" | "REVIEW"; scoreBucket: "FULL" | "ZERO" | "PARTIAL"; objectiveItems: number; correctItems: number; completedAt: string; }>; protectedAttempts: ReadonlyArray<string>; }; }; idempotent: false };
+  readWorkflowRecovery: { method: "GET"; path: "/api/v1/admin/recovery/recoveries/{recoveryId}"; request: never; response: { recoveryId: string; status: string; requestedBy: string; subjectType: string; subjectId: string; action: string; }; idempotent: false };
+  readB10StudyRounds: { method: "GET"; path: "/api/v1/assessment/study-rounds"; request: never; response: ApiSuccessEnvelope & { data: B10StudyReceipts; }; idempotent: false };
+  startB9ReleaseLesson: { method: "POST"; path: "/api/v1/content/learner/{contentCode}/study-pins"; request: B9StudyPinRequest; response: ApiSuccessEnvelope & { data: B9LearnerContentProjection; }; idempotent: true };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

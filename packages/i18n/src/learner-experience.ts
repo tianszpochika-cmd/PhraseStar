@@ -1,6 +1,9 @@
 /** Copy for the website-aligned learner workspace. Chinese remains the fallback. */
 export const learnerExperienceMessages = {
   'zh-CN': { experience: {
+    batchResult: '已确认退出 {confirmed} 台，仍在线 {remaining} 台。其中请求失败 {failed} 台，未发送 {unsent} 台。',
+    batchLimit: '操作过于频繁，请稍后刷新再试。', batchUnknown: '尚未确认结果，请先刷新设备列表。', batchRetry: '继续退出剩余设备（每次最多 10 台）',
+    ticketMore: '加载更多工单',
     searchSettings: '设置 我的 个人资料 账户 隐私 设备 主题 语言', searchCoursesAliases: '课程 学习内容 书架', searchWorld: '世界 游戏 角色 衣柜 自习室 成长',
     displayTitle: '舒适地学，按你的习惯来', displayHint: '调整界面语言与阅读主题，让每一次打开都更舒服。',
     stateActive: '积累中', stateAvailable: '已解锁', stateCompleted: '已完成', stateLocked: '待解锁', stateAtRisk: '今天也来学一点', stateBroken: '重新开始也很好', stateFrozen: '已保护', stateUnknown: '进度暂未加载',
@@ -82,6 +85,9 @@ export const learnerExperienceMessages = {
     },
   } },
   'en-US': { experience: {
+    batchResult: 'Confirmed signed out: {confirmed}. Still active: {remaining}. Failed requests: {failed}. Not sent: {unsent}.',
+    batchLimit: 'Too many requests. Refresh later and retry.', batchUnknown: 'Outcome unknown. Refresh devices first.', batchRetry: 'Continue signing out (up to 10)',
+    ticketMore: 'Load more tickets',
     searchSettings: 'settings account privacy profile devices theme language', searchCoursesAliases: 'courses content library', searchWorld: 'world games avatar wardrobe study room growth',
     displayTitle: 'Make yourself comfortable', displayHint: 'Choose your interface language and reading theme.',
     stateActive: 'In progress', stateAvailable: 'Unlocked', stateCompleted: 'Completed', stateLocked: 'Locked', stateAtRisk: 'Make time for a little learning', stateBroken: 'A fresh start is welcome', stateFrozen: 'Protected', stateUnknown: 'Progress unavailable',

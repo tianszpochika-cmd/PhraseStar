@@ -66,6 +66,10 @@ test('settings privacy stays on the page after the withdrawal notice', async () 
   scope.run(() => {
     new Function('require', 'module', 'exports', compiled)((name) => {
       const modules = {
+        '@englishflow/i18n/r5': { revisionText: () => ({}) },
+        '../platform/learning-ui': { useLearningUi: () => ({ locale: vue.ref('zh-CN') }) },
+        '../api/plan-today': {},
+        '../platform/client-id': {},
         'vue-router': { useRouter: () => ({ replace: async (target) => { replaced.push(target) } }), RouterLink: {} },
         '../stores/session': { useSessionStore: () => ({ logout: async () => {}, markLearningConsentWithdrawn() { gateMarks.push('withdrawn') } }) },
         '../platform/experience-ui': { useExperienceText: () => (key) => key },

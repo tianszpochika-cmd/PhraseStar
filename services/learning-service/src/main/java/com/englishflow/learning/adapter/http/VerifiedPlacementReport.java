@@ -19,8 +19,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Verifies a P1 placement report (and its session) with assessment-service
- * for plans:ensure. Only an owner-verified ASSESSED completion yields pins;
- * skips, foreign reports and mismatches fail closed. Assessment already
+ * for plans:ensure. A formal report and a conservative user skip have distinct verification paths.
+ * Foreign or mismatched sources fail closed. Assessment already
  * enforces report ownership (403 on mismatch); this adapter additionally
  * requires the caller subject to match and the session to be COMPLETED.
  */
@@ -69,6 +69,33 @@ public final class VerifiedPlacementReport {
         }
         this.assessmentBaseUrl = base;
         this.timeout = Duration.ofSeconds(5);
+    }
+
+    /** A skip is verified through the owner session. It never creates a report. */
+    public PlacementPins verifySkipped(String sessionId, String bearer) {
+        if (sessionId == null || !sessionId.matches("asess_[a-zA-Z0-9]{8,120}") || bearer == null || bearer.isBlank()) {
+            throw unprocessable("a valid skip session is required");
+        }
+        var session = get("/internal/v1/assessment/placement/sessions/" + sessionId, bearer);
+        if (!sessionId.equals(session.get("sessionId")) || !"SKIPPED".equals(session.get("status"))
+                || !"SKIPPED".equals(session.get("resultKind")) || !"USER_SKIP".equals(session.get("baselineSource"))
+                || !"UNVERIFIED".equals(session.get("confidence")) || session.get("referenceLevel") != null
+                || session.get("aggregateScore") != null || !(session.get("coverage") instanceof Number coverage)
+                || coverage.doubleValue() != 0 || session.get("completedResult") != null) {
+            throw unprocessable("not a verified user skip");
+        }
+        var target = object(session.get("targetPin"), "missing target pin");
+        var content = object(session.get("contentPin"), "missing content pin");
+        var rules = ruleFacts(object(session.get("answerRulePin"), "missing rule pin"));
+        return new PlacementPins(sessionId, positiveLong(session.get("stateVersion"), "stateVersion"),
+                token(session.get("sessionSnapshotDigest"), "snapshot"), null, 0, null, null, 0, null,
+                "SKIPPED", "UNVERIFIED", null, text(session.get("updatedAt"), "updatedAt"),
+                positiveLong(target.get("targetId"), "targetId"), positiveLong(target.get("targetVersion"), "targetVersion"),
+                digest(target.get("targetSnapshotDigest"), "targetSnapshotDigest"),
+                positiveLong(content.get("contentVersionId"), "contentVersionId"),
+                nonNegativeLong(content.get("contentEpoch"), "contentEpoch"),
+                text(content.get("snapshotId"), "snapshotId"), digest(content.get("snapshotHash"), "snapshotHash"),
+                rules.setVersion(), rules.ruleVersion(), rules.ruleDigest(), object(session.get("manifest"), "manifest"));
     }
 
     public PlacementPins verify(String reportId, String bearer) {

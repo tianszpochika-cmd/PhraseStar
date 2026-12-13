@@ -36,6 +36,10 @@ export const REVIEWED_PUBLIC_OPERATION_ADDITIONS = Object.freeze([
   'decideAdminRiskCase',
   'evaluateAdminRiskRules',
   'requestWorkflowRecovery',
+  'readWorkflowRecovery',
+  'listRecentWorkflowRecoveries',
+  'readB10StudyRounds',
+  'startB9ReleaseLesson',
   'approveWorkflowRecovery',
   'executeWorkflowRecovery',
   'rejectWorkflowRecovery',
@@ -102,11 +106,14 @@ const EXPECTED_ROUTE_RULE_COUNT = 75;
 const EXPECTED_EXECUTION_PLAN_COUNT = 75;
 // R1-019: B25 POST /placement/start is no longer executed. 224 -> 223.
 // Three exact writes admitted for verified Learning practice, including the existing task route.
-const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 229;
+// R5 adds one authenticated GET for requester and reviewer lookup.
+// The follow-up adds two principal-scoped reads without changing the write inventory.
+// QA4A exposes the existing canonical current plan and a learner-scoped lesson start.
+const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 234;
 // This is a reviewed semantic binding for the finite M2-001 target table. It
 // deliberately prevents a target from silently moving to a different, still
 // valid controller method without a corresponding Gateway parity change.
-export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e';
+export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363';
 const EXECUTION_POLICY_FIELDS = [
   'schemaVersion',
   'sourceOfTruth',

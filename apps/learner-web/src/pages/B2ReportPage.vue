@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import StudyEntry from '../components/StudyEntry.vue'
+import PublicReportSummary from '../components/PublicReportSummary.vue'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
 import { useLearningUi } from '../platform/learning-ui'
 import { issueReportShare, revokeReportShare } from '../api/b10'
@@ -10,7 +12,34 @@ import type { B10PerformanceLevel } from '../domain/b10'
 
 import '../platform/b10-i18n'
 
+import { journeyText, revisionText } from '@englishflow/i18n/r5'
+import { useSessionStore } from '../stores/session'
+const session=useSessionStore()
 const ui = useLearningUi()
+const disclosure=computed(()=>revisionText(ui.locale.value))
+const copy = computed(() => journeyText(ui.locale.value))
+const confirmation = ref<HTMLDialogElement>()
+const confirmedDigest = ref('')
+const changedNote = ref('')
+const intent = ref<'issue'|'revoke'>('issue')
+function askShare(action:'issue'|'revoke') {
+  if (!periodKey.value || currentShare.value?.busy) return
+  changedNote.value=''
+  confirmedDigest.value=store.report?.period?.previewDigest ?? ''
+  intent.value=action
+  confirmation.value?.showModal()
+}
+function commitShare() {
+  confirmation.value?.close()
+  if (intent.value==='issue') void issueShare()
+  else void revokeShare()
+}
+async function copyLink(){
+  const link=currentShare.value
+  if(!link?.ref) return
+  try { await navigator.clipboard.writeText(new URL('/share/reports/'+link.ref,window.location.origin).href);link.note=copy.value.copied }
+  catch { link.note=copy.value.copyError }
+}
 const store = useB10Store()
 const reportType = ref<'DAILY' | 'WEEKLY'>('DAILY')
 type ShareState = { ref: string; note: string; issueKey: string; revokeKey: string; busy: boolean }
@@ -23,21 +52,37 @@ const periodKey = computed(() => {
 const currentShare = computed(() => shares.value[periodKey.value])
 const shareRef = computed(() => currentShare.value?.ref ?? '')
 const shareNote = computed(() => currentShare.value?.note ?? '')
+watch(periodKey, ()=>confirmation.value?.close())
+watch(()=>session.userId,()=>{ shares.value={};changedNote.value='';confirmation.value?.close() })
 async function issueShare(): Promise<void> {
   const type = reportType.value
   const date = store.report?.period?.periodStart
   const scope = periodKey.value
   if (!scope || !date) return
+  const previewDigest=confirmedDigest.value
+  if (!/^[a-f0-9]{64}$/.test(previewDigest) || store.report?.period?.previewDigest!==previewDigest) {
+    changedNote.value=disclosure.value.previewChanged
+    load()
+    return
+  }
   shares.value[scope] ??= { ref: '', note: '', issueKey: createClientId('lw-report-share'), revokeKey: '', busy: false }
   const state = shares.value[scope]
   if (state.busy || state.ref) return
   state.busy = true
   state.note = ''
   try {
-    const share = await issueReportShare(type, { idempotencyKey: state.issueKey, date })
+    const share = await issueReportShare(type, { idempotencyKey: state.issueKey, date, previewDigest })
     state.ref = share.ref
     state.note = '只读链接不含登录信息，7 天后失效。'
   } catch (error) {
+    if (typeof error==='object' && error && 'status' in error && error.status===412) {
+      state.issueKey=createClientId('lw-report-share')
+      if (scope===periodKey.value && currentShare.value===state) {
+        changedNote.value=disclosure.value.previewChanged
+        await store.loadReport(type)
+      }
+      return
+    }
     state.note = error instanceof Error ? error.message : '分享链接没有生成。'
   } finally {
     state.busy = false
@@ -77,12 +122,31 @@ function performance(level: B10PerformanceLevel): void { store.setPerformanceLev
   <section class="b10-page v2-page v2-page--report" :data-performance="store.performanceLevel" aria-labelledby="report-title">
     <ExperienceHeader page="Report" icon="chart" title-id="report-title"><div class="report-switch"><button type="button" :class="{ active: reportType === 'DAILY' }" @click="reportType = 'DAILY'; load()">{{ ui.t('b10.report.daily') }}</button><button type="button" :class="{ active: reportType === 'WEEKLY' }" @click="reportType = 'WEEKLY'; load()">{{ ui.t('b10.report.weekly') }}</button></div></ExperienceHeader>
     <B10StatePanel v-if="status !== 'ready'" :status="status" :message="store.reportMessage" module-label="测评报告" :performance-level="store.performanceLevel" @retry="load" @performance="performance" />
-    <article v-if="store.report" class="report-card v2-report"><div class="report-heading"><div><span class="eyebrow">{{ reportType === 'DAILY' ? ui.t('b10.report.daily') : ui.t('b10.report.weekly') }}</span><h3>学习回顾</h3></div></div><p v-if="store.report.calculationVersion === 'B25-LEGACY-UNVERIFIED-1'" class="muted">历史复习记录未核验，未计入本期统计。</p><section v-if="store.report.period" class="period v2-report-period" :data-period-availability="store.report.period.availability"><p data-period-copy>{{ store.report.period.copy }}</p><p>统计范围 {{ store.report.period.periodStart }} 至 {{ store.report.period.periodEndExclusive }}（{{ store.report.period.learningDayZone }}）</p><p class="v2-sr-only">更新时间 {{ store.report.period.updatedAt }} · 版本 {{ store.report.period.reportVersion ?? '—' }}</p><p>新学 {{ store.report.period.newItems ?? '—' }} · 复习 {{ store.report.period.reviewItems ?? '—' }}</p><p>{{ store.report.period.durationCopy }}<template v-if="store.report.period.activeMillis !== null"> 已记录约 {{ Math.round(store.report.period.activeMillis / 60000) }} 分钟。</template></p><p data-suggestion class="v2-report-suggestion">建议：{{ store.report.period.suggestion }}</p><p class="muted">依据{{ ({ MISTAKES: '错题记录', REVIEW: '复习记录', NEW_ITEMS: '新学记录', PLAN: '学习计划' } as Record<string, string>)[store.report.period.suggestionBasis ?? ''] ?? '本期学习记录' }}。这是规则建议，不是已开放的 AI 功能。</p><p v-if="periodKey"><button v-if="!shareRef" type="button" data-share-issue class="button button--ghost" :disabled="currentShare?.busy" @click="issueShare">生成只读链接</button> <button v-if="shareRef" type="button" data-share-revoke class="button button--ghost" :disabled="currentShare?.busy" @click="revokeShare">撤销分享</button></p><p v-if="shareRef">只读链接 <a :href="`/share/reports/${shareRef}`">/share/reports/{{ shareRef }}</a></p><p v-if="shareNote">{{ shareNote }}</p></section><div class="metrics v2-report-metrics"><div><strong>{{ store.report.studyMinutes ?? '—' }}</strong><span>学习分钟</span></div><div><strong>{{ store.report.period?.newItems ?? store.report.newItems ?? '—' }}</strong><span>新学内容</span></div><div><strong>{{ store.report.period?.reviewItems ?? store.report.reviewItems ?? '—' }}</strong><span>复习内容</span></div><div><strong>{{ accuracy === null ? '—' : `${Math.round(accuracy)}%` }}</strong><span>正确率</span></div><div><strong>{{ store.report.masteredIncrement ?? '—' }}</strong><span>掌握增量</span></div></div><div class="report-grid v2-report-grid"><section class="v2-report-panel"><h3>后续复习</h3><p>明日待复习：<strong>{{ store.report.d1Pending ?? '—' }}</strong></p><p>一周后待复习：<strong>{{ store.report.d7Pending ?? '—' }}</strong></p><p>遗忘率：<strong>{{ store.report.forgettingRate === null ? '—' : `${Math.round(store.report.forgettingRate)}%` }}</strong></p></section><section class="v2-report-panel"><h3>{{ ui.t('b10.report.weakness') }}</h3><div v-if="store.reportWeaknesses.length" class="weakness-list"><div v-for="item in store.reportWeaknesses" :key="item.label" class="weakness"><div><span>{{ item.label }}</span><strong>{{ Math.round(item.value) }}</strong></div><progress :value="item.value" max="100">{{ item.value }}</progress><small v-if="item.evidence">证据：{{ item.evidence }}</small><small v-if="item.nextAction">下一步：{{ item.nextAction }}</small></div></div><p v-else class="muted">{{ ui.t('b10.report.noWeakness') }}</p></section></div><p v-if="generatedAt" class="footnote v2-report-foot">更新于 {{ generatedAt }}</p></article>
+    <div v-if="$route.query.from==='study' && ['reading','grammar'].includes(String($route.query.recap))" class="r5-controls" data-study-return>
+      <StudyEntry :kind="$route.query.recap==='reading'?'reading-recap':'recap'" />
+      <StudyEntry kind="card" />
+    </div>
+    <p v-if="changedNote" role="alert" class="r5-notice" data-preview-changed>{{ changedNote }}</p>
+    <article v-if="store.report" class="report-card v2-report"><div class="report-heading"><div><span class="eyebrow">{{ reportType === 'DAILY' ? ui.t('b10.report.daily') : ui.t('b10.report.weekly') }}</span><h3>学习回顾</h3></div></div><p v-if="store.report.calculationVersion === 'B25-LEGACY-UNVERIFIED-1'" class="muted">历史复习记录未核验，未计入本期统计。</p><section v-if="store.report.period" class="period v2-report-period" :data-period-availability="store.report.period.availability"><p data-period-copy>{{ store.report.period.copy }}</p><p>统计范围 {{ store.report.period.periodStart }} 至 {{ store.report.period.periodEndExclusive }}（{{ store.report.period.learningDayZone }}）</p><p class="v2-sr-only">更新时间 {{ store.report.period.updatedAt }} · 版本 {{ store.report.period.reportVersion ?? '—' }}</p><p>新学 {{ store.report.period.newItems ?? '—' }} · 复习 {{ store.report.period.reviewItems ?? '—' }}</p><p>{{ store.report.period.durationCopy }}<template v-if="store.report.period.activeMillis !== null"> 已记录约 {{ Math.round(store.report.period.activeMillis / 60000) }} 分钟。</template></p><p data-suggestion class="v2-report-suggestion">建议：{{ store.report.period.suggestion }}</p><p class="muted">依据{{ ({ MISTAKES: '错题记录', REVIEW: '复习记录', NEW_ITEMS: '新学记录', PLAN: '学习计划' } as Record<string, string>)[store.report.period.suggestionBasis ?? ''] ?? '本期学习记录' }}。这是规则建议，不是已开放的 AI 功能。</p><p v-if="periodKey"><button v-if="!shareRef" type="button" data-share-issue class="button button--ghost" :disabled="currentShare?.busy" @click="askShare('issue')">{{ copy.preview }}</button> <button v-if="shareRef" type="button" data-share-revoke class="button button--ghost" :disabled="currentShare?.busy" @click="askShare('revoke')">撤销分享</button></p><p v-if="shareRef"><button class="r5-control alt" type="button" data-share-copy @click="copyLink">{{ copy.copy }}</button>　只读链接 <a target="_blank" rel="noopener noreferrer" :href="`/share/reports/${shareRef}`">/share/reports/{{ shareRef }}</a></p><p v-if="shareNote">{{ shareNote }}</p></section><div class="metrics v2-report-metrics"><div><strong>{{ store.report.studyMinutes ?? '—' }}</strong><span>学习分钟</span></div><div><strong>{{ store.report.period?.newItems ?? store.report.newItems ?? '—' }}</strong><span>新学内容</span></div><div><strong>{{ store.report.period?.reviewItems ?? store.report.reviewItems ?? '—' }}</strong><span>复习内容</span></div><div><strong>{{ accuracy === null ? '—' : `${Math.round(accuracy)}%` }}</strong><span>正确率</span></div><div><strong>{{ store.report.masteredIncrement ?? '—' }}</strong><span>掌握增量</span></div></div><div class="report-grid v2-report-grid"><section class="v2-report-panel"><h3>后续复习</h3><p>明日待复习：<strong>{{ store.report.d1Pending ?? '—' }}</strong></p><p>一周后待复习：<strong>{{ store.report.d7Pending ?? '—' }}</strong></p><p>遗忘率：<strong>{{ store.report.forgettingRate === null ? '—' : `${Math.round(store.report.forgettingRate)}%` }}</strong></p></section><section class="v2-report-panel"><h3>{{ ui.t('b10.report.weakness') }}</h3><div v-if="store.reportWeaknesses.length" class="weakness-list"><div v-for="item in store.reportWeaknesses" :key="item.label" class="weakness"><div><span>{{ item.label }}</span><strong>{{ Math.round(item.value) }}</strong></div><progress :value="item.value" max="100">{{ item.value }}</progress><small v-if="item.evidence">证据：{{ item.evidence }}</small><small v-if="item.nextAction">下一步：{{ item.nextAction }}</small></div></div><p v-else class="muted">{{ ui.t('b10.report.noWeakness') }}</p></section></div><p v-if="generatedAt" class="footnote v2-report-foot">更新于 {{ generatedAt }}</p></article>
     <section v-else-if="status === 'empty'" class="empty-panel"><strong>{{ ui.t('b10.report.noReport') }}</strong><button type="button" @click="load">{{ ui.t('b10.common.retry') }}</button></section>
+    <dialog ref="confirmation" class="r5-panel share-confirm" aria-labelledby="confirmation-title">
+      <h2 id="confirmation-title">{{ intent==='issue'?copy.preview:copy.revokeTitle }}</h2>
+      <PublicReportSummary v-if="intent==='issue'" :report="store.report?.period" preview />
+      <p v-else>{{ copy.revokeText }}</p>
+      <div class="r5-controls">
+        <button class="r5-control alt" autofocus data-share-cancel @click="confirmation?.close()">{{ copy.cancel }}</button>
+        <button class="r5-control" data-share-confirm @click="commitShare">{{ intent==='issue'?disclosure.create:copy.revoke }}</button>
+      </div>
+    </dialog>
   </section>
 </template>
 
 <style scoped>
+.share-confirm { border:1px solid var(--r5-line); width:min(500px,90vw); margin:auto; }
+.share-confirm::backdrop { background:color-mix(in srgb,var(--r5-night) 50%,transparent); }
+.share-confirm .r5-controls { margin-top:20px; }
+.v2-page--report a { overflow-wrap:anywhere; }
+
 .b10-page{display:grid;gap:22px}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.page-heading h2{margin:8px 0;font-size:clamp(30px,5vw,48px);line-height:1.1}.page-heading p:not(.eyebrow){max-width:720px;margin:0;color:var(--yx-color-text-secondary);line-height:1.7}.eyebrow{margin:0;color:var(--yx-color-brand-primary);font-size:12px;font-weight:800;letter-spacing:.12em}.report-switch{display:flex;gap:6px;padding:5px;border:1px solid var(--yx-color-border);border-radius:12px;background:var(--yx-color-surface-card)}.report-switch button{min-height:36px;padding:0 12px;border:0;border-radius:8px;color:var(--yx-color-text-secondary);background:transparent}.report-switch button.active{color:var(--yx-color-brand-primary);background:var(--yx-color-brand-primary-soft)}.report-card,.empty-panel{display:grid;gap:22px;padding:28px;border:1px solid var(--yx-color-border);border-radius:var(--yx-radius-card);background:var(--yx-color-surface-card);box-shadow:var(--yx-shadow-card)}.report-heading{display:flex;justify-content:space-between;gap:18px}.report-heading h3{margin:8px 0 0;font-size:clamp(24px,4vw,38px)}.report-heading>span{color:var(--yx-color-text-secondary);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.metrics div{display:grid;gap:5px;padding:16px;border-radius:14px;background:var(--yx-color-surface-muted)}.metrics strong{font-size:26px}.metrics span{color:var(--yx-color-text-secondary);font-size:12px}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.report-grid section{padding:18px;border:1px solid var(--yx-color-border);border-radius:14px}.report-grid h3{margin:0 0 12px}.report-grid p{margin:8px 0;color:var(--yx-color-text-secondary);line-height:1.6}.weakness-list{display:grid;gap:12px}.weakness{display:grid;gap:5px}.weakness>div{display:flex;justify-content:space-between}.weakness small,.muted,.footnote{color:var(--yx-color-text-secondary);font-size:12px}.weakness progress{width:100%;height:8px;accent-color:var(--yx-color-brand-primary)}.footnote{margin:0;border-top:1px solid var(--yx-color-border);padding-top:14px}.empty-panel{min-height:160px}.empty-panel button{justify-self:start;min-height:40px;padding:0 14px;border:1px solid var(--yx-color-border);border-radius:10px;color:var(--yx-color-brand-primary);background:var(--yx-color-surface-page)}
 @media(max-width:760px){.page-heading,.report-heading{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}}
 </style>

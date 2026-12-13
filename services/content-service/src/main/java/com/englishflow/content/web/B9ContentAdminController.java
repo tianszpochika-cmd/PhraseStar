@@ -150,6 +150,12 @@ public final class B9ContentAdminController {
         int requested = pageSize != null ? pageSize : (limit != null ? limit : 50);
         int size = Math.max(1, Math.min(requested, 100));
         ContentRequestContext context = context(headers);
+        if ("RELEASE".equalsIgnoreCase(text(kind))) {
+            List<Map<String, Object>> versions = releaseStudio.workspace(actor, text(cursor), size + 1);
+            boolean more = versions.size() > size;
+            String next = more ? text(versions.get(size - 1).get("contentCode")) : null;
+            return ResponseEntity.ok(cursorPage(versions.stream().limit(size).toList(), more, next, size, context));
+        }
         if ("LEXEME".equalsIgnoreCase(text(kind))) {
             return lexemeList(actor, cursor, size, packCode, q, cefr, availability, language, context);
         }

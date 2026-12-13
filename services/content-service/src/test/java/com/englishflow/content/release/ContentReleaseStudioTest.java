@@ -20,6 +20,34 @@ class ContentReleaseStudioTest {
     private final ContentReleaseStudio studio = new ContentReleaseStudio();
 
     @Test
+    void workspaceUsesActorAndLatestStateWithoutLeakingSignaturesOrScoringData() {
+        studio.handle(publisher(), "RELEASE_MODE", "mode", Map.of("mode", "DUAL"));
+        createReadyDraft("desk-a");
+        createReadyDraft("desk-b");
+        assertThrows(ContentOperationException.class, () -> studio.workspace(learner(), "", 10));
+        assertEquals("desk-b", studio.workspace(editor(), "desk-a", 1).getFirst().get("contentCode"));
+        assertEquals(List.of("EDIT"), studio.workspace(editor(), "", 1).getFirst().get("allowedActions"));
+        bind("desk-a", 1, "DUAL");
+        assertEquals(List.of("EDIT", "SUBMIT"), studio.workspace(editor(), "", 1).getFirst().get("allowedActions"));
+        studio.handle(editor(), "RELEASE_SUBMIT", "desk-a", Map.of());
+        assertEquals(List.of("REVIEW_L1"), studio.workspace(reviewerOne(), "", 1).getFirst().get("allowedActions"));
+        studio.handle(reviewerOne(), "RELEASE_REVIEW_L1", "desk-a", Map.of());
+        assertEquals(List.of(), studio.workspace(reviewerOne(), "", 1).getFirst().get("allowedActions"));
+        assertEquals(List.of("REVIEW_L2"), studio.workspace(reviewerTwo(), "", 1).getFirst().get("allowedActions"));
+        studio.handle(reviewerTwo(), "RELEASE_REVIEW_L2", "desk-a", Map.of());
+        var ready = studio.workspace(publisher(), "", 1).getFirst();
+        assertEquals(List.of("PUBLISH"), ready.get("allowedActions"));
+        assertFalse(ready.toString().contains("reviewer-"));
+        assertFalse(ready.containsKey("editor"));
+        assertFalse(ready.containsKey("liveVersion"));
+        assertEquals(false, ready.get("previousPublication"));
+        studio.handle(publisher(), "RELEASE_PUBLISH", "desk-a", Map.of());
+        assertEquals(List.of("SYNC"), studio.workspace(publisher(), "", 1).getFirst().get("allowedActions"));
+        studio.handle(publisher(), "RELEASE_SYNC", "desk-a", Map.of());
+        assertEquals(List.of("UNPUBLISH", "FORCE_OFFLINE"), studio.workspace(publisher(), "", 1).getFirst().get("allowedActions"));
+    }
+
+    @Test
     void failedCreateLeavesNoGhostDraft() {
         assertEquals(400, studio.handle(editor(), "RELEASE_CREATE", "it6-one", Map.of("title", " ", "idempotencyKey", "c1")).status());
         assertEquals(0, measured("RELEASE_DRAFT_COUNT", "board-empty"));
@@ -117,10 +145,16 @@ class ContentReleaseStudioTest {
         publish("it6-pin", editor(), "u1");
         studio.handle(editor(), "RELEASE_SYNC", "it6-pin", Map.of("idempotencyKey", "u2"));
         studio.handle(editor(), "RELEASE_CREATE", "it6-pin", Map.of("title", "第二课", "idempotencyKey", "u3"));
+        var candidate = studio.workspace(publisher(), "", 1).getFirst();
+        assertEquals(true, candidate.get("previousPublication"));
+        assertEquals("第二课", candidate.get("title"));
+        assertEquals("第一课", ((Map<?, ?>) candidate.get("liveVersion")).get("title"));
         bind("it6-pin", 2, "SIMPLE");
         publish("it6-pin", editor(), "u4");
         studio.handle(editor(), "RELEASE_SYNC", "it6-pin", Map.of("idempotencyKey", "u5"));
         studio.handle(editor(), "RELEASE_PIN", "it6-pin", Map.of("versionNumber", 1, "idempotencyKey", "u6"));
+        var synced = studio.workspace(publisher(), "", 1).getFirst();
+        assertEquals("第二课", ((Map<?, ?>) synced.get("liveVersion")).get("title"));
         assertTrue(String.valueOf(studio.learnerCards().get(0).get("summary")).contains("已锁定的第 1 版"));
         assertEquals("第一课", studio.learnerCards().get(0).get("title"));
     }
@@ -158,6 +192,9 @@ class ContentReleaseStudioTest {
         assertEquals("UNPUBLISHED", data(normal).get("catalogState"));
         assertEquals("CATALOG", data(normal).get("unpublishScope"));
         assertTrue(studio.learnerRead("it6-off", 1L).isPresent());
+        assertEquals(200, studio.handle(editor(), "RELEASE_FORCE_OFFLINE", "it6-off",
+                Map.of("reason", "已下架后停止", "idempotencyKey", "off-after")).status());
+        assertThrows(ContentOperationException.class, () -> studio.learnerRead("it6-off", 1L));
         prepare("it6-force");
         publish("it6-force", editor(), "off4");
         studio.handle(editor(), "RELEASE_SYNC", "it6-force", Map.of("idempotencyKey", "off5"));
@@ -167,6 +204,36 @@ class ContentReleaseStudioTest {
         ContentOperationException denied = assertThrows(ContentOperationException.class,
                 () -> studio.learnerRead("it6-force", 1L));
         assertEquals("CONTENT_FORCE_OFFLINE", denied.code());
+    }
+
+    @Test
+    void retiringAnUpdatedCatalogDoesNotResurrectV1OrGrantPinsToStrangers() {
+        String code = "it6-two";
+        prepare(code);
+        publish(code, editor(), "a");
+        studio.handle(editor(), "RELEASE_SYNC", code, Map.of("idempotencyKey", "b"));
+        studio.beginStudy("old", code, 1, "old-1");
+        studio.handle(editor(), "RELEASE_CREATE", code, Map.of("title", "第二版", "idempotencyKey", "c"));
+        bind(code, 2, "SIMPLE");
+        publish(code, editor(), "d");
+        assertThrows(ContentOperationException.class, () -> studio.beginStudy("other", code, 2, "new"));
+        studio.handle(editor(), "RELEASE_SYNC", code, Map.of("idempotencyKey", "e"));
+        assertEquals("第二版", studio.catalogCards().getFirst().get("title"));
+        assertTrue(studio.readFor("new", code, 1L).isEmpty());
+        studio.beginStudy("current", code, 2, "p2");
+        studio.handle(editor(), "RELEASE_UNPUBLISH", code, Map.of("reason", "收回", "idempotencyKey", "f"));
+        assertTrue(studio.catalogCards().isEmpty());
+        assertTrue(studio.readFor("new", code, null).isEmpty());
+        assertTrue(studio.readFor("new", code, 2L).isEmpty());
+        assertTrue(studio.readFor("old", code, 1L).isPresent());
+        assertTrue(studio.readFor("current", code, 2L).isPresent());
+        studio.handle(editor(), "RELEASE_ROLLBACK", code, Map.of("versionNumber", 1, "idempotencyKey", "g"));
+        assertTrue(studio.catalogCards().isEmpty());
+        studio.handle(editor(), "RELEASE_SYNC", code, Map.of("idempotencyKey", "h"));
+        assertEquals("第一课", studio.catalogCards().getFirst().get("title"));
+        studio.handle(editor(), "RELEASE_FORCE_OFFLINE", code, Map.of("reason", "强停", "idempotencyKey", "i"));
+        assertThrows(ContentOperationException.class, () -> studio.readFor("old", code, null));
+        assertThrows(ContentOperationException.class, () -> studio.readFor("current", code, 2L));
     }
 
     @Test

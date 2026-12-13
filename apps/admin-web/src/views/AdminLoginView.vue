@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { consoleText } from '@englishflow/i18n/r5'
+import { adminI18n } from '../platform/v2-foundation'
+const text=computed(()=>consoleText(adminI18n.locale))
 import { authT } from "../auth/i18n";
 import { loginFailureCopy } from "../domain/content-release";
 import { safeAdminReturnTo } from "../auth/gateway-auth";
@@ -78,40 +81,9 @@ async function submit() {
     </header>
     <div class="login-layout">
       <section class="login-story">
-        <span class="story-eyebrow"
-          ><span></span>{{ ui("login.eyebrow") }}</span
-        >
-        <h2>{{ ui("login.story") }}</h2>
-        <p>{{ ui("login.storyBody") }}</p>
-        <div class="login-illustration" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <span class="illustration-spark">✦</span>
-          <div class="editorial-card">
-            <span class="editorial-card__icon"
-              ><AdminIcon name="book" :size="35" /></span
-            ><small>LEARN · GROW · CONNECT</small
-            ><strong>Every day,<br />a little further.</strong>
-            <div class="editorial-lines"><i></i><i></i></div>
-            <span class="editorial-footer"
-              >语学星 <AdminIcon name="spark"
-            /></span>
-          </div>
-          <div class="floating-review">
-            <AdminIcon name="shield" :size="23" /><span>{{
-              ui("login.second")
-            }}</span
-            ><b>✓</b>
-          </div>
-          <div class="floating-word">
-            <span>Aa</span><AdminIcon name="audio" :size="24" />
-          </div>
-        </div>
-        <div class="story-steps">
-          <span><b>01</b>{{ ui("login.first") }}</span
-          ><span><b>02</b>{{ ui("login.second") }}</span
-          ><span><b>03</b>{{ ui("login.third") }}</span>
-        </div>
+        <div class="login-lockup"><img src="/r5/logo.png" alt="" width="54" /><strong>{{ ui("brand") }}<small>PhraseStar</small></strong></div>
+        <h2>{{ text.title }}</h2>
+        <p>{{ text.description }}</p>
       </section>
       <section class="login-form-panel">
         <form
@@ -121,8 +93,8 @@ async function submit() {
           @submit.prevent="submit"
         >
           <span class="admin-header__eyebrow">{{ ui("workspace") }}</span>
-          <h1>{{ ui("login.title") }}<span class="login-title-dot">.</span></h1>
-          <p class="login-description">{{ ui("login.description") }}</p>
+          <h1>{{ text.login }}</h1>
+          <p class="login-description">{{ text.access }}</p>
           <p
             v-if="route.query.reason === 'expired'"
             class="login-status"
@@ -182,8 +154,8 @@ async function submit() {
               >{{ ui("login.passwordRequired") }}</small
             ><small v-if="capsLock" class="muted">{{ ui("login.caps") }}</small>
           </div>
-          <p data-login-enumeration>{{ loginFailureCopy() }}</p>
-          <p v-if="errorMessage" class="login-status" role="alert">
+
+          <p v-if="errorMessage" data-login-enumeration class="login-status" role="alert">
             {{ errorMessage }}
           </p>
           <button class="login-submit" type="submit" :disabled="submitting">
@@ -192,7 +164,7 @@ async function submit() {
             }}</span
             ><AdminIcon name="arrow" :size="20" />
           </button>
-          <p class="login-help">{{ ui("login.access") }}</p>
+          <details class="login-help"><summary>{{ text.help }}</summary><p>{{ text.helpDetail }}</p></details>
           <div class="login-security">
             <AdminIcon name="shield" :size="16" />{{ ui("login.secure") }}
           </div>

@@ -89,12 +89,12 @@ function idempotencyKey(prefix: string): string {
   return `${prefix}-${Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('')}`
 }
 
-async function sendCommand(body: Row): Promise<Row> {
+async function sendCommand(body: Row, intent?:string): Promise<Row> {
   try {
     const response = await adminClient.request('/admin/content-commands', {
       method: 'POST',
       body,
-      headers: { 'Idempotency-Key': idempotencyKey('item') },
+      headers: { 'Idempotency-Key': intent ?? idempotencyKey('item') },
     })
     return isRecord(response) && isRecord(response.data) ? response.data : {}
   } catch (error) {
@@ -218,7 +218,7 @@ export async function schedulePublish(input: {
   runAt: string
   reasonCode?: string
   cohort?: string
-}): Promise<Row> {
+}, intent?:string): Promise<Row> {
   return sendCommand({
     command: 'SCHEDULE_PUBLISH',
     contentCode: input.packCode,
@@ -228,7 +228,7 @@ export async function schedulePublish(input: {
     schedule: { scheduledAt: input.runAt },
     reasonCode: input.reasonCode ?? 'SCHEDULED_PUBLISH',
     cohort: input.cohort ?? '',
-  })
+  }, intent)
 }
 
 export async function cancelSchedule(packCode: string, scheduledPublishTaskId: string): Promise<Row> {

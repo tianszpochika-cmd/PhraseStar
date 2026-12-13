@@ -349,6 +349,55 @@ public class B10AssessmentJdbcController {
         return storedResponse;
     }
 
+    /** Only completed, single-item study submissions. No rule, snapshot or unrelated attempt data. */
+    @GetMapping("/study-rounds")
+    public Map<String, Object> studyRounds(Authentication authentication,
+            @RequestParam(required = false) String submissionId) {
+        Principal actor = principal(authentication, "assessment.session.read");
+        if (submissionId != null && !submissionId.matches("sub_study-[A-Za-z0-9-]{1,96}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid study receipt");
+        }
+        List<Map<String, Object>> receipts = jdbc.queryForList("""
+                WITH scoped AS (
+                  SELECT s.content_code, s.content_version_id, a.submission_id, a.attempt_id,
+                         a.score_bucket, a.created_at,
+                         JSON_UNQUOTE(JSON_EXTRACT(s.items_json, '$[0].itemId')) AS item_id,
+                         JSON_UNQUOTE(JSON_EXTRACT(s.answers_json,
+                            CONCAT('$."', JSON_UNQUOTE(JSON_EXTRACT(s.items_json, '$[0].itemId')), '"'))) AS option_id
+                    FROM b10_assessment_attempt a
+                    JOIN b10_assessment_session s ON s.session_id = a.session_id
+                      AND s.principal_id = a.principal_id AND s.tenant_id = a.tenant_id
+                   WHERE a.tenant_id = ? AND a.principal_id = ? AND a.status = 'ASSESSED'
+                     AND s.status = 'ASSESSED' AND a.item_count = 1 AND JSON_LENGTH(s.items_json) = 1
+                     AND s.mode IN ('PRACTICE','REVIEW') AND a.score_bucket IN ('FULL','ZERO')
+                     AND REGEXP_LIKE(a.submission_id, '^sub_study-[A-Za-z0-9-]{1,96}$', 'c')
+                     AND s.alternative_content_version_id IS NULL
+                ), ranked AS (
+                  SELECT scoped.*,
+                         ROW_NUMBER() OVER (PARTITION BY content_code, content_version_id, item_id
+                                            ORDER BY created_at, attempt_id) AS first_rank,
+                         ROW_NUMBER() OVER (PARTITION BY content_code, content_version_id, item_id
+                                            ORDER BY created_at DESC, attempt_id DESC) AS last_rank
+                    FROM scoped
+                )
+                SELECT * FROM ranked
+                 WHERE (? IS NULL AND (first_rank = 1 OR last_rank = 1))
+                    OR BINARY submission_id = BINARY ?
+                 ORDER BY created_at DESC, attempt_id DESC LIMIT 200
+                """, TENANT, actor.subject(), submissionId, submissionId);
+        List<Map<String, Object>> safe = new ArrayList<>();
+        for (var row : receipts) {
+            String selected = text(row.get("option_id"));
+            long item = longValue(row.get("item_id"), 0L);
+            if (!selected.matches("[A-Za-z0-9_.:-]{1,128}") || item <= 0) continue;
+            safe.add(Map.of("contentCode", row.get("content_code"), "contentVersionId", row.get("content_version_id"),
+                    "itemId", item, "scoreBucket", row.get("score_bucket"), "optionId", selected,
+                    "attemptId", row.get("attempt_id"), "submissionId", row.get("submission_id"),
+                    "first", longValue(row.get("first_rank"), 0L) == 1L));
+        }
+        return envelope(Map.of("items", safe));
+    }
+
     @GetMapping("/sessions/{sessionId}")
     public Map<String, Object> readSession(Authentication authentication, @PathVariable String sessionId) {
         Principal principal = principal(authentication, "assessment.session.read");

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
 import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
@@ -99,6 +100,11 @@ const view = computed(() => {
     frontBlocked: frontBlocked.value && holdFront,
   })
 })
+// The legacy self-rating batch is deliberately closed. It cannot describe
+// availability of the separate, server-graded practice request.
+const onlyVerifiedReview = computed(() => session.isLearningReady
+  && store.batch?.reasonCode === 'UNTRUSTED_REVIEW_EVIDENCE'
+  && !store.currentCard && !store.srsQueueCount && store.status==='stale')
 const completed = computed(() => view.value.completed)
 const doneTitle = computed(() => uiEnglish() ? doneCopy.en : doneCopy.zh)
 const statusFlags = computed(() => ({
@@ -373,14 +379,15 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" :back-icon-src="asset.chev" />
 
     <view class="vocab-body">
+      <StudyEntry kind="card" />
       <view v-if="latest" class="vocab-card vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
         <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>
       </view>
       <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
-      <button v-else-if="session.isLearningReady && view.phase !== 'loading'" type="button" class="vocab-cta"
+      <button v-else-if="onlyVerifiedReview || (session.isLearningReady && !['loading','forbidden','offline','error','stale','untrusted','recovery'].includes(view.phase))" type="button" class="vocab-cta"
         data-start-graded-vocabulary @click="gradedReview = true">{{ mobileT('verifiedPractice.vocabulary') }}</button>
-      <template v-if="!gradedReview">
+      <template v-if="!gradedReview && !onlyVerifiedReview">
       <view v-if="view.totalCount > 0" class="vocab-progress">
         <text class="vocab-progress-label">{{ mobileT('vocabularyPage.progressDone') }} {{ view.acceptedCount }} / {{ view.totalCount }}</text>
         <view class="vocab-track" aria-hidden="true"><view class="vocab-track-fill" :style="{ width: progressPercent + '%' }"></view></view>

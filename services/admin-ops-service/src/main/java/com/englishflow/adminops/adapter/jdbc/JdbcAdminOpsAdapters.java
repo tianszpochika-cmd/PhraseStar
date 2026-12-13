@@ -405,6 +405,27 @@ public final class JdbcAdminOpsAdapters {
         }
 
         @Override
+        public List<SupportTicketRecord> page(String tenant, boolean all, String subject,
+                SupportTicketRecord after, int limit) {
+            var args = new java.util.ArrayList<Object>();
+            args.add(tenant);
+            if (!all) args.add(subject);
+            if (after != null) {
+                args.add(java.sql.Timestamp.from(after.createdAt()));
+                args.add(java.sql.Timestamp.from(after.createdAt()));
+                args.add(after.ticketId());
+            }
+            args.add(limit);
+            String sql = "SELECT ticket_id,tenant_id,requester_subject,ticket_status,priority,category,resource_ref,"
+                    + "description_fingerprint,created_at,sla_due_at,assignee_subject,last_audit_id,ticket_version,"
+                    + "attachments_json FROM support_ticket WHERE tenant_id=?"
+                    + (all ? "" : " AND requester_subject=?")
+                    + (after == null ? "" : " AND (created_at < ? OR (created_at = ? AND ticket_id < ?))")
+                    + " ORDER BY created_at DESC,ticket_id DESC LIMIT ?";
+            return jdbc.query(sql, (rs, rowNum) -> map(rs), args.toArray());
+        }
+
+        @Override
         public Optional<SupportTicketRecord> find(String tenantId, String ticketId) {
             return jdbc.query("SELECT ticket_id,tenant_id,requester_subject,ticket_status,priority,category,resource_ref,"
                             + "description_fingerprint,created_at,sla_due_at,assignee_subject,last_audit_id,ticket_version,"

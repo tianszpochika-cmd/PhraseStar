@@ -331,6 +331,7 @@ function parsePeriod(value: unknown): B10Report['period'] {
   return {
     availability,
     copy: stringValue(source.copy) ?? '',
+    previewDigest: stringValue(source.previewDigest) ?? undefined,
     periodStart: stringValue(source.periodStart) ?? '',
     periodEndExclusive: stringValue(source.periodEndExclusive) ?? '',
     learningDayZone: stringValue(source.learningDayZone) ?? 'Asia/Shanghai',
@@ -704,11 +705,12 @@ async function checkpointDigest(value: unknown): Promise<string> {
 
 export async function issueReportShare(
   reportType: 'DAILY' | 'WEEKLY',
-  share?: { idempotencyKey?: string | null; date?: string },
+  share?: { previewDigest?: string; idempotencyKey?: string | null; date?: string },
 ): Promise<{ ref: string; expiresAt: string; publicPath: string }> {
   const key = reportShareIdempotencyKey(share, 'lw-report-share')
   const path = `/learning/reports/${reportType}/shares${query({ date: share?.date })}`
-  const response = await withShareWriteRetry(() => apiClient.post<unknown>(path, {}, withB10Headers(key)))
+  const match = share?.previewDigest
+  const response = await withShareWriteRetry(() => apiClient.post<unknown>(path, {}, withB10Headers(key, match ? { headers: { 'If-Match': '"' + match + '"' } } : {})))
   const source = recordValue(unwrap(response)) ?? {}
   const ref = stringValue(source.ref)
   if (!ref || !/^[0-9a-f]{32}$/.test(ref)) throw new Error('分享链接没有生成。')

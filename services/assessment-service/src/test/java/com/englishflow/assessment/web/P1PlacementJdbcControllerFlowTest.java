@@ -96,8 +96,11 @@ class P1PlacementJdbcControllerFlowTest {
         assertEquals("UNVERIFIED", skipped.get("confidence"));
         assertFalse(skipped.containsKey("reportId"));
         assertFalse(skipped.containsKey("digest"));
-        assertFalse(skipped.containsKey("aggregateScore"));
-        assertFalse(skipped.containsKey("referenceLevel"));
+        assertEquals(0, skipped.get("coverage"));
+        org.junit.jupiter.api.Assertions.assertTrue(skipped.containsKey("referenceLevel"));
+        org.junit.jupiter.api.Assertions.assertNull(skipped.get("referenceLevel"));
+        org.junit.jupiter.api.Assertions.assertTrue(skipped.containsKey("aggregateScore"));
+        org.junit.jupiter.api.Assertions.assertNull(skipped.get("aggregateScore"));
         assertFalse(skipped.containsKey("dimensionSummaries"));
         assertEquals(normalized(skipped), normalized(
                 data(controller.skip(learner(), hint, "p1-skip-key-00001").getBody())));

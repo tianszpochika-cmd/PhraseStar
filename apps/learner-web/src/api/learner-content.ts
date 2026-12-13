@@ -1,3 +1,4 @@
+import type { B9StudyPinRequest } from '@englishflow/contracts'
 import { ApiError, apiClient, type ApiRequestOptions } from './client'
 import {
   assessmentQuestions,
@@ -338,8 +339,8 @@ function parseSkipBaseline(value: unknown): AssessmentSkipBaseline | null {
   if (result.resultKind !== 'SKIPPED' && source.status !== 'SKIPPED') return null
   const sessionId = readString(result.sessionId) ?? readString(source.sessionId)
   // A skip baseline is not a scored report. The session id is the durable identity.
-  const reportId = readString(result.reportId) ?? sessionId
-  if (!reportId || !sessionId) return null
+  const reportId = null
+  if (!sessionId || (result.confidence != null && result.confidence !== 'UNVERIFIED')) return null
   const hint = isRecord(result.requestedStartingLevel) ? readString(result.requestedStartingLevel.level) : null
   return {
     reportId,
@@ -431,7 +432,7 @@ function parseContent(value: unknown): ContentProjection[] {
         : 'PUBLISHED'
     return [{
       contentId,
-      contentVersionId: readString(item.contentVersionId) ?? readString(item.versionId),
+      contentVersionId: identifier(item.contentVersionId) ?? identifier(item.versionId),
       kind: readString(item.kind) ?? readString(item.contentType) ?? 'LESSON',
       title,
       description: readString(item.description) ?? readString(item.summary) ?? '',
@@ -468,7 +469,7 @@ function parseContentDetail(value: unknown): LearnerContentDetail {
   })
   return {
     contentId,
-    contentVersionId: readString(detail.contentVersionId) ?? readString(detail.versionId),
+    contentVersionId: identifier(detail.contentVersionId) ?? identifier(detail.versionId),
     kind: readString(detail.kind) ?? readString(detail.contentType) ?? 'LESSON',
     title,
     description: readString(detail.description) ?? readString(detail.summary) ?? '',
@@ -879,7 +880,18 @@ export const learnerContentPort: LearnerContentPort = {
   },
 
   async readContent(contentId) {
-    return parseContentDetail(await request(`/content/learner/${encodeURIComponent(contentId)}`))
+    const path = '/content/learner/' + encodeURIComponent(contentId)
+    const result = await request<unknown>(path)
+    const projection = unwrap(result)
+    const content = isRecord(projection) ? projection.content : null
+    if (!isRecord(content) || typeof content.projectionKey !== 'string' ||
+      !content.projectionKey.startsWith('release:')) return parseContentDetail(result)
+    const version = content.versionNumber
+    if (typeof version !== 'number' || !Number.isSafeInteger(version) || version <= 0) throw new Error('INVALID_STUDY_VERSION')
+    const pin: B9StudyPinRequest = { version }
+    return parseContentDetail(await request<unknown>(path + '/study-pins', {
+      method: 'POST', body: pin, ...withIdempotency('study-pin:' + content.projectionKey),
+    }))
   },
 
   async readPlacement(input) {
