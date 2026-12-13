@@ -28,9 +28,10 @@ public final class PlanDayFacts {
      * @param hasPlan        an owner plan row exists and is not EMPTY
      * @param openDue        due rows that are still NEW or have never been reviewed
      * @param totalRows      SRS rows owned by the learner
+     * @param completedToday settled TODAY receipts within the current learning day
      * @param unfinishedRows rows that are still NEW or have never been reviewed, due or not
      */
-    public static String emptyReason(boolean hasPlan, int openDue, int totalRows, int unfinishedRows) {
+    public static String emptyReason(boolean hasPlan, int openDue, int totalRows, int unfinishedRows, int completedToday) {
         if (!hasPlan) {
             return "NO_PLAN";
         }
@@ -40,7 +41,7 @@ public final class PlanDayFacts {
         if (totalRows <= 0) {
             return "NO_CONTENT";
         }
-        if (unfinishedRows > 0) {
+        if (unfinishedRows > 0 || completedToday == 0) {
             return "NO_DUE_REVIEW";
         }
         return "COMPLETED";

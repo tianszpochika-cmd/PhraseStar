@@ -137,3 +137,14 @@ test('support read-only surface has no create/post/upload implementation', () =>
   assert.doesNotMatch(source, /createM1016SupportTicket|method:\s*['"]POST['"]|upload/iu)
   assert.doesNotMatch(page, /<textarea|<form|createM1016SupportTicket|type=["']file["']/iu)
 })
+
+test('redacted tickets keep validated cursor metadata and reject inconsistent pages', () => {
+  const api = loadApi()
+  const data = { items: [legacyMinimal()] }
+  const meta = { hasMore: true, pageSize: 1, nextCursor: 'next-page' }
+  const page = api.parseSupportListResponse({data, meta})
+  assert.equal(page.nextCursor, 'next-page')
+  assert.equal(page.pageSize, 1)
+  assert.equal(page.hasMore, true)
+  assert.throws(() => api.parseSupportListResponse({data, meta: {...meta, nextCursor: null}}))
+})

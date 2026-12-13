@@ -169,10 +169,17 @@ export function createGatewayAuthAdapter(options: GatewayAuthAdapterOptions): Jw
       }))
     },
     async register(input) {
-      return parseTokenPair(await passwordClient.post('/auth/register', input, {
-        headers: { 'Idempotency-Key': authIdempotencyKey('register') },
+      // A reply can be lost after IAM commits. Retry transport loss once in memory.
+      const key = authIdempotencyKey('register')
+      const send = () => passwordClient.post('/auth/register', input, {
+        headers: { 'Idempotency-Key': key },
         skipAuthRetry: true,
-      }))
+      })
+      const raw = await send().catch(error => {
+        if (!(error instanceof TypeError)) throw error
+        return send()
+      })
+      return parseTokenPair(raw)
     },
     async requestPasswordReset(input) {
       const raw = await passwordClient.post('/auth/password-reset/request', input, {

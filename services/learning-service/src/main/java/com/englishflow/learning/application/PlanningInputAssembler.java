@@ -70,10 +70,11 @@ public final class PlanningInputAssembler {
         String pinDigest = sha256(String.join("|", pinId,
                 String.valueOf(target.targetId()), String.valueOf(target.targetVersion()),
                 digestOf(target), String.valueOf(target.contentVersionId()),
-                String.valueOf(pins.contentVersionId()), pins.snapshotHash(), pins.ruleDigest()));
-        String sourceEventId = "derived:assessment.placement.completed.v1:placement-" + pins.sessionId();
+                String.valueOf(pins.contentVersionId()), pins.snapshotHash(), pins.ruleDigest(), pins.resultKind(), pins.sessionId()));
+        String sourceEventId = ("SKIPPED".equals(pins.resultKind()) ? "derived:user-skip:" :
+                "derived:assessment.placement.completed.v1:placement-") + pins.sessionId();
         String rootEventId = sourceEventId;
-        String placementFactWatermark = sha256(pins.sessionSnapshotDigest() + "|" + pins.reportDigest());
+        String placementFactWatermark = sha256(pins.sessionSnapshotDigest() + "|" + (pins.reportDigest() == null ? pins.sessionId() : pins.reportDigest()));
         String eligibilityDigest = sha256(String.join("|", subject, tenant, adultGate, consentState));
 
         Map<String, Object> baseline = new LinkedHashMap<>();
@@ -81,15 +82,22 @@ public final class PlanningInputAssembler {
         baseline.put("placementSessionId", pins.sessionId());
         baseline.put("sessionStateVersion", pins.sessionStateVersion());
         baseline.put("sessionSnapshotDigest", pins.sessionSnapshotDigest());
-        baseline.put("placementResultId", pins.placementResultId());
-        baseline.put("resultVersion", pins.resultVersion());
-        baseline.put("resultDigest", pins.resultDigest());
-        baseline.put("reportId", pins.reportId());
-        baseline.put("reportVersion", pins.reportVersion());
-        baseline.put("reportDigest", pins.reportDigest());
-        baseline.put("baselineConfidence", pins.confidence());
-        baseline.put("referenceLevel", pins.referenceLevel());
-        baseline.put("completionStatus", "COMPLETED");
+        boolean skipped = "SKIPPED".equals(pins.resultKind());
+        if (!skipped) {
+            baseline.put("placementResultId", pins.placementResultId());
+            baseline.put("resultVersion", pins.resultVersion());
+            baseline.put("resultDigest", pins.resultDigest());
+            baseline.put("reportId", pins.reportId());
+            baseline.put("reportVersion", pins.reportVersion());
+            baseline.put("reportDigest", pins.reportDigest());
+        } else {
+            baseline.put("baselineSource", "USER_SKIP");
+            baseline.put("aggregateScore", null);
+            baseline.put("coverage", 0);
+        }
+        baseline.put("baselineConfidence", skipped ? "UNVERIFIED" : pins.confidence());
+        baseline.put("referenceLevel", skipped ? null : pins.referenceLevel());
+        baseline.put("completionStatus", skipped ? "SKIPPED" : "COMPLETED");
         baseline.put("manifest", pins.manifest());
         Map<String, Object> contentPin = new LinkedHashMap<>();
         contentPin.put("contentVersionId", pins.contentVersionId());

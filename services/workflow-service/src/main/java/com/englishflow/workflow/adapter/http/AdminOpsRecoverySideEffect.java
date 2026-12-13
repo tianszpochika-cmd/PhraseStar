@@ -66,7 +66,7 @@ public final class AdminOpsRecoverySideEffect implements RecoverySideEffectPort 
                         String bearerToken) {
         String type = subjectType == null ? "" : subjectType.trim().toUpperCase(Locale.ROOT);
         String act = action == null ? "" : action.trim().toUpperCase(Locale.ROOT);
-        if (!("TICKET".equals(type) && "REOPEN".equals(act))) {
+        if (!com.englishflow.workflow.application.ManualRecoveryService.supported(type, act)) {
             throw new ManualRecoveryRequest.RecoveryNotAllowed(
                     "no executable recovery for " + type + "/" + act + "; supported: TICKET/REOPEN");
         }
@@ -95,7 +95,10 @@ public final class AdminOpsRecoverySideEffect implements RecoverySideEffectPort 
             return detail;
         }
         String code = code(body);
-        if (status >= 500 || status == 429) {
+        if (status == 429) {
+            throw new SideEffectDeferred("owner rate limited this request");
+        }
+        if (status >= 500 || status == 408) {
             log(recoveryId, type, subjectId, act, executor, "UNCERTAIN", "admin-ops " + status + " " + code);
             throw new SideEffectUncertain("admin-ops returned " + status + " " + code + "; retry is safe");
         }

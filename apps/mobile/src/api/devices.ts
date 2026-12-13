@@ -20,6 +20,7 @@ function parseDevice(value: unknown): B8Device {
     || typeof value.deviceId !== 'string' || !value.deviceId.trim()
     || typeof value.deviceType !== 'string' || !value.deviceType.trim()
     || (value.status !== 'ACTIVE' && value.status !== 'REVOKED')
+    || typeof value.isCurrent !== 'boolean'
     || typeof value.lastActiveAt !== 'string' || !value.lastActiveAt.trim()) {
     throw new Error('设备列表中包含无效记录，请重试。')
   }
@@ -28,7 +29,7 @@ function parseDevice(value: unknown): B8Device {
     deviceType: value.deviceType,
     status: value.status,
     lastActiveAt: value.lastActiveAt,
-    isCurrent: typeof value.isCurrent === 'boolean' ? value.isCurrent : false,
+    isCurrent: value.isCurrent,
   }
 }
 

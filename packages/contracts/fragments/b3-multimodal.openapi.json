@@ -5867,6 +5867,11 @@
           "contentVersionId"
         ],
         "properties": {
+          "evidenceBlockId": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Optional evidence block of this article version. Only resolve within the same published article and question pin."
+          },
           "questionId": {
             "$ref": "#/components/schemas/B3Id"
           },

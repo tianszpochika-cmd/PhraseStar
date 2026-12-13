@@ -32,7 +32,7 @@ const navTitleMode = computed(() => Boolean(props.compact && props.title && prop
 <template>
   <view class="mobile-page-header" :class="{ 'mobile-page-header--nav-title': navTitleMode }">
     <view class="mobile-topbar" :class="{ 'mobile-topbar--nav': navTitleMode }">
-      <view v-if="isTab || isAuth" class="mobile-wordmark"><view class="mobile-logo" aria-hidden="true">✦</view><text>{{ mobileT('brand') }}</text></view>
+      <view v-if="isTab || isAuth" class="mobile-wordmark"><image class="approved-logo" mode="aspectFit" src="/static/r5/logo.png" aria-hidden="true" /><view class="brand-pair"><text>{{ mobileT('brand') }}</text><text class="english-mark">PhraseStar</text></view></view>
       <button tabindex="0" role="button" v-else class="mobile-back" :class="{ 'mobile-back--icon': Boolean(backIconSrc) || navTitleMode }" :aria-label="mobileT('back')" @click="pressBack"><image v-if="backIconSrc" class="mobile-back-icon" :src="backIconSrc" mode="aspectFit" aria-hidden="true" /><text v-else aria-hidden="true">‹</text><template v-if="!backIconSrc && !navTitleMode">{{ mobileT('back') }}</template></button>
       <text v-if="navTitleMode" class="mobile-nav-title" role="heading" aria-level="1">{{ title }}</text>
       <text v-if="isAuth" class="mobile-topbar-note">{{ mobileT('authTag') }}</text>
@@ -65,4 +65,10 @@ const navTitleMode = computed(() => Boolean(props.compact && props.title && prop
 .mobile-topbar--nav { gap:0; }
 .mobile-nav-title { flex:1 1 auto; min-width:0; text-align:center; font-size:17px; line-height:1.3; font-weight:600; color:var(--yx-text-primary); overflow-wrap:anywhere; }
 :global(:root[data-theme="dark"] .mobile-back-icon), :global(:root[data-theme="high-contrast"] .mobile-back-icon), :global(.b10-theme--dark .mobile-back-icon), :global(.yx-theme-dark .mobile-back-icon) { filter: invert(1) brightness(1.15); }
+</style>
+
+<style scoped>
+.approved-logo { width:38px; height:38px; flex-shrink:0; }
+.brand-pair { display:flex; flex-direction:column; line-height:1.25; }
+.english-mark { font-size:11px; color:var(--r5-accent); }
 </style>

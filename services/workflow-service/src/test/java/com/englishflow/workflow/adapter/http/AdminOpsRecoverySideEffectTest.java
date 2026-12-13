@@ -57,10 +57,12 @@ class AdminOpsRecoverySideEffectTest {
     void serverErrorsAndTransportFailuresAreUncertain() {
         assertThrows(RecoverySideEffectPort.SideEffectUncertain.class,
                 () -> with(respond(503, "")).apply("r", "TICKET", "t", "REOPEN", "e", "jwt"));
-        assertThrows(RecoverySideEffectPort.SideEffectUncertain.class,
+        var deferred = assertThrows(RecoverySideEffectPort.SideEffectDeferred.class,
                 () -> with(respond(429, "{\"code\":\"RATE_LIMITED\"}")).apply("r", "TICKET", "t", "REOPEN", "e", "jwt"));
-        assertThrows(RecoverySideEffectPort.SideEffectUncertain.class,
+        assertEquals("RECOVERY_EFFECT_DEFERRED", new RecoveryExceptionHandler().onUncertain(deferred).getProperties().get("code"));
+        var lost = assertThrows(RecoverySideEffectPort.SideEffectUncertain.class,
                 () -> with((uri, b, k) -> { throw new IOException("reset"); }).apply("r", "TICKET", "t", "REOPEN", "e", "jwt"));
+        assertEquals("RECOVERY_EFFECT_UNCERTAIN", new RecoveryExceptionHandler().onUncertain(lost).getProperties().get("code"));
         assertThrows(RecoverySideEffectPort.SideEffectUncertain.class,
                 () -> with((uri, b, k) -> { throw new InterruptedException("cancelled"); })
                         .apply("r", "TICKET", "t", "REOPEN", "e", "jwt"));

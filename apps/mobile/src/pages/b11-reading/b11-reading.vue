@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -569,6 +570,7 @@ onBeforeUnmount(() => {
       </view>
 
       <view v-else-if="shell === 'ready' && current" class="reading-ready">
+        <StudyEntry kind="reading" />
         <view class="reading-tools">
           <button type="button" class="reading-font" data-action="font-down" :aria-label="t('fontDown')" :tabindex="h5TabIndex(fontPercent > READING_FONT_MIN_PERCENT)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(fontPercent > READING_FONT_MIN_PERCENT)" :disabled="fontPercent <= READING_FONT_MIN_PERCENT" @click="changeFont(-1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateFont(-1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateFont(-1)">A−</button>
           <text class="reading-font-value">{{ fontPercent }}%</text>

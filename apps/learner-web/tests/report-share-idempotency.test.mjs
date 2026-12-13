@@ -67,9 +67,10 @@ test('learner-web share writes send one generated key per intent and reuse it on
   assert.notEqual(headerKey(loaded.requests[0]), headerKey(loaded.requests[1]))
   assert.equal(second.ref, first.ref)
 
-  await loaded.api.issueReportShare('WEEKLY', { idempotencyKey: key, date: '2026-12-07' })
+  await loaded.api.issueReportShare('WEEKLY', { idempotencyKey: key, date: '2026-12-07', previewDigest: 'c'.repeat(64) })
   assert.equal(loaded.requests[2].path, '/learning/reports/WEEKLY/shares?date=2026-12-07')
   assert.equal(headerKey(loaded.requests[2]), key)
+  assert.equal(loaded.requests[2].options.headers.get('If-Match'), '"' + 'c'.repeat(64) + '"')
 
   const beforeReject = loaded.requests.length
   await assert.rejects(
@@ -109,6 +110,6 @@ test('learner-web report page binds issue and revoke keys to the displayed perio
   assert.match(source, /createClientId\('lw-report-share-revoke'\)/)
   assert.match(source, /period\.periodStart/)
   assert.match(source, /shares\.value\[scope\] \?\?=/)
-  assert.match(source, /issueReportShare\(type, \{ idempotencyKey: state\.issueKey, date \}\)/)
+  assert.match(source, /issueReportShare\(type, \{ idempotencyKey: state\.issueKey, date, previewDigest \}\)/)
   assert.match(source, /revokeReportShare\(state\.ref, \{ idempotencyKey: state\.revokeKey \}\)/)
 })

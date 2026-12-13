@@ -33,7 +33,7 @@ const cohort = ref("");
 const busy = ref(false);
 const errorMessage = ref("");
 
-const canPublish = () => session.can("admin.content.publish");
+const canPublish = () => session.can("admin.content.publish") && session.can("content:publish");
 
 async function load(): Promise<void> {
   const pack = props.packCode;

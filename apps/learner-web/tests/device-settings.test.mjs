@@ -80,3 +80,15 @@ test('fetchDevices rejects malformed responses', async () => {
 
   await assert.rejects(api.fetchDevices(), /设备列表响应不完整/)
 })
+
+test('device batches are bounded, stop on rate limiting and stop on identity changes', async () => {
+  const ids = Array.from({length: 30}, (_,i) => 'device-' + i)
+  let calls = 0
+  const api = loadB1Api({post: async () => {
+    if (++calls === 2) throw { status: 429 }
+  }})
+  assert.deepEqual(await api.kickOtherDevices(ids, () => true), { sent: 2, limited: true, rejected: [ids[1]] })
+  assert.equal((await api.kickOtherDevices(ids, () => true)).sent, 10)
+  assert.equal((await api.kickOtherDevices(ids, () => calls < 13)).sent, 1)
+  assert.equal(calls, 13)
+})

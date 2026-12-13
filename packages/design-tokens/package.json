@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./r5.css": "./src/r5.css",
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"

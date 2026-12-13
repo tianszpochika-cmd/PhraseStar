@@ -54,14 +54,20 @@ export async function readClosureBoard(): Promise<ClosureBoard | null> {
   return isRecord(data) ? data as ClosureBoard : null
 }
 
-export async function listSupportTickets(): Promise<SupportTicket[]> {
-  const raw = await apiClient.get<unknown>('/support/tickets')
+export async function listSupportTickets(cursor: string | null = null) {
+  const query = new URLSearchParams({ pageSize: '20' })
+  if (cursor) query.set('cursor', cursor)
+  const raw = await apiClient.get<unknown>('/support/tickets?' + query)
+  const meta = isRecord(raw) && isRecord(raw.meta) ? raw.meta : {}
+  const next = meta.hasMore === true ? text(meta.nextCursor) : null
+  if (next !== null && (!next || next === cursor)) throw new Error('SUPPORT_CURSOR_INVALID')
   const data = unwrap(raw)
-  const items = isRecord(data) && Array.isArray(data.items) ? data.items : []
-  return items.flatMap((item) => {
+  const items = Array.isArray(data) ? data : isRecord(data) && Array.isArray(data.items) ? data.items : []
+  const tickets = items.flatMap((item) => {
     const ticket = ticketOf(item)
     return ticket ? [ticket] : []
   })
+  return { tickets, next }
 }
 
 export async function getSupportTicket(ticketId: string): Promise<SupportTicket | null> {

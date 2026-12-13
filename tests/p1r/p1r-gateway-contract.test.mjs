@@ -90,8 +90,8 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
   assert.deepEqual(report.errors, []);
-  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 41);
-  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 41);
+  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 45);
+  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 45);
   assert.deepEqual(REVIEWED_INTERNAL_OPERATION_ADDITIONS, [
     'getIamLearningConsentFact',
     'matchB10AssessmentAttemptBinding',
@@ -101,19 +101,19 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 75,
-    publicOperationCount: 406,
-    coveredPublicOperationCount: 406,
+    publicOperationCount: 410,
+    coveredPublicOperationCount: 410,
     publicCoverageErrorCount: 0,
     executionPlanCount: 75,
-    executionProjectionCount: 212,
-    availableExecutionOperationCount: 229,
-    unavailableExecutionOperationCount: 177,
+    executionProjectionCount: 217,
+    availableExecutionOperationCount: 234,
+    unavailableExecutionOperationCount: 176,
     executionTargetPlanDigest: FROZEN_EXECUTION_TARGET_PLAN_SHA256,
     internalOperationCount: 71,
     externalDeniedInternalOperationCount: 71,
     canonicalProjectionMatches: true,
   });
-  assert.equal(report.summary.executionTargetPlanDigest, '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e');
+  assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
 });
 
 test('Gateway execution targets cannot drift to a different upstream owner or controller path', () => {
@@ -309,14 +309,14 @@ test('M1-016 notification operations cannot be exposed under the public prefix',
 test('M1-017 has exactly eight public and nine internal operations with exact owner, security and authorization', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
-  assert.equal(report.summary.publicOperationCount, 406);
+  assert.equal(report.summary.publicOperationCount, 410);
   assert.equal(report.summary.routeRuleCount, 75);
   assert.equal(report.summary.executionPlanCount, 75);
-  assert.equal(report.summary.executionProjectionCount, 212);
-  assert.equal(report.summary.availableExecutionOperationCount, 229);
-  assert.equal(report.summary.unavailableExecutionOperationCount, 177);
+  assert.equal(report.summary.executionProjectionCount, 217);
+  assert.equal(report.summary.availableExecutionOperationCount, 234);
+  assert.equal(report.summary.unavailableExecutionOperationCount, 176);
   assert.equal(report.summary.internalOperationCount, 71);
-  assert.equal(report.summary.executionTargetPlanDigest, '124527f1c8c664e244badb8bc68151043b6060cd329f7adb8bf58bf089b32d5e');
+  assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
 });
 
 test('M1-017 public operations cannot weaken owner or authorization', () => {
@@ -355,12 +355,12 @@ test('M1-017 internal operations cannot be exposed under the public prefix', () 
   }, /M1-017 internal operation route must not be exposed publicly/);
 });
 
-test('one extra public operationId fails the reviewed 406 lock', () => {
+test('one extra public operationId fails the reviewed 410 lock', () => {
   assertMutationFails((document, canonicalOpenApi) => {
     const extra = structuredClone(canonicalOpenApi.paths['/api/v1/learning/plans/current']);
     extra.get.operationId = 'extraPublicOperation';
     canonicalOpenApi.paths['/api/v1/learning/plans/current-extra'] = extra;
-  }, /public operation baseline drift: expected 406, got 407/);
+  }, /public operation baseline drift: expected 410, got 411/);
 });
 
 test('internal inventory cannot replace a reviewed operation id', () => {
@@ -496,4 +496,15 @@ test('each M2 runtime GAP has exact implementation, Evidence and final-gate owne
   assertMutationFails((document) => {
     document[extension].m2RuntimeGaps.find((gap) => gap.id === 'M2-GW-CSRF').status = 'CLOSED';
   }, /fields do not match lifecycle state|closure manifest must belong|closure requires/);
+});
+
+test('R5 admits only the bound workspace schema and scoped recovery read', () => {
+  for (const change of [
+    doc => { doc.paths['/api/v1/admin/recovery/recoveries/{recoveryId}'].get.security = []; },
+    doc => { doc.paths['/api/v1/admin/recovery/recoveries/{recoveryId}'].get['x-authorization'].requiredPermission = 'content.read'; },
+    doc => { doc.paths['/api/v1/assessment/study-rounds'].get.security = []; },
+    doc => { doc.paths['/api/v1/admin/recovery/recoveries'].get['x-authorization'].requiredPermission = 'content.read'; },
+    doc => { doc.components.schemas.B9ReleaseWorkspaceItem.properties.allowedActions.items.enum.push('BYPASS'); },
+    doc => { delete doc.components.schemas.B9ContentVersionSummary.properties.stateVersion; },
+  ]) assert.ok(m2001CompatibilityChanges(change).length > 0);
 });

@@ -50,6 +50,8 @@ interface Outcome {
   revoked?: number
   failed?: number
   stillActive?: number
+  limited?: boolean
+  unsent?: number
 }
 
 const devices = ref<B8Device[]>([])
@@ -108,6 +110,8 @@ const notice = computed(() => {
   if (value.kind === 'still-active') return { tone: 'bad', title: t('noticePendingTitle'), text: t('noticePendingText', { device: value.deviceName ?? '' }), action: t('noticeActionRefresh') }
   if (value.kind === 'bulk-partial') {
     const parts: string[] = []
+    if (value.limited) parts.push(t('batchLimit'))
+    if (value.unsent) parts.push(t('batchUnsent', { count: mobileI18n.formatNumber(value.unsent) }))
     if (value.revoked) parts.push(t('outcomeBulkConfirmed', { count: mobileI18n.formatNumber(value.revoked) }))
     if (value.failed) parts.push(t('outcomeBulkRejected', { count: mobileI18n.formatNumber(value.failed) }))
     if (value.stillActive) parts.push(t('outcomeBulkStillActive', { count: mobileI18n.formatNumber(value.stillActive) }))
@@ -118,7 +122,7 @@ const notice = computed(() => {
   return {
     tone: 'bad',
     title: t('noticeReadbackTitle'),
-    text: pending ? `${t('noticeReadbackText')} ${t('outcomeBulkUnknown', { count: mobileI18n.formatNumber(pending) })}` : t('noticeReadbackText'),
+    text: value.limited ? t('batchLimit') : pending ? `${t('noticeReadbackText')} ${t('outcomeBulkUnknown', { count: mobileI18n.formatNumber(pending) })}` : t('noticeReadbackText'),
     action: t('noticeActionRefresh'),
   }
 })
@@ -355,8 +359,9 @@ async function revokeOtherDevices(generation: number): Promise<void> {
   const targetIds = targets.map((device) => device.deviceId)
   let acceptedCount = 0
   let rejectedCount = 0
+  let limited = false
   try {
-    for (const device of targets) {
+    for (const device of targets.slice(0, 10)) {
       if (epoch !== actionEpoch || !currentAccount(identity) || generation !== confirmGeneration) return
       if (!canRevokeMobileDevice(device, session.deviceId)) continue
       try {
@@ -367,6 +372,8 @@ async function revokeOtherDevices(generation: number): Promise<void> {
         if (code === 401) { applyAccessFailure('session'); return }
         if (code === 403) { applyAccessFailure('forbidden'); return }
         rejectedCount += 1
+        limited = code === 429
+        if (limited || !code) break
       }
     }
     if (epoch !== actionEpoch || !currentAccount(identity) || generation !== confirmGeneration) return
@@ -378,7 +385,7 @@ async function revokeOtherDevices(generation: number): Promise<void> {
       pendingIds.value = targetIds.slice()
       pendingBulk.value = true
       for (const device of targets) pendingNames.value[device.deviceId] = deviceName(device)
-      outcome.value = { kind: 'readback-failed', revoked: 0, failed: rejectedCount, stillActive: acceptedCount }
+      outcome.value = { kind: 'readback-failed', revoked: 0, failed: rejectedCount, stillActive: targets.length, limited }
       return
     }
     devices.value = rb.list
@@ -394,7 +401,7 @@ async function revokeOtherDevices(generation: number): Promise<void> {
     const confirmedCount = targetIds.filter((id) => !stillRows.some((device) => device.deviceId === id)).length
     pendingBulk.value = stillRows.length > 0
     if (rejectedCount > 0 || stillRows.length > 0) {
-      outcome.value = { kind: 'bulk-partial', revoked: confirmedCount, failed: rejectedCount, stillActive: stillRows.length }
+      outcome.value = { kind: 'bulk-partial', revoked: confirmedCount, failed: rejectedCount, stillActive: stillRows.length, limited, unsent: targets.length - acceptedCount - rejectedCount }
     } else {
       outcome.value = { kind: 'bulk-revoked', revoked: confirmedCount }
     }
@@ -636,7 +643,7 @@ onHide(() => {
         role="button"
         type="button"
         class="dev-cta"
-        :disabled="busy || noIdentity || !revocableDevices.length"
+        :disabled="busy || noIdentity || !revocableDevices.length || outcome?.kind === 'readback-failed'"
         :aria-busy="busyAction === 'others' ? 'true' : 'false'"
         @click="openBulkConfirm"
       ><text>{{ busyAction === 'others' ? t('ctaOthersBusy') : noIdentity || !revocableDevices.length ? t('ctaOthersDisabled') : t('ctaOthers', { count: mobileI18n.formatNumber(revocableDevices.length) }) }}</text></button>

@@ -72,6 +72,144 @@ public class ContentReleaseStudio {
         }
     }
 
+    /** Private, read-only projection. Never copy reviewer identities or signatures into the response. */
+    public List<Map<String, Object>> workspace(ContentActor actor, String after, int limit) {
+        if (!"platform".equals(actor.tenantId())
+                || !(actor.canEdit() || actor.canReviewFirst() || actor.canReviewFinal() || actor.canPublish())) {
+            throw ContentOperationException.forbidden("CONTENT_ADMIN_REQUIRED", "content admin permission is required");
+        }
+        synchronized (guard) {
+            Map<String, Version> latest = new java.util.TreeMap<>();
+            for (Version version : versions.values()) {
+                if (version.code.compareTo(after) > 0) {
+                    latest.merge(version.code, version, (a, b) -> a.number > b.number ? a : b);
+                }
+            }
+            return latest.values().stream().limit(limit).map(version -> workspaceRow(actor, version)).toList();
+        }
+    }
+
+    private Map<String, Object> workspaceRow(ContentActor actor, Version version) {
+        List<String> actions = new ArrayList<>();
+        List<String> missing = gaps(version).stream().map(gap -> gap.get("field")).toList();
+        boolean draft = "DRAFT".equals(version.status);
+        boolean reviewing = "IN_REVIEW".equals(version.status);
+        boolean dual = "DUAL".equals(mode);
+        boolean author = actor.subjectId().equals(version.editor);
+        boolean first = actor.subjectId().equals(version.firstReviewer);
+        boolean last = actor.subjectId().equals(version.finalReviewer);
+        if (draft && actor.canEdit()) {
+            actions.add("EDIT");
+            if (missing.isEmpty()) actions.add("SUBMIT");
+        }
+        if (dual && reviewing && !author) {
+            if (actor.canReviewFirst() && version.firstReviewer == null) actions.add("REVIEW_L1");
+            if (actor.canReviewFinal() && version.firstReviewer != null && !first && version.finalReviewer == null) {
+                actions.add("REVIEW_L2");
+            }
+        }
+        if (actor.canPublish()) {
+            if (missing.isEmpty() && ((!dual && (draft || reviewing))
+                    || ("APPROVED".equals(version.status) && version.reviewedVersion == version.number
+                    && version.reviewRecords == 2 && !author && !first && !last))) actions.add("PUBLISH");
+            if ("PUBLISHING".equals(version.catalog)) actions.add("SYNC");
+            if ("PUBLISHED".equals(version.catalog) && !version.force) actions.add("UNPUBLISH");
+            if (!version.force && version.publishedOnce &&
+                    ("PUBLISHED".equals(version.catalog) || "UNPUBLISHED".equals(version.catalog))) {
+                actions.add("FORCE_OFFLINE");
+            }
+        }
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("contentCode", version.code);
+        row.put("title", version.title);
+        row.put("body", text(version.body));
+        row.put("versionNumber", version.number);
+        row.put("stateVersion", version.stateVersion);
+        row.put("status", version.status);
+        row.put("catalogState", version.catalog);
+        row.put("reviewMode", mode);
+        row.put("reviewRecords", version.reviewRecords);
+        row.put("gaps", missing);
+        // Publication compares with the catalogue, not an individual learner's pinned revision.
+        Version live = byCatalog(version.code, "PUBLISHED");
+        if (live != null) {
+            row.put("liveVersion", Map.of("versionNumber", live.number, "title", live.title, "body", text(live.body)));
+        }
+        row.put("previousPublication", versions.values().stream().anyMatch(prior ->
+                prior.code.equals(version.code) && prior.number < version.number && prior.publishedOnce));
+        row.put("allowedActions", List.copyOf(actions));
+        return row;
+    }
+
+    // A public catalog must never inherit an editor's compatibility pin.
+    public List<Map<String, Object>> catalogCards() {
+        synchronized (guard) {
+            return codes().stream().map(code -> byCatalog(code, "PUBLISHED"))
+                    .filter(java.util.Objects::nonNull).map(version -> card(version, null)).toList();
+        }
+    }
+
+    /** A version in the URL is only a selector. A learner must have started that
+     * version while it was actually on sale. Catalog listings never grant access. */
+    public Optional<Map<String, Object>> readFor(String subject, String code, Long requested) {
+        synchronized (guard) {
+            Version head = byCatalog(code, "PUBLISHED");
+            Integer pin = pins.get(studyKey(subject, code));
+            Long selected = requested != null ? requested : pin == null ? null : pin.longValue();
+            if (selected != null && (pin == null || pin.longValue() != selected)
+                    && (head == null || head.number != selected)) {
+                return Optional.empty();
+            }
+            Version v = selected == null ? head : versions.get(code + "#" + selected);
+            if (v != null && (v.force || v.copyrightExpired || v.copyrightVersion != v.number)) {
+                throw ContentOperationException.conflict("CONTENT_FORCE_OFFLINE", "内容不可继续学习。");
+            }
+            if (v == null) {
+                if (anyForced(code)) throw ContentOperationException.conflict(
+                        "CONTENT_FORCE_OFFLINE", "这份内容已强制停止分发。");
+                return Optional.empty();
+            }
+            Map<String, Object> content = card(v, v.number);
+            content.put("items", List.of(Map.of("itemId", code + "-" + v.number,
+                    "itemType", "TEXT", "displayText", text(v.body))));
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("content", content);
+            body.put("learnerAccess", Map.of("available", true, "offlineAllowed", false, "reasonCode", "ALLOWED"));
+            body.put("contentEpoch", v.stateVersion);
+            content.put("projectionKey", "release:" + code + ":" + v.number);
+            content.put("versionNumber", v.number);
+            return Optional.of(body);
+        }
+    }
+
+    public Map<String, Object> beginStudy(String subject, String code, int number, String key) {
+        synchronized (guard) {
+            if (number < 1 || key == null || key.isBlank() || key.length() > 160) {
+                throw ContentOperationException.badRequest("PIN_INPUT_REQUIRED", "缺少学习版本或请求标识。");
+            }
+            String owner = studyKey(subject, code);
+            Integer existing = pins.get(owner);
+            Version head = byCatalog(code, "PUBLISHED");
+            if (existing != null && existing != number || existing == null && (head == null || head.number != number)) {
+                throw ContentOperationException.conflict("PIN_UNAVAILABLE", "课程已更新，请重新打开。");
+            }
+            var result = readFor(subject, code, (long) number).orElseThrow(() ->
+                    ContentOperationException.conflict("PIN_UNAVAILABLE", "当前版本无法开始。"));
+            if (existing == null) {
+                pins.put(owner, number);
+                try { persist(); }
+                catch (RuntimeException failed) { pins.remove(owner); throw failed; }
+            }
+            return result;
+        }
+    }
+
+    private static String studyKey(String subject, String code) {
+        if (subject == null || subject.isBlank()) throw ContentOperationException.forbidden(
+                "LEARNER_REQUIRED", "需要已验证的学员身份。");
+        return "study/" + subject.length() + "/" + subject + "/" + code;
+    }
+
     public List<Map<String, Object>> learnerCards() {
         synchronized (guard) {
             List<Map<String, Object>> cards = new ArrayList<>();
@@ -333,9 +471,21 @@ public class ContentReleaseStudio {
         if (version == null) {
             return error(409, "CATALOG_NOT_PUBLISHING", "现在没有等待同步的发布。", null);
         }
-        version.catalog = "FAILED".equals(text(input.get("outcome"))) ? "SYNC_FAILED" : "PUBLISHED";
+        boolean failed = "FAILED".equals(text(input.get("outcome")));
+        if (!failed) retireOtherCatalogVersions(contentCode, version);
+        version.catalog = failed ? "SYNC_FAILED" : "PUBLISHED";
         version.stateVersion++;
         return ok(view(version, true));
+    }
+
+    private void retireOtherCatalogVersions(String code, Version current) {
+        for (Version previous : versions.values()) {
+            if (previous != current && code.equals(previous.code) && "PUBLISHED".equals(previous.catalog)) {
+                previous.catalog = "UNPUBLISHED";
+                previous.status = "ARCHIVED";
+                previous.stateVersion++;
+            }
+        }
     }
 
     private Stored unpublish(ContentActor actor, String contentCode, Map<String, Object> input, boolean force) {
@@ -343,6 +493,12 @@ public class ContentReleaseStudio {
             return denied();
         }
         Version version = byCatalog(contentCode, "PUBLISHED");
+        // An emergency withdrawal must also reach already-unlisted study pins.
+        if (force && version == null) {
+            version = versions.values().stream()
+                    .filter(v -> contentCode.equals(v.code) && v.publishedOnce && !v.force)
+                    .max(java.util.Comparator.comparingInt(v -> v.number)).orElse(null);
+        }
         if (version == null) {
             return missing();
         }
@@ -365,6 +521,8 @@ public class ContentReleaseStudio {
             }
             return ok(view(version, true));
         }
+        // Repair prior multi-head snapshots on the first withdrawal as well.
+        retireOtherCatalogVersions(contentCode, version);
         version.unpublishReason = reason;
         version.unpublishScope = scope;
         version.force = false;
@@ -681,7 +839,7 @@ public class ContentReleaseStudio {
         card.put("contentType", "COURSE_UNIT");
         card.put("title", version.title);
         Version head = byCatalog(version.code, "PUBLISHED");
-        boolean pinned = pin != null && pin == version.number && head != null && head.number != version.number;
+        boolean pinned = pin != null && pin == version.number && (head == null || head.number != version.number);
         String summary = pinned
                 ? "你正在学习的是已锁定的第 " + version.number + " 版。新版本不会替换这一版。"
                 : "目录已同步，可以学习。";

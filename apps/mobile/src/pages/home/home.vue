@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { watchLearningDay } from '@englishflow/api-client'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import AppIcon from '../../components/AppIcon.vue'
 import FigmaAsset from '../../components/FigmaAsset.vue'
+import StudyDesk from '../../components/StudyDesk.vue'
 import HomeTabletNav from './HomeTabletNav.vue'
 import { mobileHomeTabletVariables } from '@englishflow/design-tokens/mobile'
 import { homeAssets, homeDarkAssets } from '../../theme/figma-r4-assets'
@@ -326,6 +328,8 @@ function emptyCopy(reason: EmptyReason | null, guideActive: boolean): { title: s
 }
 const planSettled = computed(() => store.planQueueStatus === 'ready' || store.planQueueStatus === 'empty' || store.planQueueStatus === 'error')
 const planReadFailed = computed(() => store.planQueueStatus === 'error')
+const nextDue=computed(()=>store.planQueueStatus==='ready' && store.planQueue?.emptyReason==='READY'
+  ? readableDueItems(store.planQueue.arrangements).find(row=>row.practiceTaskId)?.practiceTaskId : undefined)
 const dueReviewCount = computed(() => {
   if (!store.home || store.home.tasks.length || store.planQueueStatus !== 'ready' || store.planQueue?.emptyReason !== 'READY') return 0
   return readableDueItems(store.planQueue.arrangements).length
@@ -662,7 +666,15 @@ async function retryPlan(): Promise<void> {
   }
 }
 
+let stopLearningDay: (() => void) | undefined
 onShow(() => {
+  stopLearningDay?.()
+  stopLearningDay = watchLearningDay(async () => {
+    if (!pageVisible.value || !session.isLearningReady || !accessChecked.value ||
+        !homeStillOnPage(currentMobilePagePath()) || pageOwnerKey !== ownerKey()) return
+    const epoch = pageEpoch
+    await store.refreshPlanQueue(undefined, () => epoch === pageEpoch && pageVisible.value)
+  })
   pageVisible.value = true
   pageEpoch += 1
   entrySeq += 1
@@ -681,6 +693,8 @@ onShow(() => {
 })
 
 function leavePage(): void {
+  stopLearningDay?.()
+  stopLearningDay = undefined
   // Leave with the native bar restored even if the route change bypassed
   // navigate() (history/back or a direct hash change).
   restoreTabletTabBar()
@@ -752,7 +766,7 @@ onMounted(() => {
         <FigmaAsset :src="art.sparkle" :width="22" :height="22" />
         <view class="home-logo" aria-hidden="true">
           <FigmaAsset class="home-logo__glow" :src="art.logoGlow" :width="64" :height="64" />
-          <FigmaAsset :src="art.logo" :width="40" :height="40" />
+          <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:40px;height:40px" />
         </view>
         <view class="home-wordmark">
           <text class="home-brand">{{ mobileT('brand') }}</text>
@@ -802,7 +816,9 @@ onMounted(() => {
         <template v-else>
           <view v-if="navError" class="home-line home-line--error" role="alert"><text>{{ navError }}</text></view>
 
-          <view v-if="homeReady" class="home-hero home-glass">
+          <StudyDesk v-if="homeReady && session.isLearningReady && store.planQueue?.planId" :key="session.identityRevision"
+            :next-task="nextDue" :completed="store.planQueueStatus === 'ready' ? store.planQueue?.completedTodayCount : null" :remaining="store.planQueueStatus === 'ready' ? Math.max(0, store.planQueue.itemCount - store.planQueue.deferredCount) : null" />
+          <view v-else-if="homeReady" class="home-hero home-glass">
             <view class="home-hero__fx yx-r4-fx" aria-hidden="true">
               <FigmaAsset class="home-hero__blob" :src="art.blobB" :width="440" :height="440" />
               <FigmaAsset class="home-hero__particles" :src="art.particles" :width="180" :height="140" />

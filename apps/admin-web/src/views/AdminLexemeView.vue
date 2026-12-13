@@ -42,8 +42,8 @@ const packCode = ref(LEXEME_PACK);
 const language = ref("");
 
 const canRead = computed(() => session.can("admin.content.read"));
-const canWrite = computed(() => session.can("admin.content.write"));
-const canPublish = computed(() => session.can("admin.content.publish"));
+const canWrite = computed(() => session.can("admin.content.write") && session.can("content:write"));
+const canPublish = computed(() => session.can("admin.content.publish") && session.can("content:publish"));
 
 const dialogVisible = ref(false);
 const editing = ref<LexemeRow | null>(null);

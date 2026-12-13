@@ -139,3 +139,12 @@ body > div[style*="z-index: -1"][style*="visibility: hidden"] > div > div {
 }
 :root[data-theme="high-contrast"] .yx-r4-fx,
 :root[data-theme="dark"] .yx-r4-fx { display: none; }
+
+/* Keep the business theme controller authoritative in every native page. */
+.yx-page[data-theme="light"], .yx-page[data-resolved-theme="light"] {
+  --yx-brand: var(--r5-purple);
+  --yx-bg: var(--r5-canvas);
+  --yx-ink: var(--r5-ink);
+  --yx-muted: var(--r5-muted);
+}
+.yx-page button:focus-visible { outline: 3px solid var(--r5-focus); outline-offset: 3px; }

@@ -24,10 +24,10 @@ const groups = computed(() =>
     class="admin-brand"
     :to="groups[0]?.pages[0]?.path ?? '/forbidden'"
     @click="$emit('navigate')"
-    ><span class="admin-brand__mark"><AdminIcon name="spark" :size="23" /></span
+    ><span class="admin-brand__mark"><img src="/r5/logo.png" width="42" height="42" alt="" /></span
     ><span
       ><strong>{{ ui("brand") }}</strong
-      ><small>{{ ui("workspace") }}</small></span
+      ><small>PhraseStar</small></span
     ></RouterLink
   >
   <nav class="admin-nav" :aria-label="ui('workspace')">

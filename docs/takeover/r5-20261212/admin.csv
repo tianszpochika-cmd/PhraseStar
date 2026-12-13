@@ -1,0 +1,243 @@
+﻿端,序号,设计名,标识,该状态交互数,真实路由或交接,主要页面或组件,状态及数据来源,同路径证据样例,复验范围,差异与边界
+平台管理,001,管理登录 · 初始,login,5,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-login.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,002,管理登录 · 必填校验,login-empty,4,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-empty.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,003,管理登录 · 待验证,login-wrong,3,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-login.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,004,管理登录 · 认证失败,login-fail,4,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-login.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,005,管理登录 · 重新填写,login-ready,3,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-login.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,006,工作台 · 全部跟进事项,desk,19,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,007,工作台 · 需我处理,desk-mine,19,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,008,工作台 · 等待他人,desk-waiting,18,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-waiting.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,009,内容管理 · 对象列表,library,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,010,简审 · 核对内容,review,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,011,简审 · 确认发布范围,confirm,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,012,简审 · 发布回执,published,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,013,学习目录 · 上架结果,catalog,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,014,发布后 · 全部跟进事项,desk-done,19,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,015,发布后 · 需我处理,desk-done-mine,19,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,016,发布后 · 等待他人,desk-done-waiting,18,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-waiting.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,017,双签 · 作者查看进度,dual,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,018,双签 · 已终审，等待发布人确认,dual-done,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,019,题库 · 选择排期对象,items,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,020,题包 · 核对排期,schedule,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,021,题包 · 排期结果,scheduled,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,022,社群治理 · 举报与风险权限,governance,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,023,发布与质量 · 证据不全,release,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,024,人工恢复 · 选择业务对象,recovery,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,025,人工恢复 · 执行结果未知,status,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,026,人工恢复 · 结果查询成功,reconciled,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,027,人工恢复 · 列表已恢复,recovery-checked,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,028,人工恢复 · 读取失败保留草稿,read-error,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,029,人工恢复 · 确认范围与申请,request,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,030,人工恢复 · 等待独立复核,submitted,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,031,人工恢复 · 列表已送审,recovery-sent,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,032,登录 · 账号帮助,login-help,2,/login,apps/admin-web/src/views/AdminLoginView.vue,IAM 认证和权限快照,admin-login.png,同组件路径抽验，未逐帧签收,不自动填写示例账号，使用身份服务真实返回，错误不枚举账号
+平台管理,033,帮助 · 操作指引,guide,1,/dashboard,apps/admin-web/src/App.vue,当前 IAM 角色、权限和会话,admin-guide.png,同组件路径抽验，未逐帧签收,只对有权角色展示，按服务端事实重读
+平台管理,034,会话 · 退出前确认,logout-check,2,/dashboard,apps/admin-web/src/App.vue,当前 IAM 角色、权限和会话,admin-logout.png,同组件路径抽验，未逐帧签收,只对有权角色展示，按服务端事实重读
+平台管理,035,题包 · 最后核对,schedule-check,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,036,人工恢复 · 送审前核对,request-check,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,037,简审 · 已核对影响,confirm-ready,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,038,内容管理 · 待我处理,library-mine,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,039,发布后 · 待我处理,catalog-mine,12,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,040,简审 · 版本差异,diff,1,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,work-diff.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,041,发布与质量 · 缺少的记录,gaps,1,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,042,人工恢复 · 目录依据,sync-proof,1,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,043,人工恢复 · 重读后保留另一项待查询,request-open,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,044,人工恢复 · 从草稿核对送审,request-open-check,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,045,人工恢复 · 草稿送审回执,submitted-open,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,046,人工恢复 · 已送审与待查询,recovery-sent-open,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,047,人工恢复 · 送审后查询另一项,status-sent,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,048,人工恢复 · 一项已恢复一项已送审,reconciled-sent,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,049,学员视角 · 发布前预览,student-preview,2,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,050,林岚的角色与权限,scope,2,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,051,为什么还不能排期？,blocked,2,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-manager.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,052,简审 · 核对内容 · 待我处理,review-mine,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,053,简审 · 确认发布范围 · 待我处理,confirm-mine,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,054,简审 · 已核对影响 · 待我处理,confirm-ready-mine,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,055,工作台 · 全部跟进事项 · 已恢复,desk-state4,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,056,内容管理 · 对象列表 · 已恢复,library-state4,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,057,题库 · 选择排期对象 · 已恢复,items-state4,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,058,社群治理 · 举报与风险权限 · 已恢复,governance-state4,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,059,发布与质量 · 证据不全 · 已恢复,release-state4,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,060,工作台 · 全部跟进事项 · 已排期,desk-state2,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,061,内容管理 · 对象列表 · 已排期,library-state2,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,062,社群治理 · 举报与风险权限 · 已排期,governance-state2,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,063,发布与质量 · 证据不全 · 已排期,release-state2,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,064,人工恢复 · 选择业务对象 · 已排期,recovery-state2,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,065,简审 · 核对内容 · 已恢复,review-state4,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,066,双签 · 作者查看进度 · 已恢复,dual-state4,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,067,内容管理 · 待我处理 · 已恢复,library-mine-state4,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,068,题包 · 核对排期 · 已恢复,schedule-state4,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,069,工作台 · 全部跟进事项 · 已送审,desk-state8,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,070,内容管理 · 对象列表 · 已送审,library-state8,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,071,题库 · 选择排期对象 · 已送审,items-state8,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,072,社群治理 · 举报与风险权限 · 已送审,governance-state8,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,073,发布与质量 · 证据不全 · 已送审,release-state8,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,074,题库 · 选择排期对象 · 已发布,items-state1,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,075,社群治理 · 举报与风险权限 · 已发布,governance-state1,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,076,发布与质量 · 证据不全 · 已发布,release-state1,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,077,人工恢复 · 选择业务对象 · 已发布,recovery-state1,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,078,简审 · 核对内容 · 已排期,review-state2,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,079,人工恢复 · 执行结果未知 · 已排期,status-state2,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,080,人工恢复 · 重读后保留另一项待查询 · 已排期,request-open-state2,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,081,双签 · 作者查看进度 · 已排期,dual-state2,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,082,人工恢复 · 读取失败保留草稿 · 已排期,read-error-state2,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,083,简审 · 确认发布范围 · 已恢复,confirm-state4,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,084,简审 · 核对内容 · 待我处理 · 已恢复,review-mine-state4,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,085,题包 · 最后核对 · 已恢复,schedule-check-state4,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,086,简审 · 核对内容 · 已送审,review-state8,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,087,双签 · 作者查看进度 · 已送审,dual-state8,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,088,内容管理 · 待我处理 · 已送审,library-mine-state8,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,089,题包 · 核对排期 · 已送审,schedule-state8,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,090,题包 · 核对排期 · 已发布,schedule-state1,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,091,人工恢复 · 执行结果未知 · 已发布,status-state1,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,092,人工恢复 · 重读后保留另一项待查询 · 已发布,request-open-state1,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,093,人工恢复 · 读取失败保留草稿 · 已发布,read-error-state1,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,094,简审 · 确认发布范围 · 已排期,confirm-state2,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,095,人工恢复 · 结果查询成功 · 已排期、已恢复,reconciled-state6,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,096,人工恢复 · 从草稿核对送审 · 已排期,request-open-check-state2,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,097,简审 · 已核对影响 · 已恢复,confirm-ready-state4,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,098,简审 · 确认发布范围 · 待我处理 · 已恢复,confirm-mine-state4,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,099,题包 · 排期结果 · 已排期、已恢复,scheduled-state6,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,100,简审 · 确认发布范围 · 已送审,confirm-state8,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,101,简审 · 核对内容 · 待我处理 · 已送审,review-mine-state8,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,102,题包 · 最后核对 · 已送审,schedule-check-state8,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,103,题包 · 最后核对 · 已发布,schedule-check-state1,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,104,人工恢复 · 结果查询成功 · 已发布、已恢复,reconciled-state5,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,105,人工恢复 · 从草稿核对送审 · 已发布,request-open-check-state1,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,106,简审 · 已核对影响 · 已排期,confirm-ready-state2,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,107,工作台 · 全部跟进事项 · 已排期、已恢复,desk-state6,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,108,内容管理 · 对象列表 · 已排期、已恢复,library-state6,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,109,社群治理 · 举报与风险权限 · 已排期、已恢复,governance-state6,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,110,发布与质量 · 证据不全 · 已排期、已恢复,release-state6,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,111,人工恢复 · 列表已恢复 · 已排期、已恢复,recovery-checked-state6,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,112,人工恢复 · 草稿送审回执 · 已排期、已送审,submitted-open-state10,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,113,简审 · 发布回执 · 已发布、已恢复,published-state5,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,114,工作台 · 全部跟进事项 · 已恢复、已送审,desk-state12,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,115,内容管理 · 对象列表 · 已恢复、已送审,library-state12,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,116,题库 · 选择排期对象 · 已恢复、已送审,items-state12,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,117,社群治理 · 举报与风险权限 · 已恢复、已送审,governance-state12,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,118,发布与质量 · 证据不全 · 已恢复、已送审,release-state12,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,119,简审 · 已核对影响 · 待我处理 · 已恢复,confirm-ready-mine-state4,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,120,简审 · 已核对影响 · 已送审,confirm-ready-state8,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,121,简审 · 确认发布范围 · 待我处理 · 已送审,confirm-mine-state8,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,122,题包 · 排期结果 · 已排期、已送审,scheduled-state10,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,123,题包 · 排期结果 · 已发布、已排期,scheduled-state3,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,124,发布后 · 全部跟进事项 · 已发布、已恢复,desk-done-state5,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,125,学习目录 · 上架结果 · 已发布、已恢复,catalog-state5,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,126,题库 · 选择排期对象 · 已发布、已恢复,items-state5,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,127,社群治理 · 举报与风险权限 · 已发布、已恢复,governance-state5,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,128,发布与质量 · 证据不全 · 已发布、已恢复,release-state5,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,129,人工恢复 · 列表已恢复 · 已发布、已恢复,recovery-checked-state5,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,130,人工恢复 · 草稿送审回执 · 已发布、已送审,submitted-open-state9,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,131,简审 · 发布回执 · 已发布、已排期,published-state3,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,132,简审 · 核对内容 · 已排期、已恢复,review-state6,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,133,人工恢复 · 确认范围与申请 · 已排期、已恢复,request-state6,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,134,双签 · 作者查看进度 · 已排期、已恢复,dual-state6,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,135,工作台 · 全部跟进事项 · 已排期、已送审,desk-state10,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,136,内容管理 · 对象列表 · 已排期、已送审,library-state10,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,137,社群治理 · 举报与风险权限 · 已排期、已送审,governance-state10,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,138,发布与质量 · 证据不全 · 已排期、已送审,release-state10,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,139,人工恢复 · 已送审与待查询 · 已排期、已送审,recovery-sent-open-state10,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,140,简审 · 核对内容 · 已恢复、已送审,review-state12,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,141,双签 · 作者查看进度 · 已恢复、已送审,dual-state12,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,142,内容管理 · 待我处理 · 已恢复、已送审,library-mine-state12,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,143,题包 · 核对排期 · 已恢复、已送审,schedule-state12,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,144,简审 · 发布回执 · 已发布、已送审,published-state9,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,145,简审 · 已核对影响 · 待我处理 · 已送审,confirm-ready-mine-state8,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,146,发布后 · 全部跟进事项 · 已发布、已排期,desk-done-state3,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,147,学习目录 · 上架结果 · 已发布、已排期,catalog-state3,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,148,社群治理 · 举报与风险权限 · 已发布、已排期,governance-state3,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,149,发布与质量 · 证据不全 · 已发布、已排期,release-state3,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,150,人工恢复 · 选择业务对象 · 已发布、已排期,recovery-state3,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,151,人工恢复 · 确认范围与申请 · 已发布、已恢复,request-state5,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,152,双签 · 已终审，等待发布人确认 · 已发布、已恢复,dual-done-state5,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,153,发布后 · 待我处理 · 已发布、已恢复,catalog-mine-state5,12,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,154,题包 · 核对排期 · 已发布、已恢复,schedule-state5,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,155,发布后 · 全部跟进事项 · 已发布、已送审,desk-done-state9,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,156,学习目录 · 上架结果 · 已发布、已送审,catalog-state9,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,157,题库 · 选择排期对象 · 已发布、已送审,items-state9,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,158,社群治理 · 举报与风险权限 · 已发布、已送审,governance-state9,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,159,发布与质量 · 证据不全 · 已发布、已送审,release-state9,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,160,人工恢复 · 已送审与待查询 · 已发布、已送审,recovery-sent-open-state9,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,161,简审 · 确认发布范围 · 已排期、已恢复,confirm-state6,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,162,人工恢复 · 送审前核对 · 已排期、已恢复,request-check-state6,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,163,简审 · 核对内容 · 已排期、已送审,review-state10,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,164,人工恢复 · 送审后查询另一项 · 已排期、已送审,status-sent-state10,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,165,双签 · 作者查看进度 · 已排期、已送审,dual-state10,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,166,简审 · 确认发布范围 · 已恢复、已送审,confirm-state12,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,167,简审 · 核对内容 · 待我处理 · 已恢复、已送审,review-mine-state12,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,168,题包 · 最后核对 · 已恢复、已送审,schedule-check-state12,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,169,人工恢复 · 执行结果未知 · 已发布、已排期,status-state3,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,170,人工恢复 · 重读后保留另一项待查询 · 已发布、已排期,request-open-state3,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,171,双签 · 已终审，等待发布人确认 · 已发布、已排期,dual-done-state3,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,172,人工恢复 · 读取失败保留草稿 · 已发布、已排期,read-error-state3,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,173,人工恢复 · 送审前核对 · 已发布、已恢复,request-check-state5,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,174,题包 · 最后核对 · 已发布、已恢复,schedule-check-state5,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,175,人工恢复 · 送审后查询另一项 · 已发布、已送审,status-sent-state9,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,176,双签 · 已终审，等待发布人确认 · 已发布、已送审,dual-done-state9,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,177,发布后 · 待我处理 · 已发布、已送审,catalog-mine-state9,12,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,178,题包 · 核对排期 · 已发布、已送审,schedule-state9,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,179,简审 · 已核对影响 · 已排期、已恢复,confirm-ready-state6,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,180,人工恢复 · 等待独立复核 · 已排期、已恢复、已送审,submitted-state14,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,181,简审 · 确认发布范围 · 已排期、已送审,confirm-state10,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,182,人工恢复 · 一项已恢复一项已送审 · 已排期、已恢复、已送审,reconciled-sent-state14,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,183,简审 · 已核对影响 · 已恢复、已送审,confirm-ready-state12,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,184,简审 · 确认发布范围 · 待我处理 · 已恢复、已送审,confirm-mine-state12,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,185,题包 · 排期结果 · 已排期、已恢复、已送审,scheduled-state14,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,186,人工恢复 · 结果查询成功 · 已发布、已排期、已恢复,reconciled-state7,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,187,人工恢复 · 从草稿核对送审 · 已发布、已排期,request-open-check-state3,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,188,人工恢复 · 等待独立复核 · 已发布、已恢复、已送审,submitted-state13,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,189,题包 · 排期结果 · 已发布、已排期、已恢复,scheduled-state7,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,190,人工恢复 · 一项已恢复一项已送审 · 已发布、已恢复、已送审,reconciled-sent-state13,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,191,题包 · 最后核对 · 已发布、已送审,schedule-check-state9,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,192,简审 · 发布回执 · 已发布、已排期、已恢复,published-state7,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,193,工作台 · 全部跟进事项 · 已排期、已恢复、已送审,desk-state14,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-desk-publish.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,194,内容管理 · 对象列表 · 已排期、已恢复、已送审,library-state14,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,195,社群治理 · 举报与风险权限 · 已排期、已恢复、已送审,governance-state14,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,196,发布与质量 · 证据不全 · 已排期、已恢复、已送审,release-state14,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,197,人工恢复 · 列表已送审 · 已排期、已恢复、已送审,recovery-sent-state14,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,198,简审 · 已核对影响 · 已排期、已送审,confirm-ready-state10,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,199,简审 · 发布回执 · 已发布、已恢复、已送审,published-state13,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,200,简审 · 已核对影响 · 待我处理 · 已恢复、已送审,confirm-ready-mine-state12,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,201,发布后 · 全部跟进事项 · 已发布、已排期、已恢复,desk-done-state7,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,202,学习目录 · 上架结果 · 已发布、已排期、已恢复,catalog-state7,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,203,社群治理 · 举报与风险权限 · 已发布、已排期、已恢复,governance-state7,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,204,发布与质量 · 证据不全 · 已发布、已排期、已恢复,release-state7,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,205,人工恢复 · 列表已恢复 · 已发布、已排期、已恢复,recovery-checked-state7,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,206,人工恢复 · 草稿送审回执 · 已发布、已排期、已送审,submitted-open-state11,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,207,发布后 · 全部跟进事项 · 已发布、已恢复、已送审,desk-done-state13,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,208,学习目录 · 上架结果 · 已发布、已恢复、已送审,catalog-state13,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,209,题库 · 选择排期对象 · 已发布、已恢复、已送审,items-state13,11,/items,apps/admin-web/src/views/AdminItemView.vue,Content 内容版本和排期任务,route-editor-items.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,210,社群治理 · 举报与风险权限 · 已发布、已恢复、已送审,governance-state13,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,211,发布与质量 · 证据不全 · 已发布、已恢复、已送审,release-state13,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,212,人工恢复 · 列表已送审 · 已发布、已恢复、已送审,recovery-sent-state13,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,213,题包 · 排期结果 · 已发布、已排期、已送审,scheduled-state11,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,214,简审 · 核对内容 · 已排期、已恢复、已送审,review-state14,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-preview-editor.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,215,双签 · 作者查看进度 · 已排期、已恢复、已送审,dual-state14,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,216,简审 · 发布回执 · 已发布、已排期、已送审,published-state11,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,217,人工恢复 · 确认范围与申请 · 已发布、已排期、已恢复,request-state7,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,218,双签 · 已终审，等待发布人确认 · 已发布、已排期、已恢复,dual-done-state7,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,219,发布后 · 全部跟进事项 · 已发布、已排期、已送审,desk-done-state11,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,220,学习目录 · 上架结果 · 已发布、已排期、已送审,catalog-state11,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,221,社群治理 · 举报与风险权限 · 已发布、已排期、已送审,governance-state11,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,222,发布与质量 · 证据不全 · 已发布、已排期、已送审,release-state11,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,223,人工恢复 · 已送审与待查询 · 已发布、已排期、已送审,recovery-sent-open-state11,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,224,双签 · 已终审，等待发布人确认 · 已发布、已恢复、已送审,dual-done-state13,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,225,发布后 · 待我处理 · 已发布、已恢复、已送审,catalog-mine-state13,12,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,work-mine.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,226,题包 · 核对排期 · 已发布、已恢复、已送审,schedule-state13,13,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,227,简审 · 确认发布范围 · 已排期、已恢复、已送审,confirm-state14,13,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,228,人工恢复 · 送审前核对 · 已发布、已排期、已恢复,request-check-state7,2,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-check.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,229,人工恢复 · 送审后查询另一项 · 已发布、已排期、已送审,status-sent-state11,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-second.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,230,双签 · 已终审，等待发布人确认 · 已发布、已排期、已送审,dual-done-state11,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,231,题包 · 最后核对 · 已发布、已恢复、已送审,schedule-check-state13,2,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-check.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,232,简审 · 已核对影响 · 已排期、已恢复、已送审,confirm-ready-state14,14,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-scope.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,233,人工恢复 · 等待独立复核 · 已发布、已排期、已恢复、已送审,submitted-state15,12,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,234,人工恢复 · 一项已恢复一项已送审 · 已发布、已排期、已恢复、已送审,reconciled-sent-state15,13,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,235,题包 · 排期结果 · 已发布、已排期、已恢复、已送审,scheduled-state15,10,/content#schedules,apps/admin-web/src/components/ReleaseSchedule.vue,Content 内容版本和排期任务,admin-schedule-return.png,同组件路径抽验，未逐帧签收,排期已创建并回读；未来到时执行不在本步验证范围
+平台管理,236,简审 · 发布回执 · 已发布、已排期、已恢复、已送审,published-state15,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-released.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回
+平台管理,237,发布后 · 全部跟进事项 · 已发布、已排期、已恢复、已送审,desk-done-state15,15,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,238,学习目录 · 上架结果 · 已发布、已排期、已恢复、已送审,catalog-state15,14,/dashboard,apps/admin-web/src/views/AdminDashboardView.vue,Content 发布队列、排期及 Workflow 按身份读取的近期单号,admin-released.png,同组件路径抽验，未逐帧签收,多状态取自独立数据源，不把不同岗位权限合并为一个账号
+平台管理,239,社群治理 · 举报与风险权限 · 已发布、已排期、已恢复、已送审,governance-state15,10,/governance,apps/admin-web/src/views/AdminB12GovernanceView.vue,Social 只读举报队列、Admin Ops 风险记录,admin-governance.png,同组件路径抽验，未逐帧签收,只验证有权读取和无权提示，未处置举报
+平台管理,240,发布与质量 · 证据不全 · 已发布、已排期、已恢复、已送审,release-state15,10,/release,apps/admin-web/src/views/AdminB6ReleaseView.vue,历史代码检查清单与缺项说明,admin-release.png,同组件路径抽验，未逐帧签收,保留证据不足提示，不宣称上线签收
+平台管理,241,人工恢复 · 列表已送审 · 已发布、已排期、已恢复、已送审,recovery-sent-state15,11,/recovery,apps/admin-web/src/views/AdminRecoveryView.vue,Workflow 恢复申请、原单查询、状态与独立复核,recovery-restored.png,同组件路径抽验，未逐帧签收,实测提交、取消、按号重读与无权拒绝；未执行补偿或虚构恢复成功
+平台管理,242,双签 · 已终审，等待发布人确认 · 已发布、已排期、已恢复、已送审,dual-done-state15,12,/content,apps/admin-web/src/components/AdminReleasePanel.vue,Content · kind=RELEASE，已验证角色和当前版本决定命令,admin-final.png,同组件路径抽验，未逐帧签收,独立样例稿，确认前可取消，发布和同步分别读回

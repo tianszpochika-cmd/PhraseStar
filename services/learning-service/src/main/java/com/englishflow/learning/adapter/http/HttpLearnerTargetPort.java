@@ -45,6 +45,20 @@ public final class HttpLearnerTargetPort implements LearnerTargetPort {
         this.timeout = Duration.ofSeconds(5);
     }
 
+    /** A target edit replaces its identifier. Resolve the active target from
+     * Learner itself before binding the existing authorized content version. */
+    public long activeTargetId(String bearer, long expectedContent) {
+        var facts = get(targetsUri, bearer);
+        if (facts == null || !"ACTIVE".equals(facts.get("status"))
+                || !(facts.get("targetId") instanceof Number id) || id.longValue() < 1) {
+            throw unavailable("active learner target is unavailable");
+        }
+        if (facts.get("pinnedContentVersionId") instanceof Number pinned && pinned.longValue() != expectedContent) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "target content was replaced");
+        }
+        return id.longValue();
+    }
+
     @Override
     public Optional<LearnerTargetSnapshot> findTarget(LearningPrincipalContext principal, long targetId) {
         if (targetId < 1) return Optional.empty();

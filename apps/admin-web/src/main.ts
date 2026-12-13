@@ -1,3 +1,4 @@
+import '@englishflow/design-tokens/r5.css'
 import { createApp } from "vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
@@ -29,3 +30,4 @@ app.mount("#app");
 void router.isReady().catch((error) => {
   console.error("[语学星 Admin] 初始路由恢复失败。", error);
 });
+import "./styles/r5.css";

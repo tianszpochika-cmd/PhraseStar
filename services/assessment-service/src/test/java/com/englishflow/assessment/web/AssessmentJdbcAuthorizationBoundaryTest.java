@@ -68,6 +68,23 @@ class AssessmentJdbcAuthorizationBoundaryTest {
                 null, null, null, null));
     }
 
+    @Test
+    void receiptLookupRejectsIncorrectScopeAndInvalidRequestKeysBeforeJdbc() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        var controller = new B10AssessmentJdbcController(jdbc, new ObjectMapper(), "http://127.0.0.1:18089");
+        deniedBeforeJdbc(jdbc, () -> controller.studyRounds(authentication("assessment.session.write"), null));
+        deniedBeforeJdbc(jdbc, () -> controller.studyRounds(
+                authentication("assessment.session.read", null, "GRANTED"), "sub_study-abc"));
+        deniedBeforeJdbc(jdbc, () -> controller.studyRounds(
+                authentication("assessment.session.read", "PASSED", "WITHDRAWN"), "sub_study-abc"));
+        var read = authentication("assessment.session.read");
+        for (String id : List.of("", "sub_study-", "sub_nonstudy-123", "sub_study-abc/xyz")) {
+            assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                    () -> controller.studyRounds(read, id)).getStatusCode());
+        }
+        verifyNoInteractions(jdbc);
+    }
+
     private static void deniedBeforeJdbc(JdbcTemplate jdbc, Executable request) {
         ResponseStatusException failure = assertThrows(ResponseStatusException.class, request);
         assertEquals(HttpStatus.FORBIDDEN, failure.getStatusCode());

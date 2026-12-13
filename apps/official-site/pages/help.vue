@@ -54,6 +54,7 @@ useOfficialSeo({
 
 <template>
   <div class="v1-info-help">
+    <TrialLink />
     <section class="v1-info-help__hero">
       <div class="v1-info-help__hero-inner">
         <div class="v1-info-help__hero-copy">

@@ -104,6 +104,20 @@ export const useB1Store = defineStore('b1', () => {
   const privacy = ref<PrivacySettings>(createDefaultPrivacy())
   const devices = ref<DeviceSession[]>(LOCAL_REAL_RUNTIME ? [] : [getCurrentDevice()])
   const deviceStatus = ref<B1ViewStatus>('idle')
+  const deviceBusy = ref(false)
+  const deviceBatch = ref<{ ids: string[]; rejected: string[]; sent: number; limited: boolean } | null>(null)
+  const deviceResult = computed(() => {
+    const batch = deviceBatch.value
+    if (!batch || deviceBusy.value) return null
+    const active = new Set(devices.value.filter(d => d.status === 'ACTIVE').map(d => d.deviceId))
+    const remaining = batch.ids.filter(id => active.has(id)).length
+    return {
+      unknown: deviceStatus.value !== 'ready' || !devices.value.some(d => d.current && d.status === 'ACTIVE'),
+      confirmed: batch.ids.length - remaining, remaining,
+      failed: batch.rejected.filter(id => active.has(id)).length,
+      unsent: batch.ids.length - batch.sent, limited: batch.limited,
+    }
+  })
   const deletion = ref<DeletionStatus>(createDefaultDeletion())
   const accountActionStatus = ref<B1ViewStatus>('idle')
   let continueReadVersion = 0
@@ -125,6 +139,8 @@ export const useB1Store = defineStore('b1', () => {
     privacy.value = createDefaultPrivacy()
     devices.value = LOCAL_REAL_RUNTIME ? [] : [getCurrentDevice()]
     deviceStatus.value = 'idle'
+    deviceBatch.value = null
+    deviceBusy.value = false
     deletion.value = createDefaultDeletion()
     accountActionStatus.value = 'idle'
   }
@@ -589,18 +605,19 @@ export const useB1Store = defineStore('b1', () => {
   async function removeOtherDevices(): Promise<void> {
     const subject = verifiedSubject.value
     const generation = session.authGeneration
-    if (!stillCurrent(subject, generation)) return
-    if (deviceStatus.value !== 'ready') return
-    const others = devices.value.filter((item) => !item.current && item.status === 'ACTIVE').map((item) => item.deviceId)
-    if (!others.length) return
+    const current = () => stillCurrent(subject, generation)
+    if (!current() || deviceBusy.value || deviceStatus.value !== 'ready') return
+    if (!devices.value.some(d => d.current && d.status === 'ACTIVE')) return
+    const ids = devices.value.filter(item => !item.current && item.status === 'ACTIVE').map(item => item.deviceId)
+    if (!ids.length) return
+    deviceBusy.value = true
     try {
-      await kickOtherDevices(others)
-      if (!stillCurrent(subject, generation)) return
+      const result = await kickOtherDevices(ids, current)
+      if (!current()) return
+      deviceBatch.value = { ids, ...result }
       await refreshDevices()
-    } catch (error) {
-      if (!stillCurrent(subject, generation)) return
-      markSyncError(error, '部分设备尚未下线，已重新同步列表。')
-      await refreshDevices()
+    } finally {
+      if (current()) deviceBusy.value = false
     }
   }
 
@@ -668,7 +685,7 @@ export const useB1Store = defineStore('b1', () => {
   }
 
   return {
-    restored, syncState, lastError, onboarding, assessment, continueContext, home, homeStatus, profile, profileStatus, privacy, devices, deviceStatus, deletion, accountActionStatus,
+    restored, syncState, lastError, onboarding, assessment, continueContext, home, homeStatus, profile, profileStatus, privacy, devices, deviceStatus, deviceBusy, deviceResult, deletion, accountActionStatus,
     hasOnboardingConsent, hasPreferences, assessmentProgress, todayProgress,
     restore, persist, setConsent, setPreferences, commitOnboarding, beginAssessment, submitAnswer, applyFastTrack, loadHome, loadContinueContext, updateContinueContext, completeContinue, completeTask,
     loadAccountData, refreshProfileTarget, saveDailyQuota, savePrivacy, refreshDevices, removeDevice, removeOtherDevices, exportData, requestAccountDeletion, cancelAccountDeletion, sendLoginCode, login, getTargetLabel,

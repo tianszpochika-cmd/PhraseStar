@@ -551,11 +551,12 @@
               "enum": [
                 "PACK",
                 "LEXEME",
-                "ITEM"
+                "ITEM",
+                "RELEASE"
               ],
               "default": "PACK"
             },
-            "description": "PACK lists content packs; LEXEME lists word-master rows; ITEM lists row-level question/example/grammar/passage/exercise/dictation/shadowing rows (contentCode=item:{itemId}, full record in item)."
+            "description": "PACK lists content packs; LEXEME lists word-master rows; ITEM lists row-level question/example/grammar/passage/exercise/dictation/shadowing rows (contentCode=item:{itemId}, full record in item). RELEASE lists the latest release desk revisions with actions allowed for the verified actor. No learner projections or stored signatures are returned."
           },
           {
             "name": "q",
@@ -658,7 +659,14 @@
                         "data": {
                           "type": "array",
                           "items": {
-                            "$ref": "#/components/schemas/B9AdminContentState"
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/B9AdminContentState"
+                              },
+                              {
+                                "$ref": "#/components/schemas/B9ReleaseWorkspaceItem"
+                              }
+                            ]
                           },
                           "maxItems": 100
                         }
@@ -1325,6 +1333,102 @@
           }
         }
       }
+    },
+    "/api/v1/content/learner/{contentCode}/study-pins": {
+      "post": {
+        "tags": [
+          "b9-content-learner"
+        ],
+        "summary": "Start a published lesson for the verified learner and preserve its version",
+        "operationId": "startB9ReleaseLesson",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "content-service",
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "learner, content and published version; repeats return the original binding unless access is withdrawn",
+          "replayBehavior": "Only the same verified owner may resume the same content version. Reusing a key for a different version conflicts. Force-offline and rights checks take precedence over replay."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B9ContentCode"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/B9StudyPinRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Learner content projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/B9LearnerContentProjection"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B9Gone"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "description": "Start a release lesson after a learner detail read. The existing content.projectionKey starts with release: and content.versionNumber supplies the proposed version. A selector without an owner binding does not grant access."
+      }
     }
   },
   "components": {
@@ -1442,6 +1546,10 @@
           },
           "publishedAt": {
             "$ref": "#/components/schemas/B9DateTime"
+          },
+          "stateVersion": {
+            "$ref": "#/components/schemas/B9StateVersion",
+            "description": "Server revision of this specific content version, used when scheduling approved content."
           }
         }
       },
@@ -7557,6 +7665,122 @@
           },
           "updatedAt": {
             "$ref": "#/components/schemas/B9DateTime"
+          }
+        }
+      },
+      "B9ReleaseWorkspaceItem": {
+        "type": "object",
+        "description": "Latest private draft and server-calculated actions. Only for kind=RELEASE. Review progress is distinct from catalogue visibility.",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "title",
+          "body",
+          "versionNumber",
+          "stateVersion",
+          "status",
+          "catalogState",
+          "reviewMode",
+          "reviewRecords",
+          "gaps",
+          "allowedActions"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string"
+          },
+          "catalogState": {
+            "type": "string"
+          },
+          "reviewMode": {
+            "type": "string",
+            "enum": [
+              "DUAL",
+              "SIMPLE"
+            ]
+          },
+          "reviewRecords": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EDIT",
+                "SUBMIT",
+                "REVIEW_L1",
+                "REVIEW_L2",
+                "PUBLISH",
+                "SYNC",
+                "UNPUBLISH",
+                "FORCE_OFFLINE"
+              ]
+            }
+          },
+          "liveVersion": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "versionNumber": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "versionNumber",
+              "title",
+              "body"
+            ]
+          },
+          "previousPublication": {
+            "type": "boolean"
+          }
+        }
+      },
+      "B9StudyPinRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

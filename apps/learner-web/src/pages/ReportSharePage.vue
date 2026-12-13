@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PublicReportSummary from '../components/PublicReportSummary.vue'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getGatewayBaseUrl } from '../platform/gateway'
@@ -6,9 +7,7 @@ import { getGatewayBaseUrl } from '../platform/gateway'
 const route = useRoute()
 const status = ref('LOADING')
 const copy = ref('')
-const range = ref('')
-const suggestion = ref('')
-const counts = ref<{ newItems: number; reviewItems: number } | null>(null)
+const publicReport=ref<unknown>(null)
 
 onMounted(async () => {
   const refValue = String(route.params.ref ?? '')
@@ -31,12 +30,7 @@ onMounted(async () => {
     else if (status.value === 'EXPIRED') copy.value = '这份分享已经过期。'
     else if (status.value !== 'ACTIVE') copy.value = '没有找到这份分享。'
     else {
-      copy.value = typeof body.copy === 'string' ? body.copy : ''
-      range.value = `${String(body.periodStart ?? '')} 至 ${String(body.periodEndExclusive ?? '')}`
-      suggestion.value = typeof body.suggestion === 'string' ? body.suggestion : ''
-      if (typeof body.newItems === 'number' && typeof body.reviewItems === 'number') {
-        counts.value = { newItems: body.newItems, reviewItems: body.reviewItems }
-      }
+      publicReport.value=body
     }
   } catch {
     status.value = 'NOT_FOUND'
@@ -50,10 +44,8 @@ onMounted(async () => {
     <h1 class="v2-reportshare-title">分享的学习报告</h1>
     <div class="v2-reportshare-body"><div class="v2-reportshare-main">
     <div class="v2-reportshare-card">
-    <p data-period-copy class="v2-reportshare-copy">{{ copy }}</p>
-    <p v-if="status === 'ACTIVE'" class="v2-reportshare-range">{{ range }}</p>
-    <p v-if="status === 'ACTIVE' && counts" data-share-counts>新学 {{ counts.newItems }} · 复习 {{ counts.reviewItems }}</p>
-    <p v-if="suggestion" data-suggestion class="v2-reportshare-suggestion">建议：{{ suggestion }}</p>
+    <PublicReportSummary v-if="status==='ACTIVE'" :report="publicReport" />
+    <p v-else data-period-copy class="v2-reportshare-copy">{{ copy }}</p>
     <p class="v2-reportshare-note">这是只读分享，不包含登录信息。</p>
     </div>
     </div><aside class="v2-reportshare-rail" aria-label="分享说明"><h2>分享说明</h2><ol><li>只读查看，不包含登录信息。</li><li>撤销或过期的分享会说明原因。</li><li>有效分享显示统计区间、学习数量与建议。</li></ol></aside></div>

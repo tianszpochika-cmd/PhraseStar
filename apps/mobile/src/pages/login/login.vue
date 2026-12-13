@@ -218,7 +218,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
         <view class="login-brand">
           <view class="login-logo">
             <view class="login-logo__glow"><FigmaAsset :src="assets.logoGlow" :width="88" :height="88" /></view>
-            <FigmaAsset :src="assets.logo" :width="54" :height="54" />
+            <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:54px;height:54px" />
           </view>
           <view class="login-wordmark">
             <text>{{ mobileT('brand') }}</text>

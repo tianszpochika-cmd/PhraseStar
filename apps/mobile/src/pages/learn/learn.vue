@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -60,6 +61,7 @@ const taskId = ref('')
 const content = ref<MobileContentDetail | null>(null)
 const contentState = ref<'idle' | 'loading' | 'ready' | 'error' | 'auth' | 'denial' | 'unavailable' | 'rights' | 'version'>('idle')
 const contentError = ref<string | null>(null)
+const progress=ref<{code:string;version:number;label:string}>()
 const catalog = ref<MobileContentCard[]>([])
 const catalogPhase = ref<'idle' | 'loading' | 'ready' | 'error' | 'unavailable' | 'denial'>('idle')
 const courseQuery = ref('')
@@ -431,6 +433,7 @@ watch(() => session.identityRevision, () => {
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
         </view>
         <template v-else>
+          <StudyEntry kind="reading" @progress="progress=$event" />
           <view class="learn-card learn-explore">
             <view class="learn-badge" aria-hidden="true"><image class="learn-badge-icon learn-icon" :src="shelfBook" mode="aspectFit" /></view>
             <text class="learn-state-title" role="heading" aria-level="2">{{ learnT('explore') }}</text>
@@ -474,6 +477,8 @@ watch(() => session.identityRevision, () => {
             >
               <view class="learn-row-copy">
                 <text class="learn-row-title">{{ item.title }}</text>
+                <text v-if="progress && progress.code===item.contentCode && progress.version===item.contentVersionId"
+                  data-book-progress class="learn-row-desc">{{ progress.label }}</text>
                 <text class="learn-row-desc">{{ item.summary || learnT('noSummary') }}</text>
               </view>
               <image class="learn-chevron learn-icon" :src="shelfChevron" mode="aspectFit" aria-hidden="true" />

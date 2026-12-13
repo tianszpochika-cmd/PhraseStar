@@ -94,7 +94,7 @@ public class B25LearningJdbcController {
         List<Map<String, Object>> inputs = jdbc.queryForList(
                 "SELECT pin_id, pin_version, pin_digest, input_fact_watermark, input_json,"
                 + " target_id, content_version_id, content_epoch, plan_id"
-                + " FROM learning_plan_input_snapshot WHERE tenant_id = ? AND principal_id = ?",
+                + " FROM learning_plan_input_snapshot WHERE tenant_id = ? AND principal_id = ? ORDER BY created_at DESC, pin_version DESC LIMIT 1",
                 TENANT, principal.subject());
         Map<String, Object> plan = one(
                 "SELECT * FROM b25_learning_plan WHERE principal_id = ? AND tenant_id = ?",
@@ -498,14 +498,19 @@ public class B25LearningJdbcController {
     @Transactional
     public Map<String, Object> issueReportShare(Authentication authentication, @PathVariable String reportType,
             @RequestParam(required = false) String date,
-            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestHeader(value = "If-Match", required = false) String preview) {
         Principal principal = principal(authentication, "learning.progress.read");
         String key = requireShareIdempotencyKey(idempotencyKey);
         String kind = reportKind(reportType);
         boolean omitted = date == null || date.isBlank();
         LocalDate today = LocalDate.now(LearningPeriodReport.LEARNING_DAY);
         LocalDate explicit = omitted ? null : parseDate(date, today);
-        String binding = omitted ? kind + "|ABSENT" : kind + "|EXPLICIT|" + explicit;
+        if (preview == null || !preview.matches("\"[0-9a-f]{64}\"")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "confirmed report preview required");
+        }
+        String digest = preview.substring(1, 65);
+        String binding = (omitted ? kind + "|ABSENT" : kind + "|EXPLICIT|" + explicit) + "|" + digest;
         String owner = principal.subject();
         Map<String, Object> existing = plainShareByKey(owner, key);
         if (existing != null) return replayShare(existing, binding);
@@ -513,6 +518,12 @@ public class B25LearningJdbcController {
         LocalDate start = "WEEKLY".equals(kind) ? anchor.with(DayOfWeek.MONDAY) : anchor;
         LocalDate end = start.plusDays("WEEKLY".equals(kind) ? 7 : 1);
         Map<String, Object> periodReport = period(owner, BearerTokens.current(authentication), kind, start, end);
+        if ("NOT_READY".equals(periodReport.get("availability")) || "FAILED".equals(periodReport.get("availability"))) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "report facts unavailable");
+        }
+        if (!LearningPeriodReport.previewDigest(periodReport).equals(digest)) {
+            throw new ResponseStatusException(HttpStatus.PRECONDITION_FAILED, "report preview changed");
+        }
         byte[] random = new byte[16];
         SECURE_RANDOM.nextBytes(random);
         String ref = HexFormat.of().formatHex(random);
@@ -832,7 +843,9 @@ public class B25LearningJdbcController {
         result.put("periodEndExclusive", end.toString());
         // Legacy metrics stay null. The period object is the trusted activity projection.
         try {
-            result.put("period", period(subject, bearer, reportType, start, end));
+            Map<String, Object> snapshot = new LinkedHashMap<>(period(subject, bearer, reportType, start, end));
+            snapshot.put("previewDigest", LearningPeriodReport.previewDigest(snapshot));
+            result.put("period", snapshot);
         } catch (ResponseStatusException unavailable) {
             result.put("period", LearningPeriodReport.unread(reportType, start, end, Instant.now()));
         }

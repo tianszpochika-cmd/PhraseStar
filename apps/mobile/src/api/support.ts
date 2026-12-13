@@ -172,7 +172,9 @@ export function parseSupportListResponse(raw: unknown): MobileSupportList {
     return { tickets: data.map(parseSupportTicket), board: null, legacy: false, meta: requiredRecord(raw.meta, 'meta'), ...meta }
   }
   if (isRecord(data) && Array.isArray(data.items)) {
-    return { tickets: data.items.map(parseLegacySupportTicket), board: parseClosureBoard(data), legacy: true, meta: isRecord(raw.meta) ? raw.meta : {}, nextCursor: null, hasMore: false, pageSize: 20 }
+    return { tickets: data.items.map(parseLegacySupportTicket), board: parseClosureBoard(data), legacy: true, meta: isRecord(raw.meta) ? raw.meta : {},
+      ...(isRecord(raw.meta) && 'hasMore' in raw.meta ? parseCursorMeta(raw.meta)
+        : { nextCursor: null, hasMore: false, pageSize: 20 }) }
   }
   throw new Error('Support list response has no supported data array')
 }

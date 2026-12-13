@@ -74,6 +74,8 @@ public final class GatewayRouteExecutionPolicy {
             "services/content-service/src/main/java/com/englishflow/content/web/ContentHttpController.java", "/api/v1/public/site/projection");
     private static final ControllerEvidence CONTENT_LEARNER_CATALOG = evidence("content-service",
             "services/content-service/src/main/java/com/englishflow/content/web/ContentHttpController.java", "/api/v1/content/learner/catalog");
+    private static final ControllerEvidence CONTENT_LEARNER_START = evidence("content-service",
+            "services/content-service/src/main/java/com/englishflow/content/web/ContentHttpController.java", "/api/v1/content/learner/{contentCode}/study-pins");
     private static final ControllerEvidence CONTENT_LEARNER_DETAIL = evidence("content-service",
             "services/content-service/src/main/java/com/englishflow/content/web/ContentHttpController.java", "/api/v1/content/learner/{contentCode}");
     private static final ControllerEvidence CONTENT_LEARNER_SUBSTITUTE = evidence("content-service",
@@ -508,9 +510,11 @@ public final class GatewayRouteExecutionPolicy {
         // P1R decision 1A: recovery console routes (request/approve/reject/execute + saga views).
         // NOTE: projection order is significant — parity sorts by projectionId.
         add(definitions, "admin-recovery",
+                rewrite("recovery-detail", "/api/v1/admin/recovery/recoveries/{recoveryId}", "/internal/v1/workflow/recoveries/{recoveryId}", WORKFLOW_RECOVERY, HttpMethod.GET),
                 rewrite("recovery-approve", "/api/v1/admin/recovery/recoveries/{recoveryId}/approve", "/internal/v1/workflow/recoveries/{recoveryId}/approve", WORKFLOW_RECOVERY, HttpMethod.POST),
                 rewrite("recovery-execute", "/api/v1/admin/recovery/recoveries/{recoveryId}/execute", "/internal/v1/workflow/recoveries/{recoveryId}/execute", WORKFLOW_RECOVERY, HttpMethod.POST),
                 rewrite("recovery-reject", "/api/v1/admin/recovery/recoveries/{recoveryId}/reject", "/internal/v1/workflow/recoveries/{recoveryId}/reject", WORKFLOW_RECOVERY, HttpMethod.POST),
+                rewrite("recent", "/api/v1/admin/recovery/recoveries", "/internal/v1/workflow/recoveries", WORKFLOW_RECOVERY, HttpMethod.GET),
                 rewrite("recovery-request", "/api/v1/admin/recovery/recoveries", "/internal/v1/workflow/recoveries", WORKFLOW_RECOVERY, HttpMethod.POST),
                 rewrite("saga-compensate", "/api/v1/admin/recovery/sagas/{sagaId}/compensate", "/internal/v1/workflow/sagas/{sagaId}/compensate", WORKFLOW_SAGA, HttpMethod.POST),
                 rewrite("saga-detail", "/api/v1/admin/recovery/sagas/{sagaId}", "/internal/v1/workflow/sagas/{sagaId}", WORKFLOW_SAGA, HttpMethod.GET),
@@ -536,6 +540,7 @@ public final class GatewayRouteExecutionPolicy {
 
         add(definitions, "content-domain",
                 preserve("learner-catalog", "/api/v1/content/learner/catalog", CONTENT_LEARNER_CATALOG, HttpMethod.GET),
+                preserve("start-lesson", "/api/v1/content/learner/{contentCode}/study-pins", CONTENT_LEARNER_START, HttpMethod.POST),
                 preserve("learner-content", "/api/v1/content/learner/{contentCode}", CONTENT_LEARNER_DETAIL, HttpMethod.GET),
                 // P1R decision 7B: session-pin substitute resolution for assessment.
                 preserve("learner-substitute", "/api/v1/content/learner/substitute", CONTENT_LEARNER_SUBSTITUTE, HttpMethod.GET),
@@ -585,6 +590,7 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("srs-reviews-sync", "/api/v1/learning/srs/reviews:sync", "/internal/v1/learning/srs/reviews:sync", LEARNING_B25, HttpMethod.POST),
                 rewrite("srs-states", "/api/v1/learning/srs/states", "/internal/v1/learning/srs/states", LEARNING_B25, HttpMethod.GET),
                 rewrite("srs-overview", "/api/v1/learning/srs/overview", "/internal/v1/learning/srs/overview", LEARNING_B25, HttpMethod.GET),
+                preserve("current-plan-v2", "/api/v1/learning/plans/current", LEARNING_V2, HttpMethod.GET),
                 rewrite("plan-current", "/api/v1/learning/plan/current", "/internal/v1/learning/plan/current", LEARNING_B25, HttpMethod.GET),
                 rewrite("stream-today", "/api/v1/learning/stream/today", "/internal/v1/learning/stream/today", LEARNING_B25, HttpMethod.GET),
                 rewrite("mistakes-queue", "/api/v1/learning/mistakes/queue", "/internal/v1/learning/mistakes/queue", LEARNING_B25, HttpMethod.GET),
@@ -614,6 +620,7 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("placement-start", "/api/v1/assessment/placement/start", "/internal/v1/assessment/placement/start", ASSESSMENT_B25, HttpMethod.GET),
                 rewrite("placement-report", "/api/v1/assessment/placement/report/{sessionId}", "/internal/v1/assessment/placement/report/{sessionId}", ASSESSMENT_B25, HttpMethod.GET),
                 rewrite("daily-stream", "/api/v1/assessment/daily-stream", "/internal/v1/assessment/daily-stream", ASSESSMENT_B25, HttpMethod.GET),
+                rewrite("study-rounds", "/api/v1/assessment/study-rounds", "/internal/v1/assessment/study-rounds", ASSESSMENT_B10, HttpMethod.GET),
                 rewrite("session-create", "/api/v1/assessment/sessions", "/internal/v1/assessment/sessions", ASSESSMENT_B10, HttpMethod.POST),
                 rewrite("session", "/api/v1/assessment/sessions/{sessionId}", "/internal/v1/assessment/sessions/{sessionId}", ASSESSMENT_B10, HttpMethod.GET),
                 rewrite("attempt-create", "/api/v1/assessment/sessions/{sessionId}/attempts", "/internal/v1/assessment/sessions/{sessionId}/attempts", ASSESSMENT_B10, HttpMethod.POST),

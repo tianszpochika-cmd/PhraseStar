@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { onHide, onShow } from '@dcloudio/uni-app'
+import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
+import { journeyText, revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
+import StudyEntry from '../../components/StudyEntry.vue'
+import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
 import { useMobileExperience, mobileT } from '../../platform/experience'
@@ -25,6 +28,12 @@ type View = 'mistakes' | 'daily' | 'weekly'
 type PageState = 'loading' | 'content' | 'empty' | 'error' | 'offline' | 'permission'
 
 const view = ref<View>('mistakes')
+const recap=ref<'reading-recap'|'recap'>()
+if(typeof onLoad==='function')onLoad((params)=>{
+  if(params?.view==='daily' || params?.view==='weekly')view.value=params.view
+  if(params?.from==='study' && (params.recap==='reading'||params.recap==='grammar'))
+    recap.value=params.recap==='reading'?'reading-recap':'recap'
+})
 const initialized = ref(false)
 const accessDenied = ref(false)
 const retryingId = ref<number | null>(null)
@@ -36,6 +45,15 @@ const detailError = ref('')
 const detailMistake = ref<B10Mistake | null>(null)
 const detailCloseButton = ref<{ focus?: () => void } | null>(null)
 let detailPreviousFocus: HTMLElement | null = null
+const confirmedDigest=ref('')
+const shareDecision = ref<'issue'|'revoke'|null>(null)
+const shareCopy = computed(()=>journeyText(b10UiLocale.value))
+function decideShare(){
+  const next=shareDecision.value
+  shareDecision.value=null
+  if(next==='issue' && primaryAction.value==='share') void issueShare()
+  else if(next==='revoke' && shareRef.value) void revokeShare()
+}
 const shareRef = ref('')
 const shareBusy = ref(false)
 const shareNote = ref('')
@@ -164,6 +182,7 @@ function clearShare(): void {
   shareAttempt = null
   revokeAttempt = null
   shareRef.value = ''
+  shareDecision.value=null
   shareNote.value = ''
   shareError.value = ''
   shareBusy.value = false
@@ -318,6 +337,12 @@ async function issueShare(): Promise<void> {
   if (!session.isAuthenticated || !session.isLearningReady) return
   if (availability.value !== 'READY') return
   const kind = view.value
+  const previewDigest=confirmedDigest.value
+  if (!/^[a-f0-9]{64}$/.test(previewDigest) || previewDigest!==store.report.period.previewDigest) {
+    shareError.value=revisionText(b10UiLocale.value).previewChanged
+    loadCurrent()
+    return
+  }
   const attempt = ensureShareAttempt(kind, store.report.period)
   if (!attempt) return
   const generation = ++shareGeneration
@@ -326,14 +351,20 @@ async function issueShare(): Promise<void> {
   shareError.value = ''
   shareNote.value = ''
   try {
-    const response = await b10LearningApi.issueReportShare(kind, { idempotencyKey: attempt.key, date: attempt.date })
+    const response = await b10LearningApi.issueReportShare(kind, { idempotencyKey: attempt.key, date: attempt.date, previewDigest })
     if (generation !== shareGeneration || revision !== session.identityRevision || shareAttempt !== attempt) return
     const receipt = shareReceipt(response)
     if (!receipt) { shareError.value = reportT('share.invalid'); return }
     shareRef.value = receipt.ref
     shareNote.value = reportT('share.issued')
-  } catch {
-    if (generation === shareGeneration && revision === session.identityRevision && shareAttempt === attempt) shareError.value = reportT('share.failed')
+  } catch (error) {
+    if (generation !== shareGeneration || revision !== session.identityRevision || shareAttempt !== attempt) return
+    if (typeof error==='object' && error && 'status' in error && error.status===412) {
+      shareError.value=revisionText(b10UiLocale.value).previewChanged
+      shareAttempt=null
+      shareBusy.value=false
+      loadCurrent()
+    } else shareError.value = reportT('share.failed')
   } finally {
     if (generation === shareGeneration && shareAttempt === attempt) shareBusy.value = false
   }
@@ -394,7 +425,11 @@ function primaryClick(): void {
   }
   if (action === 'retry') { retryPage(); return }
   if (action === 'practice') { void openUniPage('/pages/b2-practice/b2-practice'); return }
-  if (action === 'share') { void issueShare(); return }
+  if (action === 'share') {
+    confirmedDigest.value=period.value?.previewDigest ?? ''
+    shareDecision.value='issue'
+    return
+  }
   if (action === 'copy') { void copyShare() }
 }
 watch(() => session.identityRevision, () => {
@@ -441,6 +476,7 @@ onHide(() => {
     <view class="report-glow-wrap" aria-hidden="true"><image class="report-glow" :src="glowSrc" mode="aspectFit" /></view>
     <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" back-icon-src="/static/figma-report-mistakes-169-667/imgIconChevL.svg" />
     <view class="report-body">
+      <StudyEntry v-if="recap" :kind="recap" />
       <view v-if="view === 'mistakes'" class="report-title-block"><text class="report-title" role="heading" aria-level="1">{{ reportT('mistakes.title') }}</text><text class="report-subtitle" data-zero-only>{{ reportT('mistakes.subtitle') }}</text></view>
       <view class="report-tabs" role="tablist" :aria-label="reportT('tabs.aria')">
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'mistakes' }" :aria-selected="view === 'mistakes'" @click="selectView('mistakes')">{{ reportT('tabs.mistakes') }}</button>
@@ -523,7 +559,7 @@ onHide(() => {
             <text class="report-share-mask">{{ shareMasked }}</text>
             <text class="report-muted">{{ reportT('share.copyHint') }}</text>
             <text v-if="!sharePageUrl" class="report-muted">{{ reportT('share.copyUnavailable') }}</text>
-            <view class="report-share-actions"><button type="button" tabindex="0" class="report-text-button" @click="previewShare">{{ reportT('share.preview') }}</button><button type="button" tabindex="0" class="report-text-button report-revoke" :disabled="shareBusy" @click="revokeShare">{{ shareBusy ? reportT('share.revokeBusy') : reportT('share.revoke') }}</button></view>
+            <view class="report-share-actions"><button type="button" tabindex="0" class="report-text-button" @click="previewShare">{{ reportT('share.preview') }}</button><button type="button" tabindex="0" class="report-text-button report-revoke" :disabled="shareBusy" @click="shareDecision='revoke'" >{{ shareBusy ? reportT('share.revokeBusy') : reportT('share.revoke') }}</button></view>
           </view>
           <text v-if="shareNote" class="report-notice" role="status">{{ shareNote }}</text>
           <text v-if="shareError" class="report-error-copy" role="alert">{{ shareError }}</text>
@@ -531,6 +567,17 @@ onHide(() => {
       </view>
     </view>
 
+    <view v-if="shareDecision && showShare" class="share-shade" @click.self="shareDecision=null">
+      <view class="r5-panel" role="dialog" aria-modal="true" :aria-label="shareDecision==='issue'?shareCopy.preview:shareCopy.revokeTitle" @keydown.esc="shareDecision=null">
+        <text class="report-card-title">{{ shareDecision==='issue'?shareCopy.preview:shareCopy.revokeTitle }}</text>
+        <PublicReportSummary v-if="shareDecision==='issue'" :report="period" preview />
+        <view v-else class="r5-notice">{{ shareCopy.revokeText }}</view>
+        <view class="r5-controls">
+          <button type="button" tabindex="0" role="button" class="r5-control alt" data-share-cancel @click="shareDecision=null">{{ shareCopy.cancel }}</button>
+          <button type="button" tabindex="0" role="button" class="r5-control" data-share-confirm @click="decideShare">{{ shareDecision==='issue'?reportT('share.issue'):shareCopy.revoke }}</button>
+        </view>
+      </view>
+    </view>
     <view v-if="primaryAction" class="report-action-bar">
       <text v-if="retryNotice && view === 'mistakes'" class="report-action-note" role="status">{{ retryNotice }}</text>
       <button type="button" tabindex="0" class="report-primary" :disabled="primaryDisabled" :aria-busy="shareBusy || retryingId !== null ? 'true' : 'false'" @click="primaryClick">{{ primaryLabel }}</button>
@@ -636,4 +683,10 @@ onHide(() => {
 .b10-theme--high-contrast .report-action-bar { border-top-width: 2px; box-shadow: none; }
 @media (max-width: 359px) { .report-body { padding-inline: 16px; } .report-action-bar { padding-inline: 16px; } .report-state-card, .report-empty-card, .report-card, .report-mistake-card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { #private-report-page * { animation: none !important; transition: none !important; } }
+</style>
+
+<style scoped>
+.share-shade { position:fixed; inset:0; z-index:1000; display:grid; align-items:center; justify-items:center; background:color-mix(in srgb,var(--r5-night) 50%,transparent); padding:18px; }
+.share-shade .r5-panel { display:grid; gap:16px; width:min(480px,100%); max-height:85vh; overflow:auto; }
+.share-shade button { margin:0; line-height:1.5; }
 </style>

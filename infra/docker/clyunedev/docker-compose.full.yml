@@ -185,6 +185,7 @@ services:
       args: { SERVICE_PATH: services/learning-service }
     environment:
       <<: *iam-resource-server
+      IAM_SERVICE_BASE_URL: http://iam-service:18087
       LEARNING_SERVICE_SERVER_ADDRESS: 0.0.0.0
       LEARNING_PERSISTENCE_MODE: jdbc
       LEARNING_FLYWAY_ENABLED: "false"
@@ -206,6 +207,7 @@ services:
       args: { SERVICE_PATH: services/assessment-service }
     environment:
       <<: *iam-resource-server
+      IAM_SERVICE_BASE_URL: http://iam-service:18087
       ASSESSMENT_SERVICE_SERVER_ADDRESS: 0.0.0.0
       ASSESSMENT_PERSISTENCE_ENABLED: "true"
       ASSESSMENT_FLYWAY_ENABLED: "false"

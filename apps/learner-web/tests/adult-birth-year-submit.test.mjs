@@ -133,6 +133,7 @@ test('OnboardingPage submits a minor year and leaves for the forbidden page', as
     '../stores/learner-content': { useLearnerContentStore: () => ({ onboardingOptions: [], onboardingQuotas: [], onboardingResume: null, onboardingStatus: 'ready', lastError: null }) },
     '../stores/session': { useSessionStore: () => session },
     '../auth/gateway-auth': {},
+    '../platform/goal-handoff': { consumeMinutes: () => null },
     '../platform/user-facing-error': { userFacingError: (value) => value },
   }, ['birthYear', 'ageConfirmed', 'adultBirthYearValid', 'canContinue', 'step', 'next'])
   try {

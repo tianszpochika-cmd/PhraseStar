@@ -7,6 +7,9 @@ import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
 import { b3ReplayCopy, dashboardMetric, mediaBoundary } from "../domain/content-release";
 import { useAdminStore } from "../stores/admin";
 import { adminI18n } from "../platform/v2-foundation";
+import RecoveryActivity from "../components/RecoveryActivity.vue";
+import ReleaseSchedule from "../components/ReleaseSchedule.vue";
+import AdminReleasePanel from "../components/AdminReleasePanel.vue";
 import AdminIcon from "../components/AdminIcon.vue";
 const session = useAdminStore();
 const canReadMetrics = computed(() => session.can("analytics.read"));
@@ -64,6 +67,9 @@ onMounted(() => {
         <span>Aa<span style="font-size: 28px">✦</span></span>
       </div>
     </section>
+    <AdminReleasePanel v-if="session.can('admin.content.read')" compact />
+    <ReleaseSchedule compact />
+    <RecoveryActivity />
     <div class="dashboard-metrics">
       <el-card class="metric-card"
         ><span>{{ ui("dashboard.count") }}</span

@@ -29,6 +29,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class B25ReviewEvidenceGateTest {
+    private static final java.time.LocalDate DAY = java.time.LocalDate.parse("2026-09-23");
+    private static final String DIGEST = com.englishflow.learning.domain.LearningPeriodReport.previewDigest(
+            com.englishflow.learning.domain.LearningPeriodReport.compose("fixture", "DAILY", DAY,
+                    DAY.plusDays(1), java.util.List.of(), java.time.Instant.EPOCH));
+    private static final String PREVIEW = "\"" + DIGEST + "\"";
+
 
     @Test
     void clientRatedLegacyAndCanonicalWritesCannotChangeSrsOrReviewFacts() {
@@ -142,7 +148,7 @@ class B25ReviewEvidenceGateTest {
                 .thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE));
         assertEquals("NOT_READY", ((Map<?, ?>) controller.dailyReport(learner, "2026-09-23").get("period")).get("availability"));
         var failure = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner, "DAILY", "2026-09-23", "test-reading-owner-unavailable"));
+                () -> controller.issueReportShare(learner, "DAILY", "2026-09-23", "test-reading-owner-unavailable", PREVIEW));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, failure.getStatusCode());
     }
 

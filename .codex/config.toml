@@ -1,0 +1,4 @@
+# 主工作区的项目级上下文设置；不修改用户全局配置或其他工作区。
+model_context_window = 800000
+model_auto_compact_token_limit = 700000
+model_auto_compact_token_limit_scope = "total"

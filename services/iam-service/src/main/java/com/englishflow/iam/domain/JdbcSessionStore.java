@@ -28,7 +28,10 @@ public class JdbcSessionStore implements SessionStore {
                     session.sessionId().toString(), session.principalId().toString(), databaseDeviceId(session.deviceId()),
                     session.tokenFamilyId(), digestBytes(session.refreshTokenDigest()), status(session.status()),
                     timestamp(session.createdAt()), timestamp(session.expiresAt()), null, null, null, session.rotation());
-            return session;
+            // The durable timestamp is authoritative (DATETIME(6) can round JVM
+            // nanoseconds). Sign and bind the initial response to the same facts
+            // used on replay, including session times and the stored digest.
+            return find(session.sessionId()).orElseThrow(JdbcSessionStore::unavailable);
         } catch (DataAccessException | IllegalArgumentException exception) { throw unavailable(); }
     }
 
@@ -68,7 +71,7 @@ public class JdbcSessionStore implements SessionStore {
             jdbc.update("INSERT INTO iam_refresh_token_history (session_id, token_family_id, refresh_token_hash, rotation, created_at) "
                             + "VALUES (?, ?, ?, ?, ?)", id.toString(), replacement.tokenFamilyId(), digestBytes(expectedDigest),
                     expectedRotation, timestamp(replacement.updatedAt()));
-            return Optional.of(replacement);
+            return Optional.of(find(id).orElseThrow(JdbcSessionStore::unavailable));
         } catch (DataAccessException | IllegalArgumentException exception) { throw unavailable(); }
     }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -306,22 +307,8 @@ const loadingTips = [
       <view v-else-if="status === 'ACTIVE'" class="share-report">
         <view class="share-report-card">
           <view class="share-report-head"><text class="share-report-title">{{ shareT('reportHeading') }}</text><text class="share-tag">{{ availabilityTag }}</text></view>
-          <text v-if="periodText" class="share-period">{{ periodText }}</text>
-          <text class="share-copy">{{ copyText }}</text>
-          <view v-if="showStats" class="share-stats">
-            <view class="share-stat"><text class="share-stat-value">{{ newItemsText }}</text><text class="share-stat-label">{{ shareT('newItems') }}</text></view>
-            <view class="share-stat"><text class="share-stat-value">{{ reviewItemsText }}</text><text class="share-stat-label">{{ shareT('reviewItems') }}</text></view>
-            <view class="share-stat"><text class="share-stat-value">{{ durationText }}</text><text class="share-stat-label">{{ shareT('effectiveStudy') }}</text></view>
-          </view>
-          <text v-if="isPartial" class="share-note share-partial-note">{{ shareT('partialNote') }}</text>
-        </view>
-        <view v-if="publicShare" class="share-duration-card">
-          <text class="share-card-title">{{ shareT('effectiveStudy') }} {{ durationText }}</text>
-          <text class="share-note">{{ durationNote }}</text>
-        </view>
-        <view v-if="showSuggestion" class="share-suggestion-card">
-          <view class="share-suggestion-head"><image class="share-lightbulb" :src="iconLightbulb" mode="aspectFit" aria-hidden="true" /><text class="share-card-title">{{ shareT('suggestionPrefix') }}{{ publicShare?.suggestion }}</text></view>
-          <text v-if="publicShare?.suggestionBasis" class="share-note">{{ shareT('basisPrefix') }}{{ basisText }}</text>
+          <PublicReportSummary v-if="publicShare" :report="publicShare" />
+          <text v-if="isPartial" class="share-note">{{ shareT('partialNote') }}</text>
         </view>
       </view>
     </view>

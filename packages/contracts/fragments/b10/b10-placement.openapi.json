@@ -274,7 +274,7 @@
             "description": "Durable unverified placement baseline",
             "content": { "application/json": { "schema": { "allOf": [
               { "$ref": "#/components/schemas/ApiSuccessEnvelope" },
-              { "type": "object", "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/B10PlacementResult" } } }
+              { "type": "object", "required": ["data"], "properties": { "data": { "$ref": "#/components/schemas/B10SkippedStart" } } }
             ] } } },
             "headers": {
               "X-Request-Id": {
@@ -346,6 +346,78 @@
   },
   "components": {
     "schemas": {
+      "B10SkippedStart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessionId",
+          "resultKind",
+          "status",
+          "baselineSource",
+          "confidence",
+          "coverage",
+          "aggregateScore",
+          "referenceLevel",
+          "recordedAt"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "pattern": "^asess_[A-Za-z0-9._:-]{8,120}$"
+          },
+          "resultKind": {
+            "type": "string",
+            "enum": [
+              "SKIPPED"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SKIPPED"
+            ]
+          },
+          "baselineSource": {
+            "type": "string",
+            "enum": [
+              "USER_SKIP"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED"
+            ]
+          },
+          "coverage": {
+            "type": "integer",
+            "enum": [
+              0
+            ]
+          },
+          "aggregateScore": {
+            "type": "number",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          },
+          "referenceLevel": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestedStartingLevel": {
+            "type": "object"
+          }
+        }
+      },
       "B10PlacementDigest": {
         "type": "string",
         "pattern": "^[a-f0-9]{64}$",

@@ -19,6 +19,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
   css: [
+    "@englishflow/design-tokens/r5.css",
     "~/assets/css/main.css",
     "~/assets/css/world.css",
     "~/assets/css/production.css",

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import CoreHero from "~/components/v1/core/Hero.vue";
 import CoreFeatureCards from "~/components/v1/core/FeatureCards.vue";
 import { directions, directionTextKey } from "~/components/v1/core/catalog";
 import { useOfficialSeo } from "~/utils/seo";
@@ -8,7 +7,12 @@ definePageMeta({
   key: (route) => route.path,
   validate: (route) => directions.some((item) => item.id === route.params.id),
 });
-const { t } = useSiteText();
+import { trialCopy, r5Text } from '@englishflow/i18n/r5'
+const { t, locale } = useSiteText();
+const reveal = ref(false)
+const copy = computed(() => trialCopy(locale.value))
+const label = computed(() => r5Text(locale.value))
+const sampleIndex = computed(() => directions.findIndex(item => item.id === route.params.id))
 const route = useRoute();
 const direction = computed(() => directions.find((item) => item.id === route.params.id));
 if (!direction.value) throw createError({ statusCode: 404, statusMessage: "Learning direction not found" });
@@ -23,8 +27,16 @@ useOfficialSeo({ title: `${title.value} · 语学星`, description: t(directionT
 </script>
 <template>
   <div v-if="direction" class="v1-core-detail">
-    <CoreHero variant="detail" :eyebrow="t('official.v1.core.detail.eyebrow')" :title="title" :lead="t('official.v1.core.detail.lead')" :art-eyebrow="t('official.v1.core.detail.artEyebrow')" :art-title="t('official.v1.core.detail.artTitle')" :art-count="t('official.v1.core.detail.artCount')" :caption="t('official.v1.core.detail.artCaption')" />
+    <div class="r5-detail-heading"><h1>{{ title }}</h1><NuxtLink to="/#quick-trial" class="r5-control alt">{{ label.trial }} ↗</NuxtLink></div>
     <div class="v1-core-detail__container">
+      <section class="r5-panel" :aria-label="label.captions[sampleIndex]">
+        <h2 lang="en">{{ copy.courseSamples[sampleIndex] }}</h2>
+        <p v-if="reveal" id="sample-note" role="status" class="r5-notice">{{ copy.notes[sampleIndex] }}</p>
+        <div class="r5-controls">
+          <button class="r5-control" :aria-expanded="reveal" @click="reveal=!reveal">{{ reveal ? label.hide : label.show }}</button>
+          <NuxtLink class="r5-control alt" :to="{path:'/courses',query:{group:route.query.group, q:route.query.q}}">{{ label.back }} · {{ label.courses }}</NuxtLink>
+        </div>
+      </section>
       <section class="v1-core-detail__intro" aria-labelledby="detail-intro-title">
         <div class="v1-core-detail__intro-copy">
           <p class="v1-core-detail__eyebrow">{{ t(directionTextKey(direction, "code")) }} / {{ t("official.v1.core.detail.methodLabel") }}</p>
@@ -130,4 +142,10 @@ useOfficialSeo({ title: `${title.value} · 语学星`, description: t(directionT
   .v1-core-detail__word-card { min-height: 197px; }
 }
 @media (prefers-reduced-motion: reduce) { .v1-core-detail__lessons summary span:last-child { transition: none; } }
+</style>
+
+<style scoped>
+.r5-detail-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:30px auto 0; width:min(1192px,92%); }
+.r5-detail-heading h1 { font-size:clamp(28px,3vw,42px); margin:0; }
+.v1-core-detail .v1-core-detail__container { padding-top:18px; }
 </style>

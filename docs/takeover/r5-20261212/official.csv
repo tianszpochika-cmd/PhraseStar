@@ -1,0 +1,160 @@
+﻿端,序号,设计名,标识,该状态交互数,真实路由或交接,主要页面或组件,状态及数据来源,同路径证据样例,复验范围,差异与边界
+官网,001,首页 · 一句试学,home,17,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,002,一题试学 · 周末英语,try,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,003,一题试学 · 选了动词原形,try-read,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,004,一题试学 · 选了不定式,try-to,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,005,一题试学 · 答对与用法解释,try-correct,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,006,开始学习 · 每天 15 分钟,start,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,official-goal-1440.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,007,开始学习 · 每天 5 分钟,plan-5,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,official-goal-1440.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,008,开始学习 · 每天 30 分钟,plan-30,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,official-goal-1440.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,009,开始学习 · 每天 45 分钟,plan-45,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,official-goal-1440.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,010,学习入口 · 成人注册,register,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,web-register-landing.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,011,学习入口 · 已有账号登录,login,15,/start → /login,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,official-goal-1440.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,012,课程体系 · 全部,courses,20,/courses,apps/official-site/pages/courses/index.vue,公开课程和方向分类筛选,official-courses-1440.png,同组件路径抽验，未逐帧签收,跟随查询条件返回
+官网,013,课程体系 · 词汇与语法,basic,17,/courses,apps/official-site/pages/courses/index.vue,公开课程和方向分类筛选,official-courses-1440.png,同组件路径抽验，未逐帧签收,跟随查询条件返回
+官网,014,课程体系 · 理解,understand,17,/courses,apps/official-site/pages/courses/index.vue,公开课程和方向分类筛选,official-courses-1440.png,同组件路径抽验，未逐帧签收,跟随查询条件返回
+官网,015,课程体系 · 表达,express,17,/courses,apps/official-site/pages/courses/index.vue,公开课程和方向分类筛选,official-courses-1440.png,同组件路径抽验，未逐帧签收,跟随查询条件返回
+官网,016,课程 · 词汇记忆 · 预览,vocab,15,/courses/daily-words,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-daily-words-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,017,课程 · 语法结构 · 预览,grammar,15,/courses/clear-grammar,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-clear-grammar-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,018,课程 · 听力精练 · 预览,listen,15,/courses/listening,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-listening-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,019,课程 · 分级阅读 · 预览,reading,15,/courses/reading,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-reading-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,020,课程 · 口语表达 · 预览,speaking,15,/courses/speaking,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-speaking-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,021,课程 · 英文写作 · 预览,writing,15,/courses/writing,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-writing-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,022,下载与设备 · 浏览器学习,devices,14,/download,apps/official-site/pages/download.vue,公开投影 download,official-download-1440.png,同组件路径抽验，未逐帧签收,缺失下载或在售方案按实际状态显示
+官网,023,会员权益 · 暂无在售方案,membership,13,/pricing,apps/official-site/pages/pricing.vue,公开投影 pricing,official-pricing-1440.png,同组件路径抽验，未逐帧签收,缺失下载或在售方案按实际状态显示
+官网,024,帮助中心 · 试学与注册,help,16,/help,apps/official-site/pages/help.vue,公开帮助、关键词和分类；账号恢复交给 IAM,official-help-1440.png,同组件路径抽验，未逐帧签收,沿用实际帮助内容
+官网,025,帮助中心 · 设备与下载,help-device,17,/help,apps/official-site/pages/help.vue,公开帮助、关键词和分类；账号恢复交给 IAM,official-help-1440.png,同组件路径抽验，未逐帧签收,沿用实际帮助内容
+官网,026,帮助中心 · 会员权益,help-member,17,/help,apps/official-site/pages/help.vue,公开帮助、关键词和分类；账号恢复交给 IAM,official-help-1440.png,同组件路径抽验，未逐帧签收,沿用实际帮助内容
+官网,027,帮助中心 · 账号与学习,help-login,17,/help,apps/official-site/pages/help.vue,公开帮助、关键词和分类；账号恢复交给 IAM,official-help-1440.png,同组件路径抽验，未逐帧签收,沿用实际帮助内容
+官网,028,课程 · 词汇记忆 · 解读,vocab-reveal,15,/courses/daily-words,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-daily-words-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,029,课程 · 语法结构 · 解读,grammar-reveal,15,/courses/clear-grammar,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-clear-grammar-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,030,课程 · 听力精练 · 解读,listen-reveal,15,/courses/listening,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-listening-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,031,课程 · 分级阅读 · 解读,reading-reveal,15,/courses/reading,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-reading-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,032,课程 · 口语表达 · 解读,speaking-reveal,15,/courses/speaking,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-speaking-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,033,课程 · 英文写作 · 解读,writing-reveal,15,/courses/writing,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-writing-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,034,筛选后 · 课程 · 词汇记忆 · 预览,filtered-vocab,15,/courses/daily-words,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-daily-words-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,035,筛选后 · 课程 · 词汇记忆 · 解读,filtered-vocab-reveal,15,/courses/daily-words,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-daily-words-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,036,筛选后 · 课程 · 语法结构 · 预览,filtered-grammar,15,/courses/clear-grammar,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-clear-grammar-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,037,筛选后 · 课程 · 语法结构 · 解读,filtered-grammar-reveal,15,/courses/clear-grammar,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-clear-grammar-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,038,筛选后 · 课程 · 听力精练 · 预览,filtered-listen,15,/courses/listening,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-listening-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,039,筛选后 · 课程 · 听力精练 · 解读,filtered-listen-reveal,15,/courses/listening,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-listening-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,040,筛选后 · 课程 · 分级阅读 · 预览,filtered-reading,15,/courses/reading,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-reading-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,041,筛选后 · 课程 · 分级阅读 · 解读,filtered-reading-reveal,15,/courses/reading,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-reading-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,042,筛选后 · 课程 · 口语表达 · 预览,filtered-speaking,15,/courses/speaking,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-speaking-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,043,筛选后 · 课程 · 口语表达 · 解读,filtered-speaking-reveal,15,/courses/speaking,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-speaking-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,044,筛选后 · 课程 · 英文写作 · 预览,filtered-writing,15,/courses/writing,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-writing-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,045,筛选后 · 课程 · 英文写作 · 解读,filtered-writing-reveal,15,/courses/writing,apps/official-site/pages/courses/[id].vue,六种课程方向的公开示例与解释,official-courses-writing-1440.png,同组件路径抽验，未逐帧签收,不生成账号、分数或权益
+官网,046,学习入口 · 5 分钟,register-5,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,web-register-landing.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,047,学习入口 · 30 分钟,register-30,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,web-register-landing.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,048,学习入口 · 45 分钟,register-45,17,/start → /register,apps/official-site/pages/start.vue,匿名分钟建议、IAM 注册登录,web-register-landing.png,同组件路径抽验，未逐帧签收,仅传合法时长，已有目标优先，密码只交 IAM
+官网,049,迁移试学 · 一起唱歌,extra,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,050,迁移试学 · 提示,extra-wrong,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,051,迁移试学 · 提示,extra-to,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,052,迁移试学 · 答对,extra-right,19,/,apps/official-site/components/v1/home/Hero.vue,本地免注册试学及用法说明,official-home-1440.png,同组件路径抽验，未逐帧签收,无正式学习写入，错选可改
+官网,053,登录帮助 · 恢复访问,help-account,17,/help,apps/official-site/pages/help.vue,公开帮助、关键词和分类；账号恢复交给 IAM,official-help-1440.png,同组件路径抽验，未逐帧签收,沿用实际帮助内容
+官网,054,学习端 · 年龄确认,adult,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,055,注册条件 · 暂不开放,adult-stop,3,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,056,注册条件 · 可以继续,adult-ok,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,057,学习端 · 演示登录,login-demo,3,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,058,学习端 · 定级说明,demo-plan,4,/assessment,apps/learner-web/src/pages/AssessmentPage.vue,Learner 目标、Assessment 定级、Learning 计划,route-web-assessment.png,同组件路径抽验，未逐帧签收,按实际数据和权限显示
+官网,059,学习端 · 今日预览,demo-today,6,/today,apps/learner-web/src/pages/TodayPage.vue,Learning · GET /learning/today 和按题完成回执,web-today-receipt.png,同组件路径抽验，未逐帧签收,按实际任务数显示，重试复用幂等键
+官网,060,学习端 · 年龄确认 · 5 分钟,adult-5,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,061,注册条件 · 可以继续 · 5 分钟,adult-ok-5,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,062,学习端 · 定级说明 · 5 分钟,demo-plan-5,4,/assessment,apps/learner-web/src/pages/AssessmentPage.vue,Learner 目标、Assessment 定级、Learning 计划,route-web-assessment.png,同组件路径抽验，未逐帧签收,按实际数据和权限显示
+官网,063,学习端 · 年龄确认 · 30 分钟,adult-30,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,064,注册条件 · 可以继续 · 30 分钟,adult-ok-30,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,065,学习端 · 定级说明 · 30 分钟,demo-plan-30,4,/assessment,apps/learner-web/src/pages/AssessmentPage.vue,Learner 目标、Assessment 定级、Learning 计划,route-web-assessment.png,同组件路径抽验，未逐帧签收,按实际数据和权限显示
+官网,066,学习端 · 年龄确认 · 45 分钟,adult-45,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,067,注册条件 · 可以继续 · 45 分钟,adult-ok-45,4,/onboarding,apps/learner-web/src/pages/OnboardingPage.vue,IAM 成人资格与同意、Learner 保存目标,web-independent-consent.png,同组件路径抽验，未逐帧签收,学习端处理；未满足资格不开放，未使用示例身份
+官网,068,学习端 · 定级说明 · 45 分钟,demo-plan-45,4,/assessment,apps/learner-web/src/pages/AssessmentPage.vue,Learner 目标、Assessment 定级、Learning 计划,route-web-assessment.png,同组件路径抽验，未逐帧签收,按实际数据和权限显示
+官网,069,学习端示例 · 已读完,demo-read,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reader.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,070,学习端示例 · 第一课 · 从一个词开始,on-first,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 首词短文与 Assessment 封存题目,web-word.png,同组件路径抽验，未逐帧签收,有权且已发布时从学习首页进入，结果按测评回执显示
+官网,071,学习端示例 · 语法复习 · 待作答,on-grammar,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,072,学习端示例 · 词汇 · 先回忆,on-words,3,/vocabulary,apps/learner-web/src/pages/VocabularyPage.vue,Learning · /learning/srs/overview 与 /learning/practice/vocabulary/next/open,web-review-ready.png,同组件路径抽验，未逐帧签收,历史自评已关闭时使用可信作答，保留真实无题及无权提示
+官网,073,学习端示例 · A Small Walk · 第 1 段原文,on-read-1,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reader.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,074,学习端示例 · 再练第 1 题 · 第三人称单数,on-again-1,3,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,075,学习端示例 · 再练第 2 题 · 复数主语,on-again-2,3,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,076,学习端示例 · 再练第 3 题 · 以 y 结尾的动词,on-again-3,3,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,077,学习端示例 · 已读完 · A Small Walk,on-read-finished,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-read-done.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,078,学习端示例 · 今日安排 · 学习顺序,on-first-plan,1,/today,apps/learner-web/src/pages/TodayPage.vue,Learning · GET /learning/today 和按题完成回执,web-today-receipt.png,同组件路径抽验，未逐帧签收,按实际任务数显示，重试复用幂等键
+官网,079,学习端示例 · 第一个词 · 学会 lunch,on-first-pass,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 首词短文与 Assessment 封存题目,web-first-pass.png,同组件路径抽验，未逐帧签收,有权且已发布时从学习首页进入，结果按测评回执显示
+官网,080,学习端示例 · 第一个词 · 再想一想,on-first-retry,3,/home,apps/learner-web/src/components/StudyDesk.vue,Content 首词短文与 Assessment 封存题目,web-wrong.png,同组件路径抽验，未逐帧签收,有权且已发布时从学习首页进入，结果按测评回执显示
+官网,081,学习端示例 · 退出前核对,on-pause,3,/home,apps/learner-web/src/components/StudyDesk.vue,当前用户会话的选择与提示,web-pause.png,同组件路径抽验，未逐帧签收,暂离不评分，返回时保留本题
+官网,082,学习端示例 · 语法复习 · 选中 go,on-choice-go,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,083,学习端示例 · 语法复习 · 选中 goes,on-choice-goes,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,084,学习端示例 · 语法复习 · 选中 going,on-choice-going,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,085,学习端示例 · 语法复习 · 想一想,on-grammar-hint,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,086,学习端示例 · 词汇 · 释义与例句,on-words-meaning,4,/vocabulary,apps/learner-web/src/pages/VocabularyPage.vue,Learning · /learning/srs/overview 与 /learning/practice/vocabulary/next/open,web-review-ready.png,同组件路径抽验，未逐帧签收,历史自评已关闭时使用可信作答，保留真实无题及无权提示
+官网,087,学习端示例 · A Small Walk · 第 1 段与译文,on-read-1-cn,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reader.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,088,学习端示例 · A Small Walk · 第 2 段原文,on-read-2,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reader.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,089,学习端示例 · 第 1 段 · 原文与短语,on-read-1-lookup,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,090,学习端示例 · 再练第 1 题 · 订正,on-again-1-try,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,091,学习端示例 · 再练第 1 题 · 答对,on-again-1-ok,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,092,学习端示例 · 再练第 2 题 · 答对,on-again-2-ok,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,093,学习端示例 · 再练第 2 题 · 订正,on-again-2-try,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,094,学习端示例 · 再练第 3 题 · 订正,on-again-3-try,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,095,学习端示例 · 再练第 3 题 · 答对,on-again-3-ok,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,096,学习端示例 · 词汇 · 先回忆 · 已读完短文,on-seen-words,3,/vocabulary,apps/learner-web/src/pages/VocabularyPage.vue,Learning · /learning/srs/overview 与 /learning/practice/vocabulary/next/open,web-review-ready.png,同组件路径抽验，未逐帧签收,历史自评已关闭时使用可信作答，保留真实无题及无权提示
+官网,097,学习端示例 · 帮助 · 提交时断网怎么办,on-outage,2,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 原提交标识和请求体重试,web-offline.png,同组件路径抽验，未逐帧签收,真实断网或未确认回执才进入，重试同一请求
+官网,098,学习端示例 · 语法复习 · 错因分析 go,on-result-go,3,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,099,学习端示例 · 语法复习 · go 与提示,on-choice-hint-go,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,100,学习端示例 · 语法复习 · 回答正确 goes,on-result-goes,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,101,学习端示例 · 语法复习 · goes 与提示,on-choice-hint-goes,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,102,学习端示例 · 语法复习 · 错因分析 going,on-result-going,3,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,103,学习端示例 · 语法复习 · going 与提示,on-choice-hint-going,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,104,学习端示例 · A Small Walk · 第 2 段与译文,on-read-2-cn,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reader.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,105,学习端示例 · 第 1 段 · 双语与短语,on-read-1-cn-lookup,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,106,学习端示例 · 阅读理解 · 检查理解,on-reading-check,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,107,学习端示例 · 第 2 段 · 原文与短语,on-read-2-lookup,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,108,学习端示例 · 词汇 · 释义与例句 · 已读完短文,on-seen-words-meaning,4,/vocabulary,apps/learner-web/src/pages/VocabularyPage.vue,Learning · /learning/srs/overview 与 /learning/practice/vocabulary/next/open,web-review-ready.png,同组件路径抽验，未逐帧签收,历史自评已关闭时使用可信作答，保留真实无题及无权提示
+官网,109,学习端示例 · 核对提交结果,on-confirm-network,2,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 原提交标识和请求体重试,web-offline.png,同组件路径抽验，未逐帧签收,真实断网或未确认回执才进入，重试同一请求
+官网,110,学习端示例 · 同类验证 · 换句再练,on-variant,4,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,111,学习端示例 · 语法复习 · 第 2 题,on-q2,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,112,学习端示例 · 错题订正 · 主语和动词,on-correct,2,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-recap.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,113,学习端示例 · 阅读理解 · 检查理解 · 译文,on-reading-check-cn,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,114,学习端示例 · 第 2 段 · 双语与短语,on-read-2-cn-lookup,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,115,学习端示例 · 阅读理解 · 回答正确,on-reading-ok,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,116,学习端示例 · 阅读理解 · 定位依据,on-reading-retry,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,117,学习端示例 · 阅读理解 · 依据原文,on-reading-proof,2,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,118,学习端示例 · 阅读理解 · 检查理解 · 原文和释义,on-reading-check-lookup,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,119,学习端示例 · 未确认提交,on-confirm-later,2,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 原提交标识和请求体重试,web-offline.png,同组件路径抽验，未逐帧签收,真实断网或未确认回执才进入，重试同一请求
+官网,120,学习端示例 · 同类验证 · 需要巩固,on-variant-again,2,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,121,学习端示例 · 同类验证 · 验证通过,on-variant-ok,1,/home,apps/learner-web/src/components/StudyDesk.vue,Assessment · 每题首次回执与独立 REVIEW 回练,web-replayed.png,同组件路径抽验，未逐帧签收,逐题重练，首次统计不变；同类变式沿用已有错题本，依赖服务端题目关系
+官网,122,学习端示例 · 第 2 题 · 暂离,on-q2-pause,2,/home,apps/learner-web/src/components/StudyDesk.vue,当前用户会话的选择与提示,web-pause.png,同组件路径抽验，未逐帧签收,暂离不评分，返回时保留本题
+官网,123,学习端示例 · 语法复习 · 第 2 题 · take,on-q2-0,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,124,学习端示例 · 语法复习 · 第 2 题 · takes,on-q2-1,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,125,学习端示例 · 语法复习 · 第 2 题 · taking,on-q2-2,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,126,学习端示例 · 语法复习 · 第 2 题 · 提示,on-q2-hint,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,127,学习端示例 · 阅读理解 · 回答正确 · 译文,on-reading-ok-cn,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,128,学习端示例 · 阅读理解 · 定位依据 · 译文,on-reading-retry-cn,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,129,学习端示例 · 阅读理解 · 检查理解 · 译文和释义,on-reading-check-cn-lookup,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,130,学习端示例 · 阅读第 2 题 · 选择理解,on-read-q2,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,131,学习端示例 · 阅读理解 · 回答正确 · 原文和释义,on-reading-ok-lookup,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,132,学习端示例 · 阅读理解 · 定位依据 · 原文和释义,on-reading-retry-lookup,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,133,学习端示例 · 等待结果 · 回顾词卡,on-waiting-word,3,/vocabulary,apps/learner-web/src/pages/VocabularyPage.vue,Learning · /learning/srs/overview 与 /learning/practice/vocabulary/next/open,web-review-ready.png,同组件路径抽验，未逐帧签收,历史自评已关闭时使用可信作答，保留真实无题及无权提示
+官网,134,学习端示例 · 从第 2 题继续,on-q2-rest,1,/home,apps/learner-web/src/components/StudyDesk.vue,当前用户会话的选择与提示,web-pause.png,同组件路径抽验，未逐帧签收,暂离不评分，返回时保留本题
+官网,135,学习端示例 · 语法复习 · 第 2 题 · take · 提示,on-q2-0-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,136,学习端示例 · 第 2 题反馈 · take,on-q2-result-0,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,137,学习端示例 · 语法复习 · 第 2 题 · takes · 提示,on-q2-1-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,138,学习端示例 · 第 2 题反馈 · takes,on-q2-result-1,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,139,学习端示例 · 语法复习 · 第 2 题 · taking · 提示,on-q2-2-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,140,学习端示例 · 第 2 题反馈 · taking,on-q2-result-2,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,141,学习端示例 · 阅读理解 · 回答正确 · 译文和释义,on-reading-ok-cn-lookup,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,142,学习端示例 · 阅读理解 · 定位依据 · 译文和释义,on-reading-retry-cn-lookup,4,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,143,学习端示例 · 阅读第 2 题 · 答对,on-read-q2-pass,3,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,144,学习端示例 · 阅读第 2 题 · 提示,on-read-q2-retry,3,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-reading-check.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,145,学习端示例 · 阅读第 2 题 · 原文线索,on-read-q2-proof,2,/home,apps/learner-web/src/components/StudyDesk.vue,Content 文章、关联词组、译文、按 articleId 过滤的题目；Assessment 判分,web-proof.png,同组件路径抽验，未逐帧签收,同设备保存段落与辅助设置；阅读题和完成标记按本轮真实回执显示
+官网,146,学习端示例 · 语法复习 · 第 3 题,on-q3,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,147,学习端示例 · 第 3 题 · 暂离,on-q3-pause,2,/home,apps/learner-web/src/components/StudyDesk.vue,当前用户会话的选择与提示,web-pause.png,同组件路径抽验，未逐帧签收,暂离不评分，返回时保留本题
+官网,148,学习端示例 · 语法复习 · 第 3 题 · study,on-q3-0,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,149,学习端示例 · 语法复习 · 第 3 题 · studying,on-q3-1,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,150,学习端示例 · 语法复习 · 第 3 题 · studies,on-q3-2,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-replayed.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,151,学习端示例 · 语法复习 · 第 3 题 · 提示,on-q3-hint,5,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,152,学习端示例 · 从第 3 题继续,on-q3-rest,1,/home,apps/learner-web/src/components/StudyDesk.vue,当前用户会话的选择与提示,web-pause.png,同组件路径抽验，未逐帧签收,暂离不评分，返回时保留本题
+官网,153,学习端示例 · 语法复习 · 第 3 题 · study · 提示,on-q3-0-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,154,学习端示例 · 第 3 题反馈 · study,on-q3-result-0,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,155,学习端示例 · 语法复习 · 第 3 题 · studying · 提示,on-q3-1-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,156,学习端示例 · 第 3 题反馈 · studying,on-q3-result-1,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,157,学习端示例 · 语法复习 · 第 3 题 · studies · 提示,on-q3-2-hint,6,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-pause.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,158,学习端示例 · 第 3 题反馈 · studies,on-q3-result-2,1,/home,apps/learner-web/src/components/StudyDesk.vue,Content · /grammar/exercises，Assessment · /assessment/sessions 和 attempts,web-recovered.png,同组件路径抽验，未逐帧签收,使用实际发布题库，不固定原型的例句、正确项或分数
+官网,159,学习端示例 · 今日复盘,demo-complete,6,/home,apps/learner-web/src/components/StudyDesk.vue,Learning 真实今日清单、当前会话练习与阅读进度,web-home.png,同组件路径抽验，未逐帧签收,完成数和时长取自学习服务，本轮练习单独统计

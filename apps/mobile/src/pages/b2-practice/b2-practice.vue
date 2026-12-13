@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import type { PerformanceLevel } from '@englishflow/performance'
@@ -33,6 +34,7 @@ const alternatives = [
 const session = useSessionStore()
 const store = useB10LearningStore()
 const readingRoute = ref(false)
+const showMenu = ref(false)
 let practiceShowToken = 0
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
 const performanceLevel = ref<PerformanceLevel>(mobileExperienceEngine.state.level)
@@ -143,6 +145,7 @@ onShow(async () => {
   if (token !== practiceShowToken) return
   accessGranted.value = allowed === true
   if (!allowed) return
+  showMenu.value = false
   const query = takePracticeEntryQuery()
   const marked = practiceEntryMarked(query)
   const visible = typeof store.readingPracticeVisible === 'function' && store.readingPracticeVisible()
@@ -153,6 +156,12 @@ onShow(async () => {
     return
   }
   readingRoute.value = false
+  // Resume an owned session when available. A fresh visit should not open
+  // the retired default pack before the learner has picked a practice.
+  if (session.isLearningReady) {
+    store.restore()
+    if (!store.practice?.sessionId) { showMenu.value=true; return }
+  }
   load()
 })
 onUnmounted(() => { unsubscribeQuality() })
@@ -163,6 +172,15 @@ onUnmounted(() => { unsubscribeQuality() })
     <view class="practice-glow" aria-hidden="true"><image class="practice-glow__img" :src="glowSrc" mode="aspectFit" /></view>
     <view class="practice-shell">
       <MobilePageHeader page="b2-practice" kicker="" :title="mobileT('pages.b2-practice.short')" :description="mobileT('pages.b2-practice.title')" />
+      <view v-if="accessGranted && session.isLearningReady && showMenu" class="r5-panel study-menu">
+        <image src="/static/r5/walk.svg" mode="aspectFill" aria-hidden="true" />
+        <StudyEntry kind="word" />
+        <StudyEntry kind="grammar" />
+        <StudyEntry kind="reading" />
+        <button class="r5-control" type="button" role="button" tabindex="0" @click="openUniPage('/pages/b2-vocabulary/b2-vocabulary')">{{ mobileT('vocabularyPage.navTitle') }} →</button>
+        <button class="r5-control alt" type="button" role="button" tabindex="0" @click="showMenu=false;load()">{{ mobileT('legacyPracticePage.title') }}</button>
+      </view>
+      <template v-else>
       <B10StatusPanel v-if="showEngineChrome" class="v2-b2p-status" :status="store.practiceStatus" :message="store.practiceMessage" :performance-level="performanceLevel" @retry="load" @performance="setPerformance" />
 
       <view v-if="showGate" class="practice-glass practice-state" data-panel="gate" role="status">
@@ -248,6 +266,7 @@ onUnmounted(() => { unsubscribeQuality() })
           <button type="button" class="practice-link" tabindex="0" @click="backLegacyHome">{{ mobileT('legacyPracticePage.backHome') }}</button>
         </view>
       </view>
+      </template>
     </view>
   </view>
 </template>
@@ -305,4 +324,10 @@ onUnmounted(() => { unsubscribeQuality() })
 @media (min-width: 768px) {
   .practice-legacy.yx-page { padding-inline: 24px; }
 }
+</style>
+
+<style scoped>
+.study-menu { display:grid; gap:12px; padding:18px; }
+.study-menu image { width:100%; height:154px; border-radius:18px; }
+.study-menu button { width:100%; }
 </style>

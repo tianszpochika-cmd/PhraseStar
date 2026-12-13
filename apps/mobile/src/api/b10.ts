@@ -971,6 +971,7 @@ function parsePeriod(value: unknown): B10Report['period'] {
   return {
     availability,
     copy: text(value.copy),
+    previewDigest: text(value.previewDigest),
     periodStart: text(value.periodStart),
     periodEndExclusive: text(value.periodEndExclusive),
     learningDayZone: text(value.learningDayZone, 'Asia/Shanghai'),
@@ -1161,14 +1162,15 @@ export const b10LearningApi = {
     return verification
   },
 
-  async issueReportShare(period: 'daily' | 'weekly', share?: { idempotencyKey?: string | null; date?: string | null }): Promise<{ ref: string; publicPath: string }> {
+  async issueReportShare(period: 'daily' | 'weekly', share?: { previewDigest?: string; idempotencyKey?: string | null; date?: string | null }): Promise<{ ref: string; publicPath: string }> {
     const type = period === 'weekly' ? 'WEEKLY' : 'DAILY'
     const key = reportShareIdempotencyKey(share, 'mb016-report-share')
     const date = typeof share?.date === 'string' ? share.date : undefined
+    const match = share?.previewDigest
     const response = await withShareWriteRetry(() => mobileApiClient.request<unknown>(query(`${B10_GATEWAY_PATHS.assessment.reportShare}/${type}/shares`, { date }), {
       method: 'POST',
       data: {},
-      header: { 'Idempotency-Key': key },
+      header: { 'Idempotency-Key': key, ...(match ? { 'If-Match': '"' + match + '"' } : {}) },
     }))
     const source = isRecord(unwrap(response)) ? unwrap(response) as RecordValue : {}
     const ref = typeof source.ref === 'string' ? source.ref : ''

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { learnerI18n } from '../platform/v2-foundation'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import { onMounted, ref } from 'vue'
 import {
@@ -39,13 +40,27 @@ function stateFrom(error: unknown): ViewState {
   return 'error'
 }
 
-async function load(): Promise<void> {
+const next = ref<string | null>(null)
+let listVersion = 0
+async function load(more = false): Promise<void> {
+  const cursor = more === true ? next.value : null
+  const version = ++listVersion
+  if (!cursor) {
+    tickets.value = []
+    selected.value = null
+    next.value = null
+  }
   state.value = 'loading'
   lastError.value = null
   try {
-    tickets.value = await listSupportTickets()
+    const result = await listSupportTickets(cursor)
+    if (listVersion !== version) return
+    tickets.value = [...tickets.value, ...result.tickets]
+    next.value = result.next
     state.value = tickets.value.length ? 'ready' : 'empty'
   } catch (error) {
+    if (listVersion !== version) return
+    next.value = null
     tickets.value = []
     selected.value = null
     state.value = stateFrom(error)
@@ -84,7 +99,7 @@ onMounted(() => {
       title="客服与帮助"
       :description="state === 'permission' ? '当前账号暂时不能查看工单。' : state === 'recovery' ? '请刷新后重试。' : userFacingError(lastError, '暂时无法读取工单，请稍后重试。')"
       :action-label="state === 'error' || state === 'recovery' ? '重试' : ''"
-      @action="load"
+      @action="load()"
     />
     <template v-if="state === 'ready' || state === 'empty' || tickets.length">
       <section class="info-card v2-support-card" aria-label="我的工单">
@@ -99,6 +114,9 @@ onMounted(() => {
             </button>
           </li>
         </ul>
+        <button v-if="next" type="button" class="button" :disabled="state === 'loading'" @click="load(true)">
+          {{ learnerI18n.t('experience.ticketMore') }}
+        </button>
       </section>
       <section v-if="selected" class="info-card v2-support-card" aria-label="工单详情">
         <div class="yx-section-heading"><div><h3>工单详情</h3></div></div>
@@ -111,7 +129,7 @@ onMounted(() => {
         <p v-if="selected.state === 'RESOLVED' || selected.state === 'CLOSED'">确认与重开暂不可用。</p>
       </section>
       <div class="actions v2-support-actions">
-        <button class="button" type="button" @click="load">刷新</button>
+        <button class="button" type="button" @click="load()">刷新</button>
       </div>
     </template>
     </div><aside class="v2-support-rail" aria-label="工单提示"><h2>工单提示</h2><ol><li>提交状态与支持编号可在本页查看。</li><li>打开工单可查看分类、状态与预计处理时间。</li><li>列表打不开可点刷新重试。</li></ol></aside></div>

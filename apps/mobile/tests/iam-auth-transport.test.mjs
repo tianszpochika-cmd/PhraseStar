@@ -212,3 +212,27 @@ test('mobile IAM bearer client posts H5 logout to TLS with the in-memory bearer 
   assert.equal(requests[0].header.Authorization, undefined)
   assert.equal(requests[0].withCredentials, true)
 })
+
+test('registration recovers transport loss once and never retries HTTP rejection', async () => {
+  const calls = []
+  class MobileApiError extends Error { constructor(status) { super('transport'); this.status = status } }
+  const auth = loadCjs('src/auth/gateway-auth.ts', {
+    '../api/client': {
+      MobileApiError,
+      mobileIamAuthClient: { request: async (path, options) => {
+        calls.push({ path, options })
+        if (calls.length === 1) throw new MobileApiError(0)
+        if (calls.length === 2) return { accessToken: 'test' }
+        throw new MobileApiError(409)
+      } },
+    },
+    '../platform/gateway': {},
+    '../platform/uni-runtime': { isNativeAppRuntime: () => false },
+  })
+  const adapter = auth.createGatewayMobileAuthAdapter()
+  await adapter.register({})
+  assert.ok(headerOf(calls[0], 'Idempotency-Key'))
+  assert.equal(headerOf(calls[0], 'Idempotency-Key'), headerOf(calls[1], 'Idempotency-Key'))
+  await assert.rejects(adapter.register({}), {status: 409})
+  assert.equal(calls.length, 3)
+})

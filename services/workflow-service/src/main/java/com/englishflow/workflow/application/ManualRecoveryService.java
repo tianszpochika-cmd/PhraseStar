@@ -31,16 +31,44 @@ public class ManualRecoveryService {
         this.sideEffects = sideEffects;
     }
 
+    public static boolean supported(String type, String action) {
+        return type != null && action != null && "TICKET".equalsIgnoreCase(type.trim())
+                && "REOPEN".equalsIgnoreCase(action.trim());
+    }
+
+    private static void requireSupported(String type, String action) {
+        if (!supported(type, action)) {
+            throw new ManualRecoveryRequest.RecoveryNotAllowed("only TICKET/REOPEN is supported");
+        }
+    }
+
     /** Asks for a recovery, naming the requester taken from the verified token. */
     public RecoveryView request(String requestedBy, String subjectType, String subjectId, String action, String reason) {
+        requireSupported(subjectType, action);
         ManualRecoveryRequest request = ManualRecoveryRequest.requested(UUID.randomUUID().toString(), requestedBy);
         store.save(request, subjectType, subjectId, action, reason);
         return RecoveryView.of(request, subjectType, subjectId, action, reason);
     }
 
+    public java.util.List<RecoveryView> recent(String actor, boolean reviewer, String before, int limit) {
+        return store.recent(actor, reviewer, before, limit).stream()
+                .filter(item -> reviewer || item.request().requestedBy().equals(actor))
+                .map(item -> RecoveryView.of(item.request(), item.subjectType(), item.subjectId(), item.action(), null))
+                .toList();
+    }
+
+    /** Look up only the actor's own requests, unless they are a second-person reviewer. */
+    public java.util.Optional<RecoveryView> read(String id, String actor, boolean reviewer) {
+        return store.find(id)
+                .filter(record -> reviewer || record.request().requestedBy().equals(actor))
+                .map(record -> RecoveryView.of(record.request(), record.subjectType(), record.subjectId(),
+                        record.action(), record.reason()));
+    }
+
     /** Approves a request. The domain type refuses a self-approval. */
     public RecoveryView approve(String recoveryId, String approver) {
         StoredRecovery stored = load(recoveryId);
+        requireSupported(stored.subjectType(), stored.action());
         stored.request().approve(approver);
         store.update(stored.request());
         return RecoveryView.of(stored.request(), stored.subjectType(), stored.subjectId(), stored.action(), stored.reason());
@@ -80,11 +108,12 @@ public class ManualRecoveryService {
         }
         String detail;
         try {
+            requireSupported(stored.subjectType(), stored.action());
             detail = sideEffects.apply(recoveryId, stored.subjectType(), stored.subjectId(), stored.action(),
                     executor, bearerToken);
         } catch (RecoverySideEffectPort.SideEffectUncertain uncertain) {
             throw uncertain;
-        } catch (RuntimeException error) {
+        } catch (ManualRecoveryRequest.RecoveryNotAllowed error) {
             String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
             stored.request().fail(message);
             store.update(stored.request());
@@ -114,7 +143,10 @@ public class ManualRecoveryService {
 
         static RecoveryView of(ManualRecoveryRequest request, String subjectType, String subjectId,
                                String action, String reason, String effectDetail) {
-            return new RecoveryView(request.recoveryId(), request.status().name(), request.requestedBy(),
+            // Do not mutate old requests on a read. Unexecutable approvals are never actionable.
+            boolean obsolete = request.status() == ManualRecoveryRequest.Status.APPROVED
+                    && !supported(subjectType, action);
+            return new RecoveryView(request.recoveryId(), obsolete ? "FAILED" : request.status().name(), request.requestedBy(),
                     request.approvedBy(), subjectType, subjectId, action, reason, request.failureMessage(),
                     effectDetail);
         }
@@ -151,5 +183,9 @@ public class ManualRecoveryService {
         void recordReceipt(ManualRecoveryRequest request, String executor);
 
         java.util.Optional<StoredRecovery> find(String recoveryId);
+
+        default java.util.List<StoredRecovery> recent(String actor, boolean reviewer, String before, int limit) {
+            throw new UnsupportedOperationException("recovery list unavailable");
+        }
     }
 }

@@ -103,7 +103,11 @@ class R1023PlacementSkipTest {
         assertFalse(body.contains("ZERO"), body);
         assertFalse(body.contains("correctOption"), body);
         assertFalse(body.contains("answerRule"), body);
-        assertFalse(body.contains("aggregateScore"), body);
+        assertEquals(0, skipped.get("coverage"));
+        org.junit.jupiter.api.Assertions.assertTrue(skipped.containsKey("referenceLevel"));
+        org.junit.jupiter.api.Assertions.assertNull(skipped.get("referenceLevel"));
+        org.junit.jupiter.api.Assertions.assertTrue(skipped.containsKey("aggregateScore"));
+        org.junit.jupiter.api.Assertions.assertNull(skipped.get("aggregateScore"));
         assertEquals(1, sessionCount());
         assertEquals(0, resultCount());
         assertEquals(0, events.size());

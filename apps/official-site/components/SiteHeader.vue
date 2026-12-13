@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { r5Text } from "@englishflow/i18n/r5";
 import type { ThemeMode } from "@englishflow/design-tokens";
 import { isInformationPage } from "~/utils/site-layout";
 
-const { t } = useSiteText();
+const { t, locale } = useSiteText();
+const r5 = computed(() => r5Text(locale.value));
 const { officialI18nAdapter, officialThemeController } = useNuxtApp().$foundation;
 const { authLink } = useOfficialSiteLinks();
 const route = useRoute();
@@ -12,15 +14,9 @@ const preferencePanel = ref<"home" | "theme" | "language">("home");
 const theme = ref(officialThemeController.theme);
 const homeLinks = [
   ["/", "official.v1.common.nav.home"],
-  ["/method", "official.v1.common.nav.method"],
   ["/courses", "official.v1.common.nav.courses"],
+  ["/download", "official.v1.common.nav.download"],
   ["/pricing", "official.v1.common.nav.membership"],
-  ["/help", "official.v1.common.nav.help"],
-] as const;
-const innerLinks = [
-  ["/courses", "official.v1.common.nav.courses"],
-  ["/world", "official.v1.common.nav.world"],
-  ["/method", "official.v1.common.nav.method"],
   ["/help", "official.v1.common.nav.help"],
 ] as const;
 const mobileLinks = [
@@ -40,7 +36,7 @@ const themeOptions: ReadonlyArray<{ value: ThemeMode; label: string }> = [
 ];
 const isHome = computed(() => route.path === "/");
 const isInformation = computed(() => isInformationPage(route.path));
-const links = computed(() => isHome.value ? homeLinks : innerLinks);
+const links = computed(() => homeLinks);
 const preferenceTitle = computed(() => t(`official.v1.common.settings.${
   preferencePanel.value === "home" ? "title" : preferencePanel.value
 }`));
@@ -74,13 +70,13 @@ function returnFromPreferences() {
           :key="path"
           :to="path"
           :aria-current="isCurrent(path) ? 'page' : undefined"
-        >{{ t(label) }}</NuxtLink>
+        >{{ path === "/download" ? r5.devices : path === "/courses" ? r5.courses : path === "/pricing" ? r5.member : t(label) }}</NuxtLink>
       </nav>
       <div class="v1-site-header__actions">
-        <button v-if="isHome" type="button" class="v1-site-header__text-action" @click="preferences = true">
-          {{ t("official.v1.common.nav.settings") }}
+        <button type="button" class="v1-site-header__text-action" :aria-label="t('official.v1.common.nav.settings')" @click="preferences = true">
+          <span aria-hidden="true">⚙</span>
         </button>
-        <NuxtLink v-if="isHome" class="v1-site-header__text-action" :to="authLink()" external>
+        <NuxtLink class="v1-site-header__text-action" :to="authLink()" external>
           {{ t("official.v1.common.nav.login") }}
         </NuxtLink>
         <SiteStartButton

@@ -34,8 +34,23 @@ class ManualRecoveryServiceTest {
     }
 
     @Test
+    void unsupportedActionNeverEntersQueueAndHistoricalApprovalIsBlocked() {
+        assertThrows(ManualRecoveryRequest.RecoveryNotAllowed.class,
+                () -> service.request("ops", "TICKET", "old-1", "RETRY", "legacy"));
+        assertTrue(store.saved.isEmpty());
+        var legacy = ManualRecoveryRequest.requested("old-request", "ops");
+        legacy.approve("reviewer");
+        store.save(legacy, "TICKET", "old-1", "RETRY", "legacy");
+        assertEquals("FAILED", service.read("old-request", "ops", false).orElseThrow().status());
+        assertEquals(ManualRecoveryRequest.Status.APPROVED, legacy.status());
+        assertThrows(ManualRecoveryRequest.RecoveryNotAllowed.class,
+                () -> service.execute("old-request", "executor"));
+        assertEquals(ManualRecoveryRequest.Status.FAILED, legacy.status());
+    }
+
+    @Test
     void aRequestIsRecordedWithItsRequesterAndStartsAwaitingApproval() {
-        ManualRecoveryService.RecoveryView view = service.request("operator-a", "saga", "s-1", "retry-step",
+        ManualRecoveryService.RecoveryView view = service.request("operator-a", "TICKET", "s-1", "REOPEN",
                 "the downstream call timed out twice");
 
         assertEquals("REQUESTED", view.status());
@@ -46,7 +61,7 @@ class ManualRecoveryServiceTest {
 
     @Test
     void approvingThroughTheServiceStillRefusesASelfApproval() {
-        ManualRecoveryService.RecoveryView view = service.request("operator-a", "saga", "s-2", "retry-step", "reason");
+        ManualRecoveryService.RecoveryView view = service.request("operator-a", "TICKET", "s-2", "REOPEN", "reason");
 
         ManualRecoveryRequest.RecoveryNotAllowed refusal = assertThrows(
                 ManualRecoveryRequest.RecoveryNotAllowed.class,
@@ -62,7 +77,7 @@ class ManualRecoveryServiceTest {
 
     @Test
     void aSecondOperatorApprovesAndTheApproverIsPersisted() {
-        ManualRecoveryService.RecoveryView view = service.request("operator-a", "saga", "s-3", "retry-step", "reason");
+        ManualRecoveryService.RecoveryView view = service.request("operator-a", "TICKET", "s-3", "REOPEN", "reason");
 
         ManualRecoveryService.RecoveryView approved = service.approve(view.recoveryId(), "operator-b");
 
@@ -73,7 +88,7 @@ class ManualRecoveryServiceTest {
 
     @Test
     void executingAnUnapprovedRecoveryIsRefusedAndWritesNoReceipt() {
-        ManualRecoveryService.RecoveryView view = service.request("operator-a", "saga", "s-4", "retry-step", "reason");
+        ManualRecoveryService.RecoveryView view = service.request("operator-a", "TICKET", "s-4", "REOPEN", "reason");
 
         assertThrows(ManualRecoveryRequest.RecoveryNotAllowed.class,
                 () -> service.execute(view.recoveryId(), "operator-b"));
@@ -83,7 +98,7 @@ class ManualRecoveryServiceTest {
 
     @Test
     void anApprovedRecoveryExecutesAndRecordsWhoRanIt() {
-        ManualRecoveryService.RecoveryView view = service.request("operator-a", "saga", "s-5", "retry-step", "reason");
+        ManualRecoveryService.RecoveryView view = service.request("operator-a", "TICKET", "s-5", "REOPEN", "reason");
         service.approve(view.recoveryId(), "operator-b");
 
         ManualRecoveryService.RecoveryView executed = service.execute(view.recoveryId(), "operator-c");

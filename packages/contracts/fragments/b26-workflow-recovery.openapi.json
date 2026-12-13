@@ -11,6 +11,90 @@
     }
   ],
   "paths": {
+    "/api/v1/admin/recovery/recoveries/{recoveryId}": {
+      "get": {
+        "tags": [
+          "b26-workflow-recovery"
+        ],
+        "summary": "Read an existing manual recovery by id as its requester or an authorised reviewer",
+        "operationId": "readWorkflowRecovery",
+        "x-authorization": {
+          "requiredPermission": "admin.recovery.read",
+          "defaultDecision": "DENY",
+          "pep": "workflow-service-local",
+          "tokenType": "access",
+          "tenantId": "platform",
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions",
+            "workflow.requestedBy"
+          ]
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "recoveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "recoveryId",
+                    "status",
+                    "requestedBy",
+                    "subjectType",
+                    "subjectId",
+                    "action"
+                  ],
+                  "properties": {
+                    "recoveryId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "requestedBy": {
+                      "type": "string"
+                    },
+                    "subjectType": {
+                      "type": "string"
+                    },
+                    "subjectId": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorised to inspect recoveries"
+          },
+          "404": {
+            "description": "Recovery unavailable for the current actor"
+          }
+        }
+      }
+    },
     "/api/v1/admin/recovery/recoveries": {
       "post": {
         "tags": [
@@ -24,7 +108,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "x-idempotency": {
           "required": true,
@@ -40,7 +128,9 @@
           }
         ],
         "parameters": [
-          {"$ref": "#/components/parameters/B26RecoveryIdempotencyKey"}
+          {
+            "$ref": "#/components/parameters/B26RecoveryIdempotencyKey"
+          }
         ],
         "requestBody": {
           "required": true,
@@ -99,6 +189,122 @@
             "description": "Key reused with a different recovery request"
           }
         }
+      },
+      "get": {
+        "tags": [
+          "b26-workflow-recovery"
+        ],
+        "summary": "Read a newest-first page for the current requester or authorised reviewer",
+        "operationId": "listRecentWorkflowRecoveries",
+        "x-authorization": {
+          "requiredPermission": "admin.recovery.read",
+          "defaultDecision": "DENY",
+          "pep": "workflow-service-local",
+          "tokenType": "access",
+          "tenantId": "platform",
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions",
+            "workflow.requestedBy"
+          ]
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursor page of permitted recovery requests without reasons or execution details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "recoveryId",
+                              "status",
+                              "requestedBy",
+                              "subjectType",
+                              "subjectId",
+                              "action"
+                            ],
+                            "properties": {
+                              "recoveryId": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "requestedBy": {
+                                "type": "string"
+                              },
+                              "subjectType": {
+                                "type": "string"
+                              },
+                              "subjectId": {
+                                "type": "string"
+                              },
+                              "action": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "maxItems": 100
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid page size or cursor"
+          },
+          "403": {
+            "description": "Not authorised to inspect recoveries"
+          }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
       }
     },
     "/api/v1/admin/recovery/recoveries/{recoveryId}/approve": {
@@ -114,7 +320,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "x-idempotency": {
           "required": true,
@@ -138,13 +348,19 @@
               "type": "string"
             }
           },
-          {"$ref": "#/components/parameters/B26RecoveryIdempotencyKey"}
+          {
+            "$ref": "#/components/parameters/B26RecoveryIdempotencyKey"
+          }
         ],
         "requestBody": {
           "required": false,
           "content": {
             "application/json": {
-              "schema": {"type": "object", "additionalProperties": false, "maxProperties": 0}
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
             }
           }
         },
@@ -181,7 +397,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "x-idempotency": {
           "required": true,
@@ -205,7 +425,9 @@
               "type": "string"
             }
           },
-          {"$ref": "#/components/parameters/B26RecoveryIdempotencyKey"}
+          {
+            "$ref": "#/components/parameters/B26RecoveryIdempotencyKey"
+          }
         ],
         "requestBody": {
           "required": false,
@@ -214,7 +436,11 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {"reason": {"type": "string"}}
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -252,7 +478,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "x-idempotency": {
           "required": true,
@@ -276,13 +506,19 @@
               "type": "string"
             }
           },
-          {"$ref": "#/components/parameters/B26RecoveryIdempotencyKey"}
+          {
+            "$ref": "#/components/parameters/B26RecoveryIdempotencyKey"
+          }
         ],
         "requestBody": {
           "required": false,
           "content": {
             "application/json": {
-              "schema": {"type": "object", "additionalProperties": false, "maxProperties": 0}
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
             }
           }
         },
@@ -319,7 +555,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "security": [
           {
@@ -409,7 +649,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "security": [
           {
@@ -453,7 +697,11 @@
           "pep": "workflow-service-local",
           "tokenType": "access",
           "tenantId": "platform",
-          "trustedFacts": ["verifiedJwt.subject", "verifiedJwt.tenant_id", "verifiedJwt.permissions"]
+          "trustedFacts": [
+            "verifiedJwt.subject",
+            "verifiedJwt.tenant_id",
+            "verifiedJwt.permissions"
+          ]
         },
         "x-idempotency": {
           "required": true,
@@ -477,13 +725,19 @@
               "type": "string"
             }
           },
-          {"$ref": "#/components/parameters/B26RecoveryIdempotencyKey"}
+          {
+            "$ref": "#/components/parameters/B26RecoveryIdempotencyKey"
+          }
         ],
         "requestBody": {
           "required": false,
           "content": {
             "application/json": {
-              "schema": {"type": "object", "additionalProperties": false, "maxProperties": 0}
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 0
+              }
             }
           }
         },
@@ -498,8 +752,12 @@
               }
             }
           },
-          "400": {"description": "Invalid Idempotency-Key or nonempty compensation body"},
-          "409": {"description": "Key reused with a different saga request or saga transition conflict"}
+          "400": {
+            "description": "Invalid Idempotency-Key or nonempty compensation body"
+          },
+          "409": {
+            "description": "Key reused with a different saga request or saga transition conflict"
+          }
         }
       }
     }

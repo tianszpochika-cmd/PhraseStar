@@ -1,11 +1,21 @@
 <script setup lang="ts">
-import AppIcon from '../components/AppIcon.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { revisionText } from '@englishflow/i18n/r5'
+import { useLearningUi } from '../platform/learning-ui'
+import { suggestedMinutes } from '../platform/goal-handoff'
+const route=useRoute()
+const ui=useLearningUi()
+const ux=computed(()=>revisionText(ui.locale.value))
+const proposed=computed(()=>suggestedMinutes(route.path,new URLSearchParams(route.fullPath.split('?')[1]?.split('#')[0]??'')))
 import { useExperienceText } from '../platform/experience-ui'
 const t = useExperienceText()
 </script>
 <template>
   <main class="auth-layout v2-auth">
-    <div class="auth-content v2-auth-form"><div class="auth-topline v2-auth-topline"><RouterLink class="brand" :to="{ name: 'login' }"><AppIcon name="spark" :size="25" /><span>{{ t('brand') }}</span></RouterLink><span>{{ t('authNote') }}</span></div><slot /></div>
+    <div class="auth-content v2-auth-form"><div class="auth-topline v2-auth-topline"><RouterLink class="brand" :to="{ name: 'login' }"><img src="/r5/logo.png" alt="" width="42" height="42" /><span>{{ t('brand') }}</span></RouterLink><span>{{ t('authNote') }}</span></div>
+      <p v-if="proposed" class="r5-notice" data-goal-suggestion>{{ ux.suggestion }} {{ proposed }} {{ ux.minutes }} · {{ ux.preference }}</p>
+      <slot /></div>
   </main>
 </template>
 <style>

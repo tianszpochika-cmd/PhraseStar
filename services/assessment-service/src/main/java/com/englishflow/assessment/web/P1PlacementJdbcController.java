@@ -999,6 +999,9 @@ public class P1PlacementJdbcController {
         if ("SKIPPED".equals(String.valueOf(row.get("status")))) {
             view.put("resultKind", "SKIPPED");
             view.put("baselineSource", "USER_SKIP");
+            view.put("coverage", 0);
+            view.put("aggregateScore", null);
+            view.put("referenceLevel", null);
             view.put("confidence", "UNVERIFIED");
             view.put("placementCard", com.englishflow.assessment.domain.PlacementReportCard.present(
                     "SKIPPED", String.valueOf(row.get("session_id")), 1,
@@ -1076,6 +1079,9 @@ public class P1PlacementJdbcController {
         baseline.put("status", "SKIPPED");
         baseline.put("resultKind", "SKIPPED");
         baseline.put("baselineSource", "USER_SKIP");
+        baseline.put("coverage", 0);
+        baseline.put("referenceLevel", null);
+        baseline.put("aggregateScore", null);
         baseline.put("confidence", "UNVERIFIED");
         if (requestedLevel != null) baseline.put("requestedStartingLevel", requestedLevel);
         baseline.put("recordedAt", now.toString());

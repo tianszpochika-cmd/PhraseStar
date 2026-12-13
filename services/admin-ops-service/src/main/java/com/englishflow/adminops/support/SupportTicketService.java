@@ -129,6 +129,33 @@ public final class SupportTicketService {
                 .toList();
     }
 
+    /** One extra record determines hasMore without a count query. */
+    public synchronized List<SupportTicketView> page(AdminPrincipal actor, boolean all, String afterId, int size) {
+        if (all) pep.requirePermission(actor, AdminPermission.SUPPORT_TICKET_READ);
+        else pep.requireAuthenticated(actor);
+        if (size < 1 || size > 100) {
+            throw AdminOpsException.invalid("SUPPORT_PAGE_SIZE_INVALID", "invalid ticket page size");
+        }
+        var after = afterId == null ? null : ticketStore.find(actor.tenantId(), afterId)
+                .filter(item -> all || item.requesterSubjectId().equals(actor.subjectId()))
+                .orElseThrow(() -> AdminOpsException.invalid("SUPPORT_CURSOR_INVALID", "invalid ticket cursor"));
+        Instant now = clock.instant();
+        return ticketStore.page(actor.tenantId(), all, actor.subjectId(), after, size + 1).stream()
+                .map(Ticket::fromRecord).map(ticket -> view(ticket, now)).toList();
+    }
+
+    /** The learner route is owner-only even for a caller who can also use the staff route. */
+    public synchronized SupportTicketView detail(AdminPrincipal actor, String ticketId, boolean staff) {
+        if (staff) pep.requirePermission(actor, AdminPermission.SUPPORT_TICKET_READ);
+        else pep.requireAuthenticated(actor);
+        Ticket ticket = requireTicket(actor, ticketId);
+        pep.requireTenant(actor, ticket.tenantId);
+        if (!staff && !ticket.requesterSubjectId.equals(actor.subjectId())) {
+            throw AdminOpsException.notFound("SUPPORT_TICKET_NOT_FOUND", "ticket is not visible");
+        }
+        return view(ticket, clock.instant());
+    }
+
     public synchronized SupportTicketView get(AdminPrincipal principal, String ticketId) {
         pep.requireAuthenticated(principal);
         Ticket ticket = requireTicket(principal, ticketId);

@@ -91,7 +91,8 @@ public class WorkflowSecurityConfiguration {
                                 "/internal/v1/workflow/sagas/*/compensate")
                             .access(platformPermission("admin.recovery.command"))
                         .requestMatchers(HttpMethod.GET, "/internal/v1/workflow/sagas/unfinished",
-                                "/internal/v1/workflow/sagas/*")
+                                "/internal/v1/workflow/sagas/*", "/internal/v1/workflow/recoveries",
+                                "/internal/v1/workflow/recoveries/*")
                             .access(platformPermission("admin.recovery.read"))
                         .requestMatchers(HttpMethod.POST, "/internal/v1/workflow/sagas")
                             .access(platformPermission("workflow.saga.start"))

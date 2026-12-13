@@ -4334,7 +4334,10 @@ export const M2001_OPENAPI_ROOT_EXTENSION = 'x-p1r-gateway-boundary';
 export const M2001_DEV_REPAIR_SOURCE_REF = 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b';
 const M2001_DEV_REPAIR_SOURCE_SHA256 = 'fe63106f87fb462e3f1fa10fcdacdf0f99da86797de0dd9b3d256583a871c7e6';
 const M2001_DEV_REPAIRED_BASE_SHA256 = '88457a5e21b55c124c7988d6e9ce50c5e5b93646480c4644f6d9345126d3d689';
-export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = '0f77e826d86ab7fe4400906d12b450abfddee120c7d369e2441415b7bab92b6b';
+const R5_REVIEW_SHA256 = 'f0b00db7c824434c75ae8978be8ea65a95bd3a7e4b13ec71695860a86dd13f9a';
+export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = 'f007f908d5423dc7ce3c9ebefcc4131272ac12ceececba82c1abbae3ee00619d';
+const R5_WORKSPACE_SHA256 = 'af493a89a7abd918cebc9d6425316baceb1a9c3b03395fb9621cda85cf624c5e';
+const VERIFIED_PRACTICE_SHA256 = '0f77e826d86ab7fe4400906d12b450abfddee120c7d369e2441415b7bab92b6b';
 const M2001_DEV_REPAIR_NODES = Object.freeze([
   ['components', 'schemas', 'B9ContentCommandRequest'],
   ['components', 'schemas', 'B10PlanReplanRequest', 'properties', 'confirmImpact'],
@@ -4380,6 +4383,106 @@ function applyVerifiedPracticeProjection(expected, approved) {
   }
   return true;
 }
+// R5 is applied only after reconstructing the exact 29c7b244 document.
+// No change to existing operations, other than the content list discriminator
+// and its response item union, is admitted at this checkpoint.
+function applyWorkspaceProjection(expected, approved) {
+  const paths = [
+    ['paths', '/api/v1/admin/recovery/recoveries/{recoveryId}'],
+    ['components', 'schemas', 'B9ReleaseWorkspaceItem'],
+    ['components', 'schemas', 'B9ContentVersionSummary', 'properties', 'stateVersion'],
+  ];
+  for (const segments of paths) {
+    const source = resolveAdditiveParent(approved, segments);
+    const target = resolveAdditiveParent(expected, segments);
+    if (!source || !target || !Object.hasOwn(source.parent, source.key)
+      || Object.hasOwn(target.parent, target.key)) return false;
+    target.parent[target.key] = structuredClone(source.parent[source.key]);
+  }
+  const list = doc => doc.paths['/api/v1/admin/content-commands']?.get;
+  const kind = doc => list(doc)?.parameters?.findIndex(p => p.name === 'kind');
+  const array = doc => list(doc)?.responses?.['200']?.content?.['application/json']?.schema?.allOf?.[1]?.properties?.data;
+  const index = kind(expected);
+  if (index < 0 || index !== kind(approved) || !array(approved)?.items) return false;
+  list(expected).parameters[index] = structuredClone(list(approved).parameters[index]);
+  array(expected).items = structuredClone(array(approved).items);
+  const recovery = doc => doc[M2001_OPENAPI_ROOT_EXTENSION]?.routeExecutions
+    ?.find(plan => plan.ruleId === 'admin-recovery')?.projections;
+  const additions = recovery(approved)?.filter(p => p.projectionId === 'admin-recovery.recovery-detail');
+  const insertAt = recovery(expected)?.findIndex(p => p.projectionId === 'admin-recovery.recovery-approve');
+  if (additions?.length !== 1 || !(insertAt >= 0)) return false;
+  recovery(expected).splice(insertAt, 0, structuredClone(additions[0]));
+  return true;
+}
+
+// Reconstruct the previously reviewed R5 snapshot before admitting the
+// scoped study history, workflow inbox and optional evidence fields.
+function applyR5Review(expected, approved) {
+  const scope = ['components', 'schemas'];
+  const desk = expected.components.schemas.B9ReleaseWorkspaceItem?.properties;
+  if (!desk) return false;
+  delete desk.liveVersion;
+  delete desk.previousPublication;
+  if (stableGovernanceSha256(expected) !== R5_WORKSPACE_SHA256) return false;
+  for (const segments of [
+    ['paths', '/api/v1/assessment/study-rounds'],
+    ['paths', '/api/v1/admin/recovery/recoveries', 'get'],
+    [...scope, 'B10StudyReceipt'], [...scope, 'B10StudyReceipts'],
+    [...scope, 'B9ReleaseWorkspaceItem', 'properties', 'liveVersion'],
+    [...scope, 'B9ReleaseWorkspaceItem', 'properties', 'previousPublication'],
+    [...scope, 'B3ReadingQuestion', 'properties', 'evidenceBlockId'],
+  ]) {
+    const source = resolveAdditiveParent(approved, segments);
+    const target = resolveAdditiveParent(expected, segments);
+    if (!source || !target || Object.hasOwn(target.parent, target.key) || !Object.hasOwn(source.parent, source.key)) return false;
+    target.parent[target.key] = structuredClone(source.parent[source.key]);
+  }
+  for (const [owner, name, before] of [
+    ['admin-recovery', 'recent', 'recovery-request'],
+    ['assessment-domain', 'study-rounds', 'session-create'],
+  ]) {
+    const routes = doc => doc[M2001_OPENAPI_ROOT_EXTENSION]?.routeExecutions
+      ?.find(plan => plan.ruleId === owner)?.projections;
+    const item = routes(approved)?.filter(route => route.projectionId === owner + '.' + name);
+    const index = routes(expected)?.findIndex(route => route.projectionId === owner + '.' + before);
+    if (item?.length !== 1 || !(index >= 0)) return false;
+    routes(expected).splice(index, 0, structuredClone(item[0]));
+  }
+  return true;
+}
+
+// Preserve the previous semantic digest before applying the QA4A delta. Never
+// let the current plan, share header or new gateway entries alter the old allowlist.
+function applyQa4aProjection(expected, approved) {
+  if (stableGovernanceSha256(expected) !== R5_REVIEW_SHA256) return false;
+  for (const path of [
+    '/api/v1/learning/reports/{reportType}/shares', '/api/v1/assessment/placement/baselines/skip',
+    '/api/v1/learning/plans/current', '/api/v1/content/learner/{contentCode}/study-pins',
+  ]) {
+    if (!approved.paths[path]) return false;
+    expected.paths[path] = structuredClone(approved.paths[path]);
+  }
+  for (const key of [
+    'B2Report', 'B9TargetPinRequest', 'B10EnsurePlanRequest',
+    'B10PlanReplanResult', 'B10CurrentPlanSummary', 'B10SkippedStart', 'B9StudyPinRequest',
+  ]) {
+    if (!approved.components.schemas[key]) return false;
+    expected.components.schemas[key] = structuredClone(approved.components.schemas[key]);
+  }
+  for (const [owner, name, before] of [
+    ['content-domain', 'start-lesson', 'learner-content'],
+    ['learning-domain', 'current-plan-v2', 'plan-current'],
+  ]) {
+    const routes = doc => doc[M2001_OPENAPI_ROOT_EXTENSION]?.routeExecutions
+      ?.find(plan => plan.ruleId === owner)?.projections;
+    const index = routes(expected)?.findIndex(route => route.projectionId === owner + '.' + before);
+    const entries = routes(approved)?.filter(route => route.projectionId === owner + '.' + name);
+    if (entries?.length !== 1 || !(index >= 0)) return false;
+    routes(expected).splice(index, 0, structuredClone(entries[0]));
+  }
+  return stableGovernanceSha256(expected) === M2001_DEV_REPAIRED_OPENAPI_SHA256;
+}
+
 const M2001_HEALTH_PATH = '/api/v1/health';
 const M2001_HEALTH_OPERATION_ID = 'getHealth';
 const M2001_HEALTH_SUMMARY = '读取 API Gateway 健康状态';
@@ -4535,8 +4638,17 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
         || !Object.hasOwn(source.parent, source.key)) return undefined;
       target.parent[target.key] = structuredClone(source.parent[source.key]);
     }
+    const share = expected.paths['/api/v1/learning/reports/{reportType}/shares']?.post;
+    if (!Array.isArray(share?.parameters) || share.parameters.at(-1)?.name !== 'If-Match'
+        || !share.responses?.['412']) return undefined;
+    share.parameters.pop();
+    delete share.responses['412'];
     if (stableGovernanceSha256(expected) !== M2001_DEV_REPAIRED_BASE_SHA256
-        || !applyVerifiedPracticeProjection(expected, approved)) return undefined;
+        || !applyVerifiedPracticeProjection(expected, approved)
+        || stableGovernanceSha256(expected) !== VERIFIED_PRACTICE_SHA256
+        || !applyWorkspaceProjection(expected, approved)
+        || !applyR5Review(expected, approved)
+        || !applyQa4aProjection(expected, approved)) return undefined;
     return expected;
   }
   const expected = structuredClone(previous);

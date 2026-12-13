@@ -64,6 +64,7 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
   const lastError = ref<string | null>(null)
   const planQueue = ref<PlanTodayQueue | null>(null)
   const planQueueStatus = ref<MobileReadModelStatus>('idle')
+  const ensuringPlan = ref(false)
   const planNotice = ref<string | null>(null)
   const progress = computed(() => {
     const value = home.value
@@ -133,6 +134,8 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     placement.value = emptyPlacementModel()
     placementStatus.value = 'idle'; onboardingStatus.value = 'idle'; homeStatus.value = 'idle'; firstDayStatus.value = 'idle'; lastError.value = null
     planQueue.value = null; planQueueStatus.value = 'idle'; planNotice.value = null
+    skipKey = ''
+    ensuringPlan.value = false
     ensuredPlanVersion = 0
     onboardingResume.value = null
     resumeCache = null
@@ -339,6 +342,28 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     try { const contentLocale = await ensureContentLocale(owner); if (!contentLocale) throw new Error(lastError.value || '学习语言设置暂时无法读取。'); const remote = await mobileLearnerContentApi.readFirstDay(contentLocale); if (!stillCurrent(owner)) return; firstDay.value = remote; firstDayStatus.value = firstDay.value.state === 'DEGRADED' ? 'unavailable' : 'ready'; persist() }
     catch (error) { if (!stillCurrent(owner)) return; firstDayStatus.value = 'offline'; lastError.value = mobileLearnerContentError(error).message; persist() }
   }
+  let skipKey = ''
+  async function skipToPlan(): Promise<void> {
+    const owner = scope()
+    if (!owner || placementStatus.value === 'loading' || ensuringPlan.value) return
+    placementStatus.value = 'loading'
+    lastError.value = null
+    try {
+      skipKey ||= eventId('skip-start')
+      const result = placement.value.status === 'SKIPPED' ? placement.value
+        : await mobileLearnerContentApi.skipToPlan(skipKey)
+      if (!stillCurrent(owner)) return
+      if (result.status !== 'SKIPPED' || !result.sessionId) throw new Error('INVALID_SKIP')
+      placement.value = result
+      persist()
+      await ensurePlanFromReport(owner, result.sessionId, 'SKIPPED')
+      if (stillCurrent(owner)) placementStatus.value = 'ready'
+    } catch (error) {
+      if (!stillCurrent(owner)) return
+      placementStatus.value = 'error'
+      lastError.value = mobileLearnerContentError(error).message
+    }
+  }
   async function loadPlacement(): Promise<void> {
     const owner = scope()
     if (!owner) { reset(); placementStatus.value = 'forbidden'; return }
@@ -481,22 +506,28 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     if (!current()) return
     await refreshPlanQueue(owner, current)
   }
+  let planReadGeneration = 0
   async function refreshPlanQueue(owner: Scope | null = scope(), stillWanted?: () => boolean): Promise<void> {
     if (!stillCurrent(owner) || (stillWanted && !stillWanted())) return
+    const read = ++planReadGeneration
+    planQueueStatus.value = 'loading'
     try {
       const queue = await readPlanToday()
-      if (!stillCurrent(owner) || (stillWanted && !stillWanted())) return
+      if (read !== planReadGeneration || !stillCurrent(owner) || (stillWanted && !stillWanted())) return
       planQueue.value = queue
       planQueueStatus.value = queue.planId || queue.itemCount > 0 ? 'ready' : 'empty'
     } catch {
-      if (!stillCurrent(owner) || (stillWanted && !stillWanted())) return
+      if (read !== planReadGeneration || !stillCurrent(owner) || (stillWanted && !stillWanted())) return
       planQueueStatus.value = 'error'
     }
   }
   async function ensurePlanFromReport(owner: Scope | null, reportId: string | null, resultKind: string | null): Promise<void> {
-    if (!stillCurrent(owner) || !shouldEnsurePlan({ reportId, resultKind })) return
+    const skipped = resultKind === 'SKIPPED'
+    const input = skipped ? { skippedSessionId: reportId, resultKind } : { reportId, resultKind }
+    if (!reportId || !stillCurrent(owner) || !shouldEnsurePlan(input)) return
+    ensuringPlan.value = true
     try {
-      const ensured = await ensureLearningPlan(reportId as string)
+      const ensured = await ensureLearningPlan(reportId, skipped)
       if (!stillCurrent(owner)) return
       const version = planVersionFromEnsure(ensured)
       if (version >= 1) ensuredPlanVersion = version
@@ -505,6 +536,8 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     } catch (error) {
       if (!stillCurrent(owner)) return
       planNotice.value = mobileLearnerContentError(error).message || '学习计划还没有生成。定级结果已保存。'
+    } finally {
+      if (stillCurrent(owner)) ensuringPlan.value = false
     }
   }
   async function replanAfterGoal(owner: Scope | null): Promise<void> {
@@ -577,5 +610,5 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
       persist()
     }
   }
-  return { onboarding, goals, quotas, account, accountStatus, home, firstDay, placement, onboardingStatus, onboardingResume, homeStatus, firstDayStatus, placementStatus, lastError, planQueue, planQueueStatus, planNotice, progress, restore, persist, loadOnboarding, loadOnboardingResume, forgetOnboardingResume, recordRequiredConsents, saveTarget, saveOnboarding, loadAccount, savePreferences, saveContentLocale, loadFirstDay, loadPlacement, submitPlacementAnswer, retestPlacement, loadHome, refreshPlanQueue, completeTask }
+  return { onboarding, goals, quotas, account, accountStatus, home, firstDay, placement, onboardingStatus, onboardingResume, homeStatus, firstDayStatus, placementStatus, lastError, planQueue, planQueueStatus, planNotice, ensuringPlan, skipToPlan, progress, restore, persist, loadOnboarding, loadOnboardingResume, forgetOnboardingResume, recordRequiredConsents, saveTarget, saveOnboarding, loadAccount, savePreferences, saveContentLocale, loadFirstDay, loadPlacement, submitPlacementAnswer, retestPlacement, loadHome, refreshPlanQueue, completeTask }
 })

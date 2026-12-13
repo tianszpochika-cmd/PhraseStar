@@ -40,8 +40,17 @@ public final class LearnerTargetPinWriter {
 
     public void pinTarget(String bearer, String idempotencyKey, long targetId,
                           long contentVersionId, long contentEpoch, String reportId) {
-        Map<String, Object> body = Map.of("targetId", targetId, "contentVersionId", contentVersionId,
-                "contentEpoch", contentEpoch, "placementReportId", reportId);
+        write(bearer, idempotencyKey, Map.of("targetId", targetId, "contentVersionId", contentVersionId,
+                "contentEpoch", contentEpoch, "placementReportId", reportId));
+    }
+
+    public void pinSkipped(String bearer, String key, long targetId, VerifiedPlacementReport.PlacementPins source) {
+        if (!"SKIPPED".equals(source.resultKind())) throw new IllegalArgumentException("skip required");
+        write(bearer, key, Map.of("targetId", targetId, "contentVersionId", source.contentVersionId(),
+                "contentEpoch", source.contentEpoch(), "skippedSessionId", source.sessionId()));
+    }
+
+    private void write(String bearer, String idempotencyKey, Map<String, Object> body) {
         String payload;
         try {
             payload = mapper.writeValueAsString(body);

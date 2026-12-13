@@ -10,7 +10,11 @@ const [{ createI18n }, { officialWebsiteMessages }] = await Promise.all([
 ]);
 
 // Current-source R1 contract. Uses the already running fixed-port site; never starts a runner.
-const origin = "http://127.0.0.1:18182";
+// Use only registered loopback entry pairs. Pass the preview TLS certificate
+// to Node via NODE_EXTRA_CA_CERTS instead of disabling certificate verification.
+const preview = process.env.PHRASESTAR_PREVIEW === "R5";
+const origin = preview ? "https://127.0.0.1:18192" : "http://127.0.0.1:18182";
+const learnerOrigin = preview ? "https://127.0.0.1:18190" : "http://127.0.0.1:18180";
 const routes = ["/", "/courses", "/pricing", "/download", "/announcements", "/about", "/compliance", "/status", "/privacy", "/terms", "/minors"];
 const read = async (route) => {
   const response = await fetch(origin + route, { redirect: "manual" });
@@ -77,7 +81,7 @@ test("R1-001 handoff to learner registration has adult boundary and controlled U
   const registration = hrefs.map((h) => new URL(h, origin)).filter((u) => u.pathname === "/register");
   assert.ok(registration.length > 0, "actual SSR page exposes registration");
   for (const url of registration) {
-    assert.equal(url.origin, "http://127.0.0.1:18180");
+    assert.equal(url.origin, learnerOrigin);
     assert.equal(url.searchParams.get("returnTo"), "/home");
     assert.equal(url.searchParams.get("uiLocale"), "zh-CN");
     assert.equal(url.searchParams.get("theme"), "dark");

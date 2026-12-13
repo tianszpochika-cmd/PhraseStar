@@ -2531,6 +2531,16 @@
           },
           {
             "$ref": "#/components/parameters/IdempotencyKeyRequired"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9a-f]{64}\"$"
+            },
+            "description": "Strong entity tag of the exact public fields the owner previewed. Missing or malformed values are rejected. Include the tag in the idempotency binding."
           }
         ],
         "responses": {
@@ -2542,6 +2552,9 @@
           },
           "409": {
             "$ref": "#/components/responses/ApiConflict"
+          },
+          "412": {
+            "description": "The public projection changed. Reload and confirm a new preview before issuing a link."
           }
         }
       }
@@ -3347,6 +3360,16 @@
           },
           "explanation": {
             "type": "object"
+          },
+          "period": {
+            "type": "object",
+            "description": "Private period summary. A READY summary includes a previewDigest for conditional sharing.",
+            "properties": {
+              "previewDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
           }
         }
       },

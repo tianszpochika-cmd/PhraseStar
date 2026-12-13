@@ -118,3 +118,27 @@ test('session keeps the Gateway for domain calls and passes the IAM auth base be
   assert.match(session, /baseUrl: getGatewayBaseUrl\(\)/)
   assert.match(session, /iamAuthBaseUrl: getIamAuthBaseUrl\(\)/)
 })
+
+test('registration retries one lost reply with the same intent and never retries a conflict', async () => {
+  const gateway = await loadEsm('src/platform/gateway.ts')
+  const client = loadCjs('src/api/client.ts', {
+    '../platform/gateway': gateway,
+    '../auth/access-token': { getInMemoryAccessToken: () => null, getInMemoryAuthSnapshot: () => null },
+  })
+  const auth = loadCjs('src/auth/gateway-auth.ts', { '../api/client': client, '../platform/gateway': gateway })
+  const keys = []
+  const adapter = auth.createGatewayAuthAdapter({
+    baseUrl: gateway.getGatewayBaseUrl({}), iamAuthBaseUrl: gateway.getIamAuthBaseUrl({}),
+    fetchImpl: async (_url, init) => {
+      keys.push(new Headers(init.headers).get('Idempotency-Key'))
+      if (keys.length === 1) throw new TypeError('disconnected')
+      return keys.length === 2 ? jsonResponse(201, { accessToken: 'test' }) : jsonResponse(409, {})
+    },
+  })
+  const request = { device: { deviceType: 'WEB' } }
+  await adapter.register(request)
+  assert.ok(keys[0])
+  assert.equal(keys[0], keys[1])
+  await assert.rejects(adapter.register(request))
+  assert.equal(keys.length, 3)
+})

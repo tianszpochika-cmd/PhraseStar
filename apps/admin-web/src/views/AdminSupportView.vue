@@ -129,7 +129,16 @@ function stateFrom(error: unknown): ViewState {
       : "error";
 }
 
-async function load(): Promise<void> {
+const next = ref<string | null>(null);
+let listVersion = 0;
+async function load(more = false): Promise<void> {
+  const version = ++listVersion;
+  const cursor = more === true ? next.value : null;
+  if (!cursor) {
+    next.value = null;
+    rows.value = [];
+    page.value = 1;
+  }
   if (!session.can("admin.support.read") || !session.can("support.ticket.read")) {
     state.value = "permission";
     lastError.value = "当前会话没有客服读取权限。";
@@ -138,15 +147,23 @@ async function load(): Promise<void> {
   state.value = "loading";
   lastError.value = null;
   try {
-    rows.value = unwrapRows(await listB18SupportTickets()).map((row) => ({
+    const result = await listB18SupportTickets(cursor);
+    if (listVersion !== version) return;
+    const meta = (result as { meta?: Row })?.meta;
+    const after = meta?.hasMore === true ? String(meta.nextCursor ?? "") : null;
+    if (after !== null && (!after || after === cursor)) throw new Error("SUPPORT_CURSOR_INVALID");
+    next.value = after;
+    const batch = unwrapRows(result).map((row) => ({
       ...row,
       categoryLabel: label(row.categoryCode, categories),
       priorityLabel: label(row.priority, priorities),
       stateLabel: label(row.state, states),
       slaLabel: label(row.slaState, slaStates),
     }));
+    rows.value = rows.value.concat(batch);
     state.value = rows.value.length ? "ready" : "empty";
   } catch (error) {
+    if (listVersion !== version) return;
     state.value = stateFrom(error);
     lastError.value =
       error instanceof AdminApiError && error.status >= 500
@@ -229,7 +246,7 @@ onMounted(() => {
   <div class="view-stack b18-support">
     <div class="support-page">
     <AdminPageIntro
-      ><el-button :loading="state === 'loading'" @click="load"
+      ><el-button :loading="state === 'loading'" @click="load()"
         >刷新</el-button
       ></AdminPageIntro
     >
@@ -307,9 +324,10 @@ onMounted(() => {
       </el-table>
       <el-empty
         v-else-if="state === 'ready' || state === 'empty'"
-        :description="state === 'empty' ? '暂无工单' : '没有匹配的工单'" /><el-button v-else @click="load">{{
+        :description="state === 'empty' ? '暂无工单' : '没有匹配的工单'" /><el-button v-else @click="load()">{{
         ui("retry")
       }}</el-button>
+      <el-button v-if="next && state === 'ready'" @click="load(true)">{{ ui("paging.loadMore") }}</el-button>
       <div
         v-if="state === 'ready' && filtered.length > pageSize"
         class="list-footer"

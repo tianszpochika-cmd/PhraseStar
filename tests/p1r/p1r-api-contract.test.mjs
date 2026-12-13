@@ -39,6 +39,7 @@ const m1016AddedExternalListOperations = [
 ];
 
 const laterCursorLists = [
+  ['/api/v1/admin/recovery/recoveries', 'listRecentWorkflowRecoveries'],
   ['/api/v1/admin/recovery/sagas/unfinished', 'listUnfinishedSagas'],
   ['/api/v1/assessment/mistakes', 'listAssessmentMistakes'],
   ['/api/v1/admin/learners/search', 'listAdminLearnerSubjects'],

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import StudyEntry from '../components/StudyEntry.vue'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import StatePanel from '../components/StatePanel.vue'
 import AppIcon from '../components/AppIcon.vue'
@@ -9,6 +10,7 @@ import { useExperienceText } from '../platform/experience-ui'
 import { userFacingError } from '../platform/user-facing-error'
 import { continueCheckpoint, isAccessibleContent, shelfSearchState } from '../domain/plan-today'
 import { learnerAuthoringActions, shelfNote } from '../domain/content-release'
+const progress=ref<{code:string;version:number;label:string}>()
 const router = useRouter()
 const store = useLearnerContentStore()
 const t = useExperienceText()
@@ -37,6 +39,7 @@ function resumeActive(): void {
 <template>
   <section class="page-stack library-experience v2-page v2-page--courses" aria-labelledby="courses-title">
     <ExperienceHeader page="Courses" title-id="courses-title" icon="book" />
+    <StudyEntry kind="reading" @progress="progress=$event" />
     <div class="library-toolbar v2-courses-toolbar"><div class="v2-courses-toolbar__copy"><h3>发现适合你的内容</h3><p class="muted">章节、进度和收藏会保存在你的学习档案里。</p></div><div class="filter-pills"><button type="button" :class="{ active: !kind }" :aria-pressed="!kind" @click="kind = ''">{{ t('all') }}</button><button v-for="value in kinds" :key="value" type="button" :class="{ active: kind === value }" :aria-pressed="kind === value" @click="kind = value">{{ kindLabel(value) }}</button></div><label class="search-field"><AppIcon name="search" :size="18" /><input v-model="query" type="search" :aria-label="t('searchCourses')" :placeholder="t('searchCourses')" /></label><button v-if="activeContinue" class="button button--secondary" type="button" @click="resumeActive">继续学习</button></div>
     <p v-if="releaseNote" data-release-note>{{ releaseNote }}</p>
     <StatePanel v-if="store.homeStatus === 'loading'" state="loading" :title="t('loading')" />
@@ -44,7 +47,8 @@ function resumeActive(): void {
     <StatePanel v-else-if="shelf === 'error'" state="error" title="内容暂时没能加载" :description="userFacingError(store.lastError, '请检查网络后重试。')" action-label="重新加载" @action="retry" />
     <StatePanel v-else-if="shelf === 'catalog-empty'" state="empty" title="书架正在准备中" description="有可学习的内容时，会出现在这里。你也可以先调整学习目标。" :action-label="t('setGoal')" @action="router.push({ name: 'onboarding' })" />
     <StatePanel v-else-if="shelf === 'no-matches'" state="empty" :title="t('noResults')" :action-label="t('clearFilter')" @action="() => { query = ''; kind = '' }" />
-    <div v-else class="library-grid v2-courses-grid"><button v-for="(item, index) in results" :key="item.contentId" type="button" class="library-card v2-course-card" @click="openCourse(item.contentId)"><span class="library-card__art" :data-tone="index % 3"><span class="library-card__edition">{{ String(index + 1).padStart(2, '0') }}</span><AppIcon name="book" :size="62" /><span class="library-card__language">{{ item.contentLocale }}</span><i></i></span><span class="library-card__body"><small>{{ kindLabel(item.kind) }}</small><strong>{{ item.title }}</strong><span>{{ item.description || t('courseFallback') }}</span><span class="library-card__cta">{{ t('openCourse') }}<AppIcon name="arrow" :size="18" /></span></span></button></div>
+    <div v-else class="library-grid v2-courses-grid"><button v-for="(item, index) in results" :key="item.contentId" type="button" class="library-card v2-course-card" @click="openCourse(item.contentId)"><span class="library-card__art" :data-tone="index % 3"><span class="library-card__edition">{{ String(index + 1).padStart(2, '0') }}</span><AppIcon name="book" :size="62" /><span class="library-card__language">{{ item.contentLocale }}</span><i></i></span><span class="library-card__body"><small>{{ kindLabel(item.kind) }}</small><strong>{{ item.title }}</strong>
+      <span v-if="progress && progress.code===item.contentId && progress.version===Number(item.contentVersionId)" data-book-progress>{{ progress.label }}</span><span>{{ item.description || t('courseFallback') }}</span><span class="library-card__cta">{{ t('openCourse') }}<AppIcon name="arrow" :size="18" /></span></span></button></div>
   </section>
 </template>
 

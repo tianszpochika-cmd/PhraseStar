@@ -37,9 +37,23 @@ public final class LearningMasteryService {
             throw new LearningDomainException(LearningDecisionCode.OWNER_MISMATCH,
                     "assessment event is outside the verified owner scope");
         }
-        LearningTenantScope scope = principal.scope();
+        return project(command, command.fingerprint());
+    }
+
+    // Package-private: no HTTP entry point. This path is for the validated,
+    // separately provisioned assessment subscription, never for user input.
+    void acceptDelivery(ApplyAssessmentLearningCommand command, String fingerprint,
+                        com.englishflow.learning.domain.IdempotencyKey deliveryKey) {
+        var scope = command.event().scope();
+        store.executeIdempotently(scope, "mastery.apply", deliveryKey, fingerprint,
+                () -> project(command, fingerprint).value());
+    }
+
+    private LearningCommandResult<MasteryProjection> project(ApplyAssessmentLearningCommand command, String fingerprint) {
+        var event = command.event();
+        LearningTenantScope scope = event.scope();
         return unwrap(store.executeIdempotently(scope, "mastery.apply", command.idempotencyKey(),
-                command.fingerprint(), () -> {
+                fingerprint, () -> {
                     MasteryEvidence evidence = new MasteryEvidence(
                             event.eventId(), event.scope(), event.itemType(), event.itemId(),
                             event.contentVersionId(), event.correct(), event.score(), event.reason(),

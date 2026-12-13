@@ -1,6 +1,16 @@
 /** Shared admin navigation and experience copy; content language is independent. */
 export const adminExperienceMessages = {
   "zh-CN": {
+    recoveryFlow: {
+      hint: "当前只支持重新打开工单。",
+      ticket: "工单标识",
+      unsupported: "此对象或动作不支持恢复，不能执行。",
+      refused: "工单服务已拒绝恢复。请核对工单状态和编号，不能再次执行该申请。",
+      later: "服务限流，本次未执行。请稍后重新查询，确认仍为已批准后再试。",
+      unknown: "尚未确认执行结果。请先查询原申请，核对工单状态后再继续。",
+      permission: "需要工单管理权限才能执行。",
+      refresh: "重新查询原申请",
+    },
     showLess: "收起",
     tableHint: "表格可左右滑动，查看完整字段与操作。",
     access: {
@@ -176,6 +186,16 @@ export const adminExperienceMessages = {
     },
   },
   "en-US": {
+    recoveryFlow: {
+      hint: "Only reopening tickets is supported.",
+      ticket: "Ticket ID",
+      unsupported: "Unsupported recovery. Execution is disabled.",
+      refused: "The ticket service refused recovery. Check the ticket ID and state. This request cannot run again.",
+      later: "Rate limited. This attempt was not processed. Check the approval again before retrying later.",
+      unknown: "Outcome unknown. Check the original request and ticket before continuing.",
+      permission: "Ticket management permission is required.",
+      refresh: "Check original request",
+    },
     showLess: "Show less",
     tableHint: "Scroll tables horizontally to see all fields and actions.",
     access: {

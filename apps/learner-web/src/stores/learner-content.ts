@@ -137,6 +137,7 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
   const practiceError = ref<string | null>(null)
   const planQueue = ref<PlanTodayQueue | null>(null)
   const planQueueStatus = ref<ReadModelStatus>('idle')
+  const ensuringPlan = ref(false)
   const planNotice = ref<string | null>(null)
   // Declared before the identity watch. That watch calls reset during setup.
   let ensuredPlanVersion = 0
@@ -171,6 +172,7 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     planQueue.value = null
     planQueueStatus.value = 'idle'
     planNotice.value = null
+    ensuringPlan.value = false
     ensuredPlanVersion = 0
   }
 
@@ -614,9 +616,13 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
       assessment.value = {
         ...createDefaultAssessment(),
         status: 'completed',
+        sessionId: remote.skipBaseline.sessionId,
         skipBaseline: remote.skipBaseline,
         lastSavedAt: new Date().toISOString(),
       }
+      persist()
+      await ensurePlanFromReport(owner, remote.skipBaseline.sessionId, 'SKIPPED')
+      if (!stillCurrent(owner)) return
       assessmentStatus.value = 'ready'
       syncState.value = 'remote'
     } catch (error) {
@@ -732,15 +738,18 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     await refreshPlanQueue(owner)
   }
 
+  let planReadGeneration = 0
   async function refreshPlanQueue(owner: { subject: string; generation: number } | null = identity()): Promise<void> {
     if (!stillCurrent(owner)) return
+    const read = ++planReadGeneration
+    planQueueStatus.value = 'loading'
     try {
       const queue = await readPlanTodayQueue()
-      if (!stillCurrent(owner)) return
+      if (read !== planReadGeneration || !stillCurrent(owner)) return
       planQueue.value = queue
       planQueueStatus.value = queue.planId || queue.itemCount > 0 ? 'ready' : 'empty'
     } catch {
-      if (!stillCurrent(owner)) return
+      if (read !== planReadGeneration || !stillCurrent(owner)) return
       planQueueStatus.value = 'error'
     }
   }
@@ -750,9 +759,12 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     reportId: string | null,
     resultKind: string | null,
   ): Promise<void> {
-    if (!stillCurrent(owner) || !shouldEnsurePlan({ reportId, resultKind })) return
+    const skipped = resultKind === 'SKIPPED'
+    const input = skipped ? { skippedSessionId: reportId, resultKind } : { reportId, resultKind }
+    if (!reportId || !stillCurrent(owner) || !shouldEnsurePlan(input)) return
+    ensuringPlan.value = true
     try {
-      const ensured = await ensureLearningPlan(reportId as string)
+      const ensured = await ensureLearningPlan(reportId, skipped)
       if (!stillCurrent(owner)) return
       const version = planVersionFromEnsure(ensured)
       if (version >= 1) ensuredPlanVersion = version
@@ -761,6 +773,8 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     } catch (error) {
       if (!stillCurrent(owner)) return
       planNotice.value = messageFor(error, '学习计划还没有生成。定级结果已保存。')
+    } finally {
+      if (stillCurrent(owner)) ensuringPlan.value = false
     }
   }
 
@@ -1054,6 +1068,11 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     planQueue,
     planQueueStatus,
     planNotice,
+    ensuringPlan,
+    retryPlan: async () => {
+      const skip = assessment.value.skipBaseline?.sessionId
+      await ensurePlanFromReport(identity(), skip ?? placementReport.value?.reportId ?? null, skip ? 'SKIPPED' : 'ASSESSED')
+    },
     hasOnboardingConsent,
     hasPreferences,
     assessmentProgress,

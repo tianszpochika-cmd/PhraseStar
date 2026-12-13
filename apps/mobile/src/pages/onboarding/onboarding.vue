@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { revisionText } from '@englishflow/i18n/r5'
+import { b10UiLocale as goalLocale } from '../../platform/b10-foundation'
 import FigmaAsset from '../../components/FigmaAsset.vue'
 import { goalArt, onboardingChrome, onboardingFrameRef } from '../../domain/onboarding-page'
 import { mobileT, useMobileExperience } from '../../platform/experience'
@@ -499,7 +501,7 @@ async function cancel(): Promise<void> {
           <view class="onboarding-brand">
             <view class="onboarding-logo">
               <FigmaAsset class="onboarding-logo-glow" :src="onboardingChrome.logoGlow" :width="64" :height="64" />
-              <image class="app-icon" :src="onboardingChrome.logo" mode="aspectFit" alt="" />
+              <image class="app-icon" src="/static/r5/logo.png" mode="aspectFit" alt="" />
             </view>
             <view class="onboarding-brand-copy">
               <text class="onboarding-brand-name">{{ mobileT('brand') }}</text>
@@ -612,6 +614,7 @@ async function cancel(): Promise<void> {
           <text v-if="localGoalDraft" class="onboarding-hint">{{ mobileT('onboarding.localDraft') }}</text>
           <view class="onboarding-spacer" aria-hidden="true" />
           <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
+          <text v-if="savedGoal" class="onboarding-help">{{ revisionText(goalLocale).impact }}</text>
           <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy || !goal || targetUnreadable" :aria-disabled="busy || !goal || targetUnreadable" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
           <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume">{{ mobileT('onboarding.reload') }}</button>
         </view>

@@ -75,40 +75,9 @@ useOfficialSeo({
 
 <template>
   <div class="v1-core-catalog">
-    <section class="v1-core-catalog__hero" aria-labelledby="catalog-title">
-      <div class="v1-core-container v1-core-catalog__hero-inner">
-        <div class="v1-core-catalog__hero-copy">
-          <p class="v1-core-catalog__eyebrow">{{ t("official.v1.core.catalog.eyebrow") }}</p>
-          <h1 id="catalog-title">{{ t("official.v1.core.catalog.title") }}</h1>
-          <p class="v1-core-catalog__lead">{{ t("official.v1.core.catalog.lead") }}</p>
-          <span class="v1-core-catalog__mobile-caption" aria-hidden="true">{{ t("official.v1.core.catalog.heroCaption") }}</span>
-          <span class="v1-core-catalog__hero-rule" aria-hidden="true" />
-        </div>
-        <div class="v1-core-catalog__hero-art" aria-hidden="true">
-          <div class="v1-core-catalog__art-card">
-            <div class="v1-core-catalog__art-face">
-              <img src="/figma-v1/assets/courses-desktop-168-682/imgEllipse.svg" width="158" height="158" alt="" class="v1-core-catalog__art-ellipse" />
-              <img src="/figma-v1/assets/courses-desktop-168-682/imgFrame.svg" width="24" height="24" alt="" />
-              <span>{{ t("official.v1.core.catalog.heroEyebrow") }}</span>
-              <strong>{{ t("official.v1.core.catalog.heroTitle") }}</strong>
-              <i /><small>{{ t("official.v1.core.catalog.heroCount") }}</small>
-            </div>
-          </div>
-          <img class="v1-core-catalog__orbit" src="/figma-v1/assets/courses-desktop-168-682/imgBrandOrbitMotionPath.svg" width="275" height="275" alt="" />
-          <img class="v1-core-catalog__orb" src="/figma-v1/assets/courses-desktop-168-682/imgAmbientPastelOrb.svg" width="157" height="157" alt="" />
-          <img class="v1-core-catalog__glimmer" src="/figma-v1/assets/courses-desktop-168-682/imgAmbientGlimmer.svg" width="18" height="18" alt="" />
-          <span class="v1-core-catalog__art-caption">{{ t("official.v1.core.catalog.heroCaption") }}</span>
-          <span class="v1-core-catalog__sparkle">✦</span>
-        </div>
-        <div class="v1-core-catalog__hero-mobile-art" aria-hidden="true">
-          <span class="v1-core-catalog__mobile-icon"><img src="/figma-v1/assets/courses-mobile-168-872/imgFrame.svg" width="24" height="24" alt="" /></span>
-          <img class="v1-core-catalog__mobile-ellipse" src="/figma-v1/assets/courses-mobile-168-872/imgEllipse.svg" width="90" height="90" alt="" />
-          <img class="v1-core-catalog__mobile-orbit" src="/figma-v1/assets/courses-mobile-168-872/imgBrandOrbitMotionPath.svg" width="131" height="131" alt="" />
-          <img class="v1-core-catalog__mobile-orbit-small" src="/figma-v1/assets/courses-mobile-168-872/imgBrandOrbitMotionPath1.svg" width="95" height="95" alt="" />
-          <img class="v1-core-catalog__mobile-light" src="/figma-v1/assets/courses-mobile-168-872/imgAmbientPastelLight.svg" width="79" height="79" alt="" />
-          <span>✦</span>
-        </div>
-      </div>
+    <section class="catalog-intro" aria-labelledby="catalog-title">
+      <h1 id="catalog-title">{{ t("official.v1.core.catalog.title") }}</h1>
+      <p>{{ t("official.v1.core.catalog.lead") }}</p>
     </section>
 
     <section class="v1-core-container v1-core-catalog__body" :aria-label="t('official.v1.core.catalog.directionsLabel')">
@@ -131,7 +100,7 @@ useOfficialSeo({
             <span class="v1-core-catalog__card-icon" aria-hidden="true"><img src="/figma-v1/assets/courses-desktop-168-682/imgFrame.svg" width="24" height="24" alt="" /></span>
           </div>
           <p>{{ t(directionTextKey(direction, "short")) }}</p>
-          <NuxtLink :to="`/courses/${direction.id}`">{{ t(directionTextKey(direction, "action")) }}<span aria-hidden="true">→</span></NuxtLink>
+          <NuxtLink :to="{path:'/courses/'+direction.id,query:{group:route.query.group,q:route.query.q}}">{{ t(directionTextKey(direction, "action")) }}<span aria-hidden="true">→</span></NuxtLink>
         </article>
       </div>
       <div v-else class="v1-core-catalog__no-results" role="status">
@@ -324,4 +293,11 @@ useOfficialSeo({
   .v1-core-catalog__path-separator { display: inline; white-space: pre; }
 }
 @media (prefers-reduced-motion: reduce) { .v1-core-catalog * { scroll-behavior: auto; } }
+</style>
+
+<style scoped>
+.catalog-intro { width:min(1192px,92%); margin:28px auto 0; display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.catalog-intro h1 { color:var(--r5-ink); font-size:clamp(26px,3vw,38px); margin:0; }
+.catalog-intro p { color:var(--r5-muted); font-size:16px; margin:0; }
+.v1-core-catalog .v1-core-catalog__card { min-height:160px; }
 </style>

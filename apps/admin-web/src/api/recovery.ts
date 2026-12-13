@@ -1,3 +1,4 @@
+import type { ApiOperationRegistry } from '@englishflow/contracts'
 import { adminClient } from './client'
 import { createClientId } from '../platform/client-id'
 
@@ -48,16 +49,24 @@ function key(suffix: string): Record<string, string> {
   return { 'Idempotency-Key': createClientId(`recovery-${suffix}`) }
 }
 
+export async function readRecovery(id: string):Promise<RecoveryView> {
+  if (!/^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$/.test(id)) throw new Error('INVALID_RECOVERY_ID')
+  const response = await adminClient.request<ApiOperationRegistry['readWorkflowRecovery']['response']>('/admin/recovery/recoveries/'+encodeURIComponent(id))
+  const state=viewOf(response)
+  if (!state || state.recoveryId!==id || !state.status) throw new Error('INVALID_RECOVERY_RESPONSE')
+  return state
+}
+
 export async function requestRecovery(input: {
   subjectType: string
   subjectId: string
   action: string
   reason: string
-}): Promise<RecoveryView | null> {
+}, intent?:string): Promise<RecoveryView | null> {
   const raw = await adminClient.request('/admin/recovery/recoveries', {
     method: 'POST',
     body: input,
-    headers: key('request'),
+    headers: intent ? {'Idempotency-Key':intent} : key('request'),
   })
   return viewOf(raw)
 }
@@ -149,4 +158,24 @@ export async function listAllUnfinishedSagaIds(): Promise<string[]> {
     cursor = result.nextCursor
   }
   throw new Error('unfinished saga walk exceeded the page budget')
+}
+
+export function requestKey():string { return createClientId('recovery-request') }
+
+export async function listRecentRecoveries(cursor?: string) {
+  const query = cursor ? '?cursor=' + encodeURIComponent(cursor) : ''
+  const raw = await adminClient.request<ApiOperationRegistry['listRecentWorkflowRecoveries']['response']>(
+    '/admin/recovery/recoveries' + query,
+  )
+  const next = raw?.meta?.nextCursor ?? null
+  if (!Array.isArray(raw?.data) || !raw.meta || raw.data.length > raw.meta.pageSize
+      || raw.meta.hasMore !== Boolean(next) || (next && (typeof next !== 'string' || cursor === next))) {
+    throw new Error('INVALID_RECOVERY_LIST')
+  }
+  const items = raw.data.map(item => {
+    const view = viewOf(item)
+    if (!view?.status || !view.requestedBy) throw new Error('INVALID_RECOVERY_ROW')
+    return view
+  })
+  return { items, next }
 }

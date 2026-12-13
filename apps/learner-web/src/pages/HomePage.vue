@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { watchLearningDay } from '@englishflow/api-client'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import StatePanel from '../components/StatePanel.vue'
 import AppIcon, { type AppIconName } from '../components/AppIcon.vue'
+import StudyDesk from '../components/StudyDesk.vue'
 import StudyArtwork from '../components/StudyArtwork.vue'
 import { hasPlacementEntryReached, isPlacementSatisfied, ONBOARDING_GUIDE_ACTION, onboardingProgressLabel, onboardingRemainingStepLabels, selectOnboardingResumeStep, showOnboardingGuide } from '../domain/onboarding-resume'
 import { emptyStateView, firstLearningGuideCopy, type EmptyStateView } from '../domain/plan-today'
@@ -56,6 +58,7 @@ function openPlanEmpty(view: EmptyStateView): void {
   if (view.to === 'retry') { void store.refreshPlanQueue(); return }
   void router.push({ name: view.to === 'home' ? 'home' : view.to })
 }
+const dueTasks = computed(() => store.planQueueStatus==='ready' ? store.planQueue?.arrangements.filter(item=>item.practiceTaskId && item.arrangement==='DUE')??[] : [])
 const completeCount = computed(() => tasks.value.filter(task => task.completed).length)
 const nextTask = computed(() => tasks.value.find(task => !task.completed && task.contentCode))
 const heroUnavailable = computed(() => store.homeStatus === 'error' || store.homeStatus === 'offline')
@@ -80,7 +83,16 @@ async function loadGuide(): Promise<void> {
     guideReady.value = false
   }
 }
-onMounted(() => { store.restore(); void store.loadHome(); void loadGuide() })
+let stopLearningDay: (() => void) | undefined
+onMounted(() => {
+  store.restore()
+  void store.loadHome()
+  void loadGuide()
+  stopLearningDay = watchLearningDay(async () => {
+    if (session.isLearningReady) await store.refreshPlanQueue()
+  })
+})
+onBeforeUnmount(() => stopLearningDay?.())
 </script>
 <template>
   <section class="page-stack home-experience v2-home" aria-labelledby="home-title">
@@ -99,25 +111,33 @@ onMounted(() => { store.restore(); void store.loadHome(); void loadGuide() })
         <button class="button button--ghost" type="button" @click="logout">退出登录</button>
       </div>
     </div>
+    <StudyDesk v-if="session.isLearningReady && store.planQueue?.planId && !heroUnavailable" :key="session.authGeneration"
+      :next-task="dueTasks[0]?.practiceTaskId" :completed="store.planQueueStatus === 'ready' ? store.planQueue.completedTodayCount : null" :remaining="store.planQueueStatus === 'ready' ? Math.max(0, store.planQueue.itemCount - store.planQueue.deferredCount) : null" />
     <div class="home-dashboard">
       <div class="home-main">
+        <template v-if="!store.planQueue?.planId">
         <article v-if="!heroUnavailable" class="home-hero">
           <div class="home-hero__copy"><span class="hero-label">{{ t('myTasks') }}</span><h2>{{ heroLoading ? '正在读取今日安排' : nextTask?.title || '从一节课开始' }}</h2><p>{{ heroLoading ? '请稍候。' : nextTask?.description || '看看书架上有哪些可用课程。' }}</p><button v-if="!heroLoading" class="button button--white" type="button" :disabled="isRestricted" @click="start()">{{ nextTask ? t('continue') : '浏览课程' }}<AppIcon name="arrow" :size="18" /></button><small v-if="nextTask">{{ nextTask.minutes }} {{ t('minutes') }} · {{ t('next') }}</small></div>
           <StudyArtwork v-if="!heroLoading" />
         </article>
+        </template>
         <article class="experience-card home-tasks">
           <div class="section-heading"><div><span class="card-kicker">今日计划</span><h2>{{ t('myTasks') }}</h2></div><RouterLink class="text-link" :to="{ name: 'today' }">{{ t('viewAll') }}<AppIcon name="arrow" :size="16" /></RouterLink></div>
           <div v-if="planExplanation || plan" class="plan-banner"><strong>{{ planExplanation || `学习计划 ${plan?.planId}` }}</strong><span v-if="plan">{{ planExplanation ? `学习计划 ${plan.planId}` : `${plan.taskCount} 个今日任务已下发` }}</span><RouterLink class="text-link" :to="{ name: 'today' }">去完成<AppIcon name="arrow" :size="16" /></RouterLink></div>
           <StatePanel v-if="store.homeStatus === 'loading'" state="loading" :title="t('loading')" />
           <StatePanel v-else-if="store.homeStatus === 'offline'" state="offline" :title="ui.t('common.state.offline')" :description="ui.t('learning.state.offline')" :action-label="ui.t('common.retry')" @action="() => { void store.loadHome() }" />
           <StatePanel v-else-if="store.lastError" state="error" :title="t('myTasks')" :description="userFacingError(store.lastError, '暂时无法读取今日任务，请稍后重试。')" action-label="重试" @action="() => { void store.loadHome() }" />
+          <div v-else-if="dueTasks.length" class="r5-due-list">
+            <RouterLink v-for="(item,index) in dueTasks" :key="item.itemId" class="r5-choice" :data-home-due="item.itemId"
+              :to="{path:'/today',query:{practice:item.practiceTaskId}}">{{ t('myTasks') }} · {{ index+1 }} →</RouterLink>
+          </div>
           <div v-else-if="tasks.length" class="daily-task-list v2-home-table"><div class="v2-home-thead" aria-hidden="true"><span>学习内容</span><span>预计时长</span><span>操作</span></div><button v-for="(task, index) in tasks.slice(0,4)" :key="task.id" type="button" class="daily-task v2-home-row" :class="{ 'daily-task--done': task.completed }" :disabled="task.completed || isRestricted" @click="start(task)"><span class="daily-task__number"><AppIcon v-if="task.completed" name="check" :size="18" /><template v-else>{{ String(index + 1).padStart(2, '0') }}</template></span><span class="daily-task__copy"><strong>{{ task.title }}</strong><small>{{ task.minutes }} {{ t('minutes') }} · {{ task.description }}</small></span><span class="v2-home-min">{{ task.minutes }} {{ t('minutes') }}</span><span class="daily-task__state">{{ task.completed ? t('completed') : task.contentCode ? t('start') : '浏览课程' }}</span><AppIcon v-if="!task.completed" name="arrow" :size="17" /></button></div>
           <StatePanel v-else-if="planEmpty" state="empty" :title="planEmpty.title" :description="planEmpty.description" :action-label="planEmpty.action" @action="openPlanEmpty(planEmpty)" />
-          <StatePanel v-else state="empty" title="今天还没有安排任务" description="可以先从书架选择一节课。" action-label="浏览课程" @action="router.push({ name: 'courses' })" />
+          <StatePanel v-else-if="!store.planQueue?.itemCount" state="empty" title="今天还没有安排任务" description="可以先从书架选择一节课。" action-label="浏览课程" @action="router.push({ name: 'courses' })" />
         </article>
       </div>
       <aside class="home-aside v2-home-rail">
-        <article class="experience-card daily-progress"><span class="card-kicker">每一小步都算数</span><h2>{{ t('progress') }}</h2><div class="daily-progress__ring" :style="{ '--progress': (stream ? store.todayProgress : 0) + '%' }"><div><strong>{{ stream ? store.todayProgress + '%' : '—' }}</strong><span>{{ t('completed') }}</span></div></div><div class="daily-progress__facts"><span>{{ t('target') }}<strong>{{ stream ? stream.targetMinutes : '—' }} <small>{{ t('minutes') }}</small></strong></span><span>{{ t('completed') }}<strong>{{ stream ? stream.completedMinutes : '—' }} <small>{{ t('minutes') }}</small></strong></span></div><p v-if="tasks.length" class="muted">{{ completeCount }} / {{ tasks.length }} {{ t('completed') }}</p></article>
+        <article v-if="!store.planQueue?.planId" class="experience-card daily-progress"><span class="card-kicker">每一小步都算数</span><h2>{{ t('progress') }}</h2><div class="daily-progress__ring" :style="{ '--progress': (stream ? store.todayProgress : 0) + '%' }"><div><strong>{{ stream ? store.todayProgress + '%' : '—' }}</strong><span>{{ t('completed') }}</span></div></div><div class="daily-progress__facts"><span>{{ t('target') }}<strong>{{ stream ? stream.targetMinutes : '—' }} <small>{{ t('minutes') }}</small></strong></span><span>{{ t('completed') }}<strong>{{ stream ? stream.completedMinutes : '—' }} <small>{{ t('minutes') }}</small></strong></span></div><p v-if="tasks.length" class="muted">{{ completeCount }} / {{ tasks.length }} {{ t('completed') }}</p></article>
         <RouterLink class="world-invitation" :to="{ name: 'world' }"><div class="world-invitation__art" aria-hidden="true"><span>✦</span><i></i><b>✧</b></div><span class="card-kicker">你的小世界</span><h3>{{ t('worldTitle') }}</h3><p>{{ t('worldHint') }}</p><span class="text-link">{{ t('enterWorld') }}<AppIcon name="arrow" :size="17" /></span></RouterLink><nav class="experience-card v2-home-quick" aria-label="快捷入口"><span class="card-kicker">快捷入口</span><RouterLink :to="{ name: 'vocabulary' }">词汇复习<AppIcon name="arrow" :size="15" /></RouterLink><RouterLink :to="{ name: 'mistakes' }">错题本<AppIcon name="arrow" :size="15" /></RouterLink><RouterLink :to="{ name: 'b2-report' }">学习报告<AppIcon name="arrow" :size="15" /></RouterLink></nav>
       </aside>
     </div>
@@ -170,3 +190,5 @@ onMounted(() => { store.restore(); void store.loadHome(); void loadGuide() })
 .home-experience.v2-home .v2-home-quick a:hover { background: var(--v2-surface); color: var(--v2-brand); }
 @media (max-width: 650px) { .home-experience.v2-home .v2-home-thead { display: none; } .home-experience.v2-home .v2-home-row { grid-template-columns: 40px minmax(0, 1fr); } .home-experience.v2-home .v2-home-min { display: none; } .home-experience.v2-home .v2-home-row .daily-task__state { grid-column: 2; } }
 </style>
+
+<style scoped>.r5-due-list { display:grid; gap:10px; margin-top:16px; }.r5-due-list a { justify-content:space-between; }</style>

@@ -249,6 +249,7 @@ export interface B10Verification {
 export interface B10PeriodView {
   availability: string
   copy: string
+  previewDigest?: string
   periodStart: string
   periodEndExclusive: string
   learningDayZone: string

@@ -26,6 +26,41 @@ import static org.mockito.Mockito.when;
  */
 class ManualRecoveryControllerEndpointPermissionTest {
 
+    @Test
+    void lookupRequiresReadAndUsesVerifiedCaller() {
+        ManualRecoveryService service = mock(ManualRecoveryService.class);
+        ManualRecoveryController reader = new ManualRecoveryController(service, mock(WorkflowRequestIdempotency.class));
+        var failure = assertThrows(ResponseStatusException.class,
+                () -> reader.read(jwt("platform", List.of("admin.recovery.command")), "r-1"));
+        assertEquals(403, failure.getStatusCode().value());
+        verifyNoInteractions(service);
+        var read = jwt("platform", List.of("admin.recovery.read"));
+        assertEquals(404, assertThrows(ResponseStatusException.class, () -> reader.read(read, "r-1"))
+                .getStatusCode().value());
+        org.mockito.Mockito.verify(service).read("r-1", "ops-1", false);
+    }
+
+    @Test
+    void recentRequestsRequireReadAndScopeTheCursorToTheVerifiedActor() {
+        var service = org.mockito.Mockito.mock(ManualRecoveryService.class);
+        var reader = new ManualRecoveryController(service, org.mockito.Mockito.mock(WorkflowRequestIdempotency.class));
+        var read = jwt("platform", List.of("admin.recovery.read"));
+        var command = jwt("platform", List.of("admin.recovery.command"));
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+                () -> reader.recent(command, null, 20, null, null)).getStatusCode().value());
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> reader.recent(read, "not-a-cursor", 20, null, null)).getStatusCode().value());
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> reader.recent(read, null, 101, null, null)).getStatusCode().value());
+        verifyNoInteractions(service);
+        var own = reader.recent(read, null, 20, null, null);
+        assertEquals("no-store", own.getHeaders().getCacheControl());
+        org.mockito.Mockito.verify(service).recent("ops-1", false, null, 21);
+        String cursor = java.util.UUID.randomUUID().toString();
+        reader.recent(jwt("platform", List.of("admin.recovery.read", "admin.recovery.command")), cursor, 1, null, null);
+        org.mockito.Mockito.verify(service).recent("ops-1", true, cursor, 2);
+    }
+
     private static Jwt jwt(String tenant, List<String> permissions) {
         return Jwt.withTokenValue("endpoint-test-token").header("alg", "none").subject("ops-1")
                 .claim("tenant_id", tenant).claim("permissions", permissions)
@@ -140,8 +175,11 @@ class ManualRecoveryControllerEndpointPermissionTest {
                 .request(jwt("platform", List.of("admin.recovery.request")), requestBody(), "req-key-0003");
         assertEquals(201, requested.getStatusCode().value());
 
+        var denied = assertThrows(ResponseStatusException.class, () -> controller(service, idempotency)
+                .execute(jwt("platform", List.of("admin.recovery.command")), "rec-1", null, "exec-key-0003"));
+        assertEquals(403, denied.getStatusCode().value());
         ResponseEntity<Map<String, Object>> executed = controller(service, idempotency)
-                .execute(jwt("platform", List.of("admin.recovery.command")), "rec-1", null, "exec-key-0004");
+                .execute(jwt("platform", List.of("admin.recovery.command", "support.ticket.manage")), "rec-1", null, "exec-key-0004");
         assertEquals(200, executed.getStatusCode().value());
         verifyNoInteractions(service);
     }

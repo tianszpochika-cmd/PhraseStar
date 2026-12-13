@@ -35,9 +35,27 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ReportShareControllerTest {
+    private static final java.time.LocalDate DAY = java.time.LocalDate.parse("2026-10-11");
+    private static final String DIGEST = com.englishflow.learning.domain.LearningPeriodReport.previewDigest(
+            com.englishflow.learning.domain.LearningPeriodReport.compose("fixture", "DAILY", DAY,
+                    DAY.plusDays(1), java.util.List.of(), java.time.Instant.EPOCH));
+    private static final String PREVIEW = "\"" + DIGEST + "\"";
+
 
     private static final String SHARE_KEY = "report-share-key-01";
     private static final String REVOKE_KEY = "report-share-revoke1";
+
+    @Test
+    void changedOrMissingPreviewCannotCreateAnyShare() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        var controller = new B25LearningJdbcController(jdbc);
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> controller.issueReportShare(learner(), "DAILY", DAY.toString(), SHARE_KEY, null)).getStatusCode());
+        assertEquals(HttpStatus.PRECONDITION_FAILED, assertThrows(ResponseStatusException.class,
+                () -> controller.issueReportShare(learner(), "DAILY", DAY.toString(), SHARE_KEY,
+                        "\"" + "a".repeat(64) + "\"")).getStatusCode());
+        verify(jdbc, never()).update(contains("INSERT INTO b25_learning_report_share"), any(Object[].class));
+    }
 
     @Test
     void issueStoresOnlyPublicFieldsAndTheRefIsUnguessable() {
@@ -55,13 +73,13 @@ class ReportShareControllerTest {
                     if (!sql.contains("FOR UPDATE")) return List.of();
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("share_ref", insertedRef[0]);
-                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11|" + DIGEST);
                     row.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00.123456Z")));
                     return List.of(row);
                 });
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
-        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
+        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY, PREVIEW);
 
         String ref = String.valueOf(issued.get("ref"));
         assertTrue(ref.matches("[0-9a-f]{32}"));
@@ -72,7 +90,7 @@ class ReportShareControllerTest {
         org.mockito.ArgumentCaptor<String> snapshot = org.mockito.ArgumentCaptor.forClass(String.class);
         verify(jdbc).update(contains("INSERT INTO b25_learning_report_share"),
                 eq(ref), eq("platform"), eq("learner-share-test"), eq("DAILY"), snapshot.capture(), any(),
-                eq(SHARE_KEY), eq("DAILY|EXPLICIT|2026-10-11"));
+                eq(SHARE_KEY), eq("DAILY|EXPLICIT|2026-10-11|" + DIGEST));
         assertTrue(snapshot.getValue().contains("NEVER_STUDIED"));
         assertFalse(snapshot.getValue().contains("token"));
         assertFalse(snapshot.getValue().contains("\"subject\""));
@@ -206,9 +224,9 @@ class ReportShareControllerTest {
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
         ResponseStatusException missing = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", null));
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", null, PREVIEW));
         ResponseStatusException blank = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", "   "));
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", "   ", PREVIEW));
 
         assertEquals(HttpStatus.BAD_REQUEST, missing.getStatusCode());
         assertEquals("Idempotency-Key is required", missing.getReason());
@@ -236,15 +254,15 @@ class ReportShareControllerTest {
                     String sql = invocation.getArgument(0, String.class);
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("share_ref", persisted);
-                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11|" + DIGEST);
                     row.put("expires_at", expires);
                     if (sql.contains("FOR UPDATE")) return List.of(row);
                     return plainReads[0]++ == 0 ? List.of() : List.of(row);
                 });
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
-        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
-        Map<String, Object> replay = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
+        Map<String, Object> issued = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY, PREVIEW);
+        Map<String, Object> replay = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY, PREVIEW);
 
         assertEquals(issued, replay);
         assertEquals(Set.of("ref", "expiresAt", "publicPath", "status"), issued.keySet());
@@ -255,7 +273,7 @@ class ReportShareControllerTest {
         org.mockito.ArgumentCaptor<String> statement = org.mockito.ArgumentCaptor.forClass(String.class);
         org.mockito.ArgumentCaptor<String> insertedRef = org.mockito.ArgumentCaptor.forClass(String.class);
         verify(jdbc).update(statement.capture(), insertedRef.capture(), eq("platform"), eq("learner-share-test"),
-                eq("DAILY"), any(), any(), eq(SHARE_KEY), eq("DAILY|EXPLICIT|2026-10-11"));
+                eq("DAILY"), any(), any(), eq(SHARE_KEY), eq("DAILY|EXPLICIT|2026-10-11|" + DIGEST));
         assertNotEquals(insertedRef.getValue(), issued.get("ref"));
         String assignment = statement.getValue().substring(statement.getValue().indexOf("ON DUPLICATE KEY UPDATE")).strip();
         assertEquals("ON DUPLICATE KEY UPDATE idempotency_key = idempotency_key", assignment);
@@ -282,16 +300,16 @@ class ReportShareControllerTest {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("share_ref", "11".repeat(16));
-        row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+        row.put("request_binding", "DAILY|EXPLICIT|2026-10-11|" + DIGEST);
         row.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00Z")));
         when(jdbc.queryForList(contains("request_binding"), eq("platform"), eq("learner-share-test"), eq("daily-explicit-key1")))
                 .thenReturn(List.of(row));
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
         ResponseStatusException weekly = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner(), "WEEKLY", "2026-10-14", "daily-explicit-key1"));
+                () -> controller.issueReportShare(learner(), "WEEKLY", "2026-10-14", "daily-explicit-key1", PREVIEW));
         ResponseStatusException otherDay = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-12", "daily-explicit-key1"));
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-12", "daily-explicit-key1", PREVIEW));
 
         assertEquals(HttpStatus.CONFLICT, weekly.getStatusCode());
         assertEquals("idempotency key was used for a different report share", weekly.getReason());
@@ -309,7 +327,7 @@ class ReportShareControllerTest {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         Map<String, Object> ownerRow = new LinkedHashMap<>();
         ownerRow.put("share_ref", "11".repeat(16));
-        ownerRow.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+        ownerRow.put("request_binding", "DAILY|EXPLICIT|2026-10-11|" + DIGEST);
         ownerRow.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00Z")));
         when(jdbc.queryForList(contains("request_binding"), eq("platform"), eq("learner-share-test"), eq(SHARE_KEY)))
                 .thenReturn(List.of(ownerRow));
@@ -321,7 +339,7 @@ class ReportShareControllerTest {
                     if (!sql.contains("FOR UPDATE")) return List.of();
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("share_ref", otherRef);
-                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11");
+                    row.put("request_binding", "DAILY|EXPLICIT|2026-10-11|" + DIGEST);
                     row.put("expires_at", java.sql.Timestamp.from(Instant.parse("2026-10-18T00:00:00Z")));
                     return List.of(row);
                 });
@@ -329,9 +347,9 @@ class ReportShareControllerTest {
                 .thenReturn(1);
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
-        Map<String, Object> owner = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY);
+        Map<String, Object> owner = controller.issueReportShare(learner(), "DAILY", "2026-10-11", SHARE_KEY, PREVIEW);
         Map<String, Object> other = controller.issueReportShare(learner("other-share-owner"), "DAILY", "2026-10-11",
-                SHARE_KEY);
+                SHARE_KEY, PREVIEW);
 
         assertEquals("11".repeat(16), owner.get("ref"));
         assertEquals(otherRef, other.get("ref"));
@@ -346,7 +364,7 @@ class ReportShareControllerTest {
         B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
 
         ResponseStatusException rejected = assertThrows(ResponseStatusException.class,
-                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", "too-short"));
+                () -> controller.issueReportShare(learner(), "DAILY", "2026-10-11", "too-short", PREVIEW));
 
         assertEquals(HttpStatus.BAD_REQUEST, rejected.getStatusCode());
         assertEquals("Idempotency-Key must contain 16-128 safe characters", rejected.getReason());

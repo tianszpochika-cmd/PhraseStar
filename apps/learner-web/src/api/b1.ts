@@ -377,9 +377,11 @@ export async function fetchDevices(currentDeviceId?: string | null): Promise<Dev
     throw new Error('设备列表响应不完整，请重试。')
   }
   return source.devices.flatMap((item): DeviceSession[] => {
-    if (!isRecord(item)) return []
+    if (!isRecord(item) || (item.status !== 'ACTIVE' && item.status !== 'REVOKED' && item.status !== 'KICKED')) {
+      throw new Error('INVALID_DEVICE_RESPONSE')
+    }
     const deviceId = readString(item.deviceId)
-    if (!deviceId) return []
+    if (!deviceId) throw new Error('INVALID_DEVICE_RESPONSE')
     return [{
       deviceId,
       deviceName: readString(item.deviceName) ?? (item.deviceType === 'WEB' ? '浏览器设备' : '移动设备'),
@@ -399,13 +401,23 @@ export async function kickDevice(deviceId: string): Promise<void> {
   await apiClient.post(`/iam/devices/${encodeURIComponent(deviceId)}/kickout`, {}, withIdempotency())
 }
 
-export async function kickOtherDevices(deviceIds: string[]): Promise<void> {
-  // The Phase 1 contract has no batch revoke endpoint: kick one device per request,
-  // each with its own idempotency key. Callers pass every non-current device id.
-  for (const deviceId of deviceIds) {
-    if (!deviceId) continue
-    await apiClient.post(`/iam/devices/${encodeURIComponent(deviceId)}/kickout`, {}, withIdempotency())
+/** Reserve room in the IAM window for read-back. Never continue after a limit or identity change. */
+export async function kickOtherDevices(ids: string[], current: () => boolean) {
+  const rejected: string[] = []
+  let limited = false
+  let sent = 0
+  for (const id of [...new Set(ids)].slice(0, 10)) {
+    if (!current()) break
+    sent++
+    try { await kickDevice(id) }
+    catch (error) {
+      rejected.push(id)
+      const status = (error as { status?: number })?.status
+      limited = status === 429
+      if (limited || status === 401 || status === 403 || !status) break
+    }
   }
+  return { rejected, limited, sent }
 }
 
 export async function fetchDeletion(): Promise<{ state: 'ACTIVE' | 'DELETION_PENDING'; executeAt: string | null } | null> {
