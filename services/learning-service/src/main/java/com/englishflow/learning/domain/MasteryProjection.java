@@ -71,8 +71,10 @@ public record MasteryProjection(
         int nextCorrect = correctCount + (evidence.correct() ? 1 : 0);
         int nextScore = Math.max(0, Math.min(100,
                 (int) Math.round((score * (double) attemptCount + evidence.evidenceScore()) / nextAttempts)));
-        MasteryStage nextStage = MasteryStage.from(nextScore, nextAttempts,
-                evidence.verificationStage());
+        // A late older event still counts, but the newest evidence keeps the stage, rule and time.
+        boolean late = attemptCount > 0 && evidence.observedAt().isBefore(lastEvidenceAt);
+        VerificationStage nextVerification = late ? verificationStage : evidence.verificationStage();
+        MasteryStage nextStage = MasteryStage.from(nextScore, nextAttempts, nextVerification);
         MasteryStage.assertTransition(stage, nextStage);
         LinkedHashSet<String> keys = new LinkedHashSet<>(appliedEvidenceIds);
         keys.add(evidence.evidenceId());
@@ -81,7 +83,8 @@ public record MasteryProjection(
         }
         MasteryProjection next = new MasteryProjection(
                 scope, itemType, itemId, evidence.contentVersionId(), nextStage, nextScore, nextAttempts, nextCorrect,
-                version + 1, evidence.verificationStage(), evidence.ruleVersion(), evidence.observedAt(), keys);
+                version + 1, nextVerification, late ? ruleVersion : evidence.ruleVersion(),
+                late ? lastEvidenceAt : evidence.observedAt(), keys);
         return new ApplyResult(next, false);
     }
 

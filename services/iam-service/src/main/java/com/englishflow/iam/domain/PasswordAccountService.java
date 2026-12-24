@@ -93,7 +93,7 @@ public final class PasswordAccountService {
             throw new IamPolicyException(IamDecisionCode.CLIENT_AUTHORITY_OVERRIDE,
                     "iam.authority.client_override_rejected");
         }
-        String normalized = AccountRecord.normalizeIdentifier(identifier);
+        String normalized = registrableIdentifier(identifier);
         validatePassword(rawPassword);
         synchronized (locks.computeIfAbsent(normalized, ignored -> new Object())) {
             if (accounts.findByIdentifier(normalized).isPresent()) {
@@ -165,6 +165,11 @@ public final class PasswordAccountService {
                 || rawPassword.length() > 128 || rawPassword.chars().anyMatch(Character::isISOControl)) {
             throw new IamPolicyException(IamDecisionCode.INVALID_REQUEST, "iam.password.invalid");
         }
+    }
+
+    private static String registrableIdentifier(String value) {
+        try { return AccountRecord.normalizeIdentifier(value); }
+        catch (RuntimeException ignored) { throw new IamPolicyException(IamDecisionCode.INVALID_REQUEST, "iam.identifier.invalid"); }
     }
 
     private static String safeIdentifier(String value) {

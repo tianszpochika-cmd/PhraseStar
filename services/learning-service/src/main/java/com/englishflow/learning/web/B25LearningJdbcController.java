@@ -884,7 +884,15 @@ public class B25LearningJdbcController {
                 countedByAssessment = reading.protectedAttempts();
                 activities.addAll(reading.activities());
             }
+            // A wrong answer in a verified practice writes its receipt and a mistake row for one attempt.
+            Set<String> practiced = rows.stream()
+                    .filter(row -> "VERIFIED_PRACTICE".equals(row.get("action_code")))
+                    .map(row -> text(row.get("source_attempt_id")))
+                    .filter(attempt -> !attempt.isBlank())
+                    .collect(java.util.stream.Collectors.toSet());
             for (Map<String, Object> row : rows) {
+                if ("ASSESSMENT_ZERO".equals(row.get("action_code"))
+                        && practiced.contains(text(row.get("source_attempt_id")))) continue;
                 // A protected-reading mistake is a repair target. Its authoritative session is the activity.
                 if ("ASSESSMENT_ZERO".equals(row.get("action_code"))
                         && countedByAssessment.contains(text(row.get("source_attempt_id")))) continue;

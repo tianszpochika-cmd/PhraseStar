@@ -162,12 +162,13 @@ public final class JdbcLearningFactStore implements LearningFactStore {
         Objects.requireNonNull(action, "action is required");
         String namespacedOperation = key.namespaced(scope, operation);
         return Objects.requireNonNull(transactionTemplate.execute(status -> {
+            // Plain read: a missing-key FOR UPDATE gap-locks unrelated learners into a deadlock with
+            // the shared id sequence. Rows are immutable and the unique key settles a duplicate claim.
             List<IdempotencyRow> rows = jdbc.query("""
                     SELECT request_fingerprint, response_type, response_json
                       FROM learning_runtime_idempotency_record
                      WHERE tenant_id = ? AND principal_id = ? AND user_id = ?
                        AND operation = ? AND idempotency_key = ?
-                     FOR UPDATE
                     """, (rs, rowNum) -> new IdempotencyRow(
                             rs.getString("request_fingerprint"),
                             rs.getString("response_type"),
