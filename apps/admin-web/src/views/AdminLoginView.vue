@@ -5,7 +5,7 @@ import { consoleText } from '@englishflow/i18n/r5'
 import { adminI18n } from '../platform/v2-foundation'
 const text=computed(()=>consoleText(adminI18n.locale))
 import { authT } from "../auth/i18n";
-import { loginFailureCopy } from "../domain/content-release";
+import { loginFailure } from "../domain/content-release";
 import { safeAdminReturnTo } from "../auth/gateway-auth";
 import { useAdminStore } from "../stores/admin";
 import { adminPages, canOpenAdminPage, ui } from "../platform/experience";
@@ -42,7 +42,7 @@ async function submit() {
   try {
     const ok = await session.login(identifier.value, password.value);
     if (!ok) {
-      errorMessage.value = loginFailureCopy();
+      errorMessage.value = text.value[loginFailure(session.loginErrorStatus, session.lastError ?? '')];
       return;
     }
     const target = session.consumeReturnTo();
@@ -56,7 +56,7 @@ async function submit() {
             "/forbidden"),
     );
   } catch {
-    errorMessage.value = loginFailureCopy();
+    errorMessage.value = text.value.loginUnavailable;
   } finally {
     submitting.value = false;
     password.value = "";

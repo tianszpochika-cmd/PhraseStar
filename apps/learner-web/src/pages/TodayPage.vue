@@ -17,6 +17,7 @@ const availableTask = computed(() => tasks.value.find((task) => !task.completed 
 const practice = computed(() => store.practiceTasks)
 const verifiedTasks = computed(() => store.planQueue?.arrangements.filter(item => item.practiceTaskId) ?? [])
 const selectedTask = ref('')
+const nextTask = computed(() => verifiedTasks.value.find(item => item.practiceTaskId !== selectedTask.value)?.practiceTaskId ?? '')
 const planExplanation = computed(() => store.planQueue?.explanation ?? null)
 const firstLearningCopy = computed(() => {
   const first = store.planQueue?.firstLearning
@@ -68,8 +69,7 @@ function continueLearning(): void {
     <StatePanel v-if="store.todayStatus === 'loading'" state="loading" title="今日任务" description="正在读取今日任务。" />
     <StatePanel v-else-if="store.todayStatus === 'offline'" state="offline" title="今日任务" description="网络暂时不可用，请重试。" action-label="重试" @action="() => { void store.loadToday() }" />
     <StatePanel v-else-if="store.lastError" state="error" title="今日任务" :description="userFacingError(store.lastError, '暂时无法读取今日任务，请稍后重试。')" action-label="重试" @action="() => { void store.loadToday() }" />
-    <article v-else class="task-list v2-today">
-      <p data-algorithm class="v2-sr-only">{{ store.planQueue?.algorithmVersion || ALGORITHM_VERSION }}</p>
+    <article v-else class="task-list v2-today" :data-algorithm="store.planQueue?.algorithmVersion || ALGORITHM_VERSION">
       <p v-for="item in store.planQueue?.arrangements ?? []" :key="item.itemId" data-arrangement class="v2-today-arrangement">{{ arrangementLabel(item.arrangement, item.arrangementCopy) }}</p>
       <p v-if="planExplanation" class="plan-banner v2-today-banner" role="status">{{ planExplanation }}</p>
       <p v-if="firstLearningCopy" class="plan-banner v2-today-banner" role="status">{{ firstLearningCopy }}</p>
@@ -77,7 +77,7 @@ function continueLearning(): void {
       <p v-if="store.planQueue?.completedTodayCount !== undefined" class="plan-banner v2-today-banner" :data-completed-today="store.planQueue.completedTodayCount">今日已完成 {{ store.planQueue.completedTodayCount }} 项任务</p>
       <div class="section-heading v2-today-heading"><div><p class="card-kicker">今日练习流</p><h3>今日任务</h3></div><button class="button button--secondary" type="button" @click="continueLearning">{{ availableTask ? '继续学习' : '浏览课程' }}</button></div>
       <LearningPracticePanel v-if="selectedTask" :key="selectedTask" kind="today" :target-id="selectedTask"
-        @saved="store.refreshPlanQueue()" @close="selectedTask = ''" />
+        :has-next="!!nextTask" @saved="store.refreshPlanQueue()" @next="selectedTask = nextTask" @close="selectedTask = ''" />
       <StatePanel v-if="planEmpty" state="empty" :title="planEmpty.title" :description="planEmpty.description" :action-label="planEmpty.action" @action="openPlanEmpty(planEmpty)" />
       <StatePanel v-else-if="!tasks.length && !practice.length && !verifiedTasks.length" state="empty" title="今天还没有安排任务" description="可以先从书架选择一节课。" />
       <div v-for="task in verifiedTasks" :key="task.practiceTaskId" class="task-row v2-today-card" :data-due-item="task.itemId">

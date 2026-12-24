@@ -12,6 +12,7 @@ import com.englishflow.assessment.adapter.jdbc.JdbcAssessmentMistakeList;
 import com.englishflow.assessment.domain.AssessmentDomainException;
 import com.englishflow.assessment.domain.AssessmentMistake;
 import com.englishflow.assessment.domain.MistakeListPaging;
+import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import com.englishflow.assessment.domain.AssessmentPrincipal;
 import com.englishflow.assessment.domain.AttemptGuard;
@@ -39,6 +40,8 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -65,6 +68,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/internal/v1/assessment")
 @ConditionalOnProperty(prefix = "assessment.persistence", name = "enabled", havingValue = "true")
 public class B10AssessmentJdbcController {
+    private static final Logger log = LoggerFactory.getLogger(B10AssessmentJdbcController.class);
     private static final String TENANT = "platform";
     private static final String CONTENT_CODE = "course-b25-basics";
     private static final String SESSION_CREATE_OPERATION = "B10_SESSION_CREATE";
@@ -82,27 +86,31 @@ public class B10AssessmentJdbcController {
     private final PlacementRuleScorePort placementScores;
     private final HttpProtectedContentSnapshotTransport protectedContent;
     private final JdbcAssessmentMistakeList mistakeList;
+    private final PlacementReviewPort bankReview;
 
     public B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper, String contentBaseUrl) {
-        this(jdbc, mapper, contentBaseUrl, null, (HttpProtectedContentSnapshotTransport) null);
+        this(jdbc, mapper, contentBaseUrl, null, null, (PlacementReviewPort) null);
     }
 
     public B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper, String contentBaseUrl,
             PlacementRuleScorePort placementScores) {
-        this(jdbc, mapper, contentBaseUrl, placementScores, (HttpProtectedContentSnapshotTransport) null);
+        this(jdbc, mapper, contentBaseUrl, placementScores, null, (PlacementReviewPort) null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper,
             @org.springframework.beans.factory.annotation.Value("${assessment.content.base-url:http://127.0.0.1:18089}") String contentBaseUrl,
             PlacementRuleScorePort placementScores,
-            org.springframework.beans.factory.ObjectProvider<HttpProtectedContentSnapshotTransport> protectedContent) {
+            org.springframework.beans.factory.ObjectProvider<HttpProtectedContentSnapshotTransport> protectedContent,
+            org.springframework.beans.factory.ObjectProvider<PlacementReviewPort> bankReview) {
         this(jdbc, mapper, contentBaseUrl, placementScores,
-                protectedContent == null ? null : protectedContent.getIfAvailable());
+                protectedContent == null ? null : protectedContent.getIfAvailable(),
+                bankReview == null ? null : bankReview.getIfAvailable());
     }
 
-    private B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper, String contentBaseUrl,
-            PlacementRuleScorePort placementScores, HttpProtectedContentSnapshotTransport protectedContent) {
+    B10AssessmentJdbcController(JdbcTemplate jdbc, ObjectMapper mapper, String contentBaseUrl,
+            PlacementRuleScorePort placementScores, HttpProtectedContentSnapshotTransport protectedContent,
+            PlacementReviewPort bankReview) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.contentBaseUrl = contentBaseUrl;
@@ -110,6 +118,7 @@ public class B10AssessmentJdbcController {
         this.placementScores = placementScores;
         this.protectedContent = protectedContent;
         this.mistakeList = new JdbcAssessmentMistakeList(jdbc);
+        this.bankReview = bankReview;
     }
 
     @PostMapping("/sessions")
@@ -653,6 +662,7 @@ public class B10AssessmentJdbcController {
                     pageSize);
             List<Map<String, Object>> items = new ArrayList<>();
             for (Map<String, Object> row : page.items()) items.add(mistakeView(restoreMistake(row)));
+            addQuestions(items, principal.subject());
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("items", items);
             data.put("count", items.size());
@@ -820,6 +830,34 @@ public class B10AssessmentJdbcController {
         return view;
     }
 
+    /** Adds the question the learner answered wrong, read from the learner's own session. */
+    private void addQuestions(List<Map<String, Object>> mistakes, String subject) {
+        List<String> attempts = mistakes.stream().map(view -> text(view.get("sourceAttemptId")))
+                .filter(id -> !id.isBlank()).distinct().toList();
+        if (attempts.isEmpty()) return;
+        List<Object> values = new ArrayList<>(List.of(subject, TENANT));
+        values.addAll(attempts);
+        Map<String, Map<?, ?>> questions = new java.util.HashMap<>();
+        for (Map<String, Object> row : jdbc.queryForList("""
+                SELECT a.attempt_id, s.items_json
+                  FROM b10_assessment_attempt a
+                  JOIN b10_assessment_session s ON s.session_id = a.session_id
+                   AND s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
+                 WHERE a.principal_id = ? AND a.tenant_id = ? AND a.attempt_id IN (%s)
+                """.formatted(String.join(",", java.util.Collections.nCopies(attempts.size(), "?"))), values.toArray())) {
+            for (Object entry : (List<?>) learnerVisibleItems(row.get("items_json"))) {
+                Map<?, ?> question = (Map<?, ?>) entry;
+                questions.put(row.get("attempt_id") + "|" + text(question.get("itemId")), question);
+            }
+        }
+        for (Map<String, Object> view : mistakes) {
+            Map<?, ?> question = questions.get(view.get("sourceAttemptId") + "|" + text(view.get("itemId")));
+            if (question == null) continue;
+            if (!text(question.get("stem")).isBlank()) view.put("stem", question.get("stem"));
+            if (!text(question.get("itemType")).isBlank()) view.put("itemType", question.get("itemType"));
+        }
+    }
+
     private static String contentCode(String ruleVersion) {
         if (ruleVersion == null || ruleVersion.isBlank()) return "";
         int marker = ruleVersion.lastIndexOf(":v");
@@ -916,15 +954,59 @@ public class B10AssessmentJdbcController {
         return envelope(data);
     }
 
+    /**
+     * The stored report never changes. {@code include=review} adds the learner's choice, the
+     * right option and the explanation beside it, once the whole practice is graded (ADR-0032).
+     */
     @GetMapping("/reports/{reportId}")
-    public Map<String, Object> readReport(Authentication authentication, @PathVariable String reportId) {
+    public Map<String, Object> readReport(Authentication authentication, @PathVariable String reportId,
+            @RequestParam(value = "include", required = false) String include) {
+        if (include != null && !"review".equals(include)) bad("assessment report include is invalid");
         Principal principal = principal(authentication, "assessment.session.read");
         Map<String, Object> row = one("""
                 SELECT * FROM b10_assessment_report
                  WHERE report_id = ? AND principal_id = ? AND tenant_id = ?
                 """, reportId, principal.subject(), TENANT);
         if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "assessment report not found");
-        return envelope(reportView(row));
+        Map<String, Object> view = reportView(row);
+        if (include != null) view.put("review", review(ownerSession(text(row.get("session_id")), principal.subject())));
+        return envelope(view);
+    }
+
+    /** A content outage hides the explanation. It does not hide the report. */
+    private Map<String, Object> review(Map<String, Object> session) {
+        Map<String, Object> unavailable = Map.of("status", "UNAVAILABLE");
+        if (bankReview == null || session == null || !"ASSESSED".equals(session.get("status"))) return unavailable;
+        Object altVersion = session.get("alternative_content_version_id");
+        String code = text(session.get(altVersion == null ? "content_code" : "alternative_content_code"));
+        if (!BankPracticeRuleProvider.BANK_CONTENT_CODE.equals(code)) return unavailable;
+        Map<Long, PlacementReviewPort.ItemReview> known;
+        try {
+            known = bankReview.review(longValue(altVersion == null ? session.get("content_version_id") : altVersion, 0L));
+        } catch (RuntimeException unreadable) {
+            log.warn("Practice explanations could not be read: {}", unreadable.toString());
+            return unavailable;
+        }
+        Map<String, String> answers = readAnswers(objectAnswers(session.get("answers_json")));
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (Object entry : (List<?>) learnerVisibleItems(session.get("items_json"))) {
+            Map<?, ?> question = (Map<?, ?>) entry;
+            String itemId = text(question.get("itemId"));
+            String selected = answers.get(itemId);
+            if (selected == null) continue;
+            PlacementReviewPort.ItemReview answer = known.get(longValue(question.get("itemId"), 0L));
+            if (answer == null) return unavailable;
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("itemId", question.get("itemId"));
+            item.put("stem", question.get("stem"));
+            item.put("options", question.get("options"));
+            item.put("outcome", answer.answerOptionId().equals(selected) ? "FULL" : "ZERO");
+            item.put("selectedOptionId", selected);
+            item.put("answerOptionId", answer.answerOptionId());
+            item.put("explanation", answer.explanation());
+            items.add(item);
+        }
+        return items.isEmpty() ? unavailable : Map.of("status", "READY", "items", items);
     }
 
     /** Same-learner owner read for Learning's repair assignment. Never returns answers. */

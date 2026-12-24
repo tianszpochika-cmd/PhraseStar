@@ -41,9 +41,11 @@ test('each version and digest are read by the exact IAM type and purpose', () =>
 
 test('wizard gate and consent copy names the three required items and does not invent a policy', () => {
   for (const sentence of SENTENCES) assert.match(page, new RegExp(sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-  assert.match(page, /用途码 \{\{ item\.purpose \}\}/)
-  assert.match(page, /<small>必要<\/small>/)
-  assert.match(page, /已发布版本 \{\{ consentPublication\?\.\[item\.purpose\]\.documentVersion \|\| CONSENT_VERSION_UNREAD \}\}/)
+  // Purpose codes are internal: they stay on the element, and the learner can open the published text.
+  assert.match(page, /:data-consent-purpose="item\.purpose"/)
+  assert.doesNotMatch(page, /用途码/)
+  assert.match(page, /practiceCopy\.required \}\} · \{\{ consentPublication\?\.\[item\.purpose\]\.documentVersion \|\| CONSENT_VERSION_UNREAD \}\}/)
+  assert.match(page, /<details v-if="consentPublication\?\.\[item\.purpose\]\.bodyText"/)
   assert.match(page, /emptyConsentChoices\(\)/)
   assert.match(page, /requiredConsentsChecked\.value && Boolean\(consentPublication\.value\)/)
   assert.match(page, /recordRequiredConsents\(publication\)/)

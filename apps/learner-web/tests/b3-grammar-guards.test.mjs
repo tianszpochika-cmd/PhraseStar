@@ -16,6 +16,6 @@ test('learner-web B3 grammar ignores stale sentence responses after point change
 test('learner-web B3 grammar does not submit blank exercise answers', async () => {
   const page = await read('apps/learner-web/src/pages/B3GrammarPage.vue')
   assert.match(page, /const exerciseCanSubmit = computed/u)
-  assert.match(page, /:disabled="!exerciseCanSubmit"/u)
+  assert.match(page, /:disabled="!exerciseCanSubmit \|\| !!grammarFeedbackView"/u)
   assert.match(page, /initial-answer="exerciseAnswer"/u)
 })

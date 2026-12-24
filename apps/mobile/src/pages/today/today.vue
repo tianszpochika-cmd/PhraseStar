@@ -49,6 +49,7 @@ const dueRows = computed(() => {
   const rows = readableDueItems(store.planQueue?.arrangements)
   return (store.home?.tasks.length ?? 0) > 0 ? rows.filter(item => item.practiceTaskId) : rows
 })
+const nextPractice = computed(() => dueRows.value.find(item => item.practiceTaskId && item.practiceTaskId !== practiceTaskId.value)?.practiceTaskId ?? '')
 const visual = computed(() => todayVisual({
   homeStatus: store.homeStatus,
   planStatus: store.planQueueStatus,
@@ -169,7 +170,7 @@ function taskMeta(task: MobileTask): string {
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
         <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"
-          @saved="store.refreshPlanQueue()" @close="practiceTaskId = ''" />
+          :has-next="!!nextPractice" @saved="store.refreshPlanQueue()" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
         <view v-if="visual === 'loading'" class="today-scroll" role="status"><text>{{ todayT('loading') }}</text></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
           <view class="today-center">

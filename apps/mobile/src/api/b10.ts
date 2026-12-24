@@ -4,6 +4,8 @@ import { mentionsClosedMissing, PACK_CLOSED_COPY } from '../domain/grammar-readi
 import { listGrammarExercises as listB3GrammarExercises } from './b3'
 import { grammarPreviewItems, grammarQuestionItemId, parseGrammarPointContent } from '../domain/grammar-page'
 import { createClientId } from '../platform/client-id'
+import { attemptReportId, practiceReviewText, readPracticeReview } from '@englishflow/api-client'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import type {
   B10AnswerInput,
   B10AnswerResult,
@@ -914,7 +916,8 @@ function parseMistake(value: unknown, legacyProjection = false): B10Mistake {
       const label = text(item.label ?? item.explanation)
       return code && label ? [{ code, label, ...(text(item.evidence) ? { evidence: text(item.evidence) } : {}) }] : []
     }) : [],
-    prompt: text(value.prompt) || null,
+    prompt: text(value.stem ?? value.prompt) || null,
+    itemType: text(value.itemType) || null,
     questionType: ['CHOICE', 'CONNECT_LINE', 'DRAG_SORTER', 'FILL_BLANK', 'SPELL_INPUT', 'LISTEN_CHOICE', 'ERROR_CORRECTION', 'TRANSLATION_INPUT'].includes(text(value.questionType)) ? text(value.questionType) as B10Mistake['questionType'] : null,
     contentVersionId: nullableNumber(value.contentVersionId),
     verificationId: nullableNumber(value.verificationId),
@@ -1247,7 +1250,11 @@ export const b10LearningApi = {
     void sessionId
     const feedback = parseRuleFeedback(response)
     if (!feedback.savedReceipt) throw new MobileApiError('练习服务没有返回可核对的判分回执。', 422, { code: 'GRAMMAR_ASSESSMENT_RECEIPT_MISSING' })
-    return feedback
+    const review = await readPracticeReview(path => mobileApiClient.request<unknown>(path, { header: headers(context) }),
+      opened.sessionId, String(questionItemId), attemptReportId(response)).catch(() => null)
+    return review
+      ? { ...feedback, feedbackText: practiceReviewText(review, verifiedPracticeCopy(context.uiLocale.startsWith('en')), context.uiLocale) }
+      : feedback
   },
 
   async listReadingArticles(context: B10RequestContext): Promise<B10ReadingArticle[]> {

@@ -698,6 +698,7 @@ public class B25LearningJdbcController {
                        JSON_UNQUOTE(JSON_EXTRACT(result_json, '$.errorCategory')) AS error_category,
                        JSON_UNQUOTE(JSON_EXTRACT(result_json, '$.mistakeStatus')) AS mistake_status,
                        JSON_UNQUOTE(JSON_EXTRACT(result_json, '$.sourceAttemptId')) AS source_attempt,
+                       JSON_UNQUOTE(JSON_EXTRACT(result_json, '$.stem')) AS stem,
                        created_at
                   FROM b3_learning_interaction
                  WHERE tenant_id = ? AND principal_id = ? AND status = 'ACCEPTED'
@@ -729,6 +730,7 @@ public class B25LearningJdbcController {
                     item.put("mistakeId", mistakeId);
                     item.put("itemId", resourceKey);
                     item.put("itemType", text(row.get("domain_code")));
+                    if (!text(row.get("stem")).isBlank()) item.put("stem", text(row.get("stem")));
                     item.put("status", mistakeStatus);
                     item.put("mistakeStatus", mistakeStatus);
                     if (repairId != null) item.put("repairTargetId", repairId);

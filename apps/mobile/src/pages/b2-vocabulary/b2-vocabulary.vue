@@ -387,6 +387,10 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
       <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
       <button v-else-if="onlyVerifiedReview || (session.isLearningReady && !['loading','forbidden','offline','error','stale','untrusted','recovery'].includes(view.phase))" type="button" class="vocab-cta"
         data-start-graded-vocabulary @click="gradedReview = true">{{ mobileT('verifiedPractice.vocabulary') }}</button>
+      <view v-if="onlyVerifiedReview && !gradedReview && !latest" class="vocab-card" data-vocab-empty>
+        <text class="vocab-title">{{ mobileT('verifiedPractice.reviewEmptyTitle') }}</text>
+        <text class="vocab-copy">{{ mobileT('verifiedPractice.reviewEmptyBody') }}</text>
+      </view>
       <template v-if="!gradedReview && !onlyVerifiedReview">
       <view v-if="view.totalCount > 0" class="vocab-progress">
         <text class="vocab-progress-label">{{ mobileT('vocabularyPage.progressDone') }} {{ view.acceptedCount }} / {{ view.totalCount }}</text>

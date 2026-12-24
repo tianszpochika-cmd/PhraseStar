@@ -9,7 +9,7 @@ import {
   setInMemoryAccessToken,
   stageInMemoryAccessToken,
 } from '../auth/access-token'
-import { adminClient, adminIamClient } from '../api/client'
+import { AdminApiError, adminClient, adminIamClient } from '../api/client'
 
 export const pinia = createPinia()
 
@@ -67,6 +67,7 @@ export const useAdminStore = defineStore('admin-session', {
     authGeneration: 0,
     lastExpiredGeneration: null as number | null,
     lastError: null as string | null,
+    loginErrorStatus: null as number | null,
     forbiddenPath: '',
     forbiddenPermission: '',
     forbiddenReason: '',
@@ -235,7 +236,8 @@ export const useAdminStore = defineStore('admin-session', {
         if (!this.isAuthGenerationCurrent(generation)) return false
         this.clear()
         this.status = 'error'
-        this.lastError = error instanceof Error ? error.message : 'LOGIN_FAILED'
+        this.lastError = error instanceof AdminApiError ? `${error.message} ${JSON.stringify(error.details ?? '')}` : error instanceof Error ? error.message : 'LOGIN_FAILED'
+        this.loginErrorStatus = error instanceof AdminApiError ? error.status : null
         return false
       }
     },

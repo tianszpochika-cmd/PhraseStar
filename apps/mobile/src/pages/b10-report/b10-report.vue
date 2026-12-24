@@ -80,6 +80,13 @@ function closureText(mistake: B10Mistake): string {
   if (mistake.mistakeStatus === 'MASTERED') return statusText(mistake.mistakeStatus)
   return mistake.closureCopy || statusText(mistake.mistakeStatus)
 }
+function domainText(itemType: string | null | undefined): string {
+  return itemType && ['GRAMMAR', 'VOCAB', 'READING', 'LISTENING'].includes(itemType) ? mobileT(`verifiedPractice.${itemType}`) : ''
+}
+/** RULE_RETRY only repeats that the answer was wrong. */
+function learnerReasons(mistake: B10Mistake): B10Mistake['reasonTrace'] {
+  return mistake.reasonTrace.filter(reason => reason.code !== 'RULE_RETRY')
+}
 function masteryText(value: string): string {
   const key = `mastery.${value}`
   const label = mobileT(`reportPage.${key}`)
@@ -133,14 +140,11 @@ const newItemsText = computed(() => period.value?.newItems === null || period.va
 const reviewItemsText = computed(() => period.value?.reviewItems === null || period.value?.reviewItems === undefined ? reportT('stats.notAvailable') : mobileI18n.formatNumber(period.value.reviewItems))
 const durationText = computed(() => {
   const value = period.value
-  if (!value || value.durationStatus !== 'COUNTED' || value.activeMillis === null || value.activeMillis === undefined) return reportT('stats.notAvailable')
+  if (!value || value.durationStatus !== 'COUNTED' || value.activeMillis === null || value.activeMillis === undefined) return ''
   return minutesText(value.activeMillis / 60000)
 })
 const durationNote = computed(() => {
-  const value = period.value
-  if (!value) return ''
-  if (value.durationStatus !== 'COUNTED' || value.activeMillis === null || value.activeMillis === undefined) return reportT('duration.notCounted')
-  return value.durationCopy || reportT('duration.missing')
+  return durationText.value ? period.value?.durationCopy || reportT('duration.missing') : ''
 })
 const suggestionText = computed(() => period.value?.suggestion || '')
 const basisLabel = computed(() => basisText(period.value?.suggestionBasis || ''))
@@ -512,9 +516,9 @@ onHide(() => {
           <view class="report-mistake-list">
             <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId">
               <view class="report-mistake-top"><text class="report-closure" data-closure>{{ closureText(mistake) }}</text><text v-if="mistake.mistakeStatus !== 'MASTERED' && mistake.masteryStatus" class="report-mastery">{{ masteryText(mistake.masteryStatus) }}</text></view>
-              <text class="report-mistake-category">{{ mistake.errorCategory }}</text>
-              <text class="report-mistake-prompt">{{ mistake.prompt || mistake.errorCategory }}</text>
-              <view class="report-reasons"><text v-for="reason in mistake.reasonTrace" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
+              <text v-if="domainText(mistake.itemType)" class="report-mistake-category">{{ domainText(mistake.itemType) }}</text>
+              <text class="report-mistake-prompt">{{ mistake.prompt || mobileT('verifiedPractice.noStem') }}</text>
+              <view class="report-reasons"><text v-for="reason in learnerReasons(mistake)" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
               <view class="report-mistake-actions">
                 <button type="button" role="button" tabindex="0" class="report-text-button" @click="openDetail(mistake)">{{ reportT('mistakes.detail') }}</button>
                 <button v-if="mistake.variantStatus === 'CHECK_PUBLISHED'" type="button" role="button" tabindex="0"
@@ -542,11 +546,11 @@ onHide(() => {
           <view v-if="showStats" class="report-stats">
             <view class="report-stat"><text class="report-stat-value">{{ newItemsText }}</text><text class="report-stat-label">{{ reportT('stats.new') }}</text></view>
             <view class="report-stat"><text class="report-stat-value">{{ reviewItemsText }}</text><text class="report-stat-label">{{ reportT('stats.review') }}</text></view>
-            <view class="report-stat"><text class="report-stat-value">{{ durationText }}</text><text class="report-stat-label">{{ reportT('stats.duration') }}</text></view>
+            <view v-if="durationText" class="report-stat"><text class="report-stat-value">{{ durationText }}</text><text class="report-stat-label">{{ reportT('stats.duration') }}</text></view>
           </view>
           <text v-if="isPartial" class="report-notice report-partial-note">{{ reportT('availability.partial') }}</text>
         </view>
-        <view v-if="period" class="report-card report-duration-card"><text class="report-card-title">{{ reportT('stats.duration') }} {{ durationText }}</text><text class="report-muted">{{ durationNote }}</text></view>
+        <view v-if="durationText" class="report-card report-duration-card"><text class="report-card-title">{{ reportT('stats.duration') }} {{ durationText }}</text><text class="report-muted">{{ durationNote }}</text></view>
         <view v-if="suggestionText" class="report-card report-suggestion-card">
           <text class="report-card-title">{{ reportT('suggestion.prefix') }}{{ suggestionText }}</text>
           <text v-if="period?.suggestionBasis" class="report-muted">{{ reportT('suggestion.basis') }}{{ basisLabel }}</text>
@@ -589,10 +593,10 @@ onHide(() => {
         <text v-if="detailBusy" class="report-muted">{{ reportT('mistakes.detailLoading') }}</text>
         <text v-else-if="detailError" class="report-error-copy" role="alert">{{ detailError }}</text>
         <view v-else-if="detailMistake" class="report-detail-content">
-          <text class="report-mistake-category">{{ detailMistake.errorCategory }}</text>
-          <text class="report-mistake-prompt">{{ detailMistake.prompt || detailMistake.errorCategory }}</text>
+          <text v-if="domainText(detailMistake.itemType)" class="report-mistake-category">{{ domainText(detailMistake.itemType) }}</text>
+          <text class="report-mistake-prompt">{{ detailMistake.prompt || mobileT('verifiedPractice.noStem') }}</text>
           <text class="report-closure" data-closure>{{ closureText(detailMistake) }}</text>
-          <view class="report-reasons"><text v-for="reason in detailMistake.reasonTrace" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
+          <view class="report-reasons"><text v-for="reason in learnerReasons(detailMistake)" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
         </view>
       </view>
     </view>

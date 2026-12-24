@@ -567,8 +567,9 @@ class B10ProtectedReadingSessionTest {
             if (types.length == 4 && types[3] == PlacementRuleScorePort.class) fourArg = true;
             if (constructor.getAnnotation(Autowired.class) != null) {
                 autowired = true;
-                assertEquals(5, types.length);
+                assertEquals(6, types.length);
                 assertTrue(ObjectProvider.class.isAssignableFrom(types[4]));
+                assertTrue(ObjectProvider.class.isAssignableFrom(types[5]));
             }
         }
         assertTrue(fourArg);

@@ -79,7 +79,7 @@ interface GrammarDraft {
   selectedGrammarPointId: number | null
   blockOrders: Record<string, string[]>
   imitationSlots: Record<string, Record<string, string>>
-  exerciseAnswers: Record<string, unknown>
+  exerciseAnswers: Record<string, unknown>; doneExercises: string[]
 }
 
 interface ReadingState {
@@ -137,7 +137,7 @@ function readOfflineQueue(): B10OfflineAction[] {
 
 function readGrammarDraft(): GrammarDraft {
   const raw = readStorage<unknown>(GRAMMAR_DRAFT_KEY, null)
-  const draft: GrammarDraft = { selectedGrammarPointId: null, blockOrders: {}, imitationSlots: {}, exerciseAnswers: {} }
+  const draft: GrammarDraft = { selectedGrammarPointId: null, blockOrders: {}, imitationSlots: {}, exerciseAnswers: {}, doneExercises: [] }
   if (!isRecord(raw)) return draft
   const selected = raw.selectedGrammarPointId
   draft.selectedGrammarPointId = typeof selected === 'number' && Number.isInteger(selected) && selected > 0 ? selected : null
@@ -155,6 +155,7 @@ function readGrammarDraft(): GrammarDraft {
     }
   }
   if (isRecord(raw.exerciseAnswers)) draft.exerciseAnswers = { ...raw.exerciseAnswers }
+  if (Array.isArray(raw.doneExercises)) draft.doneExercises = raw.doneExercises.filter((item): item is string => typeof item === 'string')
   return draft
 }
 
@@ -252,6 +253,10 @@ export const useB10Store = defineStore('b10-learning', () => {
   // Bank drills carry no knowledge point: they surface exactly when no point
   // is selected, so legacy point-grouped drills keep their grouping.
   const selectedGrammarExercises = computed(() => grammarExercises.value.filter((item) => item.grammarPointId === selectedGrammarPointId.value || (item.grammarPointId == null && selectedGrammarPointId.value == null)))
+  const answeredGrammarExercise = ref<number | null>(null)
+  /** The answered question stays while its feedback is open. After that the first unpractised one is next. */
+  const currentGrammarExercise = computed(() => selectedGrammarExercises.value.find((item) => item.exerciseId === answeredGrammarExercise.value)
+    ?? selectedGrammarExercises.value.find((item) => !grammarDraft.value.doneExercises.includes(String(item.exerciseId))) ?? null)
   const reportWeaknesses = computed(() => report.value?.weakness ?? [])
 
   const unsubscribePerformance = engine.subscribe((state) => { performanceLevel.value = state.level })
@@ -279,9 +284,9 @@ export const useB10Store = defineStore('b10-learning', () => {
     readingActiveBlock.value = 0; readingDictionary.value = null; readingDictionaryMessage.value = null
     minedBlocks.value = new Set(); readingCached.value = false
     grammarStatus.value = 'idle'; grammarMessage.value = null; grammarPoints.value = []; grammarExercises.value = []
-    grammarMastery.value = []; grammarDraft.value = { selectedGrammarPointId: null, blockOrders: {}, imitationSlots: {}, exerciseAnswers: {} }
+    grammarMastery.value = []; grammarDraft.value = { selectedGrammarPointId: null, blockOrders: {}, imitationSlots: {}, exerciseAnswers: {}, doneExercises: [] }
     selectedGrammarPointId.value = null; grammarSentence.value = null; grammarSentenceFallback.value = false
-    grammarFeedback.value = null; imitationFeedback.value = null; blockFeedback.value = null
+    nextGrammarExercise(); imitationFeedback.value = null; blockFeedback.value = null
     writingStatus.value = 'idle'; writingMessage.value = null; writingPrompts.value = []; writingTemplates.value = []
     writingMaterials.value = []; proofreadingExercises.value = []; writingHistory.value = []
     writingFeedback.value = null; proofreadingFeedback.value = null; writingDraft.value = ''; writingSubmitting.value = false
@@ -732,7 +737,7 @@ export const useB10Store = defineStore('b10-learning', () => {
     const owner = identity()
     if (!stillCurrent(owner)) return
     grammarSelectionRequest += 1
-    grammarStatus.value = 'loading'; clearModuleError(grammarMessage); grammarSentence.value = null; grammarSentenceFallback.value = false
+    grammarStatus.value = 'loading'; clearModuleError(grammarMessage); nextGrammarExercise(); grammarSentence.value = null; grammarSentenceFallback.value = false
     try {
       const [points, exercises, mastery] = await Promise.all([listGrammarPoints(), listGrammarExercises(), listGrammarMastery()])
       if (!stillCurrent(owner)) return
@@ -750,7 +755,7 @@ export const useB10Store = defineStore('b10-learning', () => {
     const owner = identity()
     if (!stillCurrent(owner)) return
     const requestId = ++grammarSelectionRequest
-    selectedGrammarPointId.value = grammarPointId; grammarDraft.value.selectedGrammarPointId = grammarPointId; persistGrammarDraft(); grammarFeedback.value = null; blockFeedback.value = null; imitationFeedback.value = null
+    selectedGrammarPointId.value = grammarPointId; grammarDraft.value.selectedGrammarPointId = grammarPointId; persistGrammarDraft(); nextGrammarExercise(); blockFeedback.value = null; imitationFeedback.value = null
     grammarSentence.value = null; grammarSentenceFallback.value = false
     const point = grammarPoints.value.find((item) => item.grammarPointId === grammarPointId)
     if (!point?.sentenceId) return
@@ -770,8 +775,19 @@ export const useB10Store = defineStore('b10-learning', () => {
     const key = createB10StableKey('grammar-attempt', exercise.exerciseId, exercise.contentVersionId, JSON.stringify(answer))
     try {
       const feedback = await submitGrammarAttempt(exercise, answer, key)
-      if (stillCurrent(owner)) grammarFeedback.value = feedback
+      if (!stillCurrent(owner)) return
+      grammarFeedback.value = feedback; answeredGrammarExercise.value = exercise.exerciseId
+      grammarDraft.value.doneExercises = [...new Set([...grammarDraft.value.doneExercises, String(exercise.exerciseId)])]
+      delete grammarDraft.value.exerciseAnswers[String(exercise.exerciseId)]
+      persistGrammarDraft()
     } catch (error) { if (stillCurrent(owner)) setFailure(grammarStatus, grammarMessage, error, '语法练习提交失败，已保留当前答案。') }
+  }
+  function nextGrammarExercise(): void { grammarFeedback.value = null; answeredGrammarExercise.value = null }
+  function restartGrammarExercises(): void {
+    if (!stillCurrent(identity())) return
+    const shown = new Set(selectedGrammarExercises.value.map((item) => String(item.exerciseId)))
+    grammarDraft.value.doneExercises = grammarDraft.value.doneExercises.filter((id) => !shown.has(id))
+    persistGrammarDraft(); nextGrammarExercise()
   }
   async function submitSentenceOrder(blockOrder: string[]): Promise<void> {
     const owner = identity()
@@ -841,9 +857,9 @@ export const useB10Store = defineStore('b10-learning', () => {
     practiceStatus, practiceMessage, practice, currentQuestion, practiceFeedback, practiceSubmitting, setPracticeAnswer, practiceAnswer,
     reportStatus, reportMessage, report, reportWeaknesses,
     readingStatus, readingMessage, readingArticle, readingArticles, readingQuestions, readingAnswers, readingResults, readingActiveBlock, readingDictionary, readingDictionaryMessage, minedBlocks, readingCached,
-    grammarStatus, grammarMessage, grammarPoints, grammarExercises, selectedGrammarPointId, selectedGrammarPoint, selectedGrammarExercises, grammarMastery, grammarSentence, grammarSentenceFallback, grammarFeedback, imitationFeedback, blockFeedback,
+    grammarStatus, grammarMessage, grammarPoints, grammarExercises, selectedGrammarPointId, selectedGrammarPoint, selectedGrammarExercises, currentGrammarExercise, grammarMastery, grammarSentence, grammarSentenceFallback, grammarFeedback, imitationFeedback, blockFeedback,
     writingStatus, writingMessage, writingPrompts, writingTemplates, writingMaterials, proofreadingExercises, writingHistory, writingFeedback, proofreadingFeedback, writingDraft, writingSubmitting,
-    offlineQueue, queueCount, restore, setPerformanceLevel, loadVocabulary, revealCard, rateCard, syncOffline, startPractice, loadPractice, submitCurrentAnswer, saveCheckpoint, nextPractice, loadReport, loadReading, lookupReading, setReadingBlock, saveCurrentReadingProgress, submitReadingQuestion, mineReading, loadGrammar, selectGrammarPoint, grammarBlockOrder, saveGrammarBlockOrder, grammarImitationSlots, saveGrammarImitationSlots, grammarExerciseAnswer, saveGrammarExerciseAnswer, submitGrammarExercise, submitSentenceOrder, submitImitation, loadWriting, saveWritingDraft, submitCurrentWriting, submitCurrentProofreading,
+    offlineQueue, queueCount, restore, setPerformanceLevel, loadVocabulary, revealCard, rateCard, syncOffline, startPractice, loadPractice, submitCurrentAnswer, saveCheckpoint, nextPractice, loadReport, loadReading, lookupReading, setReadingBlock, saveCurrentReadingProgress, submitReadingQuestion, mineReading, loadGrammar, selectGrammarPoint, grammarBlockOrder, saveGrammarBlockOrder, grammarImitationSlots, saveGrammarImitationSlots, grammarExerciseAnswer, saveGrammarExerciseAnswer, submitGrammarExercise, nextGrammarExercise, restartGrammarExercises, submitSentenceOrder, submitImitation, loadWriting, saveWritingDraft, submitCurrentWriting, submitCurrentProofreading,
     dispose: () => { unsubscribePerformance(); /* Shared engine lives for the application lifetime. */ },
   }
 })

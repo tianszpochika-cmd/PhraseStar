@@ -556,13 +556,12 @@ watch(() => session.identityRevision, () => {
           </view>
         </template>
 
-        <view class="learn-card review-card">
+        <view class="learn-card review-card" :data-stage-projection="learning.projectionVersion || STAGE_PROJECTION">
           <text class="learn-section-title" role="heading" aria-level="2">{{ reviewTitle }}</text>
           <text v-if="learning.queue.length === 0" class="learn-copy" data-weakness-unknown>{{ weaknessView(0).copy }}</text>
           <text v-else class="learn-copy" data-weakness-evidence>{{ learnT('reviewEvidence') }}</text>
           <text v-if="learning.state === 'idle' || learning.state === 'loading'" class="learn-copy" role="status">{{ learnT('reviewLoading') }}</text>
           <text v-else-if="learning.state === 'empty'" class="learn-copy">{{ learnT('reviewEmpty') }}</text>
-          <text class="learn-internal" data-stage-projection>{{ learning.projectionVersion || STAGE_PROJECTION }}</text>
           <text v-if="learning.queue[0]" class="learn-copy" data-stage>{{ stageLabel(learning.queue[0].state) }}</text>
           <text v-if="learning.queue.length === 0 && learning.state !== 'loading'" class="learn-copy" data-review-empty>{{ learning.emptyCopy || reviewEmpty(learning.state === 'error' || learning.state === 'offline', true, false).copy }}</text>
           <text v-if="learning.history.length" class="learn-copy" data-review-history>{{ historySummary }}</text>

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const require = createRequire(import.meta.url)
 const appRoot = path.resolve(import.meta.dirname, '..')
@@ -44,6 +45,7 @@ function loadB10(responses) {
       '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
       './b3': { listGrammarExercises: async () => [] },
       '../domain/grammar-page': realGrammarModule(),
+      ...verifiedPracticeModules,
       '../platform/client-id': { createClientId: () => 'fixture-client-event' },
     }
     if (!(name in modules)) throw new Error(`Unexpected import ${name}`)

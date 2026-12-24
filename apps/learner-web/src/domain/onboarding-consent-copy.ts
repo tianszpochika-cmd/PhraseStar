@@ -10,7 +10,7 @@ export const requiredConsentItems = [
   { type: 'ADULT_LEARNING', purpose: 'ADULT_LEARNING_ELIGIBILITY', label: '成人学习资格' },
 ] as const
 
-type PublishedConsent = Pick<B8PublishedConsentDocument, 'type' | 'documentVersion' | 'documentDigest'>
+type PublishedConsent = Pick<B8PublishedConsentDocument, 'type' | 'documentVersion' | 'documentDigest'> & { bodyText?: string }
 export type RequiredConsentPublication = Readonly<Record<RequiredConsentPurpose, PublishedConsent>>
 
 export class ConsentPublicationChangedError extends Error {
@@ -52,7 +52,8 @@ export function readRequiredConsentPublication(payload: unknown): RequiredConsen
     if (typeof documentVersion !== 'string' || !documentVersion || documentVersion.length > 64
       || documentVersion.trim() !== documentVersion || /[\u0000-\u001f\u007f]/.test(documentVersion)
       || typeof documentDigest !== 'string' || !/^[0-9a-f]{64}$/.test(documentDigest)) return null
-    entries.push([purpose, { type, documentVersion, documentDigest }])
+    const { bodyText } = document
+    entries.push([purpose, { type, documentVersion, documentDigest, ...(typeof bodyText === 'string' && bodyText.trim() ? { bodyText } : {}) }])
   }
   return Object.fromEntries(entries) as RequiredConsentPublication
 }

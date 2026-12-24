@@ -535,7 +535,7 @@ export type B2Report = { reportId: number; reportType: "EXAM_DIAGNOSTIC" | "DAIL
 /**
  * Generated from the contract source.
  */
-export type B2Mistake = { mistakeId: number; itemId: number; questionId?: number; mistakeStatus: "PENDING_RETRY" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED" | "REOPENED"; masteryStatus: "NEW" | "LEARNING" | "MASTERED" | "CONSOLIDATED"; errorCategory: string; reasonTrace?: ReadonlyArray<Record<string, never>>; };
+export type B2Mistake = { mistakeId: number; itemId: number; questionId?: number; mistakeStatus: "PENDING_RETRY" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED" | "REOPENED"; masteryStatus: "NEW" | "LEARNING" | "MASTERED" | "CONSOLIDATED"; errorCategory: string; reasonTrace?: ReadonlyArray<Record<string, never>>; itemType?: "GRAMMAR" | "VOCAB" | "READING"; stem?: string; };
 
 /**
  * Generated from the contract source.
@@ -1775,7 +1775,7 @@ export type B10Checkpoint = { attemptId: B10AttemptId; checkpointVersion: number
 /**
  * Versioned assessment report. It is bound to one session, attempt and submission, and never owns mastery/SRS facts.
  */
-export type B10AssessmentReport = { reportId: B10ReportId; attemptId: B10AttemptId; sessionId: B10SessionId; attemptVersion: number; submissionId: string; submissionDigest: B10Sha256; reportVersion: number; reportRuleVersion: B10RuleVersion; assessmentVersion: B10RuleVersion; answerRuleSetVersion: B10RuleVersion; completionRuleVersion: B10RuleVersion; itemRulePins: readonly [B10AssessmentItemRulePin, ...Array<B10AssessmentItemRulePin>]; asOf: B10DateTime; assessmentFactWatermark: string; status: B10ReportStatus; outcome?: B10AssessmentOutcome; mistakeCodes?: ReadonlyArray<string>; pin: B10ActiveSessionAttemptPin; generatedAt: B10DateTime; replayable: true; partialReasonCodes?: readonly [string, ...Array<string>]; failureCode?: string; retryable?: boolean; } & ({ status: "GENERATING"; outcome?: never; mistakeCodes?: never; partialReasonCodes?: never; failureCode?: never; retryable?: never; } | { outcome: B10AssessmentOutcome; mistakeCodes: ReadonlyArray<string>; status: "READY"; partialReasonCodes?: never; failureCode?: never; retryable?: never; } | { outcome: B10AssessmentOutcome; partialReasonCodes: readonly [string, ...Array<string>]; status: "PARTIAL"; failureCode?: never; retryable?: never; } | { failureCode: string; retryable: boolean; status: "FAILED"; outcome?: never; mistakeCodes?: never; partialReasonCodes?: never; });
+export type B10AssessmentReport = { reportId: B10ReportId; attemptId: B10AttemptId; sessionId: B10SessionId; attemptVersion: number; submissionId: string; submissionDigest: B10Sha256; reportVersion: number; reportRuleVersion: B10RuleVersion; assessmentVersion: B10RuleVersion; answerRuleSetVersion: B10RuleVersion; completionRuleVersion: B10RuleVersion; itemRulePins: readonly [B10AssessmentItemRulePin, ...Array<B10AssessmentItemRulePin>]; asOf: B10DateTime; assessmentFactWatermark: string; status: B10ReportStatus; outcome?: B10AssessmentOutcome; mistakeCodes?: ReadonlyArray<string>; pin: B10ActiveSessionAttemptPin; generatedAt: B10DateTime; replayable: true; partialReasonCodes?: readonly [string, ...Array<string>]; failureCode?: string; retryable?: boolean; review?: B10PracticeReview; } & ({ status: "GENERATING"; outcome?: never; mistakeCodes?: never; partialReasonCodes?: never; failureCode?: never; retryable?: never; } | { outcome: B10AssessmentOutcome; mistakeCodes: ReadonlyArray<string>; status: "READY"; partialReasonCodes?: never; failureCode?: never; retryable?: never; } | { outcome: B10AssessmentOutcome; partialReasonCodes: readonly [string, ...Array<string>]; status: "PARTIAL"; failureCode?: never; retryable?: never; } | { failureCode: string; retryable: boolean; status: "FAILED"; outcome?: never; mistakeCodes?: never; partialReasonCodes?: never; });
 
 /**
  * Learning queue item. SRS stage, mistake-repair workflow state and mastery stage are independent server-owned projections.
@@ -4246,6 +4246,16 @@ export type B10PlacementReview = { status: "READY" | "UNAVAILABLE"; items?: read
  * Generated from the contract source.
  */
 export type B10PlacementReviewItem = { sequence: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; outcome: "FULL" | "ZERO"; selectedOptionId: string | null; answerOptionId: string; explanation: { [key: string]: string; }; };
+
+/**
+ * Explanation of a graded practice, read beside the immutable report. UNAVAILABLE means the practice is not fully graded, its content has no explanations, or content-service could not be read. The report itself is unaffected.
+ */
+export type B10PracticeReview = { status: "READY" | "UNAVAILABLE"; items?: readonly [B10PracticeReviewItem, ...Array<B10PracticeReviewItem>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10PracticeReviewItem = { itemId: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; outcome: "FULL" | "ZERO"; selectedOptionId: string; answerOptionId: string; explanation: { [key: string]: string; }; };
 
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;

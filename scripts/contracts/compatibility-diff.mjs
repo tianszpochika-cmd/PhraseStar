@@ -4336,7 +4336,8 @@ const M2001_DEV_REPAIR_SOURCE_SHA256 = 'fe63106f87fb462e3f1fa10fcdacdf0f99da8679
 const M2001_DEV_REPAIRED_BASE_SHA256 = '88457a5e21b55c124c7988d6e9ce50c5e5b93646480c4644f6d9345126d3d689';
 const R5_REVIEW_SHA256 = 'f0b00db7c824434c75ae8978be8ea65a95bd3a7e4b13ec71695860a86dd13f9a';
 const QA4A_SHA256 = 'f007f908d5423dc7ce3c9ebefcc4131272ac12ceececba82c1abbae3ee00619d';
-export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = 'a35d1359b726c0de268f414a7aca809ee0f05988b1a013b34d8e398b0563da70';
+const PLACEMENT_REVIEW_SHA256 = 'a35d1359b726c0de268f414a7aca809ee0f05988b1a013b34d8e398b0563da70';
+export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = 'b064f0ed1fdc3be4b448e9c0b1741e0a02270ff1c56f80540cebafaadde56dd6';
 const R5_WORKSPACE_SHA256 = 'af493a89a7abd918cebc9d6425316baceb1a9c3b03395fb9621cda85cf624c5e';
 const VERIFIED_PRACTICE_SHA256 = '0f77e826d86ab7fe4400906d12b450abfddee120c7d369e2441415b7bab92b6b';
 const M2001_DEV_REPAIR_NODES = Object.freeze([
@@ -4499,6 +4500,25 @@ function applyPlacementReview(expected, approved) {
     [...scope, 'B10PlacementReport', 'properties', 'review'],
     [...scope, 'B10PlacementReview'], [...scope, 'B10PlacementReviewItem'],
     [...scope, 'PlacementBankReviewResponse'], [...scope, 'PlacementBankReview'], [...scope, 'PlacementBankReviewItem'],
+  ]) {
+    const source = resolveAdditiveParent(approved, segments);
+    const target = resolveAdditiveParent(expected, segments);
+    if (!source || !target || Object.hasOwn(target.parent, target.key) || !Object.hasOwn(source.parent, source.key)) return false;
+    target.parent[target.key] = structuredClone(source.parent[source.key]);
+  }
+  return stableGovernanceSha256(expected) === PLACEMENT_REVIEW_SHA256;
+}
+
+// ADR-0032: graded practice is explained at once, and the mistake book shows its question.
+function applyPracticeReview(expected, approved) {
+  const report = '/api/v1/assessment/reports/{reportId}';
+  if (!approved.paths[report] || !expected.paths[report]) return false;
+  expected.paths[report] = structuredClone(approved.paths[report]);
+  const scope = ['components', 'schemas'];
+  for (const segments of [
+    [...scope, 'B10AssessmentReport', 'properties', 'review'], [...scope, 'B10PracticeReview'],
+    [...scope, 'B10PracticeReviewItem'], [...scope, 'B2Mistake', 'properties', 'itemType'],
+    [...scope, 'B2Mistake', 'properties', 'stem'],
   ]) {
     const source = resolveAdditiveParent(approved, segments);
     const target = resolveAdditiveParent(expected, segments);
@@ -4674,7 +4694,8 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
         || !applyWorkspaceProjection(expected, approved)
         || !applyR5Review(expected, approved)
         || !applyQa4aProjection(expected, approved)
-        || !applyPlacementReview(expected, approved)) return undefined;
+        || !applyPlacementReview(expected, approved)
+        || !applyPracticeReview(expected, approved)) return undefined;
     return expected;
   }
   const expected = structuredClone(previous);

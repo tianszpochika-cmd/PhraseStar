@@ -32,6 +32,16 @@ public final class ZeroMistakeProjection {
         return "assessment-zero:" + UUID.nameUUIDFromBytes(raw.getBytes(StandardCharsets.UTF_8));
     }
 
+    /** The question's own type decides. The content code is only a fallback for older facts. */
+    public static String practiceDomain(String contentCode, String itemType) {
+        return switch (itemType == null ? "" : itemType.trim().toUpperCase(Locale.ROOT)) {
+            case "VOCABULARY", "VOCAB" -> "VOCAB";
+            case "GRAMMAR" -> "GRAMMAR";
+            case "READING" -> "READING";
+            default -> practiceDomain(contentCode);
+        };
+    }
+
     public static String practiceDomain(String contentCode) {
         String code = contentCode == null ? "" : contentCode.toLowerCase(Locale.ROOT);
         if (hasToken(code, "reading") || hasToken(code, "rdg")) return "READING";
@@ -55,7 +65,7 @@ public final class ZeroMistakeProjection {
             String contentCode = text(fact.get("contentCode"));
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("idempotencyKey", key);
-            row.put("domainCode", practiceDomain(contentCode));
+            row.put("domainCode", practiceDomain(contentCode, text(fact.get("itemType"))));
             row.put("actionCode", ACTION);
             row.put("resourceKey", itemId);
             row.put("sourceAttemptId", sourceAttemptId);
@@ -69,6 +79,8 @@ public final class ZeroMistakeProjection {
             result.put("message", "服务端规则判定为待复习");
             result.put("sourceAttemptId", sourceAttemptId);
             result.put("itemId", itemId);
+            String stem = text(fact.get("stem"));
+            if (!stem.isBlank()) result.put("stem", stem);
             result.put("projectionVersion", EmptyBook.PROJECTION);
             row.put("result", result);
             rows.add(row);

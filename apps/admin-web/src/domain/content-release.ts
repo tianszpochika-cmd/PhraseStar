@@ -35,8 +35,15 @@ export function pinCopy(version: number): string {
   return `你正在学习的是已锁定的第 ${version} 版。新版本不会替换这一版。`
 }
 
-export function loginFailureCopy(): string {
-  return '账号或密码不正确。这里不会说明账号是否存在。'
+export type LoginFailure = 'loginInvalid' | 'loginLocked' | 'loginLimited' | 'loginNoAccess' | 'loginUnavailable'
+
+/** Which message a failed sign-in gets. A wrong password and an unknown account stay the same. */
+export function loginFailure(status: number | null, reason: string): LoginFailure {
+  if (/account[._]locked/i.test(reason) || status === 423) return 'loginLocked'
+  if (/rate_limited/i.test(reason) || status === 429) return 'loginLimited'
+  if (status === 403) return 'loginNoAccess'
+  if (status === null || status === 0 || status >= 500) return 'loginUnavailable'
+  return 'loginInvalid'
 }
 
 export function loginReturn(requested: string, allowed: string[]): string {

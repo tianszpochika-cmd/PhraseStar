@@ -42,4 +42,13 @@ class ZeroMistakeProjectionTest {
                         "contentCode", "p1.reading.v1")));
         assertEquals("READING", rows.getFirst().get("domainCode"));
     }
+
+    @Test
+    void theQuestionTypeDecidesTheDomainAndTheQuestionTextIsKept() {
+        List<Map<String, Object>> rows = ZeroMistakeProjection.rows("prn_learner", List.of(
+                Map.of("scoreBucket", "ZERO", "itemId", "266001", "sourceAttemptId", "aatm_1",
+                        "contentCode", "p1.placement.v1", "itemType", "VOCABULARY", "stem", "Closest to happy?")));
+        assertEquals("VOCAB", rows.getFirst().get("domainCode"));
+        assertEquals("Closest to happy?", ((Map<?, ?>) rows.getFirst().get("result")).get("stem"));
+    }
 }

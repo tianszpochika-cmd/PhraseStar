@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const require = createRequire(import.meta.url)
 const { createPinia, setActivePinia } = require('pinia')
@@ -96,6 +97,7 @@ function environment() {
     '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
     './b3': { listGrammarExercises: async () => [] },
     '../domain/grammar-page': realGrammarModule(),
+    ...verifiedPracticeModules,
     '../platform/client-id': { createClientId },
   })
   const cache = load('src/stores/learning-cache.ts', { '../platform/uni-runtime': { getUniRuntime: () => runtime } })

@@ -226,6 +226,7 @@ export interface B10Mistake {
   errorCategory: string
   reasonTrace: Array<{ code: string; label: string; evidence?: string }>
   prompt: string | null
+  itemType?: string | null
   questionType: B10QuestionType | null
   contentVersionId: number | null
   verificationId: number | null

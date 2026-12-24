@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const vue = createRequire(import.meta.url)('vue')
@@ -117,6 +118,8 @@ test('OnboardingPage submits a minor year and leaves for the forbidden page', as
     'vue-router': { useRouter: () => ({ replace: async (target) => { replaced.push(target) } }) },
     '../api/client': { apiClient: { request: async () => ({}) } },
     '../domain/b1': { dailyQuotaOptions: [15], subTags: [], targetGoals: [] },
+    ...verifiedPracticeModules,
+    '../platform/learning-ui': { useLearningUi: () => ({ locale: { value: 'zh-CN' } }) },
     '../domain/onboarding-consent-copy': {
       emptyConsentChoices: () => ({ ACCOUNT_TERMS: false, PRIVACY_NOTICE: false, ADULT_LEARNING_ELIGIBILITY: false }),
       readRequiredConsentPublication: () => null,

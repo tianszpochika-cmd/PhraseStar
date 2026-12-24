@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import type { B10VerifiedPracticeAssignment } from '@englishflow/contracts'
-import { practiceAnswer, practiceCompletePath, practiceOpenPath, type VerifiedPracticeKind } from '@englishflow/api-client'
+import {
+  attemptReportId, practiceAnswer, practiceCompletePath, practiceExplanation, practiceOpenPath, readPracticeReview,
+  type PracticeReview, type VerifiedPracticeKind,
+} from '@englishflow/api-client'
 import { mobileApiClient, MobileApiError } from '../../api/client'
-import { mobileT } from '../../platform/experience'
+import { mobileI18n, mobileT } from '../../platform/experience'
 import { createClientId } from '../../platform/client-id'
 import { useSessionStore } from '../../stores/session'
 
 interface Receipt { status: string; scoreBucket?: string; effectiveQuality?: number }
-const props = defineProps<{ kind: VerifiedPracticeKind; targetId: string }>()
-const emit = defineEmits<{ saved: [receipt: Receipt]; close: [] }>()
+const props = defineProps<{ kind: VerifiedPracticeKind; targetId: string; hasNext?: boolean }>()
+const emit = defineEmits<{ saved: [receipt: Receipt]; close: []; next: [] }>()
 const session = useSessionStore()
 const assignment = ref<B10VerifiedPracticeAssignment | null>(null)
 const selection = ref('')
@@ -17,6 +20,9 @@ const submitted = ref('')
 const assessed = ref(false)
 const receipt = ref<Receipt | null>(null)
 const status = ref<'loading' | 'ready' | 'saving' | 'empty' | 'error' | 'saved'>('loading')
+const review = ref<PracticeReview | null>(null)
+const explaining = ref(false)
+let reportId = ''
 const openKey = createClientId('practice-open')
 let generation = 0
 
@@ -40,6 +46,16 @@ async function open(): Promise<void> {
   }
 }
 
+/** The result is shown first. The explanation follows and never blocks it. */
+async function explain(run: number, practice: B10VerifiedPracticeAssignment): Promise<void> {
+  explaining.value = true
+  const found = await readPracticeReview(path => mobileApiClient.request<unknown>(path),
+    practice.sessionId, String(practice.question.itemId), reportId).catch(() => null)
+  if (run !== generation) return
+  review.value = found
+  explaining.value = false
+}
+
 async function submit(): Promise<void> {
   const round = assignment.value
   if (!round || status.value === 'saving' || status.value === 'saved'
@@ -50,12 +66,13 @@ async function submit(): Promise<void> {
   try {
     if (!assessed.value) {
       if (!submitted.value) submitted.value = selection.value
-      await mobileApiClient.request('/assessment/sessions/' + encodeURIComponent(round.sessionId) + '/attempts', {
+      const attempt = await mobileApiClient.request<unknown>('/assessment/sessions/' + encodeURIComponent(round.sessionId) + '/attempts', {
         method: 'POST',
         header: { 'Idempotency-Key': 'answer-' + ref },
         data: practiceAnswer(round, submitted.value),
       })
       if (run !== generation) return
+      reportId = attemptReportId(attempt)
       assessed.value = true
     }
     const path = practiceCompletePath(props.kind, round.targetId)
@@ -66,6 +83,7 @@ async function submit(): Promise<void> {
     receipt.value = result.data
     status.value = 'saved'
     emit('saved', result.data)
+    void explain(run, round)
   } catch {
     if (run === generation) status.value = 'error'
   }
@@ -75,6 +93,7 @@ watch(() => session.identityRevision, () => {
   generation += 1
   assignment.value = null
   receipt.value = null
+  review.value = null
   selection.value = ''
   submitted.value = ''
   status.value = 'loading'
@@ -94,10 +113,18 @@ onUnmounted(() => { generation += 1 })
     <text v-else-if="status === 'empty'" role="status">{{ copy(kind + 'Empty') }}</text>
     <view v-else-if="receipt" role="status" :data-practice-result="receipt.status" :data-score-bucket="receipt.scoreBucket">
       <text>{{ copy(receipt.status === 'RETRY_REQUIRED' ? 'retryRequired' : kind + 'Done') }}</text>
-      <text v-if="receipt.scoreBucket" class="verified-practice-feedback">{{ copy(receipt.scoreBucket === 'FULL' ? 'correct' : 'incorrect') }}</text>
+      <text v-if="review || receipt.scoreBucket" class="verified-practice-feedback verified-practice-result" :data-correct="review ? review.correct : receipt.scoreBucket === 'FULL'">{{ copy((review ? review.correct : receipt.scoreBucket === 'FULL') ? 'correct' : 'incorrect') }}</text>
+      <text v-if="assignment" class="verified-practice-feedback verified-practice-title">{{ assignment.question.stem }}</text>
+      <text v-if="explaining" class="verified-practice-feedback">{{ copy('explaining') }}</text>
+      <view v-else-if="review" data-practice-review>
+        <text v-if="!review.correct" class="verified-practice-feedback">{{ copy('chosen') }} {{ review.chosen }}</text>
+        <text class="verified-practice-feedback">{{ copy('answer') }} {{ review.answer }}</text>
+      </view>
+      <text v-if="!explaining" class="verified-practice-feedback" data-practice-explanation>{{ review ? practiceExplanation(review, mobileI18n.locale) ?? copy('noExplanation') : copy('reviewUnavailable') }}</text>
       <text v-if="receipt.effectiveQuality !== undefined" class="verified-practice-feedback" :data-effective-quality="receipt.effectiveQuality">
         {{ copy('score') }} {{ receipt.effectiveQuality }}/3
       </text>
+      <button v-if="hasNext" type="button" class="verified-practice-submit verified-practice-next" data-next-practice @click="emit('next')">{{ copy('next') }}</button>
     </view>
     <view v-else-if="assignment" class="verified-practice-question">
       <template v-if="!assessed">
@@ -126,6 +153,9 @@ onUnmounted(() => { generation += 1 })
 .verified-practice-title { font-size: 17px; font-weight: 700; }
 .verified-practice-question { display: grid; gap: 8px; }
 .verified-practice-feedback { display: block; margin-top: 6px; }
+.verified-practice-result { color: var(--v2-bad); font-weight: 700; }
+.verified-practice-result[data-correct='true'] { color: var(--v2-ok); }
+.verified-practice-next { width: 100%; margin-top: 12px; }
 .verified-practice-option, .verified-practice-submit, .verified-practice-close { min-height: 44px; margin: 0; padding: 5px 12px; font: inherit; color: inherit; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; }
 .verified-practice-option { text-align: left; }
 .verified-practice-option[aria-pressed='true'], .verified-practice-submit { border-color: currentColor; font-weight: 700; }
