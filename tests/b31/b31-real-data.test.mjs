@@ -3,12 +3,15 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { repositoryRoot, validateB31Static } from '../../scripts/runtime/b31-static-check.mjs';
 
+// These two read a running environment, so they only run when asked: B31_RUNTIME=1.
+const runtime = process.env.B31_RUNTIME === '1' ? {} : { skip: '需要运行中的数据库和网关，设 B31_RUNTIME=1 才执行' };
+
 test('B31 static boundary closes the admin content command and local-real fail-closed paths', () => {
   const result = validateB31Static(repositoryRoot);
   assert.equal(result.result, 'PASS', result.errors.join('\n'));
 });
 
-test('B31 MySQL fixture owner rows are present and repeatable in the running database', () => {
+test('B31 MySQL fixture owner rows are present and repeatable in the running database', runtime, () => {
   const result = spawnSync(process.execPath, ['scripts/database/validate-b25-data.mjs', '--mode', 'mysql', '--action', 'summary'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
@@ -20,7 +23,7 @@ test('B31 MySQL fixture owner rows are present and repeatable in the running dat
   assert.match(result.stdout, /asm_b25_report\s+1\s+1/);
 });
 
-test('B31 Gateway denies content and admin writes without a verified session', async () => {
+test('B31 Gateway denies content and admin writes without a verified session', runtime, async () => {
   for (const path of ['/api/v1/content/learner/catalog', '/api/v1/admin/content-commands']) {
     const response = await fetch(`http://127.0.0.1:18070${path}`);
     // Two statuses are both a denial, and which one appears depends on the accepted strangler

@@ -40,15 +40,15 @@
         "packages/api-client/src/generated/index.ts"
       ],
       "sourceMarker": "GENERATED FILE. Source: packages/contracts/openapi/v1/openapi.json",
-      "expectedOperationCount": 427,
-      "expectedSchemaCount": 783
+      "expectedOperationCount": 496,
+      "expectedSchemaCount": 871
     },
     "asyncapi": {
       "canonicalPath": "packages/contracts/events/v1/catalog.json",
       "generatedPaths": ["packages/contracts/generated/events.ts"],
       "sourceMarker": "GENERATED FILE. Source: packages/contracts/events/v1/catalog.json",
-      "expectedEventCount": 191,
-      "expectedPayloadSchemaCount": 141
+      "expectedEventCount": 192,
+      "expectedPayloadSchemaCount": 142
     },
     "jsonSchema": {
       "canonicalPath": "packages/contracts/schemas/v1/registry.json",

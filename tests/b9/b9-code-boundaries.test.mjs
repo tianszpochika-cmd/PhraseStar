@@ -96,14 +96,24 @@ test('B9 frontend migration keeps public site read-only and uses shared locale/t
   assert.doesNotMatch(adminAdapter, /\/admin\/reviews/);
   assert.match(official, /public|course|price|download|compliance/i);
   assert.match(official, /public\/site\/projection/);
-  assert.doesNotMatch(official, /refreshToken|sessionStorage|Authorization\s*:/i);
+  // Tests and the README may name these; the shipped site must not use them.
+  const shippedSite = filesUnder('apps/official-site').filter((file) => !/[\\/]tests[\\/]/.test(file));
+  const siteCode = shippedSite.filter((file) => /\.(ts|vue|mjs|js)$/.test(file)).map((file) => fs.readFileSync(file, 'utf8')).join('\n');
+  assert.ok(siteCode.length > 0);
+  assert.doesNotMatch(siteCode, /refreshToken|sessionStorage|Authorization\s*:/i);
 
   // The public site may persist UI-only locale/theme preferences through the
   // shared foundation adapter, but it must never persist business sessions.
-  const storageFiles = filesUnder('apps/official-site')
+  const storageFiles = shippedSite
     .filter((file) => /\b(?:localStorage|sessionStorage)\b/i.test(fs.readFileSync(file, 'utf8')))
     .map((file) => path.relative(root, file).split(path.sep).join('/'));
-  assert.deepEqual(storageFiles, ['apps/official-site/utils/v2-foundation.ts']);
+  assert.deepEqual(storageFiles.sort(), [
+    'apps/official-site/composables/useSiteMotion.ts',
+    'apps/official-site/utils/v2-foundation.ts',
+  ]);
+  // The motion helper stores one thing: whether the visitor turned motion down.
+  const motion = fs.readFileSync(path.join(root, 'apps/official-site/composables/useSiteMotion.ts'), 'utf8');
+  assert.doesNotMatch(motion, /token|session|account|password/i);
   const foundation = fs.readFileSync(path.join(root, 'apps/official-site/utils/v2-foundation.ts'), 'utf8');
   assert.match(foundation, /localeStorage:\s*browserStorage/);
   assert.match(foundation, /storage:\s*browserStorage/);

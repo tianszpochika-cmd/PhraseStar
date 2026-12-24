@@ -31,11 +31,14 @@ test('B9 Java outbox event names stay inside the registered AsyncAPI set', () =>
     path.join(root, 'packages/contracts/events/v1/fragments/b9-learner-content.events.json'),
     'utf8',
   ));
-  const registered = new Set(contract.events.map((event) => event.eventName));
+  // Events kept only as a service's own record are listed separately and are never sent (ADR-0035).
+  const local = JSON.parse(fs.readFileSync(path.join(root, 'config/outbox-local-records.v1.json'), 'utf8')).services;
+  const registered = new Set([...contract.events, ...local['content-service'], ...local['learner-service']]
+    .map((event) => event.eventName));
   const source = [...javaSources('services/learner-service'), ...javaSources('services/content-service')]
     .map((file) => fs.readFileSync(file, 'utf8'))
     .join('\n');
-  const emitted = new Set([...source.matchAll(/"((?:learner|content)\.[a-z0-9_.]+\.v\d+)"/g)]
+  const emitted = new Set([...source.matchAll(/"((?:learner|content)\.[a-z0-9_.-]+\.v\d+)"/g)]
     .map((match) => match[1]));
 
   const schemaNames = new Set(['learner.event.v1', 'content.event.v1']);

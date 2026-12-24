@@ -39,13 +39,7 @@ public final class LearningOutboxKafkaRelay {
      * Canonical v2 events carried by {@code platform.learning.v1} (contract topic table).
      * Everything else on the outbox table is legacy or fixture data and must not reach the wire.
      */
-    static final Set<String> TOPIC_WHITELIST = Set.of(
-            "learning.mastery.projected.v2",
-            "learning.review.scheduled.v2",
-            "learning.task.completed.v2",
-            "sync.command_receipted.v2",
-            "sync.conflict_detected.v2",
-            "sync.recovered.v2");
+    static final Set<String> TOPIC_WHITELIST = LearningOutboxRelayPort.DELIVERED_EVENTS;
 
     private final LearningOutboxRelayPort relay;
     private final KafkaTemplate<String, String> kafka;

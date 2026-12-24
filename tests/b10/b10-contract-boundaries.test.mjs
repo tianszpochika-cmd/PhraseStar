@@ -257,7 +257,15 @@ test('B10 learning owner binding is an internal workload read', () => {
   const schemas = contentOpenApi.components.schemas;
   for (const route of PREEXISTING_B10_PATHS) assert.ok(contentOpenApi.paths[route], `old B10 route changed or removed: ${route}`);
   const addedPaths = Object.keys(contentOpenApi.paths).filter((route) => !PREEXISTING_B10_PATHS.includes(route));
-  assert.deepEqual(addedPaths, [BINDING_PATH]);
+  // Practice, protected reading and study rounds joined the fragment later (R1-055, R1-071). The binding itself
+  // stays the only path that exposes an attempt to another service.
+  assert.deepEqual(addedPaths.sort(), [
+    '/api/v1/assessment/study-rounds',
+    '/api/v1/learning/practice/{kind}/{targetId}/complete',
+    '/api/v1/learning/practice/{kind}/{targetId}/open',
+    BINDING_PATH,
+    '/internal/v1/assessment/protected-reading-activities',
+  ]);
   for (const document of [contentOpenApi, compatibilityOpenApi, placementOpenApi]) {
     for (const route of Object.keys(document.paths ?? {})) {
       if (!route.includes('binding')) continue;
@@ -454,7 +462,8 @@ test('B10 learning owner binding is an internal workload read', () => {
   assert.equal(learningIndex > 0, true);
   assert.equal(clientLines.indexOf('    learning-service:', learningIndex + 1), -1);
   assert.deepEqual(
-    iam.split('\n').filter((line) => line.includes('learning-service:')),
+    // The privacy.service-base-urls entry (ADR-0033) is an address, not a client registration.
+    iam.split('\n').filter((line) => line.includes('learning-service:') && !line.includes('_SERVICE_BASE_URL:')),
     ['    learning-service:'],
   );
   let learningEnd = learningIndex + 1;

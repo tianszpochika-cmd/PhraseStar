@@ -93,7 +93,8 @@ test('B4 game registry keeps all codes while gating availability by release phas
   assert.equal(entries.filter((entry) => entry.releasePhase === 'P0').length, 1);
   assert.equal(entries.filter((entry) => entry.releasePhase !== 'LONG_TERM').length, 4);
   assert.equal(entries.filter((entry) => entry.releasePhase === 'LONG_TERM').length, 2);
-  assert.deepEqual(entries.filter((entry) => entry.enabled).map((entry) => entry.gameCode), ['SENTENCE_TRAIN']);
+  // Every game stays closed until the server can verify its questions and scoring (GameCatalog).
+  assert.deepEqual(entries.filter((entry) => entry.enabled).map((entry) => entry.gameCode), []);
   assert.deepEqual(requestSchema.properties.gameCode.enum, entries.map((entry) => entry.gameCode));
 
   const catalogItem = fragment.components.schemas.B4GameCatalogItem;

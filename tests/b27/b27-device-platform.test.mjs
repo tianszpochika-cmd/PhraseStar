@@ -125,7 +125,9 @@ test('B27 source contracts match the existing mobile manifest, auth gate and PWA
   assert.match(mobileApp, /bootstrapMobileAuth/)
   assert.match(mobileApp, /env\(safe-area-inset-top\)/)
   assert.match(mobileApp, /env\(safe-area-inset-bottom\)/)
-  assert.match(mobileApp, /未完成身份校验前不会渲染受保护学习内容/)
+  // Until the session check finishes, the app shows only this layer. The copy may change; the gate may not.
+  assert.match(mobileApp, /v-if="!bootstrapReady"/)
+  assert.match(mobileApp, /const bootstrapReady = ref\(false\)/)
   const navigation = readText('apps/mobile/src/auth/navigation.ts')
   for (const marker of ['installMobileNavigationGuard', 'isMobileProtectedPath', 'safeMobileReturnTo', 'status === 401', 'FORBIDDEN_PATH']) assert.match(navigation, new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   const mobilePackage = readJson('apps/mobile/package.json')

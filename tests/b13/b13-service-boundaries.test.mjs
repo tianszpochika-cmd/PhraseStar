@@ -81,7 +81,7 @@ test('admin-ops-service is default-deny, JWT-derived, command/idempotent and pro
   assert.match(adminConfig, /outbox-backed command adapter/i)
   assert.match(adminSmoke, /cross-tenant projection must not be returned/)
   assert.match(adminSmoke, /idempotent command must forward once/)
-  assert.match(adminSmoke, /audit export must remain tenant-scoped/)
+  assert.match(adminSmoke, /audit read must remain tenant-scoped/)
 })
 
 test('analytics-service is default-deny, JWT-derived, allowlisted, deduplicated and privacy-sanitized', () => {

@@ -97,7 +97,7 @@
         { "path": "apps/mobile/src/App.vue", "contains": "bootstrapMobileAuth" },
         { "path": "apps/mobile/src/App.vue", "contains": "env(safe-area-inset-top)" },
         { "path": "apps/mobile/src/App.vue", "contains": "env(safe-area-inset-bottom)" },
-        { "path": "apps/mobile/src/App.vue", "contains": "未完成身份校验前不会渲染受保护学习内容" }
+        { "path": "apps/mobile/src/App.vue", "contains": "v-if=\"!bootstrapReady\"" }
       ]
     },
     {

@@ -379,7 +379,7 @@
           "evidenceClass": "static",
           "runtimeRequired": false,
           "evidenceId": "B21-E-GATE-STATIC-ROLES",
-          "sourcePaths": ["AGENTS.md"],
+          "sourcePaths": ["AGENTS.md", "docs/10-decisions/0010-java25-microservices-gateway-iam.md"],
           "assertions": [
             { "contains": "OCI + Kubernetes + Helm/Kustomize + GitOps" },
             { "contains": "SBOM" },

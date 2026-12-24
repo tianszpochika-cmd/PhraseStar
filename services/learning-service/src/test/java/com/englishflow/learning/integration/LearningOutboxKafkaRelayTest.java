@@ -120,6 +120,12 @@ class LearningOutboxKafkaRelayTest {
     }
 
     @Test
+    void onlyDeliveredEventsStartAsPending() {
+        assertThat(LearningOutboxRelayPort.initialStatus("learning.task.completed.v2")).isEqualTo("PENDING");
+        assertThat(LearningOutboxRelayPort.initialStatus("mastery.state_changed.v1")).isEqualTo("RECORDED");
+    }
+
+    @Test
     void whitelistCoversTheCanonicalTopic() {
         assertThat(LearningOutboxKafkaRelay.TOPIC_WHITELIST).containsExactlyInAnyOrder(
                 "learning.mastery.projected.v2",

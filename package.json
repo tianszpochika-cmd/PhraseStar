@@ -43,6 +43,7 @@
     "p1r:privacy-analytics-audit-contract:check": "node scripts/audit/p1r-privacy-analytics-audit-contract-check.mjs",
     "p1r:m1-018:d2:check": "node scripts/audit/p1r-m1-018-d2-total-gate.mjs --mode review",
     "test:p1r": "node scripts/dev/run-node-tests.mjs tests/p1r",
+    "test:batches": "node scripts/dev/run-node-tests.mjs tests/b1 tests/b10 tests/b11 tests/b12 tests/b13 tests/b14 tests/b15 tests/b16 tests/b17 tests/b18 tests/b19 tests/b2 tests/b20 tests/b21 tests/b22 tests/b23 tests/b24 tests/b25 tests/b26 tests/b27 tests/b28 tests/b29 tests/b3 tests/b30 tests/b31 tests/b32 tests/b33 tests/b35 tests/b4 tests/b5 tests/b6 tests/b7 tests/b8 tests/b9 tests/content tests/contract tests/database tests/e2e tests/g tests/integration tests/performance tests/r5 tests/uat",
     "services:build": "node scripts/runtime/build-v2-services.mjs",
     "services:run": "node scripts/runtime/run-v2-services.mjs",
     "auth:local:check": "node scripts/runtime/b30-static-check.mjs",

@@ -407,7 +407,7 @@ export function validateB29RuntimeEvidence(inputs, evidence) {
 
   const manifestServices = Array.isArray(runtimeManifest?.services) ? runtimeManifest.services : [];
   const serviceEvidence = Array.isArray(evidence?.services) ? evidence.services : [];
-  if (serviceEvidence.length !== config.backend.requiredProcessCount) errors.push('运行证据 services 必须包含 14 个进程');
+  if (serviceEvidence.length !== config.backend.requiredProcessCount) errors.push(`运行证据 services 必须包含 ${config.backend.requiredProcessCount} 个进程`);
   const evidenceIds = serviceEvidence.map((item) => item?.id);
   if (!unique(evidenceIds)) errors.push('运行证据 services id 不得重复');
   const pids = [];

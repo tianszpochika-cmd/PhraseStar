@@ -72,7 +72,8 @@ test('B25 HTTP seams are durable, JWT-owned and idempotent', () => {
     // depending on the Spring Security JWT type. Asserting the delegation plus the absence of any
     // header read is stronger than finding the type name in four separate controllers: a controller
     // that started trusting a client header would now fail here.
-    assert.match(source, /HttpPrincipals\.require\(authentication\)/);
+    // Each call also names the permission it needs, or uses the learner-only entry of the same boundary.
+    assert.match(source, /HttpPrincipals\.require\w*\(\s*authentication\b/);
     assert.doesNotMatch(source, /getHeader\s*\(/);
     assert.match(source, /tenant_id/);
     if (!controller.includes('B25ContentJdbcController')) assert.match(source, /Idempotency-Key/);
@@ -92,7 +93,12 @@ test('B25 HTTP seams are durable, JWT-owned and idempotent', () => {
   const content = read(controllers[1][0]);
   assert.doesNotMatch(content, /answer_rule_json/);
   const learning = read(controllers[2][0]);
-  assert.match(learning, /INSERT IGNORE INTO b25_learning_review/);
+  // Clients no longer report their own review results: both legacy writes are refused and nothing is inserted.
+  assert.doesNotMatch(learning, /INSERT[^;]*b25_learning_review/);
+  for (const route of ['/srs/reviews', '/srs/reviews:sync']) {
+    const handler = learning.slice(learning.indexOf(`@PostMapping("${route}")`)).split('\n    }')[0];
+    assert.match(handler, /rejectUntrustedReview\(authentication\)/, route);
+  }
   assert.match(learning, /@GetMapping\("\/mistakes\/queue"\)/);
   assert.match(learning, /FROM b3_learning_interaction/);
   assert.match(read(controllers[3][0]), /answer_rule_json/);

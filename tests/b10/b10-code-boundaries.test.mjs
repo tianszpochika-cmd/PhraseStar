@@ -55,8 +55,14 @@ test('B10 assessment-to-learning source boundary is event/port based', () => {
   assert.match(assessment, /AssessmentOutboxPort|OutboxPort/);
   assert.match(learning, /AssessmentLearningEvent|applyAssessment|mastery/i);
   assert.match(learning, /LearningOutboxEvent|appendOutbox|outbox/i);
-  assert.doesNotMatch(learning, /assessment[_-]service.*(?:SELECT|UPDATE|INSERT)/is);
-  assert.doesNotMatch(assessment, /learning[_-]service.*(?:SELECT|UPDATE|INSERT)/is);
+  // Only shipped code can cross the boundary, and only a table reference in SQL does. Prose that names the
+  // other service (README, Javadoc) is not a violation.
+  const shipped = (service) => filesUnder(`services/${service}/src/main`, (file) => /\.(java|sql)$/.test(file))
+    .map((file) => fs.readFileSync(file, 'utf8')).join('\n');
+  const reads = (owner) => new RegExp(`\\b(?:FROM|JOIN|INTO|UPDATE)\\s+[\`"]?${owner}_service[\`"]?\\s*\\.`, 'i');
+  assert.match('SELECT 1 FROM `assessment_service`.`x`', reads('assessment'));
+  assert.doesNotMatch(shipped('learning-service'), reads('assessment'));
+  assert.doesNotMatch(shipped('assessment-service'), reads('learning'));
 });
 
 test('B10 learning clients use Gateway paths, safe feedback and shared locale/theme seams', () => {
@@ -68,7 +74,9 @@ test('B10 learning clients use Gateway paths, safe feedback and shared locale/th
     assert.match(source, /contentLocale/i, `${app} must send content locale separately`);
     assert.match(source, /offline|stale|recover|forbidden/i, `${app} must represent recoverable states`);
     assert.match(source, /theme|performance|degrad/i, `${app} must keep theme/performance boundaries`);
-    assert.doesNotMatch(source, /answerRule(?:s)?\s*[:=]\s*[{\[]/i, `${app} must not hold answer rules`);
+    // Tests may build a rule to prove it is dropped; the app itself must not hold one.
+    const shipped = filesUnder(`${app}/src`, (file) => /\.(ts|vue|mjs|json)$/.test(file)).map((file) => fs.readFileSync(file, 'utf8')).join('\n');
+    assert.doesNotMatch(shipped, /answerRule(?:s)?\s*[:=]\s*[{\[]/i, `${app} must not hold answer rules`);
   }
 });
 

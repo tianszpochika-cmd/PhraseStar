@@ -329,7 +329,7 @@
           "evidenceClass": "static",
           "runtimeRequired": false,
           "evidenceId": "EV-B19-STATIC-STATE-FALLBACK",
-          "sourcePaths": ["apps/official-site/utils/ui-state.mjs", "apps/official-site/utils/public-state.mjs", "apps/official-site/composables/usePublicProjection.ts", "apps/learner-web/src/pages/LearningLoopPage.vue"],
+          "sourcePaths": ["apps/official-site/utils/ui-state.mjs", "apps/official-site/utils/public-state.mjs", "apps/official-site/composables/usePublicProjection.ts", "apps/official-site/server/api/public-projection.get.ts", "apps/learner-web/src/pages/LearningLoopPage.vue"],
           "assertions": [
             { "contains": "loading" },
             { "contains": "empty" },

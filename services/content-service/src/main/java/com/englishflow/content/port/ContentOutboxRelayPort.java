@@ -11,6 +11,16 @@ import java.util.List;
  */
 public interface ContentOutboxRelayPort {
 
+    /**
+     * State a new row starts in. Single items and words are only read inside this service, so their rows stay
+     * as its own record ({@code RECORDED}, ADR-0035). {@code PENDING} always means "waiting to be sent".
+     */
+    static String initialStatus(String eventName) {
+        return eventName.startsWith("content.item.") || eventName.startsWith("content.lexeme.")
+                ? "RECORDED" : "PENDING";
+    }
+
+
     /** A row claimed for publishing, carrying exactly the envelope the contract requires on the wire. */
     record ClaimedEvent(
             String eventId,

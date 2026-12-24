@@ -341,7 +341,7 @@
           "evidenceId": "G3-E-STATIC-INTEGRATION",
           "sourcePaths": ["AGENTS.md", "services/service-template/README.md"],
           "assertions": [
-            {"contains": "服务侧鉴权"},
+            {"contains": "每个领域服务都要自行验证令牌和权限"},
             {"contains": "默认拒绝"},
             {"contains": "PDP 超时、异常"}
           ],
@@ -501,7 +501,7 @@
           "evidenceId": "G3-E-STATIC-IDEMPOTENCY",
           "sourcePaths": ["AGENTS.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
           "assertions": [
-            {"contains": "写请求必须具备幂等键"},
+            {"contains": "写请求带幂等键"},
             {"contains": "弱网"},
             {"contains": "离线"}
           ],
@@ -579,7 +579,7 @@
           "evidenceClass": "static",
           "runtimeRequired": false,
           "evidenceId": "G3-E-STATIC-PERFORMANCE",
-          "sourcePaths": ["AGENTS.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
+          "sourcePaths": ["AGENTS.md", "docs/02-architecture/cross-platform-and-performance-adaptive.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
           "assertions": [
             {"contains": "AdaptivePerformanceEngine"},
             {"contains": "Ultra / High / Medium / Performance"},
@@ -621,8 +621,8 @@
           "evidenceId": "G3-E-STATIC-PHASE",
           "sourcePaths": ["AGENTS.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
           "assertions": [
-            {"contains": "Phase 1 不启用生成式 AI"},
-            {"contains": "没有 Gate 不得进入默认路由"},
+            {"contains": "不启用生成式 AI、AI 评分和 RTC"},
+            {"contains": "后续阶段的功能不得进入默认路由"},
             {"contains": "Phase 2/3 的 `G-P2`、`G-P3` 不属于 Phase 1 上线 Gate"}
           ],
           "policyAssertions": ["ai-disabled", "phase-gate", "no-default-route", "adult-only"]
@@ -700,7 +700,7 @@
           "evidenceClass": "static",
           "runtimeRequired": false,
           "evidenceId": "G3-E-STATIC-CORRELATION",
-          "sourcePaths": ["services/service-template/README.md", "packages/telemetry/README.md", "AGENTS.md"],
+          "sourcePaths": ["services/service-template/README.md", "packages/telemetry/README.md", "docs/02-architecture/system-technical-architecture.md"],
           "assertions": [
             {"contains": "requestId / traceId"},
             {"contains": "createRequestContext"},
@@ -741,7 +741,7 @@
           "evidenceClass": "static",
           "runtimeRequired": false,
           "evidenceId": "G3-E-STATIC-AUDIT-ALERT",
-          "sourcePaths": ["AGENTS.md", "requirements/backlog/DoD-Gate与证据包规范.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
+          "sourcePaths": ["docs/02-architecture/security-and-data-boundaries.md", "requirements/backlog/DoD-Gate与证据包规范.md", "requirements/backlog/v2-B7plus-代码重塑与交互测试任务基线.md"],
           "assertions": [
             {"contains": "audit-service"},
             {"contains": "审计留痕"},

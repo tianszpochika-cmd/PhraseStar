@@ -1,5 +1,6 @@
 package com.englishflow.content.adapter.jdbc;
 
+import com.englishflow.content.port.ContentOutboxRelayPort;
 import com.englishflow.content.domain.ContentOperationException;
 import com.englishflow.content.domain.ContentOutboxEvent;
 import com.englishflow.content.port.ContentOutboxPort;
@@ -18,7 +19,7 @@ public final class JdbcContentOutbox implements ContentOutboxPort {
                 (event_id, owner_domain, aggregate_type, aggregate_id, event_name, schema_version,
                  event_version, actor_id, dedupe_key, payload_json, status, attempt_count,
                  available_at, request_id, trace_id, occurred_at, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
             """;
 
     private final JdbcTemplate jdbc;
@@ -34,7 +35,8 @@ public final class JdbcContentOutbox implements ContentOutboxPort {
             jdbc.update(INSERT_SQL,
                     event.eventId().toString(), event.ownerDomain(), event.aggregateType(), event.aggregateId(),
                     event.eventType(), event.schemaVersion(), event.version(), event.actorId(), event.dedupeKey(),
-                    event.payloadJson(), Timestamp.from(event.occurredAt()), event.requestId(), event.traceId(),
+                    event.payloadJson(), ContentOutboxRelayPort.initialStatus(event.eventType()),
+                    Timestamp.from(event.occurredAt()), event.requestId(), event.traceId(),
                     Timestamp.from(event.occurredAt()), Timestamp.from(event.occurredAt()));
         } catch (DuplicateKeyException exception) {
             ExistingEvent existing = jdbc.query(

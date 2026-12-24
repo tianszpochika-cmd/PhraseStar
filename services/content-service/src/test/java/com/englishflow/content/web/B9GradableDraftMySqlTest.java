@@ -102,7 +102,7 @@ class B9GradableDraftMySqlTest {
     private static String adminPassword;
 
     @BeforeAll
-    static void requireEmptyMysqlAndMigrateThroughV34() throws Exception {
+    static void requireEmptyMysqlAndMigrateToLatest() throws Exception {
         try {
             Dedicated dedicated = resolveDedicated();
             installDedicated(dedicated.schema, dedicated.user, dedicated.password);
@@ -202,10 +202,10 @@ class B9GradableDraftMySqlTest {
         assertTrue(migrated.migrationsExecuted >= 1);
         assertEquals(1, count(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE version = '34' AND success = 1"));
-        assertEquals("34", jdbc.queryForObject(
-                "SELECT version FROM flyway_schema_history WHERE success = 1 "
-                        + "ORDER BY installed_rank DESC LIMIT 1",
-                String.class));
+        // Later migrations must apply on top of V34; which one is newest is not this test's concern.
+        assertEquals(Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
+                        .locations("classpath:db/migration").load().info().all().length,
+                count("SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1 AND version IS NOT NULL"));
         assertEquals(0, count("SELECT COUNT(*) FROM flyway_schema_history WHERE success = 0"));
     }
 

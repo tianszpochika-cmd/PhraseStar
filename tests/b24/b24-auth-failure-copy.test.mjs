@@ -1,22 +1,33 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
-async function loadTypeScript(path) {
+async function toDataUrl(path) {
   const source = read(path)
   const { outputText, diagnostics = [] } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     reportDiagnostics: true,
   })
   assert.deepEqual(diagnostics.filter((item) => item.category === ts.DiagnosticCategory.Error), [], `${path} should transpile`)
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
+  return `data:text/javascript;base64,${Buffer.from(await inlineRelativeImports(outputText, path)).toString('base64')}`
 }
+
+/** A data: module cannot resolve './x', so each relative import becomes a data: module of its own. */
+async function inlineRelativeImports(code, path) {
+  let result = code
+  for (const [statement, specifier] of code.matchAll(/^(?:import|export)\b[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+    result = result.replace(statement, statement.replace(specifier, await toDataUrl(`${join(dirname(path), specifier)}.ts`)))
+  }
+  return result
+}
+
+const loadTypeScript = async (path) => import(await toDataUrl(path))
 
 function apiError(status, message, code) {
   const error = new Error('INTERNAL_DIAGNOSTIC database=private-secret')
@@ -29,11 +40,12 @@ function getPath(value, path) {
   return path.split('.').reduce((current, part) => current?.[part], value)
 }
 
-const [learnerHelpers, mobileHelpers, learnerMessages, mobileMessages] = await Promise.all([
+const [learnerHelpers, mobileHelpers, learnerMessages, mobileMessages, adminRelease] = await Promise.all([
   loadTypeScript('apps/learner-web/src/auth/auth-failure-copy.ts'),
   loadTypeScript('apps/mobile/src/auth/auth-failure-copy.ts'),
   loadTypeScript('packages/i18n/src/learner-base.ts'),
   loadTypeScript('packages/i18n/src/mobile-experience.ts'),
+  loadTypeScript('apps/admin-web/src/domain/content-release.ts'),
 ])
 
 test('real API Error objects map to concise bilingual login and registration copy', () => {
@@ -100,6 +112,12 @@ test('session stores keep only allowlisted auth markers and login views render l
   assert.match(mobileLogin, /mobileAuthFailureCopy\('login',\s*session\.lastError,\s*mobileT\)/)
 
   const adminLogin = read('apps/admin-web/src/views/AdminLoginView.vue')
-  assert.match(adminLogin, /errorMessage\.value\s*=\s*ui\("login\.failed"\)/)
-  assert.doesNotMatch(adminLogin, /session\.lastError/)
+  // The raw reason only picks one of the prepared messages; it is never shown.
+  assert.match(adminLogin, /errorMessage\.value\s*=\s*text\.value\[loginFailure\(session\.loginErrorStatus,\s*session\.lastError \?\? ''\)\]/)
+  assert.equal(adminLogin.match(/session\.lastError/g).length, 1)
+  for (const [status, reason, expected] of [
+    [401, 'iam.credentials.invalid', 'loginInvalid'], [401, 'iam.account.locked', 'loginLocked'],
+    [429, 'iam.login.rate_limited', 'loginLimited'], [403, '', 'loginNoAccess'],
+    [503, 'database connection string hidden', 'loginUnavailable'], [null, '', 'loginUnavailable'],
+  ]) assert.equal(adminRelease.loginFailure(status, reason), expected)
 })

@@ -101,9 +101,10 @@ class P1PlacementCompletionJdbcTest {
         assertEquals(100, ((Number) result.get("aggregateScore")).intValue());
         assertEquals("C2", result.get("referenceLevel"));
         List<Map<String, Object>> outboxRows = jdbc.queryForList(
-                "SELECT event_name FROM assessment_outbox_event");
+                "SELECT event_name, status FROM assessment_outbox_event");
         assertEquals(1, outboxRows.size());
         assertEquals("assessment.placement.completed.v1", outboxRows.getFirst().get("event_name"));
+        assertEquals("RECORDED", outboxRows.getFirst().get("status"));
         assertEquals(1, jdbc.queryForList("SELECT * FROM p1_placement_result").size());
     }
 
