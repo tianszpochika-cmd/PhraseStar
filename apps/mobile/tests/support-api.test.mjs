@@ -13,6 +13,7 @@ function loadApi(request = async () => { throw new Error('network is not used by
   const module = { exports: {} }
   new Function('require', 'module', 'exports', compiled)((name) => {
     if (name === '@englishflow/contracts') return {}
+    if (name === '../platform/client-id') return { createClientId: (prefix) => `${prefix}-1` }
     if (name === './client') return { mobileApiClient: { request }, MobileApiError: class extends Error { constructor(status) { super(String(status)); this.status = status } } }
     if (name === '../domain/it7-closure') return {}
     throw new Error(`Unexpected import ${name}`)
@@ -131,11 +132,22 @@ test('support detail parser reads one strict entity and rejects missing/invalid 
   assert.throws(() => api.parseSupportDetailResponse({ data: { ...ticket(), state: 'FUTURE' } }), /invalid state/u)
 })
 
-test('support read-only surface has no create/post/upload implementation', () => {
+// ADR-0034 lets a learner send plain text. Files and the unimplemented M1-016 create stay closed.
+test('support surface sends plain text only, with no upload and no M1-016 create', () => {
   const source = fs.readFileSync(path.join(appRoot, apiPath), 'utf8')
   const page = fs.readFileSync(path.join(appRoot, 'src/pages/support/support.vue'), 'utf8')
-  assert.doesNotMatch(source, /createM1016SupportTicket|method:\s*['"]POST['"]|upload/iu)
-  assert.doesNotMatch(page, /<textarea|<form|createM1016SupportTicket|type=["']file["']/iu)
+  assert.doesNotMatch(source, /createM1016SupportTicket|upload/iu)
+  assert.doesNotMatch(page, /createM1016SupportTicket|type=["']file["']|chooseImage|uploadFile/iu)
+})
+
+test('support detail reads what the service sends today', () => {
+  const api = loadApi()
+  const data = { ...legacyMinimal(), workflowVersion: 'TEXT_V1', actionable: true, version: 1 }
+  assert.equal(api.parseSupportDetailResponse({ data }).ticketId, data.ticketId)
+  assert.equal(api.parseSupportDetailResponse({ data }).text, true)
+  assert.equal('text' in api.parseSupportDetailResponse({ data: { ...data, workflowVersion: 'LEGACY_HASH_ONLY' } }), false)
+  assert.throws(() => api.parseSupportDetailResponse({ data: { ...data, state: '' } }), /legacy state/u)
+  assert.throws(() => api.parseSupportDetailResponse({ data: legacyMinimal() }), /tenantId/u)
 })
 
 test('redacted tickets keep validated cursor metadata and reject inconsistent pages', () => {

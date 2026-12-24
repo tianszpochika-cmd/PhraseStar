@@ -268,6 +268,15 @@ class CanonicalRoutePolicyRouteLocatorIntegrationTest {
                 .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Idempotency-Key")
                 .exchange()
                 .expectStatus().isForbidden();
+
+        // Resolving a ticket sends its confirmation in a header; without this the browser never sends the request.
+        client.options()
+                .uri("/api/v1/admin/ops/tickets/ticket-1/transitions")
+                .header(HttpHeaders.ORIGIN, mobileOrigin)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Idempotency-Key,X-Confirmation-Token")
+                .exchange()
+                .expectStatus().isOk();
     }
 
     @Test

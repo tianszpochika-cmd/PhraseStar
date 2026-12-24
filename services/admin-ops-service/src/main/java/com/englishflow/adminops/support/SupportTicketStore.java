@@ -21,6 +21,15 @@ public interface SupportTicketStore {
 
     Optional<SupportTicketRecord> find(String tenantId, String ticketId);
 
+    /** The ticket and its first message are stored together or not at all. */
+    void createWithMessage(SupportTicketRecord ticket, SupportMessage message);
+
+    /** Updates the ticket with the same compare-and-swap as {@link #update} and adds the message. */
+    void append(SupportTicketRecord ticket, long expectedVersion, SupportMessage message);
+
+    /** Oldest first. */
+    List<SupportMessage> messages(String tenantId, String ticketId);
+
     /** Compare-and-swap prevents two operators from overwriting the same ticket version. */
     void update(SupportTicketRecord ticket, long expectedVersion);
 }

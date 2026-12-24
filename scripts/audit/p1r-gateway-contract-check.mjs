@@ -63,6 +63,14 @@ export const REVIEWED_PUBLIC_OPERATION_ADDITIONS = Object.freeze([
   'getCurrentAccountDeletion',
   'getCurrentPrivacyExport',
   'downloadPrivacyExportFile',
+  // ADR-0034: plain text support tickets.
+  'createSupportTextTicket',
+  'getMySupportConversation',
+  'addMySupportMessage',
+  'getSupportConversation',
+  'replyToSupportTicket',
+  'prepareSupportTicketTransition',
+  'transitionSupportTicket',
 ]);
 const EXPECTED_PUBLIC_OPERATION_COUNT = FROZEN_PUBLIC_OPERATION_BASELINE + REVIEWED_PUBLIC_OPERATION_ADDITIONS.length;
 const FROZEN_PUBLIC_BASELINE_OPERATION_ID_SHA256 = '7a609b793e5372d7f65a352f08f38929922caf03c849735a56e0ecc7647f721c';
@@ -119,11 +127,11 @@ const EXPECTED_EXECUTION_PLAN_COUNT = 75;
 // R5 adds one authenticated GET for requester and reviewer lookup.
 // The follow-up adds two principal-scoped reads without changing the write inventory.
 // QA4A exposes the existing canonical current plan and a learner-scoped lesson start.
-const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 241;
+const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 248;
 // This is a reviewed semantic binding for the finite M2-001 target table. It
 // deliberately prevents a target from silently moving to a different, still
 // valid controller method without a corresponding Gateway parity change.
-export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae';
+export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = 'ac47c98abfe336687491f4e86e864460a89b5701446e522cabcc3df25394a875';
 const EXECUTION_POLICY_FIELDS = [
   'schemaVersion',
   'sourceOfTruth',

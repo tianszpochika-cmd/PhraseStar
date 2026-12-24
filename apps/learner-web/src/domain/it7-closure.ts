@@ -31,10 +31,6 @@ export interface ClosureBoard {
   observation?: { productionReady?: boolean; anySchemaRollback?: boolean }
 }
 
-export function ticketNotice(board: ClosureBoard | null): string {
-  return board?.ticketCopy || '受控正文尚未批准。这里不能提交一份客服能够理解并闭环处理的工单。只有摘要的记录会标成信息不足。'
-}
-
 export function supportNotice(board: ClosureBoard | null): string {
   return board?.supportNumber ? `支持编号 ${board.supportNumber}` : ''
 }

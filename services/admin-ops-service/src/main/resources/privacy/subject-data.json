@@ -11,6 +11,7 @@
     {"table":"it7_closure_desk","action":"NO_SUBJECT","reason":"后台演练台，不含学员"},
     {"table":"risk_case","action":"PSEUDONYMIZE","columns":["subject_ref"]},
     {"table":"support_ticket","action":"DELETE","where":"requester_subject = :subject","export":true},
-    {"table":"support_ticket","action":"PSEUDONYMIZE","columns":["assignee_subject"]}
+    {"table":"support_ticket","action":"PSEUDONYMIZE","columns":["assignee_subject"]},
+    {"table":"support_ticket_message","action":"DELETE","where":"requester_subject = :subject","export":true}
   ]
 }

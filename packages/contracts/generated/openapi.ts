@@ -4307,6 +4307,56 @@ export type SubjectExport = { receiptId: string; ownerService: "learner-service"
  */
 export type SubjectExportEnvelope = ApiSuccessEnvelope & { data: SubjectExport; };
 
+/**
+ * Generated from the contract source.
+ */
+export type SupportTextTicketRequest = { categoryCode: "CONTENT_CORRECTION" | "ACCOUNT_ACCESS" | "BILLING" | "LEARNING_DATA" | "PRIVACY_REQUEST" | "TECHNICAL"; message: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTextMessageRequest = { message: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTextMessage = { messageId: string; author: "LEARNER" | "SUPPORT_AGENT"; body: string; createdAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportConversation = { ticketId: string; categoryCode: "CONTENT_CORRECTION" | "ACCOUNT_ACCESS" | "BILLING" | "LEARNING_DATA" | "PRIVACY_REQUEST" | "TECHNICAL" | "LEGACY_UNMAPPED"; state: "OPEN" | "ACKNOWLEDGED" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED"; priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"; createdAt: string; slaDueAt: string; version: number; canReply: boolean; requesterRef?: string; messages: ReadonlyArray<SupportTextMessage>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportConversationEnvelope = ApiSuccessEnvelope & { data: SupportConversation; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTransitionAction = "ASSIGN" | "ACKNOWLEDGE" | "START" | "WAIT_CUSTOMER" | "RESOLVE" | "CLOSE" | "REOPEN";
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTransitionConfirmation = { token: string; decisionId: string; action: SupportTransitionAction; resourceRef: string; expiresAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTransitionConfirmationEnvelope = ApiSuccessEnvelope & { data: SupportTransitionConfirmation; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTicketSummary = { ticketId: string; categoryCode: "CONTENT_CORRECTION" | "ACCOUNT_ACCESS" | "BILLING" | "LEARNING_DATA" | "PRIVACY_REQUEST" | "TECHNICAL" | "LEGACY_UNMAPPED"; state: "OPEN" | "ACKNOWLEDGED" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "RESOLVED" | "CLOSED"; priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"; slaDueAt: string; slaState: string; version: number; redactionVersion: string; workflowVersion: string; actionable: boolean; attachmentCount: number; unavailableReason?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SupportTicketSummaryEnvelope = ApiSuccessEnvelope & { data: SupportTicketSummary; };
+
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
   contentVersionId: CanonicalInt64Id;
@@ -4815,6 +4865,13 @@ export interface ApiOperationRegistry {
   downloadPrivacyExportFile: { method: "GET"; path: "/api/v1/privacy/exports/{exportId}/files/{grantId}"; request: never; response: { [key: string]: unknown; }; idempotent: false };
   eraseSubjectData: { method: "POST"; path: "/internal/v1/privacy/subjects/{subjectId}/erasures"; request: never; response: SubjectErasureEnvelope; idempotent: true };
   exportSubjectData: { method: "POST"; path: "/internal/v1/privacy/subjects/{subjectId}/exports"; request: never; response: SubjectExportEnvelope; idempotent: true };
+  createSupportTextTicket: { method: "POST"; path: "/api/v1/support/text-tickets"; request: SupportTextTicketRequest; response: SupportConversationEnvelope; idempotent: true };
+  getMySupportConversation: { method: "GET"; path: "/api/v1/support/tickets/{ticketId}/conversation"; request: never; response: SupportConversationEnvelope; idempotent: false };
+  addMySupportMessage: { method: "POST"; path: "/api/v1/support/tickets/{ticketId}/conversation"; request: SupportTextMessageRequest; response: SupportConversationEnvelope; idempotent: true };
+  getSupportConversation: { method: "GET"; path: "/api/v1/admin/ops/tickets/{ticketId}/conversation"; request: never; response: SupportConversationEnvelope; idempotent: false };
+  replyToSupportTicket: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/conversation"; request: SupportTextMessageRequest; response: SupportConversationEnvelope; idempotent: true };
+  prepareSupportTicketTransition: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare"; request: SupportTransitionAction; response: SupportTransitionConfirmationEnvelope; idempotent: true };
+  transitionSupportTicket: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/transitions"; request: SupportTransitionAction; response: SupportTicketSummaryEnvelope; idempotent: true };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

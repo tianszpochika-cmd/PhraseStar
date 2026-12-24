@@ -90,8 +90,8 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
   assert.deepEqual(report.errors, []);
-  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 49);
-  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 49);
+  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 56);
+  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 56);
   assert.deepEqual(REVIEWED_INTERNAL_OPERATION_ADDITIONS, [
     'getIamLearningConsentFact',
     'matchB10AssessmentAttemptBinding',
@@ -105,19 +105,19 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 75,
-    publicOperationCount: 414,
-    coveredPublicOperationCount: 414,
+    publicOperationCount: 421,
+    coveredPublicOperationCount: 421,
     publicCoverageErrorCount: 0,
     executionPlanCount: 75,
-    executionProjectionCount: 224,
-    availableExecutionOperationCount: 241,
+    executionProjectionCount: 229,
+    availableExecutionOperationCount: 248,
     unavailableExecutionOperationCount: 173,
     executionTargetPlanDigest: FROZEN_EXECUTION_TARGET_PLAN_SHA256,
     internalOperationCount: 75,
     externalDeniedInternalOperationCount: 75,
     canonicalProjectionMatches: true,
   });
-  assert.equal(report.summary.executionTargetPlanDigest, '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae');
+  assert.equal(report.summary.executionTargetPlanDigest, 'ac47c98abfe336687491f4e86e864460a89b5701446e522cabcc3df25394a875');
 });
 
 test('Gateway execution targets cannot drift to a different upstream owner or controller path', () => {
@@ -313,14 +313,14 @@ test('M1-016 notification operations cannot be exposed under the public prefix',
 test('M1-017 has exactly eight public and nine internal operations with exact owner, security and authorization', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
-  assert.equal(report.summary.publicOperationCount, 414);
+  assert.equal(report.summary.publicOperationCount, 421);
   assert.equal(report.summary.routeRuleCount, 75);
   assert.equal(report.summary.executionPlanCount, 75);
-  assert.equal(report.summary.executionProjectionCount, 224);
-  assert.equal(report.summary.availableExecutionOperationCount, 241);
+  assert.equal(report.summary.executionProjectionCount, 229);
+  assert.equal(report.summary.availableExecutionOperationCount, 248);
   assert.equal(report.summary.unavailableExecutionOperationCount, 173);
   assert.equal(report.summary.internalOperationCount, 75);
-  assert.equal(report.summary.executionTargetPlanDigest, '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae');
+  assert.equal(report.summary.executionTargetPlanDigest, 'ac47c98abfe336687491f4e86e864460a89b5701446e522cabcc3df25394a875');
 });
 
 test('M1-017 public operations cannot weaken owner or authorization', () => {
@@ -359,12 +359,12 @@ test('M1-017 internal operations cannot be exposed under the public prefix', () 
   }, /M1-017 internal operation route must not be exposed publicly/);
 });
 
-test('one extra public operationId fails the reviewed 414 lock', () => {
+test('one extra public operationId fails the reviewed 421 lock', () => {
   assertMutationFails((document, canonicalOpenApi) => {
     const extra = structuredClone(canonicalOpenApi.paths['/api/v1/learning/plans/current']);
     extra.get.operationId = 'extraPublicOperation';
     canonicalOpenApi.paths['/api/v1/learning/plans/current-extra'] = extra;
-  }, /public operation baseline drift: expected 414, got 415/);
+  }, /public operation baseline drift: expected 421, got 422/);
 });
 
 test('internal inventory cannot replace a reviewed operation id', () => {

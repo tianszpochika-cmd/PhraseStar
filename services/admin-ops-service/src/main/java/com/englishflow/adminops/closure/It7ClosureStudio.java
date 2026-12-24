@@ -239,7 +239,7 @@ public class It7ClosureStudio {
         data.put("recovery", dispositionAdmitted
                 ? "隔离后可通过升级或关闭推进；账号解锁仍走恢复台人工流程"
                 : "恢复条件要等处置写链准入后才能执行");
-        data.put("ticketCopy", "受控正文尚未批准。这里不能提交一份客服能够理解并闭环处理的工单。只有摘要的记录会标成信息不足。");
+        data.put("ticketCopy", "在客服页写下问题就能提交工单。没有保存问题内容的旧记录会标成信息不足。");
         data.put("closedLoop", false);
         data.put("understandable", false);
         data.put("supportNumber", supportNumber(actor.subject()));
@@ -521,7 +521,7 @@ public class It7ClosureStudio {
         if (!hash.isBlank()) {
             traces.add(new Trace("trace-" + UUID.randomUUID(), actor.subject(), hash));
         }
-        return Result.fail(409, "DEC06_NOT_APPROVED", "受控正文尚未批准，不能开放可被客服理解的提交", Map.of(
+        return Result.fail(409, "DEC06_NOT_APPROVED", "只有摘要的提交客服看不懂，请在客服页写下问题", Map.of(
                 "closedLoop", false,
                 "understandable", false,
                 "storedRawText", false));

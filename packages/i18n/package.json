@@ -45,6 +45,10 @@
       "types": "./src/account-privacy.ts",
       "import": "./src/account-privacy.ts"
     },
+    "./support-text": {
+      "types": "./src/support-text.ts",
+      "import": "./src/support-text.ts"
+    },
     "./placement-review": {
       "types": "./src/placement-review.ts",
       "import": "./src/placement-review.ts"

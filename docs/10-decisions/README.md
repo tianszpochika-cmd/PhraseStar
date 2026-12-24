@@ -39,6 +39,7 @@
 | [ADR-0031](0031-dev-dependency-overrides.md) | 官网构建依赖的定向版本约束 | 见文件 |
 | [ADR-0032](0032-first-release-scope.md) | 首发范围、定级反馈与仓库可见性 | accepted |
 | [ADR-0033](0033-account-privacy-runtime.md) | 删除账号、数据导出与录音保留的运行方式 | accepted |
+| [ADR-0034](0034-support-text-ticket-runtime.md) | 文字工单的正文存储与处理方式 | accepted |
 
 ADR-0001、ADR-0002、ADR-0003 与 ADR-0004 均为 superseded 但不删除，保留用于解释 `core-api`、移动端与技术栈选型的迁移来源和已放弃路线；编号连续，不留空号。Git 历史仅用于审计，不作为当前开发依据。
 

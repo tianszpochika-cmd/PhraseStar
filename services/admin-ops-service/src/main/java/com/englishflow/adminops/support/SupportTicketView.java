@@ -17,9 +17,12 @@ public record SupportTicketView(
         String descriptionFingerprint,
         List<MediaObjectView> attachments,
         String lastAuditId,
-        long version) {
+        long version,
+        Boolean textContent) {
 
     public SupportTicketView {
         attachments = attachments == null ? List.of() : List.copyOf(attachments);
+        // Results stored before ADR-0034 do not have this field.
+        textContent = Boolean.TRUE.equals(textContent);
     }
 }

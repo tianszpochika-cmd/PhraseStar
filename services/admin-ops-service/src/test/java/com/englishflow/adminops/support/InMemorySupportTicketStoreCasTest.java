@@ -29,6 +29,6 @@ class InMemorySupportTicketStoreCasTest {
         return new SupportTicketRecord("ticket-1", "tenant-1", "learner-1",
                 TicketCategory.TECHNICAL, "general", "a".repeat(64), TicketPriority.NORMAL,
                 List.of(), Instant.parse("2026-09-23T00:00:00Z"),
-                Instant.parse("2026-09-24T00:00:00Z"), state, null, null, version);
+                Instant.parse("2026-09-24T00:00:00Z"), state, null, null, version, false);
     }
 }

@@ -1,0 +1,1016 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Support text tickets",
+    "version": "1.0.0"
+  },
+  "x-source-task": "ADR-0034",
+  "x-contract-status": "active",
+  "x-purpose": "A learner writes to support in plain text, support answers, and the ticket is resolved and closed",
+  "tags": [
+    {
+      "name": "adr-0034-support-text-ticket",
+      "description": "Plain text support tickets"
+    }
+  ],
+  "paths": {
+    "/api/v1/support/text-tickets": {
+      "post": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Send a question to support in plain text",
+        "operationId": "createSupportTextTicket",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.create",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.create",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SELF"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "support-text-ticket-create",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "The same key and text answer with the same ticket and add nothing; other text answers 409."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportTextTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The ticket with the first message",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConversationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/support/tickets/{ticketId}/conversation": {
+      "get": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Read one's own ticket with its messages",
+        "operationId": "getMySupportConversation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "authenticated",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "authenticated",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SELF"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ticket with its messages",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConversationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Add a message to one's own ticket",
+        "operationId": "addMySupportMessage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.create",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.create",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SELF"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "support-text-message-create",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "The same key and text answer with the same ticket and add nothing; other text answers 409."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          },
+          {
+            "$ref": "#/components/parameters/B5IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportTextMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The ticket with the new message",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConversationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ops/tickets/{ticketId}/conversation": {
+      "get": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Read a ticket with its messages as support staff",
+        "operationId": "getSupportConversation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.read",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.read",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SUPPORT_AGENT",
+            "SUPPORT_MANAGER"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ticket with its messages",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConversationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Answer a ticket as support staff",
+        "operationId": "replyToSupportTicket",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.manage",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.manage",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SUPPORT_AGENT",
+            "SUPPORT_MANAGER"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "support-text-reply-create",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "The same key and text answer with the same ticket and add nothing; other text answers 409."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          },
+          {
+            "$ref": "#/components/parameters/B5IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportTextMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The ticket with the new message",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConversationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare": {
+      "post": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Ask for the confirmation that resolving or closing a ticket needs",
+        "operationId": "prepareSupportTicketTransition",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.manage",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.manage",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SUPPORT_AGENT",
+            "SUPPORT_MANAGER"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "support-transition-confirmation",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Nothing is stored or changed. Each call answers with a new confirmation."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          },
+          {
+            "$ref": "#/components/parameters/B5IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportTransitionAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A short-lived confirmation that works once",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTransitionConfirmationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ops/tickets/{ticketId}/transitions": {
+      "post": {
+        "tags": [
+          "adr-0034-support-text-ticket"
+        ],
+        "summary": "Change the state of a ticket",
+        "operationId": "transitionSupportTicket",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "admin-ops-service",
+        "x-data-owner": "admin-ops-service.support",
+        "x-permission": "support.ticket.manage",
+        "x-contract": {
+          "decision": "ADR-0034",
+          "canonical": true,
+          "clientAuthority": "NONE; requester, tenant, author, priority and state are server-derived"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "support.ticket.manage",
+          "pep": "admin-ops-service-local",
+          "allowedActors": [
+            "SUPPORT_AGENT",
+            "SUPPORT_MANAGER"
+          ],
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permissions"
+          ],
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "support-ticket-transition",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "The same key and action answer with the first result; another action answers 409."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B5TicketId"
+          },
+          {
+            "name": "X-Confirmation-Token",
+            "in": "header",
+            "required": false,
+            "description": "Needed for RESOLVE and CLOSE.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B5IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportTransitionAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ticket after the change",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTicketSummaryEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SupportTextTicketRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "categoryCode",
+          "message"
+        ],
+        "properties": {
+          "categoryCode": {
+            "type": "string",
+            "enum": [
+              "CONTENT_CORRECTION",
+              "ACCOUNT_ACCESS",
+              "BILLING",
+              "LEARNING_DATA",
+              "PRIVACY_REQUEST",
+              "TECHNICAL"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Plain text. Returned only to the requester and to support staff, and never logged."
+          }
+        },
+        "x-sensitive-fields": [
+          "message"
+        ]
+      },
+      "SupportTextMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Plain text. Returned only to the requester and to support staff, and never logged."
+          }
+        },
+        "x-sensitive-fields": [
+          "message"
+        ]
+      },
+      "SupportTextMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messageId",
+          "author",
+          "body",
+          "createdAt"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author": {
+            "type": "string",
+            "enum": [
+              "LEARNER",
+              "SUPPORT_AGENT"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Plain text. Returned only to the requester and to support staff, and never logged."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-sensitive-fields": [
+          "body"
+        ]
+      },
+      "SupportConversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticketId",
+          "categoryCode",
+          "state",
+          "priority",
+          "createdAt",
+          "slaDueAt",
+          "version",
+          "canReply",
+          "messages"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "categoryCode": {
+            "type": "string",
+            "enum": [
+              "CONTENT_CORRECTION",
+              "ACCOUNT_ACCESS",
+              "BILLING",
+              "LEARNING_DATA",
+              "PRIVACY_REQUEST",
+              "TECHNICAL",
+              "LEGACY_UNMAPPED"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ACKNOWLEDGED",
+              "IN_PROGRESS",
+              "WAITING_CUSTOMER",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slaDueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "canReply": {
+            "type": "boolean",
+            "description": "Whether the caller can add a message now."
+          },
+          "requesterRef": {
+            "type": "string",
+            "description": "Redacted reference to the requester, for staff only."
+          },
+          "messages": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/SupportTextMessage"
+            }
+          }
+        }
+      },
+      "SupportConversationEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SupportConversation"
+              }
+            }
+          }
+        ]
+      },
+      "SupportTransitionAction": {
+        "type": "string",
+        "enum": [
+          "ASSIGN",
+          "ACKNOWLEDGE",
+          "START",
+          "WAIT_CUSTOMER",
+          "RESOLVE",
+          "CLOSE",
+          "REOPEN"
+        ]
+      },
+      "SupportTransitionConfirmation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token",
+          "decisionId",
+          "action",
+          "resourceRef",
+          "expiresAt"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "一次有效，几分钟后过期；只留在内存，禁止存储或记入日志。"
+          },
+          "decisionId": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/SupportTransitionAction"
+          },
+          "resourceRef": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "x-sensitive-fields": [
+          "token"
+        ]
+      },
+      "SupportTransitionConfirmationEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SupportTransitionConfirmation"
+              }
+            }
+          }
+        ]
+      },
+      "SupportTicketSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticketId",
+          "categoryCode",
+          "state",
+          "priority",
+          "slaDueAt",
+          "slaState",
+          "version",
+          "redactionVersion",
+          "workflowVersion",
+          "actionable",
+          "attachmentCount"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "categoryCode": {
+            "type": "string",
+            "enum": [
+              "CONTENT_CORRECTION",
+              "ACCOUNT_ACCESS",
+              "BILLING",
+              "LEARNING_DATA",
+              "PRIVACY_REQUEST",
+              "TECHNICAL",
+              "LEGACY_UNMAPPED"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ACKNOWLEDGED",
+              "IN_PROGRESS",
+              "WAITING_CUSTOMER",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "slaDueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slaState": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "redactionVersion": {
+            "type": "string"
+          },
+          "workflowVersion": {
+            "type": "string"
+          },
+          "actionable": {
+            "type": "boolean"
+          },
+          "attachmentCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unavailableReason": {
+            "type": "string"
+          }
+        }
+      },
+      "SupportTicketSummaryEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SupportTicketSummary"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

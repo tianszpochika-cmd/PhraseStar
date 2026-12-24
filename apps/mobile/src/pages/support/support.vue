@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import SupportCompose from '../../components/SupportCompose.vue'
+import SupportConversation from '../../components/SupportConversation.vue'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 const { experienceStyle, experienceMotion } = useMobileExperience()
 
@@ -259,6 +261,16 @@ async function openTicket(ticketId: string): Promise<void> {
     detailState.value = detailErrorKind.value === 'notfound' ? 'notfound' : detailErrorKind.value
   }
 }
+/** The new ticket opens at once, so the learner sees what was sent and where the reply will be. */
+async function created(ticketId: string): Promise<void> {
+  await loadList()
+  await openTicket(ticketId)
+}
+function stateChanged(state: string, createdAt: string): void {
+  if (!selectedTicket.value?.legacy) return
+  selectedTicket.value = { ...selectedTicket.value, state, createdAt }
+  tickets.value = tickets.value.map((ticket) => ticket.ticketId === selectedTicket.value?.ticketId ? { ...ticket, state } : ticket)
+}
 function backToList(): void {
   clearDetail()
   listState.value = tickets.value.length || hasMore.value ? 'ready' : 'empty'
@@ -332,6 +344,10 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
         </view>
       </view>
 
+      <view v-if="!detailOpen && session.isAuthenticated" class="v2-support-card" data-section="compose">
+        <SupportCompose :key="session.identityRevision" @created="created" />
+      </view>
+
       <view v-if="!detailOpen" class="v2-support-card v2-support-tickets" data-section="tickets">
         <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text></view>
         <view v-if="listState === 'loading'" class="v2-support-state" role="status">
@@ -352,7 +368,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
             <view class="v2-support-row-copy">
               <text class="v2-support-row-title">{{ supportT('ticket', { id: ticket.ticketId }) }}</text>
               <text class="v2-support-muted">{{ categoryLabel(ticket) }} · {{ stateLabel(ticket) }}</text>
-              <text v-if="ticket.legacy" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
+              <text v-if="ticket.legacy && !ticket.text" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
             </view>
           </button>
           <view v-if="moreState === 'error'" class="v2-support-notice" role="alert">
@@ -372,7 +388,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
         </view>
         <template v-else-if="selectedTicket">
           <text class="v2-support-muted">{{ supportT('detailNote') }}</text>
-          <text v-if="selectedTicket.legacy" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
+          <text v-if="selectedTicket.legacy && !selectedTicket.text" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
           <view class="v2-support-ticket-rows">
             <view class="v2-support-ticket-row">
               <view class="v2-support-ticket-icon" aria-hidden="true"><image src="/static/figma-support-169-13903/f4b24b66-c6a7-44a6-9023-1c2ac9fcf8b7.svg" mode="aspectFit" /></view>
@@ -398,6 +414,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
               </view>
             </view>
           </view>
+          <SupportConversation :key="selectedTicket.ticketId" :ticket-id="selectedTicket.ticketId" @state="stateChanged" />
         </template>
       </view>
     </view>

@@ -65,7 +65,7 @@ test('permissions view wires write actions and Chinese disabled reasons', () => 
 test('support view surfaces unavailable Chinese reason for hash-only tickets', () => {
   const view = fs.readFileSync(path.join(root, 'src/views/AdminSupportView.vue'), 'utf8')
   assert.match(view, /unavailableReason/)
-  assert.match(view, /历史工单缺少可核验附件/)
+  assert.match(view, /历史工单没有保存问题内容/)
   assert.match(view, /transitionSupportTicket/)
 })
 

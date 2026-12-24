@@ -155,7 +155,7 @@ L8 共 21 卡。
 | R1-097 | BC-091 | 治理页读真实案件、过滤和更新时间。无案件和无权限分开 | 无权限是 403，不是空列表 |
 | R1-098 | BC-092 | 不设独立 /risk 页面。旧入口回到治理页，权限检查仍在 | independentRiskRoute 为 false |
 | R1-099 | BC-093 | 举报队列只读、脱敏、游标。匿名 401。没有处置按钮 | dispositionButtons 为 false |
-| R1-100 | BC-185 | 受控正文未批准。不开放能被客服理解的提交。hash 只留痕 | 409，understandable 为 false |
+| R1-100 | BC-185 | 文字工单自 2026-12-24 起按 [ADR-0034](../../../10-decisions/0034-support-text-ticket-runtime.md) 开放，本行只适用于没有正文的提交。受控正文未批准。不开放能被客服理解的提交。hash 只留痕 | 409，understandable 为 false |
 | R1-101 | BC-186 | 本人只见自己的工单。只有 hash 的记录标信息不足，不伪造回复 | 他人与不存在同一 404；reply 为空 |
 | R1-102 | BC-188 | 导出状态分开。没有 worker 时不显示全部完成 | allComplete 为 false |
 | R1-103 | BC-189 | 删除要二次确认和幂等回执。受理、停访问、各服务完成分开 | 撤销令牌不等于数据已删 |

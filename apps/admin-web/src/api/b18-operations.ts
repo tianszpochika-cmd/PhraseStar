@@ -1,3 +1,4 @@
+import type { SupportConversation } from '@englishflow/contracts'
 import { adminClient } from './client'
 
 export async function listB18SupportTickets(cursor: string | null = null): Promise<unknown> {
@@ -22,7 +23,7 @@ export async function prepareSupportTransition(
 ): Promise<{ token?: string }> {
   const response = await adminClient.request(
     `/admin/ops/tickets/${encodeURIComponent(ticketId)}/transitions/prepare`,
-    { method: 'POST', body: action },
+    { method: 'POST', body: action, headers: { 'Idempotency-Key': idempotencyKey(`prepare-${action}`, ticketId) } },
   ) as { data?: { token?: string }; token?: string }
   const data = response?.data ?? response
   return { token: typeof data === 'object' && data && 'token' in data ? String((data as { token?: string }).token ?? '') : undefined }
@@ -42,4 +43,17 @@ export async function transitionSupportTicket(
     body: action,
     headers,
   })
+}
+
+const conversationPath = (ticketId: string) => `/admin/ops/tickets/${encodeURIComponent(ticketId)}/conversation`
+
+export async function readSupportConversation(ticketId: string): Promise<SupportConversation> {
+  return (await adminClient.request<{ data: SupportConversation }>(conversationPath(ticketId))).data
+}
+
+/** The caller keeps the key until the reply is accepted, so a retry cannot send it twice. */
+export async function replyToSupportTicket(ticketId: string, message: string, key: string): Promise<SupportConversation> {
+  return (await adminClient.request<{ data: SupportConversation }>(conversationPath(ticketId), {
+    method: 'POST', body: { message }, headers: { 'Idempotency-Key': key },
+  })).data
 }

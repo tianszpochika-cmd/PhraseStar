@@ -31,6 +31,7 @@ import com.englishflow.adminops.risk.RiskSource;
 import com.englishflow.adminops.risk.RiskStatus;
 import com.englishflow.adminops.support.MediaObjectAuthorizationPort;
 import com.englishflow.adminops.support.MediaObjectRef;
+import com.englishflow.adminops.support.SupportMessage;
 import com.englishflow.adminops.support.SupportTicketRecord;
 import com.englishflow.adminops.support.SupportTicketResult;
 import com.englishflow.adminops.support.SupportTicketStore;
@@ -385,19 +386,51 @@ public final class JdbcAdminOpsAdapters {
             jdbc.update("INSERT INTO support_ticket "
                             + "(ticket_id,tenant_id,requester_subject,ticket_status,priority,redacted_summary,"
                             + "created_at,updated_at,category,resource_ref,description_fingerprint,sla_due_at,"
-                            + "assignee_subject,last_audit_id,ticket_version,attachments_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            + "assignee_subject,last_audit_id,ticket_version,attachments_json,text_content) "
+                            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     ticket.ticketId(), ticket.tenantId(), ticket.requesterSubjectId(), ticket.state().name(),
                     ticket.priority().name(), ticket.descriptionFingerprint(), Timestamp.from(ticket.createdAt()),
                     Timestamp.from(ticket.createdAt()), ticket.category().name(), ticket.resourceRef(),
                     ticket.descriptionFingerprint(), Timestamp.from(ticket.slaDueAt()), ticket.assigneeSubjectId(),
-                    ticket.lastAuditId(), ticket.version(), json(ticket.attachments()));
+                    ticket.lastAuditId(), ticket.version(), json(ticket.attachments()), ticket.textContent());
+        }
+
+        @Override
+        @Transactional
+        public void createWithMessage(SupportTicketRecord ticket, SupportMessage message) {
+            create(ticket);
+            insert(ticket, message);
+        }
+
+        @Override
+        @Transactional
+        public void append(SupportTicketRecord ticket, long expectedVersion, SupportMessage message) {
+            update(ticket, expectedVersion);
+            insert(ticket, message);
+        }
+
+        private void insert(SupportTicketRecord ticket, SupportMessage message) {
+            jdbc.update("INSERT INTO support_ticket_message (message_id,tenant_id,ticket_id,requester_subject,"
+                            + "author_type,body,created_at) VALUES (?,?,?,?,?,?,?)",
+                    message.messageId(), ticket.tenantId(), ticket.ticketId(), ticket.requesterSubjectId(),
+                    message.author().name(), message.body(), Timestamp.from(message.createdAt()));
+        }
+
+        @Override
+        public List<SupportMessage> messages(String tenantId, String ticketId) {
+            return jdbc.query("SELECT message_id,author_type,body,created_at FROM support_ticket_message "
+                            + "WHERE tenant_id=? AND ticket_id=? ORDER BY sequence_id",
+                    (rs, rowNum) -> new SupportMessage(rs.getString("message_id"),
+                            SupportMessage.Author.valueOf(rs.getString("author_type")), rs.getString("body"),
+                            rs.getTimestamp("created_at").toInstant()),
+                    tenantId, ticketId);
         }
 
         @Override
         public List<SupportTicketRecord> list(String tenantId, boolean includeAll, String requesterSubjectId) {
             String sql = "SELECT ticket_id,tenant_id,requester_subject,ticket_status,priority,category,resource_ref,"
                     + "description_fingerprint,created_at,sla_due_at,assignee_subject,last_audit_id,ticket_version,"
-                    + "attachments_json FROM support_ticket WHERE tenant_id=?"
+                    + "attachments_json,text_content FROM support_ticket WHERE tenant_id=?"
                     + (includeAll ? "" : " AND requester_subject=?") + " ORDER BY created_at DESC";
             return includeAll
                     ? jdbc.query(sql, (rs, rowNum) -> map(rs), tenantId)
@@ -418,7 +451,7 @@ public final class JdbcAdminOpsAdapters {
             args.add(limit);
             String sql = "SELECT ticket_id,tenant_id,requester_subject,ticket_status,priority,category,resource_ref,"
                     + "description_fingerprint,created_at,sla_due_at,assignee_subject,last_audit_id,ticket_version,"
-                    + "attachments_json FROM support_ticket WHERE tenant_id=?"
+                    + "attachments_json,text_content FROM support_ticket WHERE tenant_id=?"
                     + (all ? "" : " AND requester_subject=?")
                     + (after == null ? "" : " AND (created_at < ? OR (created_at = ? AND ticket_id < ?))")
                     + " ORDER BY created_at DESC,ticket_id DESC LIMIT ?";
@@ -429,7 +462,7 @@ public final class JdbcAdminOpsAdapters {
         public Optional<SupportTicketRecord> find(String tenantId, String ticketId) {
             return jdbc.query("SELECT ticket_id,tenant_id,requester_subject,ticket_status,priority,category,resource_ref,"
                             + "description_fingerprint,created_at,sla_due_at,assignee_subject,last_audit_id,ticket_version,"
-                            + "attachments_json FROM support_ticket WHERE tenant_id=? AND ticket_id=?",
+                            + "attachments_json,text_content FROM support_ticket WHERE tenant_id=? AND ticket_id=?",
                     (rs, rowNum) -> map(rs), tenantId, ticketId).stream().findFirst();
         }
 
@@ -455,7 +488,7 @@ public final class JdbcAdminOpsAdapters {
                     TicketPriority.valueOf(rs.getString("priority")), media(rs.getString("attachments_json")),
                     rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("sla_due_at").toInstant(),
                     TicketState.valueOf(rs.getString("ticket_status")), rs.getString("assignee_subject"),
-                    rs.getString("last_audit_id"), rs.getLong("ticket_version"));
+                    rs.getString("last_audit_id"), rs.getLong("ticket_version"), rs.getBoolean("text_content"));
         }
 
         static TicketCategory legacySafeCategory(String value) {
