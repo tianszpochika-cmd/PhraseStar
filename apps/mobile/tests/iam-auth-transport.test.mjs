@@ -54,6 +54,7 @@ function loadAuthAdapter(calls, native) {
     }
   }
   const auth = loadCjs('src/auth/gateway-auth.ts', {
+    '@englishflow/api-client': { refreshWithReplay: (send, { newKey }) => send(newKey()) },
     '../api/client': {
       MobileApiError: class MobileApiError extends Error { constructor(message, status) { super(message); this.status = status } },
       mobileApiClient: client('gateway', 'http://127.0.0.1:18070/api/v1'),
@@ -217,6 +218,7 @@ test('registration recovers transport loss once and never retries HTTP rejection
   const calls = []
   class MobileApiError extends Error { constructor(status) { super('transport'); this.status = status } }
   const auth = loadCjs('src/auth/gateway-auth.ts', {
+    '@englishflow/api-client': { refreshWithReplay: (send, { newKey }) => send(newKey()) },
     '../api/client': {
       MobileApiError,
       mobileIamAuthClient: { request: async (path, options) => {

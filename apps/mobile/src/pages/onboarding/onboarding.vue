@@ -385,7 +385,12 @@ async function next(event?: { detail?: { value?: { birthYear?: unknown } } }): P
           if (current(request, revision)) publicationHold.value = false
           return
         }
-        actionError.value = mobileT('onboarding.saveFailed'); return
+        // The write may have succeeded while the read after it failed. Only a readable answer can say "not saved".
+        const { target } = latest
+        if (!target.readable) { actionError.value = mobileT('onboarding.savedReadFailed'); return }
+        if (!target.saved || mapUiGoal(target.goal) !== requestedGoal || target.quota !== requestedQuota) {
+          actionError.value = mobileT('onboarding.saveFailed'); return
+        }
       }
     } else if (action === 'consent' && !consentCurrent.value) {
       if (recordsError.value || publicationStale.value) return
@@ -468,7 +473,7 @@ async function next(event?: { detail?: { value?: { birthYear?: unknown } } }): P
   } catch (error) {
     if (current(request, revision)) {
       if (error instanceof OnboardingNavigationError) actionError.value = mobileT('onboarding.navigationFailed')
-      else if (action === 'goal') actionError.value = mobileT('onboarding.saveFailed')
+      else if (action === 'goal') actionError.value = mobileT('onboarding.savedReadFailed')
       else if (action === 'consent') {
         actionError.value = mobileT('onboarding.consentPartialFailed')
         await readRecords(request, revision)

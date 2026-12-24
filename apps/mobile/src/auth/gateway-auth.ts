@@ -8,6 +8,7 @@ import {
   type B8RefreshRequest,
   type B8PasswordResetConfirmRequest,
 } from '@englishflow/contracts'
+import { refreshWithReplay } from '@englishflow/api-client'
 import { MobileApiError, mobileApiClient, mobileIamAuthClient, mobileIamBearerClient } from '../api/client'
 import { safeInternalReturnTo } from '../platform/gateway'
 import { isNativeAppRuntime } from '../platform/uni-runtime'
@@ -214,13 +215,13 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
     async refresh(input) {
       // H5 refresh is the IAM Secure cookie. The HTTP Gateway never receives it.
       const data = input?.refreshToken ? input : undefined
-      return parseTokenPair(await mobileIamAuthClient.request('/auth/token/refresh', {
+      return parseTokenPair(await refreshWithReplay((key) => mobileIamAuthClient.request('/auth/token/refresh', {
         method: 'POST',
         data,
-        header: { 'Idempotency-Key': authIdempotencyKey('refresh') },
+        header: { 'Idempotency-Key': key },
         skipAuthRetry: true,
         authBootstrap: 'refresh',
-      }))
+      }), { newKey: () => authIdempotencyKey('refresh'), statusOf: (error) => error instanceof MobileApiError ? error.status : 0 }))
     },
     async getPermissions() {
       try {

@@ -82,6 +82,7 @@ function runtime(fetchImpl) {
     throw new Error(`unexpected client dependency: ${name}`)
   })
   const gatewayAuthModule = compile('src/auth/gateway-auth.ts', (name) => {
+    if (name === '@englishflow/api-client') return { refreshWithReplay: (send, { newKey }) => send(newKey()) }
     if (name === '../api/client') return clientModule
     if (name === '../platform/admin-i18n') return { adminT: key => key }
     if (name === '../platform/gateway') return platformModule

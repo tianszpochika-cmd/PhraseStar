@@ -3,6 +3,7 @@ import type { GeneratedApiOperationId, GeneratedApiOperationRegistry } from './g
 export * from './generated'
 export * from './errors'
 export * from './gateway-test-double'
+export * from './session-refresh'
 
 export interface ApiClientRequestOptions<TBody = unknown> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'

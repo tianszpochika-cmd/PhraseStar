@@ -1,3 +1,4 @@
+import { refreshWithReplay } from '@englishflow/api-client'
 import { ApiError, createApiClient, type ApiAuthSnapshot, type ApiClient, type ApiMethod } from '../api/client'
 import { requireIamAuthBaseUrl, safeInternalReturnTo } from '../platform/gateway'
 
@@ -210,10 +211,10 @@ export function createGatewayAuthAdapter(options: GatewayAuthAdapterOptions): Jw
     async refresh(input) {
       // Web refresh is the IAM Secure cookie. The HTTP Gateway never receives it.
       const body = input?.refreshToken ? { refreshToken: input.refreshToken } : undefined
-      return parseTokenPair(await passwordClient.post('/auth/token/refresh', body, {
-        headers: { 'Idempotency-Key': authIdempotencyKey('refresh') },
+      return parseTokenPair(await refreshWithReplay((key) => passwordClient.post('/auth/token/refresh', body, {
+        headers: { 'Idempotency-Key': key },
         skipAuthRetry: true,
-      }))
+      }), { newKey: () => authIdempotencyKey('refresh'), statusOf: (error) => error instanceof ApiError ? error.status : 0 }))
     },
     async getPermissions() {
       try {
