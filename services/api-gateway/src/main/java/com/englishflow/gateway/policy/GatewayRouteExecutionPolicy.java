@@ -727,11 +727,16 @@ public final class GatewayRouteExecutionPolicy {
         add(definitions, "settings-domain", rewrite("notifications", "/api/v1/settings/notifications", "/internal/v1/notifications/preferences", NOTIFICATION, HttpMethod.GET));
         add(definitions, "support-domain",
                 rewrite("tickets", "/api/v1/support/tickets", "/internal/v1/admin-ops/support/tickets", SUPPORT_SCOPED, HttpMethod.GET, HttpMethod.POST),
-                rewrite("ticket", "/api/v1/support/tickets/{ticketId}", "/internal/v1/admin-ops/support/tickets/{ticketId}", SUPPORT_SCOPED, HttpMethod.GET));
+                rewrite("ticket", "/api/v1/support/tickets/{ticketId}", "/internal/v1/admin-ops/support/tickets/{ticketId}", SUPPORT_SCOPED, HttpMethod.GET),
+                rewrite("text-tickets", "/api/v1/support/text-tickets", "/internal/v1/admin-ops/support/text-tickets", SUPPORT_SCOPED, HttpMethod.POST),
+                rewrite("conversation", "/api/v1/support/tickets/{ticketId}/conversation", "/internal/v1/admin-ops/support/tickets/{ticketId}/conversation", SUPPORT_SCOPED, HttpMethod.GET, HttpMethod.POST));
         add(definitions, "admin-domain",
                 rewrite("commerce-orders", "/api/v1/admin/ops/commerce/orders", "/internal/v1/admin-ops/commerce/orders", ADMIN_OPS, HttpMethod.GET),
                 rewrite("tickets", "/api/v1/admin/ops/tickets", "/internal/v1/admin-ops/tickets", SUPPORT_ADMIN, HttpMethod.GET, HttpMethod.POST),
                 rewrite("ticket", "/api/v1/admin/ops/tickets/{ticketId}", "/internal/v1/admin-ops/tickets/{ticketId}", SUPPORT_ADMIN, HttpMethod.GET),
+                rewrite("ticket-conversation", "/api/v1/admin/ops/tickets/{ticketId}/conversation", "/internal/v1/admin-ops/tickets/{ticketId}/conversation", SUPPORT_ADMIN, HttpMethod.GET, HttpMethod.POST),
+                rewrite("ticket-transition-prepare", "/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare", "/internal/v1/admin-ops/tickets/{ticketId}/transitions/prepare", SUPPORT_ADMIN, HttpMethod.POST),
+                rewrite("ticket-transition", "/api/v1/admin/ops/tickets/{ticketId}/transitions", "/internal/v1/admin-ops/tickets/{ticketId}/transitions", SUPPORT_ADMIN, HttpMethod.POST),
                 rewrite("commands", "/api/v1/admin/ops/commands", "/internal/v1/admin-ops/commands", ADMIN_OPS, HttpMethod.POST),
                 rewrite("commands-prepare", "/api/v1/admin/ops/commands/prepare", "/internal/v1/admin-ops/commands/prepare", ADMIN_OPS, HttpMethod.POST),
                 rewrite("audit", "/api/v1/admin/ops/audit", "/internal/v1/admin-ops/audit", ADMIN_OPS, HttpMethod.GET),

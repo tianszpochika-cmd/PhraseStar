@@ -28,11 +28,12 @@ import com.englishflow.adminops.domain.ReferenceRedactor;
 import com.englishflow.adminops.adapter.memory.InMemorySupportTicketStore;
 
 /**
- * Customer-support facts owned by admin-ops. Attachments are references to media-service only;
- * this service never receives a file or persists a free-text body.
+ * Customer-support facts owned by admin-ops. Attachments are references to media-service only. Text is
+ * kept in the ticket's messages (ADR-0034) and never reaches audit, events, idempotency results or logs.
  */
 public final class SupportTicketService {
 
+    static final int MAX_MESSAGES = 200;
     private static final Pattern SAFE_TRACE = Pattern.compile("[A-Za-z0-9._:/-]{1,160}");
 
     private final Clock clock;
@@ -79,6 +80,25 @@ public final class SupportTicketService {
 
     public synchronized SupportTicketResult create(
             AdminPrincipal requester, SupportTicketDraft draft, String idempotencyKey, String traceId) {
+        return create(requester, draft, null, idempotencyKey, traceId);
+    }
+
+    /** A learner's question in plain text. Priority is not theirs to choose. */
+    public synchronized SupportConversation createText(
+            AdminPrincipal requester, TicketCategory category, String body, String idempotencyKey, String traceId) {
+        pep.requirePermission(requester, AdminPermission.SUPPORT_TICKET_CREATE);
+        if (category == null || category == TicketCategory.LEGACY_UNMAPPED) {
+            throw AdminOpsException.invalid("SUPPORT_TICKET_ENUM_INVALID", "categoryCode is not allowlisted");
+        }
+        String text = SupportMessage.text(body);
+        SupportTicketDraft draft = new SupportTicketDraft(
+                category, "support-center", textFingerprint(requester, text), TicketPriority.NORMAL, List.of());
+        SupportTicketResult created = create(requester, draft, text, idempotencyKey, traceId);
+        return conversation(requester, created.ticket().ticketId(), false);
+    }
+
+    private SupportTicketResult create(AdminPrincipal requester, SupportTicketDraft draft, String text,
+            String idempotencyKey, String traceId) {
         pep.requirePermission(requester, AdminPermission.SUPPORT_TICKET_CREATE);
         requireIdempotencyKey(idempotencyKey);
         String scope = scope(requester, "create");
@@ -98,7 +118,12 @@ public final class SupportTicketService {
                 draft,
                 now,
                 now.plus(defaultSla));
-        ticketStore.create(ticket.snapshot());
+        ticket.textContent = text != null;
+        if (text == null) {
+            ticketStore.create(ticket.snapshot());
+        } else {
+            ticketStore.createWithMessage(ticket.snapshot(), message(SupportMessage.Author.LEARNER, text, now));
+        }
         String effectiveTrace = safeTrace(traceId);
         AuditRecord audit = auditTrail.append(new AuditEvent(
                 ticket.tenantId,
@@ -154,6 +179,78 @@ public final class SupportTicketService {
             throw AdminOpsException.notFound("SUPPORT_TICKET_NOT_FOUND", "ticket is not visible");
         }
         return view(ticket, clock.instant());
+    }
+
+    /** The ticket with its messages. Same visibility as {@link #detail}. */
+    public synchronized SupportConversation conversation(AdminPrincipal actor, String ticketId, boolean staff) {
+        SupportTicketView ticket = detail(actor, ticketId, staff);
+        SupportTicketRecord record = requireTicket(actor, ticketId).snapshot();
+        boolean canReply = record.textContent() && (staff
+                ? actor.hasPermission(AdminPermission.SUPPORT_TICKET_MANAGE) && acceptsStaff(record.state())
+                : record.state() != TicketState.CLOSED);
+        return new SupportConversation(
+                ticket, record.createdAt(), canReply, ticketStore.messages(actor.tenantId(), ticketId));
+    }
+
+    /** Adds a message. Only the requester writes as the learner; only staff who manage tickets write as support. */
+    public synchronized SupportConversation reply(AdminPrincipal actor, String ticketId, boolean staff, String body,
+            String idempotencyKey, String traceId) {
+        pep.requirePermission(actor,
+                staff ? AdminPermission.SUPPORT_TICKET_MANAGE : AdminPermission.SUPPORT_TICKET_CREATE);
+        requireIdempotencyKey(idempotencyKey);
+        String text = SupportMessage.text(body);
+        Ticket ticket = requireTicket(actor, ticketId);
+        if (!staff && !ticket.requesterSubjectId.equals(actor.subjectId())) {
+            throw AdminOpsException.notFound("SUPPORT_TICKET_NOT_FOUND", "ticket is not visible");
+        }
+        String scope = scope(actor, (staff ? "reply:" : "message:") + ticketId);
+        String fingerprint = textFingerprint(actor, text);
+        IdempotencyLedger.Entry prior = idempotency.find(scope, idempotencyKey).orElse(null);
+        if (prior != null) {
+            replay(prior, fingerprint);
+            return conversation(actor, ticketId, staff);
+        }
+        if (!ticket.textContent) {
+            throw AdminOpsException.conflict("SUPPORT_TICKET_READ_ONLY", "this ticket has no text to reply to");
+        }
+        if (staff ? !acceptsStaff(ticket.state) : ticket.state == TicketState.CLOSED) {
+            throw AdminOpsException.conflict("SUPPORT_TICKET_CLOSED", "ticket no longer accepts messages");
+        }
+        if (ticketStore.messages(actor.tenantId(), ticketId).size() >= MAX_MESSAGES) {
+            throw AdminOpsException.conflict("SUPPORT_MESSAGE_LIMIT", "ticket has reached its message limit");
+        }
+        Instant now = clock.instant();
+        if (staff) {
+            ticket.assigneeSubjectId = actor.subjectId();
+            if (ticket.state != TicketState.WAITING_CUSTOMER) ticket.state = TicketState.IN_PROGRESS;
+        } else if (ticket.state == TicketState.WAITING_CUSTOMER || ticket.state == TicketState.RESOLVED) {
+            ticket.state = TicketState.IN_PROGRESS;
+        }
+        ticket.version++;
+        AuditRecord audit = auditTrail.append(new AuditEvent(
+                ticket.tenantId, actor.subjectId(), staff ? "SUPPORT_REPLY" : "SUPPORT_LEARNER_MESSAGE", ticketId,
+                null, safeTrace(traceId), "decision_" + UUID.randomUUID(),
+                Map.of("state", ticket.state.name(), "idempotencyKeyHash", ReferenceRedactor.sha256(idempotencyKey)),
+                now));
+        ticket.lastAuditId = audit.auditId();
+        ticketStore.append(ticket.snapshot(), ticket.version - 1, message(
+                staff ? SupportMessage.Author.SUPPORT_AGENT : SupportMessage.Author.LEARNER, text, now));
+        idempotency.put(scope, idempotencyKey, fingerprint,
+                new SupportTicketResult(view(ticket, now), false, audit.auditId()));
+        return conversation(actor, ticketId, staff);
+    }
+
+    private static boolean acceptsStaff(TicketState state) {
+        return state != TicketState.RESOLVED && state != TicketState.CLOSED;
+    }
+
+    private static SupportMessage message(SupportMessage.Author author, String text, Instant now) {
+        return new SupportMessage(UUID.randomUUID().toString(), author, text, now);
+    }
+
+    /** Salted with the author, so equal texts from two people cannot be matched. */
+    private static String textFingerprint(AdminPrincipal author, String text) {
+        return ReferenceRedactor.sha256(author.tenantId() + "\n" + author.subjectId() + "\n" + text);
     }
 
     public synchronized SupportTicketView get(AdminPrincipal principal, String ticketId) {
@@ -359,7 +456,8 @@ public final class SupportTicketService {
                 ticket.descriptionFingerprint,
                 attachments,
                 ticket.lastAuditId,
-                ticket.version);
+                ticket.version,
+                ticket.textContent);
     }
 
     private static String fingerprint(SupportTicketDraft draft) {
@@ -380,7 +478,7 @@ public final class SupportTicketService {
         return normalized;
     }
 
-    private static void requireIdempotencyKey(String value) {
+    public static void requireIdempotencyKey(String value) {
         if (value == null || value.trim().length() < 8 || value.trim().length() > 160) {
             throw AdminOpsException.invalid("SUPPORT_IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key is required");
         }
@@ -401,6 +499,7 @@ public final class SupportTicketService {
         String assigneeSubjectId;
         String lastAuditId;
         long version = 1;
+        boolean textContent;
 
         Ticket(String ticketId, String tenantId, String requesterSubjectId, SupportTicketDraft draft,
                 Instant createdAt, Instant slaDueAt) {
@@ -419,7 +518,7 @@ public final class SupportTicketService {
         SupportTicketRecord snapshot() {
             return new SupportTicketRecord(ticketId, tenantId, requesterSubjectId, category, resourceRef,
                     descriptionFingerprint, priority, attachments, createdAt, slaDueAt, state,
-                    assigneeSubjectId, lastAuditId, version);
+                    assigneeSubjectId, lastAuditId, version, textContent);
         }
 
         static Ticket fromRecord(SupportTicketRecord record) {
@@ -430,6 +529,7 @@ public final class SupportTicketService {
             ticket.assigneeSubjectId = record.assigneeSubjectId();
             ticket.lastAuditId = record.lastAuditId();
             ticket.version = record.version();
+            ticket.textContent = record.textContent();
             return ticket;
         }
     }

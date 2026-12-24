@@ -82,7 +82,7 @@ export const adminExperienceMessages = {
       },
       support: {
         title: "客服工单",
-        description: "查看历史工单的状态与时效。",
+        description: "查看学员的问题、回复并更新工单状态。",
       },
       governance: {
         title: "社群治理",
@@ -267,7 +267,7 @@ export const adminExperienceMessages = {
       },
       support: {
         title: "Support tickets",
-        description: "Review historical ticket status and timing.",
+        description: "Read learner questions, reply and update tickets.",
       },
       governance: {
         title: "Community moderation",

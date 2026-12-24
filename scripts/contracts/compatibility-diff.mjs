@@ -4338,7 +4338,8 @@ const R5_REVIEW_SHA256 = 'f0b00db7c824434c75ae8978be8ea65a95bd3a7e4b13ec71695860
 const QA4A_SHA256 = 'f007f908d5423dc7ce3c9ebefcc4131272ac12ceececba82c1abbae3ee00619d';
 const PLACEMENT_REVIEW_SHA256 = 'a35d1359b726c0de268f414a7aca809ee0f05988b1a013b34d8e398b0563da70';
 const PRACTICE_REVIEW_SHA256 = 'b064f0ed1fdc3be4b448e9c0b1741e0a02270ff1c56f80540cebafaadde56dd6';
-export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = 'c9c365b72d3ba6c8533c020e4d08105fde440793c23091adcd4df400cbb2aeb3';
+const ACCOUNT_PRIVACY_SHA256 = 'c9c365b72d3ba6c8533c020e4d08105fde440793c23091adcd4df400cbb2aeb3';
+export const M2001_DEV_REPAIRED_OPENAPI_SHA256 = '8c23eb065fb3450245ac16e36d75e10c389a72a8e5caccc45e7affec496fe606';
 const R5_WORKSPACE_SHA256 = 'af493a89a7abd918cebc9d6425316baceb1a9c3b03395fb9621cda85cf624c5e';
 const VERIFIED_PRACTICE_SHA256 = '0f77e826d86ab7fe4400906d12b450abfddee120c7d369e2441415b7bab92b6b';
 const M2001_DEV_REPAIR_NODES = Object.freeze([
@@ -4561,6 +4562,36 @@ function applyAccountPrivacy(expected, approved) {
     if (!(index >= 0) || !source) return false;
     plans(expected)[index] = structuredClone(source);
   }
+  return stableGovernanceSha256(expected) === ACCOUNT_PRIVACY_SHA256;
+}
+
+// ADR-0034: a learner writes to support in plain text and support answers. Only new operations,
+// their schemas, and the Gateway targets for them.
+function applySupportText(expected, approved) {
+  const scope = ['components', 'schemas'];
+  for (const segments of [
+    ['paths', '/api/v1/support/text-tickets'],
+    ['paths', '/api/v1/support/tickets/{ticketId}/conversation'],
+    ['paths', '/api/v1/admin/ops/tickets/{ticketId}/conversation'],
+    ['paths', '/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare'],
+    ['paths', '/api/v1/admin/ops/tickets/{ticketId}/transitions'],
+    ...['SupportTextTicketRequest', 'SupportTextMessageRequest', 'SupportTextMessage', 'SupportConversation', 'SupportConversationEnvelope', 'SupportTransitionAction', 'SupportTransitionConfirmation', 'SupportTransitionConfirmationEnvelope', 'SupportTicketSummary', 'SupportTicketSummaryEnvelope'].map((name) => [...scope, name]),
+  ]) {
+    const source = resolveAdditiveParent(approved, segments);
+    const target = resolveAdditiveParent(expected, segments);
+    if (!source || !target || Object.hasOwn(target.parent, target.key) || !Object.hasOwn(source.parent, source.key)) return false;
+    target.parent[target.key] = structuredClone(source.parent[source.key]);
+  }
+  const tag = approved.tags?.filter((entry) => entry.name === 'adr-0034-support-text-ticket');
+  if (tag?.length !== 1) return false;
+  expected.tags.splice(approved.tags.indexOf(tag[0]), 0, structuredClone(tag[0]));
+  for (const ruleId of ['support-domain', 'admin-domain']) {
+    const plans = (document) => document[M2001_OPENAPI_ROOT_EXTENSION]?.routeExecutions;
+    const index = plans(expected)?.findIndex((plan) => plan.ruleId === ruleId);
+    const source = plans(approved)?.find((plan) => plan.ruleId === ruleId);
+    if (!(index >= 0) || !source) return false;
+    plans(expected)[index] = structuredClone(source);
+  }
   return stableGovernanceSha256(expected) === M2001_DEV_REPAIRED_OPENAPI_SHA256;
 }
 
@@ -4732,7 +4763,8 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
         || !applyQa4aProjection(expected, approved)
         || !applyPlacementReview(expected, approved)
         || !applyPracticeReview(expected, approved)
-        || !applyAccountPrivacy(expected, approved)) return undefined;
+        || !applyAccountPrivacy(expected, approved)
+        || !applySupportText(expected, approved)) return undefined;
     return expected;
   }
   const expected = structuredClone(previous);

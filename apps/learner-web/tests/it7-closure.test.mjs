@@ -39,7 +39,8 @@ const board = {
 
 for (const [name, api] of [['web', web], ['mobile', mobile]]) {
   test(`${name} keeps the closure copy honest`, () => {
-    assert.equal(api.ticketNotice(board).includes('尚未批准'), true)
+    // ADR-0034 replaced the "cannot submit" notice with a real form.
+    assert.equal('ticketNotice' in api, false)
     assert.equal(api.supportNotice(board), '支持编号 IT7-abc')
     assert.equal(api.showsAuditToLearner(board), false)
     assert.equal('privacyNotices' in api, false)

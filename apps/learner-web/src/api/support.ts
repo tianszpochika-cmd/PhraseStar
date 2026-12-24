@@ -1,3 +1,5 @@
+import type { SupportConversation, SupportTextTicketRequest } from '@englishflow/contracts'
+import { createClientId } from '../platform/client-id'
 import { apiClient } from './client'
 import type { ClosureBoard } from '../domain/it7-closure'
 
@@ -72,4 +74,22 @@ export async function listSupportTickets(cursor: string | null = null) {
 
 export async function getSupportTicket(ticketId: string): Promise<SupportTicket | null> {
   return ticketOf(await apiClient.get<unknown>(`/support/tickets/${encodeURIComponent(ticketId)}`))
+}
+
+const conversation = (response: unknown): SupportConversation => (response as { data: SupportConversation }).data
+const conversationPath = (ticketId: string) => `/support/tickets/${encodeURIComponent(ticketId)}/conversation`
+
+/** The caller keeps the key until the text is accepted, so a retry cannot create a second ticket. */
+export const supportKey = () => createClientId('support')
+
+export async function createTextTicket(request: SupportTextTicketRequest, key: string): Promise<SupportConversation> {
+  return conversation(await apiClient.post('/support/text-tickets', request, { headers: { 'Idempotency-Key': key } }))
+}
+
+export async function readSupportConversation(ticketId: string): Promise<SupportConversation> {
+  return conversation(await apiClient.get(conversationPath(ticketId)))
+}
+
+export async function sendSupportMessage(ticketId: string, message: string, key: string): Promise<SupportConversation> {
+  return conversation(await apiClient.post(conversationPath(ticketId), { message }, { headers: { 'Idempotency-Key': key } }))
 }

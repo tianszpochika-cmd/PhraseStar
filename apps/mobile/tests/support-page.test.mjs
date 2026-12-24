@@ -53,6 +53,8 @@ function loadPage({ authenticated = true, allowed = true, desk = null, detail = 
     '@englishflow/i18n': { interpolate: (message, values = {}) => message.replace(/\{(\w+)\}/g, (_m, key) => String(values[key] ?? `{${key}}`)) },
     '../../components/MobilePageHeader.vue': {},
     '../../components/AppIcon.vue': {},
+    '../../components/SupportCompose.vue': {},
+    '../../components/SupportConversation.vue': {},
     '../../platform/experience': { mobileT: (key) => `mobile.${key}`, useMobileExperience: () => ({ experienceStyle: {}, experienceMotion: 'on' }) },
     '../../auth/navigation': { ensureMobilePageAccess: async () => allowed },
     '../../api/client': { MobileApiError },

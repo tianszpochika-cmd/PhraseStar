@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import { learnerI18n } from '../platform/v2-foundation'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { supportTextCopy } from '@englishflow/i18n/support-text'
+import { useLearningUi } from '../platform/learning-ui'
 import {
   getSupportTicket,
   listSupportTickets,
   readClosureBoard,
   type SupportTicket,
 } from '../api/support'
-import { supportNotice, ticketNotice, type ClosureBoard } from '../domain/it7-closure'
+import { supportNotice, type ClosureBoard } from '../domain/it7-closure'
 import StatePanel from '../components/StatePanel.vue'
+import SupportCompose from '../components/SupportCompose.vue'
+import SupportConversation from '../components/SupportConversation.vue'
 import { userFacingError } from '../platform/user-facing-error'
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'recovery' | 'error'
 
+const ui = useLearningUi()
+const supportCopy = computed(() => supportTextCopy(ui.locale.value))
 const state = ref<ViewState>('loading')
 const lastError = ref<string | null>(null)
 const tickets = ref<SupportTicket[]>([])
@@ -78,6 +84,19 @@ async function open(ticketId: string): Promise<void> {
   }
 }
 
+/** The new ticket opens at once, so the learner sees what was sent and where the reply will be. */
+async function created(ticketId: string): Promise<void> {
+  await load()
+  await open(ticketId)
+}
+
+function stateChanged(next: string): void {
+  if (!selected.value) return
+  selected.value.state = next as SupportTicket['state']
+  const row = tickets.value.find((ticket) => ticket.ticketId === selected.value?.ticketId)
+  if (row) row.state = selected.value.state
+}
+
 onMounted(() => {
   void load()
   void readClosureBoard().then((board) => { closure.value = board }).catch(() => { closure.value = null })
@@ -88,9 +107,9 @@ onMounted(() => {
   <main class="page-stack v2-page v2-page--support">
     <ExperienceHeader page="Support" icon="help" />
     <div class="v2-support-body"><div class="v2-support-main">
-    <section class="info-card it7-closure v2-support-card" aria-label="客服提交状态">
-      <div class="yx-section-heading"><div><h3>提交问题</h3></div></div>
-      <p>{{ ticketNotice(closure) }}</p>
+    <section class="info-card v2-support-card" :aria-label="supportCopy.composeTitle">
+      <div class="yx-section-heading"><div><h3>{{ supportCopy.composeTitle }}</h3></div></div>
+      <SupportCompose @created="created" />
       <p v-if="supportNotice(closure)">{{ supportNotice(closure) }}</p>
     </section>
     <StatePanel
@@ -126,13 +145,13 @@ onMounted(() => {
           <div><dt>状态</dt><dd>{{ stateNames[selected.state] ?? '处理中' }}</dd></div>
           <div><dt>预计处理时间</dt><dd>{{ dueDate(selected.slaDueAt) }}</dd></div>
         </dl>
-        <p v-if="selected.state === 'RESOLVED' || selected.state === 'CLOSED'">确认与重开暂不可用。</p>
+        <SupportConversation :ticket-id="selected.ticketId" @state="stateChanged" />
       </section>
       <div class="actions v2-support-actions">
         <button class="button" type="button" @click="load()">刷新</button>
       </div>
     </template>
-    </div><aside class="v2-support-rail" aria-label="工单提示"><h2>工单提示</h2><ol><li>提交状态与支持编号可在本页查看。</li><li>打开工单可查看分类、状态与预计处理时间。</li><li>列表打不开可点刷新重试。</li></ol></aside></div>
+    </div><aside class="v2-support-rail" aria-label="工单提示"><h2>工单提示</h2><ol><li>提交后可在“我的工单”查看处理进度。</li><li>打开工单可查看客服回复，也可以补充说明。</li><li>列表打不开可点刷新重试。</li></ol></aside></div>
   </main>
 </template>
 

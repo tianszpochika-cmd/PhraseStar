@@ -5,14 +5,17 @@ import com.englishflow.adminops.domain.AdminPrincipal;
 import com.englishflow.adminops.domain.AdminOpsException;
 import com.englishflow.adminops.security.AdminOpsAuthenticationToken;
 import com.englishflow.adminops.support.SupportAction;
+import com.englishflow.adminops.support.SupportConversation;
 import com.englishflow.adminops.support.SupportTicketResult;
 import com.englishflow.adminops.support.SupportTicketService;
 import com.englishflow.adminops.support.SupportTicketView;
+import com.englishflow.adminops.support.TicketCategory;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -48,7 +52,7 @@ public final class SupportController {
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             HttpServletRequest request) {
         // Hash-only tickets stay refuse-closed: staff would otherwise "succeed" with nothing to read.
-        // Create is admitted only when at least one verified media-service attachment is present.
+        // Create here needs a verified media-service attachment; plain text goes to /text-tickets.
         if (body == null || body.toDraft().attachments().isEmpty()) {
             throw workflowUnavailable();
         }
@@ -123,15 +127,90 @@ public final class SupportController {
 
     @GetMapping("/tickets/{ticketId}")
     public Map<String, Object> get(@PathVariable String ticketId, HttpServletRequest request) {
-        boolean staff = request.getRequestURI().contains("/admin-ops/tickets/");
+        boolean staff = staffRoute(request);
         return AdminOpsHttpSupport.envelope(ticketView(service.detail(requirePrincipal(), ticketId, staff)), request);
+    }
+
+    /** Text a learner writes to support (ADR-0034). */
+    public record TextTicketRequest(String categoryCode, String message) {
+        @Override
+        public String toString() {
+            return "TextTicketRequest[" + categoryCode + "]";
+        }
+    }
+
+    public record TextMessageRequest(String message) {
+        @Override
+        public String toString() {
+            return "TextMessageRequest[]";
+        }
+    }
+
+    @PostMapping("/text-tickets")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> createText(
+            @RequestBody TextTicketRequest body,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            HttpServletRequest request) {
+        TicketCategory category;
+        try {
+            category = TicketCategory.valueOf(String.valueOf(body.categoryCode()));
+        } catch (IllegalArgumentException exception) {
+            throw AdminOpsException.invalid("SUPPORT_TICKET_ENUM_INVALID", "categoryCode is not allowlisted");
+        }
+        return conversation(service.createText(requirePrincipal(), category, body.message(), idempotencyKey,
+                request.getHeader("X-Trace-Id")), false, request);
+    }
+
+    @GetMapping("/tickets/{ticketId}/conversation")
+    public Map<String, Object> conversation(@PathVariable String ticketId, HttpServletRequest request) {
+        boolean staff = staffRoute(request);
+        return conversation(service.conversation(requirePrincipal(), ticketId, staff), staff, request);
+    }
+
+    @PostMapping("/tickets/{ticketId}/conversation")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> reply(
+            @PathVariable String ticketId,
+            @RequestBody TextMessageRequest body,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            HttpServletRequest request) {
+        boolean staff = staffRoute(request);
+        return conversation(service.reply(requirePrincipal(), ticketId, staff, body.message(), idempotencyKey,
+                request.getHeader("X-Trace-Id")), staff, request);
+    }
+
+    /** The Gateway maps learner and staff paths to different prefixes; the role never comes from the client. */
+    private static boolean staffRoute(HttpServletRequest request) {
+        return request.getRequestURI().contains("/admin-ops/tickets/");
+    }
+
+    private static Map<String, Object> conversation(
+            SupportConversation conversation, boolean staff, HttpServletRequest request) {
+        SupportTicketView ticket = conversation.ticket();
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("ticketId", ticket.ticketId());
+        view.put("categoryCode", ticket.category().name());
+        view.put("state", ticket.state().name());
+        view.put("priority", ticket.priority().name());
+        view.put("createdAt", conversation.createdAt());
+        view.put("slaDueAt", ticket.slaDueAt());
+        view.put("version", ticket.version());
+        view.put("canReply", conversation.canReply());
+        if (staff) view.put("requesterRef", ticket.requesterRef());
+        view.put("messages", conversation.messages().stream().map(message -> Map.of(
+                "messageId", message.messageId(), "author", message.author().name(),
+                "body", message.body(), "createdAt", message.createdAt())).toList());
+        return AdminOpsHttpSupport.envelope(view, request);
     }
 
     @PostMapping("/tickets/{ticketId}/transitions/prepare")
     public Map<String, Object> prepareTransition(
             @PathVariable String ticketId,
             @RequestBody SupportAction action,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             HttpServletRequest request) {
+        SupportTicketService.requireIdempotencyKey(idempotencyKey);
         SupportTicketView ticket = service.get(requirePrincipal(), ticketId);
         requireVerifiedContent(ticket);
         return AdminOpsHttpSupport.envelope(
@@ -206,14 +285,14 @@ public final class SupportController {
         view.put("state", ticket.state().name());
         view.put("priority", ticket.priority().name());
         view.put("slaDueAt", ticket.slaDueAt());
-        view.put("redactionVersion", verified ? "media.ref.v1" : "legacy.metadata.v1");
+        view.put("redactionVersion", ticket.textContent() ? "support.text.v1" : verified ? "media.ref.v1" : "legacy.metadata.v1");
         view.put("slaState", ticket.slaStatus().name());
-        view.put("workflowVersion", verified ? "VERIFIED_CONTENT_V1" : "LEGACY_HASH_ONLY");
+        view.put("workflowVersion", ticket.textContent() ? "TEXT_V1" : verified ? "VERIFIED_CONTENT_V1" : "LEGACY_HASH_ONLY");
         view.put("actionable", verified);
         view.put("attachmentCount", ticket.attachments().size());
         view.put("version", ticket.version());
         if (!verified) {
-            view.put("unavailableReason", "历史工单只有正文指纹、没有可核验的媒体附件，客服看不到问题内容，因此不能分派、回复或关闭。请新建带附件引用的工单。");
+            view.put("unavailableReason", "这张历史工单没有保存问题内容，只能查看，不能回复或关闭。");
         }
         return view;
     }
@@ -225,7 +304,7 @@ public final class SupportController {
     }
 
     private static boolean hasVerifiedContent(SupportTicketView ticket) {
-        return ticket != null && ticket.attachments() != null && !ticket.attachments().isEmpty();
+        return ticket != null && (ticket.textContent() || !ticket.attachments().isEmpty());
     }
 
     private static AdminPrincipal requirePrincipal() {

@@ -653,6 +653,8 @@ class IamAuthenticationController {
         return account.withPermissions(restricted);
     }
 
+    private static final Set<String> SUPPORT_STAFF_PERMISSIONS = Set.of("support.ticket.read", "support.ticket.manage");
+
     private static boolean isLearningPermission(String permission) {
         // P1-LIVE-006: every learner-journey capability prefix must be stripped pre-gate,
         // because gamification/commerce PEPs enforce permission without a consent gate of
@@ -665,7 +667,9 @@ class IamAuthenticationController {
                 // P1-LIVE-012: media perms use the colon form (media:read); strip it too,
                 // or pre-gate tokens would carry read permission without consent.
                 || permission.startsWith("media:")
-                || permission.startsWith("support.") || permission.startsWith("notification."));
+                // Answering tickets is staff work: these two are granted to staff only, who need no adult check.
+                || permission.startsWith("support.") && !SUPPORT_STAFF_PERMISSIONS.contains(permission)
+                || permission.startsWith("notification."));
     }
 
     private ResponseEntity<ApiSuccessEnvelope<AuthTokenResponse>> replayAuth(IdempotencyRecord record,

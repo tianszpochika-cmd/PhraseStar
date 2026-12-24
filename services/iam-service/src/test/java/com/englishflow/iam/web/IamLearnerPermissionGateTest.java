@@ -66,6 +66,20 @@ class IamLearnerPermissionGateTest {
         assertEquals(B12_LEARNER_SCOPES, eligible.permissions());
     }
 
+    /** The administrator never studies, so nothing granted for the console may depend on the learner check. */
+    @Test
+    void platformAdministratorKeepsEveryGrantWithoutTheLearnerCheck() {
+        Instant now = Instant.parse("2026-12-24T00:00:00Z");
+        Set<String> granted = com.englishflow.iam.domain.PlatformAdminGrantService.PERMISSIONS;
+        Set<String> permissions = new java.util.HashSet<>(granted);
+        permissions.add("support.ticket.create");
+        AccountRecord account = new AccountRecord(PrincipalId.random(), "admin@example.com",
+                "$2a$12$learnerGateTestHashValue0123456789", Set.of("learner"), permissions,
+                AccountStatus.ACTIVE, 0, null, now, now);
+
+        assertEquals(granted, IamAuthenticationController.applyLearningEligibilityGate(account, false, false).permissions());
+    }
+
     @Test
     void canonicalNotificationPreferenceScopesAreStrippedUntilGateAndConsentPass() {
         Instant now = Instant.parse("2026-09-25T00:00:00Z");

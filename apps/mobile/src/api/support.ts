@@ -1,4 +1,5 @@
-import type { M1016SupportTicket } from '@englishflow/contracts'
+import type { M1016SupportTicket, SupportConversation, SupportTextTicketRequest } from '@englishflow/contracts'
+import { createClientId } from '../platform/client-id'
 import { mobileApiClient } from './client'
 import type { ClosureBoard, ClosurePrivacy } from '../domain/it7-closure'
 
@@ -25,6 +26,8 @@ export interface MobileSupportTicket {
   slaStatus: string | null
   resolutionCode: string | null
   legacy: boolean
+  /** The learner's own text is kept, so this is a current ticket (ADR-0034). */
+  text?: true
 }
 
 export interface MobileSupportList {
@@ -103,7 +106,8 @@ export function parseLegacySupportTicket(value: unknown): MobileSupportTicket {
   const state = requiredText(source.state, 'legacy state')
   const priority = requiredText(source.priority, 'legacy priority')
   const slaState = optionalText(source.slaState, 'legacy slaState')
-  return { ticketId, categoryCode, state, priority, stateVersion: null, createdAt: null, queueId: null, assigneeRef: null, slaStatus: slaState, resolutionCode: null, legacy: true }
+  return { ticketId, categoryCode, state, priority, stateVersion: null, createdAt: null, queueId: null, assigneeRef: null, slaStatus: slaState, resolutionCode: null, legacy: true,
+    ...(source.workflowVersion === 'TEXT_V1' ? { text: true as const } : {}) }
 }
 
 function parsePrivacy(value: unknown): ClosurePrivacy | undefined {
@@ -181,6 +185,8 @@ export function parseSupportListResponse(raw: unknown): MobileSupportList {
 
 export function parseSupportDetailResponse(raw: unknown): MobileSupportTicket {
   if (!isRecord(raw) || !('data' in raw)) throw new Error('Support detail response is missing data')
+  // The service marks its own shape; anything else must be the full contract ticket.
+  if (isRecord(raw.data) && typeof raw.data.workflowVersion === 'string') return parseLegacySupportTicket(raw.data)
   return parseSupportTicket(raw.data)
 }
 
@@ -212,4 +218,22 @@ export async function readMobileSupportTicket(ticketId: string): Promise<MobileS
 
 export async function listMobileSupportTickets(): Promise<MobileSupportTicket[]> {
   return (await loadMobileSupportDesk()).tickets
+}
+
+const conversation = (response: unknown): SupportConversation => (response as { data: SupportConversation }).data
+const conversationPath = (ticketId: string) => `/support/tickets/${encodeURIComponent(ticketId)}/conversation`
+
+/** The caller keeps the key until the text is accepted, so a retry cannot create a second ticket. */
+export const supportKey = (): string => createClientId('mobile-support')
+
+export async function createTextTicket(request: SupportTextTicketRequest, key: string): Promise<SupportConversation> {
+  return conversation(await mobileApiClient.request('/support/text-tickets', { method: 'POST', data: { ...request }, header: { 'Idempotency-Key': key } }))
+}
+
+export async function readSupportConversation(ticketId: string): Promise<SupportConversation> {
+  return conversation(await mobileApiClient.request(conversationPath(ticketId)))
+}
+
+export async function sendSupportMessage(ticketId: string, message: string, key: string): Promise<SupportConversation> {
+  return conversation(await mobileApiClient.request(conversationPath(ticketId), { method: 'POST', data: { message }, header: { 'Idempotency-Key': key } }))
 }

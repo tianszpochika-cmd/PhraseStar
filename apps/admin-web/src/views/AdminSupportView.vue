@@ -5,10 +5,13 @@ import AdminPageIntro from "../components/AdminPageIntro.vue";
 import { onMounted, ref } from "vue";
 import { AdminApiError } from "../api/client";
 import { ElMessage, ElMessageBox } from "element-plus";
+import type { SupportConversation } from "@englishflow/contracts";
 import {
   getB18SupportTicket,
   listB18SupportTickets,
   prepareSupportTransition,
+  readSupportConversation,
+  replyToSupportTicket,
   transitionSupportTicket,
   type SupportTransitionAction,
 } from "../api/b18-operations";
@@ -36,6 +39,12 @@ const lastError = ref<string | null>(null);
 const detailOpen = ref(false);
 const detailState = ref<"loading" | "ready" | "error">("loading");
 const detail = ref<Row | null>(null);
+const conversation = ref<SupportConversation | null>(null);
+const conversationFailed = ref(false);
+const reply = ref("");
+const replying = ref(false);
+let replyKey = "";
+let replyText = "";
 let detailRequest = 0;
 
 const categories: Record<string, string> = {
@@ -47,7 +56,7 @@ const categories: Record<string, string> = {
   BILLING: "账单权益",
   LEARNING_DATA: "学习数据",
   PRIVACY_REQUEST: "隐私请求",
-  TECHNICAL: "设备问题",
+  TECHNICAL: "使用问题",
   LEGACY_UNMAPPED: "历史分类",
 };
 const priorities: Record<string, string> = {
@@ -88,17 +97,65 @@ async function openDetail(row: Row): Promise<void> {
   if (typeof ticketId !== "string" || !ticketId.trim()) return;
   const request = ++detailRequest;
   detail.value = null;
+  conversation.value = null;
+  conversationFailed.value = false;
+  reply.value = "";
   detailState.value = "loading";
   detailOpen.value = true;
   try {
-    const result = detailData(await getB18SupportTicket(ticketId));
+    // A text ticket's messages come with its current state, so the list row needs no second read.
+    const result = row.workflowVersion === "TEXT_V1" ? row : detailData(await getB18SupportTicket(ticketId));
     if (!result || result.ticketId !== ticketId) throw new Error("INVALID_SUPPORT_DETAIL");
     if (request === detailRequest && detailOpen.value) {
       detail.value = result;
       detailState.value = "ready";
+      if (result.workflowVersion === "TEXT_V1") await openConversation(ticketId, request);
     }
   } catch {
     if (request === detailRequest && detailOpen.value) detailState.value = "error";
+  }
+}
+
+async function openConversation(ticketId: string, request = detailRequest): Promise<void> {
+  try {
+    const next = await readSupportConversation(ticketId);
+    if (request === detailRequest) showConversation(next);
+  } catch {
+    if (request === detailRequest) conversationFailed.value = true;
+  }
+}
+
+function showConversation(next: SupportConversation): void {
+  conversation.value = next;
+  conversationFailed.value = false;
+  updateTicket({ ticketId: next.ticketId, state: next.state, version: next.version });
+}
+
+/** Shows a ticket's new facts in the list and in the open dialog without reading everything again. */
+function updateTicket(changed: Row): void {
+  rows.value = rows.value.map((row) => row.ticketId === changed.ticketId ? labelled({ ...row, ...changed }) : row);
+  if (detail.value?.ticketId === changed.ticketId) detail.value = { ...detail.value, ...changed };
+}
+
+async function sendReply(): Promise<void> {
+  const text = reply.value.trim();
+  const ticketId = conversation.value?.ticketId;
+  if (!text || !ticketId || replying.value) return;
+  if (text !== replyText) { replyText = text; replyKey = `support-reply-${crypto.randomUUID()}`; }
+  const request = detailRequest;
+  replying.value = true;
+  try {
+    const next = await replyToSupportTicket(ticketId, text, replyKey);
+    replyText = "";
+    ElMessage.success("已回复");
+    if (request !== detailRequest) return;
+    reply.value = "";
+    showConversation(next);
+  } catch (error) {
+    ElMessage.error(error instanceof AdminApiError && error.status === 409
+      ? "工单状态已变化，请重新打开后再回复。" : "回复没有发送成功，内容还在，请重试。");
+  } finally {
+    replying.value = false;
   }
 }
 
@@ -129,6 +186,16 @@ function stateFrom(error: unknown): ViewState {
       : "error";
 }
 
+function labelled(row: Row): Row {
+  return {
+    ...row,
+    categoryLabel: label(row.categoryCode, categories),
+    priorityLabel: label(row.priority, priorities),
+    stateLabel: label(row.state, states),
+    slaLabel: label(row.slaState, slaStates),
+  };
+}
+
 const next = ref<string | null>(null);
 let listVersion = 0;
 async function load(more = false): Promise<void> {
@@ -153,13 +220,7 @@ async function load(more = false): Promise<void> {
     const after = meta?.hasMore === true ? String(meta.nextCursor ?? "") : null;
     if (after !== null && (!after || after === cursor)) throw new Error("SUPPORT_CURSOR_INVALID");
     next.value = after;
-    const batch = unwrapRows(result).map((row) => ({
-      ...row,
-      categoryLabel: label(row.categoryCode, categories),
-      priorityLabel: label(row.priority, priorities),
-      stateLabel: label(row.state, states),
-      slaLabel: label(row.slaState, slaStates),
-    }));
+    const batch = unwrapRows(result).map(labelled);
     rows.value = rows.value.concat(batch);
     state.value = rows.value.length ? "ready" : "empty";
   } catch (error) {
@@ -213,24 +274,24 @@ async function act(action: SupportTransitionAction): Promise<void> {
     let token: string | undefined;
     if (action === "RESOLVE" || action === "CLOSE") {
       await ElMessageBox.confirm(
-        `确认对工单 ${ticketId} 执行「${actionLabels[action]}」？此操作需要二次确认。`,
-        "确认操作",
-        { type: "warning" },
+        action === "CLOSE" ? "关闭后双方都不能再回复，需要时可以重开。" : "学员会看到工单已解决，补充说明后会重新处理。",
+        `${actionLabels[action]}？`,
+        { type: "warning", confirmButtonText: "确认", cancelButtonText: "返回" },
       );
       const prepared = await prepareSupportTransition(ticketId, action);
       token = prepared.token;
-      if (!token) throw new Error("未拿到确认令牌，请刷新后重试。");
+      if (!token) throw new Error("SUPPORT_CONFIRMATION_MISSING");
     }
-    await transitionSupportTicket(ticketId, action, token);
-    ElMessage.success(`已${actionLabels[action] ?? action}`);
-    await load();
-    await openDetail({ ticketId });
+    const request = detailRequest;
+    const changed = detailData(await transitionSupportTicket(ticketId, action, token));
+    ElMessage.success(`操作已完成：${actionLabels[action] ?? action}`);
+    if (changed?.ticketId === ticketId) updateTicket(changed);
+    if (changed?.workflowVersion === "TEXT_V1") await openConversation(ticketId, request);
   } catch (error) {
     if (error === "cancel") return;
-    const message = error instanceof AdminApiError
-      ? (error.message || `操作失败（${error.status}）`)
-      : error instanceof Error ? error.message : "操作失败";
-    ElMessage.error(message);
+    const status = error instanceof AdminApiError ? error.status : 0;
+    ElMessage.error(status === 409 ? "工单状态已变化，请刷新后再操作。"
+      : status === 429 ? "操作太频繁，请稍后再试。" : "操作没有完成，请重试。");
     if (error instanceof AdminApiError && error.status === 409) state.value = "recovery";
   } finally {
     actionBusy.value = false;
@@ -272,7 +333,7 @@ onMounted(() => {
       show-icon
     />
     <el-alert
-      title="带可核验媒体附件的工单可以受理、处理与关闭；只有正文指纹、没有附件的历史工单仍只能查看。"
+      title="点开工单可以查看问题、回复学员并更新状态。没有保存问题内容的历史工单只能查看。"
       type="info"
       :closable="false"
       show-icon
@@ -291,7 +352,7 @@ onMounted(() => {
       <template #header><div class="card-header"><span>客服工单</span><el-tag>{{ rows.length }} 条</el-tag></div></template>
       <el-skeleton v-if="state === 'loading'" :rows="4" animated />
       <el-table v-else-if="filtered.length && state === 'ready'" :data="visible" stripe>
-        <el-table-column label="工单引用" min-width="180">
+        <el-table-column label="工单引用" min-width="300">
           <template #default="scope">
             <el-button type="primary" link :aria-label="`查看详情 ${scope.row.ticketId}`" @click="openDetail(scope.row)">
               {{ scope.row.ticketId }}
@@ -299,7 +360,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column label="记录类型" width="112">
-          <template #default>历史工单</template>
+          <template #default="scope">{{ scope.row.workflowVersion === "TEXT_V1" ? "文字工单" : "历史工单" }}</template>
         </el-table-column>
         <el-table-column label="分类" width="140">
           <template #default="scope">{{ label(scope.row.categoryCode, categories) }}</template>
@@ -316,7 +377,7 @@ onMounted(() => {
         <el-table-column label="可处理" width="120">
           <template #default="scope">
             <el-tag v-if="scope.row.actionable === true" type="success" effect="plain">可处理</el-tag>
-            <el-tooltip v-else :content="String(scope.row.unavailableReason || '历史工单缺少可核验附件，不能处理。')" placement="top">
+            <el-tooltip v-else :content="String(scope.row.unavailableReason || '历史工单没有保存问题内容，不能处理。')" placement="top">
               <el-tag type="info" effect="plain">仅查看</el-tag>
             </el-tooltip>
           </template>
@@ -339,7 +400,7 @@ onMounted(() => {
           layout="prev, pager, next"
         /></div
     ></el-card>
-    <el-dialog v-model="detailOpen" title="工单详情" width="min(480px, calc(100vw - 32px))" @closed="detailRequest++">
+    <el-dialog v-model="detailOpen" title="工单详情" width="min(640px, calc(100vw - 32px))" @closed="detailRequest++">
       <el-skeleton v-if="detailState === 'loading'" :rows="5" animated />
       <el-alert v-else-if="detailState === 'error'" title="详情暂时不可用，请返回列表重试。" type="error" :closable="false" show-icon />
       <div v-else-if="detail" class="support-detail">
@@ -351,8 +412,25 @@ onMounted(() => {
           <div class="detail-row"><dt>时效</dt><dd>{{ label(detail.slaState, slaStates) }}</dd></div>
           <div class="detail-row"><dt>截止时间</dt><dd>{{ dateLabel(detail.slaDueAt) }}</dd></div>
         </dl>
-        <p v-if="detail.actionable !== true">{{ detail.unavailableReason || "此历史工单仅保存脱敏元数据，问题内容不可查看，因此不能处理。" }}</p>
-        <p v-else>已核验附件 {{ detail.attachmentCount ?? "若干" }} 个。可按状态推进工单。</p>
+        <p v-if="detail.actionable !== true">{{ detail.unavailableReason || "这张历史工单没有保存问题内容，只能查看。" }}</p>
+        <p v-else-if="detail.workflowVersion !== 'TEXT_V1'">已核验附件 {{ detail.attachmentCount ?? "若干" }} 个。可按状态推进工单。</p>
+        <template v-else>
+          <p v-if="conversationFailed" role="alert">暂时读不到问题内容。<el-button link type="primary" @click="openConversation(String(detail.ticketId))">重试</el-button></p>
+          <el-skeleton v-else-if="!conversation" :rows="3" animated />
+          <template v-else>
+            <ol class="support-messages" aria-label="沟通记录">
+              <li v-for="item in conversation.messages" :key="item.messageId">
+                <strong>{{ item.author === "SUPPORT_AGENT" ? "客服" : "学员" }} <small>{{ dateLabel(item.createdAt) }}</small></strong>
+                <span>{{ item.body }}</span>
+              </li>
+            </ol>
+            <template v-if="conversation.canReply">
+              <el-input v-model="reply" type="textarea" :rows="4" maxlength="2000" show-word-limit aria-label="回复学员" placeholder="回复会直接显示给学员，不要填写内部信息。" />
+              <div class="support-actions"><el-button type="primary" :loading="replying" :disabled="!reply.trim()" @click="sendReply">发送回复</el-button></div>
+            </template>
+            <p v-else-if="session.can('support.ticket.manage')">工单已解决或关闭，重开后才能回复。</p>
+          </template>
+        </template>
         <div v-if="availableActions(detail).length" class="support-actions">
           <el-button
             v-for="action in availableActions(detail)"
@@ -375,5 +453,9 @@ onMounted(() => {
 .support-detail dt { color: var(--admin-muted); }
 .support-detail dd { margin: 0; overflow-wrap: anywhere; }
 .support-detail p { margin: 18px 0 0; color: var(--admin-muted); font-size: 13px; }
+.support-messages { display: grid; gap: 10px; max-height: 320px; margin: 16px 0; padding: 0; overflow-y: auto; list-style: none; }
+.support-messages li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--admin-line-subtle); border-radius: 8px; }
+.support-messages small { color: var(--admin-muted); font-weight: 400; }
+.support-messages span { white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 </style>

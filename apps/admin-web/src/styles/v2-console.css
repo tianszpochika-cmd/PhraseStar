@@ -496,12 +496,12 @@
 .admin-main .el-button {
   border-radius: var(--v2-radius-sm);
 }
-.admin-main .el-button--primary {
+.admin-main .el-button--primary:not(.is-link) {
   background: var(--v2-grad);
   border: 0;
   color: #fff;
 }
-.admin-main .el-button--primary:hover {
+.admin-main .el-button--primary:not(.is-link):hover {
   background: var(--v2-grad);
   border-color: transparent;
   color: #fff;

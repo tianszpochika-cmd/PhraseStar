@@ -5379,6 +5379,41 @@
               "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
               "requestMapping": "/internal/v1/admin-ops/support"
             }
+          },
+          {
+            "projectionId": "support-domain.text-tickets",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/support/text-tickets",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/support/text-tickets",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
+              "requestMapping": "/internal/v1/admin-ops/support"
+            }
+          },
+          {
+            "projectionId": "support-domain.conversation",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/support/tickets/{ticketId}/conversation",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/support/tickets/{ticketId}/conversation",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
+              "requestMapping": "/internal/v1/admin-ops/support"
+            }
           }
         ]
       },
@@ -5434,6 +5469,58 @@
             "targetUriConfig": "gateway.b13.admin-ops-base-url",
             "pathStrategy": "REWRITE_PATH",
             "targetPathTemplate": "/internal/v1/admin-ops/tickets/{ticketId}",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
+              "requestMapping": "/internal/v1/admin-ops"
+            }
+          },
+          {
+            "projectionId": "admin-domain.ticket-conversation",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/ops/tickets/{ticketId}/conversation",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/tickets/{ticketId}/conversation",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
+              "requestMapping": "/internal/v1/admin-ops"
+            }
+          },
+          {
+            "projectionId": "admin-domain.ticket-transition-prepare",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/tickets/{ticketId}/transitions/prepare",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
+              "requestMapping": "/internal/v1/admin-ops"
+            }
+          },
+          {
+            "projectionId": "admin-domain.ticket-transition",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/ops/tickets/{ticketId}/transitions",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/tickets/{ticketId}/transitions",
             "controllerEvidence": {
               "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java",
               "requestMapping": "/internal/v1/admin-ops"

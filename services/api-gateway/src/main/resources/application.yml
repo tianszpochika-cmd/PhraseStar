@@ -130,7 +130,7 @@ gateway:
     # device context, locale negotiation, snapshots and request tracing.
     # If-Match is the plan replan optimistic-lock header. Without it the
     # browser preflight fails and plans:replan never leaves the page.
-    credentialed-allowed-headers: Authorization,Content-Type,Idempotency-Key,If-Match,X-Request-Id,X-Trace-Id,X-Device-Id,X-Client-Version,X-Timezone,X-UI-Locale,X-Content-Locale,X-Snapshot-Id,X-Performance-Level,traceparent,X-Auth-Transport
+    credentialed-allowed-headers: Authorization,Content-Type,Idempotency-Key,X-Confirmation-Token,If-Match,X-Request-Id,X-Trace-Id,X-Device-Id,X-Client-Version,X-Timezone,X-UI-Locale,X-Content-Locale,X-Snapshot-Id,X-Performance-Level,traceparent,X-Auth-Transport
     public-allowed-headers: Content-Type,X-Request-Id,X-Trace-Id,X-UI-Locale,X-Content-Locale,traceparent
     exposed-headers: X-Request-Id,X-Trace-Id,Retry-After
     refresh-cookie-name: ${IAM_REFRESH_COOKIE_NAME:yuxuexing_refresh}
