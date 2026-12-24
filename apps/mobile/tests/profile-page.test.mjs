@@ -1,3 +1,4 @@
+import { firstRelease } from './helpers/first-release.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -111,7 +112,7 @@ module.exports.__fixture = {
   pageTitle, pageSubtitle, goalLabel, goalMeta, uiLocaleLabel, contentLocaleLabel,
   adultStatus, adultNote, initialized, hasLoadedAccount, accountError, retrying,
   navError, activeRow, goalBusy, navBusy, logoutOpen, logoutBusy, logoutError,
-  showLoading, showError, showGuest, showReady, primaryServices, settingsServices,
+  showLoading, showError, showGuest, showReady, primaryServices, visibleServices, settingsServices,
   refreshAccount, retryAccount, showProfile, openLogout, closeLogout, confirmLogout,
   openPath, openGoal, openLogin, onDocumentKeydown, resolvedTheme
 }
@@ -136,6 +137,7 @@ module.exports.__fixture = {
         '../../auth/i18n': { authT },
         '../../platform/experience': { mobileT, useMobileExperience: () => ({ experienceStyle: {}, experienceMotion: 'on' }) },
         '../../platform/v2-foundation': { mobileI18n: { formatNumber: (value) => new Intl.NumberFormat('en-US').format(value) }, mobileThemeController },
+        '../../domain/first-release': firstRelease,
         '../../platform/uni-runtime': { openUniPage: (url) => { calls.pages.push(url); return behaviors.open(url) } },
         '../../stores/learner-content': { useLearnerContentStore: () => store },
         '../../stores/session': { useSessionStore: () => session },
@@ -497,6 +499,7 @@ test('profile service rows keep every existing entry and guard double navigation
       '/pages/settings/settings',
       '/pages/support/support',
     ])
+    assert.deepEqual(page.fixture.visibleServices.map((row) => row.key), ['report', 'commerce', 'today', 'offline', 'platform'])
 
     const pending = deferred()
     page.behaviors.open = async (url) => { if (url.includes('b10-report')) await pending.promise }

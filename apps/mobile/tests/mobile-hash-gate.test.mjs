@@ -1,3 +1,4 @@
+import { firstRelease } from './helpers/first-release.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -43,6 +44,7 @@ function harness(session, content) {
     '../stores/pinia': { pinia: {} },
     '../stores/learner-content': { useLearnerContentStore: () => content },
     '../stores/session': { useSessionStore: () => session },
+    '../domain/first-release': firstRelease,
     '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
   })
   return { navigation, opened, relaunched, listeners, handlers, notices }
@@ -154,4 +156,15 @@ test('same-route checks share one request and a temporary outage leaves the curr
   assert.equal(await navigation.revalidateMobileAccess(route), true)
   assert.equal(requests, 2)
   assert.equal(resumeReads, 1)
+})
+
+test('a typed address of a held-back feature is replaced by its notice', async () => {
+  const done = { adultGate: 'PASSED', adultLearningAccess: 'ELIGIBLE', consent: { readable: true, accepted: true, unsatisfiedPurposes: [] }, target: { readable: true, saved: true, goal: 'ZERO_BASIS', quota: 15 } }
+  const identity = { subject: 'learner-1', revision: 1 }
+  const ready = session({ isLearningReady: true, identityRevision: 1, getMobileApiIdentity: () => identity })
+  const { navigation, relaunched } = harness(ready, { loadOnboardingResume: async () => done, accountStatus: 'ready' })
+  window.location.hash = '#/pages/b4-games/b4-games'
+  assert.equal(await navigation.ensureMobilePageAccess('/pages/b4-games/b4-games'), false)
+  assert.deepEqual(relaunched, ['/pages/not-open/not-open?feature=games'])
+  assert.equal(await navigation.ensureMobilePageAccess('/pages/today/today'), true)
 })

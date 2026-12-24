@@ -1,4 +1,6 @@
+import { isHeldBack, type HeldFeature } from '@englishflow/i18n/first-release'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import type { Component } from 'vue'
 import { pinia } from '../stores/pinia'
 import { useSessionStore } from '../stores/session'
 import { useLearnerContentStore } from '../stores/learner-content'
@@ -13,6 +15,14 @@ declare module 'vue-router' {
     title?: string
     requiresAdultGate?: boolean
   }
+}
+
+type PageLoader = () => Promise<{ default: Component }>
+/** Features outside the first release keep their address and explain themselves (ADR-0032). */
+function firstRelease(feature: HeldFeature, page: PageLoader): { component: PageLoader; props: Record<string, string> } {
+  return isHeldBack(feature)
+    ? { component: () => import('../pages/NotOpenPage.vue'), props: { feature } }
+    : { component: page, props: {} }
 }
 
 export const routes: RouteRecordRaw[] = [
@@ -141,19 +151,19 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/writing',
     name: 'b3-writing',
-    component: () => import('../pages/B3WritingPage.vue'),
+    ...firstRelease('writing', () => import('../pages/B3WritingPage.vue')),
     meta: { requiresAuth: true, shell: true, title: '写作规则评测' },
   },
   {
     path: '/writing/practice',
     name: 'writing-practice',
-    component: () => import('../pages/B3WritingPage.vue'),
+    ...firstRelease('writing', () => import('../pages/B3WritingPage.vue')),
     meta: { requiresAuth: true, shell: true, title: '规则写作练习' },
   },
   {
     path: '/listening',
     name: 'b3-listening',
-    component: () => import('../pages/B11ListeningPage.vue'),
+    ...firstRelease('listening', () => import('../pages/B11ListeningPage.vue')),
     alias: ['/courses/listening', '/practice/listening', '/reports/listening', '/clips'],
     meta: { requiresAuth: true, shell: true, title: '听力精练' },
   },
@@ -173,14 +183,14 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/speaking',
     name: 'b3-speaking',
-    component: () => import('../pages/B11SpeakingPage.vue'),
+    ...firstRelease('speaking', () => import('../pages/B11SpeakingPage.vue')),
     alias: ['/courses/speaking', '/phonetics', '/recording', '/practice/shadowing'],
     meta: { requiresAuth: true, shell: true, title: '口语自练' },
   },
   {
     path: '/world',
     name: 'world',
-    component: () => import('../pages/B4WorldPage.vue'),
+    ...firstRelease('growth', () => import('../pages/B4WorldPage.vue')),
     meta: { requiresAuth: true, shell: true, title: '世界' },
   },
   // Kept as a compatibility URL for old bookmarks. The visible first-run
@@ -190,7 +200,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/commerce',
     name: 'commerce',
-    component: () => import('../pages/B5CommercePage.vue'),
+    ...firstRelease('membership', () => import('../pages/B5CommercePage.vue')),
     meta: { requiresAuth: true, shell: true, title: '学习权益' },
   },
   {

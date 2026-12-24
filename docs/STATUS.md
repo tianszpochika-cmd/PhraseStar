@@ -6,7 +6,7 @@
 
 | 项目 | 状态 | 依据 |
 |---|---|---|
-| 代码 | 以 `origin/dev` 最新提交为准。`837f6890` 的 CI 全部通过（2026-12-13）。之后整理了文档，按定稿改造了官网，并把定级改为做完再讲解，这部分只做过本地检查，等推送后看 CI | [CI 记录](https://github.com/tianszpochika-cmd/PhraseStar/actions/workflows/ci.yml?query=branch%3Adev) |
+| 代码 | 以 `origin/dev` 最新提交为准。`837f6890` 的 CI 全部通过（2026-12-13）。之后整理了文档，按定稿改造了官网，把定级改为做完再讲解，收起了首发之外的入口，这部分只做过本地检查，等推送后看 CI | [CI 记录](https://github.com/tianszpochika-cmd/PhraseStar/actions/workflows/ci.yml?query=branch%3Adev) |
 | 设计 | 四端全部定稿，官网代码已按定稿改造（2026-12-24） | [设计定稿基线](06-design/design-baseline-2026-12-24.md) |
 | R1 开发卡 | 115/115 于 2026-10-11 签收，只对 `7a6ac0a2` 有效 | [签收账](takeover/LUNA-SIGNOFF.md) |
 | 业务测试 | 90 个场景：首轮通过 62，修复后复验通过 13，剩 15 | [剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md) |
@@ -19,16 +19,16 @@
 
 **开发**，按顺序做，完成一项就更新本页：
 
-1. **核对首发入口。** 官网已完成，剩学员 Web 和移动端。听力、口语、写作、游戏、考试训练、会员和支付的入口关闭或如实说明，范围见 [mvp-scope](../requirements/mvp-scope.md)。
-2. **第四步 C：处理剩余 15 个场景。** 见[剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md)。
-3. **第五步：完整复测。** 在同一提交上重跑 90 个场景，部署到独立测试环境，由团队走一遍验收清单。
-4. **人工验收，然后小范围试学。**
+1. **第四步 C：处理剩余 15 个场景。** 见[剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md)。
+2. **第五步：完整复测。** 在同一提交上重跑 90 个场景，部署到独立测试环境，由团队走一遍验收清单。
+3. **人工验收，然后小范围试学。**
 
 **内容**，与开发同时进行：备好两周的学习内容和正式定级题，见[首发内容准备](04-content/first-release-content-plan.md)。没有内容不能开始试学。
 
 ## 已知限制
 
-- 听力、口语、写作、支付未开放。
+- 听力、口语、写作、学习世界（游戏、自习室、形象）和会员未开放，统一由 `packages/i18n/src/first-release.ts` 控制。要开放某一项，从里面的 `CLOSED` 删掉它，再逐页检查。
+- 学员还不能提交带正文的客服工单（T74），客服页的说明也偏内部用语，处理 T74 时一起改。
 - 跨服务事件默认关闭（`ASSESSMENT_EVENT_RELAY_ENABLED`、`LEARNING_ASSESSMENT_CONSUMER_ENABLED`）。隔离副本只验证过单题链路，197 条历史事件未投递。
 - 错题的 1 天和 7 天复测时间只在 assessment-service 计算，未找到提醒学员的实现。
 - 官网只用模拟的公开数据检查过，未与真实网关联调，也未在真机上看过。条款正文和备案信息待补。

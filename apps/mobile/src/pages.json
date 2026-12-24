@@ -92,6 +92,20 @@
       }
     },
     {
+      "path": "pages/growth/growth",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "成长"
+      }
+    },
+    {
+      "path": "pages/not-open/not-open",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "暂未开放"
+      }
+    },
+    {
       "path": "pages/world/world",
       "style": {
         "navigationStyle": "custom",
@@ -251,7 +265,7 @@
         "selectedIconPath": "static/navigation/practice-active.png"
       },
       {
-        "pagePath": "pages/world/world",
+        "pagePath": "pages/growth/growth",
         "text": "成长",
         "iconPath": "static/navigation/world.png",
         "selectedIconPath": "static/navigation/world-active.png"

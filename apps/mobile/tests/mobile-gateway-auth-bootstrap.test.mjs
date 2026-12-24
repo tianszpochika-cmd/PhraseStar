@@ -1,3 +1,4 @@
+import { firstRelease } from './helpers/first-release.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -107,6 +108,7 @@ test('device management remains reachable with an authenticated IAM session befo
   const navigation = load('src/auth/navigation.ts', {
     '../api/client': { setMobileApiErrorHandler: () => {} },
     './gateway-auth': { safeMobileReturnTo: (value) => value },
+    '../domain/first-release': firstRelease,
     '../platform/experience': { mobileT: (key) => key },
     '../platform/uni-runtime': {
       getUniRuntime: () => { throw new Error('Device route must not redirect to onboarding') },

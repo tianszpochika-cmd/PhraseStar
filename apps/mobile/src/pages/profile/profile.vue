@@ -7,6 +7,7 @@ import { ensureMobilePageAccess } from '../../auth/navigation'
 import { authT } from '../../auth/i18n'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n, mobileThemeController } from '../../platform/v2-foundation'
+import { notOpenPagePath } from '../../domain/first-release'
 import { openUniPage } from '../../platform/uni-runtime'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useSessionStore } from '../../stores/session'
@@ -133,6 +134,8 @@ const primaryServices: readonly ServiceRow[] = [
   { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', descKey: 'profile.offlineDesc', icon: 'inbox', tone: 'neutral' },
   { key: 'platform', path: '/pages/b6-platform/b6-platform', titleKey: 'pages.b6-platform.short', descKey: 'profile.platformDesc', icon: 'grid', tone: 'neutral' },
 ]
+/** Entries for features outside the first release stay registered but are not listed. */
+const visibleServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
 const settingsServices: readonly ServiceRow[] = [
   { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', descKey: 'profile.settingsDesc', iconSrc: iconSettings, tone: 'neutral' },
   { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', descKey: 'profile.helpDesc', iconSrc: iconHelp, tone: 'neutral' },
@@ -426,7 +429,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
               <text class="profile-card-title" role="heading" aria-level="2">{{ mobileT('profileLinks') }}</text>
             </view>
             <view class="profile-rows">
-              <button v-for="row in primaryServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
+              <button v-for="row in visibleServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
                 <view class="profile-tile" :class="`profile-tile--${row.tone}`" aria-hidden="true">
                   <image v-if="row.iconSrc" class="profile-row-icon" :src="row.iconSrc" mode="aspectFit" />
                   <AppIcon v-else :name="row.icon ?? 'me'" :size="22" />

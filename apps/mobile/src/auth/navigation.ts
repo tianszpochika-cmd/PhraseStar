@@ -1,6 +1,7 @@
 import { setMobileApiErrorHandler } from '../api/client'
 import { safeMobileReturnTo } from './gateway-auth'
 import { selectOnboardingResumeStep } from '../domain/onboarding-resume'
+import { notOpenPagePath } from '../domain/first-release'
 import { mobileT } from '../platform/experience'
 import { getUniRuntime, openUniPage, type UniRuntime } from '../platform/uni-runtime'
 import { pinia } from '../stores/pinia'
@@ -196,7 +197,12 @@ function interceptNavigation(options: RouteOptions): false | RouteOptions {
     void resolveBlockedNavigation(target)
     return false
   }
-  if (session.isAuthenticated && (!isMobileLearningPath(target) || session.isLearningReady)) return options
+  if (session.isAuthenticated && (!isMobileLearningPath(target) || session.isLearningReady)) {
+    const notOpen = notOpenPagePath(target)
+    if (!notOpen) return options
+    void openUniPage(notOpen)
+    return false
+  }
   void resolveBlockedNavigation(target)
   return false
 }
@@ -278,6 +284,12 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
   }
   if (isMobileLearningPath(normalized) && !await hydrateContentLocale()) {
     if (!session.isAuthenticated) showLogin(normalized)
+    return false
+  }
+  const notOpen = notOpenPagePath(normalized)
+  if (notOpen) {
+    // A typed address or an old bookmark. Replace it so that Back does not return here.
+    if (currentMobilePagePath() === normalized) relaunchOrNavigate(notOpen)
     return false
   }
   return true

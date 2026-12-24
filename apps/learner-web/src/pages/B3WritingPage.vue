@@ -35,8 +35,6 @@ function submitCorrection(): void { void store.submitCurrentProofreading(correct
 <template>
   <section class="b10-page v2-page v2-page--b3writing" :data-performance="store.performanceLevel" aria-labelledby="writing-title">
     <ExperienceHeader class="v2-b3writing-head" page="Writing" icon="pen" title-id="writing-title" />
-    <p data-closed-practice role="status" class="v2-b3writing-closed"><strong>写作练习</strong><span data-coming-soon style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:#d97706;font-size:12px;font-weight:700;vertical-align:middle">即将开放</span><span data-closed-reason style="display:block;margin-top:4px;opacity:.8">作文批改服务尚未接入，现在提交只能得到占位分数，不能作为真实反馈。</span></p>
-    <a data-closed-back href="/today" class="v2-b3writing-back">回到可用学习</a>
     <B10StatePanel class="v2-b3writing-state" v-if="store.writingStatus !== 'ready' || store.writingMessage" :status="store.writingStatus" :message="store.writingMessage" module-label="写作" :performance-level="store.performanceLevel" @retry="retry" @performance="performance" />
     <div class="v2-b3writing-body"><div class="v2-b3writing-main">
     <section v-if="prompt" class="writing-layout v2-b3writing-layout">
@@ -61,8 +59,6 @@ function submitCorrection(): void { void store.submitCurrentProofreading(correct
 .v2-page--b3writing .v2-b3writing-main{display:grid;gap:var(--v2-space-5);min-width:0}
 .v2-page--b3writing .v2-b3writing-head{min-width:0}
 .v2-page--b3writing .v2-b3writing-state{min-width:0}
-.v2-page--b3writing .v2-b3writing-closed{margin:0;padding:var(--v2-space-3) var(--v2-space-4);border-radius:var(--v2-radius-md);background:var(--v2-soft);color:var(--v2-mut);font-size:var(--v2-text-sm);line-height:1.6}
-.v2-page--b3writing .v2-b3writing-back{width:max-content;color:var(--v2-brand);font-size:var(--v2-text-sm);font-weight:600}
 .v2-page--b3writing .v2-b3writing-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--v2-space-5);align-items:start}
 .v2-page--b3writing .v2-b3writing-prompt,.v2-page--b3writing .v2-b3writing-answer,.v2-page--b3writing .v2-b3writing-empty,.v2-page--b3writing .v2-b3writing-tips{background:var(--v2-card);border:1px solid var(--v2-line);border-radius:var(--v2-radius-lg);box-shadow:var(--v2-shadow);padding:var(--v2-space-6);min-width:0}
 .v2-page--b3writing .v2-b3writing-prompt{display:grid;gap:var(--v2-space-3);align-content:start}

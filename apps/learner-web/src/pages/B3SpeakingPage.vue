@@ -270,8 +270,6 @@ async function advanceRoleplay(choiceCode?: string): Promise<void> {
 <template>
   <section class="b3-page v2-page v2-page--b3speaking">
     <ExperienceHeader page="Speaking" icon="mic" title-id="speaking-title" />
-    <p data-closed-practice role="status"><strong>跟读练习</strong><span data-coming-soon style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:#d97706;font-size:12px;font-weight:700;vertical-align:middle">即将开放</span><span data-closed-reason style="display:block;margin-top:4px;opacity:.8">跟读需要录音上传和发音评分服务，目前尚未接入，无法给出真实评分。</span></p>
-    <a data-closed-back href="/today">回到可用学习</a>
     <div v-if="store.status === 'loading'" class="panel">
       正在读取 48 个音标条目…
     </div>
@@ -683,8 +681,6 @@ async function advanceRoleplay(choiceCode?: string): Promise<void> {
  * 选择器全部以 .v2-page--b3speaking 开头；颜色只用 --v2-* tokens，不写死色值以适配暗色。 */
 .v2-page--b3speaking.v2-page{background:var(--v2-bg);color:var(--v2-ink);font-family:var(--v2-font);display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--v2-space-5);align-items:start}
 .v2-page--b3speaking .experience-heading{grid-column:1/-1;min-width:0}
-.v2-page--b3speaking [data-closed-practice]{grid-column:1/-1;margin:0;padding:var(--v2-space-3) var(--v2-space-4);border-radius:var(--v2-radius-md);background:var(--v2-soft);color:var(--v2-mut);font-size:var(--v2-text-sm);line-height:1.6}
-.v2-page--b3speaking [data-closed-back]{grid-column:1/-1;width:max-content;color:var(--v2-brand);font-size:var(--v2-text-sm);font-weight:600}
 .v2-page--b3speaking .v2-b3speaking-main{grid-column:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:var(--v2-space-5);min-width:0}
 .v2-page--b3speaking > .panel{grid-column:1;min-width:0}
 .v2-page--b3speaking .panel,.v2-page--b3speaking .roleplay-panel,.v2-page--b3speaking .v2-b3speaking-rail{background:var(--v2-card);border:1px solid var(--v2-line);border-radius:var(--v2-radius-lg);box-shadow:var(--v2-shadow);padding:var(--v2-space-6);min-width:0}
@@ -742,5 +738,5 @@ async function advanceRoleplay(choiceCode?: string): Promise<void> {
 .v2-page--b3speaking input[type="range"]{width:100%;accent-color:var(--v2-brand)}
 .v2-page--b3speaking button:focus-visible,.v2-page--b3speaking a:focus-visible,.v2-page--b3speaking input:focus-visible{outline:2px solid var(--v2-brand);outline-offset:2px}
 @media(max-width:1190px){.v2-page--b3speaking.v2-page{grid-template-columns:minmax(0,1fr) 250px}.v2-page--b3speaking .v2-b3speaking-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:900px){.v2-page--b3speaking.v2-page{grid-template-columns:1fr}.v2-page--b3speaking .experience-heading,.v2-page--b3speaking [data-closed-practice],.v2-page--b3speaking [data-closed-back],.v2-page--b3speaking .v2-b3speaking-main,.v2-page--b3speaking > .panel,.v2-page--b3speaking .roleplay-panel{grid-column:1}.v2-page--b3speaking .v2-b3speaking-main{grid-template-columns:1fr}.v2-page--b3speaking .v2-b3speaking-rail{grid-column:1;grid-row:auto;position:static}.v2-page--b3speaking .panel-head{flex-direction:column;align-items:flex-start}}
+@media(max-width:900px){.v2-page--b3speaking.v2-page{grid-template-columns:1fr}.v2-page--b3speaking .experience-heading,.v2-page--b3speaking .v2-b3speaking-main,.v2-page--b3speaking > .panel,.v2-page--b3speaking .roleplay-panel{grid-column:1}.v2-page--b3speaking .v2-b3speaking-main{grid-template-columns:1fr}.v2-page--b3speaking .v2-b3speaking-rail{grid-column:1;grid-row:auto;position:static}.v2-page--b3speaking .panel-head{flex-direction:column;align-items:flex-start}}
 </style>
