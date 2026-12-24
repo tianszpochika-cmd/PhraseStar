@@ -290,6 +290,22 @@ class ContentReleaseStudioTest {
         assertTrue(String.valueOf(data(boundary).get("message")).contains("对象字节还没有接上"));
     }
 
+    @Test
+    void learnersCannotRunAnyReleaseDeskCommand() {
+        for (String command : List.of("RELEASE_B3", "RELEASE_MODE", "RELEASE_DASHBOARD", "RELEASE_MEDIA", "RELEASE_FINGERPRINT")) {
+            assertEquals(403, studio.handle(learner(), command, "it6-guard", Map.of()).status(), command);
+        }
+    }
+
+    @Test
+    void historicalRosterComesFromThePackagedMigrationOnly() {
+        ContentReleaseStudio.Stored roster = studio.handle(editor(), "RELEASE_B3", "b3-ledger",
+                Map.of("migrationPath", "/etc/hosts"));
+        assertEquals(115, data(roster).get("listedCount"));
+        assertEquals(true, data(roster).get("rosterMatches113Plus2"));
+        assertEquals(false, data(roster).get("mutated"));
+    }
+
     private ContentReleaseStudio.Stored createReadyDraft(String code) {
         return studio.handle(editor(), "RELEASE_CREATE", code, Map.of("title", "第一课", "idempotencyKey", code + "-create"));
     }

@@ -40,6 +40,17 @@ class PasswordAccountConcurrencySecurityTest {
     private static final String RESET_PASSWORD = "Reset password 2026!";
 
     @Test
+    void registeringAnIdentifierWithInnerWhitespaceIsAnInvalidRequest() {
+        PasswordAccountService service = new PasswordAccountService(new InMemoryAccountStore(),
+                new BCryptPasswordEncoder(12), decision -> { }, CLOCK, new IamServiceProperties());
+        com.englishflow.iam.domain.IamPolicyException rejected = org.junit.jupiter.api.Assertions.assertThrows(
+                com.englishflow.iam.domain.IamPolicyException.class,
+                () -> service.register("a b@example.com", CURRENT_PASSWORD, null));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                com.englishflow.iam.domain.IamDecisionCode.INVALID_REQUEST, rejected.code());
+    }
+
+    @Test
     void missingDisabledAndNormalFailuresEachRunOneValidCost12BcryptCheck() {
         RecordingPasswordEncoder encoder = new RecordingPasswordEncoder();
         InMemoryAccountStore store = new InMemoryAccountStore();

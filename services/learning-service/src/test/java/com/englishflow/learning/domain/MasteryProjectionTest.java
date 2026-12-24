@@ -148,4 +148,19 @@ class MasteryProjectionTest {
         MasteryProjection p = MasteryProjection.empty(SCOPE, LearningItemType.GRAMMAR, 71001, NOW);
         assertThatThrownBy(() -> p.apply(null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    void lateOlderEvidenceDoesNotRollBackTheNewestStageOrTime() {
+        MasteryProjection newest = MasteryProjection.empty(SCOPE, LearningItemType.GRAMMAR, 71001, NOW)
+                .apply(at("ev-00000000000011", VerificationStage.D7, NOW.plusSeconds(600))).projection();
+        MasteryProjection late = newest.apply(at("ev-00000000000012", VerificationStage.D0, NOW)).projection();
+        assertThat(late.attemptCount()).isEqualTo(2);
+        assertThat(late.lastEvidenceAt()).isEqualTo(NOW.plusSeconds(600));
+        assertThat(late.verificationStage()).isEqualTo(VerificationStage.D7);
+    }
+
+    private static MasteryEvidence at(String id, VerificationStage stage, java.time.Instant observedAt) {
+        return new MasteryEvidence(id, SCOPE, LearningItemType.GRAMMAR, 71001, 8001, true, 100,
+                "assessment.answer_scored", "assessment.rule.v1", stage, observedAt);
+    }
 }

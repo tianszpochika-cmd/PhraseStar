@@ -4,6 +4,7 @@ import com.englishflow.content.domain.ContentActor;
 import com.englishflow.content.domain.ContentOperationException;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,6 +32,7 @@ public class ContentReleaseStudio {
 
     public static final String HISTORICAL_LABEL = "113+2";
     private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
+    private static final String B3_ROSTER = "/db/migration/V23__unpublish_unbound_legacy_content.sql";
     private static final Pattern B3_EXPERIENCE = Pattern.compile("\\('b3-[^']+'");
 
     private final Object guard = new Object();
@@ -55,6 +57,10 @@ public class ContentReleaseStudio {
     }
 
     public Stored handle(ContentActor actor, String command, String contentCode, Map<String, Object> input) {
+        // Every release-desk command is staff-only, the read-only ones included.
+        if (!(actor.canEdit() || actor.canReviewFirst() || actor.canReviewFinal() || actor.canPublish())) {
+            return denied();
+        }
         synchronized (guard) {
             if ("RELEASE_FINGERPRINT".equals(command)) {
                 return ok(Map.of("fingerprint", fingerprint()));
@@ -244,13 +250,20 @@ public class ContentReleaseStudio {
     }
 
     public static Map<String, Object> historicalB3(Path migration, boolean libraryHasPublishedTargets) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("historicalLabel", HISTORICAL_LABEL);
-        body.put("mutated", false);
         String text;
         try {
             text = Files.readString(migration, StandardCharsets.UTF_8);
         } catch (IOException exception) {
+            text = null;
+        }
+        return historicalB3(text, libraryHasPublishedTargets);
+    }
+
+    private static Map<String, Object> historicalB3(String text, boolean libraryHasPublishedTargets) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("historicalLabel", HISTORICAL_LABEL);
+        body.put("mutated", false);
+        if (text == null) {
             body.put("status", "ROSTER_UNREADABLE");
             body.put("experienceCount", 0);
             body.put("listedCount", 0);
@@ -676,11 +689,15 @@ public class ContentReleaseStudio {
         return ok(data);
     }
 
+    /** The roster is the packaged migration. A caller never chooses which file the server reads. */
     private Stored b3(Map<String, Object> input) {
-        Path path = Path.of(text(input.get("migrationPath")).isBlank()
-                ? "src/main/resources/db/migration/V23__unpublish_unbound_legacy_content.sql"
-                : text(input.get("migrationPath")));
-        return ok(historicalB3(path, bool(input.get("libraryHasPublishedTargets"))));
+        String text = null;
+        try (InputStream source = ContentReleaseStudio.class.getResourceAsStream(B3_ROSTER)) {
+            if (source != null) text = new String(source.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            text = null;
+        }
+        return ok(historicalB3(text, bool(input.get("libraryHasPublishedTargets"))));
     }
 
     private Map<String, Object> metric(String code, String caliber, String probe, int measured) {

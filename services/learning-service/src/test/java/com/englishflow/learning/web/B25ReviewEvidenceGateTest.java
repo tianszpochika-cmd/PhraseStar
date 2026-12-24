@@ -112,6 +112,27 @@ class B25ReviewEvidenceGateTest {
     }
 
     @Test
+    void wrongDailyAnswerIsCountedOnceAfterItsMistakeIsProjected() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(jdbc);
+        LocalDateTime at = LocalDateTime.parse("2026-09-23T04:00:00");
+        String wrong = "aatm_" + "a".repeat(32);
+        when(jdbc.queryForList(contains("source_attempt_id"), eq("platform"), eq("learner-srs-test")))
+                .thenReturn(List.of(
+                        Map.of("interaction_id", 1, "action_code", "VERIFIED_PRACTICE", "activity_kind", "NEW",
+                                "created_at", at, "source_attempt_id", wrong, "correct_value", "false"),
+                        Map.of("interaction_id", 2, "action_code", "VERIFIED_PRACTICE", "activity_kind", "NEW",
+                                "created_at", at, "source_attempt_id", "aatm_" + "b".repeat(32), "correct_value", "true"),
+                        Map.of("interaction_id", 3, "action_code", "ASSESSMENT_ZERO",
+                                "created_at", at, "source_attempt_id", wrong, "correct_value", "false")));
+
+        Map<?, ?> period = (Map<?, ?>) controller.dailyReport(
+                learner(List.of("learning.progress.read")), "2026-09-23").get("period");
+        assertEquals(2, period.get("newItems"));
+        assertEquals(50, period.get("accuracy"));
+    }
+
+    @Test
     void bothPeriodsCountCompletedReadingOnceAndKeepUnrelatedMistakes() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         VerifiedPracticeUpstreams assessment = mock(VerifiedPracticeUpstreams.class);
