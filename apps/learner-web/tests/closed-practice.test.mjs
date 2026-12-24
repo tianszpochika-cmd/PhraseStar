@@ -20,17 +20,14 @@ const web = load('apps/learner-web/src/domain/closed-practice.ts')
 const mobile = load('apps/mobile/src/domain/closed-practice.ts')
 
 for (const [name, api] of [['web', web], ['mobile', mobile]]) {
-  test(`${name} hides a play control without audio and names closed skills`, () => {
+  test(`${name} hides a play control without audio`, () => {
     assert.equal(api.vocabPlayable(null), false)
     assert.equal(api.vocabPlayable('  '), false)
     assert.equal(api.vocabPlayable('https://cdn.example/a.mp3'), true)
-    assert.equal(api.closedPracticeCopy('listening'), '听力练习即将开放：音频素材尚未上传到媒体库，播放地址无法签发；素材上线后即可在这里播放并听写')
-    assert.equal(api.closedPracticeCopy('speaking'), '跟读练习即将开放：跟读需要录音上传和发音评分服务，目前尚未接入，无法给出真实评分')
-    assert.equal(api.closedPracticeCopy('writing'), '写作练习即将开放：作文批改服务尚未接入，现在提交只能得到占位分数，不能作为真实反馈')
   })
 }
 
-test('main navigation drops closed skills and old pages explain how to leave', () => {
+test('main navigation drops closed skills and mobile pages explain how to leave', () => {
   const shell = readFileSync(resolve('apps/learner-web/src/layouts/AppShell.vue'), 'utf8')
   const home = readFileSync(resolve('apps/learner-web/src/pages/HomePage.vue'), 'utf8')
   const grid = readFileSync(resolve('apps/mobile/src/components/MobileFeatureGrid.vue'), 'utf8')
@@ -45,17 +42,6 @@ test('main navigation drops closed skills and old pages explain how to leave', (
   assert.doesNotMatch(grid, /b3-writing/)
   assert.doesNotMatch(learn, /b11-listening/)
   assert.doesNotMatch(learn, /b11-speaking/)
-  for (const path of [
-    'apps/learner-web/src/pages/B3ListeningPage.vue',
-    'apps/learner-web/src/pages/B3SpeakingPage.vue',
-    'apps/learner-web/src/pages/B3WritingPage.vue',
-  ]) {
-    const source = readFileSync(resolve(path), 'utf8')
-    assert.match(source, /data-closed-practice/)
-    assert.match(source, /data-closed-back/)
-    assert.match(source, /data-coming-soon[^>]*>即将开放</)
-    assert.match(source, /data-closed-reason/)
-  }
   const notice = readFileSync(resolve('apps/mobile/src/components/MobileClosedPracticeNotice.vue'), 'utf8')
   assert.match(notice, /data-closed-practice/)
   assert.match(notice, /data-closed-back/)

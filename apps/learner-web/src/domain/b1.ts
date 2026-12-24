@@ -1,20 +1,17 @@
 export const B1_STORAGE_KEY = 'yx.b1.learner-web.v1'
 
 export const targetGoals = [
-  { value: 'ZERO_BASIS', label: '成人零基础', description: '从发音、核心词和短句开始建立基础。' },
-  { value: 'CET_4_6', label: '四六级备考', description: '围绕词汇、听力与真题节奏推进。' },
-  { value: 'POSTGRADUATE', label: '考研英语', description: '强化长难句、阅读和高频表达。' },
-  { value: 'WORKPLACE_DAILY', label: '职场与日常', description: '优先处理会话、场景和邮件表达。' },
+  { value: 'ZERO_BASIS', label: '成人零基础', description: '从核心词、短句和简单阅读开始。' },
+  { value: 'CET_4_6', label: '四六级备考', description: '先练词汇、语法和阅读，听力和写作之后开放。' },
+  { value: 'POSTGRADUATE', label: '考研英语', description: '先练长难句、阅读和高频表达，写作之后开放。' },
+  { value: 'WORKPLACE_DAILY', label: '职场与日常', description: '先练工作和日常场景里的词句，口语之后开放。' },
 ] as const
 
 export type TargetGoal = (typeof targetGoals)[number]['value']
 
 export const subTags = [
-  { value: 'PRONUNCIATION', label: '发音矫正' },
   { value: 'VOCABULARY', label: '核心词汇' },
   { value: 'READING', label: '阅读提升' },
-  { value: 'LISTENING', label: '听力精听' },
-  { value: 'SPEAKING', label: '口语自练' },
   { value: 'TRAVEL', label: '旅游出行' },
   { value: 'EMAIL', label: '外企邮件' },
 ] as const

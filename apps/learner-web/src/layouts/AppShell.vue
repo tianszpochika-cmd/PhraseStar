@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isHeldBack } from '@englishflow/i18n/first-release'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import StudyEntry from '../components/StudyEntry.vue'
@@ -25,10 +26,12 @@ const practices: Link[] = [
   { name: 'b3-grammar', key: 'grammar', icon: 'spark' },
   { name: 'b2-practice', key: 'practice', icon: 'check' },
 ]
+const report: Link = { name: 'b2-report', key: 'report', icon: 'chart' }
+const plan: Link = { name: 'plan-map', key: 'plan', icon: 'route' }
 const growth: Link[] = [
-  { name: 'world', key: 'world', icon: 'globe' }, { name: 'b2-report', key: 'report', icon: 'chart' },
+  ...(isHeldBack('growth') ? [] : [{ name: 'world', key: 'world', icon: 'globe' } satisfies Link]), report,
   { name: 'mistakes', key: 'mistakes', icon: 'bookmark' }, { name: 'mastery', key: 'mastery', icon: 'star' },
-  { name: 'plan-map', key: 'plan', icon: 'route' },
+  plan,
 ]
 const account: Link[] = [
   { name: 'settings', key: 'settings', icon: 'settings', params: { section: 'profile' } },
@@ -105,7 +108,7 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
           <img src="/r5/logo.png" width="44" height="44" alt=""><strong>{{ t('brand') }}<small>PhraseStar</small></strong>
         </RouterLink>
         <nav v-if="!isRestricted" class="r5-nav" :aria-label="t('learnGroup')">
-          <RouterLink v-for="item in [primary[0],primary[2],practices[3],growth[1],growth[4]]" :key="item.name" :to="{name:item.name}" :aria-current="active(item)?'page':undefined">{{ t(item.key) }}</RouterLink>
+          <RouterLink v-for="item in [primary[0],primary[2],practices[3],report,plan]" :key="item.name" :to="{name:item.name}" :aria-current="active(item)?'page':undefined">{{ t(item.key) }}</RouterLink>
         </nav>
         <button type="button" class="icon-button r5-more" :aria-label="t('openMenu')" @click="mobileDialog?.showModal()"><AppIcon name="menu" :size="20" /></button>
         <div class="topbar__title v2-crumb"><button type="button" class="icon-button mobile-menu-trigger v2-icon-btn" :aria-label="t('openMenu')" @click="mobileDialog?.showModal()"><AppIcon name="menu" /></button><span>{{ t('workspace') }}</span><AppIcon name="chevron" :size="13" /><strong>{{ current ? t(current) : route.meta.title }}</strong></div>
@@ -127,7 +130,7 @@ onUnmounted(() => { stopTheme(); window.removeEventListener('keydown', keyboard)
       <footer class="workspace-footer v2-footer"><span>© {{ new Date().getFullYear() }} {{ t('brand') }}</span><span>{{ t('tagline') }}</span><RouterLink :to="{ name: 'commerce' }">{{ t('commerce') }}</RouterLink></footer>
     </div>
     <nav class="mobile-tabbar" :aria-label="t('workspace')">
-      <RouterLink v-for="item in [primary[0], primary[2], growth[0], account[0]]" :key="item.name" class="mobile-tabbar__item" :class="{ 'is-current': active(item) }" :to="{ name: item.name, params: item.params }"><AppIcon :name="item.icon" :size="20" /><span>{{ t(item.name === 'settings' ? 'profile' : item.key) }}</span></RouterLink>
+      <RouterLink v-for="item in [primary[0], primary[2], report, account[0]]" :key="item.name" class="mobile-tabbar__item" :class="{ 'is-current': active(item) }" :to="{ name: item.name, params: item.params }"><AppIcon :name="item.icon" :size="20" /><span>{{ t(item.name === 'settings' ? 'profile' : item.key) }}</span></RouterLink>
       <button class="mobile-tabbar__item" type="button" @click="mobileDialog?.showModal()"><AppIcon name="menu" :size="20" /><span>{{ t('all') }}</span></button>
     </nav>
     <dialog :aria-label="t('searchLabel')" ref="searchDialog" class="experience-dialog search-dialog" @click="e => { if(e.target === searchDialog) searchDialog?.close() }">

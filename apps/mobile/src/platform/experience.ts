@@ -196,7 +196,7 @@ function syncMobileTabBar(): void {
   const theme = mobileThemeController.resolvedTheme
   const variables = mobileExperienceVariables(theme)
   uni.setTabBarStyle({ color: variables['--yx-text-secondary'], selectedColor: variables['--yx-brand'], backgroundColor: variables['--yx-surface-card'], borderStyle: theme === 'light' ? 'white' : 'black', fail: () => {} })
-  const tabs = ['home', 'b2-practice', 'world', 'learn', 'profile']
+  const tabs = ['home', 'b2-practice', 'growth', 'learn', 'profile']
   const icons = ['home', 'practice', 'world', 'learn', 'profile']
   tabs.forEach((page, index) => uni.setTabBarItem({ index, text: mobileT(`pages.${page}.short`), iconPath: `/static/navigation/${icons[index]}${theme === 'light' ? '' : '-dark'}.png`, selectedIconPath: `/static/navigation/${icons[index]}${theme === 'light' ? '-active' : '-dark-active'}.png`, fail: () => {} }))
 }

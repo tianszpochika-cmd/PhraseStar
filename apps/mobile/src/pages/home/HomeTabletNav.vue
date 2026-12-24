@@ -49,7 +49,7 @@ const assets = computed(() => {
 const items = computed(() => [
   { key: 'home' as const, path: '/pages/home/home', label: mobileT('pages.home.short'), icon: assets.value.icons.home },
   { key: 'practice' as const, path: '/pages/b2-practice/b2-practice', label: mobileT('pages.b2-practice.short'), icon: assets.value.icons.practice },
-  { key: 'growth' as const, path: '/pages/world/world', label: mobileT('pages.world.short'), icon: assets.value.icons.growth },
+  { key: 'growth' as const, path: '/pages/growth/growth', label: mobileT('pages.growth.short'), icon: assets.value.icons.growth },
   { key: 'learn' as const, path: '/pages/learn/learn', label: mobileT('pages.learn.short'), icon: assets.value.icons.learn },
   { key: 'profile' as const, path: '/pages/profile/profile', label: mobileT('pages.profile.short'), icon: assets.value.icons.profile },
 ])

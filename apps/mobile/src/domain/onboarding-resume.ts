@@ -131,10 +131,10 @@ export type CanonicalTargetGoal = 'FOUNDATION' | 'COLLEGE_CET' | 'POSTGRADUATE_E
 const CANONICAL_GOAL_ORDER: readonly CanonicalTargetGoal[] = ['FOUNDATION', 'COLLEGE_CET', 'POSTGRADUATE_ENGLISH', 'WORKPLACE_DAILY']
 
 const CANONICAL_GOAL_COPY: Record<CanonicalTargetGoal, { label: string; description: string }> = {
-  FOUNDATION: { label: '成人零基础', description: '从发音、核心词和短句开始建立基础。' },
-  COLLEGE_CET: { label: '四六级备考', description: '围绕词汇、听力与真题节奏推进。' },
-  POSTGRADUATE_ENGLISH: { label: '考研英语', description: '强化长难句、阅读和高频表达。' },
-  WORKPLACE_DAILY: { label: '职场与日常', description: '优先处理会话、场景和邮件表达。' },
+  FOUNDATION: { label: '成人零基础', description: '从核心词、短句和简单阅读开始。' },
+  COLLEGE_CET: { label: '四六级备考', description: '先练词汇、语法和阅读，听力和写作之后开放。' },
+  POSTGRADUATE_ENGLISH: { label: '考研英语', description: '先练长难句、阅读和高频表达，写作之后开放。' },
+  WORKPLACE_DAILY: { label: '职场与日常', description: '先练工作和日常场景里的词句，口语之后开放。' },
 }
 
 const GOAL_CODE_TEXT = new Set<string>([

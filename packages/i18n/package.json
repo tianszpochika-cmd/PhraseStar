@@ -37,6 +37,10 @@
       "types": "./src/mobile-resources/verified-practice.ts",
       "import": "./src/mobile-resources/verified-practice.ts"
     },
+    "./first-release": {
+      "types": "./src/first-release.ts",
+      "import": "./src/first-release.ts"
+    },
     "./placement-review": {
       "types": "./src/placement-review.ts",
       "import": "./src/placement-review.ts"

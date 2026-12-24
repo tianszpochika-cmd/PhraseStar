@@ -66,8 +66,6 @@ async function savePosition(): Promise<void> { if (!audio.value || !store.listen
   <section class="b3-page v2-page v2-page--b3listening">
     <ExperienceHeader class="v2-b3listening-head" page="Listening" icon="headphones" title-id="listening-title" />
     <div class="v2-b3listening-body"><div class="v2-b3listening-main">
-    <p data-closed-practice role="status" class="v2-b3listening-closed"><strong>听力练习</strong><span data-coming-soon style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:#d97706;font-size:12px;font-weight:700;vertical-align:middle">即将开放</span><span data-closed-reason style="display:block;margin-top:4px;opacity:.8">音频素材尚未上传到媒体库，播放地址无法签发；素材上线后即可在这里播放并听写。</span></p>
-    <a data-closed-back href="/today" class="v2-b3listening-back">回到可用学习</a>
     <div v-if="store.status === 'loading'" class="panel v2-b3listening-state">正在读取听力素材…</div>
     <div v-else-if="store.status === 'error' || store.status === 'offline'" class="panel error v2-b3listening-state">{{ store.message }}<button type="button" @click="store.loadListening">重新读取</button></div>
     <div v-else-if="material" class="grid v2-b3listening-grid">
@@ -106,8 +104,6 @@ async function savePosition(): Promise<void> { if (!audio.value || !store.listen
 .v2-page--b3listening .v2-b3listening-dictation { background: var(--v2-card); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-lg); box-shadow: var(--v2-shadow); padding: var(--v2-space-5); min-width: 0; display: grid; gap: var(--v2-space-4); align-content: start; }
 .v2-page--b3listening .v2-b3listening-state { background: var(--v2-card); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-lg); box-shadow: var(--v2-shadow); padding: var(--v2-space-5); color: var(--v2-mut); font-size: var(--v2-text-sm); display: flex; gap: var(--v2-space-4); align-items: center; flex-wrap: wrap; }
 .v2-page--b3listening .v2-b3listening-state button { background: var(--v2-soft); color: var(--v2-brand); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-md); padding: var(--v2-space-2) var(--v2-space-4); min-height: 44px; cursor: pointer; }
-.v2-page--b3listening .v2-b3listening-closed { background: var(--v2-card); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-lg); box-shadow: var(--v2-shadow); padding: var(--v2-space-4) var(--v2-space-5); color: var(--v2-mut); font-size: var(--v2-text-sm); margin: 0; }
-.v2-page--b3listening .v2-b3listening-back { color: var(--v2-brand); font-weight: 600; font-size: var(--v2-text-sm); justify-self: start; }
 .v2-page--b3listening .v2-b3listening-player h3 { margin: var(--v2-space-2) 0 var(--v2-space-4); font-size: var(--v2-text-lg); line-height: 1.4; color: var(--v2-ink); }
 .v2-page--b3listening .v2-b3listening-dictation h3 { margin: var(--v2-space-2) 0 0; font-size: var(--v2-text-lg); line-height: 1.4; color: var(--v2-ink); }
 .v2-page--b3listening .v2-b3listening-meta { color: var(--v2-brand); font-size: var(--v2-text-xs); font-weight: 700; letter-spacing: 1px; margin: 0; }

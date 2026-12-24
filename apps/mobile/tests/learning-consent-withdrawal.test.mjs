@@ -1,3 +1,4 @@
+import { firstRelease } from './helpers/first-release.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -178,6 +179,7 @@ function loadNavigation(session, store) {
     const modules = {
       '../api/client': { setMobileApiErrorHandler() {} },
       './gateway-auth': { safeMobileReturnTo: (value) => typeof value === 'string' && value.startsWith('/pages/') ? value.split(/[?#]/, 1)[0] : '/pages/home/home' },
+      '../domain/first-release': firstRelease,
       '../domain/onboarding-resume': { selectOnboardingResumeStep: () => 'assessment' },
       '../platform/experience': { mobileT: (key) => key },
       '../platform/uni-runtime': {

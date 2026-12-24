@@ -19,10 +19,10 @@ const STORAGE_KEY = LEARNER_CONTENT_STORAGE_KEY
 const LOCAL_REAL_RUNTIME = import.meta.env.VITE_RUNTIME_MODE !== 'preview'
 
 const fallbackGoals: MobileGoalOption[] = [
-  { value: 'ZERO_BASIS', label: '成人零基础', description: '从发音、核心词和短句开始。' },
-  { value: 'CET_4_6', label: '四六级备考', description: '围绕词汇、听力和真题节奏推进。' },
-  { value: 'POSTGRADUATE', label: '考研英语', description: '围绕长难句、阅读和考研节奏推进。' },
-  { value: 'WORKPLACE_DAILY', label: '职场与日常', description: '优先解决邮件、会议和日常表达。' },
+  { value: 'ZERO_BASIS', label: '成人零基础', description: '从核心词、短句和简单阅读开始。' },
+  { value: 'CET_4_6', label: '四六级备考', description: '先练词汇、语法和阅读，听力和写作之后开放。' },
+  { value: 'POSTGRADUATE', label: '考研英语', description: '先练长难句、阅读和高频表达，写作之后开放。' },
+  { value: 'WORKPLACE_DAILY', label: '职场与日常', description: '先练工作和日常场景里的词句，口语之后开放。' },
 ]
 const fallbackQuotas = [5, 15, 30, 45]
 const fallbackOnboarding: MobileOnboardingModel = { goal: null, quota: null, goals: [...fallbackGoals], quotas: [...fallbackQuotas], birthYear: null, ageConfirmed: false, privacyConsent: false, termsConsent: false, uiLocale: 'zh-CN', contentLocale: 'en-US', completed: false, stateVersion: 0 }

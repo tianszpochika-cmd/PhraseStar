@@ -24,7 +24,7 @@ function pressBack(): void {
   backMobile()
 }
 
-const isTab = computed(() => ['home', 'learn', 'b2-practice', 'world', 'profile'].includes(props.page))
+const isTab = computed(() => ['home', 'learn', 'b2-practice', 'growth', 'profile'].includes(props.page))
 const isAuth = computed(() => ['login', 'register', 'reset-password'].includes(props.page))
 const navTitleMode = computed(() => Boolean(props.compact && props.title && props.showSettings === false && !isTab.value && !isAuth.value))
 </script>
