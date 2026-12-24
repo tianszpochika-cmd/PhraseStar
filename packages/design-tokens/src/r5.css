@@ -26,9 +26,11 @@
   --r5-care:#ffc699; --r5-care-bg:#482d17; --r5-focus:#c9baff;
 }
 [data-theme=high-contrast], [data-resolved-theme=high-contrast] {
-  --r5-ink:#000; --r5-muted:#111; --r5-accent:#240088;
-  --r5-paper:#fff; --r5-canvas:#fff; --r5-line:#000;
-  --r5-focus:#000; --r5-lift:none;
+  /* Same black surface pair as learner-web.ts, mobile.ts and admin.ts. */
+  --r5-ink:#fff; --r5-muted:#e2e6f1; --r5-accent:#c5b7ff;
+  --r5-canvas:#000; --r5-paper:#0d1018; --r5-tint:#282d40; --r5-line:#e2e6f1;
+  --r5-good:#7ee8cb; --r5-good-bg:#173d35; --r5-care:#ffc699; --r5-care-bg:#482d17;
+  --r5-focus:#fff; --r5-lift:none;
 }
 .r5-panel,.r5-control,.r5-choice,.r5-notice { box-sizing:border-box; font-family:inherit; line-height:1.5; letter-spacing:normal; }
 .r5-panel { background:var(--r5-paper); color:var(--r5-ink); padding:var(--r5-gap); border-radius:var(--r5-radius); min-width:0; }
