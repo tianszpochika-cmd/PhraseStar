@@ -90,7 +90,7 @@ const consoleZh = {
   submit:'确认', cancel:'取消', code:'内容编码', name:'标题', body:'正文', new:'新建草稿', mode:'读取模式', change:'切换审核模式', edit:'保存修改',
   DRAFT:'草稿', IN_REVIEW:'待审核', APPROVED:'已通过双审', PUBLISHED:'已发布', PUBLISHING:'待同步目录', SYNC_FAILED:'同步失败',
   UNPUBLISHED:'已下架', FORCE_OFFLINE:'强制停止', submitReview:'送审', REVIEW_L1:'初审', REVIEW_L2:'终审', PUBLISH:'发布', SYNC:'同步目录', UNPUBLISH:'普通下架',
-  release:'内容与双审', count:'审核记录', modeLabel:'审核模式', DUAL:'双审', SIMPLE:'简审', readOnly:'当前账号仅能查看该阶段。请由有权的同事处理。', missing:'提交前需补全', none:'当前没有符合条件的内容。', reason:'操作原因',
+  release:'内容与审核', count:'审核记录', modeLabel:'审核模式', DUAL:'双审', SIMPLE:'简审', readOnly:'当前账号仅能查看该阶段。请由有权的同事处理。', missing:'提交前需补全', none:'当前没有符合条件的内容。', reason:'操作原因',
   loadError:'未能读取最新状态。请刷新重试。', notFound:'找不到这份稿件，请核实内容编码。', needCode:'请输入编码和标题。', saved:'操作成功，已重新读取服务端状态。', uncertain:'请求结果待核实。可使用原请求重试，或刷新最新状态。', retry:'核对原请求',
   rights:'版权凭据编号', report:'审核报告编号', bindRights:'绑定版权', bindReport:'绑定报告', check:'请核对本次操作的内容和版本。', updates:'最近操作', published:'学员目录已同步', version:'版本', action:'操作', diff:'查看改动', unchanged:'没有未保存的改动。', latest:'当前版本', draft:'拟修改为', status:'状态', schedule:'排期', read:'只读', home:'工作台', allDone:'当前没有待办。', recheck:'请先读取最新状态。', conflict:'版本或流程已经变化。请刷新后再核对。', reviewNote:'初审、终审和发布由不同的有权人员完成。',
 }

@@ -111,6 +111,8 @@ iam:
     # requests are stopped; once V13 is recorded successful normal restarts do not require it.
     v13-writers-drained: ${IAM_IDEMPOTENCY_V13_WRITERS_DRAINED:false}
     retention: ${IAM_IDEMPOTENCY_RETENTION:24h}
+  # The one registered account that runs the console and publishes content. Granted at startup.
+  platform-admin-identifier: ${IAM_PLATFORM_ADMIN_IDENTIFIER:}
   policy:
     bootstrap:
       # Deliberately disabled unless an explicit local/test operator bootstrap is requested.
