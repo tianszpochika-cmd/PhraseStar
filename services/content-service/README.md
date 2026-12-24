@@ -25,7 +25,7 @@
 mvn -f services/content-service/pom.xml test
 ```
 
-当前仓库环境只有 Java 24 且没有 Maven；本轮已使用 `javac --release 24` 编译纯 Java 主源码并运行 `ContentDomainSmoke`。该结果不能替代 Java 25 + Maven + Spring Boot、MySQL/Kafka 或真实 Gateway 运行态验证。
+`ContentDomainSmoke` 可用 `javac --release 24` 单独编译运行。该结果不能替代 Java 25 + Maven + Spring Boot、MySQL/Kafka 或真实 Gateway 运行态验证。
 
 ## 可判分题目草稿
 

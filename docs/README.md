@@ -43,7 +43,7 @@
 | `07-operations/` | 本地开发、运行手册与带日期的验证快照 | [README](07-operations/README.md) |
 | `08-compliance/` | 中国大陆合规、审查基线与首发执行清单 | [README](08-compliance/README.md) |
 | `09-roadmap/` | 分期路线与关键指标 | [README](09-roadmap/README.md) |
-| `10-decisions/` | 架构决策记录（ADR，编号 0001–0014 连续） | [README](10-decisions/README.md) |
+| `10-decisions/` | 架构决策记录（ADR） | [README](10-decisions/README.md) |
 | `takeover/` | 业务测试、签收和验收记录 | [README](takeover/README.md) |
 | `technical-specs/` | 技术规格与模块级详细设计 | [README](technical-specs/README.md) |
 

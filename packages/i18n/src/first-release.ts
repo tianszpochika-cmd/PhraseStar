@@ -1,6 +1,7 @@
 /**
  * Features left out of the first release (ADR-0032, requirements/mvp-scope.md).
  * Both learner clients read this one list. To open a feature, remove it from CLOSED.
+ * The mobile listening, speaking and writing pages are fixed closed pages and must be changed too.
  * Keep this file free of imports so Node tests can load it directly.
  */
 export type HeldFeature = 'listening' | 'speaking' | 'writing' | 'growth' | 'games' | 'rooms' | 'avatar' | 'membership'

@@ -59,4 +59,7 @@ pnpm test
 pnpm typecheck
 pnpm test:p1r
 node scripts/check-dod.mjs
+node scripts/dev/run-node-tests.mjs apps/learner-web/tests   # 其他应用同理
 ```
+
+`pnpm test` 只跑 `packages/i18n`，应用测试要用最后一条另跑。`check-dod.mjs` 目前会退出 1：它把 `run-rv2-node.mjs:528` 的函数调用误判为密钥，本机有 `.runtime/` 时也会报里面的测试证书。

@@ -40,7 +40,7 @@ mvn spring-boot:run
 业务路径要求真实 IAM JWT Resource Server 配置；resource server 未启用时没有本地
 登录、静态 token 或测试管理员绕过。
 
-纯 Java smoke（不需要 Spring、数据库、Kafka 或 IAM 运行态）可在当前 Java 24 工作站运行：
+纯 Java smoke（不需要 Spring、数据库、Kafka 或 IAM 运行态）用 JDK 24 或以上运行：
 
 ```powershell
 $out = 'services/gamification-service/.compile-check'

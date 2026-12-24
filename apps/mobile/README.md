@@ -5,11 +5,11 @@
 - **一套核心代码**编译输出至 **移动 H5、iOS App、Android App、iPad**；微信小程序作为 P1.5 条件编译目标。
 - 本项目是移动 H5、移动 App 与 iPad 的唯一学习端业务项目；PC Web 学习工作台归属 `apps/learner-web`。
 - Phase 1 使用平台自有 IAM 账号密码和规则化学习闭环，不启用生成式 AI；支付仅保留 provider、验签、退款与对账沙盒，生产支付和自动续费默认关闭，须通过发布 Gate 后才能开启。
-- 支持移动端特有原生能力：原生后台音频播放与锁屏控制、离线数据包缓存，以及小程序条件编译适配。
+- 原生后台音频、锁屏控制和离线数据包尚未实现。当前自带的原生插件只有安全存储。
 
 ## 目录结构
 - `src/pages/`: 移动端核心页面（首页打卡、规则化学习流、个人中心）
-- `src/uni_modules/`: uni-app 跨端插件（原生播放器、支付 provider/沙盒适配、离线存储）
+- `src/uni_modules/`: uni-app 插件，目前只有 `yx-secure-storage`
 - `src/stores/`: 移动端本地持久化与学习状态
 
 ## 自有 JWT 认证边界
@@ -37,7 +37,7 @@
 
 `apps/mobile/tests/mobile-experience.e2e.mjs` 是当前 H5 的可运行入口，以构建产物为运行对象、读取 `src/pages.json` 的路由清单，不启动服务器、监听端口或访问真实网络：
 
-- 匿名阶段读取 `src/pages.json` 的官方 33 条路由：公开页必须停留在原路由；受保护页必须回到登录并保留精确 `returnTo`。要求零私密请求、零意外请求、零页面异常。
+- 匿名阶段读取 `src/pages.json` 的官方 35 条路由：公开页必须停留在原路由；受保护页必须回到登录并保留精确 `returnTo`。要求零私密请求、零意外请求、零页面异常。
 - 合成登录后的封闭练习阶段覆盖 `b11-listening`、`b11-speaking`、`b3-writing`，在 light/390、dark/390、high-contrast/320 三个代表性主题/视口组合下校验实际封闭文案、两个真实替代入口，以及键盘可操作的“回到可用学习”精确跳转 `#/pages/today/today`；不触发播放、录音、麦克风权限或业务写入。
 - 所有页面资源和合成 IAM/Gateway 响应均由 Playwright `route.fulfill` 离线提供；`result.json` 默认写入 `os.tmpdir()` 下每次运行唯一的目录，可用 `MOBILE_E2E_OUTPUT` 指定。
 

@@ -24,4 +24,4 @@
 mvn -f services/learner-service/pom.xml test
 ```
 
-当前仓库环境只有 Java 24 且没有 Maven，因此本轮使用 `javac --release 24` 编译纯 Java 领域/应用主源码；这不能替代 Java 25 + Maven + Spring Boot 运行态验证。
+纯 Java 领域/应用主源码可用 `javac --release 24` 单独编译；这不能替代 Java 25 + Maven + Spring Boot 运行态验证。
