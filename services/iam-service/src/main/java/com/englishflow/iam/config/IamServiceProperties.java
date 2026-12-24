@@ -31,6 +31,10 @@ public class IamServiceProperties {
     @Pattern(regexp = "[a-z][a-z0-9_-]{0,62}")
     private String platformTenant = "platform";
 
+    /** One registered account that may run the console and publish content. Empty grants nothing. */
+    @Size(max = 128)
+    private String platformAdminIdentifier = "";
+
     /** Local-only birth-year attestation switch. Production must keep this false. */
     private boolean localAdultGateEnabled;
 
@@ -92,6 +96,8 @@ public class IamServiceProperties {
         this.serviceClients = serviceClients;
     }
 
+    public String getPlatformAdminIdentifier() { return platformAdminIdentifier; }
+    public void setPlatformAdminIdentifier(String value) { this.platformAdminIdentifier = value == null ? "" : value; }
     public String getPhase() { return phase; }
     public void setPhase(String phase) { this.phase = phase; }
     public String getPlatformTenant() { return platformTenant; }

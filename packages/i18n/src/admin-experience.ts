@@ -57,7 +57,7 @@ export const adminExperienceMessages = {
         description: "从这里开始，安排今天的教研与运营工作。",
       },
       content: {
-        title: "内容与双审",
+        title: "内容与审核",
         description: "从草稿到发布，让每一份学习内容经过认真打磨。",
       },
       lexemes: {

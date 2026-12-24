@@ -49,6 +49,7 @@ import com.englishflow.iam.domain.PasswordAccountService;
 import com.englishflow.iam.domain.PasswordResetChallengeStore;
 import com.englishflow.iam.domain.PasswordResetDeliveryPort;
 import com.englishflow.iam.domain.PasswordResetService;
+import com.englishflow.iam.domain.PlatformAdminGrantService;
 import com.englishflow.iam.domain.PolicyBootstrapService;
 import com.englishflow.iam.domain.PolicyAccessAuthenticationVerifier;
 import com.englishflow.iam.domain.PolicyControlService;
@@ -497,6 +498,19 @@ public class IamRuntimeConfiguration {
                     .anyMatch(profile -> "local".equals(profile) || "test".equals(profile));
             if (!localOrTest) throw new IllegalStateException("IAM policy bootstrap requires a local/test profile");
             bootstrap.grantToExistingAccount(properties.getPolicy().getBootstrap().getExistingAccountIdentifier());
+        };
+    }
+
+    /** The named account must already be registered; until then the service starts normally and says so. */
+    @Bean
+    public ApplicationRunner platformAdminGrantRunner(IamServiceProperties properties, AccountStore accounts,
+                                                      AuditFactPort audit, Clock iamClock,
+                                                      IamTransactionRunner transactions) {
+        PlatformAdminGrantService grants = new PlatformAdminGrantService(accounts, audit, iamClock, transactions);
+        return arguments -> {
+            PlatformAdminGrantService.Outcome outcome = grants.grant(properties.getPlatformAdminIdentifier());
+            if (outcome == PlatformAdminGrantService.Outcome.NOT_CONFIGURED) return;
+            org.slf4j.LoggerFactory.getLogger(PlatformAdminGrantService.class).info("Platform admin grant: {}", outcome);
         };
     }
 
