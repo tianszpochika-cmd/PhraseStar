@@ -71,6 +71,7 @@ export const REVIEWED_INTERNAL_OPERATION_ADDITIONS = Object.freeze([
   'bindB9PublishedReading',
   'scoreB10AssessmentContentSnapshot',
   'getB10ProtectedReadingActivities',
+  'getPlacementBankReview',
 ]);
 const EXPECTED_INTERNAL_OPERATION_COUNT = FROZEN_INTERNAL_OPERATION_BASELINE + REVIEWED_INTERNAL_OPERATION_ADDITIONS.length;
 const FROZEN_INTERNAL_BASELINE_OPERATION_ID_SHA256 = '3dcf74c3f6510daa9bb593482310e177ac655ca8d837c22996fef7c0eec22d92';

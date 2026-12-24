@@ -45,7 +45,7 @@ class PlacementBankScoreJdbcTest {
                     question_type VARCHAR(24), scoring_version VARCHAR(96),
                     max_score INT, content_version_id BIGINT, content_code VARCHAR(128),
                     copyright_status VARCHAR(24), rights_allows_learning BOOLEAN,
-                    status VARCHAR(24))
+                    status VARCHAR(24), explanation_json VARCHAR(2000))
                 """);
         jdbc.execute("""
                 CREATE TABLE content_definition (
@@ -140,6 +140,27 @@ class PlacementBankScoreJdbcTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void reviewNamesTheAnswerAndTheExplanationForTheServiceOnly() {
+        jdbc.update("UPDATE content_placement_item SET explanation_json = ? WHERE placement_item_id = 266002",
+                "{\"zh-CN\":\"fast\",\"en-US\":\"Fast\"}");
+        Map<String, Object> review = data(controller.review(service, 266100L));
+        List<Map<String, Object>> items = (List<Map<String, Object>>) review.get("items");
+        assertEquals(266100L, review.get("contentVersionId"));
+        assertEquals(10, items.size());
+        assertEquals("b", items.get(1).get("answerOptionId"));
+        assertEquals(Map.of("zh-CN", "fast", "en-US", "Fast"), items.get(1).get("explanation"));
+        assertEquals(Set.of("itemId", "answerOptionId"), items.getFirst().keySet());
+
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ResponseStatusException.class,
+                () -> controller.review(learner, 266100L)).getStatusCode());
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.review(null, 266100L)).getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                () -> controller.review(service, 266101L)).getStatusCode());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void sealedDeliveryStillOmitsTheAnswer() throws Exception {
         String json = mapper.writeValueAsString(controller.sealed(learner)).toLowerCase();
         assertFalse(json.contains("correctoption"), json);
@@ -186,7 +207,7 @@ class PlacementBankScoreJdbcTest {
             String correct = index == 1 ? "b" : "a";
             jdbc.update("""
                     INSERT INTO content_placement_item VALUES (?, 'platform', 'P1_PLACEMENT_V1', ?, ?, ?, ?, ?, ?, ?,
-                    'CHOICE', 'p1-choice-v1', 10, 266100, 'p1.placement.v1', 'ACTIVE', TRUE, 'PUBLISHED')
+                    'CHOICE', 'p1-choice-v1', 10, 266100, 'p1.placement.v1', 'ACTIVE', TRUE, 'PUBLISHED', NULL)
                     """, id, dimensions[index], index + 1, "p1.place.test." + index, types[index],
                     "Stem " + index + "?", options, "{\"correctOption\":\"" + correct + "\"}");
         }

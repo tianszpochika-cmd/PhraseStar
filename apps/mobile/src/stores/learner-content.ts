@@ -32,7 +32,7 @@ const fallbackAccount: MobileLearnerAccount = { uiLocale: 'zh-CN', contentLocale
 interface PersistedState { subject: string; onboarding?: MobileOnboardingModel; home?: MobileHomeModel | null; firstDay?: MobileFirstDayModel | null; placementSessionId?: string | null }
 
 function emptyPlacementModel(): MobilePlacementModel {
-  return { sessionId: null, status: 'EMPTY', currentQuestion: null, report: null, isCompleted: false, stateVersion: null, acceptedSequence: 0, nextSequence: null, reconciledWithoutReceipt: false, responseOutcome: null }
+  return { sessionId: null, status: 'EMPTY', currentQuestion: null, report: null, isCompleted: false, stateVersion: null, acceptedSequence: 0, nextSequence: null, reconciledWithoutReceipt: false }
 }
 
 function eventId(prefix: string): string { return createClientId(prefix) }

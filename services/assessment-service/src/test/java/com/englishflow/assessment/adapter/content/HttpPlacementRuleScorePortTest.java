@@ -105,4 +105,39 @@ class HttpPlacementRuleScorePortTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void reviewReadsOnePinnedVersionWithTheServiceToken() throws Exception {
+        AtomicReference<String> call = new AtomicReference<>();
+        AtomicReference<String> payload = new AtomicReference<>("""
+                {"data":{"contentVersionId":266100,"items":[
+                  {"itemId":266001,"answerOptionId":"a","explanation":{"zh-CN":"glad","en-US":"Glad"}},
+                  {"itemId":266002,"answerOptionId":"b"}]}}""");
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        try {
+            server.createContext("/internal/v1/content/placement-bank/review", exchange -> {
+                call.set(exchange.getRequestURI().getQuery() + " "
+                        + exchange.getRequestHeaders().getFirst("Authorization"));
+                byte[] response = payload.get().getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, response.length);
+                exchange.getResponseBody().write(response);
+                exchange.close();
+            });
+            server.start();
+            HttpPlacementRuleScorePort port = new HttpPlacementRuleScorePort(mapper,
+                    "http://127.0.0.1:" + server.getAddress().getPort(), "svc-token-value", Duration.ofSeconds(2));
+            var reviews = port.review(266100L);
+            assertEquals("contentVersionId=266100 Bearer svc-token-value", call.get());
+            assertEquals("a", reviews.get(266001L).answerOptionId());
+            assertEquals("Glad", reviews.get(266001L).explanation().get("en-US"));
+            assertTrue(reviews.get(266002L).explanation().isEmpty());
+
+            // An answer for another version must not explain this report.
+            payload.set("{\"data\":{\"contentVersionId\":266101,\"items\":[]}}");
+            ResponseStatusException drifted = assertThrows(ResponseStatusException.class, () -> port.review(266100L));
+            assertEquals(HttpStatus.SERVICE_UNAVAILABLE, drifted.getStatusCode());
+        } finally {
+            server.stop(0);
+        }
+    }
 }

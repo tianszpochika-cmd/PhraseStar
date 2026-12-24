@@ -146,6 +146,7 @@ const PREEXISTING_B10_PATHS = [
   '/internal/v1/content/assessment-snapshots/{contentVersionId}/recovery',
   '/internal/v1/learning/plans/current-view',
   '/internal/v1/content/placement-bank/plan-items',
+  '/internal/v1/content/placement-bank/review',
   '/internal/v1/content/placement-bank/sealed',
   '/api/v1/assessment/sessions',
   '/api/v1/assessment/sessions/{sessionId}',

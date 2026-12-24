@@ -98,6 +98,7 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
     'bindB9PublishedReading',
     'scoreB10AssessmentContentSnapshot',
     'getB10ProtectedReadingActivities',
+    'getPlacementBankReview',
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 75,
@@ -109,8 +110,8 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
     availableExecutionOperationCount: 234,
     unavailableExecutionOperationCount: 176,
     executionTargetPlanDigest: FROZEN_EXECUTION_TARGET_PLAN_SHA256,
-    internalOperationCount: 71,
-    externalDeniedInternalOperationCount: 71,
+    internalOperationCount: 72,
+    externalDeniedInternalOperationCount: 72,
     canonicalProjectionMatches: true,
   });
   assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
@@ -315,7 +316,7 @@ test('M1-017 has exactly eight public and nine internal operations with exact ow
   assert.equal(report.summary.executionProjectionCount, 217);
   assert.equal(report.summary.availableExecutionOperationCount, 234);
   assert.equal(report.summary.unavailableExecutionOperationCount, 176);
-  assert.equal(report.summary.internalOperationCount, 71);
+  assert.equal(report.summary.internalOperationCount, 72);
   assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
 });
 

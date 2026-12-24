@@ -119,6 +119,7 @@
           "clientMaySupply": ["candidateResponse", "timeSpentSec", "expectedStateVersion", "itemId", "itemSequence", "responseDigest"],
           "serverOwns": ["correctness", "answerKey", "answerRule", "dimensionPercent", "aggregateScore", "referenceLevel", "confidence", "recommendation", "all pins", "tenant", "owner"],
           "rawResponse": "protected scoring boundary only; never crosses event, analytics or ordinary audit boundaries",
+          "feedback": "the receipt says saved and what comes next; correctness and explanations wait for the completed report (ADR-0032)",
           "runtimeStatus": "NOT_RUNTIME_VERIFIED"
         },
         "x-p1r-placement": { "canonical": true, "lifecycle": "CHECKPOINT_OR_COMPLETE_SAME_SESSION", "legacyAdapter": "submitPlacementStep" },
@@ -316,7 +317,16 @@
           "serviceSidePepRequired": true,
           "auditSensitiveFields": ["rawResponse", "answerKey", "answerRule", "ruleDigest", "recording", "recordingUrl"]
         },
-        "parameters": [{ "$ref": "#/components/parameters/B10ReportId" }],
+        "parameters": [
+          { "$ref": "#/components/parameters/B10ReportId" },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "Set to review to add the question by question explanation. The stored report does not change.",
+            "schema": { "type": "string", "enum": ["review"] }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Immutable learner-safe placement report",
@@ -717,7 +727,61 @@
           "contentPin": { "$ref": "#/components/schemas/B10PlacementContentPin" },
           "answerRulePin": { "$ref": "#/components/schemas/B10PlacementAnswerRulePin" },
           "targetPin": { "$ref": "#/components/schemas/B10PlacementTargetPin" },
-          "generatedAt": { "$ref": "#/components/schemas/B10DateTime" }
+          "generatedAt": { "$ref": "#/components/schemas/B10DateTime" },
+          "review": { "$ref": "#/components/schemas/B10PlacementReview" }
+        }
+      },
+      "B10PlacementReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "readOnly": true,
+        "description": "Explanation of a completed placement (ADR-0032). Returned only with include=review and only to the report owner. It is read beside the immutable report and is not part of its digest. UNAVAILABLE means content-service could not be read; the report itself is unaffected.",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["READY", "UNAVAILABLE"] },
+          "items": {
+            "type": "array",
+            "minItems": 10,
+            "maxItems": 10,
+            "items": { "$ref": "#/components/schemas/B10PlacementReviewItem" }
+          }
+        }
+      },
+      "B10PlacementReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "readOnly": true,
+        "required": ["sequence", "stem", "options", "outcome", "selectedOptionId", "answerOptionId", "explanation"],
+        "properties": {
+          "sequence": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "stem": { "type": "string", "minLength": 1 },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["optionId", "label"],
+              "properties": {
+                "optionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "label": { "type": "string", "minLength": 1, "maxLength": 512 }
+              }
+            }
+          },
+          "outcome": { "type": "string", "enum": ["FULL", "ZERO"] },
+          "selectedOptionId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Null when the question was not answered with one option, or was answered before the choice was stored."
+          },
+          "answerOptionId": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "explanation": {
+            "type": "object",
+            "description": "Text by locale, for example zh-CN and en-US. Empty when the item has no authored explanation.",
+            "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          }
         }
       }
     }

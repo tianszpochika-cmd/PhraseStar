@@ -1,6 +1,7 @@
 package com.englishflow.assessment.adapter.content;
 
 import com.englishflow.assessment.domain.SafePayloads;
+import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,18 +13,22 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
 /**
  * Scores one accepted placement choice by asking content-service.
  * The learner JWT is never forwarded. A missing service token fails closed
- * and does not invent FULL, ZERO or a correct option.
+ * and does not invent FULL, ZERO or a correct option. The same service identity
+ * reads the explanations of a finished placement.
  */
-public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort {
+public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort, PlacementReviewPort {
     private final ObjectMapper mapper;
     private final HttpClient http;
     private final URI scoreUri;
+    private final URI reviewUri;
     private final Supplier<String> serviceToken;
     private final Duration timeout;
 
@@ -38,6 +43,7 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort 
         this.mapper = mapper;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
         this.scoreUri = URI.create(normalize(contentBaseUrl) + "/internal/v1/content/placement-bank/score");
+        this.reviewUri = URI.create(normalize(contentBaseUrl) + "/internal/v1/content/placement-bank/review");
         this.serviceToken = serviceToken == null ? () -> "" : serviceToken;
         this.timeout = timeout == null || timeout.isNegative() || timeout.isZero()
                 ? Duration.ofSeconds(5) : timeout;
@@ -53,10 +59,7 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort 
 
     @Override
     public RuleScore score(long itemId, String selectedOptionId) {
-        String serviceToken = this.serviceToken.get();
-        if (serviceToken == null || serviceToken.isBlank()) {
-            throw unavailable("placement rule score requires a service token");
-        }
+        String serviceToken = requireToken();
         if (itemId < 1 || selectedOptionId == null) {
             throw unavailable("placement rule score request is invalid");
         }
@@ -72,6 +75,54 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort 
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
+        return parse(itemId, send(request));
+    }
+
+    @Override
+    public Map<Long, ItemReview> review(long contentVersionId) {
+        if (contentVersionId < 1) throw unavailable("placement review request is invalid");
+        HttpRequest request = HttpRequest.newBuilder(URI.create(reviewUri + "?contentVersionId=" + contentVersionId))
+                .timeout(timeout)
+                .header("Authorization", "Bearer " + requireToken())
+                .header("Accept", "application/json")
+                .GET().build();
+        String raw = send(request);
+        try {
+            if (!(mapper.readValue(raw, Object.class) instanceof Map<?, ?> envelope)
+                    || !(envelope.get("data") instanceof Map<?, ?> data)
+                    || !(data.get("contentVersionId") instanceof Number version) || version.longValue() != contentVersionId
+                    || !(data.get("items") instanceof List<?> items)) {
+                throw unavailable("placement review payload is invalid");
+            }
+            Map<Long, ItemReview> reviews = new LinkedHashMap<>();
+            for (Object entry : items) {
+                if (!(entry instanceof Map<?, ?> item) || !(item.get("itemId") instanceof Number itemId)
+                        || !(item.get("answerOptionId") instanceof String answer)) {
+                    throw unavailable("placement review item is invalid");
+                }
+                Map<String, String> explanation = new LinkedHashMap<>();
+                if (item.get("explanation") instanceof Map<?, ?> texts) {
+                    texts.forEach((locale, text) -> explanation.put(String.valueOf(locale), String.valueOf(text)));
+                }
+                reviews.put(itemId.longValue(), new ItemReview(answer, explanation));
+            }
+            return reviews;
+        } catch (ResponseStatusException expected) {
+            throw expected;
+        } catch (RuntimeException invalid) {
+            throw unavailable("placement review payload is invalid");
+        }
+    }
+
+    private String requireToken() {
+        String token = this.serviceToken.get();
+        if (token == null || token.isBlank()) {
+            throw unavailable("placement rule score requires a service token");
+        }
+        return token;
+    }
+
+    private String send(HttpRequest request) {
         HttpResponse<String> response;
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -86,7 +137,7 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort 
             }
             throw unavailable("placement rule score answered " + response.statusCode());
         }
-        return parse(itemId, response.body());
+        return response.body();
     }
 
     private RuleScore parse(long itemId, String raw) {

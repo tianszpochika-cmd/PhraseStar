@@ -550,6 +550,63 @@
         }
       }
     },
+    "/internal/v1/content/placement-bank/review": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "summary": "Read the right option and explanation of every placement bank item",
+        "operationId": "getPlacementBankReview",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "assessment-service",
+          "access": "service token with content:answer-rules:read; learner tokens are rejected and the Gateway never projects this route",
+          "answerProtection": "the only placement-bank route that names the right option; assessment-service reads it only for a completed placement (ADR-0032)",
+          "bankRule": "P1_PLACEMENT_V1",
+          "runtimeStatus": "NOT_RUNTIME_VERIFIED"
+        },
+        "parameters": [
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "description": "Bank version pinned by the completed placement session.",
+            "schema": {
+              "$ref": "#/components/schemas/B10Int64Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answers and explanations of one bank version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementBankReviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
     "/internal/v1/content/placement-bank/sealed": {
       "get": {
         "tags": [
@@ -5074,6 +5131,73 @@
           },
           "contentVersionId": {
             "$ref": "#/components/schemas/B10Int64Id"
+          }
+        }
+      },
+      "PlacementBankReviewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlacementBankReview"
+          }
+        }
+      },
+      "PlacementBankReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bankCode",
+          "contentVersionId",
+          "items"
+        ],
+        "properties": {
+          "bankCode": {
+            "type": "string",
+            "enum": [
+              "P1_PLACEMENT_V1"
+            ]
+          },
+          "contentVersionId": {
+            "$ref": "#/components/schemas/B10Int64Id"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PlacementBankReviewItem"
+            }
+          }
+        }
+      },
+      "PlacementBankReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "answerOptionId"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "#/components/schemas/B10Int64Id"
+          },
+          "answerOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "explanation": {
+            "type": "object",
+            "description": "Text by locale. Absent when the item has no authored explanation.",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
           }
         }
       },

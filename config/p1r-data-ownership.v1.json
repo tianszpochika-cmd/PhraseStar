@@ -780,7 +780,7 @@
       {
         "service": "content-service",
         "path": "services/content-service/src/main/resources/db/migration",
-        "fileCount": 33
+        "fileCount": 34
       },
       {
         "service": "learning-service",
@@ -790,7 +790,7 @@
       {
         "service": "assessment-service",
         "path": "services/assessment-service/src/main/resources/db/migration",
-        "fileCount": 12
+        "fileCount": 13
       },
       {
         "service": "media-service",

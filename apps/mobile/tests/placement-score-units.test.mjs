@@ -87,14 +87,15 @@ test('mobile open uses the placement session route and keeps answer fields off t
   assert.equal(source.includes('/assessment/placement/start'), false)
 })
 
-test('mobile receipt keeps FULL or ZERO and a generated report without the answer', async () => {
+test('mobile ignores a grade on a receipt and keeps the generated report without the answer', async () => {
   const graded = placementApi({
     sessionId: 'asess_scored', status: 'IN_PROGRESS', stateVersion: 2, acceptedSequence: 1, nextSequence: 2,
     outcome: 'ZERO', explanation: 'Selected option does not equal the stored answer rule.', correctOption: 'a',
     nextItem: { itemId: 2, stem: 'Stem 2', displayOrder: 2, options: [{ optionId: 'a', label: 'Alpha' }, { optionId: 'b', label: 'Beta' }] },
   })
   const open = await graded.readPlacement('en-US', 'asess_scored')
-  assert.equal(open.responseOutcome, 'ZERO')
+  assert.equal(JSON.stringify(open).includes('responseOutcome'), false)
+  assert.equal(/"outcome"/.test(JSON.stringify(open)), false)
   assert.equal(open.report, null)
   const gradedJson = JSON.stringify(open)
   assert.equal(gradedJson.includes('correctOption'), false)
@@ -111,12 +112,10 @@ test('mobile receipt keeps FULL or ZERO and a generated report without the answe
   assert.equal(placement.report.resultKind, 'ASSESSED')
   assert.equal(placement.report.fullCount, 7)
   assert.equal(placement.report.itemCount, 10)
-  assert.equal(placement.responseOutcome, null)
   assert.equal(JSON.stringify(placement.report).includes('correctOption'), false)
   assert.equal(JSON.stringify(placement.report).includes('outcomes'), false)
 
   const unscored = placementApi({ sessionId: 'asess_open', status: 'IN_PROGRESS', stateVersion: 2, acceptedSequence: 1, nextSequence: 2, nextItem: { itemId: 2, stem: 'Stem 2', displayOrder: 2, options: [{ optionId: 'a', label: 'Alpha' }] } })
   const pending = await unscored.readPlacement('en-US', 'asess_open')
-  assert.equal(pending.responseOutcome, null)
   assert.equal(pending.report, null)
 })

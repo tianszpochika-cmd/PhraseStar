@@ -79,8 +79,6 @@ export interface PlacementReadModel {
   report: AssessmentReport | null
   /** Present when the server already stored a report id. Counts stay null if the server did not send them. */
   formalReport: PlacementFormalReport | null
-  /** Set only from a submit receipt. Never inferred, and never a correct option. */
-  responseOutcome: 'FULL' | 'ZERO' | null
   skipBaseline: AssessmentSkipBaseline | null
   contentVersionId: string | null
   contentLocale: string
@@ -121,8 +119,6 @@ export interface PlacementSubmitResult {
   nextQuestion: PlacementQuestion | null
   report: AssessmentReport | null
   formalReport?: PlacementFormalReport | null
-  /** Present only when this attempt's receipt said FULL or ZERO. Absent means no grade was returned. */
-  responseOutcome?: 'FULL' | 'ZERO' | null
   skipBaseline?: AssessmentSkipBaseline | null
   /** False when a 409 was reconciled to the server checkpoint without a receipt for this attempt. */
   accepted?: boolean
@@ -173,6 +169,8 @@ export interface LearnerContentPort {
   saveOnboarding(input: SaveOnboardingInput): Promise<LearnerOnboardingReadModel | null>
   readContent(contentId: string): Promise<LearnerContentDetail>
   readPlacement(input: { contentLocale: string; sessionId?: string | null }): Promise<PlacementReadModel>
+  /** A finished report with its `review`, for parsePlacementReview. */
+  readPlacementReview(reportId: string): Promise<unknown>
   startPlacement(input: { contentLocale: string; clientEventId: string }): Promise<PlacementReadModel>
   submitPlacementAnswer(input: PlacementAnswerInput): Promise<PlacementSubmitResult>
   skipPlacement(input: { fastTrackLevel: string; sessionId?: string | null; contentLocale: string; clientEventId: string }): Promise<PlacementSubmitResult | null>
