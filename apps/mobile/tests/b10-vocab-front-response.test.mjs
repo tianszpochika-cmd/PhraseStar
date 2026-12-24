@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const require = createRequire(import.meta.url)
 const { createPinia, setActivePinia } = require('pinia')
@@ -53,6 +54,7 @@ function loadB10(responses) {
     '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
     './b3': { listGrammarExercises: async () => [] },
     '../domain/grammar-page': realGrammarModule(),
+    ...verifiedPracticeModules,
     '../platform/client-id': { createClientId: () => 'fixture-client-event' },
   })
   return { api: apiModule.b10LearningApi, requests }
@@ -361,6 +363,7 @@ function environment() {
     '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
     './b3': { listGrammarExercises: async () => [] },
     '../domain/grammar-page': realGrammarModule(),
+    ...verifiedPracticeModules,
     '../platform/client-id': { createClientId: () => `evt-${String(++sequence).padStart(4, '0')}` },
   })
   const cache = load('src/stores/learning-cache.ts', { '../platform/uni-runtime': { getUniRuntime: () => runtime } })

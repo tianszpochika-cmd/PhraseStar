@@ -413,7 +413,7 @@ public class B3LearningJdbcController {
         Principal principal = principal(authentication, "learning.mastery.read");
         mistakeQueue.project(jdbc, principal.subject(), BearerTokens.current(authentication));
         List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT resource_key, payload_json, result_json, created_at
+                SELECT resource_key, domain_code, payload_json, result_json, created_at
                   FROM b3_learning_interaction
                  WHERE tenant_id = ? AND principal_id = ?
                    AND (
@@ -442,7 +442,8 @@ public class B3LearningJdbcController {
                         item.put("variantStatus", "CHECK_PUBLISHED");
                     }
                     item.put("reasonTrace", List.of(Map.of("code", "RULE_RETRY", "label", "服务端规则判定为待复习")));
-                    item.put("prompt", "语法练习 " + resourceKey);
+                    item.put("itemType", row.get("domain_code"));
+                    if (result.get("stem") instanceof String stem && !stem.isBlank()) item.put("stem", stem);
                     item.put("contentVersionId", 301);
                     item.put("verificationId", mistakeId);
                     item.put("remediationId", remediationId);

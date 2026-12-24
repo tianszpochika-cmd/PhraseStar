@@ -146,6 +146,8 @@ public final class HttpAssessmentMistakeFeed {
             fact.put("errorCategory", raw.get("errorCategory"));
             fact.put("contentCode", raw.get("contentCode"));
             fact.put("sourceAttemptId", sourceAttempt(raw));
+            fact.put("stem", raw.get("stem"));
+            fact.put("itemType", raw.get("itemType"));
             facts.add(fact);
         }
         Object meta = map.get("meta");

@@ -265,7 +265,7 @@ function feedbackText(result: { feedbackCodes?: string[]; feedbackCode?: string;
     <section v-else-if="!material" class="empty-panel" role="status">
       <strong>{{ ['ready', 'empty'].includes(effectiveStatus) ? ui.t('b11.listening.noMaterial') : statusTitle }}</strong>
       <p>{{ ['ready', 'empty'].includes(effectiveStatus) ? ui.t('b11.state.empty') : effectiveMessage }}</p>
-      <CanonicalBridge v-if="['ready', 'empty'].includes(effectiveStatus)" :courses="[{ code: 'DEMO-P5-LISTEN-A2', title: 'Demo listening minute', summary: 'One minute of scripted audio text.', level: 'A2' }]" />
+      <CanonicalBridge v-if="['ready', 'empty'].includes(effectiveStatus)" />
       <button
         v-if="['offline', 'error', 'permission', 'revoked', 'expired', 'recovering'].includes(effectiveStatus)"
         class="secondary-button"

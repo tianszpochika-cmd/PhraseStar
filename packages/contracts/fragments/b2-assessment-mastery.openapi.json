@@ -3422,6 +3422,20 @@
             "items": {
               "type": "object"
             }
+          },
+          "itemType": {
+            "type": "string",
+            "enum": [
+              "GRAMMAR",
+              "VOCAB",
+              "READING"
+            ],
+            "description": "Learning domain of the question."
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Question text the learner answered. Absent when the source question cannot be read."
           }
         }
       },

@@ -57,7 +57,6 @@ export function requestApiOperation<TOperation extends GeneratedApiOperationId>(
 
 export * from './unavailable'
 
-export { parseLatestVocabularyReview, practiceAnswer, practiceCompletePath, practiceOpenPath } from './verified-practice'
-export type { LatestVerifiedVocabularyReview, VerifiedPracticeKind } from './verified-practice'
 export * from './study-round'
 export * from './learning-day'
+export * from './verified-practice'

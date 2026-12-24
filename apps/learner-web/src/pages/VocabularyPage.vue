@@ -3,6 +3,7 @@ import ExperienceHeader from '../components/ExperienceHeader.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
 import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
+import CanonicalBridge from '../components/CanonicalBridge.vue'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
 import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
 import { apiClient } from '../api/client'
@@ -62,7 +63,7 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
     <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
     <button v-else class="primary-button" type="button" data-start-graded-vocabulary @click="gradedReview = true">{{ practiceCopy.vocabulary }}</button>
     <template v-if="!gradedReview">
-    <B10StatePanel v-if="status !== 'ready' || store.queueCount" class="v2-vocab-state" :status="status" :message="store.vocabularyMessage" :queue-count="store.queueCount" :cached="store.vocabularyCached" module-label="单词复习" :performance-level="store.performanceLevel" @retry="retry" @sync="sync" @performance="performance" />
+    <B10StatePanel v-if="(status !== 'ready' && status !== 'empty') || store.queueCount" class="v2-vocab-state" :status="status" :message="store.vocabularyMessage" :queue-count="store.queueCount" :cached="store.vocabularyCached" module-label="单词复习" :performance-level="store.performanceLevel" @retry="retry" @sync="sync" @performance="performance" />
     <section v-if="card" class="vocabulary-layout v2-vocab-layout">
       <article class="vocabulary-card v2-vocab-card" :class="{ 'vocabulary-card--static': store.performanceLevel === 'Performance' }" aria-live="polite">
         <div class="card-topline v2-vocab-topline"><span>{{ card.position + 1 }}<span v-if="card.total"> / {{ card.total }}</span></span><span>{{ ({ NEW: '新', LEARNING: '学习中', SHORT_TERM: '短期稳固', CONSOLIDATING: '巩固中', MASTERED: '已通过复查', CONSOLIDATED: '长期稳固', AT_RISK: '即将遗忘', SUSPENDED: '已暂停' } as Record<string, string>)[card.srs?.masteryStatus ?? 'NEW'] ?? card.srs?.masteryStatus ?? '新' }} · {{ ({ NONE: '暂无延迟复测', D1_PENDING: '等待 D+1 复测', D7_PENDING: '等待 D+7 复测', PASSED: '延迟复测通过', FAILED: '延迟复测未通过' } as Record<string, string>)[card.srs?.delayedVerifyStage ?? 'NONE'] ?? card.srs?.delayedVerifyStage ?? '暂无延迟复测' }}</span></div>
@@ -78,7 +79,7 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
       </article>
       <aside class="side-panel v2-vocab-side"><h3>{{ ui.t('b10.vocabulary.title') }}</h3><p>{{ card.position + 1 }} / {{ card.total || store.cards.length }}</p><p v-if="card.srs?.dueLocalDate">到期：{{ card.srs.dueLocalDate }}</p><p v-if="card.srs?.nextReviewLocalDate">下次复习：{{ card.srs.nextReviewLocalDate }}</p><p>复习次数：{{ card.srs?.reviewCount ?? 0 }}</p><p class="v2-sr-only">{{ ui.t('b10.common.version', { version: card.contentVersionId ?? '—' }) }}</p><button class="secondary-button" type="button" @click="sync">{{ ui.t('b10.common.sync') }}（{{ store.queueCount }}）</button></aside>
     </section>
-    <section v-else-if="status === 'empty'" class="empty-panel v2-vocab-empty"><strong>{{ ui.t('b10.vocabulary.empty') }}</strong><p>{{ ui.t('b10.state.empty') }}</p></section>
+    <section v-else-if="status === 'empty'" class="empty-panel v2-vocab-empty"><strong>{{ practiceCopy.reviewEmptyTitle }}</strong><p>{{ practiceCopy.reviewEmptyBody }}</p><CanonicalBridge /></section>
     </template>
   </section>
 </template>

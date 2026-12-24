@@ -14,5 +14,5 @@ test('C05 learner vocabulary keeps content errors distinct from a legitimate emp
   assert.doesNotMatch(api, /getVocabularyFront\(itemId\)\.catch\(\(\) => \(\{\}\)\)/)
   assert.match(page, /status === 'empty'/)
   assert.match(page, /class="card-error" role="alert"/)
-  assert.match(page, /status !== 'ready' \|\| store\.queueCount/)
+  assert.match(page, /\(status !== 'ready' && status !== 'empty'\) \|\| store\.queueCount/)
 })

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 
@@ -41,6 +42,7 @@ function loadShareApi() {
     if (name === '../domain/grammar-reading-pack') return { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' }
     if (name === '../platform/v2-foundation') return { learnerI18n: { locale: 'zh-CN', contentLocale: 'en-US' } }
     if (name === '../platform/client-id') return { createClientId: (prefix = 'client') => `${prefix}-test-${String(++sequence).padStart(2, '0')}` }
+    if (name in verifiedPracticeModules) return verifiedPracticeModules[name]
     throw new Error(`unexpected import ${name}`)
   }, module, module.exports)
   return {

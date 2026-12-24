@@ -3,6 +3,8 @@ package com.englishflow.assessment.adapter.content;
 import com.englishflow.assessment.domain.SafePayloads;
 import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
@@ -25,6 +27,8 @@ import java.util.function.Supplier;
  * reads the explanations of a finished placement.
  */
 public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort, PlacementReviewPort {
+    private static final Logger log = LoggerFactory.getLogger(HttpPlacementRuleScorePort.class);
+
     private final ObjectMapper mapper;
     private final HttpClient http;
     private final URI scoreUri;
@@ -128,6 +132,7 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort,
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (java.io.IOException | InterruptedException failed) {
             if (failed instanceof InterruptedException) Thread.currentThread().interrupt();
+            log.warn("Content call {} failed: {}", request.uri().getPath(), failed.toString());
             throw unavailable("placement rule score is unreachable");
         }
         if (response.statusCode() != 200) {
@@ -135,6 +140,7 @@ public final class HttpPlacementRuleScorePort implements PlacementRuleScorePort,
                     && this.serviceToken instanceof IamServiceTokenSupplier iam) {
                 iam.invalidate();
             }
+            log.warn("Content call {} answered {}", request.uri().getPath(), response.statusCode());
             throw unavailable("placement rule score answered " + response.statusCode());
         }
         return response.body();

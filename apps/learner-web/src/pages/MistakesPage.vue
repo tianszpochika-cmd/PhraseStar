@@ -5,11 +5,15 @@ import { useRouter } from 'vue-router'
 import { fetchMistakesQueue, type LoopMistake } from '../api/b2'
 import StatePanel from '../components/StatePanel.vue'
 import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
+import { useLearningUi } from '../platform/learning-ui'
 import { PROJECTION_VERSION, ZERO_ONLY_COPY, closureLabel, emptyBook } from '../domain/mistake-book'
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'error'
 
 const router = useRouter()
+const ui = useLearningUi()
+const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
 const state = ref<ViewState>('loading')
 const lastError = ref<string | null>(null)
 const mistakes = ref<LoopMistake[]>([])
@@ -66,12 +70,10 @@ onMounted(() => { void load() })
 </script>
 
 <template>
-  <section class="page-stack v2-page v2-page--mistakes">
+  <section class="page-stack v2-page v2-page--mistakes" :data-projection-version="projectionVersion" :data-remediation="remediationId || undefined">
     <ExperienceHeader page="Mistakes" icon="bookmark" />
     <p data-zero-only class="v2-mistakes-note">{{ ZERO_ONLY_COPY }}</p>
-    <p data-projection-version class="v2-sr-only">{{ projectionVersion }}</p>
     <p v-if="state === 'empty' || state === 'error'" data-empty-book>{{ emptyLabel }}</p>
-    <p v-if="remediationId" data-remediation class="v2-sr-only">{{ remediationId }}</p>
     <LearningPracticePanel v-if="repairTarget" :key="repairTarget" kind="repair" :target-id="repairTarget"
       @saved="load" @close="repairTarget = ''" />
     <StatePanel
@@ -86,10 +88,8 @@ onMounted(() => { void load() })
       <div class="v2-mistakes-filter" role="group" aria-label="筛选错题"><button v-for="option in [{ key: 'all', label: '全部' }, { key: 'pending', label: '待补救' }, { key: 'verify', label: '待验证' }] as const" :key="option.key" type="button" class="v2-chip" :class="{ active: mistakeFilter === option.key }" :aria-pressed="mistakeFilter === option.key" @click="mistakeFilter = option.key">{{ option.label }}</button></div>
       <ul class="yx-mistake-list v2-mistakes-grid">
         <li v-for="item in filteredMistakes" :key="String(item.interactionId ?? item.resourceKey)" class="v2-mistake-card" :data-mistake-item="item.resourceKey">
-          <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ mistakeClosure(item.mistakeStatus) }}</span><strong>{{ item.resourceKey ?? '练习题' }}</strong></div>
-          <span class="yx-fact-tag v2-mistake-meta">{{ [({ GRAMMAR: '语法', VOCAB: '词汇', READING: '阅读', LISTENING: '听力' } as Record<string, string>)[item.domainCode ?? ''] ?? '', item.errorCategory ?? ''].filter(Boolean).join(' · ') }}</span>
-          <p v-if="item.message">{{ item.message }}</p>
-          <p v-if="item.feedbackCode" class="yx-fact-tag">反馈：{{ item.feedbackCode }}</p>
+          <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ mistakeClosure(item.mistakeStatus) }}</span><strong :lang="item.stem ? 'en' : undefined">{{ item.stem ?? practiceCopy.noStem }}</strong></div>
+          <span v-if="practiceCopy[item.domainCode ?? '']" class="yx-fact-tag v2-mistake-meta">{{ practiceCopy[item.domainCode ?? ''] }}</span>
           <button v-if="item.repairTargetId && item.mistakeStatus !== 'MASTERED'" type="button" class="button button--secondary"
             data-start-verified-repair @click="repairTarget = item.repairTargetId">补救作答</button>
         </li>

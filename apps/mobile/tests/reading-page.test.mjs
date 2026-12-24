@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const require = createRequire(import.meta.url)
 const vue = require('vue')
@@ -1223,6 +1224,7 @@ test('reading practice entry reads one pinned session and leaves legacy load on 
       grammarQuestionItemId(value) { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null },
       parseGrammarPointContent: () => null,
     },
+    ...verifiedPracticeModules,
     '../platform/client-id': { createClientId: (prefix) => `${prefix}-1` },
   })
   const uniRuntime = loadTsModule('src/platform/uni-runtime.ts')

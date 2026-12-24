@@ -10,8 +10,12 @@ import { useLearnerContentStore } from '../stores/learner-content'
 import { useSessionStore } from '../stores/session'
 import type { AdultGateStatus } from '../auth/gateway-auth'
 import { userFacingError } from '../platform/user-facing-error'
+import { useLearningUi } from '../platform/learning-ui'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 
 const router = useRouter()
+const ui = useLearningUi()
+const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
 const store = useLearnerContentStore()
 const session = useSessionStore()
 const step = ref<OnboardingResumeStep>('gate')
@@ -256,15 +260,19 @@ async function cancel(): Promise<void> {
           <h2>完成必要同意</h2>
           <p class="setup-card__description">账号条款、隐私说明和成人学习资格要逐项看见。开始时不勾选，也不默认全选。</p>
           <div class="consent-list">
-            <label v-for="item in requiredConsentItems" :key="item.purpose" class="check">
-              <input v-model="consentChecked[item.purpose]" type="checkbox" />
-              <span class="consent-copy">
-                <strong>{{ item.label }}</strong>
-                <small>用途码 {{ item.purpose }}</small>
-                <small>必要</small>
-                <small>已发布版本 {{ consentPublication?.[item.purpose].documentVersion || CONSENT_VERSION_UNREAD }}</small>
-              </span>
-            </label>
+            <div v-for="item in requiredConsentItems" :key="item.purpose" class="consent-item" :data-consent-purpose="item.purpose">
+              <label class="check">
+                <input v-model="consentChecked[item.purpose]" type="checkbox" />
+                <span class="consent-copy">
+                  <strong>{{ item.label }}</strong>
+                  <small>{{ practiceCopy.required }} · {{ consentPublication?.[item.purpose].documentVersion || CONSENT_VERSION_UNREAD }}</small>
+                </span>
+              </label>
+              <details v-if="consentPublication?.[item.purpose].bodyText" class="consent-body">
+                <summary>{{ practiceCopy.readDocument }}</summary>
+                <p>{{ consentPublication[item.purpose].bodyText }}</p>
+              </details>
+            </div>
           </div>
           <p v-if="!consentsAlreadyCurrent && !requiredConsentsChecked" class="policy-note">未勾选时，受影响的是学习资格，不是把账号设置、帮助与反馈和退出登录一起禁掉。</p>
           <p v-if="!consentsAlreadyCurrent && !consentPublication" class="policy-note">版本未读到。已发布版本暂时读不到，这一步先不提交同意。</p>
@@ -347,6 +355,10 @@ async function cancel(): Promise<void> {
 .check input { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 3px; accent-color: var(--yx-color-brand-primary); }
 .consent-copy { display: grid; gap: 2px; }
 .consent-copy small { color: var(--yx-color-text-tertiary); font-size: 12px; font-weight: 600; }
+.consent-item { display: grid; gap: 6px; }
+.consent-body { margin-left: 27px; }
+.consent-body summary { min-height: 32px; color: var(--v2-brand); cursor: pointer; }
+.consent-body p { max-height: 40vh; margin: 0; overflow-y: auto; color: var(--v2-ink); line-height: 1.7; white-space: pre-wrap; }
 .policy-note { margin: 20px 0 0; color: var(--yx-color-text-tertiary); font-size: 13px; line-height: 1.7; }
 .setup-fieldset { min-width: 0; margin: 26px 0 0; padding: 0; border: 0; }
 .setup-fieldset legend { margin-bottom: 12px; color: var(--yx-color-text-primary); font-size: 14px; font-weight: 700; }

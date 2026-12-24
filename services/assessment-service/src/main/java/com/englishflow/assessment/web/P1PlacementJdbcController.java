@@ -12,6 +12,8 @@ import com.englishflow.assessment.port.P1PlacementSourcePort.SealedItem;
 import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import com.englishflow.assessment.web.AssessmentHttpPrincipals.VerifiedAssessmentPrincipal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DuplicateKeyException;
@@ -51,6 +53,8 @@ import java.util.UUID;
 @RequestMapping("/internal/v1/assessment/placement")
 @ConditionalOnProperty(prefix = "assessment.persistence", name = "enabled", havingValue = "true")
 public class P1PlacementJdbcController {
+    private static final Logger log = LoggerFactory.getLogger(P1PlacementJdbcController.class);
+
     private static final String TENANT = "platform";
     private static final String RULE = "P1_PLACEMENT_V1";
     private static final String DIGEST_PATTERN = "[a-f0-9]{64}";
@@ -504,6 +508,7 @@ public class P1PlacementJdbcController {
         } catch (ResponseStatusException expected) {
             throw expected;
         } catch (RuntimeException invalidSource) {
+            log.warn("Placement source is invalid: {}", invalidSource.toString());
             throw unavailable("authorized placement source is invalid");
         }
     }
@@ -827,6 +832,7 @@ public class P1PlacementJdbcController {
             } catch (ResponseStatusException expected) {
                 throw expected;
             } catch (RuntimeException failed) {
+                log.warn("Placement scoring failed: {}", failed.toString());
                 throw unavailable("placement rule score is unavailable");
             }
         }
@@ -1007,6 +1013,7 @@ public class P1PlacementJdbcController {
         } catch (ResponseStatusException expected) {
             throw expected;
         } catch (RuntimeException invalidRule) {
+            log.warn("Placement scoring rule is invalid: {}", invalidRule.toString());
             throw unavailable("sealed placement scoring rule is invalid");
         }
     }
@@ -1310,6 +1317,7 @@ public class P1PlacementJdbcController {
     }
 
     private static ResponseStatusException unavailable(String message) {
+        log.warn("Placement answers 503: {}", message);
         return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, message);
     }
 

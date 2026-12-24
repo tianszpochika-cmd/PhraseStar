@@ -82,6 +82,7 @@ const journeyEn: typeof journey = {
 export const journeyText = (locale: string) => locale.startsWith('en') ? journeyEn : journey
 
 const consoleZh = {
+  loginInvalid: '账号或密码不正确。', loginLocked: '账号已锁定，请稍后再试，或联系平台管理员。', loginLimited: '尝试次数过多，请稍后再试。', loginNoAccess: '这个账号没有后台权限，请联系平台管理员。', loginUnavailable: '登录服务暂时连不上，请稍后重试。',
   guide:'操作指引',roles:'我的角色与权限',howTo:'从工作台选择你能处理的稿件，先核对预览和版本。双审通过后可确认发布，也可为已批准的内容设置时间。排期不等于上架。',howRecovery:'遇到网络中断，先用原申请单号查询。独立复核由另一人完成。',title:'教研与运营工作台', description:'内容审核、发布与质量管理', login:'登录管理后台', access:'请使用分配给你的工作账号。', help:'登录遇到问题？',
   helpDetail:'请检查输入法和大写锁定。账号无法使用时，请联系平台管理员核对授权。', work:'我的工作台', logout:'确认退出当前工作账号？',
   pending:'待办事项', waiting:'等待他人', mine:'需要我处理', all:'全部内容', detail:'查看详情', refresh:'刷新', open:'打开工作台',
@@ -94,6 +95,7 @@ const consoleZh = {
   rights:'版权凭据编号', report:'审核报告编号', bindRights:'绑定版权', bindReport:'绑定报告', check:'请核对本次操作的内容和版本。', updates:'最近操作', published:'学员目录已同步', version:'版本', action:'操作', diff:'查看改动', unchanged:'没有未保存的改动。', latest:'当前版本', draft:'拟修改为', status:'状态', schedule:'排期', read:'只读', home:'工作台', allDone:'当前没有待办。', recheck:'请先读取最新状态。', conflict:'版本或流程已经变化。请刷新后再核对。', reviewNote:'初审、终审和发布由不同的有权人员完成。',
 }
 const consoleEn:typeof consoleZh={
+  loginInvalid:'The account or password is incorrect.',loginLocked:'This account is locked. Try again later or contact a platform administrator.',loginLimited:'Too many attempts. Try again later.',loginNoAccess:'This account has no access to the console. Contact a platform administrator.',loginUnavailable:'The sign-in service cannot be reached. Try again shortly.',
   guide:'Quick guide',roles:'My roles and permissions',howTo:'Open an assigned entry. Check its preview and version first. Confirm release after review, or schedule an approved version. Scheduling does not make content visible.',howRecovery:'After a network interruption, look up the original ID. Approval requires a different person.',title:'Editorial workspace',description:'Review, release and quality',login:'Sign in to the console',access:'Use your assigned work account.',help:'Trouble signing in?',helpDetail:'Check Caps Lock and your keyboard layout. Ask an administrator to verify your access.',work:'My workspace',logout:'Sign out of this account?',
   pending:'Work queue',waiting:'Waiting for others',mine:'Assigned to me',all:'All content',detail:'View details',refresh:'Refresh',open:'Open workspace',preview:'Learner preview',enlarged:'Enlarge preview',close:'Close',back:'Back to review',scope:'Release scope',scopeText:'Learners can access this version only after the catalogue syncs.',confirmScope:'I have checked the version and scope',confirmation:'Confirm action',submit:'Confirm',cancel:'Cancel',code:'Content code',name:'Title',body:'Body',new:'Create draft',mode:'Read mode',change:'Switch mode',edit:'Save changes',
   DRAFT:'Draft',IN_REVIEW:'Under review',APPROVED:'Approved',PUBLISHED:'Published',PUBLISHING:'Catalogue pending',SYNC_FAILED:'Sync failed',UNPUBLISHED:'Withdrawn',FORCE_OFFLINE:'Force offline',submitReview:'Send for review',REVIEW_L1:'First review',REVIEW_L2:'Final review',PUBLISH:'Publish',SYNC:'Sync catalogue',UNPUBLISH:'Withdraw',
@@ -143,7 +145,7 @@ export function publicReportSummary(value:unknown, locale:string) {
   const range=start && Number.isFinite(end) ? start+' – '+new Date(end-86400000).toISOString().slice(0,10) : label.none
   const duration=source.durationStatus==='COUNTED' && typeof source.activeMillis==='number'
     ? new Intl.NumberFormat(locale,{maximumFractionDigits:1}).format(source.activeMillis/60000)+' '+label.minutes
-    : clean('durationCopy')||label.none
+    : null // Study time is not measured yet, so callers leave the line out.
   return {range,copy:clean('copy'),newItems:numeric('newItems'),reviewItems:numeric('reviewItems'),duration,
     suggestion:clean('suggestion')||label.none}
 }

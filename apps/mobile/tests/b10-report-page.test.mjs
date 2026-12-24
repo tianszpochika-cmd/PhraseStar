@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
+import { verifiedPracticeModules } from './support/verified-practice.mjs'
 
 const require = createRequire(import.meta.url)
 const { parse, compileScript, compileTemplate, compileStyle } = require('@vue/compiler-sfc')
@@ -204,6 +205,7 @@ function loadIssueApi() {
     '../domain/grammar-reading-pack': { mentionsClosedMissing: () => false, PACK_CLOSED_COPY: 'closed' },
     './b3': { listGrammarExercises: async () => [] },
     '../domain/grammar-page': { grammarPreviewItems: () => [], grammarQuestionItemId: () => null, parseGrammarPointContent: () => null },
+    ...verifiedPracticeModules,
     '../platform/client-id': { createClientId: (prefix = 'client') => `${prefix}-test-${String(++sequence).padStart(2, '0')}` },
   }
   new Function('require', 'module', 'exports', compiled)((name) => {

@@ -13,7 +13,7 @@ const fields=computed(()=>publicReportSummary(props.report,locale.value))
       <p>{{ t.range }}　{{ fields.range }}</p>
       <p data-period-copy>{{ fields.copy }}</p>
       <p data-share-counts>{{ t.newCount }} {{ fields.newItems }} · {{ t.reviewCount }} {{ fields.reviewItems }}</p>
-      <p>{{ t.duration }}　{{ fields.duration }}</p>
+      <p v-if="fields.duration">{{ t.duration }}　{{ fields.duration }}</p>
       <p data-suggestion>{{ t.nextStep }}　{{ fields.suggestion }}</p>
     </div>
     <div v-if="preview" class="r5-notice" data-sharing-scope>

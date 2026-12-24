@@ -68,7 +68,10 @@ public final class AssessmentMistakeQueueProjector {
                     SELECT COUNT(*) FROM b3_learning_interaction
                      WHERE tenant_id = ? AND principal_id = ? AND idempotency_key = ?
                     """, Integer.class, TENANT, subject, key);
-            if (existing != null && existing > 0) continue;
+            if (existing != null && existing > 0) {
+                addQuestion(jdbc, subject, key, row);
+                continue;
+            }
             try {
                 jdbc.update("""
                         INSERT INTO b3_learning_interaction
@@ -89,6 +92,17 @@ public final class AssessmentMistakeQueueProjector {
             }
         }
         return written;
+    }
+
+    /** Rows projected before the feed carried the question get its text and real domain once. */
+    private void addQuestion(JdbcTemplate jdbc, String subject, String key, Map<String, Object> row) {
+        if (!(row.get("result") instanceof Map<?, ?> result) || !(result.get("stem") instanceof String stem)) return;
+        jdbc.update("""
+                UPDATE b3_learning_interaction
+                   SET domain_code = ?, result_json = JSON_SET(result_json, '$.stem', ?)
+                 WHERE tenant_id = ? AND principal_id = ? AND idempotency_key = ?
+                   AND JSON_EXTRACT(result_json, '$.stem') IS NULL
+                """, row.get("domainCode"), stem, TENANT, subject, key);
     }
 
     private String json(Object value) {

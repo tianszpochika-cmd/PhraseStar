@@ -4,6 +4,8 @@ import com.englishflow.assessment.domain.P1PlacementScorer;
 import com.englishflow.assessment.domain.SafePayloads;
 import com.englishflow.assessment.port.P1PlacementSourcePort;
 import com.englishflow.assessment.web.AssessmentHttpPrincipals.VerifiedAssessmentPrincipal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -57,6 +59,8 @@ import java.util.Map;
  * pin set and a fresh placement session instead of reusing a stale result.
  */
 public final class HttpPlacementBankPort implements P1PlacementSourcePort {
+    private static final Logger log = LoggerFactory.getLogger(HttpPlacementBankPort.class);
+
 
     private static final String BANK = "P1_PLACEMENT_V1";
     private static final String COMPLETION_RULE = "P1_PLACEMENT_V1";
@@ -212,10 +216,12 @@ public final class HttpPlacementBankPort implements P1PlacementSourcePort {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (IOException | InterruptedException failed) {
             if (failed instanceof InterruptedException) Thread.currentThread().interrupt();
+            log.warn("{} call failed: {}", what, failed.toString());
             throw unavailable(what + " is unreachable");
         }
         if (response.statusCode() == 404) return null;
         if (response.statusCode() != 200) {
+            log.warn("{} answered {}", what, response.statusCode());
             throw unavailable(what + " answered " + response.statusCode());
         }
         try {

@@ -54,7 +54,7 @@ class AssessmentJdbcAuthorizationBoundaryTest {
         deniedBeforeJdbc(jdbc, () -> controller.saveCheckpoint(readOnly, "session-1", "attempt-1", Map.of(), "key"));
         deniedBeforeJdbc(jdbc, () -> controller.readSession(writeOnly, "session-1"));
         deniedBeforeJdbc(jdbc, () -> controller.listMistakes(writeOnly, null, null, null, null));
-        deniedBeforeJdbc(jdbc, () -> controller.readReport(writeOnly, "report-1"));
+        deniedBeforeJdbc(jdbc, () -> controller.readReport(writeOnly, "report-1", null));
     }
 
     @Test
