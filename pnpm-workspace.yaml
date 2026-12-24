@@ -40,6 +40,10 @@ overrides:
   # removeScripts be bypassed. Reached in production through
   # official-site > nuxt > @nuxt/vite-builder > cssnano > postcss-svgo.
   svgo: '>=4.1.0'
+  # GHSA-42h4-gpjh-8xhf / GHSA-67qx-9g9r-35qr (high): domutils <= 4.0.2. svgo 4.1.0 still asks for
+  # css-select ^6, which stays on domutils 3. Build-time only (official-site > cssnano > svgo).
+  'svgo>css-select': 7.0.0
+  'css-select>domutils': 4.1.2
   # 2026-11-07 security pins. The six overrides above stay.
   # Distinct majors use their own version selector. There is no minimatch>brace-expansion pin.
   '@dcloudio/uni-uts-v1>adm-zip': 0.6.1
@@ -59,14 +63,14 @@ overrides:
   '@nuxt/devtools>launch-editor': 2.14.2
   # Vite 6 and Vite 8 stay on their own lines. Parent selector only. A vite@>=7 <8
   # selector rewrote multi-major peer ranges (plugin-vue 6, devtools, unplugin) to
-  # exact 7.3.7 and mismatched Vite 8.
-  '@nuxt/vite-builder>vite': 7.3.7
+  # exact 7.3.x and mismatched Vite 8.
+  '@nuxt/vite-builder>vite': 7.3.8
   # Application-maintained compatibility experiment (not an upstream support claim).
   # @dcloudio/vite-plugin-uni@3.0.0-alpha-1000920260909822 still publishes exact
   # peer vite 8.2.2. No matched 10.x family release peers >=8.2.4. This parent
-  # selector only rewrites that plugin's vite edge so mobile can take the 8.2.4
-  # security patch. Rollback: delete this line and restore apps/mobile vite 8.2.2.
-  '@dcloudio/vite-plugin-uni>vite': 8.2.4
+  # selector only rewrites that plugin's vite edge so mobile can take the 8.2.x
+  # security patch (8.2.6 since 2026-12-24, GHSA-p4f5-76q4-ffq7). Rollback: delete this line and restore apps/mobile vite 8.2.2.
+  '@dcloudio/vite-plugin-uni>vite': 8.2.6
   # Vue 3.5.45 is the current stable 3.5 release and pulls matching @vue packages.
   # The uni-app 3.4.21 renderer has no 3.4 fix, so its compiler siblings move with it.
   'vue@3.5.41': 3.5.45
