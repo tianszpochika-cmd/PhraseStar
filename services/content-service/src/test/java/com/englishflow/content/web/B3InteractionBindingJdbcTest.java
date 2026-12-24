@@ -88,6 +88,38 @@ public class B3InteractionBindingJdbcTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void articleFilterFindsQuestionsBeyondTheFirstPageOfOtherArticles() {
+        for (int i = 0; i < 25; i++) {
+            question("q-" + (100 + i), 9001L);
+        }
+        question("q-900", 9002L);
+        question("q-901", 9002L);
+
+        List<Map<String, Object>> items = (List<Map<String, Object>>) ((Map<String, Object>) controller
+                .readingQuestions(learner, 9002L, 20).get("data")).get("items");
+        assertEquals(List.of("q-900", "q-901"), items.stream().map(item -> item.get("questionId")).toList());
+        List<Map<String, Object>> all = (List<Map<String, Object>>) ((Map<String, Object>) controller
+                .readingQuestions(learner, null, 20).get("data")).get("items");
+        assertEquals(20, all.size());
+        List<Map<String, Object>> none = (List<Map<String, Object>>) ((Map<String, Object>) controller
+                .readingQuestions(learner, 9003L, 20).get("data")).get("items");
+        assertTrue(none.isEmpty());
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> controller.readingQuestions(learner, 0L, 20)).getStatusCode());
+    }
+
+    private void question(String key, long articleId) {
+        jdbc.update("INSERT INTO b3_content_experience VALUES (?, 'platform', 'READING', 'READING_QUESTION', ?,"
+                + " 266100, 'PUBLISHED', ?)", key, key,
+                "{\"questionId\":\"" + key + "\",\"articleId\":" + articleId + ",\"contentVersionId\":266100}");
+        jdbc.update("INSERT INTO content_b3_item_binding (tenant_id, b3_domain, b3_resource_type,"
+                + " b3_resource_key, b3_experience_id, content_code, content_version_id,"
+                + " question_item_id, status) VALUES ('platform', 'READING', 'READING_QUESTION',"
+                + " ?, ?, 'p1.placement.v1', 266100, ?, 'ACTIVE')", key, key, key);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void boundRowServesStemWithoutAnswersAndWithPracticeRef() {
         jdbc.update("INSERT INTO b3_content_experience VALUES ('p1-b3-grammar-01', 'platform',"
                 + " 'GRAMMAR', 'GRAMMAR_EXERCISE', 'p1-b3-grammar-01', 266100, 'PUBLISHED',"
@@ -159,8 +191,11 @@ public class B3InteractionBindingJdbcTest {
         }
     }
 
+    /** Only the article filter needs a real value; other callers keep the empty result. */
     public static String jsonExtract(String json, String path) {
-        return null;
+        if (json == null || !"$.articleId".equals(path)) return null;
+        Object value = new ObjectMapper().readValue(json, Map.class).get("articleId");
+        return value == null ? null : String.valueOf(value);
     }
 
     public static String jsonUnquote(String json) {

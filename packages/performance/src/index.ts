@@ -190,8 +190,9 @@ export function createAdaptivePerformanceEngine(options: AdaptivePerformanceEngi
     const stored = storage?.getItem(storageKey)
     const storedMotion = storage?.getItem(`${storageKey}:motion`)
     if (storedMotion === 'off' || storedMotion === 'on') motionDisabled = storedMotion === 'off'
+    // Apply the saved motion choice first: setLevel builds its state from current.
+    current = { ...current, motionDisabled, strategy: cloneStrategy(current.level, motionDisabled) }
     if (stored && (PERFORMANCE_LEVELS as readonly string[]).includes(stored)) return setLevel(stored as PerformanceLevel, 'restore')
-    current = { ...current, motionDisabled, source: current.source, strategy: cloneStrategy(current.level, motionDisabled) }
     return { ...current, strategy: cloneStrategy(current.level, current.motionDisabled) }
   }
 

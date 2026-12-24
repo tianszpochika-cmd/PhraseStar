@@ -133,6 +133,30 @@ class B25ReviewEvidenceGateTest {
     }
 
     @Test
+    void emptyWindowAfterEarlierSelfStartedPracticeIsNotNeverStudied() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        VerifiedPracticeUpstreams assessment = mock(VerifiedPracticeUpstreams.class);
+        B25LearningJdbcController controller = new B25LearningJdbcController(
+                jdbc, AssessmentMistakeQueueProjector.disabled(), assessment);
+        JwtAuthenticationToken learner = learner(List.of("learning.progress.read"));
+        when(jdbc.queryForList(contains("source_attempt_id"), eq("platform"), eq("learner-srs-test")))
+                .thenReturn(List.of());
+        when(assessment.protectedReading(any(), any(), any(), any()))
+                .thenReturn(new VerifiedPracticeUpstreams.ReadingActivities(List.of(), Set.of()));
+
+        Map<?, ?> never = (Map<?, ?>) controller.dailyReport(learner, "2026-09-23").get("period");
+        assertEquals("NEVER_STUDIED", never.get("availability"));
+        assertNull(never.get("newItems"));
+
+        when(jdbc.queryForObject(contains("learning_runtime_mastery_projection"), eq(Boolean.class),
+                eq("platform"), eq("learner-srs-test"))).thenReturn(true);
+        Map<?, ?> empty = (Map<?, ?>) controller.dailyReport(learner, "2026-09-23").get("period");
+        assertEquals("EMPTY", empty.get("availability"));
+        assertEquals(0, empty.get("newItems"));
+        assertEquals(0, empty.get("reviewItems"));
+    }
+
+    @Test
     void bothPeriodsCountCompletedReadingOnceAndKeepUnrelatedMistakes() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         VerifiedPracticeUpstreams assessment = mock(VerifiedPracticeUpstreams.class);

@@ -278,6 +278,9 @@ function runtimeEnvironment(service, port) {
     environment.WORKFLOW_SECURITY_AUDIENCE = jwtAudience;
     environment.WORKFLOW_SCHEDULING_ENABLED = process.env.WORKFLOW_SCHEDULING_ENABLED ?? 'true';
     environment.WORKFLOW_RECOVERY_REQUIRES_APPROVER = 'true';
+    // Executing an approved recovery calls admin-ops. The service default is a container host name that does not
+    // resolve on a workstation, so without this every execution answered 503 and the ticket never changed.
+    environment.ADMIN_OPS_SERVICE_BASE_URL = process.env.ADMIN_OPS_SERVICE_BASE_URL ?? 'http://127.0.0.1:18097';
   }
   if (service.id === 'admin-ops-service') {
     // Audit list paging seals opaque cursors with this key. Off by default so an

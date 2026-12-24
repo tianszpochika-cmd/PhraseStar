@@ -66,6 +66,8 @@ test('B15 provides explicit build and independent-process runners', () => {
   assert.match(runner, /healthPath/);
   assert.match(runner, /IAM_JWT_ISSUER/);
   assert.match(runner, /IAM_JWT_JWKS_URI/);
+  // Workflow executes recoveries by calling admin-ops; its container-name default never resolves locally.
+  assert.match(runner, /ADMIN_OPS_SERVICE_BASE_URL = .*127\.0\.0\.1:18097/);
   assert.doesNotMatch(runner, /real-oidc|B30_REAL_OIDC|OIDC_/i);
   assert.match(runner, /spawn\(['"]java['"]/);
   assert.doesNotMatch(build, /\bclean\b|DROP DATABASE|TRUNCATE TABLE/i);

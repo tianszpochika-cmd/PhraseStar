@@ -396,9 +396,25 @@ public final class B3ContentJdbcController {
 
     @GetMapping("/reading/questions")
     public Map<String, Object> readingQuestions(Authentication authentication,
+            @RequestParam(required = false) Long articleId,
             @RequestParam(defaultValue = "20") int limit) {
         principal(authentication);
-        return list("READING", "READING_QUESTION", limit, null, null);
+        if (articleId == null) {
+            return list("READING", "READING_QUESTION", limit, null, null);
+        }
+        if (articleId < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "articleId must be positive");
+        }
+        // Filter before LIMIT: with more than one page of published questions, filtering the first
+        // page afterwards would drop the requested article's own questions.
+        return itemEnvelope(jdbc.queryForList("SELECT b.payload_json, b.content_version_id, "
+                + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id "
+                + ELIGIBLE_CONTENT
+                + " AND b.domain_code = ? AND b.resource_type = ?"
+                + " AND JSON_UNQUOTE(JSON_EXTRACT(b.payload_json, '$.articleId')) = ?"
+                + " ORDER BY b.resource_key LIMIT ?",
+                TENANT, "READING", "READING_QUESTION", String.valueOf(articleId), boundedLimit(limit))
+                .stream().map(this::publishedRow).toList());
     }
 
     @GetMapping("/phonetics/catalog")
@@ -446,8 +462,12 @@ public final class B3ContentJdbcController {
         return itemEnvelope(items);
     }
 
+    private static int boundedLimit(int limit) {
+        return Math.max(1, Math.min(limit <= 0 ? 20 : limit, 100));
+    }
+
     private List<Map<String, Object>> rows(String domain, String resourceType, int limit, String ignored) {
-        int bounded = Math.max(1, Math.min(limit <= 0 ? 20 : limit, 100));
+        int bounded = boundedLimit(limit);
         return jdbc.queryForList("SELECT b.payload_json, b.content_version_id, "
                 + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id "
                 + ELIGIBLE_CONTENT

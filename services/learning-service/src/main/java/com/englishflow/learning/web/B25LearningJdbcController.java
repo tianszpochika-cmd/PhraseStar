@@ -900,7 +900,13 @@ public class B25LearningJdbcController {
                         && countedByAssessment.contains(text(row.get("source_attempt_id")))) continue;
                 activities.add(periodActivity(row));
             }
-            return LearningPeriodReport.compose(subject, reportType, start, end, activities, asOf);
+            // Self-started practice is read per window. Without this a learner who only practised on an earlier day
+            // was told they had never studied.
+            boolean studiedBefore = activities.isEmpty() && Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT EXISTS (SELECT 1 FROM learning_runtime_mastery_projection
+                                    WHERE tenant_id = ? AND principal_id = ? AND attempt_count > 0)
+                    """, Boolean.class, TENANT, subject));
+            return LearningPeriodReport.compose(subject, reportType, start, end, activities, studiedBefore, asOf);
         } catch (org.springframework.dao.DataAccessException exception) {
             return LearningPeriodReport.failed(reportType, start, end, asOf);
         }

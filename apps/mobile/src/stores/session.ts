@@ -281,8 +281,8 @@ export const useSessionStore = defineStore('session', () => {
         refreshFailureStatus = failureStatus
         if (failureStatus === 401 || failureStatus === 403) refreshExpirySerial += 1
         clear()
-        // No reply, or a reload that cut the request off: only IAM can say the session is over.
-        refreshInterrupted = hasStatus && (failureStatus === 0 || failureStatus >= 500)
+        // No reply, too many requests, or a reload that cut the request off: only IAM can say the session is over.
+        refreshInterrupted = hasStatus && (failureStatus === 0 || failureStatus === 429 || failureStatus >= 500)
         if (refreshInterrupted && !native) markMobileSessionHint()
         lastError.value = error instanceof Error ? error.message : 'SESSION_EXPIRED'
         return false

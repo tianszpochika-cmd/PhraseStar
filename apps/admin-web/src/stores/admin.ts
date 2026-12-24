@@ -29,9 +29,9 @@ function markAdminSessionHint(): void {
   } catch { /* ignore */ }
 }
 
-/** No reply, or a reload that cut the request off: only IAM can say the session is over, and the cookie is still valid. */
+/** No reply, too many requests, or a reload that cut the request off: only IAM can say the session is over, and the cookie is still valid. */
 function interrupted(error: unknown): boolean {
-  return error instanceof AdminApiError ? error.status >= 500 : error instanceof TypeError
+  return error instanceof AdminApiError ? error.status === 429 || error.status >= 500 : error instanceof TypeError
 }
 
 function clearAdminSessionHint(): void {
