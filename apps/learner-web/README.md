@@ -8,7 +8,7 @@
 
 ## 2026-09-22 官网风格 UI 改造
 
-当前 35 个页面组件已统一为官网的深紫/冷白视觉系统，包含当前路由使用的 29 个组件和 6 个兼容页面。页面清单、运行边界、截图与检查记录见[改造交付文档](../../docs/06-design/v2-980plus/learner-experience-2026-09-22/README.md)。
+界面以[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md)的学习 Web R5 为准，实现与自测见 [R5 记录](../../docs/takeover/r5-20261212/README.md)。
 
 - 正常入口：`http://127.0.0.1:18180/`，保留真实 IAM 登录与成人确认。
 - 查看效果：`http://127.0.0.1:18180/design-review.html?theme=dark#/home`；省略 theme 参数默认浅色。
@@ -49,5 +49,3 @@ node --test tests/b10-boundaries.test.mjs
 - B8 使用平台 IAM 的账号密码登录和自有 RS256 JWT；Web Access Token 只在内存中存活，Refresh Token 只由 HttpOnly Cookie 承载，JWKS 由 IAM 发布。
 
 ## 三端统一交付
-
-本次源码、共享资源与验证记录纳入 [2026-09-22 三端 UI 统一交付](../../docs/06-design/v2-980plus/frontend-ui-delivery-2026-09-22.md)。该记录说明提交范围、本地入口及尚未完成的真实后端/真机验收。

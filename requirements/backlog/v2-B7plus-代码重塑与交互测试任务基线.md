@@ -1,10 +1,10 @@
 # v2 B7+ 代码重塑与交互测试任务基线
 
-> **dev 分支入口校正（2026-10-06）：历史进度 / 复用参考。** 本分支只按[迭代 2（第二轮重设计）当前进度](../../docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)接手；下文的旧计数、状态和下一步不构成本分支任务认领指令，不能迁移为 R1 卡验收。
+> **dev 分支入口校正（2026-10-06）：历史进度 / 复用参考。** 本分支只按[项目状态](../../docs/STATUS.md)接手；下文的旧计数、状态和下一步不构成本分支任务认领指令，不能迁移为 R1 卡验收。
 
 > **文档分类：Historical / Superseded**。本文件只保留代码、迁移、静态与运行候选证据；当前新开发入口是 [`v2-phase1-rebaseline`](./v2-phase1-rebaseline/README.md)，旧 B 状态不得自动迁移为 `P1R-*` 的完成状态。
 > 基线 ID：`V2-CODE-BASELINE-20260822`  
-> 历史快照状态：下述完成/阻塞描述只记录当时检查结果，不能替代当前提交验证。B0–B14 曾完成代码层验证，B2 保留 3 个外部集成 TODO；B15–B22 形成了不同程度的代码/静态基础，但真实运行、设备、staging、发布或生产证据并未闭合。最新历史交接见 [`test-phase-handoff-2026-08-22.md`](../../docs/07-operations/test-phase-handoff-2026-08-22.md)。
+> 历史快照状态：下述完成/阻塞描述只记录当时检查结果，不能替代当前提交验证。B0–B14 曾完成代码层验证，B2 保留 3 个外部集成 TODO；B15–B22 形成了不同程度的代码/静态基础，但真实运行、设备、staging、发布或生产证据并未闭合。最新历史交接见 [`test-phase-handoff-2026-08-22.md`](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/07-operations/test-phase-handoff-2026-08-22.md)。
 > 唯一业务来源：[v2-980plus 设计包](../../docs/06-design/v2-980plus/README.md)；唯一目标架构来源：[v2 微服务架构](../../docs/02-architecture/v2-microservices-architecture.md) 与 [`ARCH-*` 能力矩阵](../../docs/02-architecture/v2-platform-capability-matrix.md)。  
 > 旧资产来源：B0–B6 的代码、契约、迁移、夹具和验证记录只作为迁移输入与行为回归样本，**不**继承旧 `DEV-*` 的完成状态、服务边界或 Java 17 单体实现。  
 > 历史执行范围：当时在 B0–B14 之上规划 Phase 1 成人产品的运行态、联调、测试与发布验证；该顺序现已由 `P1R-M0…M8` 取代。
@@ -676,7 +676,7 @@ B23–B27 共 32 项后续任务已单独建立并重新按用户目标排序：
 
 ## 23. B0–B22 历史执行状态与 B23+ 旧规划（2026-08-23 快照）
 
-本节是对上方“初始状态”快照的补充，不修改任务设计时的原始状态。完整命令、构建日志、启动地址、浏览器烟测和环境限制见 [`docs/07-operations/test-phase-handoff-2026-08-22.md`](../../docs/07-operations/test-phase-handoff-2026-08-22.md)。
+本节是对上方“初始状态”快照的补充，不修改任务设计时的原始状态。完整命令、构建日志、启动地址、浏览器烟测和环境限制见 [`docs/07-operations/test-phase-handoff-2026-08-22.md`](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/07-operations/test-phase-handoff-2026-08-22.md)。
 
 | 范围 | 当前状态 | 证据与剩余边界 |
 |---|---|---|

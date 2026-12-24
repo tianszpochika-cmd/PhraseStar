@@ -23,15 +23,15 @@
 ## B0 本地验证
 - H5 固定端口：`18183`；启动前执行根目录 `pnpm ports:check`。
 - H5 开发：`pnpm --filter @englishflow/mobile dev:h5`；构建：`pnpm --filter @englishflow/mobile build:h5`。
-- App 资源构建运行 `pnpm --filter @englishflow/mobile build:app`。在 `dist/build/app` 核对 `manifest.json`、`app-service.js` 与页面资源。APK／IPA 由原生宿主另行打包。[B86 构建回执](../../docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B86-APP-PLUS-COMPILER.md)
-- App 会话存储通过 UTS 接入 iOS Keychain 和 Android Keystore（API 23 起），已有宿主注入优先。构建输出原生桥接源码。独立 iOS 模拟器宿主通过 Keychain 读写，正式安装宿主和 Android 系统读写继续验收。[B98 模拟器回执](../../docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B98-IOS-SIMULATOR-KEYCHAIN.md)
+- App 资源构建运行 `pnpm --filter @englishflow/mobile build:app`。在 `dist/build/app` 核对 `manifest.json`、`app-service.js` 与页面资源。APK／IPA 由原生宿主另行打包。[B86 构建回执](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B86-APP-PLUS-COMPILER.md)
+- App 会话存储通过 UTS 接入 iOS Keychain 和 Android Keystore（API 23 起），已有宿主注入优先。构建输出原生桥接源码。独立 iOS 模拟器宿主通过 Keychain 读写，正式安装宿主和 Android 系统读写继续验收。[B98 模拟器回执](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B98-IOS-SIMULATOR-KEYCHAIN.md)
 - TypeScript 检查：`pnpm exec tsc --noEmit -p apps/mobile/tsconfig.json`。
 - 移动端源码测试可用 `node scripts/dev/run-node-tests.mjs apps/mobile/tests` 运行。
 - DCloud 版本以本项目 `package.json` 与仓库锁文件为准；`src/compat/vue.ts` 兼容运行时导出差异，H5 的 `src/compat/page-lifecycle.ts` 补齐官方页面初始化调用，保证 `onLoad` 参数和 `onShow` 数据加载执行。业务页面接入前不得移除兼容层。
 
 ## 官网风格移动端 UI（2026-09-22，历史基线）
 
-2026-09-22 的移动端 UI 统一交付覆盖当时注册的 31 个页面和 5 个屏幕/主题组合，结果与截图归档在 `artifacts/mobile-experience-2026-09-22/`。该 31 页 × 5 矩阵、旧阅读交互和对应结论只属于那次历史交付；当前入口不再复现，也不以它代表当前提交或完整业务验收。历史记录见 [移动端改造记录](../../docs/06-design/v2-980plus/mobile-experience-2026-09-22/README.md)。
+界面以[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md)的移动端 R5 为准，实现与自测见 [R5 记录](../../docs/takeover/r5-20261212/README.md)。`artifacts/mobile-experience-2026-09-22/` 是更早一轮的截图，不代表当前提交。
 
 ## 当前 H5 体验入口（mobile-experience.e2e.mjs）
 
@@ -88,5 +88,3 @@ pnpm --dir apps/mobile build:h5
 ```
 
 ## 三端统一交付
-
-本次源码、共享资源与验证记录纳入 [2026-09-22 三端 UI 统一交付](../../docs/06-design/v2-980plus/frontend-ui-delivery-2026-09-22.md)。该记录说明提交范围、本地入口及尚未完成的真实后端/真机验收。

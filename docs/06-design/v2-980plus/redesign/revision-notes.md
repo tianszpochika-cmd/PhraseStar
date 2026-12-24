@@ -8,7 +8,7 @@
 |---|---|
 | [business-chains.md](business-chains.md) | 业务链主表修订版；20 条主链、204 个保留步骤，附一致性、恢复、内容、支付、隐私等执行契约 |
 | [interaction-chains.md](interaction-chains.md) | 交互链主表修订版；111 个保留幕编号，附具体文案、空态分流与恢复路径 |
-| [validation-report.md](validation-report.md) | 自动生成的编号、相互引用、锚点、文件/表格结构校验；明确不等于业务功能测试 |
+| [validation-report.md](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/validation-report.md) | 自动生成的编号、相互引用、锚点、文件/表格结构校验；明确不等于业务功能测试 |
 | [reference-map.json](reference-map.json) | 自动生成的 BC→IC / IC→BC 关系，供 Agent 或后续脚本检查 |
 
 两份主文档应放同一目录，保持文件名，才能使用相对链接直接跳到对方的步骤。原 `/mnt/data` 下上传文件未覆盖；本包是新副本。包内没有源码改动、数据库迁移或任何上线操作。
@@ -482,7 +482,7 @@ Git 提交本身不是视觉验收条件。
 
 ### 20.4 文档核对与证据
 
-本轮只对本包编号、BC↔IC 关系、相对链接和新增来源 ID 做结构核对，并核对当前文件快照；实际结果见 [validation-report.md](validation-report.md)。源码/模型/浏览器证据由管理整改交付单独记录，结构通过不替代业务、权限、发布或产品签核。
+本轮只对本包编号、BC↔IC 关系、相对链接和新增来源 ID 做结构核对，并核对当前文件快照；实际结果见 [validation-report.md](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/validation-report.md)。源码/模型/浏览器证据由管理整改交付单独记录，结构通过不替代业务、权限、发布或产品签核。
 
 ### 20.5 管理原型修复与实际复核
 

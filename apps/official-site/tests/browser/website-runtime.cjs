@@ -4,7 +4,7 @@ const { chromium } = require("playwright"),
 process.chdir(require("path").resolve(__dirname, "../../../.."));
 const origin = process.env.OFFICIAL_SITE_URL || "http://127.0.0.1:18182",
   dir = process.env.OFFICIAL_SITE_EVIDENCE_DIR ||
-    "docs/06-design/v2-980plus/official-site-experience-proposal-2026-09-21/implementation";
+    ".runtime/official-site-browser";
 const canonicalOrigin = (process.env.OFFICIAL_CANONICAL_ORIGIN || origin).replace(/\/$/, "");
 const ignoreHTTPSErrors = process.env.OFFICIAL_IGNORE_HTTPS_ERRORS === "1";
 fs.mkdirSync(dir, { recursive: true });

@@ -70,7 +70,7 @@
 ## 9. 当前复核入口与脚本口径
 
 - 最新 UI 与操作：[六能力证据](../../mobile/evidence/learning-upgrade-20260930/README.md)。此前世界页、刷词、我的与续读间距修整保留在 `ui-polish-20260930/`，其截图与测量对应当时版本。
-- 阅读缺陷：[独立复核与复现](../../mobile/evidence/independent-r14/review-findings.md)保留 R14 时点结论；最新跨书续读修复与操作证据见[六能力说明](../../../mobile-learning-upgrade-20260930.md)。
+- 阅读缺陷：[独立复核与复现](../../mobile/evidence/independent-r14/review-findings.md)保留 R14 时点结论；最新跨书续读修复与操作证据见[六能力说明](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)。
 - 从仓库根运行静态检查：`node --check docs/06-design/v2-980plus/redesign/mockups/mobile/app.js`、`node scripts/check-mobile-mockups.mjs`、`git diff --check`。
 - `verify-mock-flows.cjs`、`verify-mock-extra.cjs`、`verify-r14.cjs` 是本地 Chromium/Playwright 验证脚本，需已有 Playwright 和 Chromium；依赖与运行环境由项目维护，不在本次另装依赖。保存结果为 23＋10＋8 项断言，部分场景用状态注入准备，不等于 41 条完整用户旅程，也不表示本次文档归档重新执行了它们。
 - `audit-visual-r12.cjs` 检查可渲染状态、颜色、触区、溢出等，注入状态不证明交互可达。历史 before/after 截图对应当时版本；在当前版本重跑不能重建历史 before，请勿覆盖已归档证据。

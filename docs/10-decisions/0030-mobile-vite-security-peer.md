@@ -10,4 +10,4 @@ B153 剩余一项高危来自移动端 Vite 8.2.2。匹配的 DCloud 10.x 工具
 
 回滚只恢复 B153 `30985b80` 中的 `apps/mobile/package.json`、`pnpm-workspace.yaml` 和 `pnpm-lock.yaml`，随后按锁安装；不撤销无关版本与源码变更。回滚会恢复已知高危，必须记录原因并继续保留门禁。后续上游适配发布后重新评估此覆盖。
 
-审核及精确文件指纹见 [B159](../takeover/mobile-figma-20261103/reviews/INTEGRATION-B159-VITE-SECURITY.md)。
+审核及精确文件指纹见 [B159](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B159-VITE-SECURITY.md)。

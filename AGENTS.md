@@ -3,14 +3,31 @@
 > **版本**：v4.6 (v2-980plus 全量需求 + Phase 1 业务运行设计 + Java 25 + 微服务/Gateway/IAM/RBAC)
 > **面向对象**：所有参与语学星研发的 AI Agent 与全栈工程师。
 
-## 0. dev 分支接手规则（2026-10-06）
+## 0. dev 分支接手规则（2026-12-24）
 
-本分支执行**迭代 2（第二轮重设计 / Redesign）**，当前状态总览是 [STATUS](docs/STATUS.md)，跨会话入口为 [CURRENT-HANDOFF](CURRENT-HANDOFF.md)，迭代进度与卡计划分别见 [CURRENT-PROGRESS](docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md) 和 [dev-plan-R1](docs/06-design/v2-980plus/redesign/dev-plan-R1.md)。先核对这些入口再认领任务。迭代 2 不等于 R1 的 IT-2 定级站，也不等于产品 Phase 2。
+先读 [STATUS](docs/STATUS.md)，再按其中的“下一步”工作。它是唯一记录当前进度的页面，与其他文档冲突时以它为准。
 
-- 本分支新工作按 `R1-*` 卡、BC/IC 和依赖推进；旧 `P1R-*`、B/DEV/G 与 PAGE-P1 台账只作历史/复用/冻结门禁来源，不是当前开工队列，不自动迁移完成状态。
-- 每卡继续建立 `FEAT/PRD-ATOM/V2-980 + ARCH + ACT/JNY/PAGE/RULE/INT/E2E`、服务/data owner 与 Evidence 映射；原 P1R 父任务/manifest 只保留追溯，不随 R1 准备检查升级。
-- 115 张重建卡账取代原 114 卡墙；IT-1…IT-7 的 115/115 卡于 2026-10-11 基于 `7a6ac0a2` 签收，具体范围和限制见 [STATUS](docs/STATUS.md) 与 [LUNA-SIGNOFF](docs/takeover/LUNA-SIGNOFF.md)。历史签收不自动证明当前提交、部署环境或后续变更已通过验收，不得据旧 75% 或静态原型数宣称产品完成率。
-- IT-1 干净库全绿并签收后才能开 IT-2；站点依赖和验收门继续有效。后续候选及环境变更应按其实际范围重新收集证据，不能用历史签收替代。架构、Phase 1、契约、隐私、端口与 DoD 约束继续有效。
+**做什么**
+
+- 界面以[设计定稿基线](docs/06-design/design-baseline-2026-12-24.md)为准，四端均已定稿。旧提案、静态原型和更早的稿件只供追溯，不据此开新任务，也不再开整体改版。
+- 功能范围和业务规则看 [R1 卡计划](docs/06-design/v2-980plus/redesign/dev-plan-R1.md)、[业务链](docs/06-design/v2-980plus/redesign/business-chains.md)与[交互链](docs/06-design/v2-980plus/redesign/interaction-chains.md)。115 张卡已签收，后续修复和补测引用原卡号。
+- `P1R-*`、B/DEV/G 和 PAGE-P1 台账只作历史、复用和冻结门禁来源，不是开工队列，状态不迁移到当前进度。
+- STATUS 中“待项目负责人决定”的事项不自行选择。
+
+**怎样算完成**
+
+- 类型检查、构建、健康探针、推送和原型演示通过，都不能单独算业务完成。需要当前提交上的接口、数据、事件和前端读回证据，并保留 `FEAT/PRD-ATOM/V2-980 + ARCH + ACT/JNY/PAGE/RULE/INT/E2E`、服务与 data owner 的映射。
+- 历史签收只对当时的提交有效。代码或环境变化后，按实际影响范围重新收集证据。
+
+**名称**
+
+- “迭代 2”指第二轮重设计，不是 R1 的 IT-2 定级站，也不是产品 Phase 2。产品仍在 Phase 1：18 岁以上成人、规则化学习，不启用生成式 AI、RTC 和 K12。
+- 交付层次为 R1 本地闭环、R2 测试环境联调验收、R3 上线后。R1 的本机测试不能代替 R2 和 R3。
+
+**写文档**
+
+- 进度只改 STATUS，不新建交接、暂停、恢复或预留文件。其他内容按[文档写在哪里](docs/README.md#文档写在哪里)处理。
+- 仓库当前可公开访问。账号、密码、Token、个人信息和 `.runtime/` 内容不得提交。
 
 ## 1. 产品与业务使命
 

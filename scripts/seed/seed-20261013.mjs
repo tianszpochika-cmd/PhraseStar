@@ -6,7 +6,7 @@
 // Cleanup: scripts/seed/cleanup-seed-20261013.sh
 // Every row is tagged: ids/codes start with seed-20261013 / SEED-20261013, or the row belongs to an
 // e2e-20261013-* account. Content payload hashes use the content-service canonical hash and the SQL
-// session is utf8mb4 (see FIX-4 in docs/takeover/E2E-BROWSER-TEST-20261013.md).
+// session is utf8mb4 (see FIX-4 in E2E-BROWSER-TEST-20261013.md at 837f6890).
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';

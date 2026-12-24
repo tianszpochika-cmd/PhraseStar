@@ -2,13 +2,12 @@
 
 本目录保存按日期、批次和运行环境形成的验证快照，不是需求、架构或当前配置的事实源。旧快照中的 Java 版本、依赖数量、认证方案、端口状态、契约计数和测试结果只说明当次运行，不得覆盖当前代码与配置。
 
-dev 当前读取顺序：
+开发和接手先看[项目状态](../STATUS.md)。本目录常用的几份：
 
-0. [当前状态总览](../STATUS.md)：分支、R1、当前线上入口与部署快照。
-1. [迭代 2 当前进度](../06-design/v2-980plus/redesign/CURRENT-PROGRESS.md) → [根交接](../../CURRENT-HANDOFF.md) → [R1 卡计划](../06-design/v2-980plus/redesign/dev-plan-R1.md)。
-2. [当前架构](../02-architecture/v2-microservices-architecture.md)、[本地开发指南](local-development.md)及 `config/` / canonical 契约。
-3. [2026-10-06 本机环境验证](local-environment-verification-2026-10-06.md)：只说明当次环境和测试范围，不改变 R1 卡验收。
-4. 历史 P1R/B/G、`b36-validation.md`、56 页覆盖/三态台账及九月报告只作为复用/审计候选；不能代替本轮干净库与独立验收，也不构成当前开工队列。
+- [本地开发指南](local-development.md)：启动、端口和测试。
+- [2026-10-06 本机环境验证](local-environment-verification-2026-10-06.md)：只说明当次环境和测试范围。
+- [线上发布门禁记录](sjc-release-gate-2026-12-11.md)与[单机预发布手册](clyunedev-single-host-pre-release-runbook.md)：部署前阅读。
+- `b*-validation.md` 等历史快照只作复用和审计，不构成开工队列。
 
 带具体日期、runId 或 B 编号的报告应保持可审计，不为追随新口径而改写历史结果。若其中含已废弃的外部认证、五项必需依赖、旧契约计数或旧页面旅程，只能按历史快照解释；新开发和新验收必须引用当前权威入口。
 
@@ -26,13 +25,7 @@ dev 当前读取顺序：
 
 ### 本机与浏览器运行记录
 
-- [local-runtime-smoke-2026-08-23.md](local-runtime-smoke-2026-08-23.md)：本机运行时冒烟记录。
-- [local-runtime-verification-2026-09-21.md](local-runtime-verification-2026-09-21.md)：本机真实运行验证快照（T1–T21：多服务真实链路、运行期抓出的 17 项缺陷、未闭合项清单）。
-- [browser-functional-test-2026-09-22.md](browser-functional-test-2026-09-22.md)：真实浏览器功能测试与全栈启动（4 前端 36 页；抓出权限命名前后端不一致与工单列表 500 两项缺陷；含 Docker 打包结果与测试账号说明）。
-- [local-real-data-browser-full-test-2026-08-26.md](local-real-data-browser-full-test-2026-08-26.md)：真实数据浏览器全量测试。
-- [web-h5-browser-test-report-2026-08-23.md](web-h5-browser-test-report-2026-08-23.md)：Web/H5 浏览器测试报告。
-- [test-phase-handoff-2026-08-22.md](test-phase-handoff-2026-08-22.md)：测试阶段交接记录。
-- [auth-jwt-local-validation-2026-08-27.md](auth-jwt-local-validation-2026-08-27.md)：认证/JWT 本机验证记录。
+八月至九月的本机与浏览器记录已从工作树移除，可在提交 [`837f6890`](https://github.com/tianszpochika-cmd/PhraseStar/tree/837f6890/docs/07-operations) 查看。
 
 ### 主题运行文档（非快照，仍按当时口径解释）
 

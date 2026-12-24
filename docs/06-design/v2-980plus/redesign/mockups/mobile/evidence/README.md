@@ -6,7 +6,7 @@
 
 ### 六类学习能力与产品评审修正
 
-[本轮证据索引](learning-upgrade-20260930/README.md)归档真实界面点击、纯模型规则检查、25 页×4 场景布局采样、高对比 12 次抽查和 15 张已目检截图。跨书续读等五项 P1 在静态原型修正，六能力实现说明见[改造记录](../../../mobile-learning-upgrade-20260930.md)。历史 R12/R14 不覆盖，也不把它们的通过数字算入本轮。
+[本轮证据索引](learning-upgrade-20260930/README.md)归档真实界面点击、纯模型规则检查、25 页×4 场景布局采样、高对比 12 次抽查和 15 张已目检截图。跨书续读等五项 P1 在静态原型修正，六能力实现说明见[改造记录](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)。历史 R12/R14 不覆盖，也不把它们的通过数字算入本轮。
 
 ### 交互审计 A01–A19
 
@@ -18,7 +18,7 @@
 
 ### 修复前产品评审
 
-[2026-09-30 产品评审](../../../mobile-product-review-20260930.md)抽样读取 20 个路由，实际完成语法/阅读两题组，复现续读、目标/预算、错题变式、自评掌握与今日回顾问题。11 张截图保存在 `product-review-20260930/`；该批保留修复前评审时点，实施后证据另列在上一节，不与历史回归或全量矩阵互换。
+[2026-09-30 产品评审](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-product-review-20260930.md)抽样读取 20 个路由，实际完成语法/阅读两题组，复现续读、目标/预算、错题变式、自评掌握与今日回顾问题。11 张截图保存在 `product-review-20260930/`；该批保留修复前评审时点，实施后证据另列在上一节，不与历史回归或全量矩阵互换。
 
 主要证据：[变式不匹配](product-review-20260930/mistake-variant-mismatch.jpg)、[五分钟任务仍为八分钟](product-review-20260930/goal-five-minutes-unchanged-tasks.jpg)、[续读错书](product-review-20260930/resume-opens-wrong-book.jpg)、[自评记掌握](product-review-20260930/self-rating-counted-as-mastered.jpg)、[今日完成显示共零分钟](product-review-20260930/today-complete-zero-minutes.jpg)、[今日回顾进入复习](product-review-20260930/today-recap-opens-srs.jpg)、[320px 世界页](product-review-20260930/world-320-current.jpg)。
 
@@ -51,6 +51,6 @@
 - 读屏、软键盘、iOS/Android 真机、TTS 真实语音、3D 联网，以及全部横屏和高对比按住态尚未完成验证。
 - 本批局部截图目检不代表历史全部截图或全路由签收；原型基线仍不宣布整体冻结。
 
-五项产品评审 P1 已在原型修正，见[实施说明](../../../mobile-learning-upgrade-20260930.md)。上述未测事项与历史缺陷分别记录，不把修复前截图当作当前缺陷状态。
+五项产品评审 P1 已在原型修正，见[实施说明](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)。上述未测事项与历史缺陷分别记录，不把修复前截图当作当前缺陷状态。
 
 脚本说明见[演示指南](../DEMO-GUIDE.md)，本原型的目录索引见[上级 README](../README.md)。从当前代码重跑历史 before 脚本只会得到当前界面，不能重建过去缺陷；验证新的修改应存入新的证据目录。

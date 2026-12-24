@@ -6,7 +6,7 @@
 >
 > 适用范围：Phase 1 全部产品、设计、前端、后端、数据库、内容、测试、运营与 Agent 交付
 
-本文件是文档治理地图，不替代任务状态报表。在 `dev` 上，[迭代 2 当前进度](../06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)与[R1 卡计划](../06-design/v2-980plus/redesign/dev-plan-R1.md)是新开发的接手/执行入口；[`v2-phase1-rebaseline/`](../../requirements/backlog/v2-phase1-rebaseline/README.md)保留原计划状态、复用候选和冻结门禁。B7–B36、旧 G0–G4 与 `b36-validation.md` 的 `LOCAL-TEST-NO-PASS` 只保留代码、迁移、历史运行和风险候选证据；必须在当前提交按 `P1R-*` Evidence 重新验证。[`Agent开发状态总报表.md`](../../requirements/backlog/Agent开发状态总报表.md) 只保留 B0–B6 历史状态。本文件只规定什么可以作为事实、什么必须先冻结，以及 Agent 如何把变更交给统筹验收。
+本文件是文档治理地图，不替代任务状态报表。在 `dev` 上，[项目状态](../STATUS.md)与[R1 卡计划](../06-design/v2-980plus/redesign/dev-plan-R1.md)是新开发的接手/执行入口；[`v2-phase1-rebaseline/`](../../requirements/backlog/v2-phase1-rebaseline/README.md)保留原计划状态、复用候选和冻结门禁。B7–B36、旧 G0–G4 与 `b36-validation.md` 的 `LOCAL-TEST-NO-PASS` 只保留代码、迁移、历史运行和风险候选证据；必须在当前提交按 `P1R-*` Evidence 重新验证。[`Agent开发状态总报表.md`](../../requirements/backlog/Agent开发状态总报表.md) 只保留 B0–B6 历史状态。本文件只规定什么可以作为事实、什么必须先冻结，以及 Agent 如何把变更交给统筹验收。
 
 v2 业务设计入口为 [`docs/06-design/v2-980plus/README.md`](../06-design/v2-980plus/README.md)，Phase 1 的系统运行入口为 [`phase1-business-operation/README.md`](../06-design/v2-980plus/phase1-business-operation/README.md)，后端技术入口为 [`docs/02-architecture/v2-microservices-architecture.md`](../02-architecture/v2-microservices-architecture.md)；旧 B0–B6 与 `core-api` 记录只保留历史/迁移语义。
 
@@ -23,7 +23,7 @@ v2 业务设计入口为 [`docs/06-design/v2-980plus/README.md`](../06-design/v2
 | 5 | `docs/09-roadmap/roadmap.md` | 分期、Platform 0、优先级与全阶段发布 Gate | 不得因单个 Agent 方便而提前跨期 |
 | 6 | `docs/06-design/detailed-specs/01~09`、旧 `phase-*`、B0–B6 | 历史实现、术语和迁移参考 | 不作为新任务需求事实源；发生冲突时以 v2 和目标架构为准 |
 | 7 | `packages/contracts/`、`database/mysql/migrations/`、代码与测试 | 可执行实现与验证证据 | 必须反向链接到需求/设计/任务 |
-| 8 | `docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md`、`dev-plan-R1.md`；原 `requirements/backlog/v2-phase1-rebaseline/` | dev 当前接手/卡计划与原 P1R 追溯 | 本分支按 `R1-*`、BC/IC 和卡依赖；保留原 P1R canonical Evidence/冻结门禁，不迁移状态；任务须绑定 Source/ARCH/运行层 ID/Service/Data Owner |
+| 8 | `docs/STATUS.md`、`docs/06-design/v2-980plus/redesign/dev-plan-R1.md`；原 `requirements/backlog/v2-phase1-rebaseline/` | dev 当前进度、卡计划与原 P1R 追溯 | 本分支按 `R1-*`、BC/IC 和卡依赖；保留原 P1R canonical Evidence/冻结门禁，不迁移状态；任务须绑定 Source/ARCH/运行层 ID/Service/Data Owner |
 
 有效 ADR 位于 `docs/10-decisions/`。ADR 记录架构、范围、数据所有权和不可逆约束；普通实现细节留在设计文档或代码中，不能用 ADR 代替 API、DDL 或测试。
 
@@ -111,6 +111,8 @@ Phase 1 的成人、安全和阶段约束仍然必须遵守，但新任务的执
 | 日期 | 需要日期时置于文件名末尾，格式 `-YYYY-MM-DD`（如 `review-baseline-2026-08-19.md`） |
 | ADR | 编号自 `0001` 起连续，**不得留空号**；废弃决策保留文件并在文件头部与 [docs/10-decisions/README.md](../10-decisions/README.md) 标注 `superseded`，不得物理删除 |
 | 禁止 | 全大写连写、文件名含空格、`-` 与 `_` 混用、无意义前缀 |
+
+内容写在哪个文件，见[文档写在哪里](../README.md#文档写在哪里)。
 
 自动检查分工：`scripts/check-dod.mjs` 负责必需文档与治理标记；目录索引缺失、命名偏差与断链由文档审计补充检查，方法与当前结果见 [document-audit-2026-09-10.md](document-audit-2026-09-10.md)。
 

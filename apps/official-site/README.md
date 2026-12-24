@@ -1,8 +1,8 @@
 # 语学星官方网站
 
-官网使用 Vue 3、TypeScript 与 Nuxt SSR，按用户指定的 2026-11-02 Figma 定稿实施。交付索引覆盖 16 类页面的 32 张桌面/手机主画板；课程详情复用动态路由，现有 sitemap 列出 21 个公开地址。设计节点、资产、需求映射及候选边界见 [官网 V1 追溯](../../docs/06-design/v2-980plus/official-site-v1-20261103/TRACEABILITY.md)。设计对稿与发布验收分开记录。
+官网使用 Vue 3、TypeScript 与 Nuxt SSR。现有 sitemap 列出 21 个公开地址。
 
-当前产品源码候选为 `0b45356d117735fdeff58fa9a6f477b742191f99`：生产构建、类型检查和 53 项官网源码测试通过。各候选的键盘与受控上游测试、图像复核及未运行项目分别见 [QA 记录](../../docs/takeover/official-site-v1-20261103/QA.md)、[独立审阅](../../docs/takeover/official-site-v1-20261103/REVIEW.md) 和追溯记录；这些本地证据不代表真实服务联调或部署。
+**界面以 2026-12-24 的[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md#官网定稿要点)为准，代码尚未按它修改。** 当前代码是 2026-11-02 的 V1 设计加上 R5 的调整，改版时按基线中的“对应代码”表逐页替换。本地测试通过不代表真实服务联调或部署完成。
 
 ## 本地启动和验证
 
@@ -23,7 +23,7 @@ R1 的 11 个原始公开地址及注册跳转还可使用下面的运行时检�
 pnpm --filter @englishflow/official-site exec node --import ../../scripts/dev/register-typescript.mjs --test tests/r1-001.test.mjs
 ```
 
-另可在已启动的受控官网上运行 `node apps/official-site/tests/browser/official-v1-regression.cjs`。该浏览器回归使用公开投影与剪贴板夹具；具体前提和证据边界见 QA 记录。
+另可在已启动的受控官网上运行 `node apps/official-site/tests/browser/official-v1-regression.cjs`。该浏览器回归使用公开投影与剪贴板夹具；截图和记录默认写入 `.runtime/official-site-browser/`，不进入 Git。
 
 ## 公开页面与边界
 
@@ -61,6 +61,6 @@ pnpm --filter @englishflow/official-site exec node --import ../../scripts/dev/re
 ## 共享基础与设计素材
 
 - 官网专用语义 Token 位于 `packages/design-tokens/src/official-site-v1.ts`，支持浅色、深色、跟随系统及高对比；保留原共享 Token 对其他三端的效果。
-- 文案通过 `packages/i18n` 聚合；当前完整 UI 为中文，English 为不完整预览并回退中文，UI locale 与学习内容语言分开。少量准确说明与原设计文案的差异和用户确认口径见 [文案差异](../../docs/06-design/v2-980plus/official-site-v1-20261103/COPY-DIFFERENCES.md)。
-- `public/figma-v1/` 保存定稿素材、来源与哈希清单，以及含许可文件的字体。静态字形优先使用子集，未覆盖中文按需回退同款完整字体；是否请求完整字体须以实际网络验证为准。
+- 文案通过 `packages/i18n` 聚合；当前完整 UI 为中文，English 为不完整预览并回退中文，UI locale 与学习内容语言分开。文案以定稿为准。
+- `public/figma-v1/` 保存 V1 素材、来源与哈希清单，以及含许可文件的字体。静态字形优先使用子集，未覆盖中文按需回退同款完整字体；是否请求完整字体须以实际网络验证为准。
 - `@englishflow/performance` 保留 Ultra / High / Medium / Performance 四级，按设备能力初始分档，并遵循系统减少动态效果与已保存画质偏好；运行中帧率/内存压力触发的逐级降档当前未接入，真实低配设备尚未验收。
