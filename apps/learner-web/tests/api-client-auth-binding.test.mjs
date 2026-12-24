@@ -388,7 +388,7 @@ test('actual learner session and gateway-auth client allow only verified IAM boo
     const authorization = new Headers(init.headers).get('Authorization')
     requests.push({ path, origin: new URL(url).origin, method: init.method, authorization })
     if (path === '/auth/login') return jsonResponse(200, { accessToken: 'token-A-1', userId: 'A' })
-    if (path === '/iam/permissions') {
+    if (path === '/iam/principal/me') {
       permissionStarted.resolve()
       return permissionGate.promise
     }
@@ -409,7 +409,7 @@ test('actual learner session and gateway-auth client allow only verified IAM boo
     })
     assert.equal(requests[0].path, '/auth/login')
     assert.equal(requests[0].origin, 'https://iam.example.test')
-    assert.equal(requests[1].path, '/iam/permissions')
+    assert.equal(requests[1].path, '/iam/principal/me')
     assert.equal(requests[1].origin, 'https://gateway.example.test')
     assert.equal(requests[1].authorization, 'Bearer token-A-1')
     await assert.rejects(() => runtime.clientModule.apiClient.get('/learning/plans'), runtime.clientModule.ApiAuthContextChangedError)
@@ -441,7 +441,7 @@ test('actual learner API client refreshes then retries a same-owner write with t
     requests.push({ path, method: init.method, authorization, idempotencyKey: new Headers(init.headers).get('Idempotency-Key'), body: init.body })
     if (path === '/auth/login') return jsonResponse(200, { accessToken: 'token-A-1', userId: 'A' })
     if (path === '/auth/token/refresh') return jsonResponse(200, { accessToken: 'token-A-2' })
-    if (path === '/iam/permissions') {
+    if (path === '/iam/principal/me') {
       permissionCalls += 1
       return jsonResponse(200, { principal: { subject: 'A', roles: [], permissions: [] }, permissions: [] })
     }
@@ -487,7 +487,7 @@ test('actual learner API client rejects delayed A responses and never refreshes 
         const owner = input.identifier === 'learner-b' ? 'B' : 'A'
         return jsonResponse(200, { accessToken: `token-${owner}-1`, userId: owner })
       }
-      if (path === '/iam/permissions') {
+      if (path === '/iam/principal/me') {
         const owner = authorization?.includes('token-B') ? 'B' : 'A'
         return jsonResponse(200, { principal: { subject: owner, roles: [], permissions: [] }, permissions: [] })
       }
@@ -538,7 +538,7 @@ test('actual learner API client refuses an A refresh result after B logs in and 
       const owner = input.identifier === 'learner-b' ? 'B' : 'A'
       return jsonResponse(200, { accessToken: `token-${owner}-1`, userId: owner })
     }
-    if (path === '/iam/permissions') {
+    if (path === '/iam/principal/me') {
       const owner = authorization?.includes('token-B') ? 'B' : 'A'
       return jsonResponse(200, { principal: { subject: owner, roles: [], permissions: [] }, permissions: [] })
     }
@@ -591,7 +591,7 @@ test('actual session restore verifies principal/me before enabling business requ
         if (path === '/auth/token/refresh') {
           return jsonResponse(200, { accessToken: 'token-A-restore', userId: 'A', sessionId: 'session-A' })
         }
-        if (path === '/iam/principal/me' || path === '/iam/permissions') {
+        if (path === '/iam/principal/me') {
           return jsonResponse(200, {
             principal: { subject: 'A', roles: [], permissions: ['learning.plan.read'] },
             permissions: ['learning.plan.read'],
@@ -606,12 +606,11 @@ test('actual session restore verifies principal/me before enabling business requ
         await store.restore()
         assert.equal(runtime.accessTokenModule.getInMemoryAuthSnapshot().subject, 'A')
         assert.equal(runtime.accessTokenModule.getInMemoryAuthSnapshot().authenticated, true)
-        assert.deepEqual(requests.slice(0, 3).map(request => request.path), [
-          '/auth/token/refresh', '/iam/principal/me', '/iam/permissions',
+        assert.deepEqual(requests.slice(0, 2).map(request => request.path), [
+          '/auth/token/refresh', '/iam/principal/me',
         ])
         assert.equal(requests[0].authorization, null)
         assert.equal(requests[1].authorization, 'Bearer token-A-restore')
-        assert.equal(requests[2].authorization, 'Bearer token-A-restore')
 
         const result = terminalAction === 'logout'
           ? await store.logout()

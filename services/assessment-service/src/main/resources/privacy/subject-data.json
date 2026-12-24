@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "assessment-service",
+  "tables": [
+    {"table":"assessment_answer","action":"DELETE","where":"attempt_id IN (SELECT attempt_id FROM assessment_attempt WHERE subject_id = :subject)","export":true},
+    {"table":"assessment_checkpoint","action":"DELETE","where":"attempt_id IN (SELECT attempt_id FROM assessment_attempt WHERE subject_id = :subject)"},
+    {"table":"assessment_checkpoint_fact","action":"DELETE","where":"session_id IN (SELECT session_id FROM assessment_session WHERE subject_id = :subject)"},
+    {"table":"assessment_score_fact","action":"DELETE","where":"attempt_id IN (SELECT attempt_id FROM assessment_attempt_fact WHERE subject_id = :subject) OR attempt_id IN (SELECT attempt_id FROM assessment_attempt WHERE subject_id = :subject)","export":true},
+    {"table":"assessment_session_exercise","action":"DELETE","where":"session_id IN (SELECT session_id FROM assessment_session WHERE subject_id = :subject)"},
+    {"table":"assessment_attempt","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"assessment_attempt_fact","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"assessment_idempotency","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"assessment_mistake","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"assessment_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"assessment_report","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"assessment_session","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"b10_assessment_attempt","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b10_assessment_checkpoint","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b10_assessment_report","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b10_assessment_session","action":"DELETE","where":"principal_id = :subject","export":true,"omit":["owner_snapshot_ref"]},
+    {"table":"b25_assessment_idempotency","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"b25_assessment_item_rule","action":"NO_SUBJECT","reason":"题目规则，不含学员"},
+    {"table":"b25_assessment_report","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_assessment_session","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"p1_placement_checkpoint","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"p1_placement_idempotency","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"p1_placement_response","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"p1_placement_result","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"p1_placement_session","action":"DELETE","where":"principal_id = :subject","export":true,"omit":["manifest_json","content_pin_json"]}
+  ]
+}

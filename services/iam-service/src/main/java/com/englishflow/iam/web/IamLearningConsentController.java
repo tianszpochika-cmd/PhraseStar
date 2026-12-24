@@ -29,6 +29,12 @@ public final class IamLearningConsentController {
     static final String READ_PERMISSION = "iam.consent.read";
 
     private final ConsentService consents;
+    private java.util.function.Predicate<PrincipalId> deletionOpen = principal -> false;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void useAccountDeletions(com.englishflow.iam.domain.AccountDeletionService deletions) {
+        this.deletionOpen = deletions::open;
+    }
 
     public IamLearningConsentController(ConsentService consents) {
         this.consents = Objects.requireNonNull(consents, "consents");
@@ -38,7 +44,7 @@ public final class IamLearningConsentController {
     public Map<String, Object> current(@PathVariable String principalId, Authentication authentication) {
         requireReader(authentication);
         PrincipalId principal = parsePrincipal(principalId);
-        boolean granted = consents.hasRequiredConsentFor(principal, "LEARNING");
+        boolean granted = consents.hasRequiredConsentFor(principal, "LEARNING") && !deletionOpen.test(principal);
         return snapshot(principal.toString(), granted);
     }
 

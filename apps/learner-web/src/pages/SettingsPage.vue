@@ -13,11 +13,10 @@ async function logout() { await session.logout(); await router.replace({ name: '
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel.vue'
 import { computed, onMounted, ref } from 'vue'
+import AccountPrivacyPanel from '../components/AccountPrivacyPanel.vue'
 import LearningPreferences from '../components/LearningPreferences.vue'
 import { useB1Store } from '../stores/b1'
 import { dailyQuotaOptions, type DailyQuotaMinutes } from '../domain/b1'
-import { privacyNotices } from '../domain/it7-closure'
-import { readClosureBoard } from '../api/support'
 import { withdrawLearningConsent } from '../api/learning-consent-withdrawal'
 import { WITHDRAW_BUTTON_LABEL, WITHDRAW_CONFIRM_COPY } from '../domain/learning-consent-withdrawal'
 
@@ -31,7 +30,6 @@ const replanPending = ref(false)
 let intent: { version: number; id: string; owner: string } | undefined
 const saved = ref(false)
 const section = computed(() => props.section ?? 'profile')
-const privacyLines = ref<string[]>([])
 const withdrawConfirming = ref(false)
 const withdrawing = ref(false)
 const withdrawNotice = ref('')
@@ -50,7 +48,6 @@ onMounted(async () => {
       }
     }
   }
-  privacyLines.value = privacyNotices(await readClosureBoard().catch(() => null))
 })
 
 async function refreshProfile(): Promise<void> {
@@ -140,8 +137,8 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
     </article>
     <article v-else-if="section === 'privacy'" class="form-card">
       <h3>{{ et('settingsPrivacyTab') }}</h3>
-      <p class="muted it7-closure">{{ et('settingsPrivacyUnavailable') }}</p>
-      <p v-for="line in privacyLines" :key="line" class="muted">{{ line }}</p>
+      <AccountPrivacyPanel />
+      <template v-if="!session.deletionPending">
       <h3>学习同意</h3>
       <p class="muted">{{ WITHDRAW_CONFIRM_COPY }}</p>
       <button v-if="!withdrawConfirming" class="button button--secondary" type="button" :disabled="withdrawing" @click="withdrawConfirming = true">{{ WITHDRAW_BUTTON_LABEL }}</button>
@@ -151,6 +148,7 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
         <button class="button button--ghost" type="button" :disabled="withdrawing" @click="withdrawConfirming = false">取消</button>
       </div>
       <p v-if="withdrawNotice" class="success-text" role="status">{{ withdrawNotice }}</p>
+      </template>
     </article>
     <article v-else class="form-card">
       <h3>{{ et('settingsDevicesTab') }}</h3>
@@ -174,7 +172,7 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
     <aside class="v2-settings-side"><h3>学习同意与档案</h3><p class="muted">查看已签署的学习同意，管理数据导出与删除请求。</p><RouterLink class="button button--secondary" to="/settings/privacy">管理同意和隐私</RouterLink></aside>
     </div>
     <div class="account-signout"><span>{{ et('authNote') }}</span><button class="button button--ghost" type="button" @click="logout">{{ et('logout') }}</button></div>
-    <p v-if="b1.lastError && !(section === 'profile' && b1.profileStatus === 'error')" class="error-text" role="alert">{{ b1.lastError }}</p>
+    <p v-if="b1.lastError && !session.deletionPending && !(section === 'profile' && b1.profileStatus === 'error')" class="error-text" role="alert">{{ b1.lastError }}</p>
   </section>
 </template>
 

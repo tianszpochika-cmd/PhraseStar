@@ -4257,6 +4257,56 @@ export type B10PracticeReview = { status: "READY" | "UNAVAILABLE"; items?: reado
  */
 export type B10PracticeReviewItem = { itemId: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; outcome: "FULL" | "ZERO"; selectedOptionId: string; answerOptionId: string; explanation: { [key: string]: string; }; };
 
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthenticationRequest = { password: string; purposeCode: "ACCOUNT_DELETION" | "ACCOUNT_DELETION_CANCEL" | "DATA_EXPORT"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthentication = { reauthenticationRef: string; purposeCode: "ACCOUNT_DELETION" | "ACCOUNT_DELETION_CANCEL" | "DATA_EXPORT"; expiresAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthenticationEnvelope = ApiSuccessEnvelope & { data: AccountReauthentication; };
+
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthenticationConsumeRequest = { reauthenticationRef: string; principalId: string; purposeCode: "ACCOUNT_DELETION" | "ACCOUNT_DELETION_CANCEL" | "DATA_EXPORT"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthenticationConsumption = { principalId: string; purposeCode: "ACCOUNT_DELETION" | "ACCOUNT_DELETION_CANCEL" | "DATA_EXPORT"; accepted: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type AccountReauthenticationConsumptionEnvelope = ApiSuccessEnvelope & { data: AccountReauthenticationConsumption; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SubjectErasure = { receiptId: string; ownerService: "learner-service" | "learning-service" | "assessment-service" | "media-service" | "notification-service" | "gamification-service" | "social-service" | "commerce-service" | "admin-ops-service" | "iam-service"; outcome: "COLLECTED" | "NO_DATA" | "DELETED" | "ANONYMIZED"; artifactDigest: string; completedAt: string; deletedRows: number; pseudonymizedRows: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SubjectErasureEnvelope = ApiSuccessEnvelope & { data: SubjectErasure; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SubjectExport = { receiptId: string; ownerService: "learner-service" | "learning-service" | "assessment-service" | "media-service" | "notification-service" | "gamification-service" | "social-service" | "commerce-service" | "admin-ops-service" | "iam-service"; outcome: "COLLECTED" | "NO_DATA" | "DELETED" | "ANONYMIZED"; artifactDigest: string; completedAt: string; tables: { [key: string]: ReadonlyArray<{ [key: string]: unknown; }>; }; };
+
+/**
+ * Generated from the contract source.
+ */
+export type SubjectExportEnvelope = ApiSuccessEnvelope & { data: SubjectExport; };
+
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
   contentVersionId: CanonicalInt64Id;
@@ -4758,6 +4808,13 @@ export interface ApiOperationRegistry {
   readB10StudyRounds: { method: "GET"; path: "/api/v1/assessment/study-rounds"; request: never; response: ApiSuccessEnvelope & { data: B10StudyReceipts; }; idempotent: false };
   startB9ReleaseLesson: { method: "POST"; path: "/api/v1/content/learner/{contentCode}/study-pins"; request: B9StudyPinRequest; response: ApiSuccessEnvelope & { data: B9LearnerContentProjection; }; idempotent: true };
   getPlacementBankReview: { method: "GET"; path: "/internal/v1/content/placement-bank/review"; request: never; response: PlacementBankReviewResponse; idempotent: false };
+  confirmAccountPassword: { method: "POST"; path: "/api/v1/auth/reauthentications"; request: AccountReauthenticationRequest; response: AccountReauthenticationEnvelope; idempotent: true };
+  consumeAccountReauthentication: { method: "POST"; path: "/internal/v1/iam/reauthentications/consume"; request: AccountReauthenticationConsumeRequest; response: AccountReauthenticationConsumptionEnvelope; idempotent: true };
+  getCurrentAccountDeletion: { method: "GET"; path: "/api/v1/iam/account-deletions/current"; request: never; response: M1017AccountDeletionEnvelope; idempotent: false };
+  getCurrentPrivacyExport: { method: "GET"; path: "/api/v1/privacy/exports/current"; request: never; response: M1017PrivacyExportEnvelope; idempotent: false };
+  downloadPrivacyExportFile: { method: "GET"; path: "/api/v1/privacy/exports/{exportId}/files/{grantId}"; request: never; response: { [key: string]: unknown; }; idempotent: false };
+  eraseSubjectData: { method: "POST"; path: "/internal/v1/privacy/subjects/{subjectId}/erasures"; request: never; response: SubjectErasureEnvelope; idempotent: true };
+  exportSubjectData: { method: "POST"; path: "/internal/v1/privacy/subjects/{subjectId}/exports"; request: never; response: SubjectExportEnvelope; idempotent: true };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

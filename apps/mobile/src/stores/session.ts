@@ -65,6 +65,7 @@ export const useSessionStore = defineStore('session', () => {
   const adultLearningAccess = ref<MobileAdultLearningAccess>('UNKNOWN')
   const learningConsentWithdrawn = ref(false)
   const withdrawnMarkerKey = 'yx.auth.learning-consent-withdrawn'
+  const deletionPending = ref(false)
   const lastError = ref<string | null>(null)
   const restored = ref(false)
   const isAuthenticated = computed(() => status.value === 'authenticated' && Boolean(accessToken.value) && Boolean(verifiedSubject.value))
@@ -80,7 +81,7 @@ export const useSessionStore = defineStore('session', () => {
   let authEpoch = 0
 
   function adapter(): MobileAuthAdapter { if (!activeAdapter) activeAdapter = createGatewayMobileAuthAdapter(); return activeAdapter }
-  function applySnapshot(snapshot: MobileAuthSnapshot | null): void { if (!snapshot) return; if (snapshot.tokenPair) setTokenPair(snapshot.tokenPair); permissions.value = snapshot.permissions ?? permissions.value; adultGate.value = snapshot.adultGate ?? 'UNKNOWN'; adultLearningAccess.value = snapshot.adultLearningAccess ?? 'UNKNOWN' }
+  function applySnapshot(snapshot: MobileAuthSnapshot | null): void { if (!snapshot) return; if (snapshot.tokenPair) setTokenPair(snapshot.tokenPair); permissions.value = snapshot.permissions ?? permissions.value; adultGate.value = snapshot.adultGate ?? 'UNKNOWN'; adultLearningAccess.value = snapshot.adultLearningAccess ?? 'UNKNOWN'; if (snapshot.principal) deletionPending.value = snapshot.principal.deletionPending === true }
   function acceptPermissions(snapshot: MobileAuthSnapshot | null): void {
     const subject = snapshot?.principal?.subject?.trim()
     if (!subject) throw new Error('认证服务未返回可核验的账号身份。')
@@ -432,6 +433,7 @@ export const useSessionStore = defineStore('session', () => {
     permissions.value = []
     adultGate.value = 'UNKNOWN'
     adultLearningAccess.value = 'UNKNOWN'
+    deletionPending.value = false
     learningConsentWithdrawn.value = false
     status.value = 'unauthenticated'
     setInMemoryAccessToken(null)
@@ -440,7 +442,7 @@ export const useSessionStore = defineStore('session', () => {
     if (withdrawn) learningConsentWithdrawn.value = true
   }
 
-  return { accessToken, deviceId, sessionId, verifiedSubject, identityRevision, permissions, status, adultGate, adultLearningAccess, learningConsentWithdrawn, lastError, restored, isAuthenticated, isLearningReady, getMobileApiIdentity, restore, login, register, requestPasswordReset, confirmPasswordReset, refreshSilently, refreshSilentlyForIdentity, refreshForIdentity, logout, revokeCurrentSession, confirmAdultGate, setReturnTo, peekReturnTo, consumeReturnTo, setAuthAdapter, markLearningConsentWithdrawn, refreshGateFromServer, clear }
+  return { accessToken, deviceId, sessionId, verifiedSubject, identityRevision, permissions, status, adultGate, adultLearningAccess, learningConsentWithdrawn, deletionPending, lastError, restored, isAuthenticated, isLearningReady, getMobileApiIdentity, restore, login, register, requestPasswordReset, confirmPasswordReset, refreshSilently, refreshSilentlyForIdentity, refreshForIdentity, logout, revokeCurrentSession, confirmAdultGate, setReturnTo, peekReturnTo, consumeReturnTo, setAuthAdapter, markLearningConsentWithdrawn, refreshGateFromServer, clear }
 })
 
 export function readAccessToken(): string | null { return getInMemoryAccessToken() }

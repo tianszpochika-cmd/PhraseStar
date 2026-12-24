@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "learner-service",
+  "tables": [
+    {"table":"b25_learner_daily_task","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learner_goal","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learner_preferences","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learner_privacy_export","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learner_profile","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_onboarding_option","action":"NO_SUBJECT","reason":"选项字典"},
+    {"table":"learner_first_day_projection","action":"DELETE","where":"owner_id = :subject","export":true},
+    {"table":"learner_goal","action":"DELETE","where":"owner_id = :subject","export":true},
+    {"table":"learner_idempotency_record","action":"DELETE","where":"owner_id = :subject"},
+    {"table":"learner_outbox_event","action":"DELETE","where":"owner_id = :subject"},
+    {"table":"learner_preference","action":"DELETE","where":"owner_id = :subject","export":true},
+    {"table":"learner_privacy_export","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learner_privacy_export_grant","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learner_privacy_export_owner","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learner_profile","action":"DELETE","where":"owner_id = :subject","export":true},
+    {"table":"learner_target_sequence","action":"NO_SUBJECT","reason":"编号序列"}
+  ]
+}

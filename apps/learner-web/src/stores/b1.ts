@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { fetchContinueContext, fetchDevices, fetchHomeFeed, fetchPrivacy, fetchProfile, fetchDeletion, kickDevice, kickOtherDevices, loginWithPhone, patchPrivacy, putDailyQuota, requestDataExport, requestDeletion, requestSmsCode, saveContinueContext, saveOnboardingProfile, sendCheckpoint, skipPlacement, startPlacement, submitPlacementStep, type AuthTokens, type ProfileTargetSnapshot } from '../api/b1'
+import { fetchContinueContext, fetchDevices, fetchHomeFeed, fetchPrivacy, fetchProfile, kickDevice, kickOtherDevices, loginWithPhone, patchPrivacy, putDailyQuota, requestSmsCode, saveContinueContext, saveOnboardingProfile, sendCheckpoint, skipPlacement, startPlacement, submitPlacementStep, type AuthTokens, type ProfileTargetSnapshot } from '../api/b1'
 import { readAccessToken, useSessionStore } from './session'
 import { createClientId } from '../platform/client-id'
 import {
@@ -9,7 +9,6 @@ import {
   calculateAssessmentReport,
   createDefaultAssessment,
   createDefaultContinueContext,
-  createDefaultDeletion,
   createDefaultHome,
   createDefaultOnboarding,
   createDefaultPrivacy,
@@ -22,7 +21,6 @@ import {
   type AssessmentStatus,
   type ContinueContext,
   type DailyQuotaMinutes,
-  type DeletionStatus,
   type DeviceSession,
   type HomeSnapshot,
   type OnboardingProfile,
@@ -43,7 +41,6 @@ interface PersistedState {
   profile?: ProfileSnapshot
   privacy?: PrivacySettings
   devices?: DeviceSession[]
-  deletion?: DeletionStatus
 }
 
 type B1ViewStatus = 'idle' | 'loading' | 'ready' | 'error' | 'offline'
@@ -118,7 +115,6 @@ export const useB1Store = defineStore('b1', () => {
       unsent: batch.ids.length - batch.sent, limited: batch.limited,
     }
   })
-  const deletion = ref<DeletionStatus>(createDefaultDeletion())
   const accountActionStatus = ref<B1ViewStatus>('idle')
   let continueReadVersion = 0
 
@@ -141,7 +137,6 @@ export const useB1Store = defineStore('b1', () => {
     deviceStatus.value = 'idle'
     deviceBatch.value = null
     deviceBusy.value = false
-    deletion.value = createDefaultDeletion()
     accountActionStatus.value = 'idle'
   }
 
@@ -184,7 +179,6 @@ export const useB1Store = defineStore('b1', () => {
       // Device/session facts belong to IAM. Never restore a cached local list as
       // current account authority in the real runtime.
       ...(!LOCAL_REAL_RUNTIME ? { devices: devices.value } : {}),
-      deletion: deletion.value,
     }
     try {
       window.localStorage.setItem(B1_STORAGE_KEY, JSON.stringify(payload))
@@ -209,7 +203,6 @@ export const useB1Store = defineStore('b1', () => {
     profile.value = saved?.profile ?? createDefaultProfile(onboarding.value)
     if (saved?.privacy) privacy.value = { ...createDefaultPrivacy(), ...saved.privacy }
     if (!LOCAL_REAL_RUNTIME && saved?.devices?.length) devices.value = saved.devices
-    if (saved?.deletion) deletion.value = { ...createDefaultDeletion(), ...saved.deletion }
     if (assessment.value.answers.length > 0 && assessment.value.status !== 'completed') {
       assessment.value.resumed = true
       assessment.value.status = 'ready'
@@ -484,16 +477,14 @@ export const useB1Store = defineStore('b1', () => {
     lastError.value = null
     if (!readAccessToken()) { accountActionStatus.value = 'error'; profileStatus.value = 'error'; deviceStatus.value = 'error'; devices.value = []; return }
     const results = await Promise.allSettled([fetchProfile(), fetchPrivacy(),
-      session.deviceId ? fetchDevices(session.deviceId) : Promise.reject(new Error('当前设备身份不可用')),
-      fetchDeletion()])
+      session.deviceId ? fetchDevices(session.deviceId) : Promise.reject(new Error('当前设备身份不可用'))])
     if (!stillCurrent(subject, generation)) return
-    const [remoteProfile, remotePrivacy, remoteDevices, remoteDeletion] = results
+    const [remoteProfile, remotePrivacy, remoteDevices] = results
     if (remoteProfile.status === 'fulfilled') applyProfileTarget(remoteProfile.value)
     profileStatus.value = remoteProfile.status === 'fulfilled' ? 'ready' : 'error'
     if (remotePrivacy.status === 'fulfilled' && remotePrivacy.value) privacy.value = remotePrivacy.value
     devices.value = remoteDevices.status === 'fulfilled' ? remoteDevices.value : []
     deviceStatus.value = remoteDevices.status === 'fulfilled' ? 'ready' : 'error'
-    if (remoteDeletion.status === 'fulfilled' && remoteDeletion.value) deletion.value = remoteDeletion.value
     const failed = results.find((result) => result.status === 'rejected')
     if (failed?.status === 'rejected') {
       accountActionStatus.value = 'ready'
@@ -621,55 +612,6 @@ export const useB1Store = defineStore('b1', () => {
     }
   }
 
-  async function exportData(): Promise<string | null> {
-    const subject = verifiedSubject.value
-    const generation = session.authGeneration
-    if (!stillCurrent(subject, generation)) return null
-    accountActionStatus.value = 'loading'
-    try {
-      const response = await requestDataExport()
-      if (!stillCurrent(subject, generation)) return null
-      accountActionStatus.value = 'ready'
-      lastError.value = `隐私导出作业已创建：${response.exportId}（${response.status}）。`
-      return response.exportId
-    } catch (error) {
-      if (!stillCurrent(subject, generation)) return null
-      accountActionStatus.value = isOnline() ? 'error' : 'offline'
-      markSyncError(error, '导出申请需要已接入的隐私服务，当前未提交成功。')
-      return null
-    }
-  }
-
-  async function requestAccountDeletion(): Promise<void> {
-    const subject = verifiedSubject.value
-    const generation = session.authGeneration
-    if (!stillCurrent(subject, generation)) return
-    accountActionStatus.value = 'loading'
-    try {
-      const remote = await requestDeletion()
-      if (!stillCurrent(subject, generation)) return
-      deletion.value = remote; accountActionStatus.value = 'ready'; persist()
-    } catch (error) {
-      if (!stillCurrent(subject, generation)) return
-      accountActionStatus.value = isOnline() ? 'error' : 'offline'; markSyncError(error, '注销申请未提交，账号仍保持可用。')
-    }
-  }
-
-  async function cancelAccountDeletion(): Promise<void> {
-    const subject = verifiedSubject.value
-    const generation = session.authGeneration
-    if (!stillCurrent(subject, generation)) return
-    accountActionStatus.value = 'loading'
-    try {
-      await (await import('../api/b1')).cancelDeletion()
-      if (!stillCurrent(subject, generation)) return
-      deletion.value = createDefaultDeletion(); accountActionStatus.value = 'ready'; persist()
-    } catch (error) {
-      if (!stillCurrent(subject, generation)) return
-      accountActionStatus.value = isOnline() ? 'error' : 'offline'; markSyncError(error, '注销取消未提交，请联网后重试。')
-    }
-  }
-
   function applyLogin(tokens: AuthTokens): void {
     useSessionStore().setTokenPair(tokens)
     lastError.value = null
@@ -685,10 +627,10 @@ export const useB1Store = defineStore('b1', () => {
   }
 
   return {
-    restored, syncState, lastError, onboarding, assessment, continueContext, home, homeStatus, profile, profileStatus, privacy, devices, deviceStatus, deviceBusy, deviceResult, deletion, accountActionStatus,
+    restored, syncState, lastError, onboarding, assessment, continueContext, home, homeStatus, profile, profileStatus, privacy, devices, deviceStatus, deviceBusy, deviceResult, accountActionStatus,
     hasOnboardingConsent, hasPreferences, assessmentProgress, todayProgress,
     restore, persist, setConsent, setPreferences, commitOnboarding, beginAssessment, submitAnswer, applyFastTrack, loadHome, loadContinueContext, updateContinueContext, completeContinue, completeTask,
-    loadAccountData, refreshProfileTarget, saveDailyQuota, savePrivacy, refreshDevices, removeDevice, removeOtherDevices, exportData, requestAccountDeletion, cancelAccountDeletion, sendLoginCode, login, getTargetLabel,
+    loadAccountData, refreshProfileTarget, saveDailyQuota, savePrivacy, refreshDevices, removeDevice, removeOtherDevices, sendLoginCode, login, getTargetLabel,
     assessmentQuestions,
   }
 })

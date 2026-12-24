@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "notification-service",
+  "tables": [
+    {"table":"notification_delivery_attempt","action":"DELETE","where":"message_id IN (SELECT notification_id FROM notification_message WHERE subject_id = :subject)"},
+    {"table":"b25_notification_message","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_notification_preference","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_audit_event","action":"PSEUDONYMIZE","columns":["principal_id","actor_id"]},
+    {"table":"notification_consent_fact","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_idempotency","action":"DELETE","where":"scope_key LIKE CONCAT('%', :subject, '%') OR value_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"notification_message","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"notification_offline_download","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_offline_event","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_offline_package","action":"NO_SUBJECT","reason":"离线包目录"},
+    {"table":"notification_outbox_event","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"notification_preference","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_preference_legacy","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_subscription","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_template","action":"NO_SUBJECT","reason":"模板"},
+    {"table":"notification_trusted_event_receipt","action":"NO_SUBJECT","reason":"只有事件编号和指纹"},
+    {"table":"notification_workflow_task","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"offline_sync_cursor","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"offline_sync_receipt","action":"DELETE","where":"subject_id = :subject"}
+  ]
+}

@@ -7,10 +7,14 @@ import com.englishflow.media.port.MediaObjectStorePort;
 
 import io.minio.Checksum;
 import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
+import io.minio.RemoveObjectArgs;
+import io.minio.Result;
 import io.minio.StatObjectArgs;
 import io.minio.StatObjectResponse;
 import io.minio.Http;
+import io.minio.messages.Item;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -86,6 +90,22 @@ public final class MinioObjectStorePort implements MediaObjectStorePort {
         } catch (Exception exception) {
             throw MediaOperationException.unavailable(
                     "MEDIA_OBJECT_SIGNATURE_UNAVAILABLE", "media object signature is unavailable");
+        }
+    }
+
+    /** Removes every version, because in a versioned bucket a plain delete only hides the object. */
+    public void remove(String bucket, String objectKey) {
+        try {
+            for (Result<Item> found : inspectionClient.listObjects(ListObjectsArgs.builder()
+                    .bucket(bucket).prefix(objectKey).includeVersions(true).build())) {
+                Item item = found.get();
+                if (!objectKey.equals(item.objectName())) continue;
+                inspectionClient.removeObject(RemoveObjectArgs.builder()
+                        .bucket(bucket).object(objectKey).versionId(item.versionId()).build());
+            }
+        } catch (Exception exception) {
+            throw MediaOperationException.unavailable(
+                    "MEDIA_OBJECT_REMOVAL_FAILED", "media object could not be removed from storage");
         }
     }
 

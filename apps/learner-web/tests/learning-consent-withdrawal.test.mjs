@@ -76,11 +76,10 @@ test('settings privacy stays on the page after the withdrawal notice', async () 
         '../components/ExperienceHeader.vue': {},
         '../components/NotificationPreferencesPanel.vue': {},
         vue,
+        '../components/AccountPrivacyPanel.vue': {},
         '../components/LearningPreferences.vue': {},
         '../stores/b1': { useB1Store: () => ({ profileStatus: 'idle', profile: { dailyQuotaMinutes: 15 }, deviceStatus: 'idle', devices: [], lastError: null, loadAccountData: async () => {}, refreshProfileTarget: async () => {}, saveDailyQuota: async () => false, removeDevice: async () => {}, removeOtherDevices: async () => {}, refreshDevices: async () => {} }) },
         '../domain/b1': { dailyQuotaOptions: [15] },
-        '../domain/it7-closure': { privacyNotices: () => [] },
-        '../api/support': { readClosureBoard: async () => null },
         '../api/learning-consent-withdrawal': {
           withdrawLearningConsent: async () => ({ withdrawn: true, targetsStatus: 403, notice: withdrawal.WITHDRAW_DONE_COPY, version: 'b30-consent-v1' }),
         },

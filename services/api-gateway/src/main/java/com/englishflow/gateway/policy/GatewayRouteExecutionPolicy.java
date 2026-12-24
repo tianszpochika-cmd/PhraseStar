@@ -64,6 +64,8 @@ public final class GatewayRouteExecutionPolicy {
             "services/learner-service/src/main/java/com/englishflow/learner/web/LearnerHttpController.java", "/api/v1/learner");
     private static final ControllerEvidence LEARNER_INTERNAL = evidence("learner-service",
             "services/learner-service/src/main/java/com/englishflow/learner/web/B25LearnerJdbcController.java", "/internal/v1/learner");
+    private static final ControllerEvidence LEARNER_EXPORTS = evidence("learner-service",
+            "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java", "/internal/v1/learner/privacy/exports");
     private static final ControllerEvidence LEARNER_ADMIN = evidence("learner-service",
             "services/learner-service/src/main/java/com/englishflow/learner/web/LearnerAdminController.java", "/internal/v1/learner/admin");
     private static final ControllerEvidence CONTENT_PUBLIC_CATALOG = evidence("content-service",
@@ -154,7 +156,6 @@ public final class GatewayRouteExecutionPolicy {
             Map.entry("learning-content-snapshot", "content_owner_controller_mapping_not_present"),
             Map.entry("speaking-recordings", "canonical_media_owner_conflicts_with_current_learning_controller"),
             Map.entry("speaking-shadowing-completion", "canonical_assessment_owner_conflicts_with_current_learning_controller"),
-            Map.entry("privacy-exports", "learner_owner_plural_export_controller_mapping_not_present"),
             Map.entry("sync-domain", "canonical_learning_owner_conflicts_with_current_notification_controller"),
             Map.entry("exam-domain", "assessment_owner_controller_mapping_not_present"),
             Map.entry("grammar-domain", "canonical_assessment_owner_conflicts_with_current_learning_or_content_controller"),
@@ -487,6 +488,7 @@ public final class GatewayRouteExecutionPolicy {
         // M6-008 live: self-scoped deletion lifecycle in projectionId order (parity sorts).
         add(definitions, "iam-account-deletions",
                 preserve("deletion-cancel", "/api/v1/iam/account-deletions/{deletionRequestId}/cancel", IAM_DELETION, HttpMethod.POST),
+                preserve("deletion-current", "/api/v1/iam/account-deletions/current", IAM_DELETION, HttpMethod.GET),
                 preserve("deletion-request", "/api/v1/iam/account-deletions", IAM_DELETION, HttpMethod.POST),
                 preserve("deletion-status", "/api/v1/iam/account-deletions/{deletionRequestId}", IAM_DELETION, HttpMethod.GET));
 
@@ -537,6 +539,14 @@ public final class GatewayRouteExecutionPolicy {
                 // M6-007 live: status + download in projectionId order (parity sorts).
                 rewrite("export-download", "/api/v1/privacy/export/{exportId}/download", "/internal/v1/learner/privacy/export/{exportId}/download", LEARNER_INTERNAL, HttpMethod.GET),
                 rewrite("export-status", "/api/v1/privacy/export/{exportId}", "/internal/v1/learner/privacy/export/{exportId}", LEARNER_INTERNAL, HttpMethod.GET));
+        // ADR-0033: exports that end in a file.
+        add(definitions, "privacy-exports",
+                rewrite("create", "/api/v1/privacy/exports", "/internal/v1/learner/privacy/exports", LEARNER_EXPORTS, HttpMethod.POST),
+                rewrite("current", "/api/v1/privacy/exports/current", "/internal/v1/learner/privacy/exports/current", LEARNER_EXPORTS, HttpMethod.GET),
+                rewrite("download", "/api/v1/privacy/exports/{exportId}/download", "/internal/v1/learner/privacy/exports/{exportId}/download", LEARNER_EXPORTS, HttpMethod.POST),
+                rewrite("file", "/api/v1/privacy/exports/{exportId}/files/{grantId}", "/internal/v1/learner/privacy/exports/{exportId}/files/{grantId}", LEARNER_EXPORTS, HttpMethod.GET),
+                rewrite("receipt", "/api/v1/privacy/exports/{exportId}/receipt", "/internal/v1/learner/privacy/exports/{exportId}/receipt", LEARNER_EXPORTS, HttpMethod.GET),
+                rewrite("status", "/api/v1/privacy/exports/{exportId}", "/internal/v1/learner/privacy/exports/{exportId}", LEARNER_EXPORTS, HttpMethod.GET));
 
         add(definitions, "content-domain",
                 preserve("learner-catalog", "/api/v1/content/learner/catalog", CONTENT_LEARNER_CATALOG, HttpMethod.GET),

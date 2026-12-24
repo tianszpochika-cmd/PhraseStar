@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccountPrivacy from '../../components/AccountPrivacy.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { mobileThemeController, mobileI18n } from '../../platform/v2-foundation'
 import { b10ContentLocale, b10UiLocale } from '../../platform/b10-foundation'
@@ -8,8 +9,6 @@ const { experienceStyle, experienceMotion } = useMobileExperience()
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { ensureMobilePageAccess } from '../../auth/navigation'
-import { privacyNotices } from '../../domain/it7-closure'
-import { readMobileClosureBoard } from '../../api/support'
 import { withdrawLearningConsent } from '../../api/learning-consent-withdrawal'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useSessionStore } from '../../stores/session'
@@ -23,7 +22,6 @@ import type { PerformanceLevel } from '@englishflow/performance'
 import type { MobileMotionMode, MobileThemeMode } from '../../domain/learner-content'
 
 const store = useLearnerContentStore()
-const privacyLines = ref<string[]>([])
 const withdrawConfirming = ref(false)
 const withdrawing = ref(false)
 const withdrawNotice = ref('')
@@ -361,8 +359,14 @@ onShow(async () => {
   syncPreferenceSubject(session.verifiedSubject)
   void loadNotificationSettings()
   const preferences = loadAccountPreferences()
-  privacyLines.value = privacyNotices(await readMobileClosureBoard().catch(() => null))
   await preferences
+})
+
+// Cancelling the deletion opens the learning facts again.
+watch(() => session.deletionPending, (pending, before) => {
+  if (!before || pending || !settingsVisible) return
+  void loadAccountPreferences()
+  void loadNotificationSettings()
 })
 
 async function confirmWithdrawLearningConsent(): Promise<void> {
@@ -668,7 +672,7 @@ async function selectContentLocale(index: number): Promise<void> {
         <view v-if="accountLoading" class="sp-status" role="status" aria-live="polite">
           <view class="sp-status-copy"><text class="sp-status-title">{{ settingsT('appearance.accountLoading') }}</text></view>
         </view>
-        <view v-else-if="accountError" class="sp-status sp-status--bad" role="alert">
+        <view v-else-if="accountError && !session.deletionPending" class="sp-status sp-status--bad" role="alert">
           <image class="sp-status-icon" :src="iconMaterialError" mode="aspectFit" aria-hidden="true" />
           <view class="sp-status-copy">
             <text class="sp-status-title">{{ settingsT('appearance.accountError') }}</text>
@@ -677,6 +681,8 @@ async function selectContentLocale(index: number): Promise<void> {
           <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="accountLoading" @click="loadAccountPreferences">{{ settingsT('common.retryRead') }}</button>
         </view>
 
+        <!-- An account waiting for deletion keeps only privacy and devices. -->
+        <template v-if="!session.deletionPending">
         <view class="sp-card sp-card--appearance">
           <view class="sp-card-head">
             <text class="sp-title" role="heading" aria-level="2">{{ settingsT('appearance.title') }}</text>
@@ -846,9 +852,12 @@ async function selectContentLocale(index: number): Promise<void> {
           </view>
         </view>
 
+        </template>
         <view class="sp-card">
           <text class="sp-title" role="heading" aria-level="2">{{ settingsT('privacy.title') }}</text>
-          <text v-for="line in privacyLines" :key="line" class="sp-note">{{ line }}</text>
+          <!-- H5 keeps old pages alive, so another sign-in must start from a fresh panel. -->
+          <AccountPrivacy v-if="session.verifiedSubject" :key="session.identityRevision" />
+          <template v-if="!session.deletionPending">
           <view class="sp-divider"></view>
           <text class="sp-label">{{ settingsT('privacy.consentTitle') }}</text>
           <text class="sp-note">{{ settingsT('privacy.revokeSummary') }}</text>
@@ -878,6 +887,7 @@ async function selectContentLocale(index: number): Promise<void> {
             </view>
             <button tabindex="0" role="button" type="button" class="sp-danger-outline" :disabled="withdrawing" @click="openWithdrawConfirm">{{ settingsT('privacy.revoke') }}</button>
           </view>
+          </template>
         </view>
 
         <view class="sp-card">
@@ -891,7 +901,7 @@ async function selectContentLocale(index: number): Promise<void> {
       </view>
     </view>
 
-    <view class="settings-action-bar" role="region" :aria-label="settingsT('appearance.saveScope')">
+    <view v-if="!session.deletionPending" class="settings-action-bar" role="region" :aria-label="settingsT('appearance.saveScope')">
       <view class="settings-action-inner">
         <view class="sp-action-copy" role="status" aria-live="polite">
           <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>

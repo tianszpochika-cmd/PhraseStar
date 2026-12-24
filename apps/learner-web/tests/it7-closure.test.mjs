@@ -42,11 +42,7 @@ for (const [name, api] of [['web', web], ['mobile', mobile]]) {
     assert.equal(api.ticketNotice(board).includes('尚未批准'), true)
     assert.equal(api.supportNotice(board), '支持编号 IT7-abc')
     assert.equal(api.showsAuditToLearner(board), false)
-    const lines = api.privacyNotices(board).join('\n')
-    assert.equal(lines.includes('全部完成的处理结果') || lines.includes('还没有全部完成'), true)
-    assert.equal(lines.includes('不会采集长期原始录音'), true)
-    assert.equal(lines.includes('不会提示登录继续学习'), true)
-    assert.equal(lines.includes('受理不等于数据已经删除'), true)
+    assert.equal('privacyNotices' in api, false)
   })
 }
 

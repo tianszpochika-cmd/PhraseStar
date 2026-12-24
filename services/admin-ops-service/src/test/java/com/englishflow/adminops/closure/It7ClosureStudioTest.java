@@ -121,8 +121,8 @@ class It7ClosureStudioTest {
                 .containsEntry("tokenRevokeMeansDeleted", false);
         assertThat(studio.handle(learner(), "DELETE", Map.of("secondFactor", true, "idempotencyKey", "del-1")).data().get("deletionId"))
                 .isEqualTo(deletion.data().get("deletionId"));
-        assertThat(studio.handle(learner(), "AUDIO", Map.of("retentionDays", 30)).error().get("code")).isEqualTo("POLICY_NOT_APPROVED");
-        assertThat(studio.handle(learner(), "AUDIO", Map.of()).data()).containsEntry("policyApproved", false)
+        assertThat(studio.handle(learner(), "AUDIO", Map.of("retentionDays", 30)).error().get("code")).isEqualTo("RETENTION_IS_SERVER_CONFIGURED");
+        assertThat(studio.handle(learner(), "AUDIO", Map.of()).data()).containsEntry("policyApproved", true)
                 .containsEntry("retentionDays", null).containsEntry("longTermCapture", false);
         It7ClosureStudio.Result worker = studio.handle(learner(), "WORKER", Map.of());
         assertThat(worker.data()).containsEntry("m6Gap", true).containsEntry("allComplete", false);

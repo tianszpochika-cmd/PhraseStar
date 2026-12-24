@@ -183,11 +183,6 @@ export interface DeviceSession {
   status: 'ACTIVE' | 'KICKED'
 }
 
-export interface DeletionStatus {
-  state: 'ACTIVE' | 'DELETION_PENDING'
-  executeAt: string | null
-}
-
 export const assessmentQuestions: PlacementQuestion[] = [
   {
     questionId: 'local-vocab-01', sessionId: 'local-placement', stepIndex: 1, totalSteps: 10,
@@ -268,10 +263,6 @@ export function createDefaultPrivacy(): PrivacySettings {
     showCourse: false,
     showAssessment: false,
   }
-}
-
-export function createDefaultDeletion(): DeletionStatus {
-  return { state: 'ACTIVE', executeAt: null }
 }
 
 export function createDefaultProfile(onboarding: OnboardingProfile): ProfileSnapshot {

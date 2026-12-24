@@ -41,6 +41,10 @@
       "types": "./src/first-release.ts",
       "import": "./src/first-release.ts"
     },
+    "./account-privacy": {
+      "types": "./src/account-privacy.ts",
+      "import": "./src/account-privacy.ts"
+    },
     "./placement-review": {
       "types": "./src/placement-review.ts",
       "import": "./src/placement-review.ts"

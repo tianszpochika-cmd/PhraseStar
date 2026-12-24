@@ -4,6 +4,7 @@ import com.englishflow.media.domain.ByteRange;
 import com.englishflow.media.domain.MediaAsset;
 import com.englishflow.media.domain.MediaContentReference;
 import com.englishflow.media.domain.MediaKind;
+import com.englishflow.media.domain.MediaOperationException;
 import com.englishflow.media.domain.MediaRightsReference;
 import com.englishflow.media.domain.MediaRightsStatus;
 
@@ -26,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Read-only range check against a bucket this test creates on the local MinIO and then deletes. */
@@ -75,6 +77,10 @@ class MinioObjectStorePortReadOnlyIntegrationTest {
                     HttpRequest.newBuilder(URI.create(partialUrl)).timeout(Duration.ofSeconds(10))
                             .header("Range", "bytes=1-1").GET().build(), HttpResponse.BodyHandlers.discarding());
             assertEquals(403, wrongRange.statusCode());
+
+            store.remove(bucket, objectKey);
+            store.remove(bucket, objectKey);
+            assertThrows(MediaOperationException.class, () -> store.stat(asset));
         } finally {
             try {
                 admin.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(objectKey).build());

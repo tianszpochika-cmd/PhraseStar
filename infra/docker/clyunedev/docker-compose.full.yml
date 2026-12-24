@@ -104,6 +104,16 @@ services:
       IAM_SERVICE_CLIENT_GATEWAY_SECRET_DIGEST: ${IAM_SERVICE_CLIENT_GATEWAY_SECRET_DIGEST:?set in server env file}
       IAM_SERVICE_CLIENT_LEARNER_SECRET_DIGEST: ${IAM_SERVICE_CLIENT_LEARNER_SECRET_DIGEST:?set in server env file}
       IAM_SERVICE_CLIENT_ASSESSMENT_SECRET_DIGEST: ${IAM_SERVICE_CLIENT_ASSESSMENT_SECRET_DIGEST:?set in server env file}
+      # Services asked to delete personal data when an account is deleted (ADR-0033).
+      LEARNER_SERVICE_BASE_URL: http://learner-service:18088
+      LEARNING_SERVICE_BASE_URL: http://learning-service:18090
+      ASSESSMENT_SERVICE_BASE_URL: http://assessment-service:18091
+      MEDIA_SERVICE_BASE_URL: http://media-service:18092
+      NOTIFICATION_SERVICE_BASE_URL: http://notification-service:18093
+      GAMIFICATION_SERVICE_BASE_URL: http://gamification-service:18094
+      SOCIAL_SERVICE_BASE_URL: http://social-service:18095
+      COMMERCE_SERVICE_BASE_URL: http://commerce-service:18096
+      ADMIN_OPS_SERVICE_BASE_URL: http://admin-ops-service:18097
 
   audit-service:
     <<: *owner-service
@@ -155,6 +165,16 @@ services:
       LEARNER_JDBC_PASSWORD: ${LEARNER_DB_PASSWORD:?set in server env file}
       # Live learning-consent recheck (fails closed); without this every learner read is CONSENT_REQUIRED.
       LEARNER_CONSENT_RECHECK_IAM_BASE_URL: http://iam-service:18087
+      # Services asked for their part of a personal data export (ADR-0033).
+      LEARNER_SERVICE_BASE_URL: http://learner-service:18088
+      LEARNING_SERVICE_BASE_URL: http://learning-service:18090
+      ASSESSMENT_SERVICE_BASE_URL: http://assessment-service:18091
+      MEDIA_SERVICE_BASE_URL: http://media-service:18092
+      NOTIFICATION_SERVICE_BASE_URL: http://notification-service:18093
+      GAMIFICATION_SERVICE_BASE_URL: http://gamification-service:18094
+      SOCIAL_SERVICE_BASE_URL: http://social-service:18095
+      COMMERCE_SERVICE_BASE_URL: http://commerce-service:18096
+      ADMIN_OPS_SERVICE_BASE_URL: http://admin-ops-service:18097
       LEARNER_PLAN_VIEW_LEARNING_BASE_URL: http://learning-service:18090
       LEARNER_CONSENT_RECHECK_CLIENT_ID: learner-service
       LEARNER_CONSENT_RECHECK_CLIENT_SECRET: ${LEARNER_CONSENT_RECHECK_CLIENT_SECRET:?set in server env file}
@@ -237,6 +257,7 @@ services:
       <<: *iam-resource-server
       SPRING_PROFILES_ACTIVE: v2,local-real
       MEDIA_SERVICE_SERVER_ADDRESS: 0.0.0.0
+      MEDIA_RECORDING_RETENTION_DAYS: ${MEDIA_RECORDING_RETENTION_DAYS:-7}
       MEDIA_FLYWAY_ENABLED: "false"
       SPRING_FLYWAY_ENABLED: "false"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/media_service?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=true

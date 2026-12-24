@@ -15,6 +15,7 @@ import java.util.Optional;
 
 /** MySQL idempotency claim store. The unique key and conditional update are the cross-process CAS. */
 public class JdbcIdempotencyStore implements IdempotencyStore {
+    private static final int PURGE_BATCH = 20;
     private final JdbcTemplate jdbc;
 
     public JdbcIdempotencyStore(JdbcTemplate jdbc) { this.jdbc = Objects.requireNonNull(jdbc, "jdbc"); }
@@ -135,8 +136,13 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
     public void purgeExpired(Instant now, Duration retention) {
         if (now == null || retention == null || retention.isNegative() || retention.isZero()) return;
         try {
-            jdbc.update("DELETE FROM iam_idempotency_record WHERE created_at < ?",
-                    Timestamp.from(now.minus(retention)));
+            // Runs inside the caller's write. A range DELETE would lock the gap that the next INSERT needs, and two
+            // sign-ins at the same moment would deadlock. Reading first takes no lock; deleting by key takes no gap.
+            jdbc.query("SELECT scope_key, idempotency_key FROM iam_idempotency_record WHERE created_at < ? "
+                            + "ORDER BY created_at, scope_key, idempotency_key LIMIT " + PURGE_BATCH,
+                    (rs, row) -> new Object[] { rs.getString(1), rs.getString(2) }, Timestamp.from(now.minus(retention)))
+                    .forEach(key -> jdbc.update(
+                            "DELETE FROM iam_idempotency_record WHERE scope_key = ? AND idempotency_key = ?", key));
         } catch (DataAccessException | IllegalArgumentException exception) {
             throw unavailable();
         }

@@ -32,6 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * user token: a service token that looked like an access token would let an internal caller act as a person.
  */
 class ServiceTokenServiceTest {
+    /** ADR-0033 lets learner-service use a password confirmation and collect the parts of an export. */
+    private static final List<String> LEARNER_PERMISSIONS =
+            List.of("iam.consent.read", "iam.reauthentication.consume", "privacy.subject.export");
+
 
     /** Captures the claims it is asked to sign, so the test can assert on them. */
     private static final class RecordingEncoder implements JwtEncoder {
@@ -171,7 +175,9 @@ class ServiceTokenServiceTest {
         assertEquals("${IAM_SERVICE_CLIENT_LEARNER_SECRET_DIGEST:}",
                 yamlClientValue(source, "learner-service", "secret-digest"));
         assertEquals("iam.consent.read", yamlClientValue(source, "learner-service", "permissions[0]"));
-        assertTrue(yamlClientValue(source, "learner-service", "permissions[1]") == null);
+        assertEquals(LEARNER_PERMISSIONS.get(1), yamlClientValue(source, "learner-service", "permissions[1]"));
+        assertEquals(LEARNER_PERMISSIONS.get(2), yamlClientValue(source, "learner-service", "permissions[2]"));
+        assertTrue(yamlClientValue(source, "learner-service", "permissions[3]") == null);
         assertEquals("${IAM_SERVICE_CLIENT_LEARNER_TOKEN_TTL:5m}",
                 yamlClientValue(source, "learner-service", "token-ttl"));
         assertEquals("${IAM_SERVICE_CLIENT_LEARNING_SECRET_DIGEST:}",
@@ -188,7 +194,7 @@ class ServiceTokenServiceTest {
         assertEquals(List.of("audit.ingest"), defaults.getServiceClients().get("api-gateway").getPermissions());
         assertEquals(List.of("content:answer-rules:read"),
                 defaults.getServiceClients().get("assessment-service").getPermissions());
-        assertEquals(List.of("iam.consent.read"), defaults.getServiceClients().get("learner-service").getPermissions());
+        assertEquals(LEARNER_PERMISSIONS, defaults.getServiceClients().get("learner-service").getPermissions());
         assertEquals(List.of("assessment:attempt-binding:read"),
                 defaults.getServiceClients().get("learning-service").getPermissions());
         assertEquals(Duration.ofMinutes(5), defaults.getServiceClients().get("api-gateway").getTokenTtl());
@@ -250,7 +256,7 @@ class ServiceTokenServiceTest {
         assertNotEquals("learner-service", encoder.claims.getSubject());
         assertNotEquals(List.of("iam.consent.read"), encoder.claims.getClaim("permissions"));
 
-        assertEquals(List.of("iam.consent.read"), defaults.getServiceClients().get("learner-service").getPermissions());
+        assertEquals(LEARNER_PERMISSIONS, defaults.getServiceClients().get("learner-service").getPermissions());
         assertEquals(List.of("audit.ingest"), defaults.getServiceClients().get("api-gateway").getPermissions());
         assertEquals(List.of("content:answer-rules:read"),
                 defaults.getServiceClients().get("assessment-service").getPermissions());

@@ -95,6 +95,13 @@ class IamAuthenticationController {
     private final ConsentStore consentStore;
     private final IdempotencyService idempotency;
     private final Clock clock;
+    /** Open deletion request: the account may sign in to look at it or cancel it, and nothing else. */
+    private java.util.function.Predicate<PrincipalId> deletionOpen = principal -> false;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void useAccountDeletions(com.englishflow.iam.domain.AccountDeletionService deletions) {
+        this.deletionOpen = deletions::open;
+    }
 
     IamAuthenticationController(IamServiceProperties properties, PasswordAccountService passwords,
                                          PasswordResetService passwordResets, JwtTokenService tokens,
@@ -632,7 +639,8 @@ class IamAuthenticationController {
     private AccountRecord tokenAccount(AccountRecord account) {
         AdultGateFact fact = adultGateFacts.find(account.principalId(), account.createdAt());
         boolean adultApproved = "APPROVED".equals(fact.status()) && "b30-adult-v1".equals(fact.policyVersion());
-        boolean consentApproved = consents.hasAllRequiredConsent(account.principalId());
+        boolean consentApproved = consents.hasAllRequiredConsent(account.principalId())
+                && !deletionOpen.test(account.principalId());
         return applyLearningEligibilityGate(account, adultApproved, consentApproved);
     }
 
@@ -1051,7 +1059,7 @@ class IamAuthenticationController {
         // P1-LIVE-012 (decision A): ADULT_LEARNING consent covers learner media reads,
         // so media_consent mirrors the evaluated consent state and the configured learner
         // content rights ride along. Pre-consent tokens carry neither (fail closed).
-        boolean granted = consent.accepted();
+        boolean granted = consent.accepted() && !deletionOpen.test(account.principalId());
         java.util.List<String> mediaRights = granted
                 ? properties.getMedia().getLearnerContentRights().stream()
                         .filter(right -> right != null && !right.isBlank()).toList()
@@ -1065,7 +1073,8 @@ class IamAuthenticationController {
         AdultGateResponse gate = adultGateResponse(adultGateFacts.find(account.principalId(), account.createdAt()));
         List<ConsentPolicyDescriptor> learningRequired = consents.publishedRequiredPoliciesFor("LEARNING");
         ConsentState consent = consentState(account.principalId(), gate, learningRequired);
-        String status = gate.learningAccess().equals("ELIGIBLE") && consent.accepted() ? "ACTIVE" : "RESTRICTED";
+        String status = gate.learningAccess().equals("ELIGIBLE") && consent.accepted()
+                && !deletionOpen.test(account.principalId()) ? "ACTIVE" : "RESTRICTED";
         SessionRecord session = sessions.find(sessionId(jwt));
         if (!session.principalId().equals(account.principalId()) || session.status() != SessionStatus.ACTIVE) {
             throw new IamPolicyException(IamDecisionCode.SESSION_REVOKED, "iam.session.revoked");
