@@ -3120,7 +3120,7 @@ export type B10PlacementSkipBaselineRequest = { requestedStartingLevel?: B10Requ
 /**
  * Immutable learner-safe placement report. It is a non-official reference and is not a learning mastery, SRS or certification fact.
  */
-export type B10PlacementReport = { result: B10PlacementResult; manifest: B10PlacementManifest; contentPin: B10PlacementContentPin; answerRulePin: B10PlacementAnswerRulePin; targetPin: B10PlacementTargetPin; generatedAt: B10DateTime; };
+export type B10PlacementReport = { result: B10PlacementResult; manifest: B10PlacementManifest; contentPin: B10PlacementContentPin; answerRulePin: B10PlacementAnswerRulePin; targetPin: B10PlacementTargetPin; generatedAt: B10DateTime; review?: B10PlacementReview; };
 
 /**
  * Generated from the contract source.
@@ -4222,6 +4222,31 @@ export type B10SkippedStart = { sessionId: string; resultKind: "SKIPPED"; status
  */
 export type B9StudyPinRequest = { version: number; };
 
+/**
+ * Generated from the contract source.
+ */
+export type PlacementBankReviewResponse = { data: PlacementBankReview; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementBankReview = { bankCode: "P1_PLACEMENT_V1"; contentVersionId: B10Int64Id; items: readonly [PlacementBankReviewItem, ...Array<PlacementBankReviewItem>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementBankReviewItem = { itemId: B10Int64Id; answerOptionId: string; explanation?: { [key: string]: string; }; };
+
+/**
+ * Explanation of a completed placement (ADR-0032). Returned only with include=review and only to the report owner. It is read beside the immutable report and is not part of its digest. UNAVAILABLE means content-service could not be read; the report itself is unaffected.
+ */
+export type B10PlacementReview = { status: "READY" | "UNAVAILABLE"; items?: readonly [B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem, B10PlacementReviewItem]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10PlacementReviewItem = { sequence: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; outcome: "FULL" | "ZERO"; selectedOptionId: string | null; answerOptionId: string; explanation: { [key: string]: string; }; };
+
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
   contentVersionId: CanonicalInt64Id;
@@ -4722,6 +4747,7 @@ export interface ApiOperationRegistry {
   readWorkflowRecovery: { method: "GET"; path: "/api/v1/admin/recovery/recoveries/{recoveryId}"; request: never; response: { recoveryId: string; status: string; requestedBy: string; subjectType: string; subjectId: string; action: string; }; idempotent: false };
   readB10StudyRounds: { method: "GET"; path: "/api/v1/assessment/study-rounds"; request: never; response: ApiSuccessEnvelope & { data: B10StudyReceipts; }; idempotent: false };
   startB9ReleaseLesson: { method: "POST"; path: "/api/v1/content/learner/{contentCode}/study-pins"; request: B9StudyPinRequest; response: ApiSuccessEnvelope & { data: B9LearnerContentProjection; }; idempotent: true };
+  getPlacementBankReview: { method: "GET"; path: "/internal/v1/content/placement-bank/review"; request: never; response: PlacementBankReviewResponse; idempotent: false };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

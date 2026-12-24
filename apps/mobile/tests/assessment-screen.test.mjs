@@ -64,9 +64,7 @@ test('resume, selection and unconfirmed stay distinct page facts', () => {
   assert.doesNotMatch(template, /id="assessment-option-\$\{option\.key\}"/)
   assert.match(template, /aria-pressed="selectedKey === option\.key"/)
   assert.match(template, /errorKey === 'answerUnconfirmed'/)
-  assert.match(script, /reconciledWithoutReceipt \? ''/)
-  assert.match(script, /responseOutcome === 'FULL'/)
-  assert.match(script, /responseOutcome === 'ZERO'/)
+  assert.doesNotMatch(page, /responseOutcome|feedbackText/)
 })
 
 test('leave cancel and safe destinations stay on the existing navigation gate', () => {
@@ -132,10 +130,9 @@ test('in-scope assessment assets, copy, and contracts stay on the page', () => {
     "reload: 'Read again'",
     "introduction: '共 10 道题，了解你现在的英语起点。'",
     "introduction: 'Answer 10 questions to understand your current English starting point.'",
-    "correct: '刚才提交的这题答对了。'",
-    "correct: 'Your last answer was correct.'",
-    "incorrect: '刚才提交的这题没有答对。'",
-    "incorrect: 'Your last answer was incorrect.'",
+    "received: '已保存 {count} 题，共 {total} 题'",
+    "received: 'Saved {count} of {total}'",
+    "resultDescription: '途中不显示对错，做完后逐题讲解。'",
   ]
   assert.match(locale, /function assessmentCopy\(en: boolean\)/)
   for (const line of copy) assert.equal(locale.includes(line), true, line)

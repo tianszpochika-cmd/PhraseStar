@@ -50,7 +50,7 @@ class P1PlacementCompletionJdbcTest {
         jdbc.execute("CREATE TABLE p1_placement_response (session_id VARCHAR(128),"
                 + " item_sequence INT, item_id BIGINT, principal_id VARCHAR(128), tenant_id VARCHAR(64),"
                 + " response_digest CHAR(64), request_digest CHAR(64), correct BOOLEAN,"
-                + " time_spent_sec INT, accepted_at TIMESTAMP,"
+                + " time_spent_sec INT, accepted_at TIMESTAMP, selected_option_id VARCHAR(64),"
                 + " PRIMARY KEY (session_id, item_sequence))");
         jdbc.execute("CREATE TABLE p1_placement_checkpoint (session_id VARCHAR(128),"
                 + " state_version BIGINT, principal_id VARCHAR(128), tenant_id VARCHAR(64),"

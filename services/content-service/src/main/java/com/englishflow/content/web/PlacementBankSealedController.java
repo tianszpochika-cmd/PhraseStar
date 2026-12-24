@@ -35,7 +35,9 @@ import tools.jackson.databind.ObjectMapper;
  * {@code answer_rule_json} stays in {@code content_placement_item} and is not
  * serialized on the sealed or plan-items routes. Objective grading is
  * {@code POST /score}: a service token, one item id and one option, FULL or
- * ZERO, and a sentence that does not contain the correct option. The sealed
+ * ZERO, and a sentence that does not contain the correct option.
+ * {@code GET /review} is the only route that names the right option. It takes the
+ * same service token and is read by assessment-service for finished placements. The sealed
  * route stays internal-only (loopback, Gateway DENY) and Phase 1 carries the
  * caller's verified learner JWT until validated workload identity lands (see
  * the {@code transportInterim} contract note on
@@ -187,6 +189,33 @@ public final class PlacementBankSealedController {
         return Map.of("data", Map.copyOf(data));
     }
 
+    /**
+     * Right option and learner explanation of every item in one bank version.
+     * Only assessment-service may read it, and only for a placement that is complete.
+     */
+    @GetMapping("/review")
+    public Map<String, Object> review(Authentication authentication, @RequestParam long contentVersionId) {
+        ContentHttpPrincipals.requirePlacementScore(authentication);
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT placement_item_id, options_json, answer_rule_json, explanation_json
+                  FROM content_placement_item
+                 WHERE tenant_id = ? AND bank_code = ? AND content_version_id = ?
+                   AND status = 'PUBLISHED' AND copyright_status = 'ACTIVE' AND rights_allows_learning = TRUE
+                 ORDER BY display_order, placement_item_id
+                """, TENANT, BANK, contentVersionId);
+        if (rows.isEmpty()) throw notFound("placement bank version is not published");
+        List<Map<String, Object>> items = new ArrayList<>(rows.size());
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("itemId", number(row.get("placement_item_id"), -1));
+            item.put("answerOptionId", answerRule(row.get("answer_rule_json"), options(row.get("options_json"))));
+            Map<String, String> explanation = explanation(row.get("explanation_json"));
+            if (!explanation.isEmpty()) item.put("explanation", explanation);
+            items.add(item);
+        }
+        return Map.of("data", Map.of("bankCode", BANK, "contentVersionId", contentVersionId, "items", items));
+    }
+
     private List<Map<String, Object>> bankRows() {
         return jdbc.queryForList("""
                 SELECT placement_item_id, dimension, display_order, item_code, item_type,
@@ -330,6 +359,23 @@ public final class PlacementBankSealedController {
             throw unavailable("placement answer rule does not resolve to a served option");
         }
         return correct;
+    }
+
+    /** Text by locale. An item without an authored explanation returns an empty map. */
+    private Map<String, String> explanation(Object raw) {
+        if (raw == null) return Map.of();
+        if (!(json(raw, "placement explanation is invalid") instanceof Map<?, ?> source)) {
+            throw unavailable("placement explanation is invalid");
+        }
+        Map<String, String> texts = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : source.entrySet()) {
+            if (!(entry.getKey() instanceof String locale) || !locale.matches("[a-z]{2}-[A-Z]{2}")
+                    || !(entry.getValue() instanceof String text) || text.isBlank() || text.length() > 1000) {
+                throw unavailable("placement explanation is invalid");
+            }
+            texts.put(locale, text);
+        }
+        return texts;
     }
 
     private Object json(Object raw, String message) {

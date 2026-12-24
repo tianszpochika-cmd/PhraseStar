@@ -48,8 +48,9 @@ test('learner-web exposes explicit loading, error, retry, and server daily/weekl
   assert.match(assessment, /测评暂时不可用/)
   assert.match(assessment, /@click="retry"/)
   assert.match(assessment, /报告已生成/)
-  assert.match(assessment, /刚才提交的这题答对了。/)
-  assert.match(assessment, /刚才提交的这题没有答对。/)
+  // ADR-0032: nothing on the page says whether one answer was right until the report exists.
+  assert.doesNotMatch(assessment, /刚才提交的这题|responseOutcome|placementFeedback/)
+  assert.match(assessment, /<PlacementReview v-if="isDone && [^"]*store\.placementReport"/)
   assert.match(assessment, /@click="retest">重测/)
   assert.doesNotMatch(assessment, /重测尚未接通/)
   assert.match(assessment, /水平尚未验证/)

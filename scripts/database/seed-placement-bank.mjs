@@ -1,6 +1,6 @@
 // P1 placement bank repair seed: ten sealed items (3V/3G/2R/2L) with ACTIVE rights.
 // Clean-database replay is Flyway V28__seed_placement_item_bank.sql (same ids and
-// stems). This script only delete-then-inserts that one bank on local MySQL.
+// stems) and V35__placement_item_explanations.sql. This script only delete-then-inserts that one bank on local MySQL.
 // kind='QUESTION' (parseable by ContentKind; the bank IS a question bank) and
 // rights channels='["SEALED"]' (the sealed internal endpoint is the only
 // outlet: LEARNER/PUBLIC projections 403-skip instead of leaking a bogus
@@ -43,6 +43,20 @@ const ITEMS = [
   [266010, 'LISTENING', 'LISTENING', 'p1.place.listening.02', '读下面这段话并作答：It is sunny today. We play football after school. What do they do after school?', O3('swim', 'play football', 'read'), 'b'],
 ];
 
+// Same text as V35__placement_item_explanations.sql. Learners see it after the placement is complete.
+const EXPLANATIONS = {
+  'p1.place.vocab.01': { 'zh-CN': "glad 和 happy 都表示高兴。angry 是生气，tired 是累。", 'en-US': "Glad and happy both mean pleased. Angry means mad, and tired means in need of rest." },
+  'p1.place.vocab.02': { 'zh-CN': "fast 和 quick 都表示快。slow 是慢，late 是晚。", 'en-US': "Fast and quick both describe speed. Slow is the opposite, and late is about time." },
+  'p1.place.vocab.03': { 'zh-CN': "start 和 begin 都表示开始。finish 是完成，stop 是停下。", 'en-US': "Start and begin mean the same. Finish means complete, and stop means not continue." },
+  'p1.place.grammar.01': { 'zh-CN': "every day 表示经常做的事。主语是 She，go 要变成 goes。", 'en-US': "Every day shows a habit. With she, go becomes goes." },
+  'p1.place.grammar.02': { 'zh-CN': "two books 是复数，所以用 There are。只有一样东西时用 There is。", 'en-US': "Two books is plural, so use there are. Use there is for one thing." },
+  'p1.place.grammar.03': { 'zh-CN': "说几点钟用 at。in 用在月份和年份前，on 用在某一天前。", 'en-US': "Use at with clock times, in with months and years, and on with days." },
+  'p1.place.reading.01': { 'zh-CN': "第一句说 Li Lei gets up at six thirty。seven 是他吃早餐的时间。", 'en-US': "The first sentence says he gets up at six thirty. Seven is when he eats breakfast." },
+  'p1.place.reading.02': { 'zh-CN': "第二句的 there 指前一句的 library，学生在图书馆看书。", 'en-US': "There refers back to the library, so students read books in the library." },
+  'p1.place.listening.01': { 'zh-CN': "这段话里说 The train leaves at nine，所以是九点。", 'en-US': "The text says the train leaves at nine." },
+  'p1.place.listening.02': { 'zh-CN': "这段话里说 We play football after school，所以是踢足球。", 'en-US': "The text says we play football after school." },
+};
+
 const statements = ['START TRANSACTION;'];
 statements.push(`DELETE FROM content_service.content_placement_item WHERE tenant_id = '${TENANT_ID}' AND bank_code = 'P1_PLACEMENT_V1';`);
 statements.push(`DELETE FROM content_service.content_version WHERE content_version_id = ${BANK_VERSION_ID};`);
@@ -67,7 +81,7 @@ const BANK_HASH = contentPayloadHash(BANK_PAYLOAD);
 statements.push(`INSERT INTO content_service.content_definition (content_id, tenant_id, content_code, kind, title, locale, target_level, goal_code, created_by, created_at, current_published_version_id, content_epoch, projection_version) VALUES ('p1-placement-bank-v1', '${TENANT_ID}', '${BANK_CODE}', 'COURSE', 'P1 placement bank v1', 'en-US', 'A1', 'DAILY_ENGLISH', 'placement-bank-fixture', ${NOW}, ${BANK_VERSION_ID}, 1, 1);`);
 statements.push(`INSERT INTO content_service.content_version (content_version_id, content_id, version_no, status, copyright_status, payload_hash, published_at, created_at, kind, payload_json, rights_source_code, rights_license_code, rights_allows_learning, rights_permitted_channels, rights_starts_at, rights_expires_at, authorization_evidence_ref, editor, release_note, first_reviewer, final_reviewer, publisher, archived_at, rollback_of_version_id, first_review_version, final_review_version, state_version) VALUES (${BANK_VERSION_ID}, 'p1-placement-bank-v1', 1, 'PUBLISHED', 'ACTIVE', '${BANK_HASH}', ${NOW}, ${NOW}, 'COURSE', ${j(BANK_PAYLOAD)}, 'LOCAL_FIXTURE', 'LOCAL_FIXTURE', TRUE, ${q(JSON.stringify(['SEALED']))}, ${NOW}, NULL, 'placement-bank-authorization', 'placement-bank-editor', 'p1 bank release', 'placement-bank-reviewer-1', 'placement-bank-reviewer-2', 'placement-bank-publisher', NULL, NULL, 1, 1, 1);`);
 ITEMS.forEach(([id, dim, type, code, stem, options, correct], n) => {
-  statements.push(`INSERT INTO content_service.content_placement_item (placement_item_id, tenant_id, bank_code, dimension, display_order, item_code, item_type, stem, options_json, answer_rule_json, question_type, scoring_version, max_score, content_version_id, content_code, copyright_status, rights_allows_learning, status, created_at) VALUES (${id}, '${TENANT_ID}', 'P1_PLACEMENT_V1', '${dim}', ${n + 1}, ${q(code)}, '${type}', ${q(stem)}, ${j(options)}, ${j({ correctOption: correct })}, 'CHOICE', 'p1-choice-v1', 10, ${BANK_VERSION_ID}, '${BANK_CODE}', 'ACTIVE', TRUE, 'PUBLISHED', ${NOW});`);
+  statements.push(`INSERT INTO content_service.content_placement_item (placement_item_id, tenant_id, bank_code, dimension, display_order, item_code, item_type, stem, options_json, answer_rule_json, question_type, scoring_version, max_score, content_version_id, content_code, copyright_status, rights_allows_learning, status, created_at, explanation_json) VALUES (${id}, '${TENANT_ID}', 'P1_PLACEMENT_V1', '${dim}', ${n + 1}, ${q(code)}, '${type}', ${q(stem)}, ${j(options)}, ${j({ correctOption: correct })}, 'CHOICE', 'p1-choice-v1', 10, ${BANK_VERSION_ID}, '${BANK_CODE}', 'ACTIVE', TRUE, 'PUBLISHED', ${NOW}, ${j(EXPLANATIONS[code])});`);
 });
 statements.push('COMMIT;');
 runMysql({ mysqlBin, mysqlArgs, password, cwd: process.cwd(), input: statements.join('\n') + '\n' });

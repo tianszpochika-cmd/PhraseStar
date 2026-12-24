@@ -3,6 +3,7 @@ package com.englishflow.assessment.web;
 import com.englishflow.assessment.domain.P1PlacementScorer;
 import com.englishflow.assessment.port.AssessmentOutboxPort;
 import com.englishflow.assessment.port.P1PlacementSourcePort;
+import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,8 @@ class R1022PlacementReportTest {
     private final AtomicInteger scoreCalls = new AtomicInteger();
     private final AtomicInteger bankReads = new AtomicInteger();
     private final List<AssessmentOutboxPort.AssessmentOutboxEvent> events = new ArrayList<>();
+    private final List<Long> reviewedVersions = new ArrayList<>();
+    private boolean reviewDown;
     private JdbcTemplate jdbc;
     private P1PlacementJdbcController controller;
 
@@ -59,7 +62,7 @@ class R1022PlacementReportTest {
         jdbc.execute("CREATE TABLE p1_placement_response (session_id VARCHAR(128),"
                 + " item_sequence INT, item_id BIGINT, principal_id VARCHAR(128), tenant_id VARCHAR(64),"
                 + " response_digest CHAR(64), request_digest CHAR(64), correct BOOLEAN,"
-                + " time_spent_sec INT, accepted_at TIMESTAMP, PRIMARY KEY (session_id, item_sequence))");
+                + " time_spent_sec INT, accepted_at TIMESTAMP, selected_option_id VARCHAR(64), PRIMARY KEY (session_id, item_sequence))");
         jdbc.execute("CREATE TABLE p1_placement_checkpoint (session_id VARCHAR(128),"
                 + " state_version BIGINT, principal_id VARCHAR(128), tenant_id VARCHAR(64),"
                 + " next_sequence INT, checkpoint_digest CHAR(64), saved_at TIMESTAMP,"
@@ -81,6 +84,15 @@ class R1022PlacementReportTest {
             boolean full = "a".equals(optionId);
             return new PlacementRuleScorePort.RuleScore(full ? "FULL" : "ZERO",
                     full ? PlacementRuleScorePort.FULL_EXPLANATION : PlacementRuleScorePort.ZERO_EXPLANATION);
+        }, version -> {
+            reviewedVersions.add(version);
+            if (reviewDown) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "content is down");
+            Map<Long, PlacementReviewPort.ItemReview> reviews = new LinkedHashMap<>();
+            for (long item = 1; item <= 10; item++) {
+                reviews.put(item, new PlacementReviewPort.ItemReview("a", item == 10 ? Map.of()
+                        : Map.of("zh-CN", "\u8bb2\u89e3 " + item)));
+            }
+            return reviews;
         });
     }
 
@@ -157,6 +169,57 @@ class R1022PlacementReportTest {
         assertEquals(10, scoreCalls.get());
         assertEquals(1, bankReads.get());
         assertEquals(0, events.size());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theFinishedReportExplainsEveryQuestionOnRequest() throws Exception {
+        Finished finished = finish();
+        assertEquals(List.of(), reviewedVersions, "nothing is explained while answers are still coming in");
+        String stored = jdbc.queryForObject("SELECT report_json FROM p1_placement_result", String.class);
+
+        Map<String, Object> report = data(controller.report(learner(), finished.reportId(), "review"));
+        Map<String, Object> review = (Map<String, Object>) report.get("review");
+        List<Map<String, Object>> items = (List<Map<String, Object>>) review.get("items");
+        assertEquals("READY", review.get("status"));
+        assertEquals(List.of(22L), reviewedVersions, "the pinned bank version is explained, not the current one");
+        assertEquals(10, items.size());
+        Map<String, Object> wrong = items.get(1);
+        assertEquals(2, wrong.get("sequence"));
+        assertEquals("Stem 2", wrong.get("stem"));
+        assertEquals("ZERO", wrong.get("outcome"));
+        assertEquals("b", wrong.get("selectedOptionId"));
+        assertEquals("a", wrong.get("answerOptionId"));
+        assertEquals(Map.of("zh-CN", "\u8bb2\u89e3 2"), wrong.get("explanation"));
+        assertEquals("FULL", items.getFirst().get("outcome"));
+        assertEquals(Map.of(), items.getLast().get("explanation"));
+        assertEquals(finished.digest(), report.get("digest"));
+
+        assertFalse(data(controller.report(learner(), finished.reportId())).containsKey("review"));
+        assertEquals(stored, jdbc.queryForObject("SELECT report_json FROM p1_placement_result", String.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aContentOutageOrAnOldAnswerDoesNotHideTheReport() throws Exception {
+        Finished finished = finish();
+        reviewDown = true;
+        Map<String, Object> report = data(controller.report(learner(), finished.reportId(), "review"));
+        assertEquals(Map.of("status", "UNAVAILABLE"), report.get("review"));
+        assertEquals(finished.digest(), report.get("digest"));
+
+        reviewDown = false;
+        jdbc.update("UPDATE p1_placement_response SET selected_option_id = NULL WHERE item_sequence = 1");
+        Map<String, Object> review = (Map<String, Object>) data(
+                controller.report(learner(), finished.reportId(), "review")).get("review");
+        Map<String, Object> first = ((List<Map<String, Object>>) review.get("items")).getFirst();
+        assertTrue(first.containsKey("selectedOptionId"));
+        assertEquals(null, first.get("selectedOptionId"));
+        assertEquals("a", first.get("answerOptionId"));
+
+        ResponseStatusException unknown = assertThrows(ResponseStatusException.class,
+                () -> controller.report(learner(), finished.reportId(), "answers"));
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, unknown.getStatusCode());
     }
 
     @Test

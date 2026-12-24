@@ -52,20 +52,19 @@ class R1021PlacementScoreTest {
             }, events::add, scores);
 
     @Test
-    void correctAnswerIsFullAndTheReceiptOmitsCorrectOption() throws Exception {
+    void correctAnswerIsGradedOnTheServerAndTheReceiptOnlySaysSaved() throws Exception {
         String sessionId = open();
         Map<String, Object> envelope = controller.respond(learner(), sessionId, response(1, 1, "a"),
                 key("full", 1), "state-1");
         Map<String, Object> receipt = data(envelope);
-        assertEquals("FULL", receipt.get("outcome"));
-        assertEquals(PlacementRuleScorePort.FULL_EXPLANATION, receipt.get("explanation"));
+        assertEquals(java.util.Set.of("sessionId", "stateVersion", "status", "acceptedSequence", "nextSequence",
+                "acceptedAt", "nextItem"), receipt.keySet());
         assertEquals("IN_PROGRESS", receipt.get("status"));
         assertFalse(receipt.containsKey("correctOption"));
         assertFalse(receipt.containsKey("finalResult"));
         String json = mapper.writeValueAsString(envelope);
         assertFalse(json.contains("correctOption"), json);
         assertFalse(json.contains("answerRule"), json);
-        assertFalse(String.valueOf(receipt.get("explanation")).contains("Alpha"));
         assertEquals(Boolean.TRUE, jdbc.responses.getFirst().get("correct"));
         assertEquals(1, scoreCalls.get());
         assertEquals(0, jdbc.results.size());
@@ -74,18 +73,37 @@ class R1021PlacementScoreTest {
     }
 
     @Test
-    void wrongAnswerIsZeroAndTheReceiptOmitsCorrectOption() throws Exception {
+    void wrongAnswerGetsTheSameReceiptAsACorrectOne() throws Exception {
         String sessionId = open();
         Map<String, Object> envelope = controller.respond(learner(), sessionId, response(1, 1, "b"),
                 key("zero", 1), "state-1");
         Map<String, Object> receipt = data(envelope);
-        assertEquals("ZERO", receipt.get("outcome"));
-        assertEquals(PlacementRuleScorePort.ZERO_EXPLANATION, receipt.get("explanation"));
+        assertEquals(java.util.Set.of("sessionId", "stateVersion", "status", "acceptedSequence", "nextSequence",
+                "acceptedAt", "nextItem"), receipt.keySet());
         String json = mapper.writeValueAsString(envelope);
         assertFalse(json.contains("correctOption"), json);
         assertEquals(Boolean.FALSE, jdbc.responses.getFirst().get("correct"));
         assertEquals(1, scoreCalls.get());
         assertEquals(0, jdbc.results.size());
+    }
+
+    @Test
+    void aReceiptStoredWithAGradeIsReplayedWithoutIt() throws Exception {
+        String sessionId = open();
+        controller.respond(learner(), sessionId, response(1, 1, "a"), key("old", 1), "state-1");
+        Map<String, Object> claim = jdbc.idempotency.get(key("old", 1));
+        Map<String, Object> stored = new LinkedHashMap<>(mapper.readValue(
+                String.valueOf(claim.get("response_json")), Map.class));
+        stored.put("outcome", "FULL");
+        stored.put("explanation", PlacementRuleScorePort.FULL_EXPLANATION);
+        claim.put("response_json", mapper.writeValueAsString(stored));
+
+        Map<String, Object> replay = data(controller.respond(learner(), sessionId, response(1, 1, "a"),
+                key("old", 1), "state-1"));
+        assertEquals("IN_PROGRESS", replay.get("status"));
+        assertFalse(replay.containsKey("outcome"));
+        assertFalse(replay.containsKey("explanation"));
+        assertEquals(1, scoreCalls.get());
     }
 
     @Test
@@ -126,7 +144,7 @@ class R1021PlacementScoreTest {
         Map<String, Object> several = new LinkedHashMap<>(response(1, 1, "a"));
         several.put("candidateResponse", Map.of("responseType", "CHOICE", "selectedOptionIds", List.of("a", "b")));
         Map<String, Object> receipt = data(controller.respond(learner(), sessionId, several, key("many", 1), "state-1"));
-        assertEquals("ZERO", receipt.get("outcome"));
+        assertFalse(receipt.containsKey("outcome"));
         assertEquals(0, scoreCalls.get());
         assertEquals(Boolean.FALSE, jdbc.responses.getFirst().get("correct"));
     }

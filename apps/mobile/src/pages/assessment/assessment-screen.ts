@@ -1,7 +1,7 @@
 /**
  * Page-local assessment screen map.
  * Visual chrome only. It does not read, score, or invent a question, receipt, or endpoint.
- * Feedback timing stays on the page: FULL or ZERO from the saved response, and never a 409 reconcile.
+ * No answer is marked before the placement is complete (ADR-0032).
  */
 
 const ROOT = '/static/figma-assessment'

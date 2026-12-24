@@ -9,6 +9,7 @@ import com.englishflow.assessment.port.AssessmentOutboxPort;
 import com.englishflow.assessment.port.P1PlacementSourcePort;
 import com.englishflow.assessment.port.P1PlacementSourcePort.Resolved;
 import com.englishflow.assessment.port.P1PlacementSourcePort.SealedItem;
+import com.englishflow.assessment.port.PlacementReviewPort;
 import com.englishflow.assessment.port.PlacementRuleScorePort;
 import com.englishflow.assessment.web.AssessmentHttpPrincipals.VerifiedAssessmentPrincipal;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.JacksonException;
@@ -63,6 +65,7 @@ public class P1PlacementJdbcController {
     private final P1PlacementSourcePort sourcePort;
     private final AssessmentOutboxPort outbox;
     private final PlacementRuleScorePort ruleScorePort;
+    private final PlacementReviewPort reviewPort;
     private final RuleScoringEngine scorer = new RuleScoringEngine();
 
     /** Checkpoint tests that predate rule scoring. Runtime injection always supplies the port. */
@@ -71,15 +74,23 @@ public class P1PlacementJdbcController {
         this(jdbc, mapper, sourcePort, outbox, null);
     }
 
-    @Autowired
+    /** Scoring without the finished-report explanations. The report then says they are unavailable. */
     public P1PlacementJdbcController(JdbcTemplate jdbc, ObjectMapper mapper,
                                      P1PlacementSourcePort sourcePort, AssessmentOutboxPort outbox,
                                      PlacementRuleScorePort ruleScorePort) {
+        this(jdbc, mapper, sourcePort, outbox, ruleScorePort, null);
+    }
+
+    @Autowired
+    public P1PlacementJdbcController(JdbcTemplate jdbc, ObjectMapper mapper,
+                                     P1PlacementSourcePort sourcePort, AssessmentOutboxPort outbox,
+                                     PlacementRuleScorePort ruleScorePort, PlacementReviewPort reviewPort) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.sourcePort = sourcePort;
         this.outbox = outbox;
         this.ruleScorePort = ruleScorePort;
+        this.reviewPort = reviewPort;
     }
 
     @PostMapping("/sessions")
@@ -149,7 +160,12 @@ public class P1PlacementJdbcController {
                         "Idempotency-Key was reused for a different command");
             }
             Map<String, Object> stored = object(existingClaim.get("response_json"));
-            if (!stored.isEmpty()) return envelope(stored);
+            if (!stored.isEmpty()) {
+                // Receipts saved before ADR-0032 still carry the grade of a single answer.
+                stored.remove("outcome");
+                stored.remove("explanation");
+                return envelope(stored);
+            }
         }
 
         Map<String, Object> session = ownerSessionForUpdate(sessionId, principal);
@@ -189,16 +205,12 @@ public class P1PlacementJdbcController {
         // Answer-free opens have no sealed rule. Score only this current item.
         boolean deferred = answerFree(current);
         Boolean correct = null;
-        String outcome = null;
-        String explanation = null;
         if (deferred) {
             Map<String, Object> learnerItem = maps(session.get("learner_items_json")).get(sequence - 1);
             acceptUnscored(learnerItem, candidate);
             if (ruleScorePort != null) {
                 PlacementRuleScorePort.RuleScore graded = gradeCurrent(itemId, candidate);
                 correct = "FULL".equals(graded.outcome());
-                outcome = graded.outcome();
-                explanation = graded.explanation();
             }
         } else {
             correct = score(current, candidate);
@@ -224,10 +236,10 @@ public class P1PlacementJdbcController {
             jdbc.update("""
                     INSERT INTO p1_placement_response
                         (session_id, item_sequence, item_id, principal_id, tenant_id,
-                         response_digest, request_digest, correct, time_spent_sec, accepted_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         response_digest, request_digest, correct, time_spent_sec, accepted_at, selected_option_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, sessionId, sequence, itemId, principal.subject(), TENANT,
-                    responseDigest, requestDigest, correct, spent, savedAt);
+                    responseDigest, requestDigest, correct, spent, savedAt, singleOption(candidate));
             String checkpointDigest = sha256(sessionId + ":" + nextVersion + ":" + nextSequence
                     + ":" + requestDigest);
             jdbc.update("""
@@ -248,7 +260,7 @@ public class P1PlacementJdbcController {
             outcomeReport = freezeOutcomeReport(session, principal, now);
         }
         Map<String, Object> receipt = checkpointReceipt(sessionId, sequence, nextVersion, nextStatus,
-                now, session, finalResult, outcome, explanation, outcomeReport);
+                now, session, finalResult, outcomeReport);
         saveResponseReceipt(principal, key, requestDigest, receipt);
         return envelope(receipt);
     }
@@ -322,8 +334,18 @@ public class P1PlacementJdbcController {
         return ResponseEntity.status(HttpStatus.CREATED).body(envelope(baseline));
     }
 
+    public Map<String, Object> report(Authentication authentication, String reportId) {
+        return report(authentication, reportId, null);
+    }
+
+    /**
+     * The stored report never changes. {@code include=review} adds the question by question
+     * explanation beside it, which exists only because the placement is complete.
+     */
     @GetMapping("/reports/{reportId}")
-    public Map<String, Object> report(Authentication authentication, @PathVariable String reportId) {
+    public Map<String, Object> report(Authentication authentication, @PathVariable String reportId,
+            @RequestParam(value = "include", required = false) String include) {
+        if (include != null && !"review".equals(include)) throw invalid("placement report include is invalid");
         VerifiedAssessmentPrincipal principal = AssessmentHttpPrincipals.require(authentication,
                 "assessment.placement.report.read");
         Map<String, Object> row = one("SELECT * FROM p1_placement_result WHERE report_id = ? AND tenant_id = ?",
@@ -332,7 +354,57 @@ public class P1PlacementJdbcController {
         if (!principal.subject().equals(row.get("principal_id"))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "placement report owner mismatch");
         }
-        return envelope(object(row.get("report_json")));
+        Map<String, Object> report = object(row.get("report_json"));
+        if (include != null && "ASSESSED".equals(row.get("result_kind"))) {
+            report = new LinkedHashMap<>(report);
+            report.put("review", review(String.valueOf(row.get("session_id")), principal));
+        }
+        return envelope(report);
+    }
+
+    /** A content outage hides the explanations. It does not hide the report. */
+    private Map<String, Object> review(String sessionId, VerifiedAssessmentPrincipal principal) {
+        Map<String, Object> session = ownerSession(sessionId, principal);
+        List<Map<String, Object>> questions = projectLearnerItems(session.get("learner_items_json"));
+        List<Map<String, Object>> answers = jdbc.queryForList("""
+                SELECT item_sequence, item_id, correct, selected_option_id FROM p1_placement_response
+                 WHERE session_id = ? AND principal_id = ? AND tenant_id = ?
+                 ORDER BY item_sequence
+                """, sessionId, principal.subject(), TENANT);
+        Map<Long, PlacementReviewPort.ItemReview> reviews;
+        try {
+            if (reviewPort == null) return Map.of("status", "UNAVAILABLE");
+            reviews = reviewPort.review(positiveLong(object(session.get("content_pin_json")).get("contentVersionId")));
+        } catch (RuntimeException unreadable) {
+            return Map.of("status", "UNAVAILABLE");
+        }
+        List<Map<String, Object>> items = new ArrayList<>(10);
+        for (Map<String, Object> answer : answers) {
+            int sequence = ((Number) answer.get("item_sequence")).intValue();
+            Map<String, Object> question = questions.get(sequence - 1);
+            PlacementReviewPort.ItemReview known = reviews.get(positiveLong(answer.get("item_id")));
+            if (known == null) return Map.of("status", "UNAVAILABLE");
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("sequence", sequence);
+            item.put("stem", question.get("stem"));
+            item.put("options", question.get("options"));
+            item.put("outcome", isCorrect(answer.get("correct")) ? "FULL" : "ZERO");
+            item.put("selectedOptionId", answer.get("selected_option_id"));
+            item.put("answerOptionId", known.answerOptionId());
+            item.put("explanation", known.explanation());
+            items.add(item);
+        }
+        return Map.of("status", "READY", "items", items);
+    }
+
+    private static boolean isCorrect(Object stored) {
+        return Boolean.TRUE.equals(stored) || stored instanceof Number number && number.intValue() == 1;
+    }
+
+    /** The one option a choice answer names. Blank and multiple answers have none. */
+    private static String singleOption(Map<String, Object> candidate) {
+        return candidate.get("selectedOptionIds") instanceof List<?> selected && selected.size() == 1
+                ? String.valueOf(selected.getFirst()) : null;
     }
 
     /** Opens a new session from the current bank. The completed session and its report stay as stored. */
@@ -621,29 +693,13 @@ public class P1PlacementJdbcController {
             if (result == null) throw unavailable("placement result is missing");
             finalResult = object(result.get("result_json"));
         }
-        String outcome = null;
-        String explanation = null;
-        if (ruleScorePort != null && deferred) {
-            Map<String, Object> graded = one("""
-                    SELECT correct FROM p1_placement_response
-                     WHERE session_id = ? AND principal_id = ? AND tenant_id = ? AND item_sequence = ?
-                    """, sessionId, session.get("principal_id"), TENANT, sequence);
-            if (graded != null && graded.get("correct") != null) {
-                boolean full = Boolean.TRUE.equals(graded.get("correct"))
-                        || graded.get("correct") instanceof Number number && number.intValue() == 1;
-                outcome = full ? "FULL" : "ZERO";
-                explanation = full ? PlacementRuleScorePort.FULL_EXPLANATION
-                        : PlacementRuleScorePort.ZERO_EXPLANATION;
-            }
-        }
         Map<String, Object> outcomeReport = null;
         if (ruleScorePort != null && deferred && sequence == 10) {
             outcomeReport = storedOutcomeReport(sessionId);
             status = "COMPLETED";
         }
         return checkpointReceipt(sessionId, sequence, ((Number) checkpoint.get("state_version")).longValue(),
-                status, acceptedInstant(checkpoint.get("saved_at")), session, finalResult, outcome, explanation,
-                outcomeReport);
+                status, acceptedInstant(checkpoint.get("saved_at")), session, finalResult, outcomeReport);
     }
 
     private boolean sameStoredCompletion(Map<String, Object> session, List<Map<String, Object>> sealed,
@@ -778,9 +834,13 @@ public class P1PlacementJdbcController {
         return graded;
     }
 
+    /**
+     * Says that the answer is saved and what comes next. ADR-0032: a placement does not
+     * tell the learner whether one answer was right before all ten are done.
+     */
     private Map<String, Object> checkpointReceipt(String sessionId, int acceptedSequence, long stateVersion,
                                                   String status, Instant acceptedAt, Map<String, Object> session,
-                                                  Map<String, Object> finalResult, String outcome, String explanation,
+                                                  Map<String, Object> finalResult,
                                                   Map<String, Object> outcomeReport) {
         Map<String, Object> receipt = new LinkedHashMap<>();
         receipt.put("sessionId", sessionId);
@@ -789,10 +849,6 @@ public class P1PlacementJdbcController {
         receipt.put("acceptedSequence", acceptedSequence);
         receipt.put("nextSequence", acceptedSequence + 1);
         receipt.put("acceptedAt", acceptedAt.toString());
-        if (outcome != null) {
-            receipt.put("outcome", outcome);
-            receipt.put("explanation", explanation);
-        }
         if (finalResult != null) {
             receipt.put("finalResult", finalResult);
         } else if (outcomeReport != null) {

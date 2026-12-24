@@ -47,6 +47,7 @@ const READ_MODEL_PATHS = {
   home: '/learner/home',
   contentCatalog: '/content/learner/catalog',
   placementSessions: '/assessment/placement/sessions',
+  placementReports: '/assessment/placement/reports',
   placementSkipCommand: '/assessment/placement/baselines/skip',
   taskCompleteCommand: '/onboarding/daily-tasks',
 } as const
@@ -540,7 +541,6 @@ function emptyPlacement(contentLocale: string): PlacementReadModel {
     currentQuestion: null,
     report: null,
     formalReport: null,
-    responseOutcome: null,
     skipBaseline: null,
     contentVersionId: null,
     contentLocale,
@@ -581,14 +581,12 @@ function parsePlacementModel(value: unknown, contentLocale: string): PlacementRe
   const rawStatus = readString(source.status)
   const contentPin = isRecord(source.contentPin) ? source.contentPin : null
   const heldSession = Boolean(sessionId?.startsWith('asess_'))
-  const responseOutcome = source.outcome === 'FULL' || source.outcome === 'ZERO' ? source.outcome : null
   return {
     status: skipBaseline ? 'SKIPPED' : report || formalReport ? 'COMPLETED' : question ? rawStatus === 'IN_PROGRESS' || acceptedSequence > 0 ? 'IN_PROGRESS' : 'AVAILABLE' : heldSession ? 'IN_PROGRESS' : 'EMPTY',
     sessionId: sessionId ?? question?.sessionId ?? null,
     currentQuestion: question,
     report,
     formalReport,
-    responseOutcome,
     skipBaseline,
     contentVersionId: readString(source.contentVersionId) ?? identifier(contentPin?.contentVersionId),
     contentLocale: readString(source.contentLocale) ?? contentLocale,
@@ -605,7 +603,6 @@ function placementSubmitFromModel(model: PlacementReadModel, accepted: boolean):
     nextQuestion: model.currentQuestion,
     report: model.report,
     formalReport: model.formalReport,
-    responseOutcome: accepted ? model.responseOutcome : null,
     skipBaseline: model.skipBaseline,
     stateVersion: model.stateVersion,
     acceptedSequence: model.acceptedSequence,
@@ -899,6 +896,10 @@ export const learnerContentPort: LearnerContentPort = {
     return parsePlacementModel(await request(`${READ_MODEL_PATHS.placementSessions}/${encodeURIComponent(input.sessionId)}`), input.contentLocale)
   },
 
+  async readPlacementReview(reportId) {
+    return unwrap(await request(`${READ_MODEL_PATHS.placementReports}/${encodeURIComponent(reportId)}?include=review`))
+  },
+
   async startPlacement(input) {
     return parsePlacementModel(await request(READ_MODEL_PATHS.placementSessions, {
       method: 'POST',
@@ -1016,7 +1017,6 @@ export function createLocalPlacementSnapshot(sessionId: string | null, answers: 
     currentQuestion: question ? { ...question, sessionId: sessionId ?? 'offline-placement', correctKey: null } : null,
     report: null,
     formalReport: null,
-    responseOutcome: null,
     skipBaseline: null,
     contentVersionId: null,
     contentLocale: 'en-US',

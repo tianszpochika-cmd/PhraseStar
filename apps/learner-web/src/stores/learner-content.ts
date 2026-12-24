@@ -121,7 +121,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
   let resumeCache: { key: string; facts: OnboardingResumeFacts } | null = null
   const assessment = ref<AssessmentSnapshot>(createDefaultAssessment())
   const assessmentStatus = ref<ReadModelStatus>('idle')
-  const placementFeedback = ref<'FULL' | 'ZERO' | null>(null)
   const placementReport = ref<PlacementFormalReport | null>(null)
   const home = ref<LearnerHomeReadModel | null>(null)
   const homeStatus = ref<ReadModelStatus>('idle')
@@ -155,7 +154,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     resumeCache = null
     assessment.value = createDefaultAssessment()
     assessmentStatus.value = 'idle'
-    placementFeedback.value = null
     placementReport.value = null
     home.value = null
     homeStatus.value = 'idle'
@@ -396,7 +394,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     }
     assessmentStatus.value = 'loading'
     lastError.value = null
-    placementFeedback.value = null
     const storedSessionId = assessment.value.sessionId
     const sessionId = storedSessionId && storedSessionId.startsWith('asess_') ? storedSessionId : null
     try {
@@ -512,7 +509,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
       const sameQuestion = Boolean(response.nextQuestion && response.nextQuestion.questionId === current.questionId)
       const rejected = response.accepted === false && sameQuestion
       placementReport.value = response.formalReport ?? null
-      placementFeedback.value = response.accepted !== false && (response.responseOutcome === 'FULL' || response.responseOutcome === 'ZERO') ? response.responseOutcome : null
       applyServerPlacement({
         sessionId: response.sessionId ?? sessionId,
         currentQuestion: response.nextQuestion,
@@ -528,7 +524,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
       if (completed && stillCurrent(owner)) await ensurePlanFromReport(owner, placementReport.value?.reportId ?? null, 'ASSESSED')
     } catch (error) {
       if (!stillCurrent(owner)) return
-      placementFeedback.value = null
       assessment.value = { ...assessment.value, answers: [], status: 'error' }
       assessmentStatus.value = setError(error, '本题尚未提交成功。未提交的选择不会当成已保存。')
     }
@@ -644,7 +639,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     }
     assessmentStatus.value = 'loading'
     lastError.value = null
-    placementFeedback.value = null
     try {
       const remote = await learnerContentPort.retestPlacement({
         sessionId,
@@ -1051,7 +1045,6 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     onboardingResume,
     assessment,
     assessmentStatus,
-    placementFeedback,
     placementReport,
     home,
     homeStatus,

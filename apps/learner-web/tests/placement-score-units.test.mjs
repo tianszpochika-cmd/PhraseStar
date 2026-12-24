@@ -101,14 +101,15 @@ test('web open uses the placement session route and keeps answer fields off the 
   assert.equal(b1Source.includes('/assessment/placement/sessions'), true)
 })
 
-test('web receipt keeps FULL or ZERO and a generated report without the answer', async () => {
+test('web ignores a grade on a receipt and keeps the generated report without the answer', async () => {
   const graded = placementPort({
     sessionId: 'asess_scored', status: 'IN_PROGRESS', stateVersion: 2, acceptedSequence: 1, nextSequence: 2,
     outcome: 'FULL', explanation: 'Selected option equals the stored answer rule.', correctOption: 'a',
     nextItem: { itemId: 2, stem: 'Stem 2', displayOrder: 2, options: [{ optionId: 'a', label: 'Alpha' }, { optionId: 'b', label: 'Beta' }] },
   })
   const open = await graded.readPlacement({ contentLocale: 'en-US', sessionId: 'asess_scored' })
-  assert.equal(open.responseOutcome, 'FULL')
+  assert.equal(JSON.stringify(open).includes('responseOutcome'), false)
+  assert.equal(/"outcome"/.test(JSON.stringify(open)), false)
   assert.equal(open.formalReport, null)
   assert.equal(open.report, null)
   const gradedJson = JSON.stringify(open)
@@ -123,7 +124,6 @@ test('web receipt keeps FULL or ZERO and a generated report without the answer',
   const placement = await finished.readPlacement({ contentLocale: 'en-US', sessionId: 'asess_done' })
   assert.equal(placement.status, 'COMPLETED')
   assert.equal(placement.report, null)
-  assert.equal(placement.responseOutcome, null)
   assert.equal(placement.formalReport.reportId, 'rpt_abc')
   assert.equal(placement.formalReport.fullCount, 7)
   assert.equal(placement.formalReport.itemCount, 10)
@@ -132,7 +132,6 @@ test('web receipt keeps FULL or ZERO and a generated report without the answer',
 
   const unscored = placementPort({ sessionId: 'asess_open', status: 'IN_PROGRESS', stateVersion: 2, acceptedSequence: 1, nextSequence: 2, nextItem: { itemId: 2, stem: 'Stem 2', displayOrder: 2, options: [{ optionId: 'a', label: 'Alpha' }] } })
   const pending = await unscored.readPlacement({ contentLocale: 'en-US', sessionId: 'asess_open' })
-  assert.equal(pending.responseOutcome, null)
   assert.equal(pending.report, null)
   assert.equal(pending.formalReport, null)
 })

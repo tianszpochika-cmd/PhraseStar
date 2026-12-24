@@ -307,7 +307,7 @@ function parsePlacementReport(value: unknown, sessionFallback: string | null = n
 }
 
 function emptyPlacement(): MobilePlacementModel {
-  return { sessionId: null, status: 'EMPTY', currentQuestion: null, report: null, isCompleted: false, stateVersion: null, acceptedSequence: 0, nextSequence: null, reconciledWithoutReceipt: false, responseOutcome: null }
+  return { sessionId: null, status: 'EMPTY', currentQuestion: null, report: null, isCompleted: false, stateVersion: null, acceptedSequence: 0, nextSequence: null, reconciledWithoutReceipt: false }
 }
 
 function selectPlacementItem(source: RecordValue, items: unknown[], acceptedSequence: number, nextSequence: number | null, totalSteps: number | null): unknown {
@@ -333,7 +333,6 @@ function parsePlacement(value: unknown, reconciledWithoutReceipt = false): Mobil
   const sessionId = text(source.sessionId) || null
   const reportValue = source.report ?? source.finalReport ?? (completed && completed.resultKind !== 'SKIPPED' ? completed : null)
   const report = parsePlacementReport(reportValue, sessionId) ?? parsePlacementReport(isRecord(source.summary) ? source.summary : null, sessionId)
-  const responseOutcome = source.outcome === 'FULL' || source.outcome === 'ZERO' ? source.outcome : null
   return {
     sessionId,
     status: text(source.status, sessionId ? 'IN_PROGRESS' : 'EMPTY'),
@@ -344,7 +343,6 @@ function parsePlacement(value: unknown, reconciledWithoutReceipt = false): Mobil
     acceptedSequence,
     nextSequence,
     reconciledWithoutReceipt,
-    responseOutcome,
   }
 }
 
@@ -1021,6 +1019,11 @@ export const mobileLearnerContentApi = {
     if (!isRecord(result) || result.confidence !== 'UNVERIFIED' || result.resultKind !== 'SKIPPED'
         || result.coverage !== 0 || result.referenceLevel != null || result.aggregateScore != null) throw new Error('INVALID_SKIP')
     return parsePlacement(result)
+  },
+
+  /** A finished report with its `review`, for parsePlacementReview. */
+  async readPlacementReview(reportId: string): Promise<unknown> {
+    return unwrap(await mobileApiClient.request<unknown>(`/assessment/placement/reports/${encodeURIComponent(reportId)}?include=review`))
   },
 
   async startPlacement(contentLocale = 'en-US', clientEventId: string): Promise<MobilePlacementModel> {

@@ -11,6 +11,7 @@ import { onBackPress, onHide, onReady, onShow } from '@dcloudio/uni-app'
 import { revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import PlacementReview from '../../components/PlacementReview.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { markPlacementEntryReached, selectOnboardingResumeStep } from '../../domain/onboarding-resume'
 import { placementScorePercent } from '../../domain/placement-score'
@@ -74,7 +75,6 @@ const progressPercent = computed(() => totalSteps.value > 0 ? accepted.value / t
 const progressText = computed(() => copy('received', { count: number(accepted.value), total: number(totalSteps.value) }))
 const completedText = computed(() => copy('completedCount', { count: number(accepted.value) }))
 const questionText = computed(() => copy('questionCount', { current: number(question.value?.stepIndex ?? 0), total: number(totalSteps.value) }))
-const feedbackText = computed(() => store.placement.reconciledWithoutReceipt ? '' : store.placement.responseOutcome === 'FULL' ? mobileT('assessment.correct') : store.placement.responseOutcome === 'ZERO' ? mobileT('assessment.incorrect') : '')
 const heldCheckpoint = computed(() => Boolean(store.placement.sessionId?.startsWith('asess_') && !question.value && !report.value && !['loading', 'idle', 'offline', 'error', 'forbidden'].includes(store.placementStatus)))
 const visualScreen = computed(() => assessmentScreen({
   leave: leaveDestination.value !== null,
@@ -533,7 +533,6 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
           <text v-else class="assessment-description">{{ mobileT('assessment.scoreUnavailable') }}</text>
           <text v-if="countedReport" class="assessment-description">{{ copy('answerCount', { full: number(countedReport.full), total: number(countedReport.total) }) }}</text>
         </view>
-        <text v-if="feedbackText" class="assessment-feedback" role="status">{{ feedbackText }}</text>
         <text class="assessment-saved">{{ mobileT('assessment.saved') }}</text>
         <text v-if="planPending" class="assessment-description" role="status">{{ mobileT('assessment.planPending') }}</text>
         <text v-else-if="store.planNotice" class="assessment-error" role="alert">{{ mobileT('assessment.planUnavailable') }}</text>
@@ -544,6 +543,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
           <view class="assessment-confirm-actions"><button id="assessment-retest-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelRetest">{{ mobileT('assessment.cancel') }}</button><button id="assessment-retest-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="retest">{{ mobileT(pending === 'retest' ? 'assessment.retesting' : 'assessment.confirmRetest') }}</button></view>
         </view>
         <text class="assessment-note">{{ mobileT('assessment.planUnchanged') }}</text>
+        <PlacementReview v-if="report.resultKind === 'ASSESSED' && report.reportId" :report-id="report.reportId" />
       </view>
 
       <view v-else-if="!entryRevalidating && question" id="assessment-question" class="assessment-question">
@@ -553,7 +553,6 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
             <view class="assessment-progress" role="progressbar" :aria-label="mobileT('assessment.progress')" :aria-valuemin="0" :aria-valuemax="totalSteps" :aria-valuenow="accepted" :aria-valuetext="progressText"><view class="assessment-progress-value" :style="{ width: `${progressPercent}%` }" /></view>
             <text class="assessment-meta">{{ progressText }}</text>
             <text class="assessment-stem" role="heading" aria-level="2">{{ question.stemText }}</text>
-            <text v-if="feedbackText" class="assessment-feedback" role="status">{{ feedbackText }}</text>
             <view class="assessment-options" role="group" :aria-label="mobileT('assessment.answers')">
               <button v-for="option in question.options" :id="`assessment-option-${option.key}`" :key="option.key" class="assessment-option" :class="{ 'is-selected': selectedKey === option.key }" role="button" tabindex="0" :aria-pressed="selectedKey === option.key" :disabled="busy || !!leaveDestination" :aria-disabled="busy || !!leaveDestination" @click="select(option.key)">
                 <view class="assessment-option-key"><image v-if="selectedKey === option.key" class="assessment-check" :src="visualAssets.check" mode="aspectFit" aria-hidden="true" /><text v-else>{{ option.key }}</text></view>
@@ -663,7 +662,6 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 .assessment-result-heading { display: block; margin-bottom: 16px; font-size: 24px; font-weight: 650; line-height: 1.4; }
 .assessment-saved { display: block; margin: 28px 0 0; padding: 24px 0 0; border-top: 1px solid var(--yx-border); color: var(--yx-text-secondary); }
 .assessment-result > .assessment-description { margin-top: 16px; }
-.assessment-feedback { display: block; margin: 12px 0; color: var(--yx-text-primary); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .assessment-error { display: block; margin: 12px 0; color: var(--yx-danger); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .assessment-leave-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--yx-profile-scrim); background: color-mix(in srgb, var(--yx-profile-scrim) 60%, transparent); }
 .assessment-confirmation { margin: 16px 0 24px; padding: 20px; border: 1px solid var(--yx-border); border-radius: 20px; background: var(--yx-surface-card); text-align: left; }

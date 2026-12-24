@@ -32436,6 +32436,7 @@
             "owner"
           ],
           "rawResponse": "protected scoring boundary only; never crosses event, analytics or ordinary audit boundaries",
+          "feedback": "the receipt says saved and what comes next; correctness and explanations wait for the completed report (ADR-0032)",
           "runtimeStatus": "NOT_RUNTIME_VERIFIED"
         },
         "x-p1r-placement": {
@@ -32751,6 +32752,18 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/B10ReportId"
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "Set to review to add the question by question explanation. The stored report does not change.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "review"
+              ]
+            }
           }
         ],
         "responses": {
@@ -40805,6 +40818,63 @@
           }
         },
         "description": "Start a release lesson after a learner detail read. The existing content.projectionKey starts with release: and content.versionNumber supplies the proposed version. A selector without an owner binding does not grant access."
+      }
+    },
+    "/internal/v1/content/placement-bank/review": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "summary": "Read the right option and explanation of every placement bank item",
+        "operationId": "getPlacementBankReview",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "assessment-service",
+          "access": "service token with content:answer-rules:read; learner tokens are rejected and the Gateway never projects this route",
+          "answerProtection": "the only placement-bank route that names the right option; assessment-service reads it only for a completed placement (ADR-0032)",
+          "bankRule": "P1_PLACEMENT_V1",
+          "runtimeStatus": "NOT_RUNTIME_VERIFIED"
+        },
+        "parameters": [
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "description": "Bank version pinned by the completed placement session.",
+            "schema": {
+              "$ref": "#/components/schemas/B10Int64Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answers and explanations of one bank version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementBankReviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
       }
     }
   },
@@ -72084,6 +72154,9 @@
           },
           "generatedAt": {
             "$ref": "#/components/schemas/B10DateTime"
+          },
+          "review": {
+            "$ref": "#/components/schemas/B10PlacementReview"
           }
         }
       },
@@ -85964,6 +86037,176 @@
           "version": {
             "type": "integer",
             "minimum": 1
+          }
+        }
+      },
+      "PlacementBankReviewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlacementBankReview"
+          }
+        }
+      },
+      "PlacementBankReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bankCode",
+          "contentVersionId",
+          "items"
+        ],
+        "properties": {
+          "bankCode": {
+            "type": "string",
+            "enum": [
+              "P1_PLACEMENT_V1"
+            ]
+          },
+          "contentVersionId": {
+            "$ref": "#/components/schemas/B10Int64Id"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PlacementBankReviewItem"
+            }
+          }
+        }
+      },
+      "PlacementBankReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "answerOptionId"
+        ],
+        "properties": {
+          "itemId": {
+            "$ref": "#/components/schemas/B10Int64Id"
+          },
+          "answerOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "explanation": {
+            "type": "object",
+            "description": "Text by locale. Absent when the item has no authored explanation.",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      },
+      "B10PlacementReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "readOnly": true,
+        "description": "Explanation of a completed placement (ADR-0032). Returned only with include=review and only to the report owner. It is read beside the immutable report and is not part of its digest. UNAVAILABLE means content-service could not be read; the report itself is unaffected.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "UNAVAILABLE"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 10,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/B10PlacementReviewItem"
+            }
+          }
+        }
+      },
+      "B10PlacementReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "readOnly": true,
+        "required": [
+          "sequence",
+          "stem",
+          "options",
+          "outcome",
+          "selectedOptionId",
+          "answerOptionId",
+          "explanation"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "optionId",
+                "label"
+              ],
+              "properties": {
+                "optionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ZERO"
+            ]
+          },
+          "selectedOptionId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Null when the question was not answered with one option, or was answered before the choice was stored."
+          },
+          "answerOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "explanation": {
+            "type": "object",
+            "description": "Text by locale, for example zh-CN and en-US. Empty when the item has no authored explanation.",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
           }
         }
       }

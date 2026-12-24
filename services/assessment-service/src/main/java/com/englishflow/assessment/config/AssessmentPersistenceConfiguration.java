@@ -13,7 +13,6 @@ import com.englishflow.assessment.port.AssessmentOutboxPort;
 import com.englishflow.assessment.port.AssessmentStatePort;
 import com.englishflow.assessment.port.ContentSnapshotPort;
 import com.englishflow.assessment.port.P1PlacementSourcePort;
-import com.englishflow.assessment.port.PlacementRuleScorePort;
 import org.flywaydb.core.Flyway;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -134,9 +133,10 @@ public class AssessmentPersistenceConfiguration {
      * Service-token score call. An empty token fails closed on use and does not
      * invent an outcome. It never forwards the learner JWT. When protected
      * reading is enabled, this is the same workload-token instance that transport uses.
+     * The same bean reads the explanations of a finished placement (PlacementReviewPort).
      */
     @Bean
-    PlacementRuleScorePort placementRuleScorePort(tools.jackson.databind.ObjectMapper objectMapper,
+    HttpPlacementRuleScorePort placementRuleScorePort(tools.jackson.databind.ObjectMapper objectMapper,
             @org.springframework.beans.factory.annotation.Value(
                     "${assessment.placement.score.content-base-url:http://127.0.0.1:18089}")
             String contentBaseUrl,

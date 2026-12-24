@@ -138,8 +138,6 @@ export interface MobilePlacementModel {
   nextSequence: number | null
   /** True when this view was aligned after a 409 and is not a receipt for the attempt just sent. */
   reconciledWithoutReceipt: boolean
-  /** FULL or ZERO only when the submit receipt said so. Null is not a score. */
-  responseOutcome: 'FULL' | 'ZERO' | null
 }
 
 export class MobileLearnerContentError extends Error {
