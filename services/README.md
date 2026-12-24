@@ -17,7 +17,7 @@ v2 采用 Java 25 + Spring Boot 4.1 的微服务目标架构，统一入口为 `
 
 ## 迁移期现状
 
-当前仓库的主要可运行后端仍是 `core-api`（Java 17 + Spring Boot 3）及专项 Worker。它们是 v1 兼容实现，不代表上述 v2 目标服务已经完成；旧单体通过 Gateway/IAM 接入后，按 Strangler Fig 逐域迁移。
+15 个 v2 服务（Java 25）是当前运行的后端，2026-12-24 在本机空库上全部启动并跑过学习主流程。`core-api`（Java 17 + Spring Boot 3）只用于 v1 迁移和回滚，不加新业务。能启动不代表各服务的功能都已完成，进度看[项目状态](../docs/STATUS.md)。
 
 - `ai-orchestrator`：Phase 2 模型供应商适配、提示词、工具调用、结构化反馈和安全策略。
 - `realtime-voice`：Phase 2 实时语音会话、转写、打断和会话事件。

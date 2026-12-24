@@ -25,7 +25,7 @@ The dependency-free smoke entry point is `tests/smoke/AdminOpsServiceSmoke.java`
 
 Local Spring wiring uses in-memory adapters deliberately. Replacing them with service-owned projection, idempotency, audit and outbox/workflow adapters is required before production deployment; JWT/JWKS is fail-closed when not configured.
 
-The service defaults to `127.0.0.1:18096`; JWT resource-server mode is disabled by default and business routes remain fail-closed until issuer and JWKS settings are supplied. The `/health` probe is intentionally public and contains no tenant or identity data.
+The service defaults to `127.0.0.1:18097`; JWT resource-server mode is disabled by default and business routes remain fail-closed until issuer and JWKS settings are supplied. The `/health` probe is intentionally public and contains no tenant or identity data.
 
 JDK 25 + Maven verification:
 

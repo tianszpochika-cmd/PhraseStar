@@ -672,7 +672,7 @@ async function main() {
   await fsp.mkdir(shotsDir, { recursive: true })
   artifact = resolveArtifact()
   const pages = JSON.parse(fs.readFileSync(path.join(root, 'apps/mobile/src/pages.json'), 'utf8')).pages
-  if (!Array.isArray(pages) || pages.length !== 33) throw new Error(`expected 33 official routes in pages.json, got ${pages?.length}`)
+  if (!Array.isArray(pages) || pages.length !== 35) throw new Error(`expected 35 official routes in pages.json, got ${pages?.length}`)
   const routes = pages.map((entry) => entry.path)
   if (new Set(routes).size !== routes.length) throw new Error('pages.json contains duplicate routes')
   const { chromium } = require('playwright')

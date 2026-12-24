@@ -2,7 +2,7 @@
 
 B13-ANL-004 的独立分析 worker 边界。服务只消费 B10/B12 已定义的、脱敏的、版本化集成事件，并在自己的 schema 内维护 receipt、事件 journal、指标 projection 和 recompute job。它不修改领域事实、不读取跨服务表，也不接收客户端提交的 tenant、owner、role 或 metric 事实。
 
-本地默认监听 `127.0.0.1:18083`（固定端口登记名为 `analytics-worker`）；本轮按用户限定只修改本服务目录，未改动仓库级端口登记文件。
+本地默认监听 `127.0.0.1:18098`（固定端口登记名为 `analytics-service`）。登记表里的 18083 是另一条 `analytics-worker`，不是本服务。
 
 ## 事件边界
 

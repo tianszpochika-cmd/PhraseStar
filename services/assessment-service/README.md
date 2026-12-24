@@ -13,7 +13,7 @@ B10-ASM-002 的代码层切片。服务拥有 assessment session、attempt、che
 
 ## 最小验证
 
-在仓库根目录执行（当前开发机 JDK 最高为 24，服务目标仍锁定 Java 25）：
+在仓库根目录执行。这是不依赖 Spring 的 smoke，JDK 24 或以上可运行；服务本身锁定 Java 25：
 
 ```powershell
 $out = 'services/assessment-service/.compile-check-b10-smoke'

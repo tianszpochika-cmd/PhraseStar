@@ -14,7 +14,7 @@ HTTP 入口位于 `/internal/v1/notifications/**` 和 `/internal/v1/sync/**`。�
 
 ## 纯 Java smoke
 
-当前开发机只有 JDK 24，因此 smoke 使用 `--release 24` 验证不依赖 Spring 的领域/应用层；服务 POM 仍固定 Java 25 和 Spring Boot 4.1.1。
+smoke 使用 `--release 24`，只验证不依赖 Spring 的领域/应用层；服务 POM 仍固定 Java 25 和 Spring Boot 4.1.1。
 
 ```powershell
 $out = 'services/notification-service/.compile-check'

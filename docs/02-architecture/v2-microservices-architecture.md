@@ -6,7 +6,7 @@
 > 客服/隐私 owner：[ADR-0014：Phase 1 客服与隐私编排事实所有权](../10-decisions/0014-phase1-support-privacy-ownership.md)
 > 实施状态：目标架构已确定；自有 IAM、RS256/JWKS、Gateway 安全边界与服务侧 PEP 已形成代码和契约基线，但完整运行与发布证据仍未齐，不得宣称目标服务集群已经完成。现有 `services/core-api` 仍是迁移中的 v1 兼容实现，不代表目标服务已经全部开发完成。
 > 数据治理状态：[`config/p1r-data-ownership.v1.json`](../../config/p1r-data-ownership.v1.json) 是 P1R-M1-005 的 D2 机器可读事实源；它冻结目标 owner、schema、namespace 和治理责任，状态为 `D2_CONTRACT_READY` / `NOT_RUNTIME_VERIFIED`，不构成任何运行验收。
-> 事件治理状态：[`packages/contracts/events/v1/catalog.json`](../../packages/contracts/events/v1/catalog.json) 是 P1R-M1-006 建立、由各领域 M1 任务增量签收的机器可读治理源。M1-008 后的 154 个条目分为 12 个 `CANONICAL_D2` 与 142 个 `HISTORICAL_CANDIDATE`；AsyncAPI 只投影已签收的 7 个 workflow reliability 事件和 5 个 content lifecycle 事件，共 12 个 channel、12 个 send 与 33 个 receive operations。状态保持 `NOT_RUNTIME_VERIFIED`，不构成 Kafka 运行验收。
+> 事件治理状态：[`packages/contracts/events/v1/catalog.json`](../../packages/contracts/events/v1/catalog.json) 是 P1R-M1-006 建立、由各领域 M1 任务增量签收的机器可读治理源。条目数量以该文件为准；2026-12-24 为 192 个，其中 51 个 `CANONICAL_D2`、141 个 `HISTORICAL_CANDIDATE`。AsyncAPI 只投影已签收的事件。状态保持 `NOT_RUNTIME_VERIFIED`，不构成 Kafka 运行验收。
 
 ## 1. 这份文档解决什么问题
 
@@ -127,8 +127,8 @@ Phase 3：guardian、institution、curriculum-rights 等受监管域
 |---|---|---|---|---|
 | `api-gateway` | 不适用；无业务 schema/领域写 authority | `gateway`（仅边界短状态） | 不适用；无业务 Flyway | `NOT_APPLICABLE`；不得写领域事实 |
 | `iam-service` | `iam_service` | `iam` | `mysql-runtime-iam-service`；`services/iam-service/src/main/resources/db/migration` | 现有候选，未验证 |
-| `audit-service` | `audit_service` | `audit` | `mysql-runtime-audit-service`；`services/audit-service/src/main/resources/db/migration` | `PLANNED_M2_004` |
-| `workflow-service` | `workflow_service` | `workflow` | `mysql-runtime-workflow-service`；`services/workflow-service/src/main/resources/db/migration` | `PLANNED_M2_004` |
+| `audit-service` | `audit_service` | `audit` | `mysql-runtime-audit-service`；`services/audit-service/src/main/resources/db/migration` | 已有迁移，未验收隔离与恢复 |
+| `workflow-service` | `workflow_service` | `workflow` | `mysql-runtime-workflow-service`；`services/workflow-service/src/main/resources/db/migration` | 已有迁移，未验收隔离与恢复 |
 | `learner-service` | `learner_service` | `learner` | `mysql-runtime-learner-service`；`services/learner-service/src/main/resources/db/migration` | 现有候选，未验证 |
 | `content-service` | `content_service` | `content` | `mysql-runtime-content-service`；`services/content-service/src/main/resources/db/migration` | 现有候选，未验证 |
 | `learning-service` | `learning_service` | `learning` | `mysql-runtime-learning-service`；`services/learning-service/src/main/resources/db/migration` | 现有候选，未验证 |
@@ -175,7 +175,7 @@ Phase 3：guardian、institution、curriculum-rights 等受监管域
 #### 迁移、修复与恢复责任
 
 - 数据库迁移采用前向兼容策略：`expand → compatible switch → contract`。失败优先做前向 repair；需要撤销业务效果时由 owner 使用兼容配置回退或领域补偿命令/事件，而不是破坏性 down migration 或跨服务写表。默认禁止 destructive down migration。
-- 当前可见的 12 份服务 migration collection（IAM 加 11 个领域 owner）仅是 `HISTORICAL_CANDIDATE_MIGRATION_INPUT`；`audit-service` 和 `workflow-service` 的 collection 为 `PLANNED_M2_004`。目录、SQL 文件数量或逻辑凭据均不证明独立 schema、grant、tenant 隔离、回滚或恢复已经完成。
+- 当前可见的 14 份服务 migration collection（含 `audit-service` 和 `workflow-service`）仅是 `HISTORICAL_CANDIDATE_MIGRATION_INPUT`，2026-12-24 在本机空库上全部执行成功。目录、SQL 文件数量或逻辑凭据均不证明独立 schema、grant、tenant 隔离、回滚或恢复已经完成。
 - `P1R-M2-004` 保持 OPEN，负责空库与存量库的 Flyway 跑通、owner grant 对账、跨 owner 拒绝、`TenantScope`/跨租户负例、Redis ACL/namespace、从持久 owner 事实重建 Redis，以及运行期 rollback/compensation 演练和 receipt。
 - `config/b25-data.json` 的 8-owner map 和 `database/redis/keyspace.registry.json` 中的 `core-api.*` owner 都是 `HISTORICAL_CANDIDATE_MIGRATION_INPUT`：它们只能帮助制定迁移映射，不能证明当前目标 owner、运行期 Redis ACL、可重建性或事实源。
 
@@ -222,7 +222,7 @@ Phase 1 规范角色集合：`learner`、`content-editor`、`reviewer-l1`、`rev
 
 ### 5.3 自有认证中心、授权执行与租户隔离
 
-- `iam-service` 是平台自有认证中心：账号密码只在 IAM 的 TLS 认证接口校验，密码以 Argon2id（不可用时 BCrypt cost≥12）哈希保存；IAM 在 Phase 1 直接签发 RS256 JWT Bearer Access Token、发布 RSA JWKS，并以服务端会话管理轮换/重放检测/撤销 Refresh Token。Web 使用 HttpOnly/Secure/SameSite Cookie，移动端使用 Keychain/Keystore；官网只跳转到统一登录页。服务工作负载使用独立 workload identity。业务租户、角色、ABAC 元数据、同意和审计仍由 `iam-service` 管理。
+- `iam-service` 是平台自有认证中心：账号密码只在 IAM 的 TLS 认证接口校验，密码目标为 Argon2id，当前实现是 BCrypt cost 12；IAM 在 Phase 1 直接签发 RS256 JWT Bearer Access Token、发布 RSA JWKS，并以服务端会话管理轮换/重放检测/撤销 Refresh Token。Web 使用 HttpOnly/Secure/SameSite Cookie，移动端使用 Keychain/Keystore；官网只跳转到统一登录页。服务工作负载使用独立 workload identity。业务租户、角色、ABAC 元数据、同意和审计仍由 `iam-service` 管理。
 - 正常请求热路径由服务侧 PEP 验签、资源本地事实和已签名/版本化策略包完成；远程 PDP 仅用于高风险后台操作、动态策略或本地安全缓存未命中。PDP 调用有严格 timeout、熔断、审计和 fail-closed 语义，不能把 IAM 变成所有读请求的单点瓶颈。
 - Phase 1 成人产品使用服务端派生的 `platform` tenant，上游客户端不能选择 tenant。Phase 3 多租户扩展采用“共享 schema + 强制 `tenant_id`”起步：每张租户业务表必须包含 `tenant_id`、关键唯一约束/索引包含 `tenant_id`，数据访问层必须由验证后的 `TenantScope` 自动约束并通过跨租户测试。MySQL 不被描述为自带行级安全；对受监管或超大机构的独立数据库/密钥隔离必须另立 ADR。
 - 平台管理员的跨租户动作必须显式携带受审计的目标租户与理由，不能借由空 tenant 或超级角色绕过 owner、阶段、版权和隐私规则。

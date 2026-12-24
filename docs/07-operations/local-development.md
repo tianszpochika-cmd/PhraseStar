@@ -1,6 +1,6 @@
 # 本地开发
 
-2026-12-12　[R5 预览](../takeover/r5-20261212/README.md) 使用登记的 18190、18191、18192、18193 四个回环入口。四端走 TLS，认证直达 IAM，业务经 Gateway。保留开发端口 18180 至 18183 的独立原版。已有 R5 副本可在 `~/.local/share/phrasestar-r5` 执行 `./r5 status`、`./r5 health`、`./r5 start`、`./r5 stop`、`./r5 open`。测试副本仅使用本机合成身份，不将凭据、卷或浏览器资料加入 Git。
+[R5 预览](../takeover/r5-20261212/README.md) 的本机容器和数据卷已于 2026-12-24 删除，`~/.local/share/phrasestar-r5` 只留测试证据，`./r5 start` 不能再用。端口 18190 至 18193 仍为它登记。
 
 > 本页只讲启动和测试操作。任务与进度看[项目状态](../STATUS.md)。
 
@@ -114,7 +114,7 @@ pnpm test:p1r
 pnpm dod:check
 ```
 
-`local:smoke` 是运行就绪烟测，不覆盖学习闭环、权限正向、媒体业务、原生 secure storage 或业务 UAT。P1R、契约兼容、Evidence 等仍是独立强制门禁；2026-10-06 的 P1R 完整回归仍有 26 项失败，详见验证记录。不得用版本放宽、跳过测试、重写冻结 hash 或自比较基线掩盖失败。修改共享包导出后，如 Vite 仍引用旧优化产物，停止对应前端、清除该 app 的 `node_modules/.vite` 生成缓存并重启；不要改业务存储。契约生成漂移应从契约源运行 `pnpm contracts:generate`，然后复核类型和构建。
+`local:smoke` 是运行就绪烟测，不覆盖学习闭环、权限正向、媒体业务、原生 secure storage 或业务 UAT。P1R、契约兼容、Evidence 等仍是独立强制门禁；`tests/p1r` 在 2026-12-24 为 1502/1502 通过（2026-10-06 时有 26 项失败）。`pnpm test` 只跑 `packages/i18n` 的 12 项，应用测试要另跑：`node scripts/dev/run-node-tests.mjs apps/<应用>/tests`。不得用版本放宽、跳过测试、重写冻结 hash 或自比较基线掩盖失败。修改共享包导出后，如 Vite 仍引用旧优化产物，停止对应前端、清除该 app 的 `node_modules/.vite` 生成缓存并重启；不要改业务存储。契约生成漂移应从契约源运行 `pnpm contracts:generate`，然后复核类型和构建。
 
 ## 认证与数据边界
 
