@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "gamification-service",
+  "tables": [
+    {"table":"coin_ledger","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"gamification_active_date","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"gamification_event_record","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"gamification_feature_state","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"gamification_game_session","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"gamification_idempotency_record","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"gamification_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"gamification_season_fact","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"gamification_user_timezone","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"reward_grant","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"xp_ledger","action":"DELETE","where":"subject_id = :subject","export":true}
+  ]
+}

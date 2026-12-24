@@ -90,8 +90,8 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
   assert.deepEqual(report.errors, []);
-  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 45);
-  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 45);
+  assert.equal(REVIEWED_PUBLIC_OPERATION_ADDITIONS.length, 49);
+  assert.equal(new Set(REVIEWED_PUBLIC_OPERATION_ADDITIONS).size, 49);
   assert.deepEqual(REVIEWED_INTERNAL_OPERATION_ADDITIONS, [
     'getIamLearningConsentFact',
     'matchB10AssessmentAttemptBinding',
@@ -99,22 +99,25 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
     'scoreB10AssessmentContentSnapshot',
     'getB10ProtectedReadingActivities',
     'getPlacementBankReview',
+    'consumeAccountReauthentication',
+    'eraseSubjectData',
+    'exportSubjectData',
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 75,
-    publicOperationCount: 410,
-    coveredPublicOperationCount: 410,
+    publicOperationCount: 414,
+    coveredPublicOperationCount: 414,
     publicCoverageErrorCount: 0,
     executionPlanCount: 75,
-    executionProjectionCount: 217,
-    availableExecutionOperationCount: 234,
-    unavailableExecutionOperationCount: 176,
+    executionProjectionCount: 224,
+    availableExecutionOperationCount: 241,
+    unavailableExecutionOperationCount: 173,
     executionTargetPlanDigest: FROZEN_EXECUTION_TARGET_PLAN_SHA256,
-    internalOperationCount: 72,
-    externalDeniedInternalOperationCount: 72,
+    internalOperationCount: 75,
+    externalDeniedInternalOperationCount: 75,
     canonicalProjectionMatches: true,
   });
-  assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
+  assert.equal(report.summary.executionTargetPlanDigest, '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae');
 });
 
 test('Gateway execution targets cannot drift to a different upstream owner or controller path', () => {
@@ -310,14 +313,14 @@ test('M1-016 notification operations cannot be exposed under the public prefix',
 test('M1-017 has exactly eight public and nine internal operations with exact owner, security and authorization', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
-  assert.equal(report.summary.publicOperationCount, 410);
+  assert.equal(report.summary.publicOperationCount, 414);
   assert.equal(report.summary.routeRuleCount, 75);
   assert.equal(report.summary.executionPlanCount, 75);
-  assert.equal(report.summary.executionProjectionCount, 217);
-  assert.equal(report.summary.availableExecutionOperationCount, 234);
-  assert.equal(report.summary.unavailableExecutionOperationCount, 176);
-  assert.equal(report.summary.internalOperationCount, 72);
-  assert.equal(report.summary.executionTargetPlanDigest, '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363');
+  assert.equal(report.summary.executionProjectionCount, 224);
+  assert.equal(report.summary.availableExecutionOperationCount, 241);
+  assert.equal(report.summary.unavailableExecutionOperationCount, 173);
+  assert.equal(report.summary.internalOperationCount, 75);
+  assert.equal(report.summary.executionTargetPlanDigest, '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae');
 });
 
 test('M1-017 public operations cannot weaken owner or authorization', () => {
@@ -356,12 +359,12 @@ test('M1-017 internal operations cannot be exposed under the public prefix', () 
   }, /M1-017 internal operation route must not be exposed publicly/);
 });
 
-test('one extra public operationId fails the reviewed 410 lock', () => {
+test('one extra public operationId fails the reviewed 414 lock', () => {
   assertMutationFails((document, canonicalOpenApi) => {
     const extra = structuredClone(canonicalOpenApi.paths['/api/v1/learning/plans/current']);
     extra.get.operationId = 'extraPublicOperation';
     canonicalOpenApi.paths['/api/v1/learning/plans/current-extra'] = extra;
-  }, /public operation baseline drift: expected 410, got 411/);
+  }, /public operation baseline drift: expected 414, got 415/);
 });
 
 test('internal inventory cannot replace a reviewed operation id', () => {
@@ -382,19 +385,24 @@ test('restoring the old account-deletion unavailable reason fails', () => {
   }, /Gateway executable rule must retain only exact targets and an unavailable default: iam-account-deletions/);
 });
 
-test('public account-deletion create still throws 503 and the route stays', () => {
-  const source = fs.readFileSync(path.join(root, 'services', 'iam-service', 'src', 'main', 'java', 'com', 'englishflow', 'iam', 'web', 'IamAccountDeletionController.java'), 'utf8');
-  const createStart = source.indexOf('@PostMapping("/api/v1/iam/account-deletions")');
-  const statusStart = source.indexOf('@GetMapping("/api/v1/iam/account-deletions/{deletionRequestId}")');
-  assert.ok(createStart >= 0 && statusStart > createStart);
-  const create = source.slice(createStart, statusStart);
-  assert.match(create, /throw new ResponseStatusException\(HttpStatus\.SERVICE_UNAVAILABLE,/);
-  assert.doesNotMatch(create, /return envelope/);
+test('account deletion and data export are reachable only through their exact public routes', () => {
+  const read = (...parts) => fs.readFileSync(path.join(root, 'services', ...parts), 'utf8');
+  const deletion = read('iam-service', 'src', 'main', 'java', 'com', 'englishflow', 'iam', 'web', 'IamAccountDeletionController.java');
+  assert.match(deletion, /@PostMapping\("\/api\/v1\/iam\/account-deletions"\)/);
+  // The password check decides, and nobody can ask IAM to skip the seven days.
+  assert.match(deletion, /body\.reauthenticationRef\(\)/);
+  assert.doesNotMatch(deletion, /\/execute"|\/recovery"/);
+  const exports = executionPlan(fragment, 'privacy-exports');
+  assert.deepEqual(exports.projections.map((projection) => projection.projectionId), [
+    'privacy-exports.create', 'privacy-exports.current', 'privacy-exports.download',
+    'privacy-exports.file', 'privacy-exports.receipt', 'privacy-exports.status',
+  ]);
   const plan = executionPlan(fragment, 'iam-account-deletions');
   assert.equal(plan.defaultStatus, 'UNAVAILABLE');
   assert.equal(plan.defaultReason, 'no_exact_canonical_execution_target');
   assert.deepEqual(plan.projections.map((projection) => projection.projectionId).sort(), [
     'iam-account-deletions.deletion-cancel',
+    'iam-account-deletions.deletion-current',
     'iam-account-deletions.deletion-request',
     'iam-account-deletions.deletion-status',
   ]);

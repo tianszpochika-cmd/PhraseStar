@@ -6,7 +6,10 @@ import { openUniPage } from '../../platform/uni-runtime'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { onLoad, onReady } from '@dcloudio/uni-app'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { interpolate } from '@englishflow/i18n'
+import { accountPrivacyCopy, accountPrivacyDate } from '@englishflow/i18n/account-privacy'
 import { authT } from '../../auth/i18n'
+import { b10UiLocale } from '../../platform/b10-foundation'
 import { mobileAuthFailureCopy } from '../../auth/auth-failure-copy'
 import { continueAfterLogin } from '../../auth/navigation'
 import { safeMobileRouteReturnTo } from '../../auth/gateway-auth'
@@ -22,6 +25,9 @@ const showPassword = ref(false)
 const identifier = ref('')
 const password = ref('')
 const returnTo = ref('/pages/home/home')
+const deletionDate = ref('')
+const deletionNotice = computed(() => deletionDate.value
+  ? interpolate(accountPrivacyCopy(b10UiLocale.value).deleteAccepted, { date: accountPrivacyDate(deletionDate.value, b10UiLocale.value) }) : '')
 const submitting = ref(false)
 const initialized = ref(false)
 const error = ref<string | null>(null)
@@ -121,7 +127,12 @@ async function initialize(options?: { returnTo?: string; redirect?: string }): P
   }
 }
 
-onLoad((options) => { void initialize(options) })
+onLoad((options) => {
+  // Set by the settings page after a deletion request. Only a real date is shown.
+  const requested = typeof options?.deletion === 'string' ? decodeURIComponent(options.deletion) : ''
+  if (requested && !Number.isNaN(Date.parse(requested))) deletionDate.value = requested
+  void initialize(options)
+})
 onReady(() => { uni.setNavigationBarTitle({ title: mobileT('auth.login.start') }) })
 onMounted(() => {
   void initialize()
@@ -306,6 +317,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
         </view>
         </view>
         <view class="login-privacy"><FigmaAsset :src="assets.dot" :width="8" :height="8" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
+        <text v-if="deletionNotice && !error" class="login-notice" role="status">{{ deletionNotice }}</text>
         <text v-if="lastErrorText" :id="error ? 'mobile-login-error' : undefined" class="login-error" :class="{ 'is-cleared': !error }" :role="error ? 'alert' : undefined" :aria-hidden="!error || undefined">{{ error || lastErrorText }}</text>
         <button class="login-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? authT('login.submitting') : mobileT('auth.login.continueAction') }}</button>
         </view>
@@ -359,6 +371,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .login-logo__glow { position: absolute; left: -17px; top: -17px; }
 .login-wordmark { display: flex; min-width: 0; flex-direction: column; }
 .login-wordmark__en { color: var(--yx-auth-wordmark, var(--yx-auth-ink)); font-size: 11px; font-weight: 500; line-height: 16px; }
+.login-notice { display: block; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 13px; line-height: 1.6; }
 .login-title { display: block; margin: 0; color: var(--yx-auth-ink, var(--yx-text-primary)); text-align: left; font-size: 24px; line-height: 40px; font-weight: 700; letter-spacing: .5px; overflow-wrap: anywhere; }
 .login-description { display: block; color: var(--yx-auth-subtitle, var(--yx-text-primary)); text-align: left; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .login-mascot { position: absolute; top: 5px; right: 24px; display: flex; width: 60px; height: 60px; align-items: center; justify-content: center; border: 2.5px solid var(--yx-auth-mascot-border, transparent); border-radius: 30px; background-color: var(--yx-auth-mascot-color, transparent); background-image: var(--yx-auth-mascot-image, none); box-shadow: var(--yx-auth-shadow-mascot, none); }

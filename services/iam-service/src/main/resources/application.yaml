@@ -142,9 +142,26 @@ iam:
       secret-digest: ${IAM_SERVICE_CLIENT_LEARNER_SECRET_DIGEST:}
       permissions:
         - iam.consent.read
+        - iam.reauthentication.consume
+        - privacy.subject.export
       token-ttl: ${IAM_SERVICE_CLIENT_LEARNER_TOKEN_TTL:5m}
     learning-service:
       secret-digest: ${IAM_SERVICE_CLIENT_LEARNING_SECRET_DIGEST:}
       permissions:
         - assessment:attempt-binding:read
       token-ttl: ${IAM_SERVICE_CLIENT_LEARNING_TOKEN_TTL:5m}
+
+# Every service that keeps personal data. A deletion finishes only after each one has answered (ADR-0033).
+account-deletion:
+  settle-delay: ${IAM_ACCOUNT_DELETION_SETTLE_DELAY:PT10M}
+  poll-interval: ${IAM_ACCOUNT_DELETION_POLL_INTERVAL:PT30S}
+  owners:
+    learner-service: ${LEARNER_SERVICE_BASE_URL:http://127.0.0.1:18088}
+    learning-service: ${LEARNING_SERVICE_BASE_URL:http://127.0.0.1:18090}
+    assessment-service: ${ASSESSMENT_SERVICE_BASE_URL:http://127.0.0.1:18091}
+    media-service: ${MEDIA_SERVICE_BASE_URL:http://127.0.0.1:18092}
+    notification-service: ${NOTIFICATION_SERVICE_BASE_URL:http://127.0.0.1:18093}
+    gamification-service: ${GAMIFICATION_SERVICE_BASE_URL:http://127.0.0.1:18094}
+    social-service: ${SOCIAL_SERVICE_BASE_URL:http://127.0.0.1:18095}
+    commerce-service: ${COMMERCE_SERVICE_BASE_URL:http://127.0.0.1:18096}
+    admin-ops-service: ${ADMIN_OPS_SERVICE_BASE_URL:http://127.0.0.1:18097}

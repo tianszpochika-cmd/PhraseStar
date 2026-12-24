@@ -316,7 +316,7 @@
         "required": ["exportId", "downloadUrl", "expiresAt", "oneTime", "cacheControl"],
         "properties": {
           "exportId": {"type": "string", "pattern": "^pex_[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"},
-          "downloadUrl": {"type": "string", "format": "uri", "minLength": 1, "maxLength": 2048},
+          "downloadUrl": {"type": "string", "format": "uri-reference", "minLength": 1, "maxLength": 2048},
           "expiresAt": {"type": "string", "format": "date-time"},
           "oneTime": {"type": "boolean", "const": true},
           "cacheControl": {"type": "string", "const": "no-store"}

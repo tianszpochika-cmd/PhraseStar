@@ -770,12 +770,12 @@
       {
         "service": "iam-service",
         "path": "services/iam-service/src/main/resources/db/migration",
-        "fileCount": 18
+        "fileCount": 19
       },
       {
         "service": "learner-service",
         "path": "services/learner-service/src/main/resources/db/migration",
-        "fileCount": 12
+        "fileCount": 13
       },
       {
         "service": "content-service",

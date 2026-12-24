@@ -87,3 +87,25 @@ security:
     audience: ${LEARNER_SECURITY_AUDIENCE:${IAM_JWT_AUDIENCE:yuxuexing-api}}
     policy-cache-ttl: ${LEARNER_POLICY_CACHE_TTL:30s}
     pdp-timeout: ${LEARNER_PDP_TIMEOUT:250ms}
+
+# Who may ask this service to export or delete one person's data (ADR-0033).
+privacy:
+  subject-data:
+    issuer-uri: ${LEARNER_SECURITY_ISSUER_URI:${IAM_JWT_ISSUER:http://127.0.0.1:18087}}
+    jwk-set-uri: ${LEARNER_SECURITY_JWK_SET_URI:${IAM_JWT_JWKS_URI:http://127.0.0.1:18087/api/v1/auth/jwks}}
+    audience: ${LEARNER_SECURITY_AUDIENCE:${IAM_JWT_AUDIENCE:yuxuexing-api}}
+  # Every service whose data belongs in a personal export, IAM included.
+  export:
+    valid-for: ${LEARNER_PRIVACY_EXPORT_VALID_FOR:PT72H}
+    poll-interval: ${LEARNER_PRIVACY_EXPORT_POLL_INTERVAL:PT5S}
+    owners:
+      iam-service: ${LEARNER_CONSENT_RECHECK_IAM_BASE_URL:https://127.0.0.1:18087}
+      learner-service: ${LEARNER_SERVICE_BASE_URL:http://127.0.0.1:18088}
+      learning-service: ${LEARNING_SERVICE_BASE_URL:http://127.0.0.1:18090}
+      assessment-service: ${ASSESSMENT_SERVICE_BASE_URL:http://127.0.0.1:18091}
+      media-service: ${MEDIA_SERVICE_BASE_URL:http://127.0.0.1:18092}
+      notification-service: ${NOTIFICATION_SERVICE_BASE_URL:http://127.0.0.1:18093}
+      gamification-service: ${GAMIFICATION_SERVICE_BASE_URL:http://127.0.0.1:18094}
+      social-service: ${SOCIAL_SERVICE_BASE_URL:http://127.0.0.1:18095}
+      commerce-service: ${COMMERCE_SERVICE_BASE_URL:http://127.0.0.1:18096}
+      admin-ops-service: ${ADMIN_OPS_SERVICE_BASE_URL:http://127.0.0.1:18097}

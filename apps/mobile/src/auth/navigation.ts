@@ -12,12 +12,13 @@ const LOGIN_PATH = '/pages/login/login'
 const FORBIDDEN_PATH = '/pages/forbidden/forbidden'
 const ONBOARDING_PATH = '/pages/onboarding/onboarding'
 const HOME_PATH = '/pages/home/home'
+const SETTINGS_PATH = '/pages/settings/settings'
 
 const PUBLIC_PATHS = new Set([LOGIN_PATH, FORBIDDEN_PATH, '/pages/register/register', '/pages/reset-password/reset-password', '/pages/report-share/report-share'])
 const AUTH_ONLY_PATHS = new Set([
   ONBOARDING_PATH,
   '/pages/devices/devices',
-  '/pages/settings/settings',
+  SETTINGS_PATH,
   '/pages/profile/profile',
   '/pages/support/support',
   '/pages/b6-platform/b6-platform',
@@ -93,6 +94,13 @@ function showOnboarding(returnTo: string): void {
   relaunchOrNavigate(ONBOARDING_PATH)
 }
 
+/** An account waiting for deletion can be cancelled, exported and supported, and nothing else. */
+const PENDING_DELETION_PATHS = new Set([SETTINGS_PATH, FORBIDDEN_PATH, '/pages/support/support', '/pages/devices/devices'])
+function deletionAwayFromAccount(target: string): boolean {
+  const session = useSessionStore(pinia)
+  return session.isAuthenticated && session.deletionPending === true && !PENDING_DELETION_PATHS.has(normalizeMobilePagePath(target))
+}
+
 function rejectedAwayFromAccount(target: string): boolean {
   const session = useSessionStore(pinia)
   if (session.adultGate !== 'REJECTED') return false
@@ -155,6 +163,7 @@ export async function continueAfterLogin(returnTo: string): Promise<void> {
     openUniPage(FORBIDDEN_PATH)
     return
   }
+  if (deletionAwayFromAccount(safe)) { openUniPage(SETTINGS_PATH); return }
   if (isMobileLearningPath(safe) && !session.isLearningReady) {
     showOnboarding(safe)
     return
@@ -180,6 +189,7 @@ async function resolveBlockedNavigation(target: string): Promise<void> {
       openUniPage(FORBIDDEN_PATH)
       return
     }
+    if (deletionAwayFromAccount(target)) { openUniPage(SETTINGS_PATH); return }
     if (await revalidateMobileAccess(target)) openUniPage(target)
   })().finally(() => { redirectPromise = null })
   return redirectPromise
@@ -193,7 +203,7 @@ function interceptNavigation(options: RouteOptions): false | RouteOptions {
     void resolveBlockedNavigation(target)
     return false
   }
-  if (session.isAuthenticated && rejectedAwayFromAccount(target)) {
+  if (session.isAuthenticated && (rejectedAwayFromAccount(target) || deletionAwayFromAccount(target))) {
     void resolveBlockedNavigation(target)
     return false
   }
@@ -243,6 +253,10 @@ async function revalidateProtected(normalized: string): Promise<boolean> {
   }
   if (rejectedAwayFromAccount(normalized)) {
     sendForbidden()
+    return false
+  }
+  if (deletionAwayFromAccount(normalized)) {
+    relaunchOrNavigate(SETTINGS_PATH)
     return false
   }
   const withdrawn = session.learningConsentWithdrawn === true
@@ -330,6 +344,7 @@ export async function bootstrapMobileAuth(initialPath: unknown): Promise<void> {
   if (consentWithdrawnAwayFromAccount(target)) { openUniPage(FORBIDDEN_PATH); return }
   if (!session.isAuthenticated) { showLogin(target); return }
   if (rejectedAwayFromAccount(target)) { openUniPage(FORBIDDEN_PATH); return }
+  if (deletionAwayFromAccount(target)) { openUniPage(SETTINGS_PATH); return }
   if (isMobileLearningPath(target) && !session.isLearningReady) { showOnboarding(target); return }
   if (isMobileLearningPath(target) && await redirectIfResumeBlocksLearning(target)) return
   if (isMobileLearningPath(target) && !await hydrateContentLocale()) return
@@ -361,6 +376,8 @@ export function handleMobileApiError(status: 401 | 403, details?: unknown): void
     if (isMobileProtectedPath(current)) showLogin(current)
     return
   }
+  // Learning calls are refused while an account waits for deletion. The settings page explains it.
+  if (session.deletionPending === true) return
   // The onboarding page owns its permission and consent errors. A global
   // redirect here strands a new account before the required consents exist.
   if (current === ONBOARDING_PATH) return

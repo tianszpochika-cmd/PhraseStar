@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "learning-service",
+  "tables": [
+    {"table":"b25_learning_continue_context","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learning_library_entry","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learning_plan","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learning_report_share","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learning_review","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b25_learning_srs_state","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b2_learner_expression","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"b3_learning_interaction","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_assessment_delivery_failure","action":"NO_SUBJECT","reason":"只有分区、位移和原因码"},
+    {"table":"learning_id_sequence","action":"NO_SUBJECT","reason":"编号序列"},
+    {"table":"learning_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"learning_plan","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"learning_plan_input_snapshot","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_plan_replan_receipt","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learning_runtime_idempotency_record","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learning_runtime_mastery_projection","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_outbox_event","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learning_runtime_plan","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_progress","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_review_event","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_review_queue_item","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_review_queue_snapshot","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_srs_state","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_runtime_task","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_task","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"learning_verified_practice","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"mastery_projection","action":"DELETE","where":"subject_id = :subject","export":true}
+  ]
+}

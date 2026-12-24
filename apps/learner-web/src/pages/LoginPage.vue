@@ -7,10 +7,14 @@ const showPassword = ref(false)
 import AuthLayout from '../layouts/AuthLayout.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { interpolate } from '@englishflow/i18n'
+import { accountPrivacyCopy, accountPrivacyDate } from '@englishflow/i18n/account-privacy'
 import { authT } from '../auth/i18n'
+import { useLearningUi } from '../platform/learning-ui'
 import { learnerAuthFailureCopy, learnerAuthFailureMarker, learnerLoginArrival } from '../auth/auth-failure-copy'
 import { useSessionStore } from '../stores/session'
 
+const ui = useLearningUi()
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
@@ -34,9 +38,12 @@ watch([identifier, password], () => {
 })
 const redirectTarget = computed(() => learnerReturnTo(route.query.redirect ?? session.peekReturnTo()))
 const arrival = computed(() => learnerLoginArrival(route.query.reason))
+// Set by the settings page after a deletion request. Only a real date is shown.
+const deletionDate = computed(() => typeof route.query.deletion === 'string' && !Number.isNaN(Date.parse(route.query.deletion)) ? route.query.deletion : '')
 const noticeKind = computed(() => {
   if (failureKind.value === 'consent_withdrawn' || failureKind.value === 'eligibility_insufficient') return failureKind.value
   if (failureKind.value) return null
+  if (deletionDate.value) return 'deletion_accepted'
   return arrival.value
 })
 
@@ -44,6 +51,7 @@ const statusTitle = computed(() => {
   if (submitting.value && !loginError.value) return authT('login.submitting')
   if (noticeKind.value === 'consent_withdrawn') return authT('login.consentWithdrawnTitle')
   if (noticeKind.value === 'eligibility_insufficient') return authT('login.eligibilityTitle')
+  if (noticeKind.value === 'deletion_accepted') return accountPrivacyCopy(ui.locale.value).deleteTitle
   if (loginError.value) return authT('login.errorTitle')
   return authT('login.ready')
 })
@@ -53,6 +61,7 @@ const statusDescription = computed(() => {
   if (submitting.value) return authT('login.submitting')
   if (noticeKind.value === 'consent_withdrawn') return authT('login.consentWithdrawn')
   if (noticeKind.value === 'eligibility_insufficient') return authT('login.eligibilityInsufficient')
+  if (noticeKind.value === 'deletion_accepted') return interpolate(accountPrivacyCopy(ui.locale.value).deleteAccepted, { date: accountPrivacyDate(deletionDate.value, ui.locale.value) })
   return authT('login.formHint')
 })
 
@@ -134,7 +143,7 @@ async function submit(): Promise<void> {
             :disabled="submitting"
           ><button type="button" class="icon-button" :disabled="submitting" aria-controls="login-password" :aria-label="t(showPassword ? 'hidePassword' : 'showPassword')" :aria-pressed="showPassword" @click="showPassword = !showPassword"><AppIcon name="eye" :size="19" /></button></div>
         </div>
-        <div v-if="!noticeKind" class="auth-links v2-auth-links login-recovery"><RouterLink :to="{ name: 'reset-password', query: { redirect: redirectTarget } }">{{ t('forgot') }}</RouterLink></div>
+        <div v-if="!noticeKind || noticeKind === 'deletion_accepted'" class="auth-links v2-auth-links login-recovery"><RouterLink :to="{ name: 'reset-password', query: { redirect: redirectTarget } }">{{ t('forgot') }}</RouterLink></div>
         <div v-if="loginError || submitting || noticeKind" id="login-status" class="login-status v2-auth-status" :class="{ 'login-status--error': loginError && !noticeKind }" :role="loginError && !noticeKind ? 'alert' : 'status'" :aria-busy="submitting">
           <span class="login-status__mark" aria-hidden="true">{{ loginError && !noticeKind ? '!' : '✦' }}</span>
           <div>

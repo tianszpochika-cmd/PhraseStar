@@ -20,6 +20,8 @@ export interface PrincipalSnapshot {
   roles: readonly string[]
   permissions: readonly string[]
   adultGate: AdultGateStatus
+  /** The account waits for its deletion date: every learning fact is in order, and IAM still restricts it (ADR-0033). */
+  deletionPending?: boolean
 }
 
 export interface AuthSessionSnapshot {
@@ -124,8 +126,10 @@ function parseSnapshot(value: unknown): AuthSessionSnapshot | null {
   const roles = stringList(source.roles ?? principalSource.roles)
   const subject = stringValue(principalSource.subject ?? principalSource.sub ?? principalSource.userId ?? principalSource.principalId)
   const adultGate = parseAdultGate(source.adultGate ?? source.adultGateStatus ?? principalSource.adultGate ?? principalSource.adultGateStatus)
+  const consent = isRecord(principalSource.consentState) ? principalSource.consentState : null
+  const deletionPending = principalSource.status === 'RESTRICTED' && adultGate === 'PASSED' && consent?.accepted === true
   return {
-    principal: subject ? { subject, roles, permissions, adultGate } : null,
+    principal: subject ? { subject, roles, permissions, adultGate, deletionPending } : null,
     permissions,
     roles,
     adultGate,
@@ -213,7 +217,8 @@ export function createGatewayAuthAdapter(options: GatewayAuthAdapterOptions): Jw
     },
     async getPermissions() {
       try {
-        return parseSnapshot(await client.get('/iam/permissions', { skipAuthRetry: true }))
+        // The principal also says whether the account is restricted, which /iam/permissions does not.
+        return parseSnapshot(await client.get('/iam/principal/me', { skipAuthRetry: true }))
       } catch (error) {
         if (error instanceof ApiError && (error.status === 401 || error.status === 404)) return null
         throw error

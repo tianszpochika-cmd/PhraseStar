@@ -74,10 +74,22 @@ media:
   object-store-secret-key: ${MEDIA_SERVICE_OBJECT_STORE_SECRET_KEY:}
   object-store-region: ${MEDIA_SERVICE_OBJECT_STORE_REGION:us-east-1}
 
+# Learner recordings are removed this many days after they were made (ADR-0033). Learning audio is not affected.
+media-recording-retention:
+  days: ${MEDIA_RECORDING_RETENTION_DAYS:7}
+  poll-interval: ${MEDIA_RECORDING_RETENTION_POLL_INTERVAL:PT1H}
+
 security:
   resource-server:
     # Every service independently verifies the IAM-owned JWT through JWKS.
     enabled: ${MEDIA_SERVICE_RESOURCE_SERVER_ENABLED:true}
+    issuer-uri: ${MEDIA_SERVICE_SECURITY_ISSUER_URI:${IAM_JWT_ISSUER:http://127.0.0.1:18087}}
+    jwk-set-uri: ${MEDIA_SERVICE_SECURITY_JWK_SET_URI:${IAM_JWT_JWKS_URI:http://127.0.0.1:18087/api/v1/auth/jwks}}
+    audience: ${MEDIA_SERVICE_SECURITY_AUDIENCE:${IAM_JWT_AUDIENCE:yuxuexing-api}}
+
+# Who may ask this service to export or delete one person's data (ADR-0033).
+privacy:
+  subject-data:
     issuer-uri: ${MEDIA_SERVICE_SECURITY_ISSUER_URI:${IAM_JWT_ISSUER:http://127.0.0.1:18087}}
     jwk-set-uri: ${MEDIA_SERVICE_SECURITY_JWK_SET_URI:${IAM_JWT_JWKS_URI:http://127.0.0.1:18087/api/v1/auth/jwks}}
     audience: ${MEDIA_SERVICE_SECURITY_AUDIENCE:${IAM_JWT_AUDIENCE:yuxuexing-api}}

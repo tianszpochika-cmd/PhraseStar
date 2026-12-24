@@ -257,13 +257,13 @@ public class It7ClosureStudio {
         privacy.put("ownersComplete", false);
         privacy.put("dataDeleted", false);
         privacy.put("tokenRevokeMeansDeleted", false);
-        privacy.put("audioPolicyApproved", false);
+        privacy.put("audioPolicyApproved", true);
         privacy.put("retentionDays", null);
         privacy.put("longTermCapture", false);
         privacy.put("workerGap", true);
         privacy.put("logoutCanRelogin", true);
         privacy.put("deletionPromptsRelogin", false);
-        privacy.put("audioCopy", "音频保留策略尚未批准，不会采集长期原始录音，也不填写保留天数。");
+        privacy.put("audioCopy", "录音到期后由服务端自动删除，默认保留 7 天。当前版本没有录音功能，不会采集录音。");
         privacy.put("deletionCopy", "删除申请受理后，访问停止和各服务处理完成要分开看。受理不等于数据已经删除。");
         privacy.put("sessionCopy", "普通退出后可以重新登录。删除申请受理后不会提示登录继续学习。");
         data.put("privacy", privacy);
@@ -595,15 +595,15 @@ public class It7ClosureStudio {
 
     private Result audio(Map<String, Object> input) {
         if (input.get("retentionDays") != null) {
-            return Result.fail(409, "POLICY_NOT_APPROVED", "策略未批准，不能填写保留天数", Map.of(
-                    "policyApproved", false,
+            return Result.fail(409, "RETENTION_IS_SERVER_CONFIGURED", "保留天数由服务端配置，不能在这里填写", Map.of(
+                    "policyApproved", true,
                     "longTermCapture", false));
         }
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("policyApproved", false);
+        data.put("policyApproved", true);
         data.put("retentionDays", null);
         data.put("longTermCapture", false);
-        data.put("copy", "音频保留策略尚未批准，不会采集长期原始录音。");
+        data.put("copy", "录音到期后由服务端自动删除，默认保留 7 天。当前版本没有录音功能，不会采集录音。");
         return Result.ok(data);
     }
 

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "commerce-service",
+  "tables": [
+    {"table":"commerce_activation_code","action":"PSEUDONYMIZE","columns":["redeemed_by"]},
+    {"table":"commerce_audit_record","action":"PSEUDONYMIZE","columns":["actor_ref"]},
+    {"table":"commerce_entitlement","action":"PSEUDONYMIZE","columns":["subject_id"]},
+    {"table":"commerce_idempotency_record","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"commerce_order","action":"PSEUDONYMIZE","columns":["subject_id"]},
+    {"table":"commerce_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"commerce_payment_attempt","action":"PSEUDONYMIZE","columns":["subject_id"]},
+    {"table":"commerce_payment_callback","action":"NO_SUBJECT","reason":"按订单号关联，不含学员标识"},
+    {"table":"commerce_price_snapshot","action":"NO_SUBJECT","reason":"价格"},
+    {"table":"commerce_reconciliation_record","action":"NO_SUBJECT","reason":"按订单号关联，不含学员标识"},
+    {"table":"commerce_refund","action":"PSEUDONYMIZE","columns":["subject_id"]},
+    {"table":"commerce_refund_callback","action":"NO_SUBJECT","reason":"按退款号关联，不含学员标识"},
+    {"table":"commerce_sku","action":"NO_SUBJECT","reason":"商品"}
+  ]
+}

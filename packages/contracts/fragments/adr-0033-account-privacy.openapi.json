@@ -1,0 +1,880 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Account privacy self-service and owner tasks",
+    "version": "1.0.0"
+  },
+  "x-source-task": "ADR-0033",
+  "x-contract-status": "active",
+  "x-purpose": "Password confirmation, the current deletion and export, the export file, and the tasks every owning service carries out",
+  "tags": [
+    {
+      "name": "adr-0033-account-privacy",
+      "description": "Password confirmation, current requests, export file and owner tasks for account deletion and personal data export"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/reauthentications": {
+      "post": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Confirm the signed-in account password for one sensitive step",
+        "operationId": "confirmAccountPassword",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "iam-service",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "authenticated session",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "verifiedPrincipal",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "description": "The password goes straight to the IAM TLS origin, never through the Gateway. The returned reference works once, for the named purpose, for five minutes.",
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "one-time-reference",
+          "replayBehavior": "The stored reference is a hash and cannot be shown again, so a repeat checks the password again and answers a new one-time reference. Unused references expire after five minutes and nothing else changes."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B8IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountReauthenticationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Password confirmed",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountReauthenticationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/B8AccountLocked"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiRateLimited"
+          }
+        }
+      }
+    },
+    "/internal/v1/iam/reauthentications/consume": {
+      "post": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Use up a password confirmation",
+        "operationId": "consumeAccountReauthentication",
+        "security": [
+          {
+            "B8ServiceIdentity": []
+          }
+        ],
+        "x-owner": "iam-service",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "iam.reauthentication.consume",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "trustedWorkloadIdentity",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "x-idempotency": {
+          "required": false,
+          "strategy": "single-use",
+          "replayBehavior": "The first call answers accepted=true; every later call with the same reference answers accepted=false."
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountReauthenticationConsumeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the confirmation was valid; it cannot be used again",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountReauthenticationConsumptionEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          }
+        }
+      }
+    },
+    "/api/v1/iam/account-deletions/current": {
+      "get": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Read the deletion request that is still open",
+        "operationId": "getCurrentAccountDeletion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "iam-service",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "iam.account.deletion.self.read",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "verifiedPrincipal",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "responses": {
+          "200": {
+            "description": "The open deletion request",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/M1017AccountDeletionEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/exports/current": {
+      "get": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Read the latest personal data export",
+        "operationId": "getCurrentPrivacyExport",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learner-service.privacy",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "privacy.export.self.read",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "verifiedPrincipal",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "responses": {
+          "200": {
+            "description": "The latest export",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/M1017PrivacyExportEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/privacy/exports/{exportId}/files/{grantId}": {
+      "get": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Download the export file with a one-time grant",
+        "operationId": "downloadPrivacyExportFile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-owner": "learner-service.privacy",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "privacy.export.self.read",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "verifiedPrincipal",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/M1017ExportId"
+          },
+          {
+            "name": "grantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^grant_[A-Za-z0-9]{16,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file; the grant is used up",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "410": {
+            "description": "The grant was already used, or the file has expired and was removed"
+          }
+        }
+      }
+    },
+    "/internal/v1/privacy/subjects/{subjectId}/erasures": {
+      "post": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Delete one person's rows in this service and return a receipt",
+        "operationId": "eraseSubjectData",
+        "security": [
+          {
+            "B8ServiceIdentity": []
+          }
+        ],
+        "x-owner": "iam-service",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "privacy.subject.erase",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "trustedWorkloadIdentity",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "description": "Every owning service answers this path for its own tables. Repeating it is safe: a second call reports NO_DATA.",
+        "x-provided-by": [
+          "learner-service",
+          "learning-service",
+          "assessment-service",
+          "media-service",
+          "notification-service",
+          "gamification-service",
+          "social-service",
+          "commerce-service",
+          "admin-ops-service"
+        ],
+        "x-idempotency": {
+          "required": false,
+          "strategy": "naturally-repeatable",
+          "replayBehavior": "Deleting again finds nothing and answers NO_DATA with a new receipt."
+        },
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "path",
+            "required": true,
+            "description": "IAM principal id of the person the data belongs to; only a verified service may name one.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was deleted",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectErasureEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          }
+        }
+      }
+    },
+    "/internal/v1/privacy/subjects/{subjectId}/exports": {
+      "post": {
+        "tags": [
+          "adr-0033-account-privacy"
+        ],
+        "summary": "Return one person's rows in this service",
+        "operationId": "exportSubjectData",
+        "security": [
+          {
+            "B8ServiceIdentity": []
+          }
+        ],
+        "x-owner": "learner-service.privacy",
+        "x-contract": {
+          "decision": "ADR-0033",
+          "canonical": true,
+          "clientAuthority": "NONE"
+        },
+        "x-authorization": {
+          "requiredPermission": "privacy.subject.export",
+          "defaultDecision": "DENY",
+          "trustedFacts": [
+            "trustedWorkloadIdentity",
+            "serverDerivedTenant"
+          ],
+          "serviceSidePepRequired": true,
+          "clientAuthority": "NONE"
+        },
+        "description": "Every owning service answers this path for its own tables. Answer rules, digests and other people are left out.",
+        "x-provided-by": [
+          "learner-service",
+          "learning-service",
+          "assessment-service",
+          "media-service",
+          "notification-service",
+          "gamification-service",
+          "social-service",
+          "commerce-service",
+          "admin-ops-service",
+          "iam-service"
+        ],
+        "x-idempotency": {
+          "required": false,
+          "strategy": "read-only",
+          "replayBehavior": "Nothing changes; each call reads the current rows and answers with a new receipt."
+        },
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "path",
+            "required": true,
+            "description": "IAM principal id of the person the data belongs to; only a verified service may name one.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "This service's part of the export",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectExportEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountReauthenticationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "password",
+          "purposeCode"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "password",
+            "writeOnly": true,
+            "description": "Never stored or logged: checked against the Argon2id/BCrypt hash and dropped."
+          },
+          "purposeCode": {
+            "type": "string",
+            "enum": [
+              "ACCOUNT_DELETION",
+              "ACCOUNT_DELETION_CANCEL",
+              "DATA_EXPORT"
+            ]
+          }
+        },
+        "x-sensitive-fields": [
+          "password"
+        ]
+      },
+      "AccountReauthentication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reauthenticationRef",
+          "purposeCode",
+          "expiresAt"
+        ],
+        "properties": {
+          "reauthenticationRef": {
+            "type": "string",
+            "pattern": "^reauth_[A-Za-z0-9_-]{16,128}$"
+          },
+          "purposeCode": {
+            "type": "string",
+            "enum": [
+              "ACCOUNT_DELETION",
+              "ACCOUNT_DELETION_CANCEL",
+              "DATA_EXPORT"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AccountReauthenticationEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/AccountReauthentication"
+              }
+            }
+          }
+        ]
+      },
+      "AccountReauthenticationConsumeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reauthenticationRef",
+          "principalId",
+          "purposeCode"
+        ],
+        "properties": {
+          "reauthenticationRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "principalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purposeCode": {
+            "type": "string",
+            "enum": [
+              "ACCOUNT_DELETION",
+              "ACCOUNT_DELETION_CANCEL",
+              "DATA_EXPORT"
+            ]
+          }
+        }
+      },
+      "AccountReauthenticationConsumption": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "principalId",
+          "purposeCode",
+          "accepted"
+        ],
+        "properties": {
+          "principalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purposeCode": {
+            "type": "string",
+            "enum": [
+              "ACCOUNT_DELETION",
+              "ACCOUNT_DELETION_CANCEL",
+              "DATA_EXPORT"
+            ]
+          },
+          "accepted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AccountReauthenticationConsumptionEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/AccountReauthenticationConsumption"
+              }
+            }
+          }
+        ]
+      },
+      "SubjectErasure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receiptId",
+          "ownerService",
+          "outcome",
+          "artifactDigest",
+          "completedAt",
+          "deletedRows",
+          "pseudonymizedRows"
+        ],
+        "properties": {
+          "receiptId": {
+            "type": "string",
+            "pattern": "^rcpt_[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+          },
+          "ownerService": {
+            "type": "string",
+            "enum": [
+              "learner-service",
+              "learning-service",
+              "assessment-service",
+              "media-service",
+              "notification-service",
+              "gamification-service",
+              "social-service",
+              "commerce-service",
+              "admin-ops-service",
+              "iam-service"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "COLLECTED",
+              "NO_DATA",
+              "DELETED",
+              "ANONYMIZED"
+            ]
+          },
+          "artifactDigest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deletedRows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pseudonymizedRows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "SubjectErasureEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SubjectErasure"
+              }
+            }
+          }
+        ]
+      },
+      "SubjectExport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receiptId",
+          "ownerService",
+          "outcome",
+          "artifactDigest",
+          "completedAt",
+          "tables"
+        ],
+        "properties": {
+          "receiptId": {
+            "type": "string",
+            "pattern": "^rcpt_[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$"
+          },
+          "ownerService": {
+            "type": "string",
+            "enum": [
+              "learner-service",
+              "learning-service",
+              "assessment-service",
+              "media-service",
+              "notification-service",
+              "gamification-service",
+              "social-service",
+              "commerce-service",
+              "admin-ops-service",
+              "iam-service"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "COLLECTED",
+              "NO_DATA",
+              "DELETED",
+              "ANONYMIZED"
+            ]
+          },
+          "artifactDigest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      },
+      "SubjectExportEnvelope": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiSuccessEnvelope"
+          },
+          {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/SubjectExport"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

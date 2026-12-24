@@ -72,8 +72,16 @@ public final class ServiceTokenService {
             throw new IllegalStateException("service client " + clientId + " has no permissions configured");
         }
 
+        return mint(clientId, client.getPermissions(), positive(client.getTokenTtl(), Duration.ofMinutes(5)));
+    }
+
+    /** IAM's own outgoing calls. It is the issuer, so there is no secret to exchange with itself. */
+    public IssuedServiceToken issueForIam(List<String> permissions) {
+        return mint("iam-service", permissions, Duration.ofMinutes(5));
+    }
+
+    private IssuedServiceToken mint(String clientId, List<String> permissions, Duration ttl) {
         Instant issuedAt = Instant.now(clock);
-        Duration ttl = positive(client.getTokenTtl(), Duration.ofMinutes(5));
         Instant expiresAt = issuedAt.plus(ttl);
         String jti = UUID.randomUUID().toString();
 
@@ -101,9 +109,9 @@ public final class ServiceTokenService {
                 // A space-delimited String, which is what a scope claim is: audit validates it as a String, and a List here made
                 // an otherwise valid token fail validation with "authentication required". The permissions claim
                 // below keeps the list form, because the validators that read it accept either.
-                .claim("scope", String.join(" ", client.getPermissions()))
+                .claim("scope", String.join(" ", permissions))
                 .claim("roles", List.of())
-                .claim("permissions", client.getPermissions())
+                .claim("permissions", permissions)
                 .claim("tenant_id", properties.getPlatformTenant())
                 .build();
 
@@ -114,7 +122,7 @@ public final class ServiceTokenService {
                         // The resource-server typ gate requires "JWT", same as user tokens.
                         .type("JWT")
                         .build(), claims)).getTokenValue();
-        return new IssuedServiceToken(value, issuedAt, expiresAt, jti, clientId, client.getPermissions());
+        return new IssuedServiceToken(value, issuedAt, expiresAt, jti, clientId, permissions);
     }
 
     private static Duration positive(Duration configured, Duration fallback) {

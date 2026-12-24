@@ -30,6 +30,8 @@ export interface MobilePrincipalSnapshot {
   permissions: readonly string[]
   adultGate: MobileAdultGateStatus
   adultLearningAccess?: MobileAdultLearningAccess
+  /** The account waits for its deletion date: every learning fact is in order, and IAM still restricts it (ADR-0033). */
+  deletionPending?: boolean
 }
 
 export interface MobileAuthSnapshot {
@@ -134,8 +136,10 @@ function parseSnapshot(value: unknown): MobileAuthSnapshot | null {
   const adultFact = source.adultGate ?? source.adultGateStatus ?? principalSource.adultGate ?? principalSource.adultGateStatus ?? (source.learningAccess !== undefined || ['PASSED', 'REJECTED', 'NOT_EVALUATED'].includes(String(source.status)) ? source : undefined)
   const adultGate = parseAdultGate(adultFact)
   const adultLearningAccess = parseAdultLearningAccess(adultFact)
+  const consent = isRecord(principalSource.consentState) ? principalSource.consentState : null
+  const deletionPending = principalSource.status === 'RESTRICTED' && adultGate === 'PASSED' && consent?.accepted === true
   return {
-    principal: subject ? { subject, roles, permissions, adultGate, adultLearningAccess } : null,
+    principal: subject ? { subject, roles, permissions, adultGate, adultLearningAccess, deletionPending } : null,
     roles,
     permissions,
     adultGate,

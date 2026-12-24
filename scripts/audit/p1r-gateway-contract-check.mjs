@@ -58,6 +58,11 @@ export const REVIEWED_PUBLIC_OPERATION_ADDITIONS = Object.freeze([
   'activateMediaAsset',
   'openB10VerifiedPractice',
   'completeB10VerifiedPractice',
+  // ADR-0033: account deletion and personal data export.
+  'confirmAccountPassword',
+  'getCurrentAccountDeletion',
+  'getCurrentPrivacyExport',
+  'downloadPrivacyExportFile',
 ]);
 const EXPECTED_PUBLIC_OPERATION_COUNT = FROZEN_PUBLIC_OPERATION_BASELINE + REVIEWED_PUBLIC_OPERATION_ADDITIONS.length;
 const FROZEN_PUBLIC_BASELINE_OPERATION_ID_SHA256 = '7a609b793e5372d7f65a352f08f38929922caf03c849735a56e0ecc7647f721c';
@@ -72,6 +77,10 @@ export const REVIEWED_INTERNAL_OPERATION_ADDITIONS = Object.freeze([
   'scoreB10AssessmentContentSnapshot',
   'getB10ProtectedReadingActivities',
   'getPlacementBankReview',
+  // ADR-0033: tasks every owning service carries out, and the use of a password confirmation.
+  'consumeAccountReauthentication',
+  'eraseSubjectData',
+  'exportSubjectData',
 ]);
 const EXPECTED_INTERNAL_OPERATION_COUNT = FROZEN_INTERNAL_OPERATION_BASELINE + REVIEWED_INTERNAL_OPERATION_ADDITIONS.length;
 const FROZEN_INTERNAL_BASELINE_OPERATION_ID_SHA256 = '3dcf74c3f6510daa9bb593482310e177ac655ca8d837c22996fef7c0eec22d92';
@@ -110,11 +119,11 @@ const EXPECTED_EXECUTION_PLAN_COUNT = 75;
 // R5 adds one authenticated GET for requester and reviewer lookup.
 // The follow-up adds two principal-scoped reads without changing the write inventory.
 // QA4A exposes the existing canonical current plan and a learner-scoped lesson start.
-const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 234;
+const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 241;
 // This is a reviewed semantic binding for the finite M2-001 target table. It
 // deliberately prevents a target from silently moving to a different, still
 // valid controller method without a corresponding Gateway parity change.
-export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '1bd2e51c7e4aa3840638931249fbf70d31bb5d0657f3a93f75553284b6458363';
+export const FROZEN_EXECUTION_TARGET_PLAN_SHA256 = '693f6390b70cc7293a1ba9691372a78bea85c70eb1883c576d291e7c3e648cae';
 const EXECUTION_POLICY_FIELDS = [
   'schemaVersion',
   'sourceOfTruth',
@@ -272,7 +281,6 @@ const EXPECTED_UNAVAILABLE_EXECUTION_REASONS = {
   'learning-content-snapshot': 'content_owner_controller_mapping_not_present',
   'speaking-recordings': 'canonical_media_owner_conflicts_with_current_learning_controller',
   'speaking-shadowing-completion': 'canonical_assessment_owner_conflicts_with_current_learning_controller',
-  'privacy-exports': 'learner_owner_plural_export_controller_mapping_not_present',
   'sync-domain': 'canonical_learning_owner_conflicts_with_current_notification_controller',
   'exam-domain': 'assessment_owner_controller_mapping_not_present',
   'grammar-domain': 'canonical_assessment_owner_conflicts_with_current_learning_or_content_controller',

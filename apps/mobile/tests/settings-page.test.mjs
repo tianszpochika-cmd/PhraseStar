@@ -66,7 +66,6 @@ function loadPage(options = {}) {
     withdraw: { withdrawn: true, targetsStatus: 403, notice: 'server notice', version: 'v1' },
     withdrawReject: false,
     navReject: false,
-    privacyLines: ['隐私说明来自服务端投影。'],
   }
   const b10ContentLocale = vue.ref(options.contentLocale || 'en-US')
   const b10UiLocale = vue.ref('zh-CN')
@@ -130,7 +129,7 @@ module.exports.__fixture = {
   localeSaving, localeSaved, localeError, notificationStatus, notificationSettings, notificationRows,
   notificationBusy, notificationError, notificationSuccess, notificationDndEnabled, notificationDndStart,
   notificationDndEnd, notificationDndConflict, notificationDndDirty, notificationDndRetryPending,
-  withdrawConfirming, withdrawing, withdrawSucceeded, withdrawNotice, privacyLines, accountLoading, accountError,
+  withdrawConfirming, withdrawing, withdrawSucceeded, withdrawNotice, accountLoading, accountError,
   goalLabel, quotaLabel, restoreNotice, resolvedTheme, profileNavError, profileNavBusy, settingsT, chooseTheme, chooseMotion, toggleHighContrast,
   save, retryContentLocale, selectContentLocale, loadAccountPreferences, loadNotificationSettings,
   confirmWithdrawLearningConsent, restoreDisplayDefaults, toggleNotification, saveNotificationDnd,
@@ -151,6 +150,7 @@ module.exports.__fixture = {
       const modules = {
         vue: vuePort,
         '@dcloudio/uni-app': { onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
+        '../../components/AccountPrivacy.vue': {},
         '../../components/MobilePageHeader.vue': {},
         '../../platform/v2-foundation': { mobileThemeController, mobileI18n: { formatNumber: (value) => { calls.formatNumbers.push(value); return new Intl.NumberFormat(locale === 'en-US' ? 'en-US' : 'zh-CN').format(value) } } },
         '../../platform/b10-foundation': { b10ContentLocale, b10UiLocale },
@@ -165,8 +165,6 @@ module.exports.__fixture = {
         },
         '../../platform/uni-runtime': { getUniRuntime: () => storageApi, openUniPage: (url) => { calls.pages.push(url); return behaviors.navReject ? Promise.reject(new Error('navigation failed')) : undefined } },
         '../../auth/navigation': { ensureMobilePageAccess: async (url) => { calls.access.push(url); return behaviors.access(url) } },
-        '../../domain/it7-closure': { privacyNotices: () => behaviors.privacyLines },
-        '../../api/support': { readMobileClosureBoard: async () => ({ privacy: {} }) },
         '../../api/learning-consent-withdrawal': { withdrawLearningConsent: async () => { calls.withdraw += 1; if (behaviors.withdrawReject) throw new Error('withdraw network failure'); return behaviors.withdraw } },
         '../../api/b12': {
           listB12NotificationPreferences: async () => { calls.notifications += 1; if (behaviors.notificationsMode === 'fail') throw new Error('notifications failed'); return notificationRows() },
@@ -243,7 +241,6 @@ test('settings loads account, privacy, and notification facts through existing s
     page.store.account.quota = 1000
     await vue.nextTick()
     assert.equal(page.fixture.quotaLabel.value, '1,000 分钟')
-    assert.deepEqual(page.fixture.privacyLines.value, ['隐私说明来自服务端投影。'])
     assert.equal(page.fixture.notificationStatus.value, 'ready')
     assert.equal(page.fixture.notificationSettings.value.length, 14)
     assert.equal(page.fixture.notificationDndConflict.value, true)

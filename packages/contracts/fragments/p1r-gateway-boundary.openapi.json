@@ -2552,6 +2552,23 @@
             }
           },
           {
+            "projectionId": "iam-account-deletions.deletion-current",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/iam/account-deletions/current",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "iam-service",
+            "targetUriConfig": "gateway.identity.iam-base-url",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/iam/account-deletions/current",
+            "controllerEvidence": {
+              "sourcePath": "services/iam-service/src/main/java/com/englishflow/iam/web/IamAccountDeletionController.java",
+              "requestMapping": "/api/v1/iam/account-deletions"
+            }
+          },
+          {
             "projectionId": "iam-account-deletions.deletion-request",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/iam/account-deletions",
@@ -2818,8 +2835,111 @@
       {
         "ruleId": "privacy-exports",
         "defaultStatus": "UNAVAILABLE",
-        "defaultReason": "learner_owner_plural_export_controller_mapping_not_present",
-        "projections": []
+        "defaultReason": "no_exact_canonical_execution_target",
+        "projections": [
+          {
+            "projectionId": "privacy-exports.create",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          },
+          {
+            "projectionId": "privacy-exports.current",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports/current",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports/current",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          },
+          {
+            "projectionId": "privacy-exports.download",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports/{exportId}/download",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports/{exportId}/download",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          },
+          {
+            "projectionId": "privacy-exports.file",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports/{exportId}/files/{grantId}",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports/{exportId}/files/{grantId}",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          },
+          {
+            "projectionId": "privacy-exports.receipt",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports/{exportId}/receipt",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports/{exportId}/receipt",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          },
+          {
+            "projectionId": "privacy-exports.status",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/privacy/exports/{exportId}",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learner-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learner",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learner/privacy/exports/{exportId}",
+            "controllerEvidence": {
+              "sourcePath": "services/learner-service/src/main/java/com/englishflow/learner/web/PrivacyExportController.java",
+              "requestMapping": "/internal/v1/learner/privacy/exports"
+            }
+          }
+        ]
       },
       {
         "ruleId": "content-domain",

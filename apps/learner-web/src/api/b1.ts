@@ -34,12 +34,6 @@ export interface AssessmentStepResponse {
   finalReport: AssessmentReport | null
 }
 
-export interface DataExportResponse {
-  exportId: string
-  status: 'QUEUED' | 'READY' | 'FAILED'
-  redactionPolicy: 'learner-self'
-}
-
 export interface ProfileTargetSnapshot {
   targetGoal: TargetGoal
   dailyQuotaMinutes: DailyQuotaMinutes
@@ -418,31 +412,6 @@ export async function kickOtherDevices(ids: string[], current: () => boolean) {
     }
   }
   return { rejected, limited, sent }
-}
-
-export async function fetchDeletion(): Promise<{ state: 'ACTIVE' | 'DELETION_PENDING'; executeAt: string | null } | null> {
-  // Account deletion is deliberately not exposed as an uncontracted legacy call.
-  // The Phase 1 web surface only exposes privacy export; deletion will be wired
-  // when the IAM/learner privacy-request contract is published.
-  return null
-}
-
-export async function requestDeletion(): Promise<{ state: 'ACTIVE' | 'DELETION_PENDING'; executeAt: string | null }> {
-  throw new Error('账号注销流程尚未进入当前 Phase 1 Web 契约。')
-}
-
-export async function cancelDeletion(): Promise<void> {
-  throw new Error('账号注销流程尚未进入当前 Phase 1 Web 契约。')
-}
-
-export async function requestDataExport(): Promise<DataExportResponse> {
-  const response = await apiClient.post<unknown>('/privacy/export', { policyName: 'learner-self' }, withIdempotency())
-  const source = unwrap(response)
-  if (!isRecord(source)) throw new Error('隐私导出服务未返回导出作业。')
-  const exportId = readString(source.exportId)
-  if (!exportId) throw new Error('隐私导出服务未返回导出编号。')
-  const status = source.status === 'READY' || source.status === 'FAILED' ? source.status : 'QUEUED'
-  return { exportId, status, redactionPolicy: 'learner-self' }
 }
 
 export async function sendCheckpoint(context: ContinueContext): Promise<void> {

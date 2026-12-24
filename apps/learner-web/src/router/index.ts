@@ -295,6 +295,11 @@ router.beforeEach(async (to) => {
     return { name: 'forbidden' }
   }
 
+  // An account waiting for deletion can be cancelled, exported and supported, and nothing else.
+  if (session.deletionPending && to.meta.requiresAuth && !allowedAccountRoutes.has(String(to.name))) {
+    return { name: 'settings', params: { section: 'privacy' } }
+  }
+
   const adultGateExempt = new Set(['adult-gate', 'onboarding', ...allowedAccountRoutes])
   if (session.learningConsentWithdrawn && !allowedAccountRoutes.has(String(to.name))) {
     session.forbiddenReason = '学习同意已撤回。学习能力已收回，账号仍保留。'

@@ -81,3 +81,10 @@ commerce:
     environment: ${COMMERCE_PAYMENT_ENVIRONMENT:DISABLED}
     real-providers-enabled: ${COMMERCE_REAL_PROVIDERS_ENABLED:false}
     sandbox-secret: ${COMMERCE_SANDBOX_SECRET:change-me-in-test-only}
+
+# Who may ask this service to export or delete one person's data (ADR-0033).
+privacy:
+  subject-data:
+    issuer-uri: ${COMMERCE_SECURITY_ISSUER_URI:${IAM_JWT_ISSUER:http://127.0.0.1:18087}}
+    jwk-set-uri: ${COMMERCE_SECURITY_JWK_SET_URI:${IAM_JWT_JWKS_URI:http://127.0.0.1:18087/api/v1/auth/jwks}}
+    audience: ${COMMERCE_SECURITY_AUDIENCE:${IAM_JWT_AUDIENCE:yuxuexing-api}}

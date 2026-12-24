@@ -72,6 +72,7 @@ export const useSessionStore = defineStore('session', () => {
   const authEpoch = ref(0)
   const authGeneration = computed(() => authEpoch.value)
   const isAuthenticated = computed(() => Boolean(accessToken.value))
+  const deletionPending = computed(() => isAuthenticated.value && principal.value?.deletionPending === true)
   const isLearningReady = computed(() => isAuthenticated.value && adultGate.value === 'PASSED' && permissions.value.includes('learning.plan.read'))
   const isAdultGateRejected = computed(() => adultGate.value === 'REJECTED')
   let activeAdapter: JwtAuthAdapter | null = null
@@ -198,12 +199,6 @@ export const useSessionStore = defineStore('session', () => {
           return
         }
         applySnapshot(snapshot)
-        if (accessToken.value) {
-          const permissionSnapshot = await adapter().getPermissions()
-          if (generation !== authEpoch.value) return
-          if (!permissionSnapshot?.principal) throw new Error('认证服务未确认当前主体。')
-          applySnapshot(permissionSnapshot)
-        }
         if (accessToken.value) status.value = 'authenticated'
         else status.value = 'unauthenticated'
       } catch (error) {
@@ -534,6 +529,8 @@ export const useSessionStore = defineStore('session', () => {
 
   async function handleForbidden(error: ApiError, binding?: ApiAuthBinding | null): Promise<void> {
     if (binding && !matchesAuthBinding(binding)) return
+    // Learning calls are refused while an account waits for deletion. The settings page explains it.
+    if (deletionPending.value) return
     forbiddenReason.value = forbiddenMessage(error)
     const attemptedPath = currentInternalPath()
     const { router } = await import('../router')
@@ -616,6 +613,7 @@ export const useSessionStore = defineStore('session', () => {
     authGeneration,
     isAuthenticated,
     isLearningReady,
+    deletionPending,
     isAdultGateRejected,
     markLearningConsentWithdrawn,
     restore,

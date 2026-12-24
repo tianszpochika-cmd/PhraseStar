@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "media-service",
+  "tables": [
+    {"table":"media_asset","action":"PSEUDONYMIZE","columns":["owner_subject"]},
+    {"table":"media_idempotency_record","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"media_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
+    {"table":"media_rendition","action":"NO_SUBJECT","reason":"跟随媒体文件；录音由 RecordingRetention 连同文件删除"},
+    {"table":"media_write_idempotency_record","action":"DELETE","where":"subject_id = :subject"}
+  ]
+}

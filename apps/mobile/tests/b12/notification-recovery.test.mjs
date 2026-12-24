@@ -114,6 +114,7 @@ function makeSettingsHarness(api) {
     },
   }
   const modules = {
+    '../../components/AccountPrivacy.vue': {},
     '../../components/MobilePageHeader.vue': {},
     '../../platform/v2-foundation': {
       mobileThemeController,
@@ -132,8 +133,6 @@ function makeSettingsHarness(api) {
     vue: { ...vue, onBeforeUnmount() {}, onMounted() {} },
     '@dcloudio/uni-app': { onHide() {}, onShow() {} },
     '../../auth/navigation': { ensureMobilePageAccess: async () => true },
-    '../../domain/it7-closure': { privacyNotices: () => [] },
-    '../../api/support': { readMobileClosureBoard: async () => null },
     '../../api/learning-consent-withdrawal': { withdrawLearningConsent: async () => ({ withdrawn: false, targetsStatus: null, notice: '', version: 'b30-consent-v1' }) },
     '@englishflow/contracts': {},
     '@englishflow/performance': {},

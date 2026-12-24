@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "subject-data.v1",
+  "service": "social-service",
+  "tables": [
+    {"table":"soc_focus_state","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"soc_idempotency_record","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"soc_interaction","action":"DELETE","where":"sender_subject_id = :subject OR target_subject_id = :subject"},
+    {"table":"soc_leaderboard_projection","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"soc_report","action":"PSEUDONYMIZE","columns":["reporter_subject_id","target_subject_id","appeal_subject_id"]},
+    {"table":"soc_room_member","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"soc_seat_lease","action":"DELETE","where":"subject_id = :subject","export":true},
+    {"table":"soc_study_room","action":"PSEUDONYMIZE","columns":["owner_subject"]},
+    {"table":"soc_trusted_event_dedupe","action":"NO_SUBJECT","reason":"只有事件编号和指纹"}
+  ]
+}

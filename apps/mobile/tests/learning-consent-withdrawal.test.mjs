@@ -119,6 +119,7 @@ function loadSettings() {
       const modules = {
         vue: vuePort,
         '@dcloudio/uni-app': { onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
+        '../../components/AccountPrivacy.vue': {},
         '../../components/MobilePageHeader.vue': {},
         '../../platform/v2-foundation': { mobileThemeController: { theme: 'system', resolvedTheme: 'light', subscribe(listener) { listener({ resolvedTheme: 'light' }); return () => {} }, setTheme() {} }, mobileI18n: { formatNumber: (value) => String(value) } },
         '../../platform/b10-foundation': { b10ContentLocale: vue.ref('en-US'), b10UiLocale: vue.ref('zh-CN') },
@@ -136,8 +137,6 @@ function loadSettings() {
           openUniPage(url) { calls.pages.push(url) },
         },
         '../../auth/navigation': { ensureMobilePageAccess: async (url) => { calls.access.push(url); return true } },
-        '../../domain/it7-closure': { privacyNotices: () => ['隐私说明来自服务端投影。'] },
-        '../../api/support': { readMobileClosureBoard: async () => ({ privacy: {} }) },
         '../../api/learning-consent-withdrawal': {
           withdrawLearningConsent: async (idempotencyKey) => {
             calls.withdraw += 1

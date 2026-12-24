@@ -254,39 +254,14 @@ public class B25LearnerJdbcController {
     }
 
     /**
-     * Creates a self-scoped privacy export job in the learner owner schema.
-     * The export worker/audit service can consume this durable fact later; the
-     * Web client only receives the queued job identity and never a fake file URL.
+     * Retired by ADR-0033: jobs created here never had a worker, so none of them could ever finish. Earlier
+     * rows stay readable below; new exports go through {@code /privacy/exports}.
      */
     @PostMapping("/privacy/export")
-    @Transactional(transactionManager = "learnerTransactionManager")
     public Map<String, Object> createPrivacyExport(@RequestBody(required = false) Map<String, Object> request,
             Authentication authentication, @RequestHeader("Idempotency-Key") String idempotencyKey) {
-        Principal p = privacyPrincipal(authentication, "iam.self.write");
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key is required");
-        }
-        String policyName = text(request, "policyName", "learner-self");
-        if (!"learner-self".equals(policyName)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "policyName must be learner-self");
-        }
-        Map<String, Object> existing = one("""
-                SELECT export_id, export_status, policy_name
-                  FROM b25_learner_privacy_export
-                 WHERE tenant_id = ? AND principal_id = ? AND idempotency_key = ?
-                """, TENANT, p.subject(), idempotencyKey);
-        if (existing != null) {
-            return privacyExportResponse(existing.get("export_id"), existing.get("export_status"), existing.get("policy_name"));
-        }
-        String exportId = "privacy-export-" + UUID.randomUUID();
-        jdbc.update("""
-                INSERT INTO b25_learner_privacy_export
-                    (export_id, principal_id, tenant_id, policy_name, export_status, idempotency_key, created_at,
-                     expires_at, downloaded_at, receipt_json)
-                VALUES (?, ?, ?, ?, 'QUEUED', ?, CURRENT_TIMESTAMP(6),
-                     DATE_ADD(CURRENT_TIMESTAMP(6), INTERVAL 7 DAY), NULL, NULL)
-                """, exportId, p.subject(), TENANT, policyName, idempotencyKey);
-        return privacyExportResponse(exportId, "QUEUED", policyName);
+        privacyPrincipal(authentication, "iam.self.write");
+        throw new ResponseStatusException(HttpStatus.GONE, "use /api/v1/privacy/exports");
     }
 
     /**
@@ -539,11 +514,6 @@ public class B25LearnerJdbcController {
     }
 
     private static Map<String, Object> envelope(Object data) { return Map.of("source", "mysql", "data", data); }
-
-    private static Map<String, Object> privacyExportResponse(Object exportId, Object status, Object policyName) {
-        return Map.of("exportId", String.valueOf(exportId), "status", String.valueOf(status),
-                "redactionPolicy", String.valueOf(policyName));
-    }
 
     private Principal principal(Authentication authentication, String permission) {
         return new Principal(LearnerHttpPrincipals.requireLearningAccess(
