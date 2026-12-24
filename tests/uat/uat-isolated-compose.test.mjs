@@ -273,6 +273,11 @@ test('legacy private env upgrade stops before writing on ACL failure and is idem
 });
 
 test('Windows private ACL normalization scopes targets and is repeatable', (t) => {
+  // PowerShell is stubbed below; only the system folder name has to exist when this runs elsewhere.
+  if (!process.env.SystemRoot && !process.env.WINDIR) {
+    process.env.SystemRoot = 'C:\\Windows';
+    t.after(() => { delete process.env.SystemRoot; });
+  }
   const state = createPrivateStateFixture(t);
   const currentSid = 'S-1-5-21-1664622630-3508898563-4267833488-500';
   const scripts = [];

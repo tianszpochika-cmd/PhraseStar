@@ -1,0 +1,127 @@
+{
+  "$comment": "发件箱里只作本服务记录、不发给其他服务的事件（ADR-0035）。这些行的状态是 RECORDED。要发给别的服务时，先登记到 packages/contracts/events，再从这里移走。",
+  "schemaVersion": "outbox-local-records.v1",
+  "state": "RECORDED",
+  "services": {
+    "content-service": [
+      {
+        "eventName": "content.item.submitted.v1",
+        "reason": "题目只在内容服务内读取"
+      },
+      {
+        "eventName": "content.item.review-approved.v1",
+        "reason": "题目只在内容服务内读取，记录里可能有审核意见"
+      },
+      {
+        "eventName": "content.item.review-rejected.v1",
+        "reason": "题目只在内容服务内读取，记录里可能有审核意见"
+      },
+      {
+        "eventName": "content.item.revision-opened.v1",
+        "reason": "题目只在内容服务内读取"
+      },
+      {
+        "eventName": "content.item.published.v1",
+        "reason": "题目只在内容服务内读取"
+      },
+      {
+        "eventName": "content.item.unpublished.v1",
+        "reason": "题目只在内容服务内读取"
+      },
+      {
+        "eventName": "content.lexeme.submitted.v1",
+        "reason": "单词只在内容服务内读取"
+      },
+      {
+        "eventName": "content.lexeme.review-approved.v1",
+        "reason": "单词只在内容服务内读取，记录里可能有审核意见"
+      },
+      {
+        "eventName": "content.lexeme.review-rejected.v1",
+        "reason": "单词只在内容服务内读取，记录里可能有审核意见"
+      },
+      {
+        "eventName": "content.lexeme.revision-opened.v1",
+        "reason": "单词只在内容服务内读取"
+      },
+      {
+        "eventName": "content.lexeme.published.v1",
+        "reason": "单词只在内容服务内读取"
+      },
+      {
+        "eventName": "content.lexeme.unpublished.v1",
+        "reason": "单词只在内容服务内读取"
+      }
+    ],
+    "assessment-service": [
+      {
+        "eventName": "learning.report.ready.v1",
+        "reason": "报告由页面直接读取，没有服务订阅"
+      },
+      {
+        "eventName": "learning.practice.completed.v1",
+        "reason": "只记在本服务"
+      },
+      {
+        "eventName": "learning.mistake.admitted.v1",
+        "reason": "错题由学习服务通过 HTTP 拉取"
+      },
+      {
+        "eventName": "assessment.placement.completed.v1",
+        "reason": "定级结果由学员服务通过 HTTP 读取"
+      },
+      {
+        "eventName": "assessment.started.v1",
+        "reason": "旧版测评流程的事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "attempt.saved.v1",
+        "reason": "旧版测评流程的事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "assessment.submitted.v1",
+        "reason": "旧版测评流程的事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "report.generated.v1",
+        "reason": "旧版测评流程的事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "mastery.verification_due.v1",
+        "reason": "旧版测评流程的事件，只用于本服务追溯"
+      }
+    ],
+    "learner-service": [
+      {
+        "eventName": "learner.profile.updated.v1",
+        "reason": "没有服务订阅"
+      },
+      {
+        "eventName": "learner.target.updated.v1",
+        "reason": "没有服务订阅，内容也还不满足契约要求"
+      }
+    ],
+    "learning-service": [
+      {
+        "eventName": "mastery.state_changed.v1",
+        "reason": "旧版事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "vocabulary.review.accepted.v1",
+        "reason": "旧版事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "vocabulary.srs.state_changed.v1",
+        "reason": "旧版事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "learning.task.completed.v1",
+        "reason": "旧版事件，只用于本服务追溯"
+      },
+      {
+        "eventName": "learning.srs.batch_created.v1",
+        "reason": "旧版事件，只用于本服务追溯"
+      }
+    ]
+  }
+}

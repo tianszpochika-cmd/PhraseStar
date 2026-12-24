@@ -10,7 +10,7 @@
     "ownerManifest": "config/b17-runtime-services.json"
   },
   "backend": {
-    "requiredProcessCount": 15,
+    "requiredProcessCount": 16,
     "serviceOrder": [
       "api-gateway",
       "iam-service",
@@ -26,9 +26,10 @@
       "admin-ops-service",
       "analytics-service",
       "audit-service",
-      "core-api"
+      "core-api",
+      "workflow-service"
     ],
-    "platformOwnedSchemaServices": ["iam-service", "audit-service"],
+    "platformOwnedSchemaServices": ["iam-service", "audit-service", "workflow-service"],
     "gatewayServiceId": "api-gateway",
     "legacyCompatibilityServices": ["core-api"],
     "requiredJvmMajor": 25,

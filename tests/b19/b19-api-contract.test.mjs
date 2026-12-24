@@ -62,6 +62,9 @@ test('B19 operations have unique IDs, pinned API version and supported paths', (
 test('B19 write operations declare Idempotency-Key semantics', () => {
   for (const { method, route, operation } of operations) {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) continue;
+    // An operation that can only answer 503 and writes nothing has no retry to protect.
+    if (operation['x-fail-closed']?.mode === 'NO_SUCCESS_PATH' && operation['x-fail-closed'].sideEffects === false
+      && !Object.keys(operation.responses).some((status) => status.startsWith('2'))) continue;
     const idempotency = operation['x-idempotency'];
     assert.ok(idempotency, `${method} ${route} is missing x-idempotency`);
     // Older B1-B6 fragments omit the extension field but inherit the platform

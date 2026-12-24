@@ -1,5 +1,6 @@
 package com.englishflow.assessment.adapter.jdbc;
 
+import com.englishflow.assessment.port.AssessmentOutboxRelayPort;
 import com.englishflow.assessment.domain.AssessmentDomainException;
 import com.englishflow.assessment.port.AssessmentOutboxPort;
 import tools.jackson.core.JacksonException;
@@ -44,8 +45,8 @@ public final class JdbcAssessmentOutbox implements AssessmentOutboxPort {
         // migration; writers must supply it (outbox drift audit, 2026-09-16).
         jdbc.update("INSERT INTO `" + schema + "`.`assessment_outbox_event` "
                         + "(event_id, aggregate_id, event_name, schema_version, dedupe_key, payload_json, status, attempt_count, available_at, created_at, occurred_at) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?, ?) ON DUPLICATE KEY UPDATE dedupe_key=VALUES(dedupe_key)",
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?) ON DUPLICATE KEY UPDATE dedupe_key=VALUES(dedupe_key)",
                 event.eventId().toString(), event.aggregateId(), event.eventName(), event.schemaVersion(), event.dedupeKey(),
-                json, Timestamp.from(event.occurredAt()), Timestamp.from(event.occurredAt()), Timestamp.from(event.occurredAt()));
+                json, AssessmentOutboxRelayPort.initialStatus(event.eventName()), Timestamp.from(event.occurredAt()), Timestamp.from(event.occurredAt()), Timestamp.from(event.occurredAt()));
     }
 }

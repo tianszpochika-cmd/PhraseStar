@@ -72,6 +72,7 @@ jobs:
       - run: pnpm plan:p1r:check
       - run: pnpm p1r:evidence:check
       - run: pnpm test:p1r
+      - run: pnpm test:batches
       - run: pnpm p1r:fixtures:validate
       - run: pnpm p1r:fixtures:audit
       - run: pnpm contracts:merge:check

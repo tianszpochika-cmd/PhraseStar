@@ -13,6 +13,17 @@ import java.util.List;
  */
 public interface AssessmentOutboxRelayPort {
 
+    /** The one event this service sends to other services. */
+    String DELIVERED_EVENT = "assessment.item.assessed.v2";
+
+    /**
+     * State a new row starts in. Events nobody is sent stay in the table as this service's own record
+     * ({@code RECORDED}, ADR-0035), so {@code PENDING} always means "waiting to be sent".
+     */
+    static String initialStatus(String eventName) {
+        return DELIVERED_EVENT.equals(eventName) ? "PENDING" : "RECORDED";
+    }
+
     /** Registered attempt budget. The fifth stored attempt is the last one that may publish. */
     int MAX_ATTEMPTS = 5;
 

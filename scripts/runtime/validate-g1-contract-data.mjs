@@ -10,7 +10,7 @@ const httpMethods = new Set(['get', 'post', 'put', 'patch', 'delete', 'options',
 const forbiddenText = [
   // Allow descriptive security prose such as "JWT Bearer Access Token" while
   // still rejecting a concrete bearer value (including short test secrets).
-  /Bearer\s+(?!(?:Access|Token|JWT)\b)[A-Za-z0-9._~-]+/i,
+  /Bearer\s+(?!(?:Access|Token|JWT|authentication)\b)[A-Za-z0-9._~-]+/i,
   /\bsk-[A-Za-z0-9]/i,
   /-----BEGIN [A-Z ]+-----/i,
   /(?:^|\b)eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\b|$)/i,

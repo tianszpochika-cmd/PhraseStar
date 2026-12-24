@@ -148,6 +148,9 @@ T11、T90 用当时的本机环境，证据在 `.runtime/qa4c/evidence/`。其�
 未修复：
 
 - 定级作答偶发一次 503，原因仍未查明。怀疑是空闲连接被重用，用 300 条连线试过没有重现。现在失败会写日志，再出现时可以查。
-- `mastery.state_changed.v1` 等事件不在主题白名单，直接进死信。content 服务发出 6 个没有登记的事件（`content.item.*`、`content.lexeme.*`）。assessment 和 learner 的发件箱各有几条一直是待发送。
+
+后来修复（2026-12-24）：
+
+- 发件箱滞留。没有服务订阅的事件改为只作记录，不再停在待发送，也不再进死信，见 [ADR-0035](../10-decisions/0035-outbox-recorded-state.md)。受控环境迁移后，assessment、learner、learning 的发件箱都没有待发送和死信。
 
 原来记在这里的“注册账号中间含空格返回 500”已修复，现在返回 400。

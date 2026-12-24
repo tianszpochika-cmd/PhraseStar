@@ -534,7 +534,9 @@ class B10AssessmentEventCorrelationTest {
             }
             if (sql.contains("INSERT INTO assessment_outbox_event")) {
                 events.add(new Captured(String.valueOf(args[0]), String.valueOf(args[4]), String.valueOf(args[5]),
-                        String.valueOf(args[9]), String.valueOf(args[10])));
+                        String.valueOf(args[10]), String.valueOf(args[11])));
+                // Only the event the learning service receives waits to be sent (ADR-0035).
+                assertEquals("assessment.item.assessed.v2".equals(args[2]) ? "PENDING" : "RECORDED", args[6]);
                 return 1;
             }
             if (sql.contains("INSERT INTO b10_assessment_report")) {

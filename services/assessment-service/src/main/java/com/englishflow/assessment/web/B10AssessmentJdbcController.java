@@ -1,5 +1,6 @@
 package com.englishflow.assessment.web;
 
+import com.englishflow.assessment.port.AssessmentOutboxRelayPort;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -1479,10 +1480,11 @@ public class B10AssessmentJdbcController {
                 INSERT INTO assessment_outbox_event
                     (event_id, aggregate_id, event_name, schema_version, dedupe_key, payload_json,
                      status, attempt_count, available_at, created_at, occurred_at, request_id, trace_id)
-                VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE dedupe_key = VALUES(dedupe_key)
                 """, eventId, aggregateId, eventName, schema, dedupeKey,
-                json(envelope), Timestamp.from(now), Timestamp.from(now), Timestamp.from(now), requestId, traceId);
+                json(envelope), AssessmentOutboxRelayPort.initialStatus(eventName),
+                Timestamp.from(now), Timestamp.from(now), Timestamp.from(now), requestId, traceId);
     }
 
     private Map<String, Object> ownerSession(String sessionId, String subject) {        Map<String, Object> row = one("""

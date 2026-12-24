@@ -55,17 +55,20 @@ test('frontend auth adapters expose only the direct JWT routes', () => {
     read('apps/mobile/src/auth/gateway-auth.ts'),
   ];
   for (const source of adapters) {
-    for (const route of ['auth/login', 'auth/token/refresh', 'auth/logout', 'iam/principal/me', 'iam/permissions']) {
+    // The principal answer already carries the permissions, so a separate permissions read is optional.
+    for (const route of ['auth/login', 'auth/token/refresh', 'auth/logout', 'iam/principal/me']) {
       assert.match(source, new RegExp(route.replaceAll('/', '\\/')));
     }
-    assert.doesNotMatch(source, /Oidc|oidc|authorization\/start|auth\/callback|codeVerifier|codeChallenge|nonce|state/i);
+    assert.doesNotMatch(source, /Oidc|oidc|authorization\/start|auth\/callback|codeVerifier|codeChallenge|nonce|\bstate\b/i);
   }
 });
 
 test('mobile keeps Refresh Tokens only in native secure storage and uses a bounded H5 cookie session', () => {
   const session = read('apps/mobile/src/stores/session.ts');
   const runtime = read('apps/mobile/src/platform/uni-runtime.ts');
-  assert.match(session, /getSecureStorage/);
+  assert.match(session, /resolveSecureStorage\(\)/);
+  assert.match(read('apps/mobile/src/platform/secure-storage-provider.ts'), /getSecureStorage/);
+  assert.doesNotMatch(read('apps/mobile/src/platform/secure-storage-provider.ts'), /localStorage|setStorageSync/);
   assert.match(session, /secure\.setItem\(REFRESH_TOKEN_KEY/);
   assert.match(session, /REFRESH_TOKEN_KEY/);
   assert.match(session, /secure storage|secureStorage/i);

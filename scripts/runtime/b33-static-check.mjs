@@ -58,7 +58,7 @@ export function validateB33Static(root = repositoryRoot) {
   required(learnerStore.includes("VITE_RUNTIME_MODE !== 'preview'") && learnerStore.includes('submitAnswerAgainstServer') && learnerStore.includes('completeTaskAgainstServer'), 'learner-web real mode must use server writes and explicit preview fallback', errors)
   required(mobileStore.includes("VITE_RUNTIME_MODE !== 'preview'") && mobileStore.includes('if (!LOCAL_REAL_RUNTIME)') && mobileStore.includes('学习服务没有确认任务完成'), 'Mobile H5 real mode must not promote cached or optimistic task facts', errors)
   required(officialConfig.includes('NUXT_PUBLIC_GATEWAY_BASE_URL') && officialConfig.includes('18070/api/v1'), 'official-site must configure its SSR Gateway endpoint', errors)
-  required(officialProjection.includes('/public/site/projection') && officialProjection.includes('source: \'gateway\''), 'official-site must consume the public projection through Gateway', errors)
+  required(officialProjection.includes('/public/site/projection') && /source: ["']gateway["']/.test(officialProjection), 'official-site must consume the public projection through Gateway', errors)
   // The route is meant to reach the controller through the Gateway, but the canonical rule assigns
   // /api/v1/public/site to admin-ops-service while the controller that serves it lives in
   // content-service, so GatewayRouteExecutionPolicy refuses to register it and names the conflict
@@ -102,7 +102,9 @@ export function validateB33Static(root = repositoryRoot) {
     for (const file of walk(directory)) {
       const source = fs.readFileSync(file, 'utf8')
       for (const pattern of forbiddenRuntimePatterns) {
-        if (pattern.test(source)) violations.push(path.relative(root, file))
+        // Passwords go straight to the IAM TLS entry (AGENTS 2.2), and only the gateway module may name it.
+        const checked = file.endsWith(path.join('platform', 'gateway.ts')) ? source.replaceAll('https://127.0.0.1:18087/api/v1', '') : source
+        if (pattern.test(checked)) violations.push(path.relative(root, file))
       }
     }
   }

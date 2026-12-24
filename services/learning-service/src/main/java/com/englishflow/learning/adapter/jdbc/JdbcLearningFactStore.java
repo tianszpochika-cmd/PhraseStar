@@ -1,5 +1,6 @@
 package com.englishflow.learning.adapter.jdbc;
 
+import com.englishflow.learning.port.LearningOutboxRelayPort;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -427,12 +428,13 @@ public final class JdbcLearningFactStore implements LearningFactStore {
                     (event_id, tenant_id, principal_id, user_id, aggregate_type, aggregate_id,
                      event_type, event_name, schema_version, event_version, actor_id, dedupe_key, payload_json,
                      request_id, trace_id, occurred_at, status, attempt_count, available_at, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """, event.eventId().toString(), scope.tenantId(), scope.principalId(), scope.userId(),
                 event.aggregateType(), event.aggregateId(), event.eventType(), event.eventType(),
                 event.schemaVersion(), event.version(),
                 event.actorId(), event.dedupeKey(), serialize(event.payload()), event.requestId(), event.traceId(),
-                timestamp(event.occurredAt()), timestamp(event.occurredAt()), timestamp(event.occurredAt()));
+                timestamp(event.occurredAt()), LearningOutboxRelayPort.initialStatus(event.eventType()),
+                timestamp(event.occurredAt()), timestamp(event.occurredAt()));
     }
 
     @Override

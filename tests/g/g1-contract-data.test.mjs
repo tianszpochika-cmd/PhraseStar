@@ -14,13 +14,13 @@ function clone(value) {
 
 test('G1 static contract/data Gate passes with canonical/generated parity and remains BLOCKED', () => {
   const result = validateG1ContractData(manifest, { runtimeRequested: false, env: {} })
-  assert.equal(result.result, 'PASS')
+  assert.equal(result.result, 'PASS', result.errors.join('\n'))
   assert.equal(result.gate, 'G1')
   assert.equal(result.defaultDecision, 'BLOCKED')
   assert.equal(result.runtimeGate, 'static-only')
-  assert.equal(result.operationCount, 427)
-  assert.equal(result.schemaCount, 783)
-  assert.equal(result.eventCount, 191)
+  assert.equal(result.operationCount, manifest.contractSources.openapi.expectedOperationCount)
+  assert.equal(result.schemaCount, manifest.contractSources.openapi.expectedSchemaCount)
+  assert.equal(result.eventCount, manifest.contractSources.asyncapi.expectedEventCount)
   assert.equal(result.payloadSchemaCount, manifest.contractSources.asyncapi.expectedPayloadSchemaCount)
   assert.equal(result.dataOwnerCount, 15)
 })

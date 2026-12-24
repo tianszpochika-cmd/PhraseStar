@@ -383,11 +383,12 @@ public final class JdbcLearnerProfileStore implements LearnerProfileStore {
         // P1-LIVE-002: the E2 outbox-shape migration added NOT NULL event_name /
         // payload_json without defaults; the old 12-column write rolled back every
         // learner mutation. Both JSON columns carry the same envelope payload.
+        // No service is sent learner events yet, so rows are kept as RECORDED (ADR-0035).
         jdbc.update("""
                 INSERT INTO learner_outbox_event
                 (event_id, tenant_id, owner_id, aggregate_type, aggregate_id, event_type, schema_version,
-                 dedupe_key, payload, event_name, payload_json, request_id, trace_id, occurred_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 dedupe_key, payload, event_name, payload_json, request_id, trace_id, occurred_at, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'RECORDED')
                 """, event.eventId().toString(), event.scope().tenantId(), event.scope().ownerId(),
                 event.aggregateType(), event.aggregateId(), event.eventType(), event.schemaVersion(),
                 event.dedupeKey(), json(event.payload()), event.eventName(), json(event.payload()),

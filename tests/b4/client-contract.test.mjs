@@ -45,7 +45,7 @@ test('B4 client code keeps performance and offline state explicit', () => {
   assert.match(source, /PART_RECEIVED|downloadState/);
 });
 
-test('B4 game clients render server release metadata and disable unavailable sessions', () => {
+test('B4 game clients show the server release state and offer no way to start a closed game', () => {
   const web = read('apps/learner-web/src/pages/B4WorldPage.vue');
   const mobile = read('apps/mobile/src/pages/b4-games/b4-games.vue');
   const clientSource = [
@@ -56,9 +56,16 @@ test('B4 game clients render server release metadata and disable unavailable ses
   ].join('\n');
   for (const page of [web, mobile]) {
     assert.doesNotMatch(page, /六大|SIX RULED/);
-    assert.match(page, /releasePhase/);
-    assert.match(page, /disabled.*enabled/);
+    assert.match(page, /game\.enabled/);
   }
+  // Web keeps a disabled button on each card; mobile cards have no button at all.
+  const cards = (page, tag) => page.slice(page.indexOf('v-for="game in b4.games"')).split(`</${tag}>`)[0];
+  assert.match(cards(web, 'article'), /<button[^>]*\sdisabled>/);
+  assert.doesNotMatch(cards(web, 'article'), /@click/);
+  const mobileCard = mobile.slice(mobile.indexOf('v-for="game in b4.games"'), mobile.indexOf('gameClosedReason(game.enabled)'));
+  assert.ok(mobileCard.length > 0);
+  assert.match(mobileCard, /data-coming-soon/);
+  assert.doesNotMatch(mobileCard, /<button|@click|@tap/);
   assert.match(clientSource, /B4_GAME_RELEASE_PHASES/);
   assert.match(clientSource, /enabled: value\.enabled === true/);
 });

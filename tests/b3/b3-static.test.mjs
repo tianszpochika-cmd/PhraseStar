@@ -83,6 +83,9 @@ test('B3 contract exposes grammar, writing, multimodal, speaking, and sync surfa
   for (const [route, item] of Object.entries(contract.paths)) {
     for (const [method, operation] of Object.entries(item)) {
       if (!['post', 'put', 'patch', 'delete'].includes(method)) continue
+      // An operation that can only answer 503 and writes nothing has no retry to protect.
+      if (operation['x-fail-closed']?.mode === 'NO_SUCCESS_PATH' && operation['x-fail-closed'].sideEffects === false
+        && !Object.keys(operation.responses).some((status) => status.startsWith('2'))) continue
       assert.ok(operation['x-idempotency'], `${method.toUpperCase()} ${route} needs idempotency`)
     }
   }
