@@ -1,6 +1,6 @@
 # Agent 开发状态总报表
 
-> **dev 分支入口校正（2026-10-06）：历史进度 / 复用参考。** 本分支只按[迭代 2（第二轮重设计）当前进度](../../docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)接手；下文的旧计数、状态和下一步不构成本分支任务认领指令，不能迁移为 R1 卡验收。
+> **dev 分支入口校正（2026-10-06）：历史进度 / 复用参考。** 本分支只按[项目状态](../../docs/STATUS.md)接手；下文的旧计数、状态和下一步不构成本分支任务认领指令，不能迁移为 R1 卡验收。
 
 > 版本：v1.0（Historical / Superseded；仅历史状态报表）
 > 建立日期：2026-08-20  
@@ -12,7 +12,7 @@
 
 当前 `P1R-*` 状态表已重新建立，并通过 Trace、owner/scope、依赖、策略与 Evidence 字段承接 `Source Ref`、`Arch Ref`、Service/Data Owner、Contract/Security Ref 和运行/回滚要求。旧 B0–B6 状态保留用于审计，不直接继承到当前 WBS。
 
-> 当前 B0–B14 的跨批次执行状态不回写本历史表。2026-08-22 的代码级测试结果、四端启动烟测、B5/B9 修复、外部 TODO 和后端/基础设施环境阻塞，统一以 [`docs/07-operations/test-phase-handoff-2026-08-22.md`](../../docs/07-operations/test-phase-handoff-2026-08-22.md) 为准；本表继续只表达旧 `DEV-*` 历史。
+> 当前 B0–B14 的跨批次执行状态不回写本历史表。2026-08-22 的代码级测试结果、四端启动烟测、B5/B9 修复、外部 TODO 和后端/基础设施环境阻塞，统一以 [`docs/07-operations/test-phase-handoff-2026-08-22.md`](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/07-operations/test-phase-handoff-2026-08-22.md) 为准；本表继续只表达旧 `DEV-*` 历史。
 
 ## 1. 状态枚举
 

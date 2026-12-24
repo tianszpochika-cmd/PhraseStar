@@ -1,7 +1,7 @@
 # 项目上下文
 
 > 当前状态总览：[docs/STATUS.md](../../docs/STATUS.md)。
-> dev 执行迭代 2（第二轮重设计）；当前进度和接手顺序唯一见[进度页](../../docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)与[根交接](../../CURRENT-HANDOFF.md)。按 R1 卡依赖工作，不按旧台账认领。
+> dev 执行迭代 2（第二轮重设计）；当前进度和接手顺序唯一见[项目状态](../../docs/STATUS.md)与[根交接](../../CURRENT-HANDOFF.md)。按 R1 卡依赖工作，不按旧台账认领。
 
 - 产品名：语学星（英文名 / 研发代号：PhraseStar）
 - 公司主体：深圳云澜深境科技有限公司
@@ -23,5 +23,5 @@
 ## 文档规则
 
 需求事实源：requirements/product-requirements.md。
-技术事实源：[AGENTS](../../AGENTS.md)、docs/02-architecture/ 与有效 ADR（尤其 0009/0010/0012/0013/0014）；本分支执行入口见上方进度页，原 P1R 只作追溯与冻结门禁。
+技术事实源：[AGENTS](../../AGENTS.md)、docs/02-architecture/ 与有效 ADR（尤其 0009/0010/0012/0013/0014）；本分支执行入口见上方项目状态页，原 P1R 只作追溯与冻结门禁。
 历史路线不参与开发，旧展示材料已移除或不再作为参考。

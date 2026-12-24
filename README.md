@@ -8,11 +8,9 @@
 
 ---
 
-## 当前分支：迭代 2（第二轮重设计）
+## 当前进度
 
-当前状态总览见 [docs/STATUS.md](docs/STATUS.md)（分支、R1、UI 规格及带日期的部署记录）。`dev` 的迭代进度入口是[迭代 2 当前进度](docs/06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)，接手还须读[根交接](CURRENT-HANDOFF.md)与[R1 执行计划](docs/06-design/v2-980plus/redesign/dev-plan-R1.md)。该计划包含 IT-1～IT-7；其中 IT-2 是定级站，不能与本轮迭代名称或产品 Phase 2 混用。历史签收记录绑定其候选提交和验收范围，不能替代当前提交、环境的独立验收；接续前须核对现行门禁和未关闭差量。
-
-在迭代目录也可从[迭代 2 索引](requirements/iterations/iteration-02-redesign.md)进入同一计划。旧 P1R、B/DEV/G、PAGE-P1 台账和九月交接保留为历史/复用证据，不构成本分支任务队列。不要用旧完成率、原型覆盖或环境就绪推断本轮业务完成。
+看 [docs/STATUS.md](docs/STATUS.md)，它是唯一的进度页。界面以[设计定稿基线](docs/06-design/design-baseline-2026-12-24.md)为准，接手顺序见 [CURRENT-HANDOFF](CURRENT-HANDOFF.md)，开发规则见 [AGENTS](AGENTS.md)。旧 P1R、B/DEV/G 和 PAGE-P1 台账只作历史和复用证据。
 
 ## 部署记录
 

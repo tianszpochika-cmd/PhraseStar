@@ -1,11 +1,11 @@
 # PhraseStar 接管卡账（Takeover Card Ledger）— dev-redesign
 
 > 建立：2026-10-10（Asia/Shanghai），接管方：Grok Bot 自主调度（grok CLI 轮次，screen `cs-<round>`）。
-> 本页是调度用账本，**不替代** [CURRENT-PROGRESS](../06-design/v2-980plus/redesign/CURRENT-PROGRESS.md) 的验收事实，也不改写任何历史证据或 Luna 原件。状态冲突时以 CURRENT-PROGRESS 与证据原件为准。
+> 本页是调度用账本，**不替代** [项目状态](../STATUS.md) 的验收事实，也不改写任何历史证据或 Luna 原件。状态冲突时以项目状态页与证据原件为准。
 
 ## 0. 114 卡墙恢复结论
 
-- 原 114 卡墙（含状态工具/revision27）**未找回**：仓库文档、evidence、git 历史中只存在 R1-001～R1-029 的可读定义（[dev-plan-R1](../06-design/v2-980plus/redesign/dev-plan-R1.md)、[29 卡导航](../06-design/v2-980plus/redesign/recovery-20261007/README.md)）；[恢复核对报告](../06-design/v2-980plus/redesign/recovery-20261007/recovery-report.md)结论相同。GAP-WALL-114 保持 OPEN。
+- 原 114 卡墙（含状态工具/revision27）**未找回**：仓库文档、evidence、git 历史中只存在 R1-001～R1-029 的可读定义（[dev-plan-R1](../06-design/v2-980plus/redesign/dev-plan-R1.md)、[29 卡导航](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/recovery-20261007/README.md)）；[恢复核对报告](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/recovery-20261007/recovery-report.md)结论相同。GAP-WALL-114 保持 OPEN。
 - 编号规则：卡号沿 `R1-001…` 连续。只在进站时从该站真实 BC/IC 拆卡，不按 114 减已有卡数补空卡。2026-10-10 IT-3 从 BC-023…032、BC-199 与 IC-013…021/029 拆出 R1-030…042（13 张），接在 R1-029 之后。2026-10-11 IT-4 从 BC-033…062、BC-203 与 IC-022…024/030…032 拆出 R1-043…059（17 张）。同日 IT-5 从 BC-063…070 与 IC-012/033 拆出 R1-060…069（10 张）。2026-10-11 IT-6 从 BC-071…084、BC-200、BC-204…207 与 IC-040…046 拆出 R1-070…090（21 张）。同日 IT-7 从 BC-085…093、BC-185、BC-186、BC-188…192、BC-193…198、BC-208 与对应 IC 拆出 R1-091…115（25 张）。BC-094 与 BC-187 不在本站。GAP-WALL-114 保持 OPEN。
 
 ## 0.1 权威卡墙声明（2026-10-11）

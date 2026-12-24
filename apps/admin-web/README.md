@@ -14,7 +14,7 @@
 
 现有 14 页统一使用官网视觉风格，覆盖权限分组导航、功能搜索、登录、业务表单、列表、未保存保护、四种主题与手机抽屉布局。入口为 `http://127.0.0.1:18181/login`，启动 `pnpm --filter @englishflow/admin-web dev`，构建 `pnpm --filter @englishflow/admin-web build`。
 
-页面清单与浏览器结果见[管理端改造记录](../../docs/06-design/v2-980plus/admin-experience-2026-09-22/README.md)，三端提交及真实联调边界见[统一交付记录](../../docs/06-design/v2-980plus/frontend-ui-delivery-2026-09-22.md)。截图使用独立合成数据，不代表 IAM/领域服务联调；生产入口不内置演示会话。
+界面以[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md)的管理后台 R5 为准。2026-09-22 的页面清单与浏览器结果见[管理端改造记录](../../docs/06-design/v2-980plus/admin-experience-2026-09-22/README.md)，只供追溯。截图使用独立合成数据，不代表 IAM/领域服务联调；生产入口不内置演示会话。
 
 ## B8 认证边界
 

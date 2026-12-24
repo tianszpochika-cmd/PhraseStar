@@ -1,6 +1,6 @@
 # 本地环境与开发测试验证：2026-10-06
 
-> **dev 接手提示（2026-10-06）：当次环境与回归快照，非 R1 卡验收。** 本分支当前任务与进度只看[迭代 2 当前进度](../06-design/v2-980plus/redesign/CURRENT-PROGRESS.md)；本文不提供独立的开工队列，不迁移旧验收状态。
+> **dev 接手提示（2026-10-06）：当次环境与回归快照，非 R1 卡验收。** 本分支当前任务与进度只看[项目状态](../STATUS.md)；本文不提供独立的开工队列，不迁移旧验收状态。
 
 ## 结论与范围
 
@@ -75,7 +75,7 @@ Android SDK、AVD 和登录 shell 环境在主机用户目录配置，不提交 
 | `xcrun simctl list devices available` | iPhone/iPad 模拟器设备可用 |
 | `xcrun simctl boot` + `bootstatus <device-id> -b` | iPhone 18 Pro 初次数据迁移后 Finished，退出码 0；验证后关闭本轮启动设备 |
 
-iOS 的 Xcode/SDK/模拟器环境已具备。本轮没有构建或安装本项目 iOS 应用；uni-app 的 HBuilderX/原生打包基座、签名、Keychain 和原生业务/真机测试仍需分别验证。工具检查与模拟器启动不升级 R1 业务卡或发布 Gate。历史 CHANGELOG 中“初始化待完成”只描述首次检查，以本节复核及迭代 2 进度页为后续接手依据。
+iOS 的 Xcode/SDK/模拟器环境已具备。本轮没有构建或安装本项目 iOS 应用；uni-app 的 HBuilderX/原生打包基座、签名、Keychain 和原生业务/真机测试仍需分别验证。工具检查与模拟器启动不升级 R1 业务卡或发布 Gate。历史 CHANGELOG 中“初始化待完成”只描述首次检查，以本节复核及项目状态页为后续接手依据。
 
 ## 仍未关闭的 26 项治理回归
 

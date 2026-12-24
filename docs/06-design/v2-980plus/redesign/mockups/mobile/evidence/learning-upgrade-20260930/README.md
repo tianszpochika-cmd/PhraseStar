@@ -1,6 +1,6 @@
 # 六能力改造证据（2026-09-30～2026-10-01）
 
-对应[改造说明](../../../../mobile-learning-upgrade-20260930.md)。仅静态移动原型，不是正式应用/服务验收。
+对应[改造说明](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)。仅静态移动原型，不是正式应用/服务验收。
 
 ## 证据口径
 

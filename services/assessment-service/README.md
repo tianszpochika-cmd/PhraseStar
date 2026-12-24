@@ -30,4 +30,4 @@ java -cp $out com.englishflow.assessment.AssessmentDomainSmoke
 
 逐题测评事件由测评库写入 outbox，并通过固定主题 `platform.assessment.v1` 发布。两个开关默认关闭。本机独立验证时同时设置 `ASSESSMENT_PERSISTENCE_ENABLED=true` 和 `ASSESSMENT_EVENT_RELAY_ENABLED=true`。发布端读取 `ASSESSMENT_KAFKA_BOOTSTRAP_SERVERS`，本机默认 `127.0.0.1:19092`。本地基础设施按已登记的 12 个分区创建主题。
 
-使用 Java 25 运行 `mvn -o -B -ntp -f services/assessment-service/pom.xml test`。默认启动、真实本机 Kafka 合成传输、数据库读回和资源释放见 B108。 [本机发布验收](../../docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B108-ASSESSMENT-KAFKA-OPT-IN.md)
+使用 Java 25 运行 `mvn -o -B -ntp -f services/assessment-service/pom.xml test`。默认启动、真实本机 Kafka 合成传输、数据库读回和资源释放见 B108。 [本机发布验收](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B108-ASSESSMENT-KAFKA-OPT-IN.md)

@@ -1,7 +1,7 @@
 # 业务链条文档 v2.3（原型反推与二轮审批整改稿）
 
 **20 条主链｜204 个保留业务步骤｜编号范围 BC-001…BC-208｜原编号不重排**  
-配套：[交互链条文档](interaction-chains.md) · [修订说明与待确认清单](revision-notes.md) · [结构校验结果](validation-report.md)
+配套：[交互链条文档](interaction-chains.md) · [修订说明与待确认清单](revision-notes.md) · [结构校验结果](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/validation-report.md)
 
 > **使用状态：原型反推修订设计稿。2026-10-02 两轮独立审批发现的文档偏离已修正文案；本稿不代表产品签核、正式实现验收或上线批准。** 12 项 DEC 保留新增差异与运行签收边界，已存在的 canonical 规则继续生效，不因本包待签收而自动关闭已获准业务。当前设计来源和冲突见 [设计来源追溯](design-source-traceability.md)，本轮整改见 revision-notes §21；历史 Agent 审批结论只记录当时检查范围，不作为当前放行依据。未执行外部法规或生产系统核验。
 >

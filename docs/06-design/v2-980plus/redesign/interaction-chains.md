@@ -1,7 +1,7 @@
 # 交互链条文档 v2.3（原型反推与二轮审批整改稿）
 
 **15 条主命名动线 + 4 个细分区｜111 个保留幕编号｜108 个非索引幕｜IC-002/003/004 仅为索引**  
-配套：[业务链条文档](business-chains.md) · [修订说明与待确认清单](revision-notes.md) · [结构校验结果](validation-report.md)
+配套：[业务链条文档](business-chains.md) · [修订说明与待确认清单](revision-notes.md) · [结构校验结果](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/validation-report.md)
 
 > **使用状态：原型反推修订设计稿。2026-10-02 两轮独立审批发现的文档偏离已修正文案，尚不代表全幕验收、产品签核或上线批准。** 保留全部 IC 编号和原组织。12 项 DEC 的新增差异与运行签收不由 Agent 代签，既有 canonical 业务不因本包待签收而自动失效；设计来源及冲突见 [设计来源追溯](design-source-traceability.md)，本轮整改见 revision-notes §21。页面状态与用户动作必须服从服务 owner、版本、角色、阶段和真实回执。
 >
