@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#5937D1" />
+    <title>没有网络 · 语学星</title>
+    <style>
+      /* Stored offline, so it cannot load the shared tokens. Values match the learner-web theme. */
+      :root { color-scheme: light dark; --bg: #f7f8fc; --ink: #1c1633; --mut: #5b5672; --brand: #5937d1; --on: #fff; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #12101c; --ink: #f4f2fb; --mut: #b9b4cc; --brand: #b9a6ff; --on: #1c1633; } }
+      @media (prefers-contrast: more) { :root { --mut: var(--ink); } }
+      body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: var(--bg); color: var(--ink); font: 16px/1.7 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      main { max-width: 360px; padding: 32px 24px; text-align: center; }
+      svg { width: 72px; height: 72px; }
+      h1 { margin: 20px 0 8px; font-size: 24px; }
+      p { margin: 0 0 24px; color: var(--mut); }
+      button { min-height: 48px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--brand); color: var(--on); font: inherit; font-weight: 700; cursor: pointer; }
+      button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5937d1"/><path d="m19 8 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" stroke="#fff" stroke-width="1.8" fill="none"/><path d="m30 6 1.2 3.8L35 11l-3.8 1.2L30 16l-1.2-3.8L25 11l3.8-1.2Z" fill="#d8cdf9"/></svg>
+      <h1 id="title">现在没有网络</h1>
+      <p id="copy">已提交的练习都已保存。连上网络后会自动打开刚才的页面。</p>
+      <button id="retry" type="button">重试</button>
+    </main>
+    <script>
+      if (!/^zh/i.test(navigator.language)) {
+        document.documentElement.lang = 'en'
+        document.title = 'You are offline · PhraseStar'
+        document.getElementById('title').textContent = 'You are offline'
+        document.getElementById('copy').textContent = 'Practice you submitted is saved. This page reopens when you are back online.'
+        document.getElementById('retry').textContent = 'Try again'
+      }
+      document.getElementById('retry').addEventListener('click', () => location.reload())
+      addEventListener('online', () => location.reload())
+    </script>
+  </body>
+</html>
