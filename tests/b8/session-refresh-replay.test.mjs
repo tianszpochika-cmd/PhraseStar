@@ -89,6 +89,9 @@ test('no client forgets the session because a refresh got no reply', async () =>
   assert.match(await read('apps/learner-web/src/stores/session.ts'), /clear\(\)\n\s+if \(interrupted\(error\)\) markSessionHint\(\)/);
   assert.match(await read('apps/admin-web/src/stores/admin.ts'), /this\.clear\(\)\n\s+if \(interrupted\(error\)\) markAdminSessionHint\(\)/);
   assert.match(await read('apps/mobile/src/stores/session.ts'), /if \(refreshInterrupted && !native\) markMobileSessionHint\(\)/);
+  // A rate-limited reply says nothing about the session either.
+  for (const path of ['apps/learner-web/src/stores/session.ts', 'apps/admin-web/src/stores/admin.ts']) assert.match(await read(path), /error\.status === 429 \|\| error\.status >= 500/, path);
+  assert.match(await read('apps/mobile/src/stores/session.ts'), /failureStatus === 0 \|\| failureStatus === 429 \|\| failureStatus >= 500/);
   for (const app of ['learner-web', 'admin-web', 'mobile']) {
     const auth = await read(`apps/${app}/src/auth/gateway-auth.ts`);
     assert.match(auth, /refreshWithReplay\(\(key\) =>/, app);

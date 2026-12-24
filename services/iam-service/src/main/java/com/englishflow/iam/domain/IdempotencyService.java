@@ -106,7 +106,8 @@ public final class IdempotencyService {
                                                     TypeReference<T> responseType,
                                                     Supplier<Execution<T>> operation,
                                                     Function<IdempotencyRecord, ResponseEntity<T>> replay) {
-        store.purgeExpired(Instant.now(), retention);
+        // The claim comes first. When the same key arrives twice at once, the second INSERT waits for the first
+        // transaction; any read before it would pin an older snapshot in which the finished claim does not exist yet.
         IdempotencyRecord claim = store.claim(normalizedScope, normalizedKey, requestHash);
         if (claim.rejected()) return Outcome.failure(replayRejection(claim));
         if (claim.completed()) {
@@ -127,6 +128,7 @@ public final class IdempotencyService {
             }
         }
 
+        store.purgeExpired(Instant.now(), retention);
         Execution<T> execution;
         try {
             execution = Objects.requireNonNull(operation.get(), "idempotent response");

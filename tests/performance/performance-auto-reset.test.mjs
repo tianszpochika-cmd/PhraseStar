@@ -42,3 +42,25 @@ test('automatic reset refuses storage that cannot remove a saved override', () =
   assert.throws(() => engine.resetLevelToAutomatic(), /cannot clear a saved level/)
   assert.equal(engine.state.level, 'Ultra')
 })
+
+test('a saved motion choice survives a restart together with a saved level', () => {
+  const values = new Map()
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
+  const before = createAdaptivePerformanceEngine({ storage, reducedMotion: false })
+  before.setLevel('High')
+  before.setMotionDisabled(true)
+
+  const after = createAdaptivePerformanceEngine({ storage, reducedMotion: false })
+  const seen = []
+  after.subscribe((state) => seen.push(state.motionDisabled))
+  seen.length = 0 // the first call reports the state before restore
+  assert.equal(after.restore().motionDisabled, true)
+  assert.equal(after.state.motionDisabled, true)
+  assert.equal(after.state.strategy.motionScale, 0)
+  assert.equal(after.level, 'High')
+  assert.ok(!seen.includes(false))
+
+  before.setMotionDisabled(false)
+  const systemReduced = createAdaptivePerformanceEngine({ storage, reducedMotion: true })
+  assert.equal(systemReduced.restore().motionDisabled, false)
+})

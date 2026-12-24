@@ -2064,7 +2064,12 @@ public class B10AssessmentJdbcController {
     private static void requireKey(String key) { if (key == null || key.isBlank() || key.length() > 192) bad("Idempotency-Key is required"); }
     private static void bad(String message) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
 
-    /** Learner-scoped owner facts for Learning's period report. Answer material stays in Assessment. */
+    /**
+     * Learner-scoped owner facts for Learning's period report. Answer material stays in Assessment.
+     * Covers every self-started practice: published reading and the sealed bank that serves grammar drills.
+     * Leaving the bank out counted its wrong answers (through the mistake projection) but not its right ones,
+     * which pulled the reported accuracy down. Sessions assigned by Learning are settled there instead.
+     */
     @GetMapping("/protected-reading-activities")
     public Map<String, Object> protectedReadingActivities(Authentication authentication,
             @RequestParam Instant from, @RequestParam Instant to,
@@ -2090,7 +2095,8 @@ public class B10AssessmentJdbcController {
                        AND r.session_id = s.session_id AND r.attempt_id = a.attempt_id
                        AND r.report_id = s.last_report_id AND r.status = 'READY'
                  WHERE s.tenant_id = ? AND s.principal_id = ?
-                   AND s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
+                   AND s.owner_snapshot_ref IN (CONCAT('snap_reading_', s.content_version_id),
+                       CONCAT('snap_', s.content_code, '-', s.content_version_id))
                    AND s.alternative_content_version_id IS NULL
                    AND s.status = 'ASSESSED' AND s.mode IN ('PRACTICE', 'REVIEW')
                    AND NOT REGEXP_LIKE(s.idempotency_key, '^learn_assign_[a-f0-9]{32}$', 'c')
@@ -2119,7 +2125,9 @@ public class B10AssessmentJdbcController {
                   JOIN b10_assessment_session s ON s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
                        AND s.session_id = a.session_id
                  WHERE a.tenant_id = ? AND a.principal_id = ?
-                   AND s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
+                   AND (s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
+                       OR s.owner_snapshot_ref = CONCAT('snap_', s.content_code, '-', s.content_version_id)
+                          AND NOT REGEXP_LIKE(s.idempotency_key, '^learn_assign_[a-f0-9]{32}$', 'c'))
                    AND a.attempt_id IN (%s)
                 """.formatted(String.join(",", java.util.Collections.nCopies(candidates.size(), "?"))),
                 String.class, args.toArray());

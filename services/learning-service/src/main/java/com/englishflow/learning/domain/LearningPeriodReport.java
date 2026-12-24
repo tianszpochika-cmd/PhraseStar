@@ -61,8 +61,20 @@ public final class LearningPeriodReport {
             LocalDate end,
             List<Activity> activities,
             Instant asOf) {
+        return compose(subject, reportType, start, end, activities, false, asOf);
+    }
+
+    /** {@code studiedBefore}: practice exists outside the activities read, so an empty window is not "never". */
+    public static Map<String, Object> compose(
+            String subject,
+            String reportType,
+            LocalDate start,
+            LocalDate end,
+            List<Activity> activities,
+            boolean studiedBefore,
+            Instant asOf) {
         if (activities == null) return unread(reportType, start, end, asOf);
-        if (activities.isEmpty()) {
+        if (activities.isEmpty() && !studiedBefore) {
             return shell(reportType, start, end, asOf, "NEVER_STUDIED", NEVER_COPY, null, null, null, "NOT_RECORDED",
                     DURATION_MISSING, "先完成一次练习，再看建议。", "START", false);
         }
