@@ -12,7 +12,7 @@
 不要做的事：
 
 - 不从旧台账领取任务。[v2-phase1-rebaseline](requirements/backlog/v2-phase1-rebaseline/README.md)（`P1R-*`）、B/DEV/G 和 PAGE-P1 只作追溯和冻结门禁。
-- 不替项目负责人决定 STATUS 中“等项目负责人处理”的事项。
+- 不替项目负责人决定 STATUS 中“上线前再处理”的事项，开发期间也不用反复提醒。
 - 不新建交接、暂停或恢复文件，见[文档写在哪里](docs/README.md#文档写在哪里)。
 - 不提交账号、密码、Token、私钥、个人信息、原始录音和 `.runtime/` 内容。
 
