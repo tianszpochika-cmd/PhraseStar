@@ -1,151 +1,154 @@
 <script setup lang="ts">
-import CoreFeatureCards from "~/components/v1/core/FeatureCards.vue";
-import { directions, directionTextKey } from "~/components/v1/core/catalog";
+import { directions } from "~/utils/directions";
 import { useOfficialSeo } from "~/utils/seo";
 
 definePageMeta({
   key: (route) => route.path,
   validate: (route) => directions.some((item) => item.id === route.params.id),
 });
-import { trialCopy, r5Text } from '@englishflow/i18n/r5'
-const { t, locale } = useSiteText();
-const reveal = ref(false)
-const copy = computed(() => trialCopy(locale.value))
-const label = computed(() => r5Text(locale.value))
-const sampleIndex = computed(() => directions.findIndex(item => item.id === route.params.id))
+const copy = useSiteCopy();
 const route = useRoute();
-const direction = computed(() => directions.find((item) => item.id === route.params.id));
-if (!direction.value) throw createError({ statusCode: 404, statusMessage: "Learning direction not found" });
-const title = computed(() => `${direction.value!.key === "words" ? t("official.v1.core.detail.wordTitle") : t(directionTextKey(direction.value!, "title"))} ${t("official.v1.core.detail.titleSuffix")}`);
-const steps = ["first", "second", "third"] as const;
-const features = computed(() => [
-  { title: t("official.v1.core.detail.focus"), description: direction.value!.key === "words" ? t("official.v1.core.detail.wordFocus") : t(directionTextKey(direction.value!, "short")) },
-  { title: t("official.v1.core.detail.review"), description: t("official.v1.core.detail.reviewNote") },
-  { title: t("official.v1.core.detail.progress"), description: t("official.v1.core.detail.progressNote") },
-]);
-useOfficialSeo({ title: `${title.value} · 语学星`, description: t(directionTextKey(direction.value, "intro")), path: `/courses/${direction.value.id}` });
+const { authLink } = useOfficialSiteLinks();
+const direction = directions.find((item) => item.id === route.params.id);
+if (!direction) throw createError({ statusCode: 404, statusMessage: "Learning direction not found" });
+const kind = direction.key;
+const title = computed(() => copy.value.courses.cards[kind].title);
+const lead = computed(() => copy.value.detail[kind].lead);
+const points = computed(() => kind === "words" || kind === "grammar" || kind === "reading" ? copy.value.detail[kind].points : null);
+const sampleAction = computed(() => kind === "listening" || kind === "speaking" || kind === "writing" ? copy.value.detail[kind].action : "");
+const sampleTarget = kind === "listening" ? "/courses/daily-words" : "/courses/reading";
+
+const grammarOptions = ["go", "goes", "going"] as const;
+const answer = kind === "words" ? 0 : 1;
+const choice = ref<number | null>(null);
+const options = ref<{ focusFirst: () => void }>();
+const solved = computed(() => choice.value === answer);
+const grammarSentence = computed(() => `She ${solved.value ? grammarOptions[1] : "___"} to school every day.`);
+const feedback = computed(() => {
+  if (choice.value === null || (kind !== "words" && kind !== "grammar")) return null;
+  return { title: solved.value ? copy.value.detail.right : copy.value.detail.wrong, note: copy.value.detail[kind][solved.value ? "right" : "wrong"] };
+});
+async function again() {
+  choice.value = null;
+  await nextTick();
+  options.value?.focusFirst();
+}
+useOfficialSeo({
+  title: `${title.value} · ${copy.value.brand}`,
+  description: lead.value,
+  path: `/courses/${direction.id}`,
+  breadcrumbs: [{ name: copy.value.nav.courses, path: "/courses" }, { name: title.value, path: `/courses/${direction.id}` }],
+});
 </script>
 <template>
-  <div v-if="direction" class="v1-core-detail">
-    <div class="r5-detail-heading"><h1>{{ title }}</h1><NuxtLink to="/#quick-trial" class="r5-control alt">{{ label.trial }} ↗</NuxtLink></div>
-    <div class="v1-core-detail__container">
-      <section class="r5-panel" :aria-label="label.captions[sampleIndex]">
-        <h2 lang="en">{{ copy.courseSamples[sampleIndex] }}</h2>
-        <p v-if="reveal" id="sample-note" role="status" class="r5-notice">{{ copy.notes[sampleIndex] }}</p>
-        <div class="r5-controls">
-          <button class="r5-control" :aria-expanded="reveal" @click="reveal=!reveal">{{ reveal ? label.hide : label.show }}</button>
-          <NuxtLink class="r5-control alt" :to="{path:'/courses',query:{group:route.query.group, q:route.query.q}}">{{ label.back }} · {{ label.courses }}</NuxtLink>
-        </div>
-      </section>
-      <section class="v1-core-detail__intro" aria-labelledby="detail-intro-title">
-        <div class="v1-core-detail__intro-copy">
-          <p class="v1-core-detail__eyebrow">{{ t(directionTextKey(direction, "code")) }} / {{ t("official.v1.core.detail.methodLabel") }}</p>
-          <h2 id="detail-intro-title">{{ t(directionTextKey(direction, "headline")) }}</h2>
-          <p>{{ t(directionTextKey(direction, "intro")) }} {{ t("official.v1.core.detail.boundary") }}</p>
-          <SiteStartButton :label="t('official.v1.core.detail.start')" :show-icon="false" />
-        </div>
-        <div class="v1-core-detail__example" :aria-label="t('official.v1.core.detail.exampleAria')">
-          <p>{{ t("official.v1.core.detail.exampleLabel") }}</p><strong>{{ t("official.v1.core.detail.exampleWord") }}</strong>
-          <small>{{ t("official.v1.core.detail.exampleMeaning") }}</small><span>{{ t("official.v1.core.detail.exampleFoot") }}</span>
-        </div>
-      </section>
-      <CoreFeatureCards class="v1-core-detail__features" variant="detail" :cards="features" icon="/figma-v1/assets/course-detail-desktop-168-1006/imgFrame1.svg" :action="t('official.v1.core.detail.learnMore')" target="/method" />
-      <section id="lessons" class="v1-core-detail__lessons" aria-labelledby="detail-lessons-title">
-        <h2 id="detail-lessons-title">{{ t("official.v1.core.detail.lessons") }}</h2>
-        <details v-for="(step, index) in steps" :key="step">
-          <summary><span>{{ String(index + 1).padStart(2, '0') }} {{ t(directionTextKey(direction, step)) }}</span><span aria-hidden="true">⌄</span></summary>
-          <p>{{ t(directionTextKey(direction, `${step}Note`)) }}</p>
-        </details>
-      </section>
-      <section class="v1-core-detail__path" aria-labelledby="detail-path-title">
-        <p class="v1-core-detail__eyebrow">{{ t("official.v1.core.detail.pathEyebrow") }}</p>
-        <h2 id="detail-path-title">{{ t("official.v1.core.detail.pathTitle") }}</h2>
-        <p>{{ t("official.v1.core.detail.pathLead") }}</p>
-        <div class="v1-core-detail__path-columns">
-          <div class="v1-core-detail__structure">
-            <h3>{{ t("official.v1.core.detail.structure") }}</h3>
-            <ol><li v-for="(step, index) in steps" :key="step"><span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ direction.key === 'words' ? t(`official.v1.core.detail.wordStage${index + 1}`) : t(directionTextKey(direction, step)) }}</strong></li></ol>
-            <small>{{ t("official.v1.core.detail.structureNote") }}</small>
+  <div>
+    <section class="wrap intro">
+      <div class="copy">
+        <NuxtLink to="/courses" class="back"><SiteIcon name="arrow-left" />{{ copy.detail.back }}</NuxtLink>
+        <h1>{{ title }}</h1>
+        <p>{{ lead }}</p>
+        <NuxtLink v-if="direction.ready" :to="authLink('/courses')" external class="btn">{{ copy.detail.practise }}<SiteIcon name="arrow-right" /></NuxtLink>
+        <NuxtLink v-else :to="sampleTarget" class="btn btn-soft">{{ sampleAction }}<SiteIcon name="arrow-right" /></NuxtLink>
+      </div>
+
+      <div class="sample" :data-tone="direction.tone">
+        <template v-if="kind === 'words' || kind === 'grammar'">
+          <div v-if="kind === 'words'">
+            <p class="word" lang="en">lunch</p>
+            <p class="context" lang="en">Mina takes a walk after lunch.</p>
           </div>
-          <div class="v1-core-detail__word-card">
-            <span>{{ t("official.v1.core.detail.vocabulary") }}</span>
-            <strong>{{ t("official.v1.core.detail.exampleWord") }}</strong>
-            <small>{{ t("official.v1.core.detail.exampleMeaning") }}</small>
-            <p>{{ t("official.v1.core.detail.exampleFoot") }}</p>
+          <div v-else>
+            <p class="sentence" lang="en">{{ grammarSentence }}</p>
+            <p class="muted">{{ copy.detail.grammar.translation }}</p>
           </div>
-        </div>
-      </section>
-    </div>
+          <p v-if="kind === 'words'">{{ copy.detail.words.question }}</p>
+          <AnswerOptions ref="options" v-model="choice" :options="kind === 'words' ? copy.detail.words.options : grammarOptions" :answer="answer" :label="copy.detail.options" :option-lang="kind === 'grammar' ? 'en' : undefined" />
+          <div class="note" role="status" :data-state="choice === null ? undefined : solved ? 'right' : 'wrong'">
+            <template v-if="feedback"><strong>{{ feedback.title }}</strong><p>{{ feedback.note }}</p></template>
+            <p v-else class="muted">{{ kind === "grammar" ? copy.detail.grammar.prompt : copy.detail.options }}</p>
+          </div>
+          <button v-if="solved" type="button" class="link" @click="again">{{ copy.detail.again }}<SiteIcon name="retry" /></button>
+        </template>
+
+        <template v-else-if="kind === 'reading'">
+          <p class="topic large" lang="en">A Small Walk</p>
+          <p class="passage" lang="en">Mina takes a short walk after lunch. The quiet walk helps her get ready to work again.</p>
+          <div class="note"><strong class="toned">{{ copy.detail.reading.noteTitle }}</strong><p>{{ copy.detail.reading.note }}</p></div>
+        </template>
+
+        <template v-else-if="kind === 'listening'">
+          <div class="head"><p class="topic">{{ copy.detail.listening.topic }}</p><p class="small">{{ copy.detail.textOnly }}</p></div>
+          <div v-for="(line, index) in ['What time is lunch?', 'At noon.']" :key="line" class="line">
+            <strong aria-hidden="true">{{ index ? "B" : "A" }}</strong>
+            <div><p lang="en">{{ line }}</p><p class="muted">{{ copy.detail.listening.lines[index] }}</p></div>
+          </div>
+          <div class="note"><p>{{ copy.detail.listening.note }}</p></div>
+        </template>
+
+        <template v-else-if="kind === 'speaking'">
+          <div class="head"><p class="topic">{{ copy.detail.speaking.topic }}</p><p class="small">{{ copy.detail.textOnly }}</p></div>
+          <p class="passage" lang="en">What would you like?</p>
+          <p class="model" lang="en">Could I get / an iced latte, / please?</p>
+          <div class="note"><p>{{ copy.detail.speaking.note }}</p></div>
+        </template>
+
+        <template v-else>
+          <p class="topic">{{ copy.detail.writing.topic }}</p>
+          <p class="model" lang="en">On Saturdays, I read at a café.</p>
+          <p class="muted">{{ copy.detail.writing.translation }}</p>
+          <div class="note"><p>{{ copy.detail.writing.note }}</p></div>
+        </template>
+      </div>
+    </section>
+
+    <section v-if="points" class="wrap points"><PointList :points="points" /></section>
+    <GuideBar v-else :title="copy.detail.readyTitle" :note="copy.detail.readyNote">
+      <NuxtLink to="/courses" class="btn">{{ copy.detail.readyAction }}<SiteIcon name="arrow-right" /></NuxtLink>
+    </GuideBar>
   </div>
 </template>
 <style scoped>
-.v1-core-detail { background: var(--v1-surface); color: var(--v1-text); font-family: var(--v1-font-sans); }
-.v1-core-detail__container { width: min(1192px, calc(100% - 48px)); margin: auto; padding: 52px 0 40px; }
-.v1-core-detail__intro { display: grid; grid-template-columns: minmax(0, 1fr) 359px; gap: 24px; min-height: 295px; padding: 26px 43px 24px 23px; border-radius: 24px; background: var(--v1-brand-soft); }
-.v1-core-detail__intro-copy { min-width: 0; }
-.v1-core-detail__eyebrow { color: var(--v1-brand); font: 600 13px/1.3 var(--v1-font-display); }
-.v1-core-detail__intro h2 { margin-top: 27px; font: 600 37px/1.2 var(--v1-font-display); }
-.v1-core-detail__intro-copy > p:not(.v1-core-detail__eyebrow) { margin-top: 25px; color: var(--v1-copy-secondary); font-size: 15px; }
-.v1-core-detail__intro-copy :deep(.btn) { width: 216px; margin-top: 40px; border-radius: 14px; background: var(--v1-brand); color: var(--v1-on-brand); }
-.v1-core-detail__example { min-width: 0; padding: 16px; border-radius: 22px; background: var(--v1-surface); }
-.v1-core-detail__example p { padding: 15px 12px; border-radius: 14px; background: var(--v1-hero-art-surface); color: var(--v1-brand); font: 600 14px/1.3 var(--v1-font-display); }
-.v1-core-detail__example strong { display: block; margin: 18px 12px 0; font: 600 41px/1.1 var(--v1-font-display); }
-.v1-core-detail__example small { display: block; margin: 5px 12px 0; color: var(--v1-muted); font-size: 14px; }
-.v1-core-detail__example span { display: block; margin: 23px 10px 0; padding-top: 12px; border-top: 1px solid var(--v1-border); color: var(--v1-brand); font-size: 13px; }
-.v1-core-detail__features { margin-top: 28px; }
-.v1-core-detail__lessons { margin-top: 30px; }
-.v1-core-detail__lessons h2 { margin-bottom: 16px; font-size: 29px; }
-.v1-core-detail__lessons details { margin-top: 12px; border-radius: 14px; background: var(--v1-field-surface); }
-.v1-core-detail__lessons summary { display: flex; align-items: center; justify-content: flex-start; gap: 5px; min-height: 60px; padding: 15px 19px; cursor: pointer; font-size: 16px; font-weight: 500; list-style: none; }
-.v1-core-detail__lessons summary::-webkit-details-marker { display: none; }
-.v1-core-detail__lessons summary span:last-child { transition: transform .18s; }
-.v1-core-detail__lessons details[open] summary span:last-child { transform: rotate(180deg); }
-.v1-core-detail__lessons details > p { padding: 0 19px 18px; color: var(--v1-muted); font-size: 14px; }
-.v1-core-detail__path { margin-top: 50px; padding: 24px 22px 26px; border-radius: 25px; background: var(--v1-section-soft); }
-.v1-core-detail__path > .v1-core-detail__eyebrow, .v1-core-detail__path > h2, .v1-core-detail__path > p:not(.v1-core-detail__eyebrow) { margin-left: 6px; }
-.v1-core-detail__path > h2 { margin-top: 16px; font-size: 29px; }
-.v1-core-detail__path > p:not(.v1-core-detail__eyebrow) { margin-top: 10px; color: var(--v1-muted); font-size: 13px; }
-.v1-core-detail__path-columns { display: grid; grid-template-columns: 1fr 1.03fr; gap: 18px; margin-top: 27px; }
-.v1-core-detail__structure, .v1-core-detail__word-card { min-width: 0; min-height: 243px; padding: 18px; border-radius: 18px; background: var(--v1-surface); }
-.v1-core-detail__structure h3 { font-size: 17px; }
-.v1-core-detail__structure ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
-.v1-core-detail__structure li { min-width: 0; min-height: 76px; padding: 8px 12px; border-radius: 12px; background: var(--v1-goal-lilac); }
-.v1-core-detail__structure li:last-child { background: var(--v1-goal-mint); }
-.v1-core-detail__structure li span, .v1-core-detail__structure li strong { display: block; font-size: 13px; }
-.v1-core-detail__structure li span { color: var(--v1-brand); font-family: var(--v1-font-display); font-weight: 600; }
-.v1-core-detail__structure li strong { margin-top: 12px; }
-.v1-core-detail__structure > small { display: block; margin-top: 54px; color: var(--v1-muted); font-size: 12px; }
-.v1-core-detail__word-card > span { display: block; width: min(209px, 100%); padding: 7px 12px; border-radius: 12px; background: var(--v1-goal-lilac); color: var(--v1-brand); text-align: center; font: 500 13px var(--v1-font-display); }
-.v1-core-detail__word-card > strong { display: block; margin-top: 23px; font: 600 34px/1.2 var(--v1-font-display); }
-.v1-core-detail__word-card > small { display: block; margin-top: 5px; color: var(--v1-muted); font-size: 13px; }
-.v1-core-detail__word-card > p { margin-top: 23px; padding-top: 12px; border-top: 1px solid var(--v1-border); color: var(--v1-brand); font-size: 13px; }
-.v1-core-detail :is(a, summary):focus-visible { outline-color: var(--v1-focus); }
-:root[data-theme="high-contrast"] .v1-core-detail__structure li { border: 1px solid var(--v1-border); }
-:root[data-theme="high-contrast"] .v1-core-detail__lessons details { outline: 1px solid var(--v1-border); }
-@media (max-width: 850px) { .v1-core-detail__intro { grid-template-columns: minmax(0, 1fr) minmax(220px, 35%); } }
-@media (max-width: 700px) {
-  .v1-core-detail__container { padding-top: 43px; }
-  .v1-core-detail__intro { display: block; min-height: 290px; padding: 26px 23px 24px; }
-  .v1-core-detail__intro h2 { max-width: 296px; margin-top: 27px; font-size: 23px; }
-  .v1-core-detail__intro-copy > p:not(.v1-core-detail__eyebrow) { margin-top: 20px; line-height: 22px; }
-  .v1-core-detail__intro-copy :deep(.btn) { width: min(210px, 100%); margin-top: 26px; }
-  .v1-core-detail__example { display: none; }
-  .v1-core-detail__features { margin-top: 23px; }
-  .v1-core-detail__lessons h2, .v1-core-detail__path > h2 { font-size: 23px; }
-  .v1-core-detail__path { padding: 20px 15px 32px; }
-  .v1-core-detail__path > .v1-core-detail__eyebrow, .v1-core-detail__path > h2, .v1-core-detail__path > p:not(.v1-core-detail__eyebrow) { margin-left: 2px; }
-  .v1-core-detail__path-columns { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
-  .v1-core-detail__structure, .v1-core-detail__word-card { min-height: 0; padding: 16px; border-radius: 17px; }
-  .v1-core-detail__structure ol { gap: 8px; }
-  .v1-core-detail__structure li { padding: 8px; }
-  .v1-core-detail__structure > small { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .v1-core-detail__word-card { min-height: 197px; }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 64px; padding: 40px 0; }
+.copy { flex: 0 1 480px; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--site-brand); line-height: 24px; font-weight: 700; }
+.back:hover { text-decoration: underline; text-underline-offset: 4px; }
+h1 { margin: 14px 0; color: var(--site-ink); font-size: 40px; line-height: 54px; }
+.copy > p { margin-bottom: 14px; color: var(--site-muted); }
+.sample { --tone: var(--site-green); --soft: var(--site-green-soft); display: grid; flex: 0 1 736px; gap: 18px; min-width: 0; padding: 32px; border-radius: 20px; background: var(--soft); }
+.sample[data-tone="violet"] { --tone: var(--site-brand); --soft: var(--site-tint); }
+.sample[data-tone="blue"] { --tone: var(--site-blue); --soft: var(--site-blue-soft); }
+.sample[data-tone="amber"] { --tone: var(--site-amber); --soft: var(--site-amber-soft); }
+.sample[data-tone="rose"] { --tone: var(--site-rose); --soft: var(--site-rose-soft); }
+.sample[data-tone="plum"] { --tone: var(--site-violet); --soft: var(--site-violet-soft); }
+:root[data-theme="high-contrast"] .sample { box-shadow: inset 0 0 0 1px var(--site-line); }
+.muted { color: var(--site-muted); }
+.word { color: var(--tone); font-size: 40px; line-height: 54px; font-weight: 700; }
+.context { margin-top: 4px; color: var(--site-ink); font-size: 20px; line-height: 30px; font-weight: 700; }
+.sentence { margin-bottom: 4px; color: var(--site-ink); font-size: 32px; line-height: 44px; font-weight: 700; }
+.passage { color: var(--site-ink); font-size: 20px; line-height: 30px; font-weight: 500; }
+.model { color: var(--site-ink); font-size: 30px; line-height: 42px; font-weight: 700; }
+.topic { color: var(--tone); font-weight: 700; }
+.topic.large { font-size: 32px; line-height: 44px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.line { display: flex; gap: 14px; }
+.line strong { color: var(--tone); font-size: 24px; line-height: 34px; }
+.line p[lang] { color: var(--site-ink); font-size: 24px; line-height: 34px; font-weight: 700; }
+.note { padding: 16px; border-radius: 14px; background: var(--site-card); }
+.note strong { display: block; margin-bottom: 2px; color: var(--site-green); }
+.note strong.toned { color: var(--tone); }
+.note[data-state="wrong"] strong { color: var(--site-amber); }
+.sample > .link { justify-self: start; color: var(--tone); }
+.points { padding: 8px 0 48px; }
+@media (max-width: 1100px) and (min-width: 768px) { .intro { gap: 32px; } .sentence, .model { font-size: 24px; line-height: 34px; } .sample { flex-basis: 56%; padding: 24px; } .copy { flex-basis: 40%; } }
+@media (max-width: 767px) {
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px 0 32px; }
+  h1 { margin: 10px 0; font-size: 28px; line-height: 38px; }
+  .copy > p { margin-bottom: 10px; }
+  .sample { gap: 14px; padding: 20px; }
+  .word { font-size: 28px; line-height: 38px; }
+  .context, .passage { font-size: 18px; line-height: 28px; }
+  .sentence, .model, .topic.large { font-size: 24px; line-height: 34px; }
+  .line strong, .line p[lang] { font-size: 20px; }
+  .points { padding: 0 0 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .v1-core-detail__lessons summary span:last-child { transition: none; } }
-</style>
-
-<style scoped>
-.r5-detail-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:30px auto 0; width:min(1192px,92%); }
-.r5-detail-heading h1 { font-size:clamp(28px,3vw,42px); margin:0; }
-.v1-core-detail .v1-core-detail__container { padding-top:18px; }
 </style>

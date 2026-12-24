@@ -86,7 +86,7 @@ export function usePublicProjection(
   requestedLocale?: PublicUiLocale,
 ) {
   const request = useRequestFetch();
-  const { locale: uiLocale } = useSiteText();
+  const uiLocale = useSiteLocale();
   const locale = computed(() => requestedLocale ?? resolvePublicUiLocale(uiLocale.value));
   // A fresh, SSR-stable key prevents a revisited route from briefly reusing
   // facts fetched before the visitor left or changed their language.

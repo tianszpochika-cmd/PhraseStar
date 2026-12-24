@@ -162,11 +162,9 @@ test("B13 官网状态覆盖 loading/empty/error/permission/recovery/maintenance
 test("R1-001 保留公开投影兼容，价格/下载独立空态且不展示购买入口", async () => {
   const projection = await source("utils/public-projection.ts");
   const pricing = await source("pages/pricing.vue");
-  const sku = await source("components/PublicSkuCard.vue");
-  const campaign = await source("components/PublicCampaignCard.vue");
   const download = await source("pages/download.vue");
-  const catalog = await source("components/v1/experience/CatalogView.vue");
-  const copy = await readFile(join(siteRoot, "../../packages/i18n/src/official-site-v1/experience.ts"), "utf8");
+  const catalog = await source("components/CatalogView.vue");
+  const copy = await readFile(join(siteRoot, "../../packages/i18n/src/official-site.ts"), "utf8");
 
   for (const token of [
     "PublicSkuProjection",
@@ -186,14 +184,14 @@ test("R1-001 保留公开投影兼容，价格/下载独立空态且不展示购
     assert.doesNotMatch(page, /navigateTo|redirectCode/);
   }
   assert.match(catalog, /props\.state === "ready" && !props\.empty/);
-  assert.match(catalog, /<PublicStatus v-else[^>]*:state="displayState"[^>]*emptyTitle[^>]*emptyMessage[^>]*@retry="retryFromStatus"/);
-  assert.match(catalog, /function retryFromStatus\(\)[\s\S]*?emit\("retry"\)/);
-  assert.match(copy, /emptyTitle: "收费方案暂未开放"/);
-  assert.match(copy, /emptyTitle: "下载准备中"/);
+  assert.match(catalog, /<PublicStatus :state="displayState"[^>]*@retry="retry"/);
+  assert.match(catalog, /function retry\(\)[\s\S]*?props\.onRetry/);
+  assert.match(copy, /title: "会员还没开放购买"/);
+  assert.match(copy, /emptyTitle: "App 还没有开放下载"/);
+  assert.match(copy, /publishedLead: "这里只介绍方案内容，本页不能购买。"/);
   assert.doesNotMatch(pricing, /navigateTo|redirectCode/);
-  assert.match(sku, /entitlement-list/);
-  assert.match(campaign, /safe|publicLink|authLink/);
-  assert.doesNotMatch(pricing, /PublicSkuCard|jsonld-pricing-public-offers/);
+  assert.doesNotMatch(pricing, /jsonld-pricing-public-offers/);
+  assert.doesNotMatch(catalog, /<a\b|<NuxtLink|<button/);
   assert.doesNotMatch(
     `${pricing}\n${download}\n${catalog}`,
     /createOrder|\/orders|payment|entitlement\/write/i,

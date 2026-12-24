@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { renderOfficialSiteV1Theme } from "@englishflow/design-tokens/official-site-v1";
+import { renderOfficialSiteTokenStyle } from "~/utils/design-system";
 import { resolvePublicThemeMode } from "~/utils/public-projection";
 
 const props = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>();
-const { t } = useSiteText();
+const copy = useSiteCopy();
 const route = useRoute();
 const themeCookie = useCookie<string>("yx.public.theme");
 const theme = resolvePublicThemeMode(route.query.theme ?? themeCookie.value);
 const { officialThemeController, officialThemeAdapter } = useNuxtApp().$foundation;
-const code = computed(() => Number.isInteger(props.error.statusCode) && props.error.statusCode! >= 400 && props.error.statusCode! <= 599 ? props.error.statusCode! : 500);
+const missing = computed(() => props.error.statusCode === 404);
+const text = computed(() => missing.value
+  ? { title: copy.value.error.missingTitle, note: copy.value.error.missingNote, sentence: copy.value.error.missingSentence, meaning: copy.value.error.missingMeaning }
+  : { title: copy.value.error.brokenTitle, note: copy.value.error.brokenNote, sentence: copy.value.error.brokenSentence, meaning: copy.value.error.brokenMeaning });
 useHead({
-  title: t("official.cf9e4e94e2"),
+  title: copy.value.error.seoTitle,
   meta: [{ name: "robots", content: "noindex, nofollow" }],
-  htmlAttrs: { "data-theme": theme === "system" ? undefined : theme },
-  style: [{ id: "englishflow-official-error-tokens", textContent: renderOfficialSiteV1Theme() }],
+  htmlAttrs: { lang: "zh-CN", "data-theme": theme === "system" ? undefined : theme },
+  style: [{ id: "englishflow-official-error-tokens", textContent: `:root{${renderOfficialSiteTokenStyle()}}` }],
   script: theme === "system" ? [{
     id: "englishflow-official-error-theme-bootstrap",
     textContent: 'document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";',
@@ -25,39 +28,49 @@ onMounted(() => {
     officialThemeController.setTheme(resolvePublicThemeMode(route.query.theme));
   officialThemeAdapter.sync();
 });
+/** Leaves the error state before following any link in the shared header, footer or page. */
+function leave(event: MouseEvent) {
+  const link = (event.target as Element).closest?.("a[href]");
+  const href = link?.getAttribute("href");
+  if (!href?.startsWith("/") || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  void clearError({ redirect: href });
+}
 </script>
 <template>
-  <main class="v1-info-error">
-    <div class="v1-info-error__inner">
-      <SiteBrand class="v1-info-error__brand" @click.prevent="clearError({ redirect: '/' })" />
-      <section class="v1-info-error__card">
-        <p class="v1-info-error__code">{{ code }}</p>
-        <h1>{{ t(code === 404 ? "official.c763d67d09" : "official.cbbc736f68") }}</h1>
-        <p class="v1-info-error__text">{{ t("official.cdcbe15e69") }}</p>
-        <button type="button" @click="clearError({ redirect: '/' })">{{ t("official.cab85b3ad3") }}</button>
+  <div class="site-shell" @click.capture="leave">
+    <SiteHeader />
+    <main id="main-content" tabindex="-1" data-page-body>
+      <section class="wrap missing">
+        <div>
+          <h1>{{ text.title }}</h1>
+          <p>{{ text.note }}</p>
+          <div class="actions">
+            <NuxtLink to="/" class="btn">{{ copy.error.home }}<SiteIcon name="arrow-right" /></NuxtLink>
+            <NuxtLink to="/courses" class="link">{{ copy.error.courses }}<SiteIcon name="arrow-right" /></NuxtLink>
+          </div>
+        </div>
+        <div class="sentence"><p lang="en">{{ text.sentence }}</p><p>{{ text.meaning }}</p></div>
       </section>
-    </div>
-  </main>
+    </main>
+    <SiteFooter />
+  </div>
 </template>
 <style scoped>
-.v1-info-error { min-height: 100vh; padding: min(25.23vh, 227px) 24px 80px; color: var(--v1-text); background: var(--v1-surface); font-family: var(--v1-font-sans); }
-.v1-info-error__inner { width: min(720px, 100%); margin: 0 auto; }
-.v1-info-error__brand :deep(.v1-brand__mark) { width: 34px; height: 34px; }
-.v1-info-error__brand :deep(.v1-brand__backdrop) { display: none; }
-.v1-info-error__brand :deep(.v1-brand__logo) { width: 34px; height: 34px; }
-.v1-info-error__brand :deep(.v1-brand__wordmark) { margin-left: 6px; }
-.v1-info-error__brand :deep(strong) { font-size: 23px; }
-.v1-info-error__brand :deep(.v1-brand__wordmark span) { font-size: 13px; }
-.v1-info-error__card { min-height: 330px; margin-top: 41px; padding: 31px 24px 24px; border-radius: 25px; background: var(--v1-brand-soft); }
-.v1-info-error__code { color: var(--v1-brand); font: 600 13px/1.3 var(--v1-font-display); }
-.v1-info-error__card h1 { margin-top: 38px; font-size: 34px; }
-.v1-info-error__text { margin-top: 35px; color: var(--v1-muted); font-size: 15px; }
-.v1-info-error__card button { display: grid; width: 229px; min-height: 52px; place-items: center; margin-top: 50px; border-radius: 14px; background: var(--v1-brand); color: var(--v1-on-brand); font-size: 15px; font-weight: 700; }
-.v1-info-error :is(a, button):focus-visible { outline: 3px solid var(--v1-focus); outline-offset: 3px; }
-html[data-theme="high-contrast"] .v1-info-error__card { border: 1px solid var(--v1-border); }
-@media (max-width: 800px) {
- .v1-info-error { padding-top: min(14.46vh, 122px); }
- .v1-info-error__card h1 { font-size: 23px; }
- .v1-info-error__card button { width: min(239px, 100%); }
+.missing { display: flex; align-items: center; justify-content: space-between; gap: 64px; padding: 72px 0; }
+.missing > :first-child { flex: 0 1 540px; }
+h1 { margin: 0 0 14px; color: var(--site-ink); font-size: 40px; line-height: 54px; }
+h1 + p { color: var(--site-muted); }
+.actions { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
+.sentence { flex: 0 1 676px; padding: 32px; border-radius: 20px; background: var(--site-tint); }
+.sentence p[lang] { margin-bottom: 4px; color: var(--site-brand); font-size: 32px; line-height: 44px; font-weight: 700; }
+@media (max-width: 1100px) and (min-width: 768px) { .missing { gap: 32px; } .sentence p[lang] { font-size: 24px; line-height: 34px; } }
+@media (max-width: 767px) {
+  .missing { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 24px; padding: 40px 0 48px; }
+  h1 { margin-bottom: 10px; font-size: 28px; line-height: 38px; }
+  .actions { margin-top: 10px; }
+  .sentence { padding: 20px; }
+  .sentence p[lang] { font-size: 24px; line-height: 34px; }
 }
 </style>

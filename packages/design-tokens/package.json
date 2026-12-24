@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./r5.css": "./src/r5.css",
+    "./official-site.css": "./src/official-site.css",
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"
@@ -12,14 +13,6 @@
     "./adapters": {
       "types": "./src/adapters.ts",
       "import": "./src/adapters.ts"
-    },
-    "./official-site": {
-      "types": "./src/official-site.ts",
-      "import": "./src/official-site.ts"
-    },
-    "./official-site-v1": {
-      "types": "./src/official-site-v1.ts",
-      "import": "./src/official-site-v1.ts"
     },
     "./admin": {
       "types": "./src/admin.ts",

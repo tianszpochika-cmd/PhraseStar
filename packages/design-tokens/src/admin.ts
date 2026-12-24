@@ -1,4 +1,4 @@
-import { officialSitePalette as p } from "./official-site";
+import { sharedPalette as p } from "./palette";
 import type { ResolvedTheme } from "./index";
 
 /** Admin semantic roles reuse the approved website palette without changing other apps. */

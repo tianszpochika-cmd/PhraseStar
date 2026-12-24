@@ -2,21 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import { register } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
-async function loadMessages(path) {
-  const { outputText, diagnostics = [] } = ts.transpileModule(read(path), {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-    reportDiagnostics: true,
-  })
-  assert.deepEqual(diagnostics.filter((item) => item.category === ts.DiagnosticCategory.Error), [], `${path} should transpile`)
-  const encoded = Buffer.from(outputText).toString('base64')
-  return import(`data:text/javascript;base64,${encoded}`)
-}
+register(new URL('../../apps/official-site/tests/website-typescript-loader.mjs', import.meta.url), import.meta.url)
+const loadMessages = (path) => import(pathToFileURL(join(root, path)).href)
 
 function collectStrings(value, output = []) {
   if (typeof value === 'string') output.push(value)
@@ -41,7 +34,7 @@ test('four user-facing surfaces use the approved Chinese product name in English
   const mobileMessages = mobile.mobileExperienceMessages[locale].mobile
   const authMessages = learnerBase.learnerBaseMessages[locale].auth
   const learningMessages = learnerBase.learnerBaseMessages[locale].learning
-  const officialFooter = official.officialWebsiteMessages[locale].official
+  const officialCopy = official.officialSiteCopy(locale)
 
   assert.equal(learnerMessages.brand, '语学星')
   assert.equal(learnerMessages.backOfficial, 'About 语学星')
@@ -51,10 +44,9 @@ test('four user-facing surfaces use the approved Chinese product name in English
   assert.equal(adminMessages.brand, '语学星')
   assert.equal(adminMessages.login.description.includes('语学星'), true)
   assert.equal(mobileMessages.brand, '语学星')
-  assert.equal(official.officialWebsiteMessages['zh-CN'].official.cf7ce229f6, '© 2026 语学星')
-  assert.equal(officialFooter.cf7ce229f6, '© 2026 语学星')
+  assert.equal(officialCopy.brand, '语学星')
 
-  for (const messages of [learnerMessages, adminMessages, mobileMessages, authMessages]) {
+  for (const messages of [learnerMessages, adminMessages, mobileMessages, authMessages, officialCopy]) {
     assert.doesNotMatch(collectStrings(messages).join('\n'), /EnglishFlow|Yuxuexing/i)
   }
 })

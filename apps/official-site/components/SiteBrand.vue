@@ -1,23 +1,21 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ variant?: "header" | "footer" }>(), {
-  variant: "header",
-});
-const { t } = useSiteText();
+const copy = useSiteCopy();
 </script>
-
 <template>
-  <NuxtLink
-    to="/"
-    class="v1-brand"
-    :class="`v1-brand--${variant}`"
-    :aria-label="t('official.ce2143a3f5')"
-  >
-    <span class="v1-brand__mark" aria-hidden="true">
-      <img src="/r5/logo.png" alt="" width="46" height="46" />
-    </span>
-    <span class="v1-brand__wordmark">
-      <strong>{{ t("official.v1.common.brand") }}</strong>
-      <span lang="en">{{ t("official.v1.common.brandEnglish") }}</span>
-    </span>
+  <NuxtLink to="/" class="brand" :aria-label="copy.nav.home">
+    <img src="/r5/logo.png" alt="" width="40" height="40" />
+    <span class="brand-name"><strong>{{ copy.brand }}</strong><span lang="en">{{ copy.brandEnglish }}</span></span>
   </NuxtLink>
 </template>
+<style scoped>
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 44px; }
+.brand img { width: 40px; height: 40px; }
+.brand-name { display: grid; }
+.brand-name strong { color: var(--site-ink); font-family: var(--site-font-zh); font-size: 24px; line-height: 28px; }
+.brand-name span { color: var(--site-brand); font-size: 13px; line-height: 16px; font-weight: 600; }
+@media (max-width: 767px) {
+  .brand img { width: 36px; height: 36px; }
+  .brand-name strong { font-size: 20px; line-height: 24px; }
+  .brand-name span { font-size: 12px; }
+}
+</style>

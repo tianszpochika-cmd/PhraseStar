@@ -1,108 +1,97 @@
 <script setup lang="ts">
-import { isInformationPage } from "~/utils/site-layout";
-
-const { t } = useSiteText();
+import type { ThemeMode } from "@englishflow/design-tokens";
+const copy = useSiteCopy();
 const route = useRoute();
-const isHome = computed(() => route.path === "/");
-const homeGroups = [
-  {
-    title: "official.v1.common.footer.explore",
-    links: [
-      ["/method", "official.v1.common.nav.method"],
-      ["/courses", "official.v1.common.nav.courses"],
-      ["/pricing", "official.v1.common.nav.membership"],
-    ],
-  },
-  {
-    title: "official.v1.common.footer.support",
-    links: [
-      ["/help", "official.v1.common.nav.help"],
-      ["/status", "official.v1.common.footer.status"],
-      ["/help#contact", "official.v1.common.footer.contact"],
-    ],
-  },
-  {
-    title: "official.v1.common.footer.legal",
-    links: [
-      ["/terms", "official.v1.common.footer.terms"],
-      ["/privacy", "official.v1.common.footer.privacy"],
-      ["/compliance", "official.v1.common.footer.compliance"],
-    ],
-  },
-] as const;
-const innerGroups = [
-  {
-    title: "official.v1.common.footer.exploreLearning",
-    links: [["/courses", "official.v1.common.nav.courses"], ["/world", "official.v1.common.nav.world"], ["/method", "official.v1.common.nav.method"]],
-  },
-  {
-    title: "official.v1.common.footer.about",
-    links: [["/help", "official.v1.common.nav.help"], ["/about", "official.v1.common.footer.aboutLink"]],
-  },
-  {
-    title: "official.v1.common.footer.agreements",
-    links: [["/privacy", "official.v1.common.footer.privacy"], ["/terms", "official.v1.common.footer.terms"]],
-  },
-] as const;
-const homeMobileLinks = [
-  ["/courses", "official.v1.common.nav.courses"],
-  ["/method", "official.v1.common.nav.method"],
-  ["/pricing", "official.v1.common.nav.membership"],
-  ["/help", "official.v1.common.nav.help"],
-  ["/terms", "official.v1.common.footer.terms"],
-  ["/privacy", "official.v1.common.footer.privacy"],
-] as const;
-const innerMobileLinks = [
-  ["/courses", "official.v1.common.nav.courses"],
-  ["/method", "official.v1.common.nav.method"],
-  ["/help", "official.v1.common.nav.help"],
-  ["/privacy", "official.v1.common.footer.privacy"],
-  ["/terms", "official.v1.common.footer.terms"],
-  ["/compliance", "official.v1.common.footer.complianceLink"],
-] as const;
-const informationMobileLinks = [
-  ["/courses", "official.v1.common.nav.courses"],
-  ["/world", "official.v1.common.nav.world"],
-  ["/help", "official.v1.common.nav.help"],
-  ["/privacy", "official.v1.common.footer.privacy"],
-  ["/terms", "official.v1.common.footer.terms"],
-  ["/compliance", "official.v1.common.footer.complianceLink"],
-] as const;
-const isInformation = computed(() => isInformationPage(route.path));
-const groups = computed(() => isHome.value ? homeGroups : innerGroups);
-const mobileLinks = computed(() => isHome.value ? homeMobileLinks : isInformation.value ? informationMobileLinks : innerMobileLinks);
+const { officialThemeController } = useNuxtApp().$foundation;
+const appearance = ref(false);
+const theme = ref(officialThemeController.theme);
+const groups = computed(() => [
+  { title: copy.value.footer.learn, links: [
+    { path: "/courses", label: copy.value.nav.courses },
+    { path: "/method", label: copy.value.nav.method },
+    { path: "/download", label: copy.value.nav.devices },
+    { path: "/pricing", label: copy.value.nav.member },
+  ] },
+  { title: copy.value.footer.support, links: [
+    { path: "/help", label: copy.value.footer.helpCenter },
+    { path: "/announcements", label: copy.value.footer.announcements },
+    { path: "/about", label: copy.value.footer.about },
+  ] },
+  { title: copy.value.footer.legal, links: [
+    { path: "/terms", label: copy.value.footer.terms },
+    { path: "/privacy", label: copy.value.footer.privacy },
+    { path: "/minors", label: copy.value.footer.minors },
+    { path: "/compliance", label: copy.value.footer.compliance },
+  ] },
+]);
+const themes = computed<ReadonlyArray<{ value: ThemeMode; label: string }>>(() => [
+  { value: "system", label: copy.value.appearance.system },
+  { value: "light", label: copy.value.appearance.light },
+  { value: "dark", label: copy.value.appearance.dark },
+  { value: "high-contrast", label: copy.value.appearance.contrast },
+]);
+let stop: (() => void) | undefined;
+onMounted(() => { stop = officialThemeController.subscribe((state) => { theme.value = state.theme; }); });
+onBeforeUnmount(() => stop?.());
 </script>
 
 <template>
-  <footer class="v1-site-footer" :class="{ 'v1-site-footer--interior': !isHome, 'v1-site-footer--information': isInformation }">
-    <div class="v1-site-footer__inner">
-      <div class="v1-site-footer__main">
-        <div class="v1-site-footer__brand">
-          <SiteBrand variant="footer" />
-          <p lang="en">{{ t("official.v1.common.slogan") }}</p>
-        </div>
-        <nav
-          v-for="group in groups"
-          :key="group.title"
-          class="v1-site-footer__column"
-          :aria-label="t(group.title)"
-        >
-          <h2>{{ t(group.title) }}</h2>
-          <NuxtLink v-for="[path, label] in group.links" :key="path" :to="path" :aria-current="route.path === path ? 'page' : undefined">
-            {{ t(label) }}
-          </NuxtLink>
+  <footer class="footer" data-page-body>
+    <div class="wrap">
+      <div class="main">
+        <div class="about"><SiteBrand /><p>{{ copy.footer.audience }}</p></div>
+        <nav class="groups" :aria-label="copy.footer.label">
+          <div v-for="group in groups" :key="group.title">
+            <h2>{{ group.title }}</h2>
+            <ul><li v-for="link in group.links" :key="link.path"><NuxtLink :to="link.path" :aria-current="route.path === link.path ? 'page' : undefined">{{ link.label }}</NuxtLink></li></ul>
+          </div>
         </nav>
       </div>
-      <nav class="v1-site-footer__mobile-links" :aria-label="t('official.c5e0350877')">
-        <NuxtLink v-for="[path, label] in mobileLinks" :key="path" :to="path" :aria-current="route.path === path ? 'page' : undefined">
-          {{ t(label) }}
-        </NuxtLink>
-      </nav>
-      <div v-if="isHome" class="v1-site-footer__bottom">
-        <span class="v1-site-footer__copyright--desktop">{{ t("official.v1.common.footer.copyrightDesktop") }}</span>
-        <span class="v1-site-footer__copyright--mobile">{{ t("official.v1.common.footer.copyrightMobile") }}</span>
-        <NuxtLink to="/compliance">{{ t("official.v1.common.footer.publicInfo") }}</NuxtLink>
+      <div class="bottom">
+        <p>{{ copy.footer.copyright }}</p>
+        <p class="filing">{{ copy.footer.filing }}</p>
+        <button type="button" @click="appearance = true">{{ copy.footer.appearance }}</button>
       </div>
     </div>
+    <SiteModal :open="appearance" :title="copy.appearance.title" @close="appearance = false">
+      <fieldset class="themes">
+        <legend>{{ copy.appearance.note }}</legend>
+        <label v-for="option in themes" :key="option.value">
+          <input type="radio" name="site-theme" :value="option.value" :checked="theme === option.value" @change="officialThemeController.setTheme(option.value)" />
+          <span>{{ option.label }}</span>
+        </label>
+      </fieldset>
+    </SiteModal>
   </footer>
 </template>
+
+<style scoped>
+.footer { background: var(--site-soft); padding: 36px 0 20px; font-size: 14px; line-height: 22px; color: var(--site-muted); }
+.main { display: flex; justify-content: space-between; gap: 48px; }
+.about { display: grid; gap: 10px; align-content: start; }
+.groups { display: flex; gap: 96px; }
+.groups h2 { margin: 0; color: var(--site-ink); font-size: 14px; line-height: 22px; font-weight: 700; }
+.groups ul { margin: 0; padding: 0; list-style: none; }
+.groups a { display: inline-block; padding: 3px 0; }
+.groups li:first-child { margin-top: 3px; }
+.groups a:hover, .bottom button:hover { color: var(--site-brand); text-decoration: underline; text-underline-offset: 3px; }
+.groups a[aria-current] { color: var(--site-brand); }
+.bottom { display: flex; align-items: center; gap: 24px; margin-top: 21px; padding-top: 10px; border-top: 1px solid var(--site-line); }
+.filing { margin-left: auto; }
+.bottom button { min-height: 32px; padding: 4px 0; font-size: 14px; line-height: 22px; }
+.themes { margin: 0; padding: 0; border: 0; }
+.themes legend { margin-bottom: 8px; padding: 0; color: var(--site-muted); }
+.themes label { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--site-line); color: var(--site-ink); font-size: 16px; cursor: pointer; }
+.themes input { width: 20px; height: 20px; margin: 0; accent-color: var(--site-brand-fill); }
+@media (max-width: 900px) and (min-width: 768px) { .groups { gap: 48px; } }
+@media (max-width: 767px) {
+  .footer { padding: 28px 0 24px; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 18px; }
+  .about { gap: 18px; }
+  .groups { justify-content: space-between; gap: 16px; }
+  .groups a { padding: 4px 0; }
+  .groups li:first-child { margin-top: 4px; }
+  .bottom { display: block; margin-top: 14px; padding-top: 0; border-top: 0; }
+  .bottom button { min-height: 44px; }
+}
+</style>

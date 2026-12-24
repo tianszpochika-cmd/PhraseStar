@@ -13,7 +13,7 @@
 | `V2-B7-GW-003` | `services/api-gateway/src/`、`tests/b7/gateway-platform.test.mjs` | `/api/v1`、GET/HEAD-only 兼容路由、默认拒绝安全链、local profile 只读兼容、requestId/traceId、CORS、限流占位、JWT 预校验边界和错误映射已实现；无领域写入 |
 | `V2-B7-DATA-004` | `database/mysql/migrations/V0001–V0004`、`database/redis/keyspace.registry.json`、`tests/b7/data-observability.test.mjs` | schema ledger、幂等、Outbox、审计、Redis namespace/TTL 和静态安全验证已覆盖 |
 | `V2-B7-OBS-005` | `packages/telemetry/`、服务模板 OTel 配置、`tests/b7/data-observability.test.mjs` | requestId/traceId 关联、敏感字段拒绝、错误 envelope 和 Redis/迁移验证通过 |
-| `V2-B7-OFS-006` | `apps/official-site/pages/`、`components/`、`server/routes/`、`tests/b7/official-site.test.mjs` | 首页、课程、价格、下载、关于、合规、SEO/robots/sitemap、公开状态和受控登录深链已具备；不调用登录后学习 API |
+| `V2-B7-OFS-006` | `apps/official-site/pages/`、`components/`、`server/routes/`、`apps/official-site/tests/b13-official-site.test.mjs` | 首页、课程、价格、下载、关于、合规、SEO/robots/sitemap、公开状态和受控登录深链已具备；不调用登录后学习 API |
 | `V2-B7-FE-007` | `packages/i18n/`、`packages/design-tokens/`、四个应用的 `v2-foundation` 适配入口、`tests/b7/i18n-theme.test.mjs` | `zh-CN`、UI/content locale 分离、fallback/格式化/伪本地化、四主题、SSR no-flash、Vue Web/uni-app/Element Plus 适配已落地 |
 
 ## 已执行验证

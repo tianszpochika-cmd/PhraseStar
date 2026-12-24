@@ -76,7 +76,7 @@ test('official site consumes only the public projection and uses controlled, tok
 
   assert.match(projection, /normalizePublicProjectionResponse|PublicSkuProjection|PublicCampaignProjection/)
   assert.match(server, /publicProjectionPath|gatewayBaseUrl|memory-cache|empty-fallback/)
-  assert.match(pricing, /PublicSkuCard|pricingLink|intent: 'review'/)
+  assert.match(pricing, /<CatalogView kind="pricing"/)
   assert.doesNotMatch(`${projection}\n${server}\n${pricing}`, /createOrder|createPayment|createEntitlement|orderService|paymentService/i)
   assert.doesNotMatch(`${server}\n${pricing}`, /method\s*:\s*['"](?:POST|PUT|PATCH|DELETE)|paymentCallback|webhook/i)
   assert.match(links, /safePublicReturnTo|safePublicHref|allowedOrigins/)

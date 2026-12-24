@@ -1,6 +1,8 @@
 # Changelog
 
-- 2026-12-24　四端界面设计定稿，见[设计定稿基线](docs/06-design/design-baseline-2026-12-24.md)。官网代码尚未修改。
+- 2026-12-24　官网按[定稿](docs/06-design/design-baseline-2026-12-24.md#官网定稿要点)改造。重写全部页面、文案和颜色，移除旧组件、样式与 `figma-v1` 素材，`/world` 转到 `/method`。另外三端共用的色板改名为 `packages/design-tokens/src/palette.ts`，颜色不变。中文字体改为 184 KB 子集，产品图共约 150 KB。补上读取失败后重试的进度提示和键盘焦点，页头点击区补足 44px。新增文案字体覆盖和三种主题的对比度测试，两个旧浏览器脚本合并为 `site-regression.cjs`。只用模拟公开数据检查过。
+
+- 2026-12-24　四端界面设计定稿，见[设计定稿基线](docs/06-design/design-baseline-2026-12-24.md)。
 
 - [ADR-0032] 2026-12-24　确认首发只做词汇、语法、阅读和复习，定级改为做完再解释，仓库改为私有，首发前备好两周内容。同步更新范围、路线图、业务链、验收标准和[首发内容准备](docs/04-content/first-release-content-plan.md)，精简 AGENTS、README 和贡献指南。代码尚未修改。
 

@@ -1,6 +1,5 @@
 import { createI18n } from "@englishflow/i18n";
 import { createNuxtI18nAdapter } from "@englishflow/i18n/adapters";
-import { officialWebsiteMessages } from "@englishflow/i18n/official-site";
 import {
   createThemeController,
   type ThemeMode,
@@ -28,10 +27,10 @@ export function createOfficialFoundation(
         },
       }
     : undefined;
+  // Locale state and persistence only. Copy comes from useSiteCopy().
   const officialI18n = createI18n({
     locale,
     contentLocale: "en-US",
-    messages: officialWebsiteMessages,
   });
   const officialI18nAdapter = createNuxtI18nAdapter(officialI18n, {
     localeStorage: browserStorage,
