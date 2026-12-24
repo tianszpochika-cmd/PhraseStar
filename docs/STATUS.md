@@ -17,12 +17,18 @@
 
 ## 下一步
 
-按顺序做，完成一项就更新本页。
+**开发**，按顺序做，完成一项就更新本页：
 
 1. **官网代码按定稿修改。** 页面、路由和文件的对应关系见[设计定稿基线](06-design/design-baseline-2026-12-24.md#对应代码)。完成标准：桌面和手机逐页与 Figma 对照，官网测试和类型检查通过。
-2. **第四步 C：处理剩余 15 个场景。** 清单、阻塞原因和完成标准见[剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md)。
-3. **第五步：完整复测。** 在同一提交上重跑 90 个场景，部署到独立测试环境，由团队走一遍验收清单。
-4. **人工验收，然后小范围试学。**
+2. **定级改为做完再解释。** 途中只显示已保存和进度，完成后在结果页逐题讲解，学员 Web 和移动端一致（R1-021，[ADR-0032](10-decisions/0032-first-release-scope.md)）。
+   - 途中的对错文案在 `apps/learner-web/src/pages/AssessmentPage.vue`、`apps/mobile/src/pages/assessment/assessment.vue` 和 `packages/i18n/src/mobile-experience.ts`。
+   - 作答接口目前逐题返回 `outcome` 和 `explanation`（assessment-service 的 `P1PlacementJdbcController`）。改为完成后随报告返回，先改契约，再改服务和两端页面。
+3. **核对首发入口。** 听力、口语、写作、游戏、考试训练、会员和支付的入口关闭或如实说明，范围见 [mvp-scope](../requirements/mvp-scope.md)。
+4. **第四步 C：处理剩余 15 个场景。** 见[剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md)。
+5. **第五步：完整复测。** 在同一提交上重跑 90 个场景，部署到独立测试环境，由团队走一遍验收清单。
+6. **人工验收，然后小范围试学。**
+
+**内容**，与开发同时进行：备好两周的学习内容和正式定级题，见[首发内容准备](04-content/first-release-content-plan.md)。没有内容不能开始试学。
 
 ## 已知限制
 
@@ -31,16 +37,16 @@
 - 错题的 1 天和 7 天复测时间只在 assessment-service 计算，未找到提醒学员的实现。
 - 原生真机、读屏、自然跨日和全量负载未测。
 
-## 待项目负责人决定
+## 等项目负责人处理
 
-开发者和 Agent 不要自行选择。有结论后写入对应文档，并从本表删除该行。
+首发范围、定级反馈和仓库可见性已于 2026-12-24 决定，见 [ADR-0032](10-decisions/0032-first-release-scope.md)。下面几件需要项目负责人本人处理，完成后从本表删除。
 
-| 事项 | 影响 |
+| 事项 | 怎么做 |
 |---|---|
-| 首发是否只做词汇、语法、阅读和复习 | [mvp-scope](../requirements/mvp-scope.md) 仍把听力、口语、写作和小火车列为首发必交，与现状不一致 |
-| 定级逐题显示对错，还是做完再解释（DEC-04） | 影响验收的第一条流程，见[决策清单](06-design/v2-980plus/redesign/revision-notes.md#dec-04) |
-| 仓库是否保持公开 | 影响源码和内部文档的可见范围 |
-| 内容供给与备案排期 | 尚无负责人和进度记录。官网条款正文和备案信息也在等这一项 |
+| 把 GitHub 仓库改为私有 | 仓库 Settings 最下方更改可见范围。改完确认 CI 仍能运行 |
+| 确认线上服务器在哪里 | 向服务器商确认 SJC 环境的机房位置，结果会影响 ICP 备案 |
+| 指定内容负责人和审核人 | 见[首发内容准备](04-content/first-release-content-plan.md) |
+| 指定备案负责人 | 按[深圳上线执行清单](08-compliance/shenzhen-launch-execution-checklist.md)询问云服务商。官网条款正文和备案信息也由此补齐 |
 
 ## 部署
 

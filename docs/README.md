@@ -16,7 +16,7 @@
 | 界面设计变更 | [设计定稿基线](06-design/design-baseline-2026-12-24.md) | 改 Figma，并在变更记录加一行 |
 | 测试结果 | [剩余场景清单](takeover/qa4c-remaining-scenarios-2026-12-24.md)，新一轮测试在 [takeover/](takeover/README.md) 建一份 | 写明提交、范围和未测项 |
 | 业务规则、功能范围 | [v2-980plus/](06-design/v2-980plus/README.md) | 先改规则，再改代码 |
-| 架构或技术选型 | [10-decisions/](10-decisions/README.md) | 新增 ADR |
+| 产品范围、架构或技术选型的决定 | [10-decisions/](10-decisions/README.md) | 新增 ADR |
 | 接口、事件 | `packages/contracts/` 与 [05-api/](05-api/README.md) | 先改契约，再改代码 |
 | 启动、部署、排障 | [07-operations/](07-operations/README.md) | 直接改原手册 |
 | 每次改动的摘要 | [CHANGELOG](../CHANGELOG.md) | 顶部加一条，写结果和限制 |
