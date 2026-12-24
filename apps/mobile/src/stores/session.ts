@@ -74,6 +74,7 @@ export const useSessionStore = defineStore('session', () => {
   let restorePromise: Promise<void> | null = null
   let refreshPromise: Promise<boolean> | null = null
   let refreshFailureStatus: number | null = null
+  let refreshInterrupted = false
   let refreshExpirySerial = 0
   let pendingAuthExpiryId: number | null = null
   let lastMintedAuthExpiryId: number | null = null
@@ -148,7 +149,7 @@ export const useSessionStore = defineStore('session', () => {
         }
         if (!restoredSession && (isNativeAppRuntime() ? Boolean(refreshToken.value) : hasMobileSessionHint())) restoredSession = await refreshSilently()
         if (epoch !== authEpoch) return
-        if (!restoredSession) { clear(); return }
+        if (!restoredSession) { clear(); if (refreshInterrupted && !isNativeAppRuntime()) markMobileSessionHint(); return }
         if (!verifiedSubject.value) {
           const snapshot = await adapter().getPermissions()
           if (epoch !== authEpoch) return
@@ -252,6 +253,7 @@ export const useSessionStore = defineStore('session', () => {
     if (refreshPromise) return refreshPromise
     refreshPromise = (async () => {
       refreshFailureStatus = null
+      refreshInterrupted = false
       const epoch = authEpoch
       const verifiedSubjectAtRefresh = verifiedSubject.value
       const native = isNativeAppRuntime()
@@ -274,10 +276,14 @@ export const useSessionStore = defineStore('session', () => {
         return true
       } catch (error) {
         if (epoch !== authEpoch) return false
-        const failureStatus = typeof (error as { status?: unknown } | null)?.status === 'number' ? (error as { status: number }).status : 0
+        const hasStatus = typeof (error as { status?: unknown } | null)?.status === 'number'
+        const failureStatus = hasStatus ? (error as { status: number }).status : 0
         refreshFailureStatus = failureStatus
         if (failureStatus === 401 || failureStatus === 403) refreshExpirySerial += 1
         clear()
+        // No reply, or a reload that cut the request off: only IAM can say the session is over.
+        refreshInterrupted = hasStatus && (failureStatus === 0 || failureStatus >= 500)
+        if (refreshInterrupted && !native) markMobileSessionHint()
         lastError.value = error instanceof Error ? error.message : 'SESSION_EXPIRED'
         return false
       } finally { refreshPromise = null }

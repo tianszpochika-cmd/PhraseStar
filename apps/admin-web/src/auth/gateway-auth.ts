@@ -1,3 +1,4 @@
+import { refreshWithReplay } from '@englishflow/api-client'
 import { AdminApiError, type AdminApiClient } from '../api/client'
 import { adminT } from '../platform/admin-i18n'
 import { safeInternalReturnTo } from '../platform/gateway'
@@ -97,12 +98,12 @@ export function createGatewayAdminAuthAdapter(options: { client: AdminApiClient;
       catch (error) { if (error instanceof AdminApiError && (error.status === 401 || error.status === 404)) return null; throw error }
     },
     async refresh(input) {
-      return parsePair(await options.iamClient.request('/auth/token/refresh', {
+      return parsePair(await refreshWithReplay((key) => options.iamClient.request('/auth/token/refresh', {
         method: 'POST',
         body: input?.refreshToken ? { refreshToken: input.refreshToken } : undefined,
-        headers: { 'Idempotency-Key': authIdempotencyKey('refresh') },
+        headers: { 'Idempotency-Key': key },
         skipAuthRetry: true,
-      }))
+      }), { newKey: () => authIdempotencyKey('refresh'), statusOf: (error) => error instanceof AdminApiError ? error.status : 0 }))
     },
     async getPermissions() {
       try { return parseSnapshot(await options.client.request('/iam/permissions', { skipAuthRetry: true })) }

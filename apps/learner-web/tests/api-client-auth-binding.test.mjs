@@ -319,6 +319,7 @@ function loadActualLearnerRuntime(fetchImpl) {
     throw new Error(`unexpected client dependency: ${name}`)
   })
   const gatewayAuthModule = compileTypeScript('src/auth/gateway-auth.ts', name => {
+    if (name === '@englishflow/api-client') return { refreshWithReplay: (send, { newKey }) => send(newKey()) }
     if (name === '../api/client') return clientModule
     if (name === '../platform/gateway') return platformModule
     throw new Error(`unexpected gateway-auth dependency: ${name}`)

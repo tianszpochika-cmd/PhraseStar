@@ -29,6 +29,11 @@ function markAdminSessionHint(): void {
   } catch { /* ignore */ }
 }
 
+/** No reply, or a reload that cut the request off: only IAM can say the session is over, and the cookie is still valid. */
+function interrupted(error: unknown): boolean {
+  return error instanceof AdminApiError ? error.status >= 500 : error instanceof TypeError
+}
+
 function clearAdminSessionHint(): void {
   try {
     if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(ADMIN_SESSION_HINT_KEY)
@@ -155,6 +160,7 @@ export const useAdminStore = defineStore('admin-session', {
       if (!this.isAuthGenerationCurrent(generation)) return
       const message = error instanceof Error ? error.message : 'SESSION_EXPIRED'
       this.clear()
+      if (interrupted(error)) markAdminSessionHint()
       this.lastExpiredGeneration = generation
       this.lastError = message
       this.status = 'unauthenticated'

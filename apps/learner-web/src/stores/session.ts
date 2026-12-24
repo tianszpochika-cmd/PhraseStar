@@ -26,6 +26,11 @@ function markSessionHint(): void {
   } catch { /* storage is best-effort; cookies remain authoritative */ }
 }
 
+/** No reply, or a reload that cut the request off: only IAM can say the session is over, and the cookie is still valid. */
+function interrupted(error: unknown): boolean {
+  return error instanceof ApiError ? error.status >= 500 : error instanceof TypeError
+}
+
 function clearSessionHint(): void {
   try {
     if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(SESSION_HINT_KEY)
@@ -211,6 +216,7 @@ export const useSessionStore = defineStore('session', () => {
           return
         }
         clear()
+        if (interrupted(error)) markSessionHint()
         status.value = 'unauthenticated'
         if (error instanceof ApiError && (error.status === 401 || error.status === 404)) return
         lastError.value = error instanceof Error ? error.message : 'RESTORE_FAILED'
@@ -337,6 +343,7 @@ export const useSessionStore = defineStore('session', () => {
         authErrorCode.value = 'SESSION_EXPIRED'
         if (clearOnFailure) {
           clear()
+          if (interrupted(error)) markSessionHint()
           status.value = 'unauthenticated'
         } else if (accessToken.value) {
           // Keep the still-valid access token so onboarding can show the error

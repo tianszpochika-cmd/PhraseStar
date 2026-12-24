@@ -58,6 +58,7 @@ function environment() {
     '../platform/gateway': gateway,
   })
   const auth = load('src/auth/gateway-auth.ts', {
+    '@englishflow/api-client': { refreshWithReplay: (send, { newKey }) => send(newKey()) },
     '../api/client': api,
     '../platform/gateway': gateway,
     '../platform/uni-runtime': platform,

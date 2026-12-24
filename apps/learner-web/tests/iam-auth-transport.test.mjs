@@ -72,6 +72,7 @@ test('password posts use IAM TLS and domain reads stay on the Gateway', async ()
     },
   })
   const auth = loadCjs('src/auth/gateway-auth.ts', {
+    '@englishflow/api-client': { refreshWithReplay: (send, { newKey }) => send(newKey()) },
     '../api/client': client,
     '../platform/gateway': gateway,
   })
@@ -125,7 +126,7 @@ test('registration retries one lost reply with the same intent and never retries
     '../platform/gateway': gateway,
     '../auth/access-token': { getInMemoryAccessToken: () => null, getInMemoryAuthSnapshot: () => null },
   })
-  const auth = loadCjs('src/auth/gateway-auth.ts', { '../api/client': client, '../platform/gateway': gateway })
+  const auth = loadCjs('src/auth/gateway-auth.ts', { '@englishflow/api-client': { refreshWithReplay: (send, { newKey }) => send(newKey()) }, '../api/client': client, '../platform/gateway': gateway })
   const keys = []
   const adapter = auth.createGatewayAuthAdapter({
     baseUrl: gateway.getGatewayBaseUrl({}), iamAuthBaseUrl: gateway.getIamAuthBaseUrl({}),
