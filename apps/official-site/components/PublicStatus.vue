@@ -1,50 +1,37 @@
 <script setup lang="ts">
 import { getPublicStateMeta } from "~/utils/public-state.mjs";
-import type { PublicFacetStatus } from "~/utils/public-projection";
-const props = withDefaults(defineProps<{
-    state?: string;
-    facet?: PublicFacetStatus;
-    title?: string;
-    message?: string;
-    actionLabel?: string;
-    actionHref?: string;
-  }>(), { state: "error" }),
-  emit = defineEmits<{ retry: [] }>(),
-  { t } = useSiteText();
-const resolvedState = computed(() => props.facet?.state ?? props.state);
-const meta = computed(() => getPublicStateMeta(resolvedState.value));
-const copy = computed(
-  () =>
-    (
-      ({
-        loading: ["official.c57bf3b88b", "official.c1ac5d662c"],
-        empty: ["official.c010e9c193", "official.c409ded177"],
-        permission: ["official.c37e341174", "official.c7a5e9ffa3"],
-        recovery: ["official.ce3ebe23fc", "official.ca0731eec0"],
-        maintenance: ["official.c84439c7d5", "official.c7a5e9ffa3"],
-      }) as Record<string, string[]>
-    )[resolvedState.value] || ["official.c0b1bd656f", "official.c60ab49ecc"],
-);
+/** Reading state of published facts. Never presents a failed read as an empty catalogue. */
+const props = withDefaults(defineProps<{ state?: string; title?: string; message?: string; onRetry?: () => unknown }>(), { state: "error" });
+const copy = useSiteCopy();
+const root = ref<HTMLElement>();
+const busy = ref(false);
+const shown = computed(() => busy.value ? "loading" : props.state);
+const meta = computed(() => getPublicStateMeta(shown.value));
+const text = computed(() => {
+  if (shown.value === "loading") return { title: copy.value.state.loading, message: "" };
+  if (props.state === "permission") return { title: copy.value.state.permissionTitle, message: copy.value.state.permissionNote };
+  if (props.state === "maintenance") return { title: copy.value.state.maintenanceTitle, message: copy.value.state.maintenanceNote };
+  return { title: props.title ?? "", message: props.message ?? "" };
+});
+const canRetry = computed(() => Boolean(props.onRetry) && !["empty", "loading"].includes(shown.value));
+/** The button goes away while reading, so focus moves to the surrounding region first. */
+async function retry() {
+  root.value?.closest<HTMLElement>("[tabindex='-1']")?.focus({ preventScroll: true });
+  busy.value = true;
+  try { await props.onRetry?.(); } finally { busy.value = false; }
+}
 </script>
 <template>
-  <section
-    class="public-status empty-state v1-public-status"
-    :data-state="resolvedState"
-    :role="meta.role"
-    aria-live="polite"
-  >
-    <SiteIcon :name="resolvedState === 'loading' ? 'clock' : 'info'" />
-    <h2>{{ title || t(copy[0]!) }}</h2>
-    <p>{{ message || t(copy[1]!) }}</p>
-    <NuxtLink v-if="actionHref" class="btn btn-outline" :to="actionHref">{{
-      actionLabel || t("official.c2ced402df")
-    }}</NuxtLink
-    ><button
-      v-else-if="!['empty', 'loading'].includes(resolvedState)"
-      class="btn btn-outline"
-      @click="emit('retry')"
-    >
-      {{ t("official.c5982c44c1") }}<SiteIcon name="repeat" />
-    </button>
-  </section>
+  <div ref="root" class="status" :data-state="shown" :role="meta.role" aria-live="polite">
+    <SiteIcon name="info" :size="20" />
+    <p><strong v-if="text.title">{{ text.title }}</strong> <span v-if="text.message">{{ text.message }}</span></p>
+    <button v-if="canRetry" type="button" class="link" @click="retry">{{ copy.state.retry }}<SiteIcon name="retry" /></button>
+  </div>
 </template>
+<style scoped>
+.status { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 60px; padding: 8px 20px; border-radius: 16px; background: var(--site-soft); color: var(--site-muted); }
+.status > .icon { flex: none; color: var(--site-brand); }
+p { flex: 1 1 220px; color: inherit; }
+strong { color: var(--site-ink); }
+:root[data-theme="high-contrast"] .status { border: 1px solid var(--site-line); }
+</style>

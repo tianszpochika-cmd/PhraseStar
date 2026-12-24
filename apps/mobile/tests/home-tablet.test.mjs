@@ -20,8 +20,8 @@ function load(relativePath, modules = {}) {
 }
 
 const tablet = load('src/domain/home-tablet.ts')
-const palette = load('../../packages/design-tokens/src/official-site.ts')
-const tokens = load('../../packages/design-tokens/src/mobile.ts', { './official-site': palette })
+const palette = load('../../packages/design-tokens/src/palette.ts')
+const tokens = load('../../packages/design-tokens/src/mobile.ts', { './palette': palette })
 const page = fs.readFileSync(path.join(appRoot, 'src/pages/home/home.vue'), 'utf8')
 const nav = fs.readFileSync(path.join(appRoot, 'src/pages/home/HomeTabletNav.vue'), 'utf8')
 

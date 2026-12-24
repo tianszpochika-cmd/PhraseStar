@@ -57,7 +57,6 @@ test("entry configuration rejects credentials, executable URLs and embedded quer
 test("R1-001 sitemap includes honest pricing/download pages and six learning descriptions", () => {
   assert.equal(new Set(publicRoutes).size, publicRoutes.length);
   for (const route of [
-    "/world",
     "/help",
     "/method",
     "/start",
@@ -67,6 +66,6 @@ test("R1-001 sitemap includes honest pricing/download pages and six learning des
     "/download",
   ])
     assert.ok(publicRoutes.includes(route));
-  for (const route of ["/login", "/register"])
+  for (const route of ["/world", "/login", "/register"])
     assert.ok(!publicRoutes.includes(route));
 });

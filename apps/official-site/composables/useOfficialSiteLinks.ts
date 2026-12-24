@@ -12,7 +12,7 @@ export function useOfficialSiteLinks() {
     useNuxtApp().$foundation;
   const route = useRoute();
   const config = useRuntimeConfig();
-  const { locale } = useSiteText();
+  const locale = useSiteLocale();
   const entryTheme = ref(officialThemeController.theme);
   let stopTheme: (() => void) | undefined;
   onMounted(() => {

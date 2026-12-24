@@ -11,7 +11,7 @@
 | 管理后台 | [R5 · 平台管理 · 首次体验](https://www.figma.com/design/6MFznMfdS9RvkmZ1GCateA/?node-id=1135-108) | 242 | 定稿 |
 | 官网 | [定稿 · 桌面](https://www.figma.com/design/UdONc7ziqIJAiUDSQRyDG2/?node-id=417-3575)、[定稿 · 手机](https://www.figma.com/design/UdONc7ziqIJAiUDSQRyDG2/?node-id=417-3576)、[说明与元件](https://www.figma.com/design/UdONc7ziqIJAiUDSQRyDG2/?node-id=417-3598) | 28 + 29 | 定稿 |
 
-官网代码目前仍是 R5 的实现，尚未按定稿修改。
+官网代码已于 2026-12-24 按定稿改造。
 
 ## 使用规则
 
@@ -29,26 +29,29 @@
 - 字级：桌面 56 / 40 / 32 / 20 / 16 / 14，手机 36 / 28 / 24 / 18 / 16 / 14。文字样式在 Figma 的「官网」分组。
 - 听力、口语、写作只作示例，不写成已开放。
 - 错题只写「收进错题本、换一句再练」，词汇写「到期回到今日任务」。assessment-service 会计算错题的 1 天和 7 天复测时间，但新服务中没有找到用它提醒学员的代码，接通前官网不作承诺。
-- 未单独画平板、深色模式和英文版。
+- 未单独画平板、深色模式和英文版。代码按同一套颜色角色推出深色和高对比，平板沿用桌面布局并收窄，英文回退中文。
+- 代码比设计稿多两处：页脚的「外观」用来切换浅色、深色、跟随系统和高对比；公开信息读取失败时显示一行提示和「再试一次」。
 
 ### 对应代码
 
 | 设计 | 路由 | 文件（`apps/official-site/`） |
 |---|---|---|
-| 导航、页脚 | 全站 | `components/` 的站点头尾 |
-| 01、01a 至 01e | `/` | `pages/index.vue`、`components/v1/home/` |
-| 02 | `/courses` | `pages/courses/index.vue` |
-| 03、03a、03b、04、04a、04b | `/courses/:id` | `pages/courses/[id].vue` |
+| 导航、页脚、12 菜单 | 全站 | `layouts/default.vue`、`components/SiteHeader.vue`、`SiteFooter.vue` |
+| 01、01a 至 01e | `/` | `pages/index.vue`、`components/TrialCard.vue` |
+| 02 | `/courses` | `pages/courses/index.vue`、`components/CourseGroup.vue` |
+| 03、03a、03b、04、04a、04b | `/courses/:id` | `pages/courses/[id].vue`、`utils/directions.ts` |
 | 05 | `/method` | `pages/method.vue` |
 | 06 | `/download` | `pages/download.vue` |
 | 07、07a 至 07c | `/start` | `pages/start.vue` |
 | 08 | `/pricing` | `pages/pricing.vue` |
 | 09 | `/help` | `pages/help.vue` |
-| 10、10a 至 10c | `/privacy`、`/terms`、`/minors`、`/compliance` | 同名页面 |
+| 10、10a 至 10c | `/privacy`、`/terms`、`/minors`、`/compliance` | 同名页面、`components/LegalPage.vue` |
 | 11 | 错误页 | `error.vue` |
 | 13、14 | `/about`、`/announcements` | 同名页面 |
 
-`/world` 和 `/status` 已不在定稿的导航和页脚中，开发时再决定保留还是下线。
+文案集中在 `packages/i18n/src/official-site.ts`，颜色在 `packages/design-tokens/src/official-site.css`。
+
+`/world` 已下线并转到 `/method`。`/status` 保留地址，不放进导航和页脚。
 
 ### 上线前补齐
 
@@ -70,3 +73,4 @@
 |---|---|---|
 | 2026-12-24 | 三端 | R5 定稿 |
 | 2026-12-24 | 官网 | 由 R6 候选精修后定稿，补齐课程详情、条款、关于、公告和交互状态 |
+| 2026-12-24 | 官网 | 代码按定稿改造，下线 `/world` |

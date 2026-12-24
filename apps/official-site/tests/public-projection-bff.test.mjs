@@ -33,7 +33,7 @@ function loadTypeScript(source, globals = {}) {
     computed,
     watch,
     onBeforeUnmount: () => {},
-    useSiteText: () => ({ locale: defaultUiLocale }),
+    useSiteLocale: () => defaultUiLocale,
     useId: () => `test-${++nextInstanceId}`,
     ...globals,
   });
@@ -400,7 +400,7 @@ test("public projection follows UI locale and ignores older in-flight responses"
       if (name === "~/utils/public-projection") return projection;
       throw new Error(`Unexpected import: ${name}`);
     },
-    useSiteText: () => ({ locale: uiLocale }),
+    useSiteLocale: () => uiLocale,
   });
   const page = composable.usePublicProjection("locale");
   const oldEnglish = page.load();

@@ -122,7 +122,7 @@ flowchart LR
 | `V2-B7-GW-003` | 代码完成 | `services/api-gateway/src/`、`tests/b7/gateway-platform.test.mjs`；legacy 兼容仅 GET/HEAD，默认 deny，local profile 只读放行 | JWT/JWKS、服务侧 PEP/RBAC 属于 B8；真实 Gateway 运行态待测试 |
 | `V2-B7-DATA-004` | 代码完成 | `database/mysql/migrations/V0001–V0004`、Redis keyspace、`tests/b7/data-observability.test.mjs` | 真实 MySQL/Redis/Kafka 故障注入待测试 |
 | `V2-B7-OBS-005` | 代码完成 | `packages/telemetry/`、服务模板 OTel 配置、数据观测测试 | OTel collector/跨进程 trace 运行态待测试 |
-| `V2-B7-OFS-006` | 代码完成 | `apps/official-site/`、`tests/b7/official-site.test.mjs` | 真实 CDN/公开数据投影由 B9/部署阶段完成 |
+| `V2-B7-OFS-006` | 代码完成 | `apps/official-site/`、`apps/official-site/tests/b13-official-site.test.mjs` | 真实 CDN/公开数据投影由 B9/部署阶段完成 |
 | `V2-B7-FE-007` | 代码完成 | `packages/i18n/`、`packages/design-tokens/`、四端 `v2-foundation` 适配入口、i18n/theme 测试 | 浏览器 hydration、真机主题/locale 回归待测试 |
 
 完整交接证据见 [`docs/07-operations/b7-validation.md`](../../docs/07-operations/b7-validation.md)。

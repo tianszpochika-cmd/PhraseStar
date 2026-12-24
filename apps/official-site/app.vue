@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { renderOfficialSiteTokenStyle } from "~/utils/design-system";
-import { renderOfficialPalette } from "@englishflow/design-tokens/official-site";
-import { renderOfficialSiteV1Theme } from "@englishflow/design-tokens/official-site-v1";
 import {
   resolvePublicThemeMode,
   resolvePublicUiLocale,
@@ -9,7 +7,7 @@ import {
 const { officialI18nAdapter, officialThemeController, officialThemeAdapter } =
   useNuxtApp().$foundation;
 const route = useRoute(),
-  { locale } = useSiteText();
+  locale = useSiteLocale();
 const localeCookie = useCookie("yx.public.locale", { sameSite: "lax" }),
   themeCookie = useCookie("yx.public.theme", { sameSite: "lax" });
 const unsubLocale = officialI18nAdapter.subscribe((next) => {
@@ -54,7 +52,7 @@ useHead({
   style: [
     {
       id: "englishflow-official-site-tokens",
-      textContent: `:root{${renderOfficialSiteTokenStyle()};${renderOfficialPalette()}}${renderOfficialSiteV1Theme()}`,
+      textContent: `:root{${renderOfficialSiteTokenStyle()}}`,
     },
   ],
   script: [

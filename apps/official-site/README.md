@@ -1,8 +1,8 @@
 # 语学星官方网站
 
-官网使用 Vue 3、TypeScript 与 Nuxt SSR。现有 sitemap 列出 21 个公开地址。
+官网使用 Vue 3、TypeScript 与 Nuxt SSR。sitemap 列出 20 个公开地址。
 
-**界面以 2026-12-24 的[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md#官网定稿要点)为准，代码尚未按它修改。** 当前代码是 2026-11-02 的 V1 设计加上 R5 的调整，改版时按基线中的“对应代码”表逐页替换。本地测试通过不代表真实服务联调或部署完成。
+**界面以 2026-12-24 的[设计定稿基线](../../docs/06-design/design-baseline-2026-12-24.md#官网定稿要点)为准，代码已按它改造。** 页面与文件的对应关系见基线中的“对应代码”表。本地测试通过不代表真实服务联调或部署完成。
 
 ## 本地启动和验证
 
@@ -23,7 +23,13 @@ R1 的 11 个原始公开地址及注册跳转还可使用下面的运行时检�
 pnpm --filter @englishflow/official-site exec node --import ../../scripts/dev/register-typescript.mjs --test tests/r1-001.test.mjs
 ```
 
-另可在已启动的受控官网上运行 `node apps/official-site/tests/browser/official-v1-regression.cjs`。该浏览器回归使用公开投影与剪贴板夹具；截图和记录默认写入 `.runtime/official-site-browser/`，不进入 Git。
+改动界面后，在已启动的官网上运行浏览器回归。它检查全部页面在四种宽度和三种主题下的排版，以及试学、菜单、时长、帮助、外观和失败重试：
+
+```sh
+OFFICIAL_SITE_SCREENSHOTS=.runtime/official-site-browser node apps/official-site/tests/browser/site-regression.cjs
+```
+
+截图只写到指定目录，不进入 Git。
 
 ## 公开页面与边界
 
@@ -31,7 +37,7 @@ pnpm --filter @englishflow/official-site exec node --import ../../scripts/dev/re
 | --- | --- |
 | `/` | 首页、无需登录的练习示例和 FAQ |
 | `/courses`、`/courses/:id` | 六个学习方向介绍，以及来自公开投影的已发布课程；未知方向返回 404，方向介绍不是课程详情 API |
-| `/world`、`/method` | 本地互动预览和学习方式介绍 |
+| `/method` | 学习方式介绍。旧地址 `/world` 转到这里 |
 | `/start` | 学习端注册/登录入口与公开示例 |
 | `/pricing`、`/download` | 独立公开信息页；按服务端发布状态只读展示价格或渠道说明，不创建订单、支付或安装包动作 |
 | `/help`、`/about`、`/announcements`、`/status` | 帮助、产品说明、公开公告和服务动态说明 |
@@ -58,9 +64,10 @@ pnpm --filter @englishflow/official-site exec node --import ../../scripts/dev/re
 
 `robots.txt` 与 `sitemap.xml` 由服务端按运行时 `NUXT_PUBLIC_SITE_URL` 生成，与页面 canonical 使用同一配置；生产构建不预渲染这两个地址。
 
-## 共享基础与设计素材
+## 文案、颜色和素材
 
-- 官网专用语义 Token 位于 `packages/design-tokens/src/official-site-v1.ts`，支持浅色、深色、跟随系统及高对比；保留原共享 Token 对其他三端的效果。
-- 文案通过 `packages/i18n` 聚合；当前完整 UI 为中文，English 为不完整预览并回退中文，UI locale 与学习内容语言分开。文案以定稿为准。
-- `public/figma-v1/` 保存 V1 素材、来源与哈希清单，以及含许可文件的字体。静态字形优先使用子集，未覆盖中文按需回退同款完整字体；是否请求完整字体须以实际网络验证为准。
-- `@englishflow/performance` 保留 Ultra / High / Medium / Performance 四级，按设备能力初始分档，并遵循系统减少动态效果与已保存画质偏好；运行中帧率/内存压力触发的逐级降档当前未接入，真实低配设备尚未验收。
+- 文案全部在 `packages/i18n/src/official-site.ts`，页面里不写中文。其他界面语言目前回退中文，界面语言与学习内容语言分开。
+- 颜色全部在 `packages/design-tokens/src/official-site.css`（`--site-*`），包含浅色、深色和高对比，页面里不写色值。
+- **改过文案后要重建中文字体**，否则新增的字会用系统字体：`python3 apps/official-site/assets/fonts-source/build.py`（需要 `pip install fonttools brotli`）。漏掉时 `test:website` 会报出缺哪些字。后台发布的课程名等内容不在子集内，缺字时使用系统字体。
+- `public/product/` 是从学习 Web 和移动端定稿截取的产品图，图中数据是示例。产品界面改版后需重新截取。
+- `@englishflow/performance` 提供四级画质，按设备能力选初始档，并遵循系统的减少动态效果和已保存的偏好。运行中自动降档未接入，低配真机未验收。

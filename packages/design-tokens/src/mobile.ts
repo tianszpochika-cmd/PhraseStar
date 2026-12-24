@@ -1,4 +1,4 @@
-import { officialSitePalette as palette } from './official-site'
+import { sharedPalette as palette } from './palette'
 import type { ResolvedTheme } from './index'
 
 /** Mobile semantic roles share the approved official-site palette. */

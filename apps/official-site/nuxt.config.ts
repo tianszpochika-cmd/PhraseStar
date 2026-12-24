@@ -19,12 +19,11 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
   css: [
-    "@englishflow/design-tokens/r5.css",
+    "@englishflow/design-tokens/official-site.css",
     "~/assets/css/main.css",
-    "~/assets/css/world.css",
-    "~/assets/css/production.css",
-    "~/assets/css/figma-v1.css",
   ],
+  // The interactive world left the site with the 2026-12-24 design. Old links land on the method page.
+  routeRules: { "/world": { redirect: { to: "/method", statusCode: 301 } } },
   runtimeConfig: {
     gatewayInternalBaseUrl,
     public: {
@@ -48,7 +47,11 @@ export default defineNuxtConfig({
         },
         { name: "format-detection", content: "telephone=no" },
       ],
-      link: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+      link: [
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "preload", href: "/fonts/Inter-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
+        { rel: "preload", href: "/fonts/NotoSansSC-site.woff2", as: "font", type: "font/woff2", crossorigin: "" },
+      ],
     },
   },
 });
