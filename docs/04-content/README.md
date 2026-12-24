@@ -4,6 +4,7 @@
 
 ## 文档清单
 
+- [first-release-content-plan.md](first-release-content-plan.md)：**首发内容准备**，两周内容的要求、角色和完成标准。
 - [content-model.md](content-model.md)：内容对象模型与字段定义。
 - [curriculum-framework.md](curriculum-framework.md)：课程框架与分级体系。
 - [content-qa.md](content-qa.md)：内容质量校验规则。

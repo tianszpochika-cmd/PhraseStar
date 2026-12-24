@@ -50,7 +50,7 @@ L1 共 17 卡，R1 迭代列车见下节。
 | R1-018 | BC-013 | 前端切 P1 新口（`POST /placement/sessions`，替换 B25 旧调用） | 10 道密封题干，无答案物 → owner: learner-web/mobile；依赖：R1-017 |
 | R1-019 | BC-019 | B25 写口下线（网关路由摘除，只读保留） | 旧会话可读，新开 404 → owner: api-gateway；依赖：R1-018 |
 | R1-020 | BC-014 | 逐题作答 checkpoint（顺序+版本锁） | 乱序并发 409 → owner: assessment-service；依赖：R1-018 |
-| R1-021 | BC-015 | 服务端规则判分 FULL/ZERO 并保存依据；定级逐题反馈时点的修订建议待 DEC-04 确认，普通练习即时反馈不变 | 可解释判分、保留版本化规则；各端不得自行决定未签收的定级反馈方案 → owner: assessment-service；依赖：R1-020；见 [BC-015](business-chains.md#bc-015) 和 [DEC-04](revision-notes.md#dec-04) |
+| R1-021 | BC-015 | 服务端规则判分 FULL/ZERO 并保存依据；定级途中不显示对错，完成后统一讲解（DEC-04 已于 2026-12-24 确认），普通练习即时反馈不变 | 可解释判分、保留版本化规则；各端定级反馈一致 → owner: assessment-service；依赖：R1-020；见 [BC-015](business-chains.md#bc-015) 和 [DEC-04](revision-notes.md#dec-04) |
 | R1-022 | BC-016 | 报告快照（reportId+digest 钉死） | 不可变报告 → owner: assessment-service；依赖：R1-021 |
 | R1-023 | BC-017 | 跳过 fast-track（SKIPPED 基线） | 基线落库 → owner: assessment-service；依赖：R1-018 |
 | R1-024 | BC-018 | 重测（新 session，旧报告保留） | 历史可查 → owner: assessment-service；依赖：R1-022 |

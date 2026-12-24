@@ -9,7 +9,7 @@
 - [项目状态](../docs/STATUS.md)与[R1 卡计划](../docs/06-design/v2-980plus/redesign/dev-plan-R1.md)：dev 唯一当前接手/执行入口。
 - `backlog/v2-phase1-rebaseline/README.md`：原 Phase 1 计划与复用/冻结来源；9 个里程碑、108 个 `P1R-*` 任务、依赖图、D2–D5 验收与全运行层覆盖矩阵。
 - product-requirements.md：完整 PRD，提供产品阶段、边界和功能的来源证据。
-- mvp-scope.md：Phase 1 可执行范围与优先级。
+- [mvp-scope.md](mvp-scope.md)：**首发范围**，以及首发之后的 Phase 1 内容。
 - user-stories.md：按 Phase 1/2/3 划分的用户故事。
 - acceptance-criteria.md：可测试验收标准。
 - backlog/：后续拆分任务。

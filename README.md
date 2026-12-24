@@ -1,139 +1,62 @@
-# 语学星：全栈语言学习系统
+# 语学星 PhraseStar
 
-产品名：**语学星**
-英文名 / 研发代号：**PhraseStar**
-运营主体：**深圳云澜深境科技有限公司**
+面向中国大陆 18 岁以上成人的英语学习平台。用户选目标、做定级，每天按计划学习词汇、语法和阅读，错题和到期内容会回来再练。
 
-面向中国大陆成人、大学生及进阶用户的多端全栈语言学习平台。目标架构采用 **Vue 3 四项目矩阵 + Java 25 LTS 微服务后端 + Gateway/IAM/RBAC + MySQL**；实际实现与部署状态以具名版本和证据为准。
+运营主体：深圳云澜深境科技有限公司
 
----
+**当前进度和下一步看 [docs/STATUS.md](docs/STATUS.md)。**
 
-## 当前进度
+## 从哪里开始
 
-看 [docs/STATUS.md](docs/STATUS.md)，它是唯一的进度页。界面以[设计定稿基线](docs/06-design/design-baseline-2026-12-24.md)为准，接手顺序见 [CURRENT-HANDOFF](CURRENT-HANDOFF.md)，开发规则见 [AGENTS](AGENTS.md)。旧 P1R、B/DEV/G 和 PAGE-P1 台账只作历史和复用证据。
+| 你要做什么 | 看这里 |
+|---|---|
+| 了解进度、领取任务 | [项目状态](docs/STATUS.md) |
+| 开发代码 | [AGENTS](AGENTS.md) |
+| 做界面 | [设计定稿基线](docs/06-design/design-baseline-2026-12-24.md) |
+| 了解首发做什么 | [mvp-scope](requirements/mvp-scope.md) |
+| 启动、测试、排障 | [本地开发指南](docs/07-operations/local-development.md) |
+| 查其他文档、写文档 | [文档中心](docs/README.md) |
 
-## 部署记录
+## 目录
 
-线上入口、最近一次服务器巡检和发布门禁记录见 [STATUS](docs/STATUS.md#部署)。每次发布前重新核对目标环境和运行版本。
+| 目录 | 内容 |
+|---|---|
+| `apps/` | 四个前端：`official-site` 官网、`learner-web` 学员 Web、`mobile` 移动端、`admin-web` 后台 |
+| `services/` | Java 微服务，含网关和 IAM。`core-api` 是旧版兼容服务 |
+| `packages/` | 接口契约、生成的客户端、设计 Token、文案等共享代码 |
+| `database/` | 基础迁移、测试数据与 Redis 说明。各服务的迁移在自己的目录 |
+| `requirements/` | 需求、范围、验收标准和历史任务台账 |
+| `docs/` | 设计、架构、运维、决策和验收记录 |
+| `evidence/`、`artifacts/` | 带校验值的历史证据，不要改动 |
 
-## 唯一事实源基线
+## 本地启动
 
-- **全量业务设计与需求落地基线**：[`docs/06-design/v2-980plus/README.md`](docs/06-design/v2-980plus/README.md)
-- **需求来源和阶段边界**：`requirements/product-requirements.md`、`requirements/mvp-scope.md`，具体事实源关系见文档治理规则
-- **技术与架构约束**：`AGENTS.md` 与 `docs/02-architecture/`
-- **v2 后端目标架构**：[`docs/02-architecture/v2-microservices-architecture.md`](docs/02-architecture/v2-microservices-architecture.md)
-- **v2 平台能力矩阵**：[`docs/02-architecture/v2-platform-capability-matrix.md`](docs/02-architecture/v2-platform-capability-matrix.md)
-- **UI/UX 设计规范**：`docs/06-design/` 与 `packages/design-tokens/`
-- **PRD 全量设计追溯**：[`docs/06-design/traceability/README.md`](docs/06-design/traceability/README.md)（原子需求、设计登记、用户故事、验收与冲突）
-- **Phase 1 业务运行设计**：[`phase1-business-operation/README.md`](docs/06-design/v2-980plus/phase1-business-operation/README.md)（角色、旅程、页面、规则、联调与验收）
-- **文档治理规则**：[`docs/00-vision/document-governance.md`](docs/00-vision/document-governance.md)
-- **文档树总入口**：[`docs/README.md`](docs/README.md)（目录定位与按任务阅读路径）
-- **文档健康检查**：`pnpm docs:audit`（死链 / 孤儿文档 / 缺索引目录，只读）
+需要 Node 20.19.5、pnpm 10.19.0、Java 25、Maven 3.9.9 以上和 Docker。版本以 `config/toolchain-baseline.json` 为准。
 
-`V2-980-0001` 至 `V2-980-0980` 是范围登记行；其中的设计成熟度各不相同，不能将登记数量当成可实施设计或已完成功能数量。
+首次启动要准备数据库和权限，请按[本地开发指南](docs/07-operations/local-development.md#首次启动)操作。之后日常启动：
 
----
-
-## 三阶段产品演进
-
-| 阶段 | 用户与业务边界 | 核心功能与技术实现 | 阶段合规与准入要求 |
-|---|---|---|---|
-| **Phase 1<br>(基座版)** | **18+ 成人 / 大学生**<br>标准语言学习产品 | 词汇、语法、长难句、听力、阅读、口语自练、写作、模考与**版本化改进型 SM-2**复习流；每日计划固定为 5/15/30/45 分钟，音频支持保音高的 0.5x~2.0x。游戏化 P0 仅交付“拼句小火车”，P1 经验收后最多扩展至四款。<br>**技术**：Vue 3 四项目 + Java 25 微服务/Gateway/IAM/RBAC + MySQL 8.x + Redis 7.x (无生成式 AI)；现有 Java 17 `core-api` 仅作迁移兼容。 | 企业主体、ICP 备案、网安备案、教育 App 备案、应用商店合规。 |
-| **Phase 2<br>(AI 增强版)** | **18+ 职场 / 留学 / 出海**<br>AI 导师伴学与实战 | AI 学习导师、流式发音评测、作文智能批改、低延迟 RTC 实时语音对话、数字人伴学、雅思/托福。<br>**技术**：新增 Python 3.11 FastAPI (LiteLLM/LangGraph) + 商业 RTC。 | 生成式 AI 应用登记、深度合成算法备案、AI 内容双审过滤与标识。 |
-| **Phase 3<br>(受监管扩展)** | **未成年人 / K12 中小学**<br>教材同步与家校生态 | 在取得有效授权且处于授权范围内时，接入多版本教材知识图谱同步、音标基础、防沉迷家长锁、班级自习室与联考。<br>**技术**：多教材版本树 RAG + 家长监护鉴权系统。 | 取得出版物经营许可、校外培训专项合规、未成年人保护专项。 |
-
----
-
-## Phase 1 研发组织口径：宽基线设计
-
-Phase 1 **有意设计为覆盖面较大的首发基座**，不是只做一条最短演示链路的狭义 MVP。首发阶段需要同时建立成人/大学生语言学习产品的核心闭环、内容供应链、数据与合规基础、跨端客户端、运营支撑和发布验收能力，从而让后续迭代建立在同一套平台基座上。
-
-因此，Phase 1 的任务较多是预期设计，不代表范围失控。历史 B0–B6 是 v1 技术基线下的研发批次，继续用于现状审计；v2 之后的新任务将按 v2 设计单元与 `ARCH-*` 平台能力重新生成，不把旧批次状态直接当作微服务/Gateway/RBAC 完成证据。Phase 1 的目标仍然明确：
-
-```text
-学习目标 → 练习 → 规则化反馈 → 复习 → 闭环复盘
+```sh
+pnpm ports:check
+pnpm infra:up
+pnpm services:run -- --all --timeout-ms 120000
 ```
 
-### 历史批次与验收记录
+再按需启动前端：
 
-旧 B0–B6、P1R 和 PAGE-P1 资料可从[历史任务索引](requirements/backlog/README.md)追溯；历史记录只适用于当时的提交和验收范围，不作为本分支当前进度。
-
-Phase 1 不启用生成式 AI；规则化学习及平台能力仍按本轮 R1 卡计划和服务 owner 边界实现。
-
----
-
-## 全栈架构与项目工程矩阵
-
-### 1. 前端工程矩阵 (`apps/`) —— 全面基于 Vue 3
-
-> **前端项目冻结（ADR-0008）**：前端只维护四个独立业务项目。移动 H5、iOS、Android、iPad 和后续微信小程序都是 `apps/mobile` 的平台输出；PC Web / 平板浏览器是 `apps/learner-web` 的 Web 输出，不再为这些平台另建项目。
-
-| 项目目录 | 定位与核心场景 | 技术选型 | 交付形态 |
-|---|---|---|---|
-| **`apps/official-site`** | **官方网站**：品牌门面、课程体系、会员价格对比、下载引导、合规公示 | Vue 3 + Nuxt 3 (SSR/SSG) + TailwindCSS | PC/移动端 Web |
-| **`apps/learner-web`** | **学员端 Web**：PC 宽屏工作台、平板浏览器和 PWA；不重复承载移动 H5 业务页面 | Vue 3 + Vite + Pinia + Web Audio API | 浏览器 (PC/Tablet) / PWA |
-| **`apps/admin-web`** | **管理中台**：教研录入、题库管理、学员档案、订阅交易、合规审计 | Vue 3 + Vite + Element Plus | 桌面管理端 |
-| **`apps/mobile`** | **唯一的 uni-app 学习端**：移动 H5、原生 App、iPad 和后续微信小程序共用业务实现 | Vue 3 + uni-app (TypeScript) | Mobile H5 / iOS / Android / iPad / WeChat (P1.5) |
-
-`apps/miniapp-wechat` 仅保留迁移说明或平台资源占位，不是第五个业务项目；不得在其中形成第二套页面、状态管理或 API 客户端。
-
-### 2. 后端服务矩阵 (`services/`) —— Gateway + IAM/RBAC + 领域微服务 + 独立 AI 编排
-
-| 服务目录 | 定位与架构 | 核心职责 |
+| 前端 | 命令 | 地址 |
 |---|---|---|
-| **`services/api-gateway`** | **Java 25 + Spring Cloud Gateway**<br>(v2 外部入口) | 路由、API 版本、CORS、限流、JWT 预校验、requestId/traceId；不写领域事实。 |
-| **`services/iam-service`** | **Java 25 + Spring Boot 4.1**<br>(身份与权限服务) | 自有账号密码登录、Phase 1 短时 RS256 JWT、RSA JWKS、公钥轮换、用户/租户/设备/会话、RBAC + ABAC 策略和 Token 撤销；ES256 仅可在后续 ADR、契约、密钥 schema 与实现同步后扩展。 |
-| **目标领域服务集群** | **Java 25 + Spring Boot 4.1**<br>(目标领域微服务) | 按 learner/content/learning/assessment/media/gamification/social/commerce/notification/analytics/admin-ops 划分事实和数据 owner。 |
-| **`services/core-api`** | **Java 17 + Spring Boot 3**<br>(迁移兼容单体) | v1 旧实现和回滚边界；通过 Gateway 逐域迁移，当前代码存在不代表 v2 微服务/RBAC 已完成。 |
-| **`services/ai-orchestrator`** | **Python 3.11 + FastAPI**<br>(Phase 2 独立 AI 编排) | 大模型统一接入 (LiteLLM)、AI 伴学导师智能体 (LangGraph)、发音/语法流式评测、RAG 向量检索。 |
-| **`services/realtime-voice`** | **RTC 语音信令接入层** (Phase 2) | 商业 RTC (声网/TRTC) 低延迟双向对讲与打断 (Barge-in) 信令处理。 |
-| **`services/content-worker`** | **内容与媒体处理 Worker** | 音频切片、波形特征提取、3D 模型 Draco 压缩、题库批量索引。 |
-| **`services/job-runner`** | **异步调度与任务引擎** | 每日学习流重算、版本化改进型 SM-2 复习调度、统计数据定期归档。 |
-| **`services/notification-worker`** | **消息与触达服务** | 学习打卡 Push 推送、短信验证码、站内通知信。 |
+| 学员 Web | `pnpm --filter @englishflow/learner-web dev` | `http://127.0.0.1:18180` |
+| 后台 | `pnpm --filter @englishflow/admin-web dev` | `http://127.0.0.1:18181` |
+| 官网 | `pnpm --filter @englishflow/official-site dev` | `http://127.0.0.1:18182` |
+| 移动 H5 | `pnpm --filter @englishflow/mobile dev:h5` | `http://127.0.0.1:18183` |
 
-### 3. 共享与基础设施 (`packages/` & `database/`)
+端口固定。被占用时先停掉占用的程序，不要换端口。
 
-- **`packages/contracts/`**：OpenAPI 接口契约定义（前后端单一事实源）。
-- **`packages/api-client/`**：基于 OpenAPI 自动生成的 TypeScript 请求客户端。
-- **`packages/design-tokens/`**：语学星品牌橙色系主题、排版、阴影与动画令牌。
-- **`packages/content-schema/`**：题型结构与校验规则定义 (Zod / JSON Schema)。
-- **`database/mysql/`**：MySQL 8.x 数据库表设计与 Flyway 增量迁移脚本。
-- **`database/redis/`**：Redis 缓存键前缀、分布式锁与排行榜结构。
+## 提交前
 
----
-
-## 本地开发快速上手
-
-### 环境要求
-- **Node.js / pnpm**：`20.19.5` / `10.19.0`（版本锁定见 `config/toolchain-baseline.json`）
-- **Java**：`OpenJDK 25 LTS`（旧 `core-api` 兼容 `17`）
-- **Python**：`3.11+` (Phase 2 运行)
-- **MySQL**：`8.0+`
-- **Redis**：`7.0+`
-
-### 启动说明（v2 全栈）
-
-> 固定端口唯一事实源：`config/local-ports.json`；启动前先跑 `pnpm ports:check`。端口被占用时停止占用进程，不得自动改用其他端口。
-
-1. **安装前端依赖并检查工具**：`pnpm install --frozen-lockfile`、`pnpm p1r:toolchain:check`
-2. **检查固定端口**：`pnpm ports:check`
-3. **启动本地基础设施**（MySQL/Redis/MinIO/Kafka）：`pnpm infra:up`，随后等待健康并复核私有桶。MinIO 从固定官方源码构建，Redis 空卷初始化保留既有 ACL。
-4. **在服务关闭时准备数据库/ACL/topics**：`pnpm b28:owner-schemas`、`pnpm db:prepare:iam`、`pnpm redis:acl`、`pnpm p1r:kafka:topics -- --apply`。IAM 完整迁移由 Flyway 执行；首次 V13 必须确认旧写入已排空。
-   **构建并启动 15 个 v2 服务**（Gateway 18070、workflow 18071、IAM 18087、11 个领域服务 18088–18098、audit 18099）：
-   - 首次或代码变更后：停服务再执行 `pnpm services:build -- --all`
-   - 正常启动：`pnpm services:run -- --all --timeout-ms 120000`（逐服务 readiness 检查）。首次 V13 迁移确认方法见完整指南。
-   - `core-api` 仅在显式 `--include-legacy` 或单独选择时运行；另需 RabbitMQ，不属于默认 v2 栈。
-5. **启动学员 Web 端**：`cd apps/learner-web && pnpm dev`，地址为 `http://127.0.0.1:18180`
-6. **启动管理后台**：`cd apps/admin-web && pnpm dev`，地址为 `http://127.0.0.1:18181`
-7. **启动官网**：`cd apps/official-site && pnpm dev`，地址为 `http://127.0.0.1:18182`
-8. **启动移动端 H5**：`cd apps/mobile && pnpm dev:h5`，地址为 `http://127.0.0.1:18183`
-
-补充：
-
-- 本地种子/拟真数据：先明确设置 `LOCAL_TEST_SUBJECT` 为一个已注册、活跃且以 `@local.invalid` 结尾的合成账号 principal ID，再运行 `pnpm db:seed:local-real-all`（基础）；`pnpm db:seed:large-vocab`（词表）、`pnpm db:check:bulk-100x`（全库数据量门禁）。该基础种子只写入指定合成账号，不能向所有活跃学习者批量播种奖励或权益。
-- 改后端源码后先停服务，执行 `pnpm services:build -- --service <service-id>` 再启动，避免运行中覆盖 JAR。
-- v2 微服务只走 Gateway 入口（18070）访问业务 API；`core-api`（18080）仅为 v1 迁移兼容与回滚边界。
-
-端口规则见 `docs/02-architecture/local-development-port-allocation.md`。端口被占用时停止占用进程，不得自动改用其他端口。
-
-完整步骤、原生 SDK 检查、迁移失败处理与测试命令见 [本地开发指南](docs/07-operations/local-development.md)。本机验证可用 `pnpm local:smoke`；当前运行就绪与尚未通过的 P1R 门禁分别记录在 [2026-10-06 验证记录](docs/07-operations/local-environment-verification-2026-10-06.md)，不能据健康检查宣称全量业务验收。
+```sh
+pnpm test
+pnpm typecheck
+pnpm test:p1r
+node scripts/check-dod.mjs
+```

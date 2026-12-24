@@ -53,7 +53,7 @@ CLOSED：普通用户无入口；INTERNAL：仅获准测试者可用并标注；
 | IC-008<a id="ic-008"></a> | 设置/设备/隐私总览 | 设备、授权、隐私请求分入口；撤回前说明影响和数据去向；撤权不强制无限登录；具体导出/删除见 IC-105/106。 | [BC-005](business-chains.md#bc-005) / [BC-009](business-chains.md#bc-009) / [BC-188](business-chains.md#bc-188) / [BC-189](business-chains.md#bc-189) / [BC-190](business-chains.md#bc-190) / [BC-192](business-chains.md#bc-192) |
 | IC-009<a id="ic-009"></a> | 首次学习引导条 | 未完成首次学习显示“继续设置，开始学习”；展示真实进度；完成后收起，不按注册超过 24h 自动丢失引导；引导条只做提醒不替代首学任务本身。 | [BC-011](business-chains.md#bc-011) / [BC-032](business-chains.md#bc-032) |
 | IC-010<a id="ic-010"></a> | 定级答题页 | 题干、题号、已保存进度；提交中防重复；断网保留当前页面选择并说明尚未提交；持久暂存按 DEC-05；跳过入口为已获准设计，契约兼容、实现与运行签核见 DEC-03；单题跳过与整轮跳过分开说明，样例 5 题仅演示流程。 | [BC-013](business-chains.md#bc-013) / [BC-017](business-chains.md#bc-017) / [BC-019](business-chains.md#bc-019) / [BC-022](business-chains.md#bc-022) |
-| IC-011<a id="ic-011"></a> | 定级提交反馈 | 定级逐题仅反馈已保存与进度、结束统一讲评为演示方案，是否全量切换待 DEC-04 确认（DEC待确认）；冲突读最新进度，不能展示未答题标准答案。 | [BC-014](business-chains.md#bc-014) / [BC-015](business-chains.md#bc-015) / [BC-022](business-chains.md#bc-022) |
+| IC-011<a id="ic-011"></a> | 定级提交反馈 | 定级途中只反馈已保存与进度，结束后统一讲评，各端一致（DEC-04 已于 2026-12-24 确认）；冲突读最新进度，不能展示未答题标准答案。 | [BC-014](business-chains.md#bc-014) / [BC-015](business-chains.md#bc-015) / [BC-022](business-chains.md#bc-022) |
 | IC-012<a id="ic-012"></a> | 定级报告卡 | 正式报告显示分数、维度与依据充分的建议；样例报告须标样例起步参考及未测维度，全跳过判未定级；主按钮“生成我的计划”；重测为次操作并说明计划影响；SKIPPED 不伪装正式报告。 | [BC-016](business-chains.md#bc-016) / [BC-018](business-chains.md#bc-018) / [BC-063](business-chains.md#bc-063) |
 
 ## I2 计划与今日（IC-013…021）
@@ -78,7 +78,7 @@ CLOSED：普通用户无入口；INTERNAL：仅获准测试者可用并标注；
 
 | 幕 | 页面/子状态 | 状态、文案与动作（本次修订设计） | 回指业务 |
 |---|---|---|---|
-| IC-022<a id="ic-022"></a> | 练题（语法/阅读行内判分） | 已保存后展示“正确/需要再练”与解释，明确下一题；错题生成中不显示提交失败；重复/并发及重复查看不重复推进；查看旧结果不提交，重练新开轮次；未答全不交卷，各任务进度独立；定级反馈时点待 DEC-04 确认，普通练习保留即时反馈。 | [BC-033](business-chains.md#bc-033) / [BC-034](business-chains.md#bc-034) / [BC-035](business-chains.md#bc-035) / [BC-036](business-chains.md#bc-036) / [BC-039](business-chains.md#bc-039) / [BC-041](business-chains.md#bc-041) / [BC-203](business-chains.md#bc-203) |
+| IC-022<a id="ic-022"></a> | 练题（语法/阅读行内判分） | 已保存后展示“正确/需要再练”与解释，明确下一题；错题生成中不显示提交失败；重复/并发及重复查看不重复推进；查看旧结果不提交，重练新开轮次；未答全不交卷，各任务进度独立；定级途中不显示对错，普通练习保留即时反馈。 | [BC-033](business-chains.md#bc-033) / [BC-034](business-chains.md#bc-034) / [BC-035](business-chains.md#bc-035) / [BC-036](business-chains.md#bc-036) / [BC-039](business-chains.md#bc-039) / [BC-041](business-chains.md#bc-041) / [BC-203](business-chains.md#bc-203) |
 | IC-023<a id="ic-023"></a> | 会话与检查点 | “上次学到第 N 题，继续”；只用已确认位置并按任务恢复、切换前保存；章节完成幂等同步今日/顺延；内容普通升级续旧版，强制下线说明并退出到可用内容；本机暂存待 DEC-05 确认。 | [BC-037](business-chains.md#bc-037) / [BC-038](business-chains.md#bc-038) / [BC-040](business-chains.md#bc-040) / [BC-200](business-chains.md#bc-200) |
 | IC-024<a id="ic-024"></a> | 词汇/听说写入口总览 | 仅展示已可用模块；未开放旧链接给原因与返回；无可用替代不造“文字版”；不暴露 M8 等内部词。 | [BC-042](business-chains.md#bc-042) / [BC-043](business-chains.md#bc-043) |
 
@@ -312,7 +312,7 @@ CLOSED：普通用户无入口；INTERNAL：仅获准测试者可用并标注；
 | 进入 | 展示题量、目的与已保存进度 | 展示任务、预计用时（有依据时）与已有进度 |
 | 选择 | 仅当前题，不泄漏未答题标准答案 | 当前题可用键盘选择，提交前可改选择 |
 | 提交 | 防重复；已收回执才推进 checkpoint | 防重复；确认保存后给对错、解释与下一题 |
-| 即时反馈 | 建议“已保存+进度”；是否继续原即时对错待 DEC-04 | 保留行内即时反馈，不无故跳页 |
+| 即时反馈 | “已保存+进度”，不显示对错（DEC-04 已确认） | 保留行内即时反馈，不无故跳页 |
 | 完成 | 不可变正式报告；SKIPPED 不是正式成绩 | 学习已完成与错题/复习/奖励更新中分开展示 |
 | 中断 | 恢复同一有效会话与最新 checkpoint | 恢复已确认题/单元；内容强制下线时说明并退出 |
 
