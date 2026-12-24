@@ -339,6 +339,30 @@ test('settings save failure keeps the local preview and never reports saved', as
   }
 })
 
+test('settings keep an unsaved choice across a session refresh but drop it on account switch', async () => {
+  const page = loadPage()
+  try {
+    await page.fixture.loadAccountPreferences()
+    page.fixture.chooseTheme('DARK')
+    page.fixture.chooseMotion('OFF')
+    page.session.identityRevision = 2
+    await vue.nextTick()
+    await flush()
+    assert.equal(page.fixture.themeMode.value, 'DARK')
+    assert.equal(page.fixture.motionMode.value, 'OFF')
+    assert.equal(page.fixture.preferenceDraftDirty.value, true)
+    page.session.verifiedSubject = 'subject-b'
+    page.session.identityRevision = 3
+    await vue.nextTick()
+    await flush()
+    assert.equal(page.fixture.themeMode.value, 'SYSTEM')
+    assert.equal(page.fixture.motionMode.value, 'FULL')
+    assert.equal(page.fixture.preferenceDraftDirty.value, false)
+  } finally {
+    page.dispose()
+  }
+})
+
 test('settings late save after account switch cannot mark saved or clear the new draft', async () => {
   const page = loadPage()
   const pending = deferred()

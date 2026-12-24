@@ -149,7 +149,7 @@ onBeforeUnmount(() => stopLearningDay?.())
 <style scoped>
 .onboarding-guide{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--yx-color-border);border-radius:14px;background:var(--yx-color-brand-primary-soft);color:inherit;text-decoration:none}
 .onboarding-guide__copy{display:grid;gap:2px}
-.onboarding-guide small{color:var(--yx-color-text-secondary);font-size:12px}
+.onboarding-guide small{color:var(--yx-color-text-primary);font-size:12px}
 .onboarding-guide strong{color:var(--yx-color-brand-primary);white-space:nowrap}
 .restricted-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:16px 20px;border:1px solid var(--yx-color-border);border-left:4px solid var(--yx-color-warning,#f59e0b);border-radius:14px;background:var(--yx-color-surface-card);margin-bottom:20px}
 .restricted-banner__copy strong{display:block;font-size:15px;color:var(--yx-color-text-primary);margin-bottom:4px}

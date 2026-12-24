@@ -119,7 +119,10 @@ watch([themeMode, highContrast, motionMode], () => {
 watch([() => session.verifiedSubject, () => session.identityRevision], ([subject]) => {
   preferencesReady.value = false
   accountLoadEpoch += 1
+  const previousSubject = preferenceSubject
   syncPreferenceSubject(subject)
+  // A reload or token refresh keeps this account's unsaved choice, which is still applied locally.
+  const keepLocalDraft = preferenceDraftDirty.value && (!previousSubject || previousSubject === preferenceSubject)
   saveEpoch += 1
   saving.value = false
   saved.value = false
@@ -151,12 +154,14 @@ watch([() => session.verifiedSubject, () => session.identityRevision], ([subject
   profileNavGeneration += 1
   profileNavBusy.value = false
   profileNavError.value = ''
-  applyingAccountPreferences = true
-  try {
-    themeMode.value = 'SYSTEM'
-    highContrast.value = false
-    motionMode.value = 'FULL'
-  } finally { applyingAccountPreferences = false }
+  if (!keepLocalDraft) {
+    applyingAccountPreferences = true
+    try {
+      themeMode.value = 'SYSTEM'
+      highContrast.value = false
+      motionMode.value = 'FULL'
+    } finally { applyingAccountPreferences = false }
+  }
   if (settingsVisible && subject && session.getMobileApiIdentity()) {
     void loadAccountPreferences()
     void loadNotificationSettings()

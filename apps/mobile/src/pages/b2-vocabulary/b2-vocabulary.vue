@@ -627,6 +627,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 :root .yx-page.vocab-page.b10-theme--high-contrast .vocab-dock,
 :root .yx-page.vocab-page.b10-theme--high-contrast .vocab-hero,
 :root .yx-page.vocab-page.b10-theme--high-contrast .vocab-cta { border: 2px solid var(--yx-border); box-shadow: none; backdrop-filter: none; background-image: none; }
+:root .yx-page.vocab-page.b10-theme--high-contrast .vocab-cta:not(.vocab-cta-secondary) { color: var(--v2-card); }
 @media (max-width: 389px) { .vocab-rate { padding: var(--v2-space-1); font-size: var(--v2-text-xs); } .vocab-hero { padding: var(--v2-space-4); } .vocab-back-head { align-items: flex-start; } }
 @media (min-width: 768px) { .vocab-card { padding: var(--v2-space-6); } .vocab-dock-inner, .vocab-body { max-width: 720px; } }
 @media (prefers-reduced-motion: reduce) {
