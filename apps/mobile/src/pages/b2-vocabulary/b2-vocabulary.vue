@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
@@ -365,10 +366,9 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     :data-stale="statusFlags.stale"
     :aria-busy="statusFlags.loading"
   >
-    <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" :back-icon-src="asset.chev" />
+    <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
 
     <view class="vocab-body">
-      <StudyEntry kind="card" />
       <view v-if="latest" class="vocab-card vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
         <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>
@@ -438,15 +438,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
         </view>
       </view>
 
-      <view v-if="view.phase === 'front' || view.phase === 'back'" class="vocab-tip">
-        <view class="vocab-tip-row">
-          <image class="vocab-dot" :src="asset.dot" mode="aspectFit" aria-hidden="true" />
-          <text class="vocab-tip-title">{{ tipTitle(view) }}</text>
-        </view>
-        <text class="vocab-copy">{{ tipBody(view) }}</text>
-      </view>
-
-      <view v-else-if="completed" class="vocab-done">
+      <view v-if="completed" class="vocab-done">
         <button tabindex="0" role="button" class="vocab-report-shortcut" type="button" @click="open('/pages/b10-report/b10-report')">{{ mobileT('vocabularyPage.reportCta') }}</button>
         <view class="vocab-hero">
           <view class="vocab-hero-copy">
@@ -468,31 +460,23 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
         <view class="vocab-next">
           <button tabindex="0" role="button" class="vocab-link" type="button" @click="open('/pages/assessment/assessment')">
             <image class="vocab-link-icon" :src="asset.chart" mode="aspectFit" aria-hidden="true" />
-            <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.practiceCta') }}</text><text class="vocab-copy">{{ mobileT('vocabularyPage.practiceBody') }}</text></view>
+            <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.practiceCta') }}</text></view>
             <image class="vocab-link-chev" :src="asset.chevR" mode="aspectFit" aria-hidden="true" />
           </button>
           <button tabindex="0" role="button" class="vocab-link" type="button" @click="open('/pages/b10-report/b10-report')">
             <image class="vocab-link-icon" :src="asset.list" mode="aspectFit" aria-hidden="true" />
-            <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.reportCta') }}</text><text class="vocab-copy">{{ mobileT('vocabularyPage.reportBody') }}</text></view>
+            <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.reportCta') }}</text></view>
             <image class="vocab-link-chev" :src="asset.chevR" mode="aspectFit" aria-hidden="true" />
           </button>
         </view>
       </view>
 
-      <view v-else-if="view.phase === 'loading'" class="vocab-card vocab-notice" role="status">
-        <text class="vocab-title">{{ mobileT('vocabularyPage.loadingTitle') }}</text>
-        <text class="vocab-copy">{{ mobileT('vocabularyPage.loadingBody') }}</text>
-      </view>
+      <SkeletonScreen v-else-if="view.phase === 'loading' || view.phase === 'idle'" kind="article" :label="mobileT('vocabularyPage.loadingTitle')" />
 
       <view v-else-if="view.phase === 'empty'" class="vocab-card vocab-notice">
         <text class="vocab-title">{{ mobileT('vocabularyPage.emptyTitle') }}</text>
         <text class="vocab-copy">{{ mobileT('vocabularyPage.emptyBody') }}</text>
         <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload">{{ mobileT('vocabularyPage.retry') }}</button>
-      </view>
-
-      <view v-else-if="view.phase === 'idle'" class="vocab-card vocab-notice">
-        <text class="vocab-title">{{ mobileT('vocabularyPage.idleTitle') }}</text>
-        <text class="vocab-copy">{{ mobileT('vocabularyPage.idleBody') }}</text>
       </view>
 
       <view v-else class="vocab-card vocab-notice" role="status">
@@ -502,6 +486,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
         <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue">{{ mobileT('vocabularyPage.syncRetry') }}</button>
       </view>
       </template>
+      <StudyEntry kind="card" />
     </view>
 
     <view v-if="!gradedReview && (view.phase === 'front' || view.phase === 'back')" class="vocab-dock ios-bar">
@@ -531,7 +516,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 </template>
 
 <style scoped lang="scss">
-.vocab-page { position: relative; box-sizing: border-box; display: flex; flex-direction: column; min-height: 100%; padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overflow-wrap: anywhere; }
+.vocab-page { position: relative; box-sizing: border-box; display: flex; flex-direction: column; min-height: 100%; padding: calc(4px + var(--ios-top)) max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); overflow-wrap: anywhere; }
 :root .yx-page.vocab-page { background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-r4-ink, var(--yx-text-primary)); }
 .vocab-page[data-phase="front"] { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
 .vocab-page[data-phase="back"] { padding-bottom: calc(248px + env(safe-area-inset-bottom)); }

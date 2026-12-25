@@ -699,7 +699,7 @@ watch(() => session.identityRevision, () => {
   color: var(--v2-ink);
   font-family: var(--v2-font);
 }
-.world-header { position: relative; z-index: 2; padding: calc(8px + env(safe-area-inset-top)) 24px 0; }
+.world-header { position: relative; z-index: 2; padding: calc(8px + var(--ios-top)) 24px 0; }
 .world-header :deep(.mobile-topbar),
 .world-header :deep(.mobile-kicker),
 .world-header :deep(.mobile-book-art) { display: none; }
@@ -712,7 +712,7 @@ watch(() => session.identityRevision, () => {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.world-quality-dock { position: absolute; z-index: 3; top: calc(16px + env(safe-area-inset-top)); right: 24px; }
+.world-quality-dock { position: absolute; z-index: 3; top: calc(16px + var(--ios-top)); right: 24px; }
 .world-quality {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; background: transparent;

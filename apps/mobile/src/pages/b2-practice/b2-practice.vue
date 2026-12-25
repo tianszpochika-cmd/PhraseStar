@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
+import GlassTabBar from '../../components/GlassTabBar.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
-import type { PerformanceLevel } from '@englishflow/performance'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import AppIcon from '../../components/AppIcon.vue'
@@ -11,7 +12,7 @@ import B10StatusPanel from '../../components/b10/B10StatusPanel.vue'
 import type { B10AnswerInput, B10AnswerResult } from '../../domain/b10'
 import { acceptedPracticeReceipt, acceptSubmission, practiceFeedback, resumeView, showPracticeReward } from '../../domain/practice-loop'
 import { ensureMobilePageAccess } from '../../auth/navigation'
-import { mobileExperienceEngine, mobileT, setMobileQuality, useMobileExperience } from '../../platform/experience'
+import { mobileT, useMobileExperience } from '../../platform/experience'
 import { b10ThemeMode, b10T } from '../../platform/b10-foundation'
 import { useB10LearningStore } from '../../stores/b10-learning'
 import { consumePendingNavigationQuery, getUniRuntime, openUniPage } from '../../platform/uni-runtime'
@@ -36,11 +37,11 @@ const readingRoute = ref(false)
 const showMenu = ref(false)
 let practiceShowToken = 0
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
-const performanceLevel = ref<PerformanceLevel>(mobileExperienceEngine.state.level)
-const unsubscribeQuality = mobileExperienceEngine.subscribe((state) => { performanceLevel.value = state.level })
 const lastResult = ref<B10AnswerResult | null>(null)
 const submitting = ref(false)
 const accessGranted = ref(false)
+/** Until the first answer about access, the page shows its shape and not a refusal. */
+const confirming = ref(true)
 watch(() => session.identityRevision, () => { lastResult.value = null }, { flush: 'sync' })
 const themeClass = computed(() => `b10-theme--${b10ThemeMode.value}`)
 const resume = computed(() => resumeView(store.practice))
@@ -87,7 +88,6 @@ const viewState = computed(() => {
 })
 const showEngineChrome = computed(() => accessGranted.value && (resume.value.stopped || Boolean(exercise.value) || finished.value || store.practiceStatus === 'loading' || store.practiceStatus === 'idle'))
 
-function setPerformance(level: PerformanceLevel): void { setMobileQuality(level) }
 function practiceEntryMarked(query: Record<string, string>): boolean {
   return query.entry === 'reading'
 }
@@ -141,6 +141,7 @@ onShow(async () => {
   const token = ++practiceShowToken
   const allowed = await ensureMobilePageAccess('/pages/b2-practice/b2-practice')
   if (token !== practiceShowToken) return
+  confirming.value = false
   accessGranted.value = allowed === true
   if (!allowed) return
   showMenu.value = false
@@ -162,15 +163,15 @@ onShow(async () => {
   }
   load()
 })
-onUnmounted(() => { unsubscribeQuality() })
 </script>
 
 <template>
-  <view class="yx-page practice-legacy" :class="themeClass" :data-performance="performanceLevel" :data-state="viewState" :data-resolved-theme="theme" :style="experienceStyle" :data-motion="experienceMotion">
+  <view class="yx-page practice-legacy" :class="themeClass" :data-state="viewState" :data-resolved-theme="theme" :style="experienceStyle" :data-motion="experienceMotion">
     <PageGestures />
     <view class="practice-shell">
-      <MobilePageHeader page="b2-practice" kicker="" :title="mobileT('pages.b2-practice.short')" :description="mobileT('pages.b2-practice.title')" />
-      <view v-if="accessGranted && session.isLearningReady && showMenu" class="study-menu">
+      <MobilePageHeader page="b2-practice" :title="mobileT('pages.b2-practice.short')" />
+      <SkeletonScreen v-if="confirming" :label="b10T('practice.loading')" />
+      <view v-else-if="accessGranted && session.isLearningReady && showMenu" class="study-menu ios-appear">
         <image class="study-menu__art" src="/static/r5/walk.svg" mode="aspectFill" aria-hidden="true" />
         <view class="ios-group">
           <StudyEntry kind="pending" />
@@ -190,7 +191,7 @@ onUnmounted(() => { unsubscribeQuality() })
         </view>
       </view>
       <template v-else>
-      <B10StatusPanel v-if="showEngineChrome" class="v2-b2p-status" :status="store.practiceStatus" :message="store.practiceMessage" :performance-level="performanceLevel" @retry="load" @performance="setPerformance" />
+      <B10StatusPanel v-if="showEngineChrome" class="v2-b2p-status" :status="store.practiceStatus" :message="store.practiceMessage" @retry="load" />
 
       <view v-if="showGate" class="practice-glass practice-state" data-panel="gate" role="status">
         <text class="practice-state__title">{{ b10T('status.forbidden') }}</text>
@@ -230,10 +231,7 @@ onUnmounted(() => { unsubscribeQuality() })
         <text v-if="!showPracticeReward()" data-reward-hidden class="v2-b2p-d d">本次练习已完成。</text>
         <button tabindex="0" role="button" class="yx-button v2-b2p-btn v2-b2p-submit btn" type="button" @click="openReport">{{ b10T('practice.complete') }}<AppIcon name="chev" :size="14" /></button>
       </view>
-      <view v-else-if="store.practiceStatus === 'loading' || store.practiceStatus === 'idle'" class="yx-card b10-empty v2-b2p-card card" data-panel="loading">
-        <view class="v2-b2p-eyebrow eyebrow"><AppIcon name="refresh" :size="14" /><text>加载中</text></view>
-        <text class="v2-b2p-d d">{{ b10T('practice.loading') }}</text>
-      </view>
+      <view v-else-if="store.practiceStatus === 'loading' || store.practiceStatus === 'idle'" data-panel="loading"><SkeletonScreen kind="article" :label="b10T('practice.loading')" /></view>
       <view v-else-if="store.practiceStatus === 'empty'" data-panel="empty">
         <view class="practice-glass practice-retired" role="status">
           <view class="practice-badge" aria-hidden="true"><image :src="inboxIcon" mode="aspectFit" /></view>
@@ -277,6 +275,7 @@ onUnmounted(() => { unsubscribeQuality() })
       </view>
       </template>
     </view>
+    <GlassTabBar :active="1" />
   </view>
 </template>
 

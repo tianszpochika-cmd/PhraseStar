@@ -578,11 +578,10 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
               <view class="assessment-guide-point"><view class="assessment-guide-icon"><image class="assessment-icon assessment-icon--brand" :src="visualAssets.chart" mode="aspectFit" aria-hidden="true" /></view><view><text class="assessment-point-title">{{ mobileT('assessment.viewResult') }}</text><text class="assessment-description assessment-reason">{{ mobileT('assessment.resultDescription') }}</text></view></view>
             </view>
           </view>
-          <view class="assessment-tip"><image class="assessment-dot assessment-icon assessment-icon--ink" :src="visualAssets.dot" mode="aspectFit" aria-hidden="true" /><text class="assessment-description assessment-reason">{{ planCopy.skipHint }}</text></view>
         </view>
         <button id="assessment-quick-start" class="assessment-button assessment-secondary" type="button" tabindex="0" :disabled="busy" @click="store.skipToPlan()">{{ planCopy.skip }}</button>
         <text v-if="store.lastError" role="alert">{{ store.lastError }}</text>
-        <view class="assessment-actions assessment-dock"><button id="assessment-start" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="begin">{{ mobileT('assessment.start') }}</button><button id="assessment-home" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('home')">{{ mobileT('assessment.home') }}</button></view>
+        <view class="assessment-actions assessment-dock"><button id="assessment-start" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="begin">{{ mobileT('assessment.start') }}</button></view>
       </view>
 
       <view v-else id="assessment-pending" class="assessment-pending">
@@ -602,7 +601,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 </template>
 
 <style scoped>
-.assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(12px + env(safe-area-inset-top)) 20px 0; overflow:clip; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
+.assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(4px + var(--ios-top)) 20px 0; overflow:clip; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
 .assessment-shell { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: 560px; min-height: 0; margin: 0 auto; }
 .assessment-navigation { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 20px; }
 .assessment-page .assessment-nav-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--yx-text-primary); font: inherit; line-height: 1; }
@@ -663,7 +662,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 .assessment-saved { display: block; margin: 28px 0 0; padding: 24px 0 0; border-top: 1px solid var(--yx-border); color: var(--yx-text-secondary); }
 .assessment-result > .assessment-description { margin-top: 16px; }
 .assessment-error { display: block; margin: 12px 0; color: var(--yx-danger); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
-.assessment-leave-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ios-scrim); }
+.assessment-leave-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ios-scrim); }
 .assessment-confirmation { margin: 16px 0 24px; padding: 20px; border: 1px solid var(--yx-border); border-radius: 20px; background: var(--yx-surface-card); text-align: left; }
 .assessment-leave-overlay .assessment-confirmation { width: min(310px, 100%); margin: 0; }
 .assessment-confirm-title { display: block; margin-bottom: 8px; font-size: 18px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
@@ -680,7 +679,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 :global(:root[data-theme="dark"] .assessment-page .is-selected .assessment-option-key) { background-color: var(--yx-r4-brand); background-image: none; color: var(--yx-r4-ink); }
 :global(:root[data-theme="dark"] .assessment-page .assessment-check), :global(:root[data-theme="high-contrast"] .assessment-page .assessment-check) { filter: brightness(0); }
 :global(:root[data-theme="dark"] .assessment-page .assessment-icon--ink), :global(:root[data-theme="high-contrast"] .assessment-page .assessment-icon--ink) { filter: invert(1); }
-:global(:root[data-theme="dark"] .assessment-page .assessment-icon--brand), :global(:root[data-theme="high-contrast"] .assessment-page .assessment-icon--brand) { filter: brightness(1.6); }
+:global(:root[data-theme="dark"] .assessment-page .assessment-icon--brand), :global(:root[data-theme="high-contrast"] .assessment-page .assessment-icon--brand) { filter: brightness(2.2) saturate(.8); }
 :global(:root[data-theme="dark"] .assessment-page .assessment-error-badge), :global(:root[data-theme="high-contrast"] .assessment-page .assessment-error-badge) { background: var(--yx-surface-card); border: 1px solid var(--yx-danger); }
 @media (max-width: 360px) { .assessment-page { padding-right: 16px; padding-left: 16px; } .assessment-card { padding: 16px; } }
 @media (max-width: 599px) {
@@ -688,6 +687,6 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
   .assessment-option.is-selected .assessment-selected { grid-column: 2 / -1; justify-content: flex-start; max-width: none; }
 }
 @media (max-width: 390px) { .assessment-guide-title { font-size: 22px; line-height: 30px; } }
-@media (min-width: 768px) { .assessment-shell { max-width: 720px; } .assessment-page { padding-top: calc(24px + env(safe-area-inset-top)); } .assessment-dock { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
+@media (min-width: 768px) { .assessment-shell { max-width: 720px; } .assessment-page { padding-top: calc(24px + var(--ios-top)); } .assessment-dock { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .assessment-page * { animation: none; transition: none; } }
 </style>

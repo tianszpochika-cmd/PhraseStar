@@ -272,12 +272,11 @@ test('the vocabulary page keeps the contract literals and does not own a second 
   assert.doesNotMatch(identityWatch, /loadSrs|revealCard|rateCard/)
 })
 
-test('the glass card, hint, and bottom action dock stay separate at every listed width', () => {
+test('the glass card and the bottom action dock stay separate at every listed width', () => {
   const glassStart = template.indexOf('class="vocab-card vocab-glass"')
-  const tipStart = template.indexOf('class="vocab-tip"')
   const dockStart = template.indexOf('class="vocab-dock ios-bar"')
-  assert.ok(glassStart >= 0 && tipStart > glassStart && dockStart > tipStart)
-  const glass = template.slice(glassStart, tipStart)
+  assert.ok(glassStart >= 0 && dockStart > glassStart)
+  const glass = template.slice(glassStart, template.indexOf('</view>', template.indexOf('class="vocab-answer"', glassStart)))
   const dock = template.slice(dockStart, template.lastIndexOf('</template>'))
   assert.match(glass, /vocab-back-head/)
   assert.match(glass, /vocab-sound-row/)

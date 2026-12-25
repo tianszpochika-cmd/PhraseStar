@@ -125,12 +125,12 @@ function loadPage(options = {}) {
   assert.ok(script, 'settings.vue exposes script setup')
   const exports = `
 module.exports.__fixture = {
-  themeMode, motionMode, highContrast, qualityLevel, preferenceDraftDirty, saving, saved, saveError,
+  themeMode, motionMode, highContrast, preferenceDraftDirty, saving, saved, saveError,
   localeSaving, localeSaved, localeError, notificationStatus, notificationSettings, notificationRows,
   notificationBusy, notificationError, notificationSuccess, notificationDndEnabled, notificationDndStart,
   notificationDndEnd, notificationDndConflict, notificationDndDirty, notificationDndRetryPending,
   withdrawConfirming, withdrawing, withdrawSucceeded, withdrawNotice, accountLoading, accountError,
-  goalLabel, quotaLabel, restoreNotice, resolvedTheme, profileNavError, profileNavBusy, settingsT, chooseTheme, chooseMotion, toggleHighContrast,
+  goalLabel, quotaLabel, restoreNotice, resolvedTheme, profileNavError, profileNavBusy, settingsT, chooseTheme, toggleHighContrast,
   save, retryContentLocale, selectContentLocale, loadAccountPreferences, loadNotificationSettings,
   confirmWithdrawLearningConsent, restoreDisplayDefaults, toggleNotification, saveNotificationDnd,
   openWithdrawConfirm, cancelWithdraw, returnToProfile, settingsBackFrom, applyBackFocus, restoreBackFocus, cleanupFocusDecorations
@@ -196,7 +196,7 @@ test('settings resource module has the complete bilingual key set', () => {
   assert.equal(zh['privacy.revokeFailed'], '尚未确认撤回，请重试或联系支持。')
   assert.equal(en['privacy.revokeFailed'], 'Withdrawal is not confirmed. Try again or contact support.')
   const used = [...new Set([...read(PAGE).matchAll(/settingsT\('([^']+)'/g)].map((match) => match[1]))]
-  assert.ok(used.length >= 80, String(used.length))
+  assert.ok(used.length >= 70, String(used.length))
   for (const key of used) assert.equal(typeof zh[key], 'string', `missing zh settingsPage.${key}`)
   for (const key of ['notifications.category.learning','notifications.category.review','notifications.category.streak','notifications.category.exam','notifications.category.checkpoint','notifications.category.studyRoom','notifications.category.rewards','notifications.category.course','notifications.category.membership','notifications.category.marketing','notifications.category.security','notifications.category.account','notifications.category.payment','notifications.category.system']) assert.equal(typeof zh[key], 'string', `missing category ${key}`)
 })
@@ -300,17 +300,16 @@ test('settings goal aliases use shared onboarding labels; unknown labels never s
   }
 })
 
-test('settings dirty appearance saves only theme/highContrast/motion and confirms readback', async () => {
+test('settings dirty appearance saves theme and contrast, keeps the stored motion, and confirms readback', async () => {
   const page = loadPage()
   try {
     await page.fixture.loadAccountPreferences()
     page.fixture.chooseTheme('DARK')
     page.fixture.toggleHighContrast()
-    page.fixture.chooseMotion('REDUCED')
     assert.equal(page.fixture.preferenceDraftDirty.value, true)
     await page.fixture.save()
     assert.equal(page.calls.save.length, 1)
-    assert.deepEqual(page.calls.save[0], { themeMode: 'DARK', highContrast: true, motionMode: 'REDUCED' })
+    assert.deepEqual(page.calls.save[0], { themeMode: 'DARK', highContrast: true, motionMode: 'FULL' })
     assert.equal(page.fixture.saved.value, true)
     assert.equal(page.fixture.preferenceDraftDirty.value, false)
     assert.equal(page.fixture.saveError.value, '')
@@ -341,12 +340,10 @@ test('settings keep an unsaved choice across a session refresh but drop it on ac
   try {
     await page.fixture.loadAccountPreferences()
     page.fixture.chooseTheme('DARK')
-    page.fixture.chooseMotion('OFF')
     page.session.identityRevision = 2
     await vue.nextTick()
     await flush()
     assert.equal(page.fixture.themeMode.value, 'DARK')
-    assert.equal(page.fixture.motionMode.value, 'OFF')
     assert.equal(page.fixture.preferenceDraftDirty.value, true)
     page.session.verifiedSubject = 'subject-b'
     page.session.identityRevision = 3

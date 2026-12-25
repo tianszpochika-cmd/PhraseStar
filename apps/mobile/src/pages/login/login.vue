@@ -370,7 +370,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x:clip;
-  padding: calc(8px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
+  padding: calc(8px + var(--ios-top)) 0 calc(24px + env(safe-area-inset-bottom));
   background-color: var(--yx-auth-page-color, var(--yx-surface-page));
   background-image: var(--yx-auth-page-image, none);
   color: var(--yx-auth-ink, var(--yx-text-primary));

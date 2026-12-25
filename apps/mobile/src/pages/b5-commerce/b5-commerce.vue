@@ -378,7 +378,6 @@ function returnToLearning(): void {
         page="b5-commerce"
         compact
         :title="ct('navTitle')"
-        back-icon-src="/static/figma-commerce-core/chevron-22.svg"
         :show-settings="false"
       />
     </view>
@@ -588,7 +587,7 @@ function returnToLearning(): void {
 .commerce-header {
   position: relative;
   z-index: 2;
-  padding: calc(18px + env(safe-area-inset-top)) 16px 0 8px;
+  padding: calc(18px + var(--ios-top)) 16px 0 8px;
 }
 .commerce-body {
   position: relative;

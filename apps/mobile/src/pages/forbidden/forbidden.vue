@@ -185,7 +185,7 @@ async function logout(): Promise<void> {
 .yx-page.forbidden-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: none; min-width: 0; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 0; overflow-x: clip; background-color: var(--yx-forbidden-page, var(--v2-bg)); background-image: var(--yx-forbidden-page-image, none); color: var(--v2-ink); font-family: var(--v2-font); }
 .forbidden-page[data-theme="high-contrast"] { background-color: var(--v2-bg); background-image: none; }
 .forbidden-nav, .forbidden-shell { position: relative; z-index: 1; }
-.forbidden-nav { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 52px; padding: env(safe-area-inset-top) 8px 0; }
+.forbidden-nav { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 52px; padding: calc(4px + var(--ios-top)) 8px 0; }
 .forbidden-nav-pad { width: 44px; height: 44px; flex: none; }
 .forbidden-nav-title { flex: 1 1 auto; min-width: 0; color: var(--v2-ink); font-size: 17px; font-weight: 700; line-height: 24px; text-align: center; overflow-wrap: anywhere; }
 .forbidden-shell { display: flex; flex: 1 0 auto; flex-direction: column; width: 100%; max-width: 420px; min-width: 0; margin: 0 auto; }

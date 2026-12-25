@@ -25,10 +25,10 @@ function gestures(refresh) {
   const hooks = {}; const calls = []
   mount('src/components/PageGestures.vue', { refresh }, {
     vue: { ...require('vue'), getCurrentInstance: () => null, watch: () => {} },
-    '@dcloudio/uni-app': { onPullDownRefresh: (fn) => { hooks.pull = fn }, onShow: (fn) => { hooks.show = fn }, onTabItemTap: (fn) => { hooks.tab = fn } },
+    '../platform/page-show': { onPageShow: (fn) => { hooks.show = fn }, onPagePull: (fn) => { hooks.pull = fn } },
     '../platform/uni-runtime': { getUniRuntime: () => ({ stopPullDownRefresh: () => calls.push('stop'), showToast: ({ title }) => calls.push(title), pageScrollTo: ({ scrollTop }) => calls.push(`top ${scrollTop}`) }) },
     '../platform/experience': { mobileT: (key) => key },
-    '../platform/touch': { haptic() {} },
+    '../platform/touch': { haptic() {}, refreshFailed: () => calls.push('refreshFailed') },
   })
   return { hooks, calls }
 }
@@ -52,15 +52,29 @@ test('only a refresh that reports false shows the connection message, and a thro
   assert.deepEqual(thrown.calls, ['stop'])
 })
 
-test('tapping the open tab goes to the top, opening a tab does not', (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: 10_000 })
-  const { hooks, calls } = gestures()
-  hooks.show(); calls.length = 0
-  hooks.tab()
-  assert.deepEqual(calls, [])
-  t.mock.timers.tick(600)
-  hooks.tab()
-  assert.deepEqual(calls, ['top 0'])
+function bar(active, shared = { from: 0 }) {
+  const hooks = {}; const calls = []
+  const { state } = mount('src/components/GlassTabBar.vue', { active }, {
+    vue: require('vue'), '../platform/page-show': { onPageShow: (fn) => { hooks.show = fn }, onPageHide: (fn) => { hooks.hide = fn } }, './AppIcon.vue': {},
+    '../platform/experience': { mobileT: (key) => key }, '../platform/touch': { haptic: () => calls.push('tick') },
+    '../platform/tabs': { MOBILE_TABS: ['home', 'b2-practice', 'growth', 'learn', 'profile'].map((page) => ({ page, path: `/pages/${page}/${page}` })), enterTab: (index) => { const { from } = shared; shared.from = index; return from } },
+    '../platform/uni-runtime': { getUniRuntime: () => ({ pageScrollTo: ({ scrollTop }) => calls.push(`top ${scrollTop}`) }), openUniPage: (path) => calls.push(path) },
+  })
+  return { state, hooks, calls }
+}
+
+test('the open tab goes to the top, another tab opens and its drop moves at once', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { state, hooks, calls } = bar(1)
+  hooks.show()
+  assert.equal(state.from.value, 0)
+  state.go(1)
+  assert.deepEqual(calls.splice(0), ['tick', 'top 0'])
+  state.go(3)
+  assert.deepEqual(calls, ['tick', '/pages/learn/learn'])
+  assert.deepEqual([state.from.value, state.at.value], [1, 3])
+  t.mock.timers.tick(900)
+  assert.equal(state.at.value, 1, 'back when the page did not open')
 })
 
 test('a swiped row runs its action once, closes itself, and does nothing when disabled', async () => {
@@ -82,4 +96,33 @@ test('every page with pull to refresh turns it on, and the study desk ignores a 
   for (const page of pages.filter((entry) => entry.style?.enablePullDownRefresh)) assert.match(read(`src/${page.path}.vue`), /<PageGestures[^>]*:refresh=/, page.path)
   const desk = read('src/components/StudyDesk.vue')
   assert.match(desk, /function choose\(value:string\) \{\s*if\(tooSoon\(\)/)
+})
+
+test('settings and the practice panel have no switch for motion or picture quality', () => {
+  for (const file of ['src/pages/settings/settings.vue', 'src/components/b10/B10StatusPanel.vue', 'src/pages/b2-practice/b2-practice.vue']) {
+    assert.doesNotMatch(read(file), /setMobileMotion|setMobileQuality|chooseMotion|chooseQuality/, file)
+  }
+})
+
+test('every skeleton says it is loading and hides its blocks from screen readers', () => {
+  const source = read('src/components/SkeletonScreen.vue')
+  assert.match(source, /role="status" aria-live="polite" aria-busy="true"/)
+  assert.match(source, /<text class="sk-label">\{\{ label \}\}<\/text>/)
+  const blocks = [...source.matchAll(/<view [^>]*class="sk-pane[^>]*>|<view [^>]*class="sk-hero[^>]*>/g)].map((match) => match[0])
+  assert.ok(blocks.length >= 4)
+  for (const block of blocks) assert.match(block, /aria-hidden="true"/)
+})
+
+test('one back button: pages have no back text and no back icon of their own', () => {
+  const dir = path.join(app, 'src/pages')
+  for (const name of fs.readdirSync(dir)) {
+    const file = `src/pages/${name}/${name}.vue`
+    if (fs.existsSync(path.join(app, file))) assert.doesNotMatch(read(file), /back-icon-src|class="(learn-return|today-back)"/, file)
+  }
+  assert.match(read('src/components/MobilePageHeader.vue'), /<AppIcon name="back"/)
+})
+
+test('components hear about page show through the shared hook, because H5 only tells the page', () => {
+  const dir = path.join(app, 'src/components')
+  for (const name of fs.readdirSync(dir, { recursive: true }).filter((file) => String(file).endsWith('.vue'))) assert.doesNotMatch(read(`src/components/${name}`), /\bon(Show|Hide)\b[^\n]*from '@dcloudio\/uni-app'/, String(name))
 })

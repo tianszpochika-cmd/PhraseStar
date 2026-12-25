@@ -1,4 +1,5 @@
 <script setup lang="ts">
+/** One header for every page: a round back button without words, the title in a pill, and one optional control. */
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { backMobile, mobileT } from '../platform/experience'
@@ -8,10 +9,7 @@ const props = withDefaults(defineProps<{
   page: string
   kicker?: string
   title?: string
-  description?: string
   compact?: boolean
-  /** Decorative 22×22 icon inside the 44×44 back control. Omitted pages keep the text chevron. */
-  backIconSrc?: string
   /** Existing pages keep the settings control. Pass false for a 44×44 empty trail. */
   showSettings?: boolean
   /** Page-owned back step. Return true to stay on the route. Omitted pages use backMobile. */
@@ -45,7 +43,6 @@ const navTitleMode = computed(() => Boolean(props.compact && props.title && prop
       <view class="mobile-intro-copy">
         <text v-if="kicker" class="mobile-kicker">{{ kicker }}</text>
         <text class="mobile-page-title" role="heading" aria-level="1">{{ title ?? mobileT(`pages.${page}.title`) }}</text>
-        <text class="mobile-page-description">{{ description ?? mobileT(`pages.${page}.description`) }}</text>
       </view>
     </view>
   </view>
@@ -53,9 +50,8 @@ const navTitleMode = computed(() => Boolean(props.compact && props.title && prop
 
 <style scoped>
 .mobile-intro { padding: 0 0 18px; }
-.mobile-intro--compact .mobile-page-description { display: none; }
 /* Tab pages put the large title beside the settings control, as iOS does. */
-.mobile-topbar--tab + .mobile-intro { margin-top: -56px; padding-right: 60px; }
+.mobile-topbar--tab + .mobile-intro { margin-top: -70px; padding-right: 60px; }
 .mobile-tab-spacer, .mobile-trail { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; }
 .mobile-topbar--nav { justify-content: space-between; }
 .approved-logo { width: 38px; height: 38px; flex-shrink: 0; }

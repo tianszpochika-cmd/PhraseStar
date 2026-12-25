@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
+import GlassTabBar from '../../components/GlassTabBar.vue'
 import { watchLearningDay } from '@englishflow/api-client'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
@@ -12,11 +14,11 @@ import { homeAssets, homeDarkAssets } from '../../theme/figma-r4-assets'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
-import { openQuickActions } from '../../platform/touch'
+import { openQuickActions, refreshFailed } from '../../platform/touch'
 import { ensureMobilePageAccess, currentMobilePagePath } from '../../auth/navigation'
 import type { MobileTask } from '../../domain/learner-content'
 import { homeContentHref, homeGuidePath, homePrivateReadAllowed, homeProgressPercent, homeStillOnPage, homeTaskHref } from '../../domain/home-page'
-import { homeTabletLayout, homeTabletMinuteGap, homeTabletRingSize, homeTabletTabBarAction, type HomeTabletLayout } from '../../domain/home-tablet'
+import { homeTabletLayout, homeTabletMinuteGap, homeTabletRingSize, type HomeTabletLayout } from '../../domain/home-tablet'
 import { hasPlacementEntryReached, isPlacementSatisfied, onboardingRemainingStepLabels, selectOnboardingResumeStep, showOnboardingGuide } from '../../domain/onboarding-resume'
 import { isAccessibleContent, readableDueItems, shelfSearchState, type EmptyReason, type ShelfSearchState } from '../../domain/plan-today'
 import { shelfNote } from '../../domain/content-release'
@@ -30,7 +32,7 @@ const session = useSessionStore()
 
 /**
  * Scoped tablet shell state. Phone widths keep the existing Home DOM and CSS;
- * the rail/sidebar and the native tab-bar handoff exist only above 768px.
+ * the rail/sidebar replaces the bottom bar only above 768px.
  */
 function readViewportWidth(): number {
   try {
@@ -185,28 +187,8 @@ const tabletStatsTasksValue = computed(() => {
 })
 const tabletTaskCount = computed(() => isTablet.value ? tabletTasksValue.value : tr('taskCount', { count: store.home?.tasks.length ?? 0 }))
 
-type ScopedTabBarRuntime = {
-  hideTabBar?: (options?: { animation?: boolean; fail?: () => void }) => void
-  showTabBar?: (options?: { animation?: boolean; fail?: () => void }) => void
-}
-function scopedTabBarRuntime(): ScopedTabBarRuntime | null {
-  try { return getUniRuntime() as unknown as ScopedTabBarRuntime } catch { return null }
-}
-/** Scoped uni-app tab-bar handoff; never a global pages.json/style change. */
-function applyTabletTabBar(): void {
-  const runtime = scopedTabBarRuntime()
-  if (!runtime) return
-  const action = immersive.value && pageVisible.value ? 'hide' : homeTabletTabBarAction(tabletLayout.value, pageVisible.value)
-  if (action === 'hide') runtime.hideTabBar?.({ animation: false, fail: () => { /* Non-tab public pages have no bar. */ } })
-  else runtime.showTabBar?.({ animation: false, fail: () => { /* The route may already be non-tab. */ } })
-}
-function restoreTabletTabBar(): void {
-  const runtime = scopedTabBarRuntime()
-  runtime?.showTabBar?.({ animation: false, fail: () => { /* The destination may be a non-tab page. */ } })
-}
 function syncTabletLayout(): void {
   tabletLayout.value = homeTabletLayout(readViewportWidth())
-  applyTabletTabBar()
 }
 let viewportListening = false
 function listenViewport(): void {
@@ -221,7 +203,6 @@ function unlistenViewport(): void {
   window.removeEventListener('resize', syncTabletLayout)
   window.removeEventListener('orientationchange', syncTabletLayout)
 }
-watch(immersive, applyTabletTabBar)
 function navigateTablet(path: string): void {
   if (busy.value || path === '/pages/home/home') return
   void navigate(path, `tablet-nav-${path}`)
@@ -311,7 +292,6 @@ function taskStatusLine(task: MobileTask): string {
 
 const PLAN_CONFLICT_NOTICE = '计划版本已变化，请重新读取。'
 const PLAN_REPLAN_NOTICE = '目标已保存。计划还没有按新目标重排。'
-const planExplanation = computed(() => store.planQueue?.explanation ?? null)
 const planNoticeText = computed(() => {
   const notice = store.planNotice
   if (!notice) return ''
@@ -452,7 +432,7 @@ const statusMessages = computed(() => {
   }
   const seen = new Set<string>()
   const list: Array<{ id: string; text: string }> = []
-  for (const [id, value] of [['explanation', planExplanation.value ?? ''], ['notice', planNoticeText.value], ['first', firstLearningText.value]] as const) {
+  for (const [id, value] of [['notice', planNoticeText.value], ['first', firstLearningText.value]] as const) {
     const text = value.trim()
     // The guide already owns first-learning setup messaging; do not stack a
     // synonymous local first-learning line above it.
@@ -466,7 +446,7 @@ const statusMessages = computed(() => {
 
 async function loadGuide(token: EntryToken): Promise<void> {
   if (!homePrivateReadAllowed(currentMobilePagePath(), entryCurrent(token), true) || session.adultGate === 'REJECTED' || typeof store.loadOnboardingResume !== 'function') return
-  guideReady.value = false
+  if (reading.value) guideReady.value = false
   try {
     await store.loadOnboardingResume()
     if (homePrivateReadAllowed(currentMobilePagePath(), entryCurrent(token), true)) guideReady.value = true
@@ -480,11 +460,13 @@ async function readEntry(token: EntryToken, key: string): Promise<void> {
     if (activeEntry?.seq === token.seq) activeEntry = null
     return
   }
+  const quiet = keepsPage(key)
   accessChecked.value = true
   pageOwnerKey = key
-  reading.value = true
+  reading.value = !quiet
   try {
-    await store.loadHome()
+    if (!quiet) await store.loadHome()
+    else if (!await store.refreshHome() && entryCurrent(token)) refreshFailed()
     if (homePrivateReadAllowed(currentMobilePagePath(), entryCurrent(token), true)) await loadGuide(token)
   } finally {
     if (entryCurrent(token)) {
@@ -498,6 +480,11 @@ async function readEntry(token: EntryToken, key: string): Promise<void> {
   }
 }
 
+/** True when this person's page is complete on screen, so a return does not have to start from an empty one. */
+function keepsPage(key: string): boolean {
+  return accessChecked.value && pageOwnerKey === key && homeReady.value
+}
+
 async function runEntry(): Promise<void> {
   if (!pageVisible.value) return
   const key = ownerKey()
@@ -509,7 +496,8 @@ async function runEntry(): Promise<void> {
   if (activeEntry && activeEntry.epoch === pageEpoch && activeEntry.owner === key) return
   const token: EntryToken = { epoch: pageEpoch, seq: ++entrySeq, owner: key }
   activeEntry = token
-  accessChecked.value = false
+  // Coming back as the same person: the page stays, and access is checked behind it.
+  if (!keepsPage(key)) accessChecked.value = false
   reading.value = false
   let allowed = false
   try { allowed = await ensureMobilePageAccess('/pages/home/home') } catch { allowed = false }
@@ -517,6 +505,7 @@ async function runEntry(): Promise<void> {
   const mayRead = homePrivateReadAllowed(currentMobilePagePath(), entryCurrent(token), allowed)
   if (!mayRead) {
     if (activeEntry?.seq === token.seq) activeEntry = null
+    if (!allowed && ownerKey() === key) accessChecked.value = false
     if (pageVisible.value && ownerKey() === key && (!allowed || !homeStillOnPage(currentMobilePagePath()))) return
     maybeEnter()
     return
@@ -538,16 +527,12 @@ async function navigate(url: string, key: string): Promise<void> {
   const token = beginAction()
   busy.value = key
   navError.value = ''
-  // Restore the native bar while Home is still the current tab page. The
-  // destination could be a tab page (Learn/Practice) or a non-tab page.
-  if (isTablet.value) restoreTabletTabBar()
   try {
     const result = openUniPage(url)
     if (isThenable(result)) await result
   } catch {
     if (actionCurrent(token) && currentMobilePagePath() === '/pages/home/home') {
       navError.value = tr('navFailed')
-      applyTabletTabBar()
     }
   } finally {
     if (actionCurrent(token)) busy.value = null
@@ -709,9 +694,11 @@ onShow(() => {
   actionSeq += 1
   activeEntry = null
   enteredEpoch = -1
-  accessChecked.value = false
+  if (!keepsPage(ownerKey())) {
+    accessChecked.value = false
+    guideReady.value = false
+  }
   reading.value = false
-  guideReady.value = false
   busy.value = null
   navError.value = ''
   courseJumpFailed.value = false
@@ -723,9 +710,6 @@ onShow(() => {
 function leavePage(): void {
   stopLearningDay?.()
   stopLearningDay = undefined
-  // Leave with the native bar restored even if the route change bypassed
-  // navigate() (history/back or a direct hash change).
-  restoreTabletTabBar()
   pageVisible.value = false
   pageEpoch += 1
   entrySeq += 1
@@ -734,8 +718,6 @@ function leavePage(): void {
   enteredEpoch = -1
   reading.value = false
   busy.value = null
-  guideReady.value = false
-  accessChecked.value = false
 }
 
 onHide(leavePage)
@@ -799,13 +781,13 @@ onMounted(() => {
       </button>
     </view>
 
-    <view v-if="!accessChecked" class="home-line" role="status">
+    <view v-if="!accessChecked" :class="confirmedAnonymous ? 'home-line' : 'home-loading'" role="status">
       <template v-if="confirmedAnonymous">
         <text>{{ tr('loginNote') }}</text>
         <button tabindex="0" role="button" type="button" class="home-text-action" @click="recoverLogin">{{ tr('loginAction') }}</button>
         <text v-if="navError" class="home-line--error">{{ navError }}</text>
       </template>
-      <text v-else>{{ tr('checking') }}</text>
+      <SkeletonScreen v-else kind="home" :label="tr('checking')" />
     </view>
 
     <template v-else>
@@ -815,7 +797,7 @@ onMounted(() => {
       </view>
 
       <template v-else>
-        <view v-if="reading || store.homeStatus === 'idle' || store.homeStatus === 'loading'" class="home-line" role="status"><text>{{ tr('loading') }}</text></view>
+        <view v-if="reading || store.homeStatus === 'idle' || store.homeStatus === 'loading'" class="home-loading"><SkeletonScreen kind="home" :label="tr('loading')" /></view>
 
         <view v-else-if="store.homeStatus === 'offline' || store.homeStatus === 'error'" class="home-block" role="alert">
           <text class="home-block__title">{{ tr('errorTitle') }}</text>
@@ -1083,7 +1065,7 @@ onMounted(() => {
           <view class="ios-group home-more">
             <button tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/b10-report/b10-report', 'mistakes')">
               <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="list" :size="20" /></view>
-              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('mistakes') }}</text><text class="ios-row__desc">{{ tr('mistakesDesc') }}</text></view><AppIcon name="chev" :size="18" />
+              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('mistakes') }}</text></view><AppIcon name="chev" :size="18" />
             </button>
             <button v-if="secondaryVisible" tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/onboarding/onboarding', 'goal')">
               <view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="target" :size="20" /></view>
@@ -1099,6 +1081,7 @@ onMounted(() => {
       </template>
     </template>
     </view>
+    <GlassTabBar :active="0" :hidden="immersive || isTablet" />
   </view>
 </template>
 
@@ -1112,7 +1095,7 @@ onMounted(() => {
   max-width: 520px;
   margin-left: auto;
   margin-right: auto;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  padding: calc(4px + var(--ios-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   overflow-x: clip;
   color: var(--yx-r4-ink, var(--yx-text-primary));
   background-color: var(--yx-r4-page-color, var(--yx-surface-page));

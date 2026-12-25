@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
+import GlassTabBar from '../../components/GlassTabBar.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -45,7 +47,6 @@ let dialogGeneration = 0
 let previousFocus: HTMLElement | null = null
 
 const pageTitle = computed(() => mobileT('pages.profile.short'))
-const pageSubtitle = computed(() => profileT('profile.pageSubtitle'))
 const authPending = computed(() => !session.isAuthenticated && ['unknown', 'restoring', 'refreshing'].includes(session.status))
 const showGuest = computed(() => initialized.value && !authPending.value && !logoutBusy.value && !session.isAuthenticated)
 const showReady = computed(() => !showGuest.value && hasLoadedAccount.value)
@@ -105,23 +106,21 @@ interface ServiceRow {
   key: string
   path: string
   titleKey: string
-  descKey: string
   icon: ServiceIcon
   tone: 'violet' | 'green' | 'orange' | 'pink' | 'blue' | 'gray'
 }
 const primaryServices: readonly ServiceRow[] = [
-  { key: 'report', path: '/pages/b10-report/b10-report', titleKey: 'pages.b10-report.short', descKey: 'profile.reportDesc', icon: 'chart', tone: 'green' },
-  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', descKey: 'profile.commerceDesc', icon: 'star', tone: 'orange' },
-  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', descKey: 'profile.avatarDesc', icon: 'users', tone: 'pink' },
-  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', descKey: 'profile.todayDesc', icon: 'calendar', tone: 'violet' },
-  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', descKey: 'profile.offlineDesc', icon: 'inbox', tone: 'gray' },
-  { key: 'platform', path: '/pages/b6-platform/b6-platform', titleKey: 'pages.b6-platform.short', descKey: 'profile.platformDesc', icon: 'phone', tone: 'blue' },
+  { key: 'report', path: '/pages/b10-report/b10-report', titleKey: 'pages.b10-report.short', icon: 'chart', tone: 'green' },
+  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', icon: 'star', tone: 'orange' },
+  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', icon: 'users', tone: 'pink' },
+  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', icon: 'calendar', tone: 'violet' },
+  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', icon: 'inbox', tone: 'gray' },
 ]
 /** Entries for features outside the first release stay registered but are not listed. */
 const visibleServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
 const settingsServices: readonly ServiceRow[] = [
-  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', descKey: 'profile.settingsDesc', icon: 'gear', tone: 'gray' },
-  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', descKey: 'profile.helpDesc', icon: 'help', tone: 'blue' },
+  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', icon: 'gear', tone: 'gray' },
+  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', icon: 'help', tone: 'blue' },
 ]
 
 function closeLogout(force = false): void {
@@ -230,8 +229,8 @@ async function refreshAccount(): Promise<void> {
   const subject = session.verifiedSubject
   const revision = session.identityRevision
   accountError.value = ''
-  hasLoadedAccount.value = false
   if (!session.isAuthenticated) {
+    hasLoadedAccount.value = false
     initialized.value = true
     return
   }
@@ -261,10 +260,14 @@ async function retryAccount(): Promise<void> {
   }
 }
 
+/** Only showing or leaving the page ends an entry. Signing in again on a cold start must not, or the skeleton would stay. */
+let entryGeneration = 0
 async function showProfile(): Promise<void> {
-  const generation = ++loadGeneration
-  initialized.value = false
-  hasLoadedAccount.value = false
+  const entry = ++entryGeneration
+  loadGeneration += 1
+  // The same person's page stays while it is read again. A change of person clears it in the watcher below.
+  if (!session.isAuthenticated) hasLoadedAccount.value = false
+  initialized.value = hasLoadedAccount.value
   accountError.value = ''
   navError.value = ''
   logoutError.value = ''
@@ -276,9 +279,10 @@ async function showProfile(): Promise<void> {
   } catch {
     allowed = false
   }
-  if (generation !== loadGeneration) return
+  if (entry !== entryGeneration) return
   initialized.value = true
   if (!allowed) {
+    hasLoadedAccount.value = false
     if (session.isAuthenticated) accountError.value = profileT('profile.accessUnconfirmed')
     return
   }
@@ -288,9 +292,10 @@ async function showProfile(): Promise<void> {
 
 onShow(() => { void showProfile() })
 onHide(() => {
+  entryGeneration += 1
   loadGeneration += 1
-  initialized.value = false
-  hasLoadedAccount.value = false
+  // A first read that was cut short starts over with the skeleton.
+  if (!hasLoadedAccount.value) initialized.value = false
   accountError.value = ''
   navError.value = ''
   logoutError.value = ''
@@ -319,23 +324,11 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
     <view class="profile-canvas">
       <view class="profile-heading">
         <text class="profile-title" role="heading" aria-level="1">{{ pageTitle }}</text>
-        <text class="profile-subtitle">{{ pageSubtitle }}</text>
       </view>
 
       <text v-if="navError" class="profile-inline-error" role="alert">{{ navError }}</text>
 
-      <view v-if="showLoading" class="profile-state" aria-busy="true">
-        <view class="profile-card profile-skeleton-card" aria-hidden="true">
-          <view class="profile-skeleton-avatar"></view>
-          <view class="profile-skeleton-copy">
-            <view class="profile-skeleton-line profile-skeleton-line--title"></view>
-            <view class="profile-skeleton-line profile-skeleton-line--meta"></view>
-          </view>
-        </view>
-        <text class="profile-state-note" role="status" aria-live="polite">{{ profileT('profile.loading') }}</text>
-        <view class="profile-skeleton-block profile-skeleton-block--tall" aria-hidden="true"></view>
-        <view class="profile-skeleton-block" aria-hidden="true"></view>
-      </view>
+      <SkeletonScreen v-if="showLoading" class="profile-state" :label="profileT('profile.loading')" />
 
       <view v-else-if="showError" class="profile-state">
         <view class="profile-error-spacer" aria-hidden="true"></view>
@@ -349,7 +342,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
         </view>
       </view>
 
-      <view v-else class="profile-ready">
+      <view v-else class="profile-ready ios-appear">
         <view class="profile-grid">
           <view class="profile-card profile-summary profile-area-summary">
             <view class="profile-avatar" aria-hidden="true"><text>{{ showGuest ? '客' : '学' }}</text></view>
@@ -412,7 +405,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
                 <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
                 <view class="profile-row-copy">
                   <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
-                  <text class="profile-row-desc">{{ activeRow === row.key ? mobileT('forbidden.opening') : profileT(row.descKey) }}</text>
                 </view>
                 <AppIcon class="profile-chevron" name="chev" :size="18" />
               </button>
@@ -425,7 +417,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
                 <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
                 <view class="profile-row-copy">
                   <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
-                  <text class="profile-row-desc">{{ activeRow === row.key ? mobileT('forbidden.opening') : profileT(row.descKey) }}</text>
                 </view>
                 <AppIcon class="profile-chevron" name="chev" :size="18" />
               </button>
@@ -457,6 +448,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
         </button>
       </view>
     </view>
+    <GlassTabBar :active="4" />
   </view>
 </template>
 
@@ -503,11 +495,10 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
+  padding: calc(4px + var(--ios-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
 .profile-heading { display: grid; gap: 4px; margin-bottom: 18px; }
 .profile-title { display: block; color: var(--yx-r4-ink); font-size: 32px; line-height: 1.2; font-weight: 750; letter-spacing: -.6px; }
-.profile-subtitle { display: block; color: var(--yx-r4-muted); font-size: 14px; line-height: 1.5; }
 
 .profile-state { display: grid; gap: 16px; }
 .profile-ready { display: block; }
@@ -590,7 +581,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 .profile-row + .profile-row::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .profile-row-copy { display: grid; gap: 2px; min-width: 0; }
 .profile-row-title { display: block; color: var(--yx-r4-ink); font-size: 16px; line-height: 22px; font-weight: 600; }
-.profile-row-desc { display: block; color: var(--yx-r4-muted); font-size: 13px; line-height: 1.5; }
 .profile-chevron { color: var(--yx-text-secondary); opacity: .6; }
 
 .profile-logout-wrap { display: grid; gap: 8px; }
@@ -613,15 +603,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 
 .profile-inline-error { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 2px; color: var(--v2-bad); font-size: 13px; line-height: 1.5; }
 
-.profile-state-note { display: block; margin: 0; color: var(--yx-r4-muted); font-size: 12px; line-height: 1.5; }
-.profile-skeleton-card { display: flex; align-items: center; gap: 14px; padding: 18px 20px; }
-.profile-skeleton-avatar { flex: none; width: 56px; height: 56px; border-radius: 28px; background: var(--v2-surface); }
-.profile-skeleton-copy { display: grid; flex: 1 1 auto; gap: 8px; min-width: 0; }
-.profile-skeleton-line { height: 18px; max-width: 100%; border-radius: 6px; background: var(--v2-surface); }
-.profile-skeleton-line--title { width: 120px; }
-.profile-skeleton-line--meta { width: 160px; height: 14px; }
-.profile-skeleton-block { width: 100%; height: 120px; border-radius: 24px; background: var(--v2-surface); }
-.profile-skeleton-block--tall { height: 200px; }
 
 .profile-error-spacer { height: 70px; }
 .profile-error-card { display: grid; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
@@ -654,7 +635,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 .profile-guest-text { display: block; color: var(--yx-r4-muted); font-size: 13px; line-height: 1.5; }
 .profile-guest-action { margin-left: auto; padding: 0 10px; }
 
-.profile-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.profile-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .profile-scrim { position: absolute; inset: 0; background: var(--ios-scrim); }
 .profile-dialog {
   position: relative;

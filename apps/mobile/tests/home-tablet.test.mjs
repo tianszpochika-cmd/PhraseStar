@@ -65,11 +65,8 @@ test('tablet minute gap is derived from server minutes and never fakes a target'
   assert.equal(tablet.homeTabletMinuteGap(Number.NaN, 15), null)
 })
 
-test('Home source uses scoped uni tab-bar lifecycle and real tablet routes', () => {
-  assert.match(page, /hideTabBar\?\.\(\{ animation: false/)
-  assert.match(page, /showTabBar\?\.\(\{ animation: false/)
-  assert.match(page, /homeTabletTabBarAction\(/)
-  assert.match(page, /restoreTabletTabBar\(\)/)
+test('Home gives the bottom bar up to the tablet navigation and uses real tablet routes', () => {
+  assert.match(page, /<GlassTabBar :active="0" :hidden="immersive \|\| isTablet" \/>/)
   assert.match(page, /syncTabletLayout\(\)/)
   assert.match(page, /window\.addEventListener\('resize', syncTabletLayout/)
   assert.match(page, /window\.addEventListener\('orientationchange', syncTabletLayout/)

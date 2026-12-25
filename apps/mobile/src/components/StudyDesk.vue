@@ -4,12 +4,14 @@ import { checkStudyReceipt, restoreReceipts, pendingIndex, proofParagraph, respo
 import { revisionText, journeyText } from '@englishflow/i18n/r5'
 import { createClientId } from '../platform/client-id'
 import { useSessionStore } from '../stores/session'
-import { onShow } from '@dcloudio/uni-app'
 import { mobileApiClient } from '../api/client'
 import { b10UiLocale } from '../platform/b10-foundation'
 import { getUniRuntime, openUniPage } from '../platform/uni-runtime'
-import { afterHold, createSwipe, haptic, openQuickActions } from '../platform/touch'
+import { afterHold, afterSlide, createSwipe, haptic, openQuickActions } from '../platform/touch'
+import { onPageShow } from '../platform/page-show'
 import AppIcon from './AppIcon.vue'
+import SlideFx from './SlideFx.vue'
+import SkeletonScreen from './SkeletonScreen.vue'
 const props = defineProps<{ nextTask?:string; completed?: number | null; remaining?: number | null }>()
 /** True while a question, text or recap fills the page, so home can put everything else away. */
 const emit = defineEmits<{ focus: [active: boolean] }>()
@@ -234,11 +236,28 @@ function turnPage(step:number){
   const next=state.value.paragraph+step
   if(evidenceAt.value===null && article.value?.blocks[next])state.value.paragraph=next
 }
+/** What a swipe can do now, for the view layer to follow the finger only where it leads somewhere. */
+const swipes=computed(()=>{
+  if(state.value.phase==='overview' || busy.value)return ''
+  if(state.value.phase!=='reader')return canAdvance.value?'edge left':'edge'
+  const at=state.value.paragraph
+  return ['edge',evidenceAt.value===null && article.value?.blocks[at+1]?'left':'',evidenceAt.value===null && at>0?'right':''].filter(Boolean).join(' ')
+})
+/** A new question, page or step slides in. Feedback stays on its question. */
+const slideTurn=computed(()=>{
+  const {phase,kind,index,variant,paragraph}=state.value
+  if(phase==='overview')return '0|overview'
+  if(phase==='reader')return `${2+paragraph}|reader`
+  if(phase==='recap')return `90|recap.${kind}`
+  if(phase==='card')return '91|card'
+  if(phase==='pause')return '92|pause'
+  return `${10+index}|${kind}.${variant}`
+})
 const swipe=createSwipe(()=>{
   if(state.value.phase==='overview' || busy.value)return {}
-  const edge=home
-  if(state.value.phase==='reader')return {edge,left:()=>turnPage(1),right:()=>turnPage(-1)}
-  return canAdvance.value?{edge,left:advance}:{edge}
+  const edge=afterSlide(home)
+  if(state.value.phase==='reader')return {edge,left:swipes.value.includes('left')?afterSlide(()=>turnPage(1)):undefined,right:swipes.value.includes('right')?afterSlide(()=>turnPage(-1)):undefined}
+  return canAdvance.value?{edge,left:afterSlide(advance)}:{edge}
 })
 /** Press and hold a practice to choose where to go in. */
 function practiceMenu(kind:StudyKind){
@@ -252,20 +271,21 @@ function practiceMenu(kind:StudyKind){
   ],true)
 }
 watch(()=>session.isAuthenticated,active=>{ if(!active) forgetWorkspace() })
-onShow(followEntry)
+onPageShow(followEntry)
 onMounted(load)
 onUnmounted(()=>{ generation++; emit('focus',false) })
 </script>
 
 <template>
   <view class="desk" data-study-desk :data-kind="state.kind" :data-step="state.phase" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
+    <SlideFx :turn="slideTurn" :can="swipes" />
     <view v-if="loadError" role="alert" class="r5-notice care">
       <text>{{ t[loadError] }}</text>
       <button type="button" role="button" tabindex="0" class="r5-control alt" @click="load">{{ t.refresh }}</button>
     </view>
-    <view v-else-if="!material" class="r5-notice" role="status">{{ t.load }}</view>
+    <SkeletonScreen v-else-if="!material" kind="home" :label="t.load" />
     <template v-else-if="state.phase==='overview'">
-      <view class="desk-grid">
+      <view class="desk-grid ios-appear">
         <view class="planet">
           <text class="kicker">{{ t.tasks }}</text>
           <view class="h2">{{ remaining == null ? ux.recheckDay : nextTask ? ux.required : remaining ? ux.recheckDay : completed ? ux.complete : ux.noDue }}</view>
@@ -310,7 +330,6 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
             </button>
           </view>
           <text v-if="!material.questions.grammar.length" class="foot">{{ t.unavailable }}</text>
-          <text class="foot" data-extra-note>{{ ux.extraRule }}</text>
         </view>
       </view>
     </template>
@@ -321,16 +340,14 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
           <view v-for="(_,i) in deck" :key="i" class="step" :class="{on:i<=state.index}"></view>
         </view>
         <text v-else class="ios-nav-title">{{ state.phase==='reader' ? article?.title : state.phase==='recap' ? t.recap : heading }}</text>
-        <button type="button" role="button" tabindex="0" class="plain ios-round" :aria-label="t.today" :disabled="busy" @click="go('today')"><AppIcon name="calendar" :size="20" /></button>
+        <view class="toolbar-end" aria-hidden="true"></view>
       </view>
       <view v-if="state.phase==='card' && material.word" class="r5-panel body" data-word-card>
         <text class="word">{{ material.word.blocks[0].text }}</text>
         <text>{{ material.word.blocks[1].text }}</text>
         <button type="button" tabindex="0" role="button" class="r5-choice" :aria-expanded="flipped" @click="flipped=!flipped">{{ flipped?t.fold:ux.flip }}</button>
         <view v-if="flipped">{{ material.word.blocks[0].translation }} · {{ material.word.blocks[1].translation }}</view>
-        <view class="r5-notice">{{ ux.free }}</view>
         <button type="button" tabindex="0" role="button" class="r5-control" @click="state.phase=returnPhase">{{ returnPhase==='recap'?t.revisit:t.overview }}</button>
-        <view>{{ ux.dueNote }}</view>
         <button type="button" tabindex="0" role="button" class="r5-control alt" @click="dueReview">{{ ux.due }}</button>
       </view>
       <view v-else-if="state.phase==='reader' && article && block" class="r5-panel spread">
@@ -470,7 +487,8 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
 .desk .line { display: flex; margin-bottom: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 
 /* Bar while studying: it stays put, content passes under it. */
-.desk .toolbar { position: sticky; z-index: 910; top: calc(env(safe-area-inset-top, 0px) + 4px); flex-wrap: nowrap; margin-bottom: 16px; }
+.desk .toolbar { position: sticky; z-index: 910; top: var(--ios-top); flex-wrap: nowrap; margin-bottom: 16px; }
+.desk .toolbar-end { flex: 0 0 44px; }
 .desk .steps { display: flex; flex: 1 1 auto; gap: 5px; max-width: 220px; }
 .desk .step { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--ios-line); transition: background-color .3s; }
 .desk .step.on { background: var(--ios-accent); }
@@ -533,7 +551,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
 .desk[data-kind=word][data-step=feedback] .word { font-size: 32px; }
 
 @media (min-width: 768px) {
-  .desk .desk-grid { grid-template-columns: 1.3fr 1fr; align-items: start; }
+  .desk .desk-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
   .desk .planet { min-height: 272px; padding: 36px; }
   .desk .spread:not(.compact) { grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr); }
   .desk .illustration { height: 100%; min-height: 420px; }

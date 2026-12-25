@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -515,30 +516,12 @@ onHide(() => {
     <PageGestures :paused="confirmOpen" :refresh="() => busy ? undefined : loadDevices(status === 'ready')" />
 
     <view class="dev-canvas">
-      <MobilePageHeader page="settings" compact :title="t('navTitle')" :show-settings="false" :back-icon-src="A.chevL" />
-
-      <view class="dev-heading">
-        <text class="dev-title" role="heading" aria-level="1">{{ t('pageTitle') }}</text>
-        <text class="dev-subtitle">{{ t('pageSubtitle') }}</text>
-      </view>
+      <MobilePageHeader page="settings" compact :title="t('navTitle')" :show-settings="false" />
 
       <text v-if="actionError" class="dev-inline-error" role="alert">{{ actionError }}</text>
 
       <!-- Loading -->
-      <template v-if="status === 'loading'">
-        <view class="dev-card dev-skeleton-card" aria-hidden="true">
-          <view class="dev-skeleton-line dev-skeleton-line--title"></view>
-          <view class="dev-skeleton-row"><view class="dev-skeleton-tile"></view><view class="dev-skeleton-copy"><view class="dev-skeleton-line"></view><view class="dev-skeleton-line dev-skeleton-line--short"></view></view></view>
-          <view class="dev-skeleton-row"><view class="dev-skeleton-tile"></view><view class="dev-skeleton-copy"><view class="dev-skeleton-line"></view><view class="dev-skeleton-line dev-skeleton-line--short"></view></view></view>
-          <view class="dev-skeleton-row"><view class="dev-skeleton-tile"></view><view class="dev-skeleton-copy"><view class="dev-skeleton-line"></view><view class="dev-skeleton-line dev-skeleton-line--short"></view></view></view>
-        </view>
-        <text class="dev-state-note" role="status" aria-live="polite">{{ t('loading') }}</text>
-        <view class="dev-tips">
-          <view class="dev-tip"><image class="dev-dot" :src="A.dot" mode="aspectFit" aria-hidden="true" /><view class="dev-tip-copy"><text class="dev-tip-title">{{ t('loadingTip1Title') }}</text><text class="dev-tip-text">{{ t('loadingTip1Text') }}</text></view></view>
-          <view class="dev-tip"><image class="dev-dot" :src="A.dotAlt" mode="aspectFit" aria-hidden="true" /><view class="dev-tip-copy"><text class="dev-tip-title">{{ t('loadingTip2Title') }}</text><text class="dev-tip-text">{{ t('loadingTip2Text') }}</text></view></view>
-          <view class="dev-tip"><image class="dev-dot" :src="A.dotGreen" mode="aspectFit" aria-hidden="true" /><view class="dev-tip-copy"><text class="dev-tip-title">{{ t('loadingTip3Title') }}</text><text class="dev-tip-text">{{ t('loadingTip3Text') }}</text></view></view>
-        </view>
-      </template>
+      <SkeletonScreen v-if="status === 'loading'" :label="t('loading')" />
 
       <!-- Error -->
       <template v-else-if="status === 'error'">
@@ -653,7 +636,7 @@ onHide(() => {
   position: relative;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: env(safe-area-inset-top, 0px) 0 calc(140px + env(safe-area-inset-bottom));
+  padding: calc(4px + var(--ios-top)) 0 calc(140px + env(safe-area-inset-bottom));
   overflow:clip;
   background-color: var(--yx-r4-page-color, #fcfaff);
   background-image: var(--yx-profile-page-image, var(--yx-r4-home-image));
@@ -675,7 +658,7 @@ onHide(() => {
   max-width: 520px;
   min-width: 0;
   margin: 0 auto;
-  padding: 8px 18px 0;
+  padding: 0 18px;
 }
 
 .dev-heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -839,7 +822,7 @@ onHide(() => {
 .dev-overlay {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
