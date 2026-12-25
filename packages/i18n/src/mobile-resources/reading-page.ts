@@ -51,7 +51,7 @@ export function readingPageCopy(en: boolean) {
         back: '返回',
         loading: '正在读取文章…',
         emptyTitle: '暂时没有可读的文章',
-        emptyBody: '换个时间再来，或先做一组词汇复习。',
+        emptyBody: '换个时间再来，或先做一组单词复习。',
         refresh: '刷新',
         retry: '重试',
         reread: '重新读取文章',

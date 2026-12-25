@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
+import { noticeStub } from '../helpers/notice.mjs'
 
 const requireFromTest = createRequire(import.meta.url)
 const vue = requireFromTest('vue')
@@ -114,6 +115,8 @@ function makeSettingsHarness(api) {
     },
   }
   const modules = {
+    '../../components/AppIcon.vue': {},
+    '../../platform/notice': noticeStub(),
     '../../components/AccountPrivacy.vue': {},
     '../../components/MobilePageHeader.vue': {},
     '../../platform/v2-foundation': {
@@ -261,7 +264,7 @@ test('partial DND success keeps one retry target and retries using freshly loade
   assert.equal(view.notificationDndConflict.value, true)
   assert.deepEqual(view.notificationDndRetryTarget.value, { enabled: true, startLocalTime: '22:00', endLocalTime: '07:00' })
   const template = fs.readFileSync(path.join(appRoot, 'src/pages/settings/settings.vue'), 'utf8')
-  assert.match(template, /v-if="notificationDndDirty \|\| notificationDndRetryPending"[^>]*@click="saveNotificationDnd\(notificationDndRetryPending \? notificationDndEnabled : true\)"/)
+  assert.match(template, /v-if="notificationDndRetryPending \|\| notificationDndConflict"[^>]*@click="saveNotificationDnd\(notificationDndEnabled\)"/)
   assert.equal(view.notificationDndEnabled.value, true)
   assert.match(view.notificationError.value, /13 项已保存，1 项未保存/)
   assert.match(view.notificationError.value, /重试统一时段/)

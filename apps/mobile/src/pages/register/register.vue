@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
 import TopNotice from '../../components/TopNotice.vue'
 import { useNotice } from '../../platform/notice'
 import FigmaAsset from '../../components/FigmaAsset.vue'
@@ -242,9 +244,11 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-r4-screen v2-register" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
+    <StarSky page />
     <TopNotice />
     <view class="register-column">
       <view class="register-hero">
+        <view class="star-greet"><StarArt name="welcome" :size="120" live /></view>
         <view class="register-brand">
           <view class="register-logo">
             <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:54px;height:54px" />
@@ -325,7 +329,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
   line-height: 1.6;
 }
 .register-column { position: relative; display: flex; width: 100%; max-width: 390px; margin: 0 auto; flex-direction: column; gap: 14px; }
-.register-hero { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 24px 0; }
+.register-hero { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 24px 0; }
 .register-brand { display: flex; min-width: 0; min-height: 54px; align-items: center; gap: 10px; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 30px; font-weight: 700; line-height: 1.2; }
 .register-logo { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }
 .register-wordmark { display: flex; min-width: 0; flex-direction: column; }

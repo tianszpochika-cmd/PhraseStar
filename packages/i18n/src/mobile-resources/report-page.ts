@@ -25,10 +25,6 @@ export function reportPageCopy(en: boolean) {
     "retrying": "Creating remediation…",
     "retryAccepted": "Correction registered. A practice question is currently unavailable.",
     "retryFailed": "Remediation did not start. Try again.",
-    "detail": "View details",
-    "detailTitle": "Mistake details",
-    "detailLoading": "Reading details…",
-    "detailFailed": "Mistake details are temporarily unavailable.",
     "close": "Close",
     "reason": "Reason",
     "retryBlocked": "This question has already been remediated."
@@ -148,10 +144,6 @@ export function reportPageCopy(en: boolean) {
     "retrying": "正在创建订正…",
     "retryAccepted": "已登记订正，当前没有可作答的补救题。",
     "retryFailed": "订正没有完成，请稍后重试。",
-    "detail": "查看详情",
-    "detailTitle": "错题详情",
-    "detailLoading": "正在读取详情…",
-    "detailFailed": "错题详情暂时无法读取。",
     "close": "关闭",
     "reason": "错因",
     "retryBlocked": "这道题已完成补救。"

@@ -84,3 +84,16 @@ test('browser storage denial does not crash UI startup', () => {
     assert.doesNotThrow(() => adapter.removeStorageSync('ui.preference'))
   })
 })
+
+test('a second tap does not open the same page twice, and a later one does', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 10_000 })
+  const opened = []
+  const uni = { getSystemInfoSync: () => ({ platform: 'ios' }), switchTab() {}, navigateTo: ({ url }) => { opened.push(url) }, getStorageSync() {}, setStorageSync() {}, removeStorageSync() {} }
+  withGlobals({ plus: {}, uni }, () => {
+    for (let i = 0; i < 5; i++) { runtime.openUniPage('/pages/support/support'); t.mock.timers.tick(60) }
+    runtime.openUniPage('/pages/today/today')
+    t.mock.timers.tick(800)
+    runtime.openUniPage('/pages/today/today')
+  })
+  assert.deepEqual(opened, ['/pages/support/support', '/pages/today/today', '/pages/today/today'])
+})

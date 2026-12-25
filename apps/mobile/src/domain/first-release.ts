@@ -12,10 +12,13 @@ const NOT_OPEN_PATH = '/pages/not-open/not-open'
 
 /** The growth tab moved into the profile page. Its old address still works. */
 const GROWTH_HOME = '/pages/profile/profile'
+/** The old practice hub listed the same entries as the practice tab, one step further away. Its address still works. */
+const PRACTICE_HOME = '/pages/b2-practice/b2-practice'
 
 /** Address that explains why `path` cannot be opened yet, or null when it is open. */
 export function notOpenPagePath(path: string): string | null {
   if (path === '/pages/growth/growth') return GROWTH_HOME
+  if (path === '/pages/practice/practice') return PRACTICE_HOME
   const feature = PAGE_FEATURES[path]
   if (!feature || !isHeldBack(feature)) return null
   return feature === 'growth' ? GROWTH_HOME : `${NOT_OPEN_PATH}?feature=${feature}`

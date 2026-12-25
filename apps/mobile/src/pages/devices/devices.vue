@@ -7,6 +7,7 @@ import { interpolate } from '@englishflow/i18n'
 import type { B8Device } from '@englishflow/contracts'
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import StarArt from '../../components/StarArt.vue'
 import SwipeRow from '../../components/SwipeRow.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
@@ -33,7 +34,6 @@ const A = {
   check: '/static/figma-devices-358-7264/1f86ced8-df83-4775-a4ea-6af7c6c95879.svg', // imgIconCheckCircle
   materialError: '/static/figma-devices-358-7072/e193f456-4945-4b95-99b6-33c2a2a473d2.svg', // imgMaterialError
   materialInfo: '/static/figma-devices-169-12835/94788030-aa5f-42ce-8f89-0b626d7f06c9.svg', // imgMaterialInfo
-  mascot: '/static/figma-devices-169-12591/c7d0c106-38ec-42eb-83dc-d47eb753faae.svg', // imgMascot
   dot: '/static/figma-devices-358-6788/2f1b5590-3fa8-4989-97d2-3eda52ec02c5.svg', // imgDot
   dotAlt: '/static/figma-devices-358-6788/61861281-89ce-4d9e-acf5-977f99d3469d.svg', // imgDot1
   dotGreen: '/static/figma-devices-169-12665/41e10610-dc91-443c-9f8f-95ff6e9fc90e.svg', // imgDot2
@@ -518,7 +518,7 @@ onHide(() => {
     <PageGestures :paused="confirmOpen" :refresh="() => busy ? undefined : loadDevices(status === 'ready')" />
 
     <view class="dev-canvas">
-      <MobilePageHeader page="settings" :title="t('navTitle')" :show-settings="false" />
+      <MobilePageHeader tone="gray" page="settings" :title="t('navTitle')" :show-settings="false" />
 
 
       <!-- Loading -->
@@ -527,7 +527,7 @@ onHide(() => {
       <!-- Error -->
       <template v-else-if="status === 'error'">
         <view class="dev-card dev-error-card" role="alert">
-          <image class="dev-mascot" :src="A.mascot" mode="aspectFit" aria-hidden="true" />
+          <StarArt name="alert" :size="148" live />
           <text class="dev-error-title" role="heading" aria-level="2">{{ errorKind === 'session' ? t('sessionExpired') : errorKind === 'forbidden' ? t('forbidden') : t('errorTitle') }}</text>
           <text class="dev-error-text">{{ errorKind === 'load' ? errorMessage : t('errorFallback') }}</text>
         </view>
@@ -745,7 +745,6 @@ onHide(() => {
 .dev-skeleton-copy { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
 
 .dev-error-card { align-items: center; gap: 10px; padding: 28px 20px; text-align: center; }
-.dev-mascot { width: 96px; height: 96px; }
 .dev-error-title { display: block; color: var(--yx-r4-ink, var(--v2-ink)); font-size: 20px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; }
 .dev-error-text { display: block; color: var(--yx-r4-muted, var(--v2-mut)); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 

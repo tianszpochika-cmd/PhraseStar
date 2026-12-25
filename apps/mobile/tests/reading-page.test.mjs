@@ -265,7 +265,7 @@ test('reading pages keep two route identities, original assets and closed-write 
     assert.match(page, /data-write-capability="closed"/)
     assert.match(page, /data-server-receipt="none"/)
     assert.match(page, /data-selection-persisted="false"/)
-    assert.match(page, /mode="aspectFit"/)
+    for (const name of ['reading', 'lock', 'alert']) assert.match(page, new RegExp(`<StarArt name="${name}"`), `${name} state has its own drawing`)
     assert.doesNotMatch(page, /scaleToFill|createAdaptivePerformanceEngine|B11StatusPanel|B10StatusPanel|MobilePageHeader|error\.message/)
     assert.doesNotMatch(page, /saveReadingProgress|submitReadingAttempt|mineReadingExpression|saveReadingPosition/)
     assert.doesNotMatch(page, /The Quiet Power of Small Habits|A City That Learned to Slow Down|已保存的进度以记录为准/)
@@ -279,14 +279,6 @@ test('reading pages keep two route identities, original assets and closed-write 
   }
   assert.match(b3, /data-action="translation"/)
   assert.match(b11, /data-action="bilingual"/)
-  const refs = new Set([...`${b3}\n${b11}`.matchAll(/\/static\/figma-reading-core\/[A-Za-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 3, String(refs.size))
-  for (const ref of refs) {
-    const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
-    const bytes = fs.readFileSync(file)
-    assert.ok(bytes.length > 32, ref)
-    assert.match(bytes.subarray(0, 80).toString('utf8'), /<svg/)
-  }
   const assetRoot = path.join(appRoot, 'src/static/figma-reading-core')
   const files = []
   const walk = (dir) => {
@@ -1081,7 +1073,7 @@ test('published reading practice keeps the detail pin and drops a substituted se
   assert.match(closed, /@keyup\.space\.stop\.prevent="activatePublishedPractice"/)
   assert.match(b3, /openUniPage\(READING_PRACTICE_ENTRY_PATH\)/)
   assert.doesNotMatch(b3, /useB10LearningStore\(\)\.practice = opened/)
-  assert.match(b3, /openUniPage\('\/pages\/practice\/practice'\)/)
+  assert.match(b3, /openUniPage\('\/pages\/b2-practice\/b2-practice'\)/)
   assert.match(b3, /practiceRef: source\.practiceRef/)
   assert.ok(b3.indexOf('function activatePublishedPractice') < b3.indexOf('function focusParagraphNav'))
   assert.ok(b3.indexOf('function focusParagraphNav') < b3.indexOf('function backToPractice'))

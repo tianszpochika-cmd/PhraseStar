@@ -35,8 +35,6 @@ test('MB033 b3-writing delegates the m01 closed body and keeps manifest assets',
   assert.match(notice, /:alternatives="alternatives"/u)
   assert.match(notice, /@back="backToLearning"/u)
   assert.match(notice, /@select="openRelated"/u)
-  assert.match(notice, /\/static\/figma-closed-168-6945\/b58014db-d97f-4102-b67a-add6a602160c\.svg/u)
-  assert.match(notice, /\/static\/figma-closed-168-6945\/3cfa29d3-5518-43db-9c68-8ddefe5c9e9a\.svg/u)
   assert.doesNotMatch(notice, /<AppIcon/u)
   assert.doesNotMatch(page.template, /<AppIcon|B10StatusPanel|B10FeedbackCard|<textarea|@click="submit"|@click="load"|重试/u)
   assert.match(page.source, /\/static\/figma-closed-168-6945\/160841d4-c5ed-477c-889d-09d66d800524\.svg/u)

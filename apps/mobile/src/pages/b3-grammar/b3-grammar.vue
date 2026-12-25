@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarBurst from '../../components/StarBurst.vue'
+import StarArt from '../../components/StarArt.vue'
 import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
@@ -265,12 +267,12 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 
 <template>
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
-    <MobilePageHeader page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
+    <MobilePageHeader tone="blue" page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
       <StudyEntry kind="grammar" />
     <view class="grammar-scroll">
       <SkeletonScreen v-if="status === 'loading'" kind="cards" :label="grammarT('loading')" />
-      <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="back" :size="18" />{{ grammarT('back') }}</button></view>
-      <view v-else-if="status === 'offline' || status === 'error' || status === 'stale'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ status === 'offline' ? grammarT('offline') : status === 'stale' ? grammarT('stale') : message ?? grammarT('error') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="refresh" :size="18" />{{ grammarT('retry') }}</button></view>
+      <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass star-state" role="alert"><StarArt :name="status === 'forbidden' ? 'lock' : 'alert'" :size="140" live /><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="back" :size="18" />{{ grammarT('back') }}</button></view>
+      <view v-else-if="status === 'offline' || status === 'error' || status === 'stale'" class="grammar-state grammar-glass star-state" role="alert"><StarArt :name="status === 'forbidden' ? 'lock' : 'alert'" :size="140" live /><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ status === 'offline' ? grammarT('offline') : status === 'stale' ? grammarT('stale') : message ?? grammarT('error') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="refresh" :size="18" />{{ grammarT('retry') }}</button></view>
 
       <template v-else>
         <template v-if="screen === 'list' && points.length">
@@ -344,13 +346,14 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
             <text class="grammar-question grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ exercise.prompt }}</text>
             <text v-if="exercise.sourceText" class="grammar-source">{{ exercise.sourceText }}</text>
             <view v-if="exercise.options.length" class="grammar-options">
-              <button v-for="option in exercise.options" :key="option.key" type="button" tabindex="0" role="button" class="grammar-option" :class="{ selected: selectedOption === option.key }" :aria-pressed="selectedOption === option.key" :aria-disabled="answerBusy" @click="selectedOption = option.key">
+              <button v-for="option in exercise.options" :key="option.key" type="button" tabindex="0" role="button" class="grammar-option" :class="{ selected: selectedOption === option.key, 'is-right': feedback?.correct === true && selectedOption === option.key, 'is-wrong': feedback?.correct === false && selectedOption === option.key }" :aria-pressed="selectedOption === option.key" :aria-disabled="answerBusy" @click="selectedOption = option.key">
                 <view class="grammar-option-mark"><image v-if="selectedOption === option.key" :src="grammarAssets.check" mode="aspectFit" aria-hidden="true" /><text v-else class="grammar-option-key">{{ option.key.toUpperCase() }}</text></view>
                 <text class="grammar-option-text">{{ option.text }}</text>
               </button>
             </view>
             <B10ExerciseCard v-else :exercise="exercise" :disabled="answerBusy" @answer="submitExerciseAnswer" />
             <view v-if="feedback" class="grammar-feedback" role="status">
+              <StarBurst v-if="feedback.correct" />
               <text class="grammar-feedback-title">{{ grammarT('feedbackConfirmed') }}</text>
               <text v-if="feedback.correct !== null" class="grammar-meta">{{ feedback.correct ? grammarT('feedbackCorrect') : grammarT('feedbackIncorrect') }}</text>
               <text v-if="feedback.score !== null" class="grammar-meta">{{ grammarT('feedbackScore', { score: feedback.score }) }}</text>
@@ -362,7 +365,7 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
         </template>
 
         <view v-else-if="status === 'empty'" class="grammar-glass grammar-state" role="status">
-          <view class="grammar-closed-icon"><image :src="grammarAssets.closedGrid" mode="aspectFit" aria-hidden="true" /></view>
+          <StarArt name="grammar" :size="148" live />
           <text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('emptyTitle') }}</text><text class="grammar-meta">{{ grammarT('emptyBody') }}</text>
           <button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="refresh" :size="18" />{{ grammarT('retry') }}</button>
         </view>

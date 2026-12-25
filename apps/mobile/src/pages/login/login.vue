@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
 import TopNotice from '../../components/TopNotice.vue'
 import { useNotice } from '../../platform/notice'
 import FigmaAsset from '../../components/FigmaAsset.vue'
@@ -248,9 +250,11 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view class="yx-page yx-r4-screen v2-login" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
+    <StarSky page />
     <TopNotice />
     <view class="login-column">
     <view class="login-hero">
+        <view class="star-greet"><StarArt name="welcome" :size="120" live /></view>
       <view class="login-copy">
         <view class="login-brand">
           <view class="login-logo">
@@ -381,7 +385,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
 }
 .login-column { position: relative; width: 100%; max-width: 390px; margin: 0 auto; }
 .login-hero, .login-content { position: relative; width: 100%; }
-.login-hero { min-height: 0; padding: 8px 24px 12px; }
+.login-hero { position: relative; min-height: 0; padding: 8px 24px 12px; }
 .login-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; }
 .login-brand { display: flex; min-height: 54px; align-items: center; gap: 10px; min-width: 0; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 30px; font-weight: 700; line-height: 1.2; }
 .login-logo { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }

@@ -117,7 +117,7 @@ test('report page SFC compiles, uses reportPage copy and all original assets', (
   assert.match(source, /shareReceipt/)
   assert.match(source, /publicSharePageUrl/)
   assert.match(source, /previewShare/)
-  assert.match(source, /getMistakeDetail/)
+  assert.doesNotMatch(source, /getMistakeDetail/, 'the card already shows everything a detail sheet would')
   assert.match(source, /issueReportShare/)
   assert.match(source, /revokeReportShare/)
   assert.match(source, /setClipboardData/)
@@ -125,7 +125,8 @@ test('report page SFC compiles, uses reportPage copy and all original assets', (
   assert.doesNotMatch(source, /score|percentile|aiScore|correctRate/)
   assert.doesNotMatch(source, /sharePath\s*\}\}/)
   const refs = new Set([...source.matchAll(/\/static\/figma-report-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 3, String(refs.size))
+  assert.ok(refs.size >= 1, String(refs.size))
+  for (const name of ['lock', 'alert', 'done', 'report']) assert.match(source, new RegExp(`<StarArt name="${name}"`), `${name} state has its own drawing`)
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `missing ${ref}`)

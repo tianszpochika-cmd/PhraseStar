@@ -24,6 +24,7 @@ function mountNotice(props) {
   const scriptModule = { exports: {} }
   new Function('require', 'module', 'exports', scriptCode)((name) => {
     if (name === 'vue') return vue
+    if (name === './StarArt.vue') return { default: { render: () => null } }
     if (name === '../platform/experience') return { mobileT: (key) => `mobile.${key}` }
     throw new Error(`Unexpected component import ${name}`)
   }, scriptModule, scriptModule.exports)
@@ -114,8 +115,6 @@ const props = {
   titleKey: 'closed.offline.cardTitle',
   descriptionKey: 'closed.offline.reason',
   ariaLabelKey: 'closed.offline.cardTitle',
-  glowSrc: '/static/figma-closed-169-8610/c6ebc160-a569-4d54-8b8e-1e8d8c24e667.svg',
-  iconSrc: '/static/figma-closed-169-8610/39d39cfd-9d9f-4a74-87dd-7d2afa230999.svg',
   alternatives: [
     {
       id: 'vocab',
@@ -161,8 +160,6 @@ test('closed notice mounts as one data-closed-practice root with queue slot and 
   assert.ok(renderedTexts.every((text) => !text.startsWith('mobile.mobile.')))
 
   const images = collect(root, (node) => node.type === 'image').map((node) => node.props.src)
-  assert.ok(images.includes(props.glowSrc))
-  assert.ok(images.includes(props.iconSrc))
   assert.ok(images.includes(props.alternatives[0].iconSrc))
   assert.ok(images.includes(props.alternatives[1].iconSrc))
   assert.ok(images.includes(props.alternatives[0].chevronSrc))
@@ -199,8 +196,5 @@ test('closed notice stays pure UI and preserves the single-root sibling-hide con
   assert.doesNotMatch(source, /getUniRuntime|useB4Store|useB11LearningStore|useSessionStore|from '.*api\//u)
   assert.doesNotMatch(source, /#[0-9a-fA-F]{3,8}\b/u)
   assert.doesNotMatch(source, /rgba?\(/u)
-  assert.match(source, /--closed-art-offline-from/u)
-  assert.match(source, /--closed-art-writing-from/u)
-  assert.match(source, /--closed-art-listening-from/u)
-  assert.match(source, /--closed-art-speaking-from/u)
+  assert.match(source, /<StarArt :name="variant"/u)
 })

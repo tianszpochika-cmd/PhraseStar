@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarArt from '../../components/StarArt.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -356,7 +357,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 <template>
   <view class="yx-page v2-support-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-support-state="stateName" :class="themeClass">
     <PageGestures :paused="detailOpen" :refresh="() => detailOpen ? undefined : refreshList()" />
-    <MobilePageHeader page="support" :title="detailOpen ? supportT('detailTitle') : supportT('navTitle')" :show-settings="false" :on-back="leaveTicket" />
+    <MobilePageHeader tone="blue" page="support" :title="detailOpen ? supportT('detailTitle') : supportT('navTitle')" :show-settings="false" :on-back="leaveTicket" />
 
     <view class="v2-support-body">
       <view v-if="!detailOpen && session.isAuthenticated" class="v2-support-card" data-section="compose">
@@ -371,13 +372,14 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
         <view v-else-if="listState === 'error'" class="v2-support-notice" role="alert">
           <text class="v2-support-error">{{ listErrorText }}</text>
         </view>
-        <view v-else-if="listState === 'empty'" class="v2-support-notice">
+        <view v-else-if="listState === 'empty'" class="v2-support-notice star-state">
+          <StarArt name="support" :size="120" live />
           <text class="v2-support-muted">{{ supportT('empty') }}</text>
         </view>
         <view v-else class="v2-support-list">
           <text v-if="!tickets.length && hasMore" class="v2-support-muted">{{ supportT('moreAvailable') }}</text>
           <button v-for="ticket in tickets" :key="ticket.ticketId" tabindex="0" role="button" class="v2-support-row" type="button" :data-ticket-id="ticket.ticketId" @click="openTicket(ticket.ticketId)">
-            <view class="v2-support-row-icon" aria-hidden="true"><image src="/static/figma-support-169-13903/f4b24b66-c6a7-44a6-9023-1c2ac9fcf8b7.svg" mode="aspectFit" /></view>
+            <view class="ios-tile ios-tile--blue" aria-hidden="true"><AppIcon name="chat" :size="20" /></view>
             <view class="v2-support-row-copy">
               <text class="v2-support-row-title">{{ supportT('ticket', { id: ticket.ticketId.length > 12 ? ticket.ticketId.slice(0, 8) : ticket.ticketId }) }}</text>
               <text class="v2-support-muted">{{ categoryLabel(ticket) }} · {{ stateLabel(ticket) }}</text>

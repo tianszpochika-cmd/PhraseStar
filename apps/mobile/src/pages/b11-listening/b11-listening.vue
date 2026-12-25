@@ -37,15 +37,13 @@ const alternatives = [
 
 <template>
   <view class="yx-page b11-page v2-b11listen-page v2-closed-page" :class="themeClass" :style="experienceStyle" :data-motion="store.motionDisabled || store.performanceLevel === 'Performance' ? 'off' : experienceMotion">
-    <MobilePageHeader page="b11-listening" :title="mobileT('closed.b11Listening.navTitle')" :show-settings="false" />
+    <MobilePageHeader tone="gray" page="b11-listening" :title="mobileT('closed.b11Listening.navTitle')" :show-settings="false" />
     <view class="v2-b11listen-body">
     <MobileClosedPracticeNotice
       variant="listening"
       title-key="closed.b11Listening.title"
       description-key="closed.listening.reason"
       aria-label-key="closed.b11Listening.title"
-      glow-src="/static/figma-closed-168-4327/235a9127-86dc-4f14-b784-028d2b50ce74.svg"
-      icon-src="/static/figma-closed-168-4327/39e8258c-9396-4ce3-8d3b-286415020f26.svg"
       :alternatives="alternatives"
       @back="backToLearning"
       @select="openRelated"

@@ -61,8 +61,6 @@ test('MB032 b11-speaking delegates l09 assets and exposes only the closed exits'
   assert.match(notice, /:alternatives="alternatives"/u)
   assert.match(notice, /@back="backToLearning"/u)
   assert.match(notice, /@select="openRelated"/u)
-  assert.match(notice, /glow-src="\/static\/figma-closed-168-6160\/88a1fd7a-bbb3-4189-a4b9-e4faf5e11822\.svg"/u)
-  assert.match(notice, /icon-src="\/static\/figma-closed-168-6160\/3d832733-5146-41f7-b495-52259359d487\.svg"/u)
   assert.doesNotMatch(notice, /<AppIcon/u)
   assert.doesNotMatch(page.template, /<AppIcon|B11StatusPanel|@click=/u)
   assert.doesNotMatch(page.source, /function\s+(?:load|loadDemoAudio|playDemoAudio|startRecording|stopRecording|requestPermission|playLocal|retake|register|rate)\s*\(/u)

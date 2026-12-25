@@ -6,6 +6,11 @@ import GlassTabBar from '../../components/GlassTabBar.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import CourseCover from '../../components/CourseCover.vue'
+import StarArt from '../../components/StarArt.vue'
+import StarSky from '../../components/StarSky.vue'
+import { courseSubject, subjectsIn, type CourseSubject } from '../../domain/course-subject'
+import { SPOTS } from '../../theme/spots'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -97,8 +102,13 @@ function hashQueryValue(key: string): string {
 function hashContentCode(): string {
   return hashQueryValue('contentCode')
 }
+const PRACTICE = [
+  { key: 'grammar', name: 'grammar', path: '/pages/b3-grammar/b3-grammar' },
+  { key: 'reading', name: 'reading', path: '/pages/b11-reading/b11-reading' },
+  { key: 'basic', name: 'assessment', path: '/pages/assessment/assessment' },
+] as const
 function open(path: string): void {
-  openUniPage(path === '/pages/b2-practice/b2-practice' ? '/pages/assessment/assessment' : path)
+  openUniPage(path)
 }
 function completeReview(item: Parameters<typeof learning.complete>[0]): void {
   if (!item.completable || learning.busyItemId === item.queueItemId) return
@@ -113,7 +123,9 @@ function reviewReason(item: MobileB18ReviewQueueItem): string {
 }
 function reviewAction(item: MobileB18ReviewQueueItem): void {
   if (item.completable) { completeReview(item); return }
-  openUniPage(item.source === 'NEW' ? '/pages/b2-vocabulary/b2-vocabulary' : '/pages/practice/practice')
+  // Straight to where the item can be answered. Other due items are listed in today's tasks.
+  const page = item.source === 'NEW' ? 'b2-vocabulary' : item.source === 'MISTAKE' || item.source === 'RETRY' ? 'b10-report' : 'today'
+  openUniPage(`/pages/${page}/${page}`)
 }
 function reviewLabel(item: MobileB18ReviewQueueItem): string {
   return reviewFacing(item.source, item.state, english.value)
@@ -124,7 +136,12 @@ function stageLabel(state: string): string {
 
 const surface = computed(() => learnSurface(contentCode.value))
 const publishedContent = computed(() => accessibleShelf(catalog.value))
-const visibleContent = computed(() => matchShelf(publishedContent.value, courseQuery.value))
+const subjects = computed(() => subjectsIn(publishedContent.value))
+const pickedSubject = ref<CourseSubject | ''>('')
+/** A subject that left the catalog no longer filters. */
+const subject = computed(() => pickedSubject.value && subjects.value.includes(pickedSubject.value) ? pickedSubject.value : '')
+const visibleContent = computed(() => matchShelf(subject.value ? publishedContent.value.filter((item) => courseSubject(item) === subject.value) : publishedContent.value, courseQuery.value))
+const contentSubject = computed(() => content.value ? courseSubject(content.value) : 'course')
 const shelfKind = computed((): LearnShelfKind => classifyLearnShelf({
   denied: catalogPhase.value === 'denial',
   offline: catalogPhase.value === 'error',
@@ -435,16 +452,19 @@ watch(() => session.identityRevision, () => {
 
       <view v-if="surface === 'shelf'" class="learn-shelf tab-body" data-learn-shelf>
         <view v-if="catalogPhase === 'loading' || catalogPhase === 'idle'"><SkeletonScreen :label="learnT('loading')" /></view>
-        <view v-else-if="shelfKind === 'denial'" class="learn-card" role="alert">
+        <view v-else-if="shelfKind === 'denial'" class="learn-card star-state" role="alert">
+          <StarArt name="lock" :size="132" live />
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfDenial') }}</text>
         </view>
-        <view v-else-if="shelfKind === 'error'" class="learn-card" role="alert">
+        <view v-else-if="shelfKind === 'error'" class="learn-card star-state" role="alert">
+          <StarArt name="alert" :size="132" live />
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfError') }}</text>
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
-        <view v-else-if="shelfKind === 'unavailable'" class="learn-card" role="alert">
+        <view v-else-if="shelfKind === 'unavailable'" class="learn-card star-state" role="alert">
+          <StarArt name="alert" :size="132" live />
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfUnavailable') }}</text>
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
@@ -466,54 +486,38 @@ watch(() => session.identityRevision, () => {
             />
             <button v-if="courseQuery" tabindex="0" role="button" type="button" class="learn-search-clear" :aria-label="learnT('searchClear')" @click="clearSearch"><AppIcon name="x" :size="16" /></button>
           </view>
-          <StudyEntry v-if="!courseQuery" kind="reading" class="learn-resume" @progress="progress=$event" />
+          <StudyEntry v-if="!courseQuery" kind="reading" look="wide" class="learn-resume" @progress="progress=$event" />
+          <view v-if="subjects.length > 1" class="star-chips" role="group" :aria-label="learnT('featuredHeading')">
+            <button tabindex="0" role="button" type="button" class="star-chip star-tone--violet" data-subject="all" :aria-pressed="!subject" @click="pickedSubject = ''">{{ mobileT('subjects.all') }}</button>
+            <button v-for="name in subjects" :key="name" tabindex="0" role="button" type="button" class="star-chip" :class="`star-tone--${SPOTS[name].tone}`" :data-subject="name" :aria-pressed="subject === name" @click="pickedSubject = subject === name ? '' : name"><AppIcon :name="SPOTS[name].icon" :size="17" />{{ mobileT(`subjects.${name}`) }}</button>
+          </view>
           <view v-if="shelfKind !== 'results'" class="learn-card learn-explore" role="status">
+            <StarArt name="empty" :size="132" live />
             <text class="learn-copy">{{ shelfKind === 'no-matches' ? learnT('noMatches') : learnT('catalogEmpty') }}</text>
             <button v-if="shelfKind === 'no-matches'" tabindex="0" role="button" type="button" class="learn-secondary" @click="clearSearch"><AppIcon name="x" :size="18" />{{ learnT('searchClear') }}</button>
           </view>
           <text v-if="showResultCount" class="learn-count">{{ learnT('resultCount', { count: visibleContent.length, total: publishedContent.length }) }}</text>
           <text v-if="releaseNote" class="learn-note">{{ releaseNote }}</text>
 
-          <view v-if="shelfKind === 'results'" class="learn-list-card">
-            <view class="learn-section-head">
-              <text class="learn-section-title" role="heading" aria-level="2">{{ learnT('featuredHeading') }}</text>
-              <text class="learn-section-count">{{ learnT('featuredCount', { count: visibleContent.length }) }}</text>
+          <view v-if="shelfKind === 'results'" class="learn-shelf-section">
+            <view class="star-head">
+              <text class="star-head__title" role="heading" aria-level="2">{{ learnT('featuredHeading') }}</text>
+              <text class="star-head__count">{{ learnT('featuredCount', { count: visibleContent.length }) }}</text>
             </view>
-            <button
-              v-for="item in visibleContent"
-              :key="item.contentCode"
-              tabindex="0"
-              role="button"
-              type="button"
-              class="learn-row"
-              :data-content-code="item.contentCode"
-              @click="openCourse(item.contentCode)"
-            >
-              <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="learn" :size="20" /></view>
-              <view class="learn-row-copy">
-                <text class="learn-row-title">{{ item.title }}</text>
-                <text v-if="progress && progress.code===item.contentCode && progress.version===item.contentVersionId"
-                  data-book-progress class="learn-row-desc">{{ progress.label }}</text>
-                <text v-if="item.summary" class="learn-row-desc">{{ item.summary }}</text>
-              </view>
-              <AppIcon class="learn-chevron" name="chev" :size="18" />
-            </button>
+            <view class="star-grid star-grid--two">
+              <CourseCover
+                v-for="item in visibleContent" :key="item.contentCode" :item="item"
+                :note="progress && progress.code === item.contentCode && progress.version === item.contentVersionId ? progress.label : ''"
+                :data-book-progress="progress && progress.code === item.contentCode && progress.version === item.contentVersionId ? '' : undefined" @open="openCourse"
+              />
+            </view>
           </view>
 
           <view class="learn-practice">
-            <text class="learn-section-title" role="heading" aria-level="2">{{ learnT('practiceTitle') }}</text>
-            <view class="learn-tiles">
-              <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="basic" @click="open('/pages/b2-practice/b2-practice')">
-                <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="pen" :size="20" /></view>
-                <text>{{ learnT('practiceBasic') }}</text>
-              </button>
-              <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="reading" @click="open('/pages/b11-reading/b11-reading')">
-                <view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="book" :size="20" /></view>
-                <text>{{ learnT('practiceReading') }}</text>
-              </button>
-              <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="grammar" @click="open('/pages/b3-grammar/b3-grammar')">
-                <view class="ios-tile ios-tile--blue" aria-hidden="true"><AppIcon name="type" :size="20" /></view>
-                <text>{{ learnT('practiceGrammar') }}</text>
+            <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ learnT('practiceTitle') }}</text></view>
+            <view class="star-grid">
+              <button v-for="item in PRACTICE" :key="item.key" tabindex="0" role="button" type="button" class="star-card star-card--tile" :class="`star-tone--${SPOTS[item.name].tone}`" :data-practice="item.key" @click="open(item.path)">
+                <StarArt :name="item.name" /><text class="star-card__title">{{ mobileT(`subjects.${item.name}`) }}</text>
               </button>
             </view>
           </view>
@@ -522,37 +526,44 @@ watch(() => session.identityRevision, () => {
 
       <view v-else class="learn-detail ios-appear" data-learn-detail>
         <view v-if="contentState === 'loading' || contentState === 'idle' || (!gateReady && !content && contentState !== 'error' && contentState !== 'auth' && contentState !== 'denial')"><SkeletonScreen kind="detail" :label="learnT('detailLoading')" /></view>
-        <view v-else-if="contentState === 'auth'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'auth'" class="learn-card star-state" role="alert">
+          <StarArt name="lock" :size="132" live />
           <text>{{ learnT('contentAuth') }}</text>
         </view>
-        <view v-else-if="contentState === 'denial'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'denial'" class="learn-card star-state" role="alert">
+          <StarArt name="lock" :size="132" live />
           <text>{{ learnT('contentDenial') }}</text>
         </view>
-        <view v-else-if="contentState === 'rights'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'rights'" class="learn-card star-state" role="alert">
+          <StarArt name="lock" :size="132" live />
           <text>{{ learnT('contentRights') }}</text>
           <text v-if="catalogCard(contentCode)">{{ mobileT(`availability.${catalogCard(contentCode)?.availability}`) }}</text>
         </view>
-        <view v-else-if="contentState === 'version'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'version'" class="learn-card star-state" role="alert">
+          <StarArt name="alert" :size="132" live />
           <text>{{ learnT('contentVersion') }}</text>
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
-        <view v-else-if="contentState === 'unavailable'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'unavailable'" class="learn-card star-state" role="alert">
+          <StarArt name="alert" :size="132" live />
           <text>{{ contentError || learnT('contentError') }}</text>
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
-        <view v-else-if="contentState === 'error'" class="learn-card" role="alert">
+        <view v-else-if="contentState === 'error'" class="learn-card star-state" role="alert">
+          <StarArt name="alert" :size="132" live />
           <text>{{ contentError || learnT('contentError') }}</text>
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <template v-else-if="content">
-          <view class="learn-hero">
+          <view class="learn-hero star-hero" :class="`star-tone--${SPOTS[contentSubject].tone}`">
+            <StarSky :tone="SPOTS[contentSubject].tone" />
             <view class="learn-hero-copy">
               <text v-if="contentMeta" class="learn-hero-meta">{{ contentMeta }}</text>
               <text class="learn-hero-title" role="heading" aria-level="2">{{ content.title }}</text>
               <text v-if="content.summary" class="learn-hero-summary">{{ content.summary }}</text>
               <text v-if="units.length" class="learn-hero-count">{{ learnT('unitCount', { count: units.length }) }}</text>
             </view>
-            <view class="ios-tile learn-hero-book" aria-hidden="true"><AppIcon name="learn" :size="26" /></view>
+            <StarArt :name="contentSubject" :size="104" live />
           </view>
           <view class="learn-card learn-units">
             <view class="learn-section-head">
@@ -560,7 +571,7 @@ watch(() => session.identityRevision, () => {
               <text v-if="units.length" class="learn-section-count">{{ units.length }}</text>
             </view>
             <view v-for="unit in units" :key="unit.itemId" class="learn-unit">
-              <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="book" :size="20" /></view>
+              <view class="ios-tile" :class="`ios-tile--${SPOTS[contentSubject].tone}`" aria-hidden="true"><AppIcon :name="SPOTS[contentSubject].icon" :size="20" /></view>
               <text class="learn-unit-text">{{ unit.text }}</text>
             </view>
             <text v-if="!units.length" class="learn-copy">{{ learnT('noUnits') }}</text>
@@ -609,7 +620,7 @@ watch(() => session.identityRevision, () => {
   overflow-wrap: anywhere;
 }
 #learn-shell * { box-sizing: border-box; }
-#learn-shell button,
+#learn-shell button:where(:not(.star-card, .star-chip)),
 #learn-shell input {
   min-width: 0;
   margin: 0;
@@ -617,7 +628,7 @@ watch(() => session.identityRevision, () => {
   font: inherit;
   line-height: inherit;
 }
-#learn-shell button { background: transparent; color: inherit; text-align: left; white-space: normal; }
+#learn-shell button:where(:not(.star-card, .star-chip)) { background: transparent; color: inherit; text-align: left; white-space: normal; }
 #learn-shell button::after { border: 0; }
 #learn-shell button:focus-visible,
 #learn-shell input:focus-visible { outline: none; box-shadow: var(--v2-focus); }
@@ -636,7 +647,7 @@ watch(() => session.identityRevision, () => {
 .learn-row-desc,
 .learn-hero-summary,
 .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.5; }
-#learn-shell .learn-resume { margin: 0 0 14px; background: var(--ios-card); }
+#learn-shell .learn-resume { margin: 0 0 14px; }
 .learn-card,
 .learn-list-card,
 .learn-hero {
@@ -698,38 +709,18 @@ watch(() => session.identityRevision, () => {
 .learn-search-clear { display: flex; flex: 0 0 38px; align-items: center; justify-content: center; height: 44px; }
 .learn-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .learn-section-count { flex: 0 0 auto; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; }
-.learn-row,
 .learn-unit,
 .learn-review-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; }
-.learn-row + .learn-row::before,
 .learn-unit + .learn-unit::before,
 .learn-review-row::before { content: ""; position: absolute; top: 0; right: 0; left: 48px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .learn-review-row::before { left: 0; }
 .learn-chevron { flex: none; color: var(--yx-text-secondary); opacity: .6; }
-.learn-practice .learn-section-title { margin: 4px 4px 12px; }
-#learn-shell .learn-list-card { padding: 14px 16px 4px; }
+.learn-shelf-section { margin-bottom: 18px; }
 .learn-row-copy { flex: 1 1 auto; min-width: 0; }
-.learn-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-#learn-shell .learn-tile {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  align-content: center;
-  min-height: 96px;
-  padding: 12px 4px;
-  border-radius: 20px;
-  background: var(--ios-card);
-  box-shadow: var(--ios-shadow);
-  color: var(--yx-r4-ink, var(--yx-text-primary));
-  text-align: center;
-  font-size: 13px;
-  font-weight: 650;
-}
-#learn-shell .learn-hero { display: flex; align-items: flex-start; gap: 14px; padding: 18px; }
+#learn-shell .learn-hero { display: flex; align-items: center; gap: 10px; padding: 20px 10px 20px 20px; }
 .learn-hero-copy { flex: 1 1 auto; min-width: 0; }
 .learn-hero-meta, .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 18px; }
 .learn-hero-title { margin: 2px 0 4px; font-size: 20px; line-height: 28px; }
-.learn-hero-book { flex-basis: 52px; width: 52px; height: 52px; border-radius: 16px; }
 .learn-units { padding-top: 8px; padding-bottom: 8px; }
 .learn-unit-text { flex: 1 1 auto; min-width: 0; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 15px; line-height: 22px; font-weight: 700; }
 .learn-review-row { flex-wrap: wrap; }

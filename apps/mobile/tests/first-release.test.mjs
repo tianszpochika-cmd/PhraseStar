@@ -10,6 +10,7 @@ test('held-back pages resolve to a registered page that explains them', () => {
   const expected = {
     '/pages/world/world': '/pages/profile/profile',
     '/pages/growth/growth': '/pages/profile/profile',
+    '/pages/practice/practice': '/pages/b2-practice/b2-practice',
     '/pages/b4-games/b4-games': '/pages/not-open/not-open?feature=games',
     '/pages/b4-social/b4-social': '/pages/not-open/not-open?feature=rooms',
     '/pages/b4-avatar/b4-avatar': '/pages/not-open/not-open?feature=avatar',
@@ -24,7 +25,7 @@ test('held-back pages resolve to a registered page that explains them', () => {
 
 test('open pages and the notices themselves are never redirected', () => {
   for (const path of registered) {
-    if (!/world|growth|b4-(games|social|avatar)|b5-commerce/.test(path)) assert.equal(firstRelease.notOpenPagePath(path), null, path)
+    if (!/world|growth|\/practice\/|b4-(games|social|avatar)|b5-commerce/.test(path)) assert.equal(firstRelease.notOpenPagePath(path), null, path)
   }
   assert.equal(firstRelease.notOpenFeature('games'), 'games')
   assert.equal(firstRelease.notOpenFeature('unknown'), 'growth')

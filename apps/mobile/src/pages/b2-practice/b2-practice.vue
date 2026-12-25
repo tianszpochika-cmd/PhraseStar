@@ -7,6 +7,8 @@ import { onHide, onShow } from '@dcloudio/uni-app'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import StarArt from '../../components/StarArt.vue'
+import { SPOTS } from '../../theme/spots'
 import B10ExerciseCard from '../../components/b10/B10ExerciseCard.vue'
 import B10StatusPanel from '../../components/b10/B10StatusPanel.vue'
 import type { B10AnswerInput, B10AnswerResult } from '../../domain/b10'
@@ -34,6 +36,12 @@ const alternatives = [
 const session = useSessionStore()
 const store = useB10LearningStore()
 const readingRoute = ref(false)
+/** What can be gone over again. Home lists the same three in the same order. */
+const LOOK_BACK = [
+  { name: 'review', path: '/pages/b2-vocabulary/b2-vocabulary' },
+  { name: 'mistakes', path: '/pages/b10-report/b10-report' },
+  { name: 'report', path: '/pages/b10-report/b10-report?view=daily' },
+] as const
 const showMenu = ref(false)
 let practiceShowToken = 0
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
@@ -173,17 +181,20 @@ onShow(async () => {
       <view class="tab-body practice-body">
       <SkeletonScreen v-if="confirming" :label="b10T('practice.loading')" />
       <view v-else-if="accessGranted && session.isLearningReady && showMenu" class="study-menu">
-        <view class="ios-group">
-          <StudyEntry kind="pending" />
-          <StudyEntry kind="word" />
-          <StudyEntry kind="grammar" />
-          <StudyEntry kind="reading" />
+        <StudyEntry kind="pending" />
+        <view>
+          <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.learn') }}</text></view>
+          <view class="star-stack"><StudyEntry kind="word" look="wide" /><StudyEntry kind="grammar" look="wide" /><StudyEntry kind="reading" look="wide" /></view>
+        </view>
+        <view>
+          <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.lookBack') }}</text></view>
+          <view class="star-grid">
+            <button v-for="item in LOOK_BACK" :key="item.name" class="star-card star-card--tile" :class="`star-tone--${SPOTS[item.name].tone}`" type="button" role="button" tabindex="0" @click="openUniPage(item.path)">
+              <StarArt :name="item.name" /><text class="star-card__title">{{ mobileT(`subjects.${item.name}`) }}</text>
+            </button>
+          </view>
         </view>
         <view class="ios-group">
-          <button class="ios-row" type="button" role="button" tabindex="0" @click="openUniPage('/pages/b2-vocabulary/b2-vocabulary')">
-            <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="20" /></view>
-            <text class="ios-row__copy ios-row__title">{{ mobileT('vocabularyPage.navTitle') }}</text><AppIcon name="chev" :size="18" />
-          </button>
           <button class="ios-row" type="button" role="button" tabindex="0" @click="showMenu=false;load()">
             <view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="clock" :size="20" /></view>
             <text class="ios-row__copy ios-row__title">{{ mobileT('legacyPracticePage.title') }}</text><AppIcon name="chev" :size="18" />

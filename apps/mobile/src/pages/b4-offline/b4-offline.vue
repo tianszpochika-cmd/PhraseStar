@@ -34,7 +34,7 @@ function syncPending(): void { void b4.syncOffline() }
 
 <template>
   <view class="yx-page v2-closed-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
-    <MobilePageHeader page="b4-offline" :title="mobileT('closed.offline.navTitle')" :show-settings="false" />
+    <MobilePageHeader tone="gray" page="b4-offline" :title="mobileT('closed.offline.navTitle')" :show-settings="false" />
 
     <MobileClosedPracticeNotice
       variant="offline"
@@ -43,8 +43,6 @@ function syncPending(): void { void b4.syncOffline() }
       title-key="closed.offline.cardTitle"
       description-key="closed.offline.reason"
       aria-label-key="closed.offline.cardTitle"
-      glow-src="/static/figma-closed-169-8610/c6ebc160-a569-4d54-8b8e-1e8d8c24e667.svg"
-      icon-src="/static/figma-closed-169-8610/39d39cfd-9d9f-4a74-87dd-7d2afa230999.svg"
       @back="backToLearning"
     >
       <template #queue>

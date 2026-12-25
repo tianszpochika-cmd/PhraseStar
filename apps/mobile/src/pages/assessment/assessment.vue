@@ -13,6 +13,9 @@ import { onBackPress, onHide, onReady, onShow } from '@dcloudio/uni-app'
 import { revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import StarBurst from '../../components/StarBurst.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
 import PlacementReview from '../../components/PlacementReview.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { markPlacementEntryReached, selectOnboardingResumeStep } from '../../domain/onboarding-resume'
@@ -504,6 +507,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 
 <template>
   <view id="assessment-page" ref="pageRoot" class="assessment-page" :style="experienceStyle" :data-motion="experienceMotion" :data-assessment-screen="visualScreen" :aria-busy="busy">
+    <StarSky tone="gold" page />
     <view class="assessment-shell">
       <TopNotice />
       <view class="assessment-navigation ios-nav">
@@ -521,6 +525,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
       </view>
 
       <view v-if="!entryRevalidating && isSkipped" id="assessment-skipped" class="assessment-result">
+        <view class="assessment-art"><StarArt name="goal" :size="148" live /></view>
         <view class="assessment-complete"><AppIcon name="flag" :size="20" /><text>{{ mobileT('assessment.skipped') }}</text></view>
         <text class="assessment-result-heading" role="heading" aria-level="2">{{ mobileT('assessment.unverified') }}</text>
         <text data-placement-card class="assessment-description">{{ mobileT('assessment.skippedDescription') }}</text>
@@ -529,6 +534,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
       </view>
 
       <view v-else-if="!entryRevalidating && report" id="assessment-report" class="assessment-result">
+        <view class="assessment-art"><StarArt name="done" :size="148" live /><StarBurst /></view>
         <view class="assessment-complete"><view class="assessment-complete-icon"><AppIcon name="check" :size="20" /></view><text>{{ mobileT('assessment.completed') }}</text></view>
         <view data-placement-card class="assessment-result-facts">
           <text v-if="report.cefrLevel" class="assessment-level">{{ report.cefrLevel }}</text>
@@ -574,6 +580,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 
       <view v-else-if="!entryRevalidating && guideChecked && guidePending" id="assessment-guide" class="assessment-guide">
         <view class="assessment-scroll">
+          <view class="assessment-art"><StarArt name="assessment" :size="168" live /></view>
           <view class="assessment-card">
             <view class="assessment-kicker"><image class="assessment-icon assessment-icon--brand" :src="visualAssets.sparkles" mode="aspectFit" aria-hidden="true" /><text class="assessment-guide-title" role="heading" aria-level="2">{{ mobileT('assessment.start') }}</text></view>
             <text class="assessment-guide-lead">{{ mobileT('assessment.introduction') }}</text>
@@ -589,6 +596,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 
       <view v-else id="assessment-pending" class="assessment-pending">
         <view class="assessment-scroll">
+          <view class="assessment-art"><StarArt :name="readingFailed ? 'alert' : 'day'" :size="148" live /></view>
           <view v-if="visualScreen === 'resume'" class="assessment-card">
             <view class="assessment-eyebrow"><image class="assessment-icon assessment-icon--brand" :src="visualAssets.clock" mode="aspectFit" aria-hidden="true" /><text>{{ mobileT('assessment.progress') }}</text></view>
             <text class="assessment-guide-title" role="heading" aria-level="2">{{ reloadLabel }}</text>
@@ -605,6 +613,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 
 <style scoped>
 .assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(4px + var(--ios-top)) 20px 0; overflow:clip; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
+.assessment-art { position: relative; display: flex; justify-content: center; margin: 4px 0 14px; }
 .assessment-shell { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: 560px; min-height: 0; margin: 0 auto; }
 .assessment-page .assessment-nav-button { position: relative; font: inherit; line-height: 1; }
 .assessment-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

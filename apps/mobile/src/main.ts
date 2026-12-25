@@ -5,6 +5,7 @@ import { installMobileKeyboard } from './platform/experience'
 import { installUniPageLifecycle } from './compat/page-lifecycle'
 import './theme/base.scss'
 import './theme/glass.scss'
+import './theme/stars.scss'
 import { mobileI18nAdapter, mobileThemeAdapter, mobileThemeController } from './platform/v2-foundation'
 import { pinia } from './stores/pinia'
 // #ifdef H5

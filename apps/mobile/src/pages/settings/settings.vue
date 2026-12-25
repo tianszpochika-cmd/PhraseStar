@@ -80,14 +80,9 @@ const preferenceDraftDirty = ref(initialPreferenceScope.pendingSync)
 const saving = ref(false)
 const saved = ref(false)
 const saveError = ref('')
-/** The save bar comes up only when there is something to save, and stays a moment to confirm it. */
-const savedFlash = ref(false)
-let savedTimer: ReturnType<typeof setTimeout> | undefined
-watch(saved, (done) => {
-  clearTimeout(savedTimer)
-  savedFlash.value = done
-  if (done) savedTimer = setTimeout(() => { savedFlash.value = false }, 2200)
-})
+/** A choice takes effect on the tap and saves itself. Taps close together go out as one save. */
+const SAVE_DELAY_MS = 300
+let saveTimer: ReturnType<typeof setTimeout> | undefined
 const localeSaving = ref(false)
 const localeSaved = ref(false)
 const localeError = ref('')
@@ -122,6 +117,7 @@ watch([themeMode, highContrast], () => {
   saved.value = false
   saveError.value = ''
   setPendingMobilePreferenceSync(subject, true, preferenceSyncStorage())
+  saveSoon()
 }, { flush: 'sync' })
 watch([() => session.verifiedSubject, () => session.identityRevision], ([subject]) => {
   preferencesReady.value = false
@@ -138,6 +134,7 @@ watch([() => session.verifiedSubject, () => session.identityRevision], ([subject
   localeSaved.value = false
   localeError.value = ''
   notificationEpoch += 1
+  dropQuietHours()
   notificationSettings.value = []
   notificationRows.value = []
   notificationStatus.value = 'loading'
@@ -187,7 +184,6 @@ const quotaLabel = computed(() => store.account.quota && store.account.quota > 0
   ? settingsT('learning.minutes', { count: mobileI18n.formatNumber(store.account.quota) })
   : settingsT('learning.notSet'))
 const accountLoading = computed(() => store.accountStatus === 'idle' || store.accountStatus === 'loading')
-const saveBarOpen = computed(() => preferenceDraftDirty.value || saving.value || Boolean(saveError.value) || savedFlash.value)
 const accountError = computed(() => !accountLoading.value && store.accountStatus !== 'ready' && !saveError.value && !localeError.value)
 const LOCALE_KEYS: Record<string, string> = { 'zh-CN': 'language.localeZhCN', 'en-US': 'language.localeEnUS', 'en-GB': 'language.localeEnGB', 'de-DE': 'language.localeDeDE', 'fr-FR': 'language.localeFrFR', 'es-ES': 'language.localeEsES' }
 function localeName(code: string): string { return settingsT(LOCALE_KEYS[code] || 'language.localeUnknown') }
@@ -340,7 +336,7 @@ async function returnToProfile(): Promise<void> {
 }
 
 function restoreDisplayDefaults(): void {
-  if (saving.value || localeSaving.value) return
+  if (localeSaving.value) return
   themeMode.value = 'SYSTEM'
   highContrast.value = false
   const subject = session.verifiedSubject
@@ -429,6 +425,7 @@ async function loadAccountPreferences(): Promise<void> {
     preferenceDraftDirty.value = true
     motionMode.value = store.account.motionMode
     preferencesReady.value = true
+    saveSoon()
     return
   }
   applyingAccountPreferences = true
@@ -444,7 +441,8 @@ async function loadNotificationSettings(): Promise<void> {
   const identity = session.getMobileApiIdentity()
   if (!identity) return
   const epoch = ++notificationEpoch
-  notificationStatus.value = 'loading'
+  // Keep the list in place while it is read again, so nothing moves under the finger.
+  if (notificationStatus.value !== 'ready') notificationStatus.value = 'loading'
   notificationError.value = ''
   notificationSuccess.value = ''
   try {
@@ -467,7 +465,9 @@ async function loadNotificationSettings(): Promise<void> {
       : 'OFF'))
     notificationDndConflict.value = distinctWindows.size > 1
     const retryTarget = notificationDndRetryTarget.value
-    if (retryTarget) {
+    if (quietPending) {
+      // The times on screen are newer than this answer and are saved next.
+    } else if (retryTarget) {
       notificationDndEnabled.value = retryTarget.enabled
       notificationDndStart.value = retryTarget.startLocalTime
       notificationDndEnd.value = retryTarget.endLocalTime
@@ -530,14 +530,37 @@ function preferenceFor(category: NotificationCategory, channel: NotificationChan
   return rows.find(row => row.category === category && row.channel === channel)
 }
 
-function onNotificationDndTimeChange(which: 'start' | 'end', value: string): void {
-  if (which === 'start') notificationDndStart.value = value
-  else notificationDndEnd.value = value
+const quietEdges = computed(() => [
+  { which: 'start' as const, label: 'notifications.start', time: notificationDndStart.value },
+  { which: 'end' as const, label: 'notifications.end', time: notificationDndEnd.value },
+])
+/** Quiet hours move half an hour per tap and save after the last tap. Equal times would mean off, so that step is skipped. */
+const QUIET_STEP = 30
+let quietTimer: ReturnType<typeof setTimeout> | undefined
+let quietPending = false
+function dropQuietHours(): void { clearTimeout(quietTimer); quietPending = false }
+function saveQuietHours(): void {
+  if (notificationBusy.value) quietTimer = setTimeout(saveQuietHours, 300)
+  else void saveNotificationDnd(true)
+}
+function shiftQuietHours(which: 'start' | 'end', way: 1 | -1): void {
+  const [own, other] = which === 'start' ? [notificationDndStart, notificationDndEnd] : [notificationDndEnd, notificationDndStart]
+  const move = (time: string): string => {
+    const [hours = 0, minutes = 0] = time.split(':').map(Number)
+    const at = (hours * 60 + minutes + way * QUIET_STEP + 1440) % 1440
+    return `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`
+  }
+  const next = move(own.value)
+  own.value = next === other.value ? move(next) : next
   notificationDndDirty.value = true
+  clearTimeout(quietTimer)
+  quietPending = true
+  quietTimer = setTimeout(saveQuietHours, 600)
 }
 
 async function saveNotificationDnd(enabled: boolean): Promise<void> {
   if (notificationBusy.value) return
+  dropQuietHours()
   if (enabled && notificationDndStart.value === notificationDndEnd.value) {
     notificationError.value = settingsT('notifications.startEndEqual')
     return
@@ -585,7 +608,7 @@ async function saveNotificationDnd(enabled: boolean): Promise<void> {
     notificationDndRetryTarget.value = null
     notificationDndRetryPending.value = false
     notificationDndEnabled.value = enabled
-    notificationDndDirty.value = false
+    notificationDndDirty.value = quietPending
     await loadNotificationSettings()
   } catch {
     if (!sameMobilePreferenceIdentity(identity, session.getMobileApiIdentity())) return
@@ -601,7 +624,12 @@ async function saveNotificationDnd(enabled: boolean): Promise<void> {
   }
 }
 
+function saveSoon(): void {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => { if (saving.value || localeSaving.value) saveSoon(); else void save() }, SAVE_DELAY_MS)
+}
 async function save(): Promise<void> {
+  clearTimeout(saveTimer)
   if (saving.value || localeSaving.value || !preferenceDraftDirty.value) return
   const identity = session.getMobileApiIdentity()
   if (!identity || identity.subject !== preferenceSubject) return
@@ -609,11 +637,14 @@ async function save(): Promise<void> {
   saving.value = true
   saved.value = false
   saveError.value = ''
-  restoreNotice.value = ''
+  const choice = () => `${themeMode.value}/${highContrast.value}`
+  const sent = choice()
   try {
     await store.savePreferences({ themeMode: themeMode.value, highContrast: highContrast.value, motionMode: motionMode.value })
     if (!sameMobilePreferenceIdentity(identity, session.getMobileApiIdentity())) return
     if (store.accountStatus === 'ready' && !store.lastError) {
+      // Changed again while this one was on its way.
+      if (choice() !== sent) { saveSoon(); return }
       saved.value = true
       preferenceDraftDirty.value = false
       setPendingMobilePreferenceSync(identity.subject, false, preferenceSyncStorage())
@@ -664,7 +695,7 @@ async function selectContentLocale(index: number): Promise<void> {
   >
 
     <view class="settings-canvas">
-      <MobilePageHeader page="settings" :title="mobileT('settings')" :show-settings="false" />
+      <MobilePageHeader tone="gray" page="settings" :title="mobileT('settings')" :show-settings="false" />
 
       <view class="settings-content">
         <view v-if="accountLoading" class="sp-status" role="status" aria-live="polite">
@@ -693,7 +724,7 @@ async function selectContentLocale(index: number): Promise<void> {
               class="sp-segment"
               :class="{ 'is-selected': themeMode === option.value }"
               :aria-pressed="themeMode === option.value"
-              :disabled="!preferencesReady || saving || localeSaving"
+              :disabled="!preferencesReady || localeSaving"
               @click="chooseTheme(option.value)"
             >
               <text class="sp-segment-title">{{ settingsT(option.labelKey) }}</text>
@@ -701,15 +732,19 @@ async function selectContentLocale(index: number): Promise<void> {
             </button>
           </view>
 
-          <button tabindex="0" role="switch" type="button" class="sp-toggle" :aria-checked="highContrast" :disabled="saving || localeSaving" @click="toggleHighContrast">
+          <button tabindex="0" role="switch" type="button" class="sp-toggle" :aria-checked="highContrast" :disabled="localeSaving" @click="toggleHighContrast">
             <view class="sp-toggle-copy">
               <text class="sp-toggle-title">{{ settingsT('appearance.highContrast') }}</text>
             </view>
             <view class="ios-switch" :class="{ 'is-on': highContrast }" aria-hidden="true"></view>
           </button>
 
+          <view v-if="saveError" class="sp-inline-error" role="alert">
+            <text>{{ saveError }}</text>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="saving" @click="save"><AppIcon name="refresh" :size="18" />{{ settingsT('common.retry') }}</button>
+          </view>
           <view class="sp-restore">
-            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="!preferencesReady || saving || localeSaving" @click="restoreDisplayDefaults"><AppIcon name="refresh" :size="18" />{{ settingsT('appearance.restore') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="!preferencesReady || localeSaving" @click="restoreDisplayDefaults"><AppIcon name="refresh" :size="18" />{{ settingsT('appearance.restore') }}</button>
           </view>
         </view>
 
@@ -721,9 +756,9 @@ async function selectContentLocale(index: number): Promise<void> {
           </view>
           <view class="sp-row">
             <text class="sp-row-label">{{ settingsT('language.content') }}</text>
-            <picker mode="selector" :disabled="saving || localeSaving" :range="['en-US', 'zh-CN']" :value="b10ContentLocale === 'zh-CN' ? 1 : 0" @change="selectContentLocale(Number($event.detail.value))">
-              <view class="sp-picker">{{ localeSaving ? settingsT('common.saving') : localeName(b10ContentLocale) }}</view>
-            </picker>
+            <view class="sp-segments sp-segments--locale ios-segments" role="group" :aria-label="settingsT('language.content')">
+              <button v-for="(code, index) in ['en-US', 'zh-CN']" :key="code" tabindex="0" role="button" type="button" class="sp-segment" :class="{ 'is-selected': b10ContentLocale === code }" :aria-pressed="b10ContentLocale === code" :disabled="saving || localeSaving" @click="selectContentLocale(index)"><text class="sp-segment-title">{{ localeName(code) }}</text></button>
+            </view>
           </view>
           <view v-if="localeError" class="sp-inline-error" role="alert">
             <text>{{ localeError }}</text>
@@ -732,7 +767,7 @@ async function selectContentLocale(index: number): Promise<void> {
         </view>
 
         <view class="sp-card">
-          <view class="sp-head"><view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="target" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('learning.title') }}</text></view>
+          <view class="sp-head"><view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="flag" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('learning.title') }}</text></view>
           <view class="sp-row"><text class="sp-row-label">{{ settingsT('learning.currentGoal') }}</text><text class="sp-row-value">{{ goalLabel }}</text></view>
           <view class="sp-row"><text class="sp-row-label">{{ settingsT('learning.dailyGoal') }}</text><text class="sp-row-value">{{ quotaLabel }}</text></view>
           <navigator class="sp-link" url="/pages/onboarding/onboarding">
@@ -772,15 +807,23 @@ async function selectContentLocale(index: number): Promise<void> {
                 <view class="sp-toggle-copy">
                   <text class="sp-row-title">{{ settingsT('notifications.dndTitle') }}</text>
                 </view>
-                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)"><AppIcon name="check" :size="18" /><view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view></button>
+                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)"><view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view></button>
               </view>
               <view v-if="notificationDndConflict" class="sp-inline-hint" role="status">
                 <image class="sp-inline-icon" :src="iconMaterialInfo" mode="aspectFit" aria-hidden="true" />
                 <text class="sp-note">{{ settingsT('notifications.conflict') }} {{ settingsT('notifications.conflictDetail') }}</text>
               </view>
-              <view class="sp-row"><text class="sp-row-label">{{ settingsT('notifications.start') }}</text><picker mode="time" :value="notificationDndStart" :disabled="Boolean(notificationBusy)" @change="onNotificationDndTimeChange('start', String($event.detail.value))"><view class="sp-picker">{{ notificationDndStart }}</view></picker></view>
-              <view class="sp-row"><text class="sp-row-label">{{ settingsT('notifications.end') }}</text><picker mode="time" :value="notificationDndEnd" :disabled="Boolean(notificationBusy)" @change="onNotificationDndTimeChange('end', String($event.detail.value))"><view class="sp-picker">{{ notificationDndEnd }}</view></picker></view>
-              <button v-if="notificationDndDirty || notificationDndRetryPending" tabindex="0" role="button" type="button" class="sp-secondary" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(notificationDndRetryPending ? notificationDndEnabled : true)"><AppIcon name="check" :size="18" />{{ notificationBusy === 'dnd' ? settingsT('common.saving') : notificationDndRetryPending ? settingsT('notifications.retryUnified') : settingsT('notifications.saveWindow') }}</button>
+              <template v-if="notificationDndEnabled">
+              <view v-for="edge in quietEdges" :key="edge.which" class="sp-row">
+                <text class="sp-row-label">{{ settingsT(edge.label) }}</text>
+                <view class="sp-stepper" role="group" :aria-label="settingsT(edge.label)">
+                  <button tabindex="0" role="button" type="button" class="ios-round" :aria-label="settingsT('notifications.earlier')" @click="shiftQuietHours(edge.which, -1)"><AppIcon name="back" :size="18" /></button>
+                  <text class="sp-stepper-time" aria-live="polite">{{ edge.time }}</text>
+                  <button tabindex="0" role="button" type="button" class="ios-round" :aria-label="settingsT('notifications.later')" @click="shiftQuietHours(edge.which, 1)"><AppIcon name="chev" :size="18" /></button>
+                </view>
+              </view>
+              </template>
+              <button v-if="notificationDndRetryPending || notificationDndConflict" tabindex="0" role="button" type="button" class="sp-secondary" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(notificationDndEnabled)"><AppIcon name="refresh" :size="18" />{{ notificationBusy === 'dnd' ? settingsT('common.saving') : settingsT(notificationDndRetryPending ? 'notifications.retryUnified' : 'notifications.saveWindow') }}</button>
             </view>
 
           </view>
@@ -825,16 +868,6 @@ async function selectContentLocale(index: number): Promise<void> {
             <image class="sp-link-icon" :src="iconChevR" mode="aspectFit" aria-hidden="true" />
           </navigator>
         </view>
-      </view>
-    </view>
-
-    <view v-if="!session.deletionPending && saveBarOpen" class="settings-action-bar ios-bar" role="region" :aria-label="settingsT('appearance.saveScope')">
-      <view class="settings-action-inner">
-        <view class="sp-action-copy" role="status" aria-live="polite">
-          <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>
-          <text v-if="saveError" class="sp-action-detail">{{ saveError }}</text>
-        </view>
-        <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="!preferencesReady || saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save"><AppIcon name="check" :size="18" />{{ saving ? settingsT('common.saving') : saveError ? settingsT('common.retrySave') : settingsT('common.save') }}</button>
       </view>
     </view>
 
@@ -954,6 +987,7 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-row-value { color: var(--v2-mut); font-size: 16px; line-height: 1.5; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 .sp-row-title { display: block; color: var(--v2-ink); font-size: 16px; line-height: 1.5; font-weight: 600; }
 .sp-segments { display: flex; min-width: 0; }
+.sp-segments--locale { flex: 1 1 190px; max-width: 280px; }
 .sp-segment { display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; padding: 6px 4px; line-height: 1.35; text-align: center; }
 .sp-segment-desc, .sp-segment-state { display: none; }
 .sp-segment-title { display: block; }
@@ -967,7 +1001,8 @@ async function selectContentLocale(index: number): Promise<void> {
 #settings-shell .sp-link :deep(.navigator-wrap uni-text) { flex: 1 1 auto; min-width: 0; }
 .sp-link text { min-width: 0; overflow-wrap: anywhere; flex: 1 1 auto; }
 .sp-link-icon { display: block; flex: 0 0 20px; width: 20px; height: 20px; }
-.sp-picker { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; color: var(--v2-brand); background: var(--ios-fill); font-size: 15px; line-height: 1.5; }
+.sp-stepper { display: flex; align-items: center; gap: 6px; }
+.sp-stepper-time { min-width: 58px; color: var(--v2-ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
 .sp-status { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border: 1px solid var(--yx-profile-glass-border, var(--v2-line)); border-radius: 18px; background: var(--yx-profile-glass, var(--v2-card)); color: var(--v2-mut); font-size: 13px; line-height: 1.5; }
 .sp-status--bad { border-color: var(--v2-bad); background: var(--v2-bad-soft); color: var(--v2-bad); }
 .sp-status-icon { display: block; flex: none; width: 17px; height: 17px; margin-top: 2px; }
@@ -999,15 +1034,6 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-dot-copy { display: grid; gap: 2px; min-width: 0; }
 .sp-danger-outline { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--v2-bad); border-radius: 14px; color: var(--v2-bad); background: transparent; font: inherit; font-size: 14px; line-height: 1.5; font-weight: 600; }
 .sp-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 14px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
-.settings-action-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; padding: 10px 24px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line); background: var(--v2-card); box-shadow: var(--yx-settings-bottom-bar-shadow, var(--yx-profile-card-shadow, none)); }
-.settings-action-inner { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; max-width: 760px; margin: 0 auto; }
-.sp-action-copy { display: grid; flex: 0 0 auto; gap: 2px; min-width: 0; }
-.sp-action-title { display: block; color: var(--v2-ink); font-size: 13px; line-height: 1.5; font-weight: 600; }
-.sp-action-detail { display: block; color: var(--v2-mut); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
-.sp-save { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid transparent; border-radius: 14px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
-.sp-save[disabled] { opacity: .72; background: var(--v2-soft); color: var(--v2-mut); border-color: var(--v2-line); box-shadow: none; }
-.sp-save.is-busy[disabled] { opacity: .72; background:var(--ios-accent-fill); color:var(--ios-on-accent); border-color: transparent; }
-#settings-shell[data-resolved-theme="high-contrast"] .sp-save[disabled] { opacity: 1; background: var(--v2-card); color: var(--v2-mut); border: 2px solid var(--v2-line); }
 .sp-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .sp-scrim { position: absolute; inset: 0; background: var(--ios-scrim); }
 .sp-dialog { position: relative; z-index: 1; display: grid; gap: 10px; width: 100%; max-width: 342px; padding: 24px 24px 16px; border: 1px solid var(--yx-profile-glass-border, var(--v2-line)); border-radius: 28px; background: var(--v2-card); box-shadow: var(--yx-profile-card-shadow, none); text-align: center; }
@@ -1015,20 +1041,18 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-dialog-text { display: block; color: var(--v2-mut); font-size: 15px; line-height: 1.5; text-align: center; }
 .sp-danger { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 6px; padding: 12px 18px; border: 0; border-radius: 14px; background: var(--v2-bad); color: var(--v2-inverse); font: inherit; font-size: 16px; line-height: 1.5; font-weight: 700; text-align: center; }
 .sp-cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 8px; border: 0; color: var(--v2-brand); background: transparent; font: inherit; font-size: 14px; line-height: 1.5; font-weight: 500; text-align: center; }
-#settings-shell .settings-content button, #settings-shell .settings-action-bar button, #settings-shell .sp-dialog button { margin: 0; font-family: var(--v2-font); white-space: normal; }
-#settings-shell .settings-content button::after, #settings-shell .settings-action-bar button::after, #settings-shell .sp-dialog button::after { border: 0; }
-#settings-shell .sp-segment:focus-visible, #settings-shell .sp-secondary:focus-visible, #settings-shell .sp-text-btn:focus-visible, #settings-shell .sp-toggle:focus-visible, #settings-shell .sp-save:focus-visible, #settings-shell .sp-primary:focus-visible, #settings-shell .sp-danger-outline:focus-visible, #settings-shell .sp-danger:focus-visible, #settings-shell .sp-cancel:focus-visible { outline: none; box-shadow: var(--v2-focus); }
+#settings-shell .settings-content button, #settings-shell .sp-dialog button { margin: 0; font-family: var(--v2-font); white-space: normal; }
+#settings-shell .settings-content button::after, #settings-shell .sp-dialog button::after { border: 0; }
+#settings-shell .sp-segment:focus-visible, #settings-shell .sp-secondary:focus-visible, #settings-shell .sp-text-btn:focus-visible, #settings-shell .sp-toggle:focus-visible, #settings-shell .sp-primary:focus-visible, #settings-shell .sp-danger-outline:focus-visible, #settings-shell .sp-danger:focus-visible, #settings-shell .sp-cancel:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 #settings-shell .sp-button-disabled, #settings-shell button:disabled { cursor: default; }
 #settings-shell[data-resolved-theme="high-contrast"] { background-color: var(--yx-settings-accessible-page, var(--v2-bg)); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-card { border-width: 2px; border-color: var(--yx-settings-accessible-border, var(--v2-line)); background: var(--yx-settings-accessible-surface, var(--v2-card)); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-caption, #settings-shell[data-resolved-theme="high-contrast"] .sp-note, #settings-shell[data-resolved-theme="high-contrast"] .sp-label, #settings-shell[data-resolved-theme="high-contrast"] .sp-row-label { color: var(--yx-settings-accessible-muted, var(--v2-mut)); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segment { border-color: var(--v2-line); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segment.is-selected { border: 2px solid var(--v2-brand); box-shadow: none; }
-#settings-shell[data-resolved-theme="high-contrast"] .settings-action-bar { border-top-width: 2px; box-shadow: none; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-status { border-width: 2px; }
 @media (max-width: 359px) {
   .settings-canvas { padding-inline: 16px; }
-  .settings-action-bar { padding-left: 16px; padding-right: 16px; }
   .sp-card { padding: 16px; border-radius: 20px; }
   .sp-segments--theme { display: grid; }
   .sp-segments--theme .sp-segment { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 4px; width: 100%; min-width: 0; justify-content: flex-start; align-items: flex-start; min-height: 72px; padding: 12px; text-align: left; }
@@ -1036,7 +1060,6 @@ async function selectContentLocale(index: number): Promise<void> {
   .sp-segments--theme .sp-segment-desc, .sp-segments--theme .sp-segment-state { display: block; }
   .sp-segment-state { color: var(--v2-mut); font-size: 12px; }
   .sp-segment.is-selected .sp-segment-state { color: var(--v2-brand); }
-  .settings-action-inner { align-items: stretch; }
 }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segments--theme { display: grid; grid-auto-flow: row; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segments--theme .sp-segment { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 4px; width: 100%; min-width: 0; justify-content: flex-start; align-items: flex-start; min-height: 72px; padding: 12px; text-align: left; }

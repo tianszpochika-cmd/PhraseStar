@@ -56,7 +56,7 @@ test('B10 mobile covers recovery states, content-version staleness and performan
   const pages = ['src/pages/b2-vocabulary/b2-vocabulary.vue', 'src/pages/b2-practice/b2-practice.vue', 'src/pages/b3-reading/b3-reading.vue', 'src/pages/b3-grammar/b3-grammar.vue', 'src/pages/b3-writing/b3-writing.vue', 'src/pages/b10-report/b10-report.vue'].map(read).join('\n')
   for (const state of ['offline', 'forbidden', 'stale', 'empty', 'loading']) assert.match(domain + status + pages, new RegExp(state))
   assert.match(domain, /contentVersionStale/)
-  assert.match(status, /Performance/)
+  assert.doesNotMatch(status, /Performance|quality/, 'the quality level is no longer shown to learners')
   assert.match(exercise, /上移|moveToken/)
   assert.match(exercise, /下移|moveToken/)
   assert.match(pages, /b10-theme--/)

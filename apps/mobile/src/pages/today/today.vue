@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarBurst from '../../components/StarBurst.vue'
+import StarArt from '../../components/StarArt.vue'
 import { useNotice } from '../../platform/notice'
 import { refreshFailed } from '../../platform/touch'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
@@ -171,16 +173,17 @@ function taskMeta(task: MobileTask): string {
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" :title="todayT('navTitle')" :show-settings="false" />
-      <StudyEntry kind="pending" /><StudyEntry kind="word" />
+      <template v-if="!practiceTaskId"><StudyEntry kind="pending" /><StudyEntry kind="word" /></template>
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
         <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"
           :has-next="!!nextPractice" @saved="store.refreshPlanQueue()" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
+        <template v-else>
         <view v-if="visual === 'loading'" class="today-scroll"><SkeletonScreen :label="todayT('loading')" /></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
           <view class="today-center">
             <view class="today-state" role="alert">
-              <image v-if="frame.mascot" class="today-mascot" :src="frame.mascot" mode="aspectFit" aria-hidden="true" />
+              <StarArt :name="visual === 'forbidden' ? 'lock' : 'alert'" :size="150" live />
               <text class="today-state-title">{{ todayT(message.title) }}</text>
               <text class="today-state-body">{{ todayT(message.body) }}</text>
             </view>
@@ -225,21 +228,24 @@ function taskMeta(task: MobileTask): string {
               <template v-for="item in dueRows" :key="item.itemId">
                 <button v-if="item.practiceTaskId" type="button" role="button" class="today-row" :data-due-item-id="item.itemId"
                   @click="practiceTaskId = item.practiceTaskId">
+                  <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="20" /></view>
                   <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemStart') }}</text></view>
                   <image class="today-chev" :src="TODAY_ASSETS.chevR" mode="aspectFit" aria-hidden="true" />
                 </button>
                 <view v-else class="today-row" :data-due-item-id="item.itemId">
+                  <view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="clock" :size="20" /></view>
                   <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemMeta') }}</text></view>
                 </view>
               </template>
             </view>
           </view>
           <view v-else-if="visual === 'no-tasks'" class="today-state">
+            <StarArt name="day" :size="150" live />
             <view v-if="store.home && !store.home.tasks.length" class="empty">今天还没有安排任务。</view>
           </view>
           <view v-else-if="message" class="today-center">
             <view class="today-state" role="status">
-              <view v-if="frame.calendar" class="today-badge"><image class="today-badge-icon" :src="frame.calendar" mode="aspectFit" aria-hidden="true" /></view>
+              <view class="today-art"><StarArt :name="visual === 'completed' ? 'done' : 'day'" :size="168" live /><StarBurst v-if="visual === 'completed'" /></view>
               <text class="today-state-title">{{ todayT(message.title) }}</text>
               <text class="today-state-body">{{ todayT(message.body) }}</text>
             </view>
@@ -249,7 +255,9 @@ function taskMeta(task: MobileTask): string {
             <text v-if="firstLearningCopy" class="today-fact" role="status">{{ firstLearningCopy }}</text>
           </view>
         </view>
+        </template>
       </view>
+      <template v-if="!practiceTaskId">
       <view v-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-bar ios-bar">
         <button tabindex="0" role="button" type="button" class="today-cta" @click="store.loadHome()"><AppIcon name="refresh" :size="18" />{{ todayT(message.action) }}</button>
       </view>
@@ -259,6 +267,7 @@ function taskMeta(task: MobileTask): string {
       <view v-else-if="message && planEmpty" class="today-bar ios-bar">
         <button tabindex="0" role="button" type="button" class="today-cta" @click="openPlanEmpty(planEmpty)">{{ todayT(message.action) }}<AppIcon name="arrow" :size="18" /></button>
       </view>
+      </template>
     </view>
   </view>
 </template>
@@ -272,7 +281,7 @@ function taskMeta(task: MobileTask): string {
 .today-center { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; }
 .today-ready { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .today-state { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 24px 0; text-align: center; }
-.today-mascot { width: 120px; height: 120px; }
+.today-art { position: relative; }
 .today-badge { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 48px; background: var(--v2-soft); }
 .today-badge-icon { width: 44px; height: 44px; }
 .today-state-title, .today-state-body, .today-summary, .today-card-title, .today-card-meta, .today-row-title, .today-row-meta, .today-fact, .state-title, .state-description { display: block; overflow-wrap: anywhere; }

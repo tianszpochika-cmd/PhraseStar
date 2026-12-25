@@ -39,15 +39,13 @@ onMounted(async () => { await session.restore(); if (!await ensureMobilePageAcce
 
 <template>
   <view class="yx-page v2-closed-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
-    <MobilePageHeader page="b3-speaking" :title="mobileT('closed.b3Speaking.navTitle')" :show-settings="false" />
+    <MobilePageHeader tone="gray" page="b3-speaking" :title="mobileT('closed.b3Speaking.navTitle')" :show-settings="false" />
     <view class="v2-b3speak-body">
       <MobileClosedPracticeNotice
         variant="speaking"
         title-key="closed.b3Speaking.title"
         description-key="closed.b3Speaking.reason"
         aria-label-key="closed.b3Speaking.title"
-        glow-src="/static/figma-closed-168-5501/abaf7a75-11e2-4a95-b329-8bc1452320fe.svg"
-        icon-src="/static/figma-closed-168-5501/679cf7aa-0ce1-4ae7-8caf-70db9789cc07.svg"
         :alternatives="alternatives"
         @back="backToLearning"
         @select="openRelated"

@@ -1,4 +1,5 @@
-/* R5 palette and control roles. The theme controller sets the resolved mode. */
+/* R5 palette and control roles. The theme controller sets the resolved mode.
+   uni-app draws `page` inside the root, so a theme on the root must reach it as well. */
 :root, page, [data-resolved-theme=light] {
   --r5-purple: #5937d1;
   --r5-ink: #211b35;
@@ -19,13 +20,13 @@
   --r5-gap: clamp(16px, 2vw, 32px);
   --r5-lift: 0 7px 0 #473bbd0d;
 }
-[data-theme=dark], [data-resolved-theme=dark] {
+[data-theme=dark], [data-theme=dark] page, [data-resolved-theme=dark] {
   --r5-ink:#f6f4ff; --r5-muted:#c6c4df; --r5-accent:#c5b7ff;
   --r5-canvas:#141222; --r5-paper:#231f36; --r5-tint:#362d5d;
   --r5-line:#534d70; --r5-good:#7ee8cb; --r5-good-bg:#173d35;
   --r5-care:#ffc699; --r5-care-bg:#482d17; --r5-focus:#c9baff;
 }
-[data-theme=high-contrast], [data-resolved-theme=high-contrast] {
+[data-theme=high-contrast], [data-theme=high-contrast] page, [data-resolved-theme=high-contrast] {
   /* Same black surface pair as learner-web.ts, mobile.ts and admin.ts. */
   --r5-ink:#fff; --r5-muted:#e2e6f1; --r5-accent:#c5b7ff;
   --r5-canvas:#000; --r5-paper:#0d1018; --r5-tint:#282d40; --r5-line:#e2e6f1;

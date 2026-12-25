@@ -49,35 +49,10 @@ function modeMarker(mode) {
   return '.onboarding-choice';
 }
 function layoutHeading(mode, locale) { return titles[locale][mode === 'unreadable' ? 'goal' : mode]; }
-async function revealExits(page) {
+async function assertExits(page) {
   const exits = page.locator('#mobile-onboarding-exits');
-  if (await exits.count() && await exits.isVisible()) return;
-  await page.locator('.onboarding-more').click();
   await exits.waitFor({ state: 'visible' });
-}
-async function assertMoreEscape(page) {
-  const more = page.locator('.onboarding-more');
-  const settings = page.locator('#mobile-onboarding-account-settings');
-  const menuHidden = () => page.locator('#mobile-onboarding-exits').waitFor({ state: 'hidden' });
-  const focusIs = id => page.waitForFunction(expected => document.activeElement && document.activeElement.id === expected, id);
-  await more.click();
-  await settings.waitFor();
-  assert.equal(await more.getAttribute('role'), 'button');
-  assert.equal(await more.getAttribute('tabindex'), '0');
-  assert.equal(await more.getAttribute('aria-expanded'), 'true');
-  await focusIs('mobile-onboarding-account-settings');
-  await page.keyboard.press('Escape');
-  await menuHidden();
-  assert.equal(await more.getAttribute('aria-expanded'), 'false');
-  await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('onboarding-more'));
-  await page.keyboard.press('Enter');
-  await settings.waitFor();
-  assert.equal(await more.getAttribute('aria-expanded'), 'true');
-  await focusIs('mobile-onboarding-account-settings');
-  await page.keyboard.press('Escape');
-  await menuHidden();
-  assert.equal(await more.getAttribute('aria-expanded'), 'false');
-  await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('onboarding-more'));
+  assert.equal(await exits.getByRole('button').count(), 2);
 }
 function assertLayout(facts, width, mode) {
   assert.equal(facts.stepCount, 3);
@@ -254,7 +229,7 @@ async function smoke() {
       assert.equal(await page.getByRole('checkbox').count(), 1, 'True checkbox needs accessible role');
       const checkbox = page.getByRole('checkbox'); await checkbox.click(); assert.equal(await checkbox.getAttribute('aria-checked'), 'false');
       await checkbox.focus(); await page.keyboard.press('Space'); assert.equal(await checkbox.getAttribute('aria-checked'), 'true'); await page.keyboard.press('Enter'); assert.equal(await checkbox.getAttribute('aria-checked'), 'false');
-      await assertMoreEscape(page);
+      await assertExits(page);
     } else if (mode === 'consent') { assert.equal(await page.locator('.onboarding-primary').count(), 0); assert.equal(await page.locator('.onboarding-record').count(), 4); assert.equal(current.state.counts.consentPut, 0); }
     else if (mode === 'goal') { assert.equal(await page.locator('.onboarding-choice').count(), 4); assert.equal(await page.locator('.onboarding-quota').count(), 4); }
     else { assert.equal(await page.locator('.onboarding-choice').count(), 0); assert.equal(await page.locator('.onboarding-summary').count(), 1); }
@@ -415,7 +390,7 @@ async function textAndPointer() {
       for (const [element, size] of sizes) if (size) element.style.setProperty('font-size', size * 2 + 'px', 'important');
       const style = document.createElement('style'); style.textContent = '.yx-onboarding .onboarding-error{font-size:28px!important}'; document.head.append(style);
     });
-    await revealExits(p); await p.locator('.onboarding-exits').scrollIntoViewIfNeeded(); const facts = await snapshot(p);
+    await assertExits(p); await p.locator('.onboarding-exits').scrollIntoViewIfNeeded(); const facts = await snapshot(p);
     assert.equal(facts.overflow, false); assert.equal(facts.rawKeys, false); assert.ok(facts.targets.every(target => target.width >= 44 && target.height >= 44));
     if (mode === 'gate') assert.equal(facts.inputFont, '32px');
     await p.screenshot({ path: path.join(OUT, `${mode}-320-${locale}-200-short.png`), fullPage: true });
@@ -495,7 +470,7 @@ async function restoring() {
   for (const failed of [false, true]) {
     const owner = await open('consent'), p = owner.page;
     if (DIAGNOSTIC) await installRestoringDiagnostic(p);
-    await revealExits(p); await p.getByRole('button', { name: '账号设置', exact: true }).click(); await p.waitForURL(url => url.hash.startsWith('#/pages/settings/settings'));
+    await assertExits(p); await p.getByRole('button', { name: '账号设置', exact: true }).click(); await p.waitForURL(url => url.hash.startsWith('#/pages/settings/settings'));
     owner.state.accepted = true; owner.state.targetClaimsStale = 'transient'; owner.state.refreshFailure = failed;
     const held = owner.hold('/api/v1/auth/token/refresh');
     await p.evaluate(async () => { const runtime = globalThis.uni; if (runtime && typeof runtime.navigateTo === 'function') await runtime.navigateTo({ url: '/pages/onboarding/onboarding' }); else window.location.hash = '#/pages/onboarding/onboarding'; });
@@ -568,10 +543,10 @@ async function race() {
   await hidden.context.close();
   const identity = await open(), i = identity.page;
   await i.locator('#mobile-onboarding-year').fill('1990'); await i.locator('.onboarding-check-row').click(); identity.hold('/api/v1/iam/adult-gate'); await i.locator('.onboarding-primary').click(); await i.locator('.yx-onboarding[aria-busy=true]').waitFor();
-  assert.equal(await i.locator('.onboarding-more').isDisabled(), true);
+  assert.equal(await i.locator('#mobile-onboarding-account-settings').isDisabled(), true);
   unobservable('identity-revocation-during-held-adult', 'Logout is disabled while the adult gate is busy, and setupState.session.logout is stripped. No internal logout is called.', 'race results.json: Cannot read setupState at ui-onboarding.e2e.cjs:508');
   identity.release(); await i.locator('.yx-onboarding[aria-busy=false]').waitFor();
-  await revealExits(i); await i.getByRole('button', { name: '退出登录', exact: true }).click();
+  await assertExits(i); await i.getByRole('button', { name: '退出登录', exact: true }).click();
   await i.waitForURL(url => url.hash.startsWith('#/pages/login/login'));
   assert.equal(await i.locator('#mobile-login-identifier').isDisabled(), false); assert.equal(await i.locator('#mobile-login-password').isDisabled(), false);
   assert.equal(identity.state.counts.adult, 1); assert.equal(identity.state.counts.targetPut, 0); assert.equal(identity.state.counts.consentPut, 0);
@@ -583,7 +558,7 @@ async function race() {
   assert.equal(await n.evaluate(() => window.__navigationRejects), 1);
   report.checks.push({ name: 'placement-navigation-rejection-unlocks-and-reports', result: 'PASS' }); save(); await navigation.context.close();
   const exiting = await open('gate'), x = exiting.page;
-  await revealExits(x); await x.getByRole('button', { name: '退出登录', exact: true }).click(); await x.waitForURL(url => url.hash.startsWith('#/pages/login/login'));
+  await assertExits(x); await x.getByRole('button', { name: '退出登录', exact: true }).click(); await x.waitForURL(url => url.hash.startsWith('#/pages/login/login'));
   report.checks.push({ name: 'normal-exit-identity-change-public-route', result: 'PASS' }); save(); await exiting.context.close();
 }
 async function layout() {
@@ -596,7 +571,7 @@ async function layout() {
       assert.equal(await page.locator('#mobile-onboarding-year').inputValue(), '');
       assert.equal(await page.getByRole('checkbox').getAttribute('aria-checked'), 'false');
       if (width === 390) {
-        await assertMoreEscape(page);
+        await assertExits(page);
       }
     }
     if (mode === 'goal' && width === 390) {

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarBurst from '../../components/StarBurst.vue'
+import OrbitRing from '../../components/OrbitRing.vue'
+import StarArt from '../../components/StarArt.vue'
 import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
@@ -23,6 +26,8 @@ import { vocabPlayable } from '../../domain/closed-practice'
 const store = useB10LearningStore()
 const session = useSessionStore()
 const gradedReview = ref(false)
+/** Set when the server has no word due, so the page can say so instead of offering a review. */
+const nothingDue = ref(false)
 const latest = ref<LatestVerifiedVocabularyReview | null>(null)
 let latestRead = 0
 const nextReviewDate = computed(() => latest.value
@@ -104,6 +109,9 @@ const view = computed(() => {
 const onlyVerifiedReview = computed(() => session.isLearningReady
   && store.batch?.reasonCode === 'UNTRUSTED_REVIEW_EVIDENCE'
   && !store.currentCard && !store.srsQueueCount && store.status==='stale')
+// Coming here is the choice to review, so the question opens without another button.
+watch(onlyVerifiedReview, (only) => { if (only && !nothingDue.value) gradedReview.value = true }, { immediate: true })
+function reviewEmpty(): void { nothingDue.value = true; gradedReview.value = false }
 const completed = computed(() => view.value.completed)
 // While a card is open this is about the last action. Without a card the page itself says it.
 useNotice(() => view.value.notice !== 'none' && (['front', 'back'].includes(view.value.phase) || completed.value) && `${noticeTitle(view.value.notice)} · ${noticeBody(view.value.notice)}`, 'info')
@@ -326,6 +334,7 @@ watch(() => `${store.batch?.snapshotId ?? ''}:${store.currentCard?.id ?? ''}:${s
 watch(() => session.identityRevision, () => {
   generation += 1
   latest.value = null
+  nothingDue.value = false
   presentEpoch += 1
   frontGate.value = ''
   frontBlocked.value = false
@@ -346,7 +355,7 @@ onShow(async () => {
   ownerRevision.value = owner.revision
   await Promise.all([reloadOwned(epoch, owner), readLatest()])
 })
-onHide(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation() })
+onHide(() => { nothingDue.value = false; showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation() })
 onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation(); unsubscribeQuality() })
 </script>
 
@@ -370,17 +379,18 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     :data-stale="statusFlags.stale"
     :aria-busy="statusFlags.loading"
   >
-    <MobilePageHeader page="b2-vocabulary" :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
+    <MobilePageHeader tone="orange" page="b2-vocabulary" :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
 
     <view class="vocab-body">
       <view v-if="latest" class="vocab-card vocab-glass vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
         <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>
       </view>
-      <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
-      <button v-else-if="onlyVerifiedReview || (session.isLearningReady && !['loading','forbidden','offline','error','stale','untrusted','recovery'].includes(view.phase))" type="button" class="vocab-cta"
+      <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" @empty="reviewEmpty" />
+      <button v-else-if="!nothingDue && (onlyVerifiedReview || (session.isLearningReady && !['loading','forbidden','offline','error','stale','untrusted','recovery'].includes(view.phase)))" type="button" class="vocab-cta"
         data-start-graded-vocabulary @click="gradedReview = true"><AppIcon name="pen" :size="18" />{{ mobileT('verifiedPractice.vocabulary') }}</button>
-      <view v-if="onlyVerifiedReview && !gradedReview && !latest" class="vocab-card vocab-glass" data-vocab-empty>
+      <view v-if="onlyVerifiedReview && !gradedReview && nothingDue" class="vocab-card vocab-glass star-state" data-vocab-empty>
+        <StarArt name="review" :size="168" live />
         <text class="vocab-title">{{ mobileT('verifiedPractice.reviewEmptyTitle') }}</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.reviewEmptyBody') }}</text>
       </view>
@@ -445,22 +455,20 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
             <text class="vocab-kicker">{{ mobileT('vocabularyPage.doneKicker') }}</text>
             <text class="vocab-title">{{ doneTitle }}</text>
             <text class="vocab-copy">{{ mobileT('vocabularyPage.doneBody') }}</text>
+            <text class="vocab-copy">{{ mobileT('vocabularyPage.reviewed') }} {{ view.acceptedCount }} / {{ view.totalCount }}</text>
           </view>
           <view class="vocab-ring" aria-hidden="true">
-            <image class="vocab-ring-art" :src="asset.track" mode="aspectFit" />
-            <image class="vocab-ring-art" :src="asset.arc" mode="aspectFit" />
-            <text class="vocab-count">{{ view.acceptedCount }} / {{ view.totalCount }}</text>
-            <text class="vocab-copy">{{ mobileT('vocabularyPage.reviewed') }}</text>
+            <OrbitRing name="done" :done="view.acceptedCount" :total="view.totalCount" /><StarBurst />
           </view>
         </view>
         <view class="vocab-next">
           <button tabindex="0" role="button" class="vocab-link" type="button" @click="open('/pages/assessment/assessment')">
-            <image class="vocab-link-icon" :src="asset.chart" mode="aspectFit" aria-hidden="true" />
+            <view class="ios-tile ios-tile--gold" aria-hidden="true"><AppIcon name="target" :size="20" /></view>
             <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.practiceCta') }}</text></view>
             <image class="vocab-link-chev" :src="asset.chevR" mode="aspectFit" aria-hidden="true" />
           </button>
           <button tabindex="0" role="button" class="vocab-link" type="button" @click="open('/pages/b10-report/b10-report')">
-            <image class="vocab-link-icon" :src="asset.list" mode="aspectFit" aria-hidden="true" />
+            <view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="list" :size="20" /></view>
             <view class="vocab-link-copy"><text class="vocab-link-title">{{ mobileT('vocabularyPage.reportCta') }}</text></view>
             <image class="vocab-link-chev" :src="asset.chevR" mode="aspectFit" aria-hidden="true" />
           </button>
@@ -469,13 +477,15 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 
       <SkeletonScreen v-else-if="view.phase === 'loading' || view.phase === 'idle'" kind="article" :label="mobileT('vocabularyPage.loadingTitle')" />
 
-      <view v-else-if="view.phase === 'empty'" class="vocab-card vocab-glass vocab-notice">
+      <view v-else-if="view.phase === 'empty'" class="vocab-card vocab-glass vocab-notice star-state">
+        <StarArt name="review" :size="148" live />
         <text class="vocab-title">{{ mobileT('vocabularyPage.emptyTitle') }}</text>
         <text class="vocab-copy">{{ mobileT('vocabularyPage.emptyBody') }}</text>
         <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.retry') }}</button>
       </view>
 
-      <view v-else class="vocab-card vocab-glass vocab-notice" role="status">
+      <view v-else class="vocab-card vocab-glass vocab-notice star-state" role="status">
+        <StarArt :name="view.phase === 'forbidden' ? 'lock' : 'alert'" :size="148" live />
         <text class="vocab-title">{{ noticeTitle(view.notice) }}</text>
         <text class="vocab-copy">{{ noticeBody(view.notice) }}</text>
         <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.retry') }}</button>
