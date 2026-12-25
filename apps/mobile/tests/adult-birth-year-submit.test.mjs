@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
+import { noticeStub } from './helpers/notice.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const vue = createRequire(import.meta.url)('vue')
@@ -86,6 +87,8 @@ test('mobile onboarding submits a minor year and opens the no-access page', asyn
     new Function('require', 'module', 'exports', compiled)((name) => {
       const modules = {
         '../../components/AppIcon.vue': {},
+        '../../components/TopNotice.vue': {},
+        '../../platform/notice': noticeStub(),
         '../../platform/experience': { mobileT: (key) => key, useMobileExperience: () => ({ experienceStyle: {}, experienceMotion: 'FULL' }) },
         vue: vuePort,
         '@dcloudio/uni-app': { onHide(callback) { lifecycle.hide = callback }, onShow(callback) { lifecycle.show = callback } },

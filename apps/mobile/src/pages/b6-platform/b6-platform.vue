@@ -167,7 +167,6 @@ onBeforeUnmount(() => { releaseSubscription() })
 
     <MobilePageHeader
       page="b6-platform"
-      compact
       :show-settings="false"
       :title="t('navTitle')"
     >

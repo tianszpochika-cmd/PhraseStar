@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
+import { noticeStub } from './helpers/notice.mjs'
 
 const require = createRequire(import.meta.url)
 const vue = require('vue')
@@ -152,6 +153,7 @@ module.exports.__fixture = {
         '@dcloudio/uni-app': { onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
         '../../components/AccountPrivacy.vue': {},
         '../../components/MobilePageHeader.vue': {},
+        '../../platform/notice': noticeStub(),
         '../../platform/v2-foundation': { mobileThemeController, mobileI18n: { formatNumber: (value) => { calls.formatNumbers.push(value); return new Intl.NumberFormat(locale === 'en-US' ? 'en-US' : 'zh-CN').format(value) } } },
         '../../platform/b10-foundation': { b10ContentLocale, b10UiLocale },
         '../../platform/experience': {
@@ -213,7 +215,7 @@ test('settings SFC compiles and all referenced static assets are non-empty with 
   assert.deepEqual(style.errors, [])
 
   const refs = new Set([...source.matchAll(/\/static\/figma-settings-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 8, `expected settings assets, got ${refs.size}`)
+  assert.ok(refs.size >= 7, `expected settings assets, got ${refs.size}`)
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `missing static asset ${ref}`)

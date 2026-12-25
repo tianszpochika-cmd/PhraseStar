@@ -30,7 +30,7 @@ withDefaults(defineProps<{ kind?: 'home' | 'list' | 'cards' | 'detail' | 'articl
 <style scoped>
 .sk { display: grid; gap: 16px; width: 100%; animation: sk-in .3s .12s both; }
 .sk-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sk-pane { overflow: hidden; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 24px; background: var(--ios-sheen), var(--ios-card); box-shadow: var(--ios-rim), var(--ios-shadow); }
+.sk-pane { overflow: hidden; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
 .sk-hero { display: grid; align-content: center; gap: 14px; min-height: 196px; padding: 24px; }
 .sk-body { display: grid; gap: 14px; padding: 22px 20px; }
 .sk-row { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 0 16px; }

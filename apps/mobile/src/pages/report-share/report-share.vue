@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
 import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
@@ -18,6 +19,7 @@ const shareRef = ref('')
 const requesting = ref(false)
 const retrying = ref(false)
 const actionError = ref('')
+useNotice(() => actionError.value)
 let generation = 0
 let visible = true
 
@@ -258,7 +260,7 @@ const loadingTips = [
 
 <template>
   <view id="report-share-page" class="yx-page share-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-share-status="status">
-    <MobilePageHeader page="report-share" compact :title="shareT('title')" :show-settings="false" />
+    <MobilePageHeader page="report-share" :title="shareT('title')" :show-settings="false" />
     <view class="share-body" :class="{ 'share-body--state': status !== 'LOADING' && status !== 'ACTIVE' }">
       <view v-if="status === 'LOADING' || status === 'ACTIVE'" class="share-title-block">
         <text class="share-page-title" role="heading" aria-level="1">{{ shareT('title') }}</text>
@@ -306,7 +308,6 @@ const loadingTips = [
     </view>
 
     <view v-if="showBottomBar" class="share-bottom-bar ios-bar" role="region">
-      <text v-if="actionError" class="share-error" role="alert">{{ actionError }}</text>
       <button v-if="status === 'ERROR' || retrying" tabindex="0" role="button" type="button" class="share-action" :disabled="requesting" :aria-busy="requesting ? 'true' : 'false'" @click="retry">{{ retrying ? shareT('retrying') : shareT('retry') }}</button>
       <button v-else tabindex="0" role="button" type="button" class="share-action" @click="returnHome">{{ shareT('returnHome') }}</button>
     </view>

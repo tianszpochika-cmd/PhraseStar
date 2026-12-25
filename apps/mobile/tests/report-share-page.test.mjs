@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 import { createRequire } from 'node:module'
+import { noticeStub } from './helpers/notice.mjs'
 
 const require = createRequire(import.meta.url)
 const vue = require('vue')
@@ -53,6 +54,7 @@ module.exports.__fixture = { status, publicShare, error: actionError, requesting
         vue: vuePort,
         '@dcloudio/uni-app': { onLoad(cb) { lifecycle.load = cb }, onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
         '../../components/MobilePageHeader.vue': {},
+        '../../platform/notice': noticeStub(),
         '../../platform/experience': { mobileT, useMobileExperience: () => ({ experienceStyle: {}, experienceMotion: 'on' }) },
         '../../platform/gateway': { getGatewayBaseUrl: () => 'https://gateway.test/api/v1' },
         '../../platform/uni-runtime': { getUniRuntime: () => storage, openUniPage: (url) => storage.openUniPage(url) },

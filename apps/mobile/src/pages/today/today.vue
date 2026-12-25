@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import { useNotice } from '../../platform/notice'
 import { refreshFailed } from '../../platform/touch'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
@@ -33,6 +35,7 @@ import {
 
 const { experienceStyle, experienceMotion } = useMobileExperience()
 const store = useLearnerContentStore()
+useNotice(() => store.planNotice, 'info')
 const session = useSessionStore()
 const practiceTaskId = ref('')
 let requestedTask=''
@@ -89,7 +92,7 @@ const arrangementFacts = computed(() => {
   })
 })
 const showFacts = computed(() => visual.value === 'ready' || visual.value === 'no-plan' || visual.value === 'completed' || visual.value === 'no-content' || visual.value === 'no-due' || visual.value === 'no-tasks')
-const visiblePlanFacts = computed(() => showFacts.value && (arrangementFacts.value.length > 0 || Boolean(firstLearningCopy.value) || Boolean(store.planNotice)))
+const visiblePlanFacts = computed(() => showFacts.value && (arrangementFacts.value.length > 0 || Boolean(firstLearningCopy.value)))
 
 function leaveRoute(): boolean {
   if (routeStillToday()) return false
@@ -167,7 +170,7 @@ function taskMeta(task: MobileTask): string {
     <PageGestures :refresh="store.refreshHome" />
     <view class="today-column">
       <view class="today-pad">
-        <MobilePageHeader page="today" compact :title="todayT('navTitle')" :show-settings="false" />
+        <MobilePageHeader page="today" :title="todayT('navTitle')" :show-settings="false" />
       <StudyEntry kind="pending" /><StudyEntry kind="word" />
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
@@ -188,7 +191,7 @@ function taskMeta(task: MobileTask): string {
           <view v-if="store.homeStatus === 'unavailable'" class="today-note unavailable" role="status">
             <text class="state-title">课程列表暂不可用</text>
             <text class="state-description">{{ todayT('catalogUnavailableBody') }}</text>
-            <button tabindex="0" role="button" type="button" class="today-link" @click="store.loadHome()">{{ todayT('reload') }}</button>
+            <button tabindex="0" role="button" type="button" class="today-link" @click="store.loadHome()"><AppIcon name="refresh" :size="18" />{{ todayT('reload') }}</button>
           </view>
           <view v-if="visual === 'ready'" class="today-ready">
             <view v-if="(store.home?.tasks.length ?? 0) > 0 && measured" class="today-card today-progress">
@@ -244,18 +247,17 @@ function taskMeta(task: MobileTask): string {
           <view v-if="visiblePlanFacts" class="today-facts">
             <text v-for="item in arrangementFacts" :key="item.itemId" data-arrangement class="today-fact">{{ arrangementLabel(item.arrangement, item.arrangementCopy) }}</text>
             <text v-if="firstLearningCopy" class="today-fact" role="status">{{ firstLearningCopy }}</text>
-            <text v-if="store.planNotice" class="today-fact" role="status">{{ store.planNotice }}</text>
           </view>
         </view>
       </view>
       <view v-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-bar ios-bar">
-        <button tabindex="0" role="button" type="button" class="today-cta" @click="store.loadHome()">{{ todayT(message.action) }}</button>
+        <button tabindex="0" role="button" type="button" class="today-cta" @click="store.loadHome()"><AppIcon name="refresh" :size="18" />{{ todayT(message.action) }}</button>
       </view>
       <view v-else-if="visual === 'ready' && launchTask" class="today-bar ios-bar">
-        <button tabindex="0" role="button" type="button" class="today-cta" @click="viewTask(launchTask)">{{ todayT('continueLabel', { title: launchTask.title }) }}</button>
+        <button tabindex="0" role="button" type="button" class="today-cta" @click="viewTask(launchTask)">{{ todayT('continueLabel', { title: launchTask.title }) }}<AppIcon name="arrow" :size="18" /></button>
       </view>
       <view v-else-if="message && planEmpty" class="today-bar ios-bar">
-        <button tabindex="0" role="button" type="button" class="today-cta" @click="openPlanEmpty(planEmpty)">{{ todayT(message.action) }}</button>
+        <button tabindex="0" role="button" type="button" class="today-cta" @click="openPlanEmpty(planEmpty)">{{ todayT(message.action) }}<AppIcon name="arrow" :size="18" /></button>
       </view>
     </view>
   </view>

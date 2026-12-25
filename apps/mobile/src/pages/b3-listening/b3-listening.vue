@@ -39,7 +39,7 @@ onMounted(async () => { await session.restore(); if (!await ensureMobilePageAcce
 
 <template>
   <view class="yx-page v2-closed-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
-    <MobilePageHeader page="b3-listening" compact :title="mobileT('closed.b3Listening.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b3-listening" :title="mobileT('closed.b3Listening.navTitle')" :show-settings="false" />
     <view class="v2-b3listen-body">
       <MobileClosedPracticeNotice
         variant="listening"

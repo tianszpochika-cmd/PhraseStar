@@ -13,12 +13,16 @@
 - `src/stores/`: 移动端本地持久化与学习状态
 
 ## 样式与手势
-- 颜色和玻璃材质取自 `packages/design-tokens/src/mobile.ts` 的 `--ios-*`，共用样式在 `src/theme/base.scss` 和 `glass.scss`。
+- 风格是纯色背景加实色卡片，用阴影分层，不画边框。只有高对比主题保留边框。毛玻璃只用在底栏、弹层和顶部通知。
+- 颜色和材质取自 `packages/design-tokens/src/mobile.ts` 的 `--ios-*`，共用样式在 `src/theme/base.scss` 和 `glass.scss`。
 - 不要在 `src/uni.scss` 写样式。它会被复制进每个 `lang="scss"` 区块并盖过共用样式。
 - 固定底栏用 `ios-bar`，圆形按钮用 `ios-round`，从底部弹出的弹层用 `ios-sheet ios-sheet--bottom`。
 - 下拉刷新和再点标签回顶部用 `PageGestures`，页面还要在 `pages.json` 打开 `enablePullDownRefresh`。弹层打开时传 `paused`。刷新函数返回 `false` 表示没有连上，页面保留原内容。
 - 左右滑和长按用 `src/platform/touch.ts`，左滑操作用 `SwipeRow`。每个手势都要有能点的按钮。
-- 标签栏用 `GlassTabBar`，加载用 `SkeletonScreen`，返回和标题用 `MobilePageHeader`，左右翻页跟手用 `SlideFx`。
+- 标签栏用 `GlassTabBar`，加载用 `SkeletonScreen`，返回和标题用 `MobilePageHeader`（整行，不浮动），左右翻页跟手用 `SlideFx`。
+- 操作结果和错误用 `src/platform/notice.ts` 的 `notify` 或 `useNotice`，由 `TopNotice` 在顶部显示。字段校验、整页加载失败和带重试按钮的内容留在页面里。
+- 底部有四个标签：学习、练习、课程、我的。“成长”的内容在“我的”，旧地址 `/pages/growth/growth` 会转过去。切换标签时只有 `.tab-body` 里的内容滑动。
+- 不用震动反馈。
 - 页面顶部间距用 `--ios-top`，底部用 `--ios-bottom`，不要直接写 `env(safe-area-inset-*)`。
 - 组件要知道页面显示、隐藏或下拉刷新时，用 `src/platform/page-show.ts`，不要用 uni 的 `onShow`。H5 只通知页面，不通知组件。
 - App 换页前由 `app-page-theme.ts` 等新页面画好再显示，避免闪白。

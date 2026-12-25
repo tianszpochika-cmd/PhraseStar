@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
 import SlideFx from '../../components/SlideFx.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -63,6 +64,9 @@ const shareRef = ref('')
 const shareBusy = ref(false)
 const shareNote = ref('')
 const shareError = ref('')
+useNotice(() => shareNote.value, 'good')
+useNotice(() => shareError.value)
+useNotice(() => retryNotice.value, 'info')
 interface ShareAttempt { key: string; kind: 'daily' | 'weekly'; token: string; date: string | null }
 interface RevokeAttempt { ref: string; key: string }
 let shareAttempt: ShareAttempt | null = null
@@ -492,7 +496,7 @@ onHide(() => {
 <template>
   <view id="private-report-page" class="yx-page report-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-report-state="pageState">
     <PageGestures :paused="detailOpen || Boolean(shareDecision) || Boolean(repairPracticeId)" :refresh="() => view === 'mistakes' ? store.loadMistakes(true) : store.loadReport(view, true)" />
-    <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" />
+    <MobilePageHeader page="b10-report" :title="reportT('title')" :show-settings="false" />
     <view class="report-body" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
       <SlideFx :turn="`${VIEWS.indexOf(view)}|${view}`" :can="swipes" />
       <StudyEntry v-if="recap" :kind="recap" />
@@ -531,14 +535,10 @@ onHide(() => {
               <text class="report-mistake-prompt">{{ mistake.prompt || mobileT('verifiedPractice.noStem') }}</text>
               <view class="report-reasons"><text v-for="reason in learnerReasons(mistake)" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
               <view class="report-mistake-actions">
-                <button type="button" role="button" tabindex="0" class="report-text-button" @click="afterHold(() => openDetail(mistake))">{{ reportT('mistakes.detail') }}</button>
+                <button type="button" role="button" tabindex="0" class="report-text-button" @click="afterHold(() => openDetail(mistake))"><AppIcon name="eye" :size="18" />{{ reportT('mistakes.detail') }}</button>
                 <button v-if="mistake.variantStatus === 'CHECK_PUBLISHED'" type="button" role="button" tabindex="0"
-                  class="report-secondary-button" data-start-verified-repair @click="afterHold(() => { repairPracticeId = String(mistake.mistakeId) })">
-                  {{ mobileT('verifiedPractice.repair') }}
-                </button>
-                <button v-else type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="afterHold(() => retryMistake(mistake))">
-                  {{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}
-                </button>
+                  class="report-secondary-button" data-start-verified-repair @click="afterHold(() => { repairPracticeId = String(mistake.mistakeId) })"><AppIcon name="pen" :size="18" />{{ mobileT('verifiedPractice.repair') }}</button>
+                <button v-else type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="afterHold(() => retryMistake(mistake))"><AppIcon name="refresh" :size="18" />{{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}</button>
               </view>
             </view>
           </view>
@@ -572,10 +572,8 @@ onHide(() => {
             <text class="report-share-mask">{{ shareMasked }}</text>
             <text class="report-muted">{{ reportT('share.copyHint') }}</text>
             <text v-if="!sharePageUrl" class="report-muted">{{ reportT('share.copyUnavailable') }}</text>
-            <view class="report-share-actions"><button type="button" tabindex="0" class="report-text-button" @click="previewShare">{{ reportT('share.preview') }}</button><button type="button" tabindex="0" class="report-text-button report-revoke" :disabled="shareBusy" @click="shareDecision='revoke'" >{{ shareBusy ? reportT('share.revokeBusy') : reportT('share.revoke') }}</button></view>
+            <view class="report-share-actions"><button type="button" tabindex="0" class="report-text-button" @click="previewShare"><AppIcon name="eye" :size="18" />{{ reportT('share.preview') }}</button><button type="button" tabindex="0" class="report-text-button report-revoke" :disabled="shareBusy" @click="shareDecision='revoke'" ><AppIcon name="x" :size="18" />{{ shareBusy ? reportT('share.revokeBusy') : reportT('share.revoke') }}</button></view>
           </view>
-          <text v-if="shareNote" class="report-notice" role="status">{{ shareNote }}</text>
-          <text v-if="shareError" class="report-error-copy" role="alert">{{ shareError }}</text>
         </view>
       </view>
     </view>
@@ -587,13 +585,12 @@ onHide(() => {
         <view v-else class="r5-notice">{{ shareCopy.revokeText }}</view>
         <view class="r5-controls">
           <button type="button" tabindex="0" role="button" class="r5-control alt" data-share-cancel @click="shareDecision=null">{{ shareCopy.cancel }}</button>
-          <button type="button" tabindex="0" role="button" class="r5-control" data-share-confirm @click="decideShare">{{ shareDecision==='issue'?reportT('share.issue'):shareCopy.revoke }}</button>
+          <button type="button" tabindex="0" role="button" class="r5-control" data-share-confirm @click="decideShare"><AppIcon name="share" :size="18" />{{ shareDecision==='issue'?reportT('share.issue'):shareCopy.revoke }}</button>
         </view>
       </view>
     </view>
     <view v-if="primaryAction" class="report-action-bar ios-bar">
-      <text v-if="retryNotice && view === 'mistakes'" class="report-action-note" role="status">{{ retryNotice }}</text>
-      <button type="button" tabindex="0" class="report-primary" :disabled="primaryDisabled" :aria-busy="shareBusy || retryingId !== null ? 'true' : 'false'" @click="primaryClick">{{ primaryLabel }}</button>
+      <button type="button" tabindex="0" class="report-primary" :disabled="primaryDisabled" :aria-busy="shareBusy || retryingId !== null ? 'true' : 'false'" @click="primaryClick">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
     </view>
 
     <view v-if="detailOpen" class="report-detail-overlay" role="dialog" aria-modal="true" :aria-label="reportT('mistakes.detailTitle')" @click.self="closeDetail">
@@ -615,7 +612,7 @@ onHide(() => {
 <style scoped>
 #private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: calc(4px + var(--ios-top)) 0 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
 #private-report-page * { box-sizing: border-box; }
-.report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 18px calc(130px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+.report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 18px calc(130px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
 .report-title-block { display: grid; gap: 4px; padding-top: 8px; }
 .report-title { display: block; color: var(--v2-ink); font-size: var(--v2-text-2xl); font-weight: 700; line-height: 1.3; }
 .report-subtitle { display: block; color: var(--v2-mut); font-size: var(--v2-text-sm); line-height: 1.5; }
@@ -633,32 +630,32 @@ onHide(() => {
 .report-loading-tips { display: flex; align-items: center; gap: 10px; color: var(--v2-mut); }
 .report-dot-row { display: flex; align-items: center; gap: 4px; }
 .report-dot { width: 8px; height: 8px; }
-.report-state-card, .report-empty-card { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 20px; border: 1px solid var(--v2-line); border-radius: 22px; background: var(--v2-card); text-align: center; }
+.report-state-card, .report-empty-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 18px; border: 1px solid var(--v2-line); border-radius: 22px; background: var(--v2-card); text-align: center; }
 .report-state-badge { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 50%; background: var(--v2-surface); }
 .report-state-icon { width: 44px; height: 44px; }
 .report-mascot { width: 120px; height: 120px; }
-.report-state-title, .report-empty-title { color: var(--v2-ink); font-size: 22px; font-weight: 700; line-height: 1.4; }
+.report-state-title, .report-empty-title { color: var(--v2-ink); font-size: 18px; font-weight: 700; line-height: 26px; }
 .report-state-body { color: var(--v2-mut); font-size: 15px; line-height: 1.55; }
 .report-empty-card { margin-top: 8px; }
 .report-info-icon { width: 28px; height: 28px; }
 .report-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.report-section-title { color: var(--v2-ink); font-size: 18px; font-weight: 700; line-height: 1.4; }
+.report-section-title { color: var(--v2-ink); font-size: 17px; font-weight: 700; line-height: 1.4; }
 .report-count { color: var(--v2-mut); font-size: 13px; }
 .report-muted { display: block; color: var(--v2-mut); font-size: 13px; line-height: 1.6; }
 .report-section-subtitle { margin-top: 4px; }
-.report-mistake-list { display: grid; gap: 12px; margin-top: 12px; }
-.report-mistake-card, .report-card { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--v2-line); border-radius: 22px; background: var(--v2-card); box-shadow: var(--v2-shadow); }
+.report-mistake-list { display: grid; gap: 12px; }
+.report-mistake-card, .report-card { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--v2-line); border-radius: 20px; background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .report-mistake-top, .report-summary-head, .report-share-head, .report-mistake-actions, .report-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .report-closure { display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--v2-warn-soft); color: var(--v2-warn); font-size: 12px; font-weight: 700; line-height: 1.4; }
 .report-mastery { color: var(--v2-mut); font-size: 12px; }
-.report-mistake-category { color: var(--v2-ink); font-size: 17px; font-weight: 700; line-height: 1.45; }
-.report-mistake-prompt { color: var(--v2-ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.report-mistake-category { color: var(--v2-ink); font-size: 16px; font-weight: 700; line-height: 22px; }
+.report-mistake-prompt { color: var(--v2-ink); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
 .report-reasons { display: grid; gap: 3px; }
 .report-reason { color: var(--v2-mut); font-size: 12px; line-height: 1.5; }
 .report-secondary-button, .report-primary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.4; }
-.report-secondary-button { min-height: 44px; font-size: 13px; }
+.report-secondary-button { min-height: 44px; padding: 8px 18px; border-radius: 22px; font-size: 14px; font-weight: 600; }
 .report-secondary-button:disabled, .report-primary:disabled { opacity: .55; }
-.report-text-button { padding: 6px 0; border: 0; background: transparent; color: var(--v2-brand); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.report-text-button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 22px; background: var(--ios-fill); color: var(--ios-accent); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .report-text-button:disabled { opacity: .55; }
 .report-notice { display: block; padding: 9px 12px; border-radius: 10px; background: var(--v2-soft); color: var(--v2-brand); font-size: 12px; line-height: 1.5; }
 .report-partial-note { background: var(--v2-warn-soft); color: var(--v2-warn); }

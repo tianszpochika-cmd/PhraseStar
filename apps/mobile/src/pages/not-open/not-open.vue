@@ -23,7 +23,7 @@ onShow(async () => { await ensureMobilePageAccess('/pages/not-open/not-open') })
 
 <template>
   <view class="yx-page not-open-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-not-open="feature">
-    <MobilePageHeader page="not-open" compact :title="notice.name" :show-settings="false" />
+    <MobilePageHeader page="not-open" :title="notice.name" :show-settings="false" />
     <view class="not-open-body">
       <view class="not-open-card" role="status">
         <view class="not-open-icon" aria-hidden="true"><AppIcon :name="icon" :size="32" /></view>
@@ -36,9 +36,9 @@ onShow(async () => { await ensureMobilePageAccess('/pages/not-open/not-open') })
 </template>
 
 <style scoped lang="scss">
-.not-open-page.yx-page { padding-inline: 20px; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
+.not-open-page.yx-page { padding-inline: 18px; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
 .not-open-body { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 520px; margin: 48px auto 0; }
-.not-open-card { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; border: 1px solid var(--yx-profile-glass-border); border-radius: 24px; background: var(--yx-profile-glass); box-shadow: var(--yx-profile-card-shadow); text-align: center; }
+.not-open-card { display: flex; flex-direction: column; align-items: center; padding: 28px 20px; border: 1px solid var(--yx-profile-glass-border); border-radius: 20px; background: var(--yx-profile-glass); box-shadow: var(--yx-profile-card-shadow); text-align: center; }
 .not-open-icon { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 16px; border-radius: 24px; background: var(--yx-brand-soft); color: var(--yx-brand); }
 .not-open-badge { color: var(--yx-brand); font-size: 13px; font-weight: 700; line-height: 20px; }
 .not-open-title { margin-top: 4px; color: var(--yx-text-primary); font-size: 22px; font-weight: 700; line-height: 32px; }

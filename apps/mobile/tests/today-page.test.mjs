@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { noticeStub } from './helpers/notice.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const repoRoot = path.resolve(appRoot, '..', '..')
@@ -55,6 +56,7 @@ function loadPage({ allowed = true, hash = '' } = {}) {
     '@dcloudio/uni-app': { onShow: (callback) => shown.push(callback), onHide: (callback) => hidden.push(callback) },
     '@englishflow/i18n': { interpolate: (message, values = {}) => String(message).replace(/\{(\w+)\}/g, (_match, key) => String(values[key] ?? '')) },
     '../../components/MobilePageHeader.vue': {},
+        '../../platform/notice': noticeStub(),
     '../../components/b10/LearningPracticePanel.vue': {},
     '../../platform/experience': {
       mobileT: (key) => `mobile.${key}`,

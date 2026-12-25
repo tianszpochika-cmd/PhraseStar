@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
@@ -57,6 +58,7 @@ const status = ref<LoadState>('loading')
 const errorKind = ref<ErrorKind>('load')
 const errorMessage = ref('')
 const actionError = ref('')
+useNotice(() => actionError.value)
 const busyAction = ref<string | null>(null)
 const outcome = ref<Outcome | null>(null)
 const pendingIds = ref<string[]>([])
@@ -516,9 +518,8 @@ onHide(() => {
     <PageGestures :paused="confirmOpen" :refresh="() => busy ? undefined : loadDevices(status === 'ready')" />
 
     <view class="dev-canvas">
-      <MobilePageHeader page="settings" compact :title="t('navTitle')" :show-settings="false" />
+      <MobilePageHeader page="settings" :title="t('navTitle')" :show-settings="false" />
 
-      <text v-if="actionError" class="dev-inline-error" role="alert">{{ actionError }}</text>
 
       <!-- Loading -->
       <SkeletonScreen v-if="status === 'loading'" :label="t('loading')" />
@@ -537,14 +538,14 @@ onHide(() => {
         <view class="dev-card">
           <view class="dev-card-head">
             <text class="dev-card-title" role="heading" aria-level="2">{{ t('cardTitle') }}</text>
-            <button tabindex="0" role="button" type="button" class="dev-text-link" :disabled="busy" :aria-busy="busyAction === 'refresh' ? 'true' : 'false'" @click="refreshList"><text>{{ busyAction === 'refresh' ? t('refreshing') : t('refresh') }}</text></button>
+            <button tabindex="0" role="button" type="button" class="dev-round ios-round" :aria-label="busyAction === 'refresh' ? t('refreshing') : t('refresh')" :disabled="busy" :aria-busy="busyAction === 'refresh' ? 'true' : 'false'" @click="refreshList"><AppIcon name="refresh" :size="20" /></button>
           </view>
           <view class="dev-divider"></view>
           <view class="dev-empty-row">
             <image class="dev-empty-icon" :src="A.inbox" mode="aspectFit" aria-hidden="true" />
             <text class="dev-empty-text">{{ t('emptyText') }}</text>
           </view>
-          <button tabindex="0" role="button" type="button" class="dev-soft-button" :disabled="busy" @click="refreshList"><text>{{ t('refresh') }}</text></button>
+          <button tabindex="0" role="button" type="button" class="dev-soft-button" :disabled="busy" @click="refreshList"><AppIcon name="refresh" :size="18" /><text>{{ t('refresh') }}</text></button>
         </view>
         <view class="dev-tips">
           <view class="dev-tip"><image class="dev-dot" :src="A.dot" mode="aspectFit" aria-hidden="true" /><view class="dev-tip-copy"><text class="dev-tip-title">{{ t('emptyTip1Title') }}</text><text class="dev-tip-text">{{ t('emptyTip1Text') }}</text></view></view>
@@ -563,7 +564,7 @@ onHide(() => {
         <view class="dev-card">
           <view class="dev-card-head">
             <text class="dev-card-title" role="heading" aria-level="2">{{ t('cardTitle') }}</text>
-            <button tabindex="0" role="button" type="button" class="dev-text-link" :disabled="busy" :aria-busy="busyAction === 'refresh' ? 'true' : 'false'" @click="refreshList"><text>{{ busyAction === 'refresh' ? t('refreshing') : t('refresh') }}</text></button>
+            <button tabindex="0" role="button" type="button" class="dev-round ios-round" :aria-label="busyAction === 'refresh' ? t('refreshing') : t('refresh')" :disabled="busy" :aria-busy="busyAction === 'refresh' ? 'true' : 'false'" @click="refreshList"><AppIcon name="refresh" :size="20" /></button>
           </view>
           <view class="dev-divider"></view>
           <template v-for="(device, index) in listedDevices" :key="device.deviceId">
@@ -577,7 +578,7 @@ onHide(() => {
               </view>
               <text v-if="busyAction === device.deviceId" class="dev-row-busy" role="status" aria-live="polite">{{ t('rowExiting') }}</text>
               <text v-else-if="rowTag(device)" class="dev-tag" :class="`dev-tag--${rowTag(device)?.tone}`">{{ rowTag(device)?.label }}</text>
-              <button v-else-if="showExit(device)" tabindex="0" role="button" type="button" class="dev-row-action" :disabled="busy" :aria-label="`${t('rowExit')} ${deviceName(device)}`" @click="openConfirm(device)"><text>{{ t('rowExit') }}</text></button>
+              <button v-else-if="showExit(device)" tabindex="0" role="button" type="button" class="dev-row-action ios-round" :disabled="busy" :aria-label="`${t('rowExit')} ${deviceName(device)}`" @click="openConfirm(device)"><AppIcon name="logout" :size="20" /></button>
               <image v-else-if="noIdentity" class="dev-row-chevron" :src="A.chevR" mode="aspectFit" aria-hidden="true" />
             </view>
             </SwipeRow>
@@ -596,7 +597,7 @@ onHide(() => {
             <text v-if="notice.title" class="dev-notice-title">{{ notice.title }}</text>
             <text class="dev-notice-text">{{ notice.text }}</text>
           </view>
-          <button v-if="notice.action" tabindex="0" role="button" type="button" class="dev-notice-action" :disabled="busy" @click="refreshFromNotice"><text>{{ notice.action }}</text></button>
+          <button v-if="notice.action" tabindex="0" role="button" type="button" class="dev-notice-action" :disabled="busy" @click="refreshFromNotice"><AppIcon name="refresh" :size="18" /><text>{{ notice.action }}</text></button>
         </view>
 
         <view class="dev-tips">
@@ -607,7 +608,7 @@ onHide(() => {
     </view>
 
     <view v-if="status === 'ready' || status === 'error'" class="dev-cta-bar ios-bar">
-      <button v-if="status === 'error'" tabindex="0" role="button" type="button" class="dev-cta" :disabled="busy" @click="retryLoad"><text>{{ t('retry') }}</text></button>
+      <button v-if="status === 'error'" tabindex="0" role="button" type="button" class="dev-cta" :disabled="busy" @click="retryLoad"><AppIcon name="refresh" :size="18" /><text>{{ t('retry') }}</text></button>
       <button
         v-else
         tabindex="0"
@@ -617,14 +618,14 @@ onHide(() => {
         :disabled="busy || noIdentity || !revocableDevices.length || outcome?.kind === 'readback-failed'"
         :aria-busy="busyAction === 'others' ? 'true' : 'false'"
         @click="openBulkConfirm"
-      ><text>{{ busyAction === 'others' ? t('ctaOthersBusy') : noIdentity || !revocableDevices.length ? t('ctaOthersDisabled') : t('ctaOthers', { count: mobileI18n.formatNumber(revocableDevices.length) }) }}</text></button>
+      ><AppIcon name="logout" :size="18" /><text>{{ busyAction === 'others' ? t('ctaOthersBusy') : noIdentity || !revocableDevices.length ? t('ctaOthersDisabled') : t('ctaOthers', { count: mobileI18n.formatNumber(revocableDevices.length) }) }}</text></button>
     </view>
 
     <view v-if="confirmOpen" class="dev-overlay">
       <view ref="dialogEl" class="dev-dialog ios-sheet" role="dialog" aria-modal="true" :aria-labelledby="t('dialogTitleId')" :aria-describedby="t('dialogTextId')">
         <text :id="t('dialogTitleId')" class="dev-dialog-title" role="heading" aria-level="2">{{ confirmBulk ? t('confirmBulkTitle') : t('confirmSingleTitle') }}</text>
         <text :id="t('dialogTextId')" class="dev-dialog-text">{{ confirmBulk ? t('confirmBulkText', { count: mobileI18n.formatNumber(revocableDevices.length) }) : t('confirmSingleText', { device: confirmTarget ? `${deviceName(confirmTarget)} ${shortDeviceId(confirmTarget.deviceId)}` : '' }) }}</text>
-        <button tabindex="0" role="button" type="button" class="dev-danger" :disabled="dialogBusy" :aria-busy="dialogBusy ? 'true' : 'false'" @click="confirmAndRevoke"><text>{{ dialogBusy ? t('confirmBusy') : t('confirmAction') }}</text></button>
+        <button tabindex="0" role="button" type="button" class="dev-danger" :disabled="dialogBusy" :aria-busy="dialogBusy ? 'true' : 'false'" @click="confirmAndRevoke"><AppIcon name="logout" :size="18" /><text>{{ dialogBusy ? t('confirmBusy') : t('confirmAction') }}</text></button>
         <button ref="cancelButton" tabindex="0" role="button" type="button" class="dev-cancel" :disabled="dialogBusy" @click="closeConfirm()"><text>{{ t('cancel') }}</text></button>
       </view>
     </view>
@@ -703,7 +704,7 @@ onHide(() => {
 .dev-row-title { display: block; color: var(--yx-r4-ink, var(--v2-ink)); font-size: 15px; line-height: 1.4667; font-weight: 700; overflow-wrap: anywhere; }
 .dev-row-meta { display: block; color: var(--yx-r4-muted, var(--v2-mut)); font-size: 13px; line-height: 1.3846; overflow-wrap: anywhere; }
 .dev-row-busy { flex: none; color: var(--yx-r4-muted, var(--v2-mut)); font-size: 13px; line-height: 1.4; }
-.dev-row-action { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin: 0; padding: 12px 8px; border: 0; background: transparent; color: var(--yx-r4-brand, var(--v2-brand)); font-size: 14px; line-height: 1.4; font-weight: 500; }
+#devices-shell .dev-row-action, #devices-shell .dev-round { background: transparent; color: var(--ios-accent); }
 .dev-row-action:disabled { opacity: .55; }
 .dev-row-chevron { flex: none; width: 16px; height: 16px; opacity: .7; }
 

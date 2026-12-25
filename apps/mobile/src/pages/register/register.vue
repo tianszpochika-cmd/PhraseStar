@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import TopNotice from '../../components/TopNotice.vue'
+import { useNotice } from '../../platform/notice'
 import FigmaAsset from '../../components/FigmaAsset.vue'
 import { loginDarkAssets } from '../../theme/figma-r4-assets'
 import { openPublicDocument } from '../../platform/public-documents'
@@ -105,6 +108,7 @@ const pointerFeedback = usePointerFeedback({
   },
 })
 const visualFeedback = computed(() => pointerFeedback.value ?? currentFeedback())
+useNotice(() => legalError.value || serverError.value)
 let passwordControls = 'mobile-register-password-host'
 let confirmControls = 'mobile-register-confirm-host'
 // #ifdef H5
@@ -238,11 +242,11 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-r4-screen v2-register" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
+    <TopNotice />
     <view class="register-column">
       <view class="register-hero">
         <view class="register-brand">
           <view class="register-logo">
-            <view class="register-logo__glow"><FigmaAsset :src="registerAssets.logoGlow" :width="88" :height="88" /></view>
             <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:54px;height:54px" />
           </view>
           <view class="register-wordmark">
@@ -296,8 +300,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
               <button class="register-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="openLegal('terms')">{{ mobileT('auth.login.terms') }}</button>
               <button class="register-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="openLegal('privacy')">{{ mobileT('auth.login.privacyPolicy') }}</button>
             </view>
-            <text v-if="legalError || visualFeedback.server" class="register-server-error" role="alert">{{ legalError || visualFeedback.server }}</text>
-            <button class="register-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? mobileT('auth.register.submitting') : mobileT('auth.register.continueAction') }}</button>
+            <button class="register-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? mobileT('auth.register.submitting') : mobileT('auth.register.continueAction') }}<AppIcon name="arrow" :size="18" /></button>
           </view>
         </form>
         <view class="register-signin"><text>{{ mobileT('auth.register.hasAccount') }}</text><button class="register-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="signIn">{{ mobileT('auth.register.backToLogin') }}</button></view>
@@ -321,15 +324,10 @@ async function submit(event?: SubmitEvent): Promise<void> {
   font-family: var(--v2-font);
   line-height: 1.6;
 }
-.v2-register[data-motion="reduced"] .register-logo__glow,
-.v2-register[data-motion="off"] .register-logo__glow,
-.v2-register[data-theme="dark"] .register-logo__glow,
-.v2-register[data-theme="high-contrast"] .register-logo__glow { display: none; }
 .register-column { position: relative; display: flex; width: 100%; max-width: 390px; margin: 0 auto; flex-direction: column; gap: 14px; }
 .register-hero { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 24px 0; }
 .register-brand { display: flex; min-width: 0; min-height: 54px; align-items: center; gap: 10px; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 30px; font-weight: 700; line-height: 1.2; }
 .register-logo { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }
-.register-logo__glow { position: absolute; left: -17px; top: -17px; }
 .register-wordmark { display: flex; min-width: 0; flex-direction: column; }
 .register-wordmark text { overflow-wrap: anywhere; }
 .register-wordmark__en { color: var(--yx-auth-wordmark, var(--yx-auth-ink)); font-size: 11px; font-weight: 500; line-height: 16px; }

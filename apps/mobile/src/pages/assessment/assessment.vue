@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
+import TopNotice from '../../components/TopNotice.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 // #ifdef H5
 // Public vue-router composition API only. The direct dependency is pinned to the
@@ -89,6 +91,8 @@ const visualScreen = computed(() => assessmentScreen({
 const visualAssets = computed(() => assessmentAssetsFor(visualScreen.value))
 const resumeCount = computed(() => assessmentResumeCount(visualScreen.value, store.placement.acceptedSequence))
 const questionAlert = computed(() => Boolean(question.value) && (errorKey.value === 'answerUnconfirmed' || store.placementStatus === 'offline' || store.placementStatus === 'error'))
+useNotice(() => errorKey.value && !questionAlert.value && mobileT(`assessment.${errorKey.value}`))
+useNotice(() => guidePending.value && store.lastError)
 const pendingText = computed(() => {
   if (!guideChecked.value || pending.value === 'entry' || pending.value === 'read' || store.placementStatus === 'loading') return mobileT('assessment.preparing')
   if (store.placementStatus === 'forbidden') return mobileT('assessment.accessDenied')
@@ -501,18 +505,18 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 <template>
   <view id="assessment-page" ref="pageRoot" class="assessment-page" :style="experienceStyle" :data-motion="experienceMotion" :data-assessment-screen="visualScreen" :aria-busy="busy">
     <view class="assessment-shell">
-      <view class="assessment-navigation">
+      <TopNotice />
+      <view class="assessment-navigation ios-nav">
         <button id="assessment-back" class="assessment-nav-button ios-round" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('back')"><AppIcon name="back" :size="22" /><text class="assessment-sr">{{ mobileT('back') }}</text></button>
         <text id="assessment-title" class="assessment-title ios-nav-title" role="heading" aria-level="1" tabindex="-1">{{ pageTitle }}</text>
         <button id="assessment-settings" class="assessment-nav-button assessment-settings ios-round" role="button" tabindex="0" :aria-label="mobileT('settings')" :disabled="busy" :aria-disabled="busy" @click="requestLeave('settings')"><AppIcon name="gear" :size="22" /></button>
       </view>
-      <text v-if="errorKey && !questionAlert" id="assessment-error" class="assessment-error" role="alert">{{ mobileT(`assessment.${errorKey}`) }}</text>
 
       <view v-if="leaveDestination" class="assessment-leave-overlay">
         <view id="assessment-leave-confirmation" class="assessment-confirmation ios-sheet" role="alertdialog" aria-labelledby="assessment-leave-title" aria-describedby="assessment-leave-description">
           <text id="assessment-leave-title" class="assessment-confirm-title" role="heading" aria-level="2" tabindex="-1">{{ mobileT('assessment.leaveTitle') }}</text>
           <text id="assessment-leave-description" class="assessment-description">{{ mobileT('assessment.leaveDescription') }}</text>
-          <view class="assessment-confirm-actions"><button id="assessment-leave-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelLeave">{{ mobileT('assessment.keepAnswering') }}</button><button id="assessment-leave-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="confirmLeave">{{ mobileT('assessment.leaveConfirm') }}</button></view>
+          <view class="assessment-confirm-actions"><button id="assessment-leave-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelLeave">{{ mobileT('assessment.keepAnswering') }}</button><button id="assessment-leave-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="confirmLeave"><AppIcon name="logout" :size="18" />{{ mobileT('assessment.leaveConfirm') }}</button></view>
         </view>
       </view>
 
@@ -521,7 +525,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
         <text class="assessment-result-heading" role="heading" aria-level="2">{{ mobileT('assessment.unverified') }}</text>
         <text data-placement-card class="assessment-description">{{ mobileT('assessment.skippedDescription') }}</text>
         <text class="assessment-description">{{ report?.requestedStartingLevel ? copy('startingLevel', { level: report.requestedStartingLevel }) : mobileT('assessment.startingLevelUnknown') }}</text>
-        <view class="assessment-actions"><button id="assessment-skipped-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || store.ensuringPlan" @click="store.planNotice ? store.skipToPlan() : requestLeave('today')">{{ store.ensuringPlan ? planCopy.savingPlan : store.planNotice ? planCopy.retryPlan : mobileT('assessment.today') }}</button></view>
+        <view class="assessment-actions"><button id="assessment-skipped-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || store.ensuringPlan" @click="store.planNotice ? store.skipToPlan() : requestLeave('today')"><AppIcon name="calendar" :size="18" />{{ store.ensuringPlan ? planCopy.savingPlan : store.planNotice ? planCopy.retryPlan : mobileT('assessment.today') }}</button></view>
       </view>
 
       <view v-else-if="!entryRevalidating && report" id="assessment-report" class="assessment-result">
@@ -536,11 +540,11 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
         <text class="assessment-saved">{{ mobileT('assessment.saved') }}</text>
         <text v-if="planPending" class="assessment-description" role="status">{{ mobileT('assessment.planPending') }}</text>
         <text v-else-if="store.planNotice" class="assessment-error" role="alert">{{ mobileT('assessment.planUnavailable') }}</text>
-        <view class="assessment-actions"><button id="assessment-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="requestLeave('today')">{{ mobileT('assessment.today') }}</button><button id="assessment-retest" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="askRetest">{{ mobileT('assessment.retest') }}</button></view>
+        <view class="assessment-actions"><button id="assessment-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="requestLeave('today')"><AppIcon name="calendar" :size="18" />{{ mobileT('assessment.today') }}</button><button id="assessment-retest" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="askRetest"><AppIcon name="refresh" :size="18" />{{ mobileT('assessment.retest') }}</button></view>
         <view v-if="retestConfirmation" id="assessment-retest-confirmation" class="assessment-confirmation ios-sheet" role="alertdialog" aria-labelledby="assessment-retest-title" aria-describedby="assessment-retest-description">
           <text id="assessment-retest-title" class="assessment-confirm-title" role="heading" aria-level="2" tabindex="-1">{{ mobileT('assessment.retestTitle') }}</text>
           <text id="assessment-retest-description" class="assessment-description">{{ mobileT('assessment.retestDescription') }}</text>
-          <view class="assessment-confirm-actions"><button id="assessment-retest-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelRetest">{{ mobileT('assessment.cancel') }}</button><button id="assessment-retest-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="retest">{{ mobileT(pending === 'retest' ? 'assessment.retesting' : 'assessment.confirmRetest') }}</button></view>
+          <view class="assessment-confirm-actions"><button id="assessment-retest-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelRetest">{{ mobileT('assessment.cancel') }}</button><button id="assessment-retest-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="retest"><AppIcon name="refresh" :size="18" />{{ mobileT(pending === 'retest' ? 'assessment.retesting' : 'assessment.confirmRetest') }}</button></view>
         </view>
         <text class="assessment-note">{{ mobileT('assessment.planUnchanged') }}</text>
         <PlacementReview v-if="report.resultKind === 'ASSESSED' && report.reportId" :report-id="report.reportId" />
@@ -565,7 +569,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
           </view>
           <view v-if="visualScreen === 'question'" class="assessment-tip"><image class="assessment-dot assessment-icon assessment-icon--ink" :src="visualAssets.questionDot" mode="aspectFit" aria-hidden="true" /><view><text class="assessment-tip-title">{{ mobileT('assessment.progress') }}</text><text class="assessment-description assessment-reason">{{ mobileT('assessment.localChoice') }}</text></view></view>
         </view>
-        <view class="assessment-actions assessment-dock"><button v-if="store.placementStatus === 'offline' || store.placementStatus === 'error' || errorKey === 'answerUnconfirmed'" id="assessment-reload-answer" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || !!leaveDestination" :aria-disabled="busy || !!leaveDestination" @click="load">{{ reloadLabel }}</button><button v-else id="assessment-submit" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || !selectedKey || !!leaveDestination" :aria-disabled="busy || !selectedKey || !!leaveDestination" @click="submit">{{ mobileT(pending === 'submit' ? 'assessment.submitting' : 'assessment.submit') }}</button></view>
+        <view class="assessment-actions assessment-dock"><button v-if="store.placementStatus === 'offline' || store.placementStatus === 'error' || errorKey === 'answerUnconfirmed'" id="assessment-reload-answer" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || !!leaveDestination" :aria-disabled="busy || !!leaveDestination" @click="load"><AppIcon name="refresh" :size="18" />{{ reloadLabel }}</button><button v-else id="assessment-submit" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || !selectedKey || !!leaveDestination" :aria-disabled="busy || !selectedKey || !!leaveDestination" @click="submit"><AppIcon name="check" :size="18" />{{ mobileT(pending === 'submit' ? 'assessment.submitting' : 'assessment.submit') }}</button></view>
       </view>
 
       <view v-else-if="!entryRevalidating && guideChecked && guidePending" id="assessment-guide" class="assessment-guide">
@@ -579,9 +583,8 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
             </view>
           </view>
         </view>
-        <button id="assessment-quick-start" class="assessment-button assessment-secondary" type="button" tabindex="0" :disabled="busy" @click="store.skipToPlan()">{{ planCopy.skip }}</button>
-        <text v-if="store.lastError" role="alert">{{ store.lastError }}</text>
-        <view class="assessment-actions assessment-dock"><button id="assessment-start" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="begin">{{ mobileT('assessment.start') }}</button></view>
+        <button id="assessment-quick-start" class="assessment-button assessment-secondary" type="button" tabindex="0" :disabled="busy" @click="store.skipToPlan()"><AppIcon name="bolt" :size="18" />{{ planCopy.skip }}</button>
+        <view class="assessment-actions assessment-dock"><button id="assessment-start" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="begin">{{ mobileT('assessment.start') }}<AppIcon name="arrow" :size="18" /></button></view>
       </view>
 
       <view v-else id="assessment-pending" class="assessment-pending">
@@ -594,7 +597,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
           </view>
           <text v-else class="assessment-description" :role="readingFailed ? 'alert' : 'status'">{{ pendingText }}</text>
         </view>
-        <view class="assessment-actions assessment-dock"><button v-if="guideChecked && !busy" id="assessment-reload" class="assessment-button assessment-primary" role="button" tabindex="0" @click="load">{{ reloadLabel }}</button><button id="assessment-pending-home" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('home')">{{ mobileT('assessment.home') }}</button></view>
+        <view class="assessment-actions assessment-dock"><button v-if="guideChecked && !busy" id="assessment-reload" class="assessment-button assessment-primary" role="button" tabindex="0" @click="load"><AppIcon name="refresh" :size="18" />{{ reloadLabel }}</button><button id="assessment-pending-home" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('home')"><AppIcon name="home" :size="18" />{{ mobileT('assessment.home') }}</button></view>
       </view>
     </view>
   </view>
@@ -603,9 +606,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 <style scoped>
 .assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(4px + var(--ios-top)) 20px 0; overflow:clip; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
 .assessment-shell { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: 560px; min-height: 0; margin: 0 auto; }
-.assessment-navigation { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 20px; }
-.assessment-page .assessment-nav-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--yx-text-primary); font: inherit; line-height: 1; }
-.assessment-title { display: flex; justify-self: center; align-items: center; justify-content: center; min-height: 44px; margin: 0; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
+.assessment-page .assessment-nav-button { position: relative; font: inherit; line-height: 1; }
 .assessment-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .assessment-icon { display: block; width: 22px; height: 22px; flex: none; }
 .assessment-card, .assessment-tip { border: 1px solid var(--yx-r4-glass-border); border-radius: 22px; background: var(--yx-r4-glass); box-shadow: var(--yx-r4-shadow-card); backdrop-filter: blur(var(--yx-r4-blur)); }

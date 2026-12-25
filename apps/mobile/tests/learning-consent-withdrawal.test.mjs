@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import ts from 'typescript'
+import { noticeStub } from './helpers/notice.mjs'
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const vue = createRequire(import.meta.url)('vue')
@@ -43,7 +44,6 @@ const withdrawalCopy = {
   'privacy.withdrawing': '正在撤回…',
   'privacy.revoked': '学习同意已撤回。学习功能已停用，账号仍保留。',
   'privacy.revokeFailed': '尚未确认撤回，请重试或联系支持。',
-  'privacy.retry': '重试',
   'common.cancel': '取消',
 }
 
@@ -121,6 +121,7 @@ function loadSettings() {
         '@dcloudio/uni-app': { onShow(cb) { lifecycle.show = cb }, onHide(cb) { lifecycle.hide = cb } },
         '../../components/AccountPrivacy.vue': {},
         '../../components/MobilePageHeader.vue': {},
+        '../../platform/notice': noticeStub(),
         '../../platform/v2-foundation': { mobileThemeController: { theme: 'system', resolvedTheme: 'light', subscribe(listener) { listener({ resolvedTheme: 'light' }); return () => {} }, setTheme() {} }, mobileI18n: { formatNumber: (value) => String(value) } },
         '../../platform/b10-foundation': { b10ContentLocale: vue.ref('en-US'), b10UiLocale: vue.ref('zh-CN') },
         '../../platform/experience': {

@@ -34,7 +34,7 @@ function syncPending(): void { void b4.syncOffline() }
 
 <template>
   <view class="yx-page v2-closed-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
-    <MobilePageHeader page="b4-offline" compact :title="mobileT('closed.offline.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b4-offline" :title="mobileT('closed.offline.navTitle')" :show-settings="false" />
 
     <MobileClosedPracticeNotice
       variant="offline"

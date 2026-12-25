@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import { placementReviewText } from '@englishflow/i18n/placement-review'
 import { computed, ref, watch } from 'vue'
 import { mobileLearnerContentApi } from '../api/learner-content'
@@ -36,7 +37,7 @@ watch(() => props.reportId, load, { immediate: true })
   <view id="placement-review" class="placement-review" :style="experienceStyle">
     <text class="placement-review-title" role="heading" aria-level="2">{{ copy.title }}</text>
     <text v-if="state === 'loading'" class="placement-review-note" role="status">{{ copy.loading }}</text>
-    <view v-else-if="state === 'unavailable'"><text class="placement-review-note" role="status">{{ copy.unavailable }}</text><button id="placement-review-retry" class="placement-review-retry" role="button" tabindex="0" @click="load">{{ copy.retry }}</button></view>
+    <view v-else-if="state === 'unavailable'"><text class="placement-review-note" role="status">{{ copy.unavailable }}</text><button id="placement-review-retry" class="placement-review-retry" role="button" tabindex="0" @click="load"><AppIcon name="refresh" :size="18" />{{ copy.retry }}</button></view>
     <template v-else>
       <text class="placement-review-note">{{ allRight ? copy.allRight : copy.lead }}</text>
       <view class="placement-review-list">

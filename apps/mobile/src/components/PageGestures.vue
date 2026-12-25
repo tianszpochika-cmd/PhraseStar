@@ -2,7 +2,7 @@
 import { getCurrentInstance, watch } from 'vue'
 import { getUniRuntime } from '../platform/uni-runtime'
 import { onPagePull, onPageShow } from '../platform/page-show'
-import { haptic, refreshFailed } from '../platform/touch'
+import { refreshFailed } from '../platform/touch'
 
 /** Pull down to read again. Also turn it on for the page in pages.json. */
 const props = defineProps<{ refresh?: () => unknown; paused?: boolean }>()
@@ -28,7 +28,6 @@ onPagePull(async () => {
   if (busy) return
   busy = true
   const started = Date.now()
-  haptic()
   let failed = false
   try { failed = await props.refresh?.() === false } catch { /* The page shows its own error. */ } finally {
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, SHORTEST_MS - (Date.now() - started))))

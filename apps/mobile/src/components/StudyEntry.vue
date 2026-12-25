@@ -80,5 +80,5 @@ function open(){
 </template>
 <style scoped>
 /* On its own the row is a card. Inside a group it is one line of the list. */
-.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-sheen), var(--ios-card); box-shadow: var(--ios-rim), var(--ios-shadow); -webkit-backdrop-filter: var(--ios-glass); backdrop-filter: var(--ios-glass); }
+.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
 </style>

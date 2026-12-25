@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../AppIcon.vue'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import type { B10VerifiedPracticeAssignment } from '@englishflow/contracts'
 import {
@@ -108,7 +109,7 @@ onUnmounted(() => { generation += 1 })
   <view class="verified-practice" :data-practice-kind="kind" :data-practice-status="status">
     <view class="verified-practice-head">
       <text class="verified-practice-title">{{ copy(kind) }}</text>
-      <button type="button" class="verified-practice-close" @click="emit('close')">{{ copy('close') }}</button>
+      <button type="button" class="verified-practice-close" @click="emit('close')"><AppIcon name="x" :size="18" />{{ copy('close') }}</button>
     </view>
     <text v-if="status === 'loading'" role="status">{{ copy('loading') }}</text>
     <text v-else-if="status === 'empty'" role="status">{{ copy(kind + 'Empty') }}</text>
@@ -125,7 +126,7 @@ onUnmounted(() => { generation += 1 })
       <text v-if="receipt.effectiveQuality !== undefined" class="verified-practice-feedback" :data-effective-quality="receipt.effectiveQuality">
         {{ copy('score') }} {{ receipt.effectiveQuality }}/3
       </text>
-      <button v-if="hasNext" type="button" class="verified-practice-submit verified-practice-next" data-next-practice @click="emit('next')">{{ copy('next') }}</button>
+      <button v-if="hasNext" type="button" class="verified-practice-submit verified-practice-next" data-next-practice @click="emit('next')">{{ copy('next') }}<AppIcon name="arrow" :size="18" /></button>
     </view>
     <view v-else-if="assignment" class="verified-practice-question">
       <template v-if="!assessed">
@@ -137,13 +138,11 @@ onUnmounted(() => { generation += 1 })
       </template>
       <text v-if="status === 'error'" role="alert">{{ copy('writeFailed') }}</text>
       <button type="button" data-submit-practice class="verified-practice-submit"
-        :disabled="status === 'saving' || (!assessed && !selection)" @click="submit">
-        {{ copy(status === 'saving' ? 'saving' : assessed ? 'save' : 'submit') }}
-      </button>
+        :disabled="status === 'saving' || (!assessed && !selection)" @click="submit"><AppIcon name="check" :size="18" />{{ copy(status === 'saving' ? 'saving' : assessed ? 'save' : 'submit') }}</button>
     </view>
     <view v-else-if="status === 'error'" class="verified-practice-question">
       <text role="alert">{{ copy('loadFailed') }}</text>
-      <button type="button" class="verified-practice-submit" @click="open">{{ copy('retry') }}</button>
+      <button type="button" class="verified-practice-submit" @click="open"><AppIcon name="refresh" :size="18" />{{ copy('retry') }}</button>
     </view>
   </view>
 </template>

@@ -109,7 +109,7 @@ function primaryAction(): void {
 
 <template>
   <view class="yx-page v2-games-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
-    <MobilePageHeader page="b4-games" compact :title="mobileT('games.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b4-games" :title="mobileT('games.navTitle')" :show-settings="false" />
 
     <view class="v2-games-body" :data-games-state="stateName">
       <view v-if="showIntro" class="v2-games-intro">

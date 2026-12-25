@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import { useNotice } from '../../platform/notice'
+import TopNotice from '../../components/TopNotice.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onReady, onShow } from '@dcloudio/uni-app'
 import { mobileForbiddenRoles } from '@englishflow/design-tokens/mobile'
@@ -21,6 +24,7 @@ const pending = ref<Action | null>(null)
 const verifiedOwner = ref<Identity | null>(null)
 const readFailed = ref(false)
 const actionError = ref<string | null>(null)
+useNotice(() => actionError.value && mobileT('forbidden.' + actionError.value))
 let active = false
 let operation = 0
 let restoringOperation: number | null = null
@@ -142,10 +146,9 @@ async function logout(): Promise<void> {
 
 <template>
   <view class="yx-page forbidden-page" :style="forbiddenStyle" :data-motion="experienceMotion" :data-theme="theme" :aria-busy="busy">
-    <view class="forbidden-nav">
-      <view class="forbidden-nav-pad" aria-hidden="true" />
-      <text class="forbidden-nav-title">{{ mobileT('pages.forbidden.short') }}</text>
-      <view class="forbidden-nav-pad" aria-hidden="true" />
+    <TopNotice />
+    <view class="forbidden-nav ios-nav">
+      <text class="ios-nav-title">{{ mobileT('pages.forbidden.short') }}</text>
     </view>
     <view class="forbidden-shell">
       <view class="forbidden-main">
@@ -166,15 +169,14 @@ async function logout(): Promise<void> {
       </view>
       <view class="forbidden-actions">
         <template v-if="canManageAccount">
-          <button class="forbidden-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('account')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('account')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('account')">{{ mobileT('forbidden.account') }}</button>
-          <button class="forbidden-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('help')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('help')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('help')">{{ mobileT('forbidden.help') }}</button>
+          <button class="forbidden-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('account')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('account')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('account')"><AppIcon name="gear" :size="18" />{{ mobileT('forbidden.account') }}</button>
+          <button class="forbidden-secondary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('help')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('help')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('help')"><AppIcon name="help" :size="18" />{{ mobileT('forbidden.help') }}</button>
         </template>
-        <button v-else class="forbidden-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('login')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('login')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('login')">{{ mobileT('forbidden.login') }}</button>
+        <button v-else class="forbidden-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="open('login')" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="open('login')" @keydown.space.stop.prevent @keyup.space.stop.prevent="open('login')"><AppIcon name="me" :size="18" />{{ mobileT('forbidden.login') }}</button>
         <text v-if="pending" class="forbidden-status" role="status" aria-live="polite">{{ pendingLabel }}</text>
-        <text v-if="actionError" class="forbidden-error" role="alert">{{ mobileT('forbidden.' + actionError) }}</text>
-        <button v-if="readFailed" class="forbidden-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="readCurrent" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="readCurrent()" @keydown.space.stop.prevent @keyup.space.stop.prevent="readCurrent()">{{ mobileT('forbidden.reload') }}</button>
+        <button v-if="readFailed" class="forbidden-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="readCurrent" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="readCurrent()" @keydown.space.stop.prevent @keyup.space.stop.prevent="readCurrent()"><AppIcon name="refresh" :size="18" />{{ mobileT('forbidden.reload') }}</button>
         <view v-if="canManageAccount" class="forbidden-exit">
-          <button class="forbidden-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="logout" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="logout()" @keydown.space.stop.prevent @keyup.space.stop.prevent="logout()">{{ mobileT('forbidden.logout') }}</button>
+          <button class="forbidden-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="logout" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="logout()" @keydown.space.stop.prevent @keyup.space.stop.prevent="logout()"><AppIcon name="logout" :size="18" />{{ mobileT('forbidden.logout') }}</button>
         </view>
       </view>
     </view>
@@ -182,12 +184,9 @@ async function logout(): Promise<void> {
 </template>
 
 <style scoped>
-.yx-page.forbidden-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: none; min-width: 0; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 0; overflow-x: clip; background-color: var(--yx-forbidden-page, var(--v2-bg)); background-image: var(--yx-forbidden-page-image, none); color: var(--v2-ink); font-family: var(--v2-font); }
+.yx-page.forbidden-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: none; min-width: 0; min-height: 100vh; min-height: 100dvh; margin: 0; padding: calc(4px + var(--ios-top)) 0 0; overflow-x: clip; background-color: var(--yx-forbidden-page, var(--v2-bg)); background-image: var(--yx-forbidden-page-image, none); color: var(--v2-ink); font-family: var(--v2-font); }
 .forbidden-page[data-theme="high-contrast"] { background-color: var(--v2-bg); background-image: none; }
-.forbidden-nav, .forbidden-shell { position: relative; z-index: 1; }
-.forbidden-nav { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 52px; padding: calc(4px + var(--ios-top)) 8px 0; }
-.forbidden-nav-pad { width: 44px; height: 44px; flex: none; }
-.forbidden-nav-title { flex: 1 1 auto; min-width: 0; color: var(--v2-ink); font-size: 17px; font-weight: 700; line-height: 24px; text-align: center; overflow-wrap: anywhere; }
+.forbidden-nav { margin-inline: 18px; }
 .forbidden-shell { display: flex; flex: 1 0 auto; flex-direction: column; width: 100%; max-width: 420px; min-width: 0; margin: 0 auto; }
 .forbidden-main { display: flex; flex: 1 0 auto; flex-direction: column; gap: 16px; min-width: 0; padding: 8px 24px 0; }
 .forbidden-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; min-height: 28px; }

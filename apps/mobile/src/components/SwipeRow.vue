@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { haptic } from '../platform/touch'
 
 /** A row that slides left to show one action. The row itself must keep a button for the same action, so this one is hidden from screen readers. The scroll view does the moving, so it follows the finger natively. */
 const props = defineProps<{ action: string; tone?: 'danger' | 'accent'; disabled?: boolean }>()
@@ -11,7 +10,6 @@ let live = 0
 function moved(event: { detail?: { scrollLeft?: number } }): void { live = event.detail?.scrollLeft ?? 0 }
 function run(): void {
   if (props.disabled) return
-  haptic('medium')
   // The view only reacts when the bound value changes, so start from where the finger left it.
   offset.value = live
   void Promise.resolve().then(() => { offset.value = 0 })

@@ -41,7 +41,7 @@ onShow(async () => { await ensureMobilePageAccess('/pages/practice/practice') })
 <template>
   <view class="yx-page practice-hub" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="theme">
     <view class="practice-shell">
-      <MobilePageHeader page="practice" kicker="" :title="mobileT('pages.practice.short')" />
+      <MobilePageHeader page="practice" :title="mobileT('pages.practice.short')" />
       <view class="practice-skills">
         <button
           v-for="skill in skills"

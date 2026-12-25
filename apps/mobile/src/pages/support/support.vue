@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -355,7 +356,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 <template>
   <view class="yx-page v2-support-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-support-state="stateName" :class="themeClass">
     <PageGestures :paused="detailOpen" :refresh="() => detailOpen ? undefined : refreshList()" />
-    <MobilePageHeader page="support" compact :title="detailOpen ? supportT('detailTitle') : supportT('navTitle')" :show-settings="false" :on-back="leaveTicket" />
+    <MobilePageHeader page="support" :title="detailOpen ? supportT('detailTitle') : supportT('navTitle')" :show-settings="false" :on-back="leaveTicket" />
 
     <view class="v2-support-body">
       <view v-if="!detailOpen && session.isAuthenticated" class="v2-support-card" data-section="compose">
@@ -363,7 +364,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
       </view>
 
       <view v-if="!detailOpen" class="v2-support-card v2-support-tickets" data-section="tickets">
-        <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text><button v-if="!fixedPrimaryStrong" tabindex="0" role="button" type="button" class="v2-support-refresh" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button></view>
+        <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text><button v-if="!fixedPrimaryStrong" tabindex="0" role="button" type="button" class="v2-support-refresh ios-round" :aria-label="fixedPrimaryLabel" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction"><AppIcon name="refresh" :size="20" /></button></view>
         <view v-if="listState === 'loading'" class="v2-support-state" role="status">
           <SkeletonScreen :rows="3" :label="supportT('loading')" />
         </view>
@@ -386,7 +387,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
           <view v-if="moreState === 'error'" class="v2-support-notice" role="alert">
             <text class="v2-support-error">{{ moreErrorText }}</text>
           </view>
-          <button v-if="hasMore && moreState !== 'error'" tabindex="0" role="button" class="v2-support-btn" type="button" :disabled="moreState === 'loading'" @click="loadMore">{{ moreState === 'loading' ? supportT('loadingMore') : supportT('loadMore') }}</button>
+          <button v-if="hasMore && moreState !== 'error'" tabindex="0" role="button" class="v2-support-btn" type="button" :disabled="moreState === 'loading'" @click="loadMore"><AppIcon name="down" :size="18" />{{ moreState === 'loading' ? supportT('loadingMore') : supportT('loadMore') }}</button>
         </view>
       </view>
       <text v-if="!detailOpen && supportNumber" class="v2-support-muted v2-support-number">{{ supportNumber }}</text>
@@ -429,7 +430,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
     </view>
 
     <view v-if="detailOpen || fixedPrimaryStrong" class="v2-support-fixed ios-bar" role="group" :aria-label="supportT('supportActions')">
-      <button tabindex="0" role="button" class="v2-support-btn" :class="fixedPrimaryStrong ? 'v2-support-btn--primary' : 'v2-support-btn--soft'" type="button" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button>
+      <button tabindex="0" role="button" class="v2-support-btn" :class="fixedPrimaryStrong ? 'v2-support-btn--primary' : 'v2-support-btn--soft'" type="button" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction"><AppIcon name="refresh" :size="18" />{{ fixedPrimaryLabel }}</button>
     </view>
   </view>
 </template>
@@ -483,7 +484,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 .v2-support-badge--warn{color:var(--v2-warn)}
 .v2-support-badge--muted{color:var(--v2-mut)}
 .v2-support-actions{display:flex;flex-direction:column;gap:var(--v2-space-2);margin-top:var(--v2-space-2)}
-.v2-support-page .v2-support-refresh{width:auto;min-height:44px;margin:-8px -8px -8px auto;padding:8px;border:0;background:transparent;color:var(--ios-accent);font-size:15px;font-weight:600}
+.v2-support-page .v2-support-refresh{margin:-8px -10px -8px auto;background:transparent;color:var(--ios-accent)}
 .v2-support-fixed{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:stretch;gap:var(--v2-space-2);box-sizing:border-box;padding:12px 20px calc(30px + env(safe-area-inset-bottom));background:var(--v2-card);border-top:1px solid var(--v2-line);box-shadow:0 -4px 16px var(--v2-line)}
 .v2-support-fixed .v2-support-btn{width:auto;flex:1 1 0;min-width:0;white-space:normal;line-height:1.3}
 .v2-support-fixed .v2-support-btn--ghost{flex:0 1 42%}

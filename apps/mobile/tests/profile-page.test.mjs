@@ -1,10 +1,11 @@
-import { firstRelease } from './helpers/first-release.mjs'
+import { firstRelease, release } from './helpers/first-release.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { noticeStub } from './helpers/notice.mjs'
 
 const require = createRequire(import.meta.url)
 const vue = require('vue')
@@ -112,7 +113,7 @@ module.exports.__fixture = {
   pageTitle, goalLabel, goalMeta, uiLocaleLabel, contentLocaleLabel,
   adultStatus, adultNote, initialized, hasLoadedAccount, accountError, retrying,
   navError, activeRow, goalBusy, navBusy, logoutOpen, logoutBusy, logoutError,
-  showLoading, showError, showGuest, showReady, primaryServices, visibleServices, settingsServices,
+  showLoading, showError, showGuest, showReady, primaryServices, openServices, settingsServices, growthRows,
   refreshAccount, retryAccount, showProfile, openLogout, closeLogout, confirmLogout,
   openPath, openGoal, openLogin, onDocumentKeydown, resolvedTheme
 }
@@ -138,6 +139,10 @@ module.exports.__fixture = {
         '../../platform/experience': { mobileT, useMobileExperience: () => ({ experienceStyle: {}, experienceMotion: 'on' }) },
         '../../platform/v2-foundation': { mobileI18n: { formatNumber: (value) => new Intl.NumberFormat('en-US').format(value) }, mobileThemeController },
         '../../domain/first-release': firstRelease,
+        '@englishflow/i18n/first-release': release,
+        '../../platform/notice': noticeStub(),
+        '../../platform/b10-foundation': { b10UiLocale: { value: 'zh-CN' } },
+        '../../components/MobilePageHeader.vue': {},
         '../../platform/uni-runtime': { openUniPage: (url) => { calls.pages.push(url); return behaviors.open(url) } },
         '../../stores/learner-content': { useLearnerContentStore: () => store },
         '../../stores/session': { useSessionStore: () => session },
@@ -226,7 +231,7 @@ test('profile SFC parses, compiles template/script/style, and keeps Figma asset 
   assert.match(page, /v-if="showGuest" class="profile-card profile-guest-alert/)
   assert.match(page, /v-else class="profile-card profile-account/)
   assert.match(page, /v-if="showReady" class="profile-logout-wrap/)
-  assert.match(page, /v-if="showGuest && logoutError"/)
+  assert.match(page, /useNotice\(\(\) => logoutError\.value\)/)
   assert.match(page, /aria-modal="true"/)
   assert.match(page, /--yx-r4-page-image/)
   assert.match(page, /--yx-r4-glass/)
@@ -507,15 +512,15 @@ test('profile service rows keep every existing entry and guard double navigation
     await page.fixture.showProfile()
     const paths = [...page.fixture.primaryServices, ...page.fixture.settingsServices].map((row) => row.path)
     assert.deepEqual(paths, [
-      '/pages/b10-report/b10-report',
+      '/pages/today/today',
       '/pages/b5-commerce/b5-commerce',
       '/pages/b4-avatar/b4-avatar',
-      '/pages/today/today',
       '/pages/b4-offline/b4-offline',
       '/pages/settings/settings',
       '/pages/support/support',
     ])
-    assert.deepEqual(page.fixture.visibleServices.map((row) => row.key), ['report', 'commerce', 'today', 'offline'])
+    assert.deepEqual(page.fixture.openServices.map((row) => row.key), ['today', 'commerce', 'offline'])
+    assert.deepEqual(page.fixture.growthRows.value.map((row) => row.path), ['/pages/b10-report/b10-report?view=daily', '/pages/b10-report/b10-report?view=weekly', '/pages/b10-report/b10-report'], 'the former growth tab')
 
     const pending = deferred()
     page.behaviors.open = async (url) => { if (url.includes('b10-report')) await pending.promise }

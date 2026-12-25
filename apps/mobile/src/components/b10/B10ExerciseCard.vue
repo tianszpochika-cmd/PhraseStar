@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../AppIcon.vue'
 import { computed, ref, watch } from 'vue'
 import type { B10AnswerInput, B10Exercise } from '../../domain/b10'
 
@@ -59,7 +60,7 @@ watch(() => props.exercise.exerciseId, () => { selected.value = null; textValue.
     <view v-else-if="isTextAnswer" class="b10-text-answer">
       <input v-if="exercise.questionType === 'FILL_BLANK'" v-model="blankValue" class="b10-input" :disabled="disabled" confirm-type="done" placeholder="填写空格" @confirm="submitText" />
       <textarea v-else v-model="textValue" class="b10-textarea" :disabled="disabled" maxlength="12000" placeholder="输入答案；提交后由服务端规则判定。" />
-      <button tabindex="0" role="button" class="b10-submit" type="button" :disabled="disabled || (exercise.questionType === 'FILL_BLANK' ? !blankValue.trim() : !textValue.trim())" @click="submitText">提交答案</button>
+      <button tabindex="0" role="button" class="b10-submit" type="button" :disabled="disabled || (exercise.questionType === 'FILL_BLANK' ? !blankValue.trim() : !textValue.trim())" @click="submitText"><AppIcon name="check" :size="18" />提交答案</button>
     </view>
 
     <view v-if="exercise.questionType === 'CONNECT_LINE' && exercise.options.length" class="b10-pairs">

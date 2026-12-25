@@ -10,11 +10,15 @@ const PAGE_FEATURES: Readonly<Record<string, HeldFeature>> = {
 }
 const NOT_OPEN_PATH = '/pages/not-open/not-open'
 
+/** The growth tab moved into the profile page. Its old address still works. */
+const GROWTH_HOME = '/pages/profile/profile'
+
 /** Address that explains why `path` cannot be opened yet, or null when it is open. */
 export function notOpenPagePath(path: string): string | null {
+  if (path === '/pages/growth/growth') return GROWTH_HOME
   const feature = PAGE_FEATURES[path]
   if (!feature || !isHeldBack(feature)) return null
-  return feature === 'growth' ? '/pages/growth/growth' : `${NOT_OPEN_PATH}?feature=${feature}`
+  return feature === 'growth' ? GROWTH_HOME : `${NOT_OPEN_PATH}?feature=${feature}`
 }
 
 /** Unknown values fall back to the general notice instead of an empty page. */

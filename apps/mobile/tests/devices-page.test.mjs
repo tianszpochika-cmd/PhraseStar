@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import { noticeStub } from './helpers/notice.mjs'
 
 const require = createRequire(import.meta.url)
 const vue = require('vue')
@@ -119,6 +120,7 @@ module.exports.__fixture = {
         '@englishflow/i18n': { interpolate },
         '@englishflow/contracts': {},
         '../../components/MobilePageHeader.vue': { default: {} },
+        '../../platform/notice': noticeStub(),
         '../../auth/navigation': {
           ensureMobilePageAccess: async (target) => { calls.access.push(target); return accessBehavior(target) },
         },
@@ -252,6 +254,7 @@ function loadRenderedPage(options = {}) {
       '@englishflow/i18n': { interpolate },
       '@englishflow/contracts': {},
       '../../components/MobilePageHeader.vue': { default: { render: () => null } },
+      '../../platform/notice': noticeStub(),
       '../../auth/navigation': { ensureMobilePageAccess: async () => true },
       '../../api/devices': {
         listMobileDevices: async () => {

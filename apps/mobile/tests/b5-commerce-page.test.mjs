@@ -294,7 +294,6 @@ test('SFC compiles and the page keeps a read-only closed purchase/redemption sur
   assert.doesNotMatch(descriptor.template.content, /order\.status/)
   assert.doesNotMatch(page, /订单已恢复|已恢复/)
 
-  assert.match(descriptor.template.content, /compact/)
   assert.match(descriptor.template.content, /:show-settings="false"/)
   assert.match(descriptor.template.content, /figma-commerce-core\/crown-22\.svg/)
   assert.match(descriptor.template.content, /figma-commerce-core\/ticket-20\.svg/)

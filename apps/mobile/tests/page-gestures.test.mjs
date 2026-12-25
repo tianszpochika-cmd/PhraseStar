@@ -28,7 +28,7 @@ function gestures(refresh) {
     '../platform/page-show': { onPageShow: (fn) => { hooks.show = fn }, onPagePull: (fn) => { hooks.pull = fn } },
     '../platform/uni-runtime': { getUniRuntime: () => ({ stopPullDownRefresh: () => calls.push('stop'), showToast: ({ title }) => calls.push(title), pageScrollTo: ({ scrollTop }) => calls.push(`top ${scrollTop}`) }) },
     '../platform/experience': { mobileT: (key) => key },
-    '../platform/touch': { haptic() {}, refreshFailed: () => calls.push('refreshFailed') },
+    '../platform/touch': { refreshFailed: () => calls.push('refreshFailed') },
   })
   return { hooks, calls }
 }
@@ -56,8 +56,8 @@ function bar(active, shared = { from: 0 }) {
   const hooks = {}; const calls = []
   const { state } = mount('src/components/GlassTabBar.vue', { active }, {
     vue: require('vue'), '../platform/page-show': { onPageShow: (fn) => { hooks.show = fn }, onPageHide: (fn) => { hooks.hide = fn } }, './AppIcon.vue': {},
-    '../platform/experience': { mobileT: (key) => key }, '../platform/touch': { haptic: () => calls.push('tick') },
-    '../platform/tabs': { MOBILE_TABS: ['home', 'b2-practice', 'growth', 'learn', 'profile'].map((page) => ({ page, path: `/pages/${page}/${page}` })), enterTab: (index) => { const { from } = shared; shared.from = index; return from } },
+    '../platform/experience': { mobileT: (key) => key },
+    '../platform/tabs': { MOBILE_TABS: ['home', 'b2-practice', 'learn', 'profile'].map((page) => ({ page, path: `/pages/${page}/${page}` })), enterTab: (index) => { const { from } = shared; shared.from = index; return from } },
     '../platform/uni-runtime': { getUniRuntime: () => ({ pageScrollTo: ({ scrollTop }) => calls.push(`top ${scrollTop}`) }), openUniPage: (path) => calls.push(path) },
   })
   return { state, hooks, calls }
@@ -69,16 +69,41 @@ test('the open tab goes to the top, another tab opens and its drop moves at once
   hooks.show()
   assert.equal(state.from.value, 0)
   state.go(1)
-  assert.deepEqual(calls.splice(0), ['tick', 'top 0'])
-  state.go(3)
-  assert.deepEqual(calls, ['tick', '/pages/learn/learn'])
-  assert.deepEqual([state.from.value, state.at.value], [1, 3])
+  assert.deepEqual(calls.splice(0), ['top 0'])
+  state.go(2)
+  t.mock.timers.tick(140)
+  // Both platform branches run here, because the test does not drop the conditional comments.
+  assert.deepEqual([...new Set(calls)], ['/pages/learn/learn'])
+  assert.deepEqual([state.from.value, state.at.value], [1, 2])
   t.mock.timers.tick(900)
   assert.equal(state.at.value, 1, 'back when the page did not open')
 })
 
+test('a tab left through the bar stays hidden until it is shown again, and one covered by another page does not', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { state, hooks } = bar(0)
+  hooks.show()
+  hooks.hide()
+  assert.equal(state.away.value, false, 'a page opened on top slides back over visible content')
+  hooks.show()
+  state.go(2)
+  hooks.hide()
+  assert.equal(state.away.value, true)
+  hooks.show()
+  assert.equal(state.away.value, false)
+  state.go(2)
+  t.mock.timers.tick(900)
+  hooks.hide()
+  assert.equal(state.away.value, false, 'the tab did not open that time')
+})
+
+test('nothing in the App vibrates', () => {
+  const files = fs.readdirSync(new URL('../src', import.meta.url), { recursive: true }).filter((file) => /\.(vue|ts)$/.test(file))
+  for (const file of files) assert.doesNotMatch(read(`src/${file}`), /vibrate|haptic/i, file)
+})
+
 test('a swiped row runs its action once, closes itself, and does nothing when disabled', async () => {
-  const modules = { vue: require('vue'), '../platform/touch': { haptic() {} } }
+  const modules = { vue: require('vue') }
   const open = mount('src/components/SwipeRow.vue', { action: 'x' }, modules)
   open.state.moved({ detail: { scrollLeft: 96 } })
   open.state.run()

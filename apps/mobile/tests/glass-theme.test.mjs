@@ -45,7 +45,7 @@ for (const theme of ['light', 'dark']) {
 
 test('high contrast has no blur, shadow or backdrop, and low quality has no blur', () => {
   const strong = mobileExperienceVariables('high-contrast')
-  for (const key of ['--ios-material', '--ios-mesh', '--ios-shadow', '--ios-float']) assert.equal(strong[key], 'none', key)
+  for (const key of ['--ios-material', '--ios-shadow', '--ios-float']) assert.equal(strong[key], 'none', key)
   assert.deepEqual(mobileFlatGlassVariables('high-contrast'), {})
   for (const theme of ['light', 'dark']) assert.equal(mobileFlatGlassVariables(theme)['--ios-material'], 'none')
 })

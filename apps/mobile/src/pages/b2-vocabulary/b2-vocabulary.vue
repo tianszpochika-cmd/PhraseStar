@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -103,6 +105,8 @@ const onlyVerifiedReview = computed(() => session.isLearningReady
   && store.batch?.reasonCode === 'UNTRUSTED_REVIEW_EVIDENCE'
   && !store.currentCard && !store.srsQueueCount && store.status==='stale')
 const completed = computed(() => view.value.completed)
+// While a card is open this is about the last action. Without a card the page itself says it.
+useNotice(() => view.value.notice !== 'none' && (['front', 'back'].includes(view.value.phase) || completed.value) && `${noticeTitle(view.value.notice)} · ${noticeBody(view.value.notice)}`, 'info')
 const doneTitle = computed(() => uiEnglish() ? doneCopy.en : doneCopy.zh)
 const statusFlags = computed(() => ({
   idle: store.status === 'idle',
@@ -366,17 +370,17 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     :data-stale="statusFlags.stale"
     :aria-busy="statusFlags.loading"
   >
-    <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b2-vocabulary" :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
 
     <view class="vocab-body">
-      <view v-if="latest" class="vocab-card vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
+      <view v-if="latest" class="vocab-card vocab-glass vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
         <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>
       </view>
       <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
       <button v-else-if="onlyVerifiedReview || (session.isLearningReady && !['loading','forbidden','offline','error','stale','untrusted','recovery'].includes(view.phase))" type="button" class="vocab-cta"
-        data-start-graded-vocabulary @click="gradedReview = true">{{ mobileT('verifiedPractice.vocabulary') }}</button>
-      <view v-if="onlyVerifiedReview && !gradedReview && !latest" class="vocab-card" data-vocab-empty>
+        data-start-graded-vocabulary @click="gradedReview = true"><AppIcon name="pen" :size="18" />{{ mobileT('verifiedPractice.vocabulary') }}</button>
+      <view v-if="onlyVerifiedReview && !gradedReview && !latest" class="vocab-card vocab-glass" data-vocab-empty>
         <text class="vocab-title">{{ mobileT('verifiedPractice.reviewEmptyTitle') }}</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.reviewEmptyBody') }}</text>
       </view>
@@ -387,10 +391,6 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
       </view>
 
       <view v-if="view.phase === 'front' || view.phase === 'back'" class="vocab-card vocab-glass">
-        <view v-if="view.notice !== 'none'" class="vocab-notice" role="status">
-          <text class="vocab-title">{{ noticeTitle(view.notice) }}</text>
-          <text class="vocab-copy">{{ noticeBody(view.notice) }}</text>
-        </view>
         <view class="vocab-meta">
           <text v-if="masteryText(view)" class="vocab-tag">{{ masteryText(view) }}</text>
           <text v-if="sourceText(view) && sourceText(view) !== masteryText(view)" class="vocab-source">{{ sourceText(view) }}</text>
@@ -420,7 +420,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
         </template>
         <view v-if="view.audioMode !== 'play'" class="vocab-silent">
           <text class="vocab-copy">{{ view.audioMode === 'failed' ? mobileT('vocabularyPage.audioFailed') : mobileT('vocabularyPage.noAudio') }}</text>
-          <button v-if="view.audioMode === 'failed'" tabindex="0" role="button" class="vocab-retry" type="button" @click="retryAudio">{{ mobileT('vocabularyPage.retryAudio') }}</button>
+          <button v-if="view.audioMode === 'failed'" tabindex="0" role="button" class="vocab-retry" type="button" @click="retryAudio"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.retryAudio') }}</button>
         </view>
         <view v-if="view.showAnswer" class="vocab-answer">
           <text class="vocab-meaning">{{ view.meaning ?? mobileT('vocabularyPage.noMeaning') }}</text>
@@ -439,7 +439,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
       </view>
 
       <view v-if="completed" class="vocab-done">
-        <button tabindex="0" role="button" class="vocab-report-shortcut" type="button" @click="open('/pages/b10-report/b10-report')">{{ mobileT('vocabularyPage.reportCta') }}</button>
+        <button tabindex="0" role="button" class="vocab-report-shortcut" type="button" @click="open('/pages/b10-report/b10-report')"><AppIcon name="chart" :size="18" />{{ mobileT('vocabularyPage.reportCta') }}</button>
         <view class="vocab-hero">
           <view class="vocab-hero-copy">
             <text class="vocab-kicker">{{ mobileT('vocabularyPage.doneKicker') }}</text>
@@ -452,10 +452,6 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
             <text class="vocab-count">{{ view.acceptedCount }} / {{ view.totalCount }}</text>
             <text class="vocab-copy">{{ mobileT('vocabularyPage.reviewed') }}</text>
           </view>
-        </view>
-        <view v-if="view.notice !== 'none'" class="vocab-notice vocab-receipt" role="status">
-          <text class="vocab-title">{{ noticeTitle(view.notice) }}</text>
-          <text class="vocab-copy">{{ noticeBody(view.notice) }}</text>
         </view>
         <view class="vocab-next">
           <button tabindex="0" role="button" class="vocab-link" type="button" @click="open('/pages/assessment/assessment')">
@@ -473,17 +469,17 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 
       <SkeletonScreen v-else-if="view.phase === 'loading' || view.phase === 'idle'" kind="article" :label="mobileT('vocabularyPage.loadingTitle')" />
 
-      <view v-else-if="view.phase === 'empty'" class="vocab-card vocab-notice">
+      <view v-else-if="view.phase === 'empty'" class="vocab-card vocab-glass vocab-notice">
         <text class="vocab-title">{{ mobileT('vocabularyPage.emptyTitle') }}</text>
         <text class="vocab-copy">{{ mobileT('vocabularyPage.emptyBody') }}</text>
-        <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload">{{ mobileT('vocabularyPage.retry') }}</button>
+        <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.retry') }}</button>
       </view>
 
-      <view v-else class="vocab-card vocab-notice" role="status">
+      <view v-else class="vocab-card vocab-glass vocab-notice" role="status">
         <text class="vocab-title">{{ noticeTitle(view.notice) }}</text>
         <text class="vocab-copy">{{ noticeBody(view.notice) }}</text>
-        <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload">{{ mobileT('vocabularyPage.retry') }}</button>
-        <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue">{{ mobileT('vocabularyPage.syncRetry') }}</button>
+        <button tabindex="0" role="button" class="vocab-cta" type="button" @click="reload"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.retry') }}</button>
+        <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.syncRetry') }}</button>
       </view>
       </template>
       <StudyEntry kind="card" />
@@ -492,7 +488,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     <view v-if="!gradedReview && (view.phase === 'front' || view.phase === 'back')" class="vocab-dock ios-bar">
       <view class="vocab-dock-inner">
         <text v-if="statusFlags.loading && view.phase === 'front'" class="vocab-copy" role="status">{{ mobileT('vocabularyPage.revealing') }}</text>
-        <button v-if="view.phase === 'front'" tabindex="0" role="button" class="vocab-cta" type="button" :disabled="!view.revealEnabled" @click="reveal">{{ mobileT('vocabularyPage.showAnswer') }}</button>
+        <button v-if="view.phase === 'front'" tabindex="0" role="button" class="vocab-cta" type="button" :disabled="!view.revealEnabled" @click="reveal"><AppIcon name="eye" :size="18" />{{ mobileT('vocabularyPage.showAnswer') }}</button>
         <template v-if="view.phase === 'back'">
           <text class="vocab-rate-prompt">{{ mobileT('vocabularyPage.ratePrompt') }}</text>
           <view class="vocab-ratings" role="group" :aria-label="mobileT('vocabularyPage.ratePrompt')">
@@ -509,7 +505,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
             >{{ ratingLabel(option) }}</button>
           </view>
         </template>
-        <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue">{{ mobileT('vocabularyPage.syncRetry') }}</button>
+        <button v-if="view.syncWaiting" tabindex="0" role="button" class="vocab-cta vocab-cta-secondary" type="button" @click="syncQueue"><AppIcon name="refresh" :size="18" />{{ mobileT('vocabularyPage.syncRetry') }}</button>
       </view>
     </view>
   </view>
@@ -528,7 +524,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 .vocab-track { flex: 1 1 96px; height: 8px; min-width: 96px; border-radius: var(--v2-radius-pill); background: var(--v2-soft); overflow: hidden; }
 .vocab-track-fill { height: 8px; border-radius: var(--v2-radius-pill); background: var(--v2-brand); }
 .vocab-glass, .vocab-tip, .vocab-next { position: relative; box-sizing: border-box; width: 100%; border: 1px solid var(--v2-line); background: var(--yx-r4-glass, var(--v2-card)); box-shadow: var(--v2-shadow); backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur, 0px))); }
-.vocab-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--v2-space-3); padding: var(--v2-space-5); border-radius: 24px; }
+.vocab-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--v2-space-2); padding: 16px; border-radius: 20px; }
 .vocab-latest-review { border: 1px solid var(--v2-line); background: var(--v2-card); }
 .vocab-meta, .vocab-back-head, .vocab-sound-row, .vocab-tip-row, .vocab-due { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v2-space-2); width: 100%; min-width: 0; }
 .vocab-meta { justify-content: space-between; min-height: 28px; }

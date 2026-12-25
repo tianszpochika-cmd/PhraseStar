@@ -376,7 +376,6 @@ function returnToLearning(): void {
     <view class="commerce-header">
       <MobilePageHeader
         page="b5-commerce"
-        compact
         :title="ct('navTitle')"
         :show-settings="false"
       />

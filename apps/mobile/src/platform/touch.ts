@@ -1,14 +1,6 @@
 import { getUniRuntime } from './uni-runtime'
 import { mobileT } from './experience'
-
-export type HapticStrength = 'light' | 'medium' | 'heavy'
-
-/** A short tap from the phone itself. iOS drops it when system haptics are off. Browsers stay silent. */
-export function haptic(strength: HapticStrength = 'light'): void {
-  // #ifdef APP-PLUS
-  try { (getUniRuntime() as unknown as { vibrateShort?: (options: { type: HapticStrength; fail: () => void }) => void }).vibrateShort?.({ type: strength, fail() { /* No haptic engine. */ } }) } catch { /* The page still works without it. */ }
-  // #endif
-}
+import { notify } from './notice'
 
 /** For search boxes whose results are already on the page: the search key only puts the keyboard away. */
 export function hideKeyboard(): void {
@@ -64,7 +56,6 @@ export function createSwipe(actions: () => SwipeActions, now: () => number = Dat
       if (Math.abs(dx) >= DISTANCE && Math.abs(dx) >= Math.abs(dy) * 1.8) run = dx < 0 ? left : begin.x <= EDGE ? edge : right
       else if (dy >= DISTANCE && dy >= Math.abs(dx) * 1.8) run = down
       if (!run) return
-      haptic()
       run()
     },
   }
@@ -83,7 +74,6 @@ export interface QuickAction { label: string; run: () => void }
 export function openQuickActions(actions: QuickAction[], fromHold = false): void {
   if (!actions.length) return
   held = fromHold
-  haptic('medium')
   const runtime = getUniRuntime() as unknown as { showActionSheet?: (options: { itemList: string[]; success: (result: { tapIndex: number }) => void; fail: () => void }) => void }
   runtime.showActionSheet?.({
     itemList: actions.map((action) => action.label),
@@ -94,6 +84,5 @@ export function openQuickActions(actions: QuickAction[], fromHold = false): void
 
 /** Says that the page shows what was read before, because reading it again did not work. */
 export function refreshFailed(): void {
-  const runtime = getUniRuntime() as unknown as { showToast?: (options: { title: string; icon: 'none'; duration: number }) => void }
-  runtime.showToast?.({ title: mobileT('refreshFailed'), icon: 'none', duration: 2400 })
+  notify(mobileT('refreshFailed'), 'bad')
 }

@@ -37,7 +37,7 @@ const alternatives = [
 
 <template>
   <view class="yx-page b11-page v2-b11speak-page v2-closed-page" :class="themeClass" :style="experienceStyle" :data-motion="store.motionDisabled || store.performanceLevel === 'Performance' ? 'off' : experienceMotion">
-    <MobilePageHeader page="b11-speaking" compact :title="mobileT('closed.b11Speaking.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b11-speaking" :title="mobileT('closed.b11Speaking.navTitle')" :show-settings="false" />
     <view class="v2-b11speak-body">
     <MobileClosedPracticeNotice
       variant="speaking"
