@@ -314,7 +314,7 @@ const loadingTips = [
 </template>
 
 <style scoped>
-#report-share-page { position: relative; box-sizing: border-box; min-height: 100vh; max-width: none; padding: env(safe-area-inset-top, 0px) 0 0; overflow-x: clip; background-color: var(--v2-bg); background-image: var(--yx-profile-page-image, none); background-repeat: no-repeat; background-size: cover; color: var(--v2-ink); font-family: var(--v2-font); }
+#report-share-page { position: relative; box-sizing: border-box; min-height: 100vh; max-width: none; padding: calc(4px + var(--ios-top)) 0 0; overflow-x: clip; background-color: var(--v2-bg); background-image: var(--yx-profile-page-image, none); background-repeat: no-repeat; background-size: cover; color: var(--v2-ink); font-family: var(--v2-font); }
 #report-share-page * { box-sizing: border-box; }
 #report-share-page :deep(.mobile-back) { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .share-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 24px calc(118px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }

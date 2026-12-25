@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { revisionText } from '@englishflow/i18n/r5'
 import { b10UiLocale as goalLocale } from '../../platform/b10-foundation'
 import FigmaAsset from '../../components/FigmaAsset.vue'
@@ -533,7 +534,7 @@ async function cancel(): Promise<void> {
         <text class="onboarding-description">{{ mobileT(`onboarding.${step}Description`) }}</text>
       </view>
       <view class="onboarding-panel">
-        <text v-if="reading || restoring" class="onboarding-status" role="status">{{ mobileT('onboarding.reading') }}</text>
+        <SkeletonScreen v-if="reading || restoring" kind="form" :rows="2" :label="mobileT('onboarding.reading')" />
         <form v-if="step === 'gate'" class="onboarding-form" @submit="next">
           <view class="onboarding-body">
           <view class="onboarding-field">
@@ -550,10 +551,6 @@ async function cancel(): Promise<void> {
           <view class="onboarding-note-card">
             <view class="onboarding-note-badge" aria-hidden="true"><FigmaAsset :src="onboardingChrome.info" :width="17" :height="17" /></view>
             <view class="onboarding-note-copy"><text class="onboarding-note-title">{{ mobileT('onboarding.whyTitle') }}</text><text class="onboarding-hint">{{ mobileT('onboarding.whyBody') }}</text></view>
-          </view>
-          <view class="onboarding-tip">
-            <view class="onboarding-tip-row"><FigmaAsset :src="onboardingChrome.dot" :width="8" :height="8" /><text class="onboarding-note-title">{{ mobileT('onboarding.yearOnlyTitle') }}</text></view>
-            <text class="onboarding-hint">{{ mobileT('onboarding.yearOnlyBody') }}</text>
           </view>
           <view class="onboarding-spacer" aria-hidden="true" />
           <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
@@ -635,7 +632,6 @@ async function cancel(): Promise<void> {
               <view><text class="onboarding-help">{{ mobileT('onboarding.dailyShort') }}</text><text class="onboarding-label">{{ minuteLabel(savedQuota) }}</text></view>
             </view>
           </view>
-          <text class="onboarding-hint">{{ mobileT('onboarding.planNote') }}</text>
           <view class="onboarding-spacer" aria-hidden="true" />
           <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
           <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
@@ -658,7 +654,7 @@ async function cancel(): Promise<void> {
 .onboarding-particles { top: 40px; left: 194px; }
 .onboarding-content { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; width: 100%; max-width: 420px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; }
 .onboarding-content.is-wide { max-width: 560px; }
-.onboarding-hero { display: grid; gap: 16px; padding: calc(16px + env(safe-area-inset-top)) 18px 24px; }
+.onboarding-hero { display: grid; gap: 16px; padding: calc(16px + var(--ios-top)) 18px 24px; }
 .onboarding-topline { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .onboarding-brand { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; color: var(--v2-ink); }
 .onboarding-logo { position: relative; width: 40px; height: 40px; flex: none; }

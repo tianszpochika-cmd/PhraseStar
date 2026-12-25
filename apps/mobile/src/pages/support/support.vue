@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import SupportCompose from '../../components/SupportCompose.vue'
@@ -292,6 +293,12 @@ function stateChanged(state: string, createdAt: string): void {
   selectedTicket.value = { ...selectedTicket.value, state, createdAt }
   tickets.value = tickets.value.map((ticket) => ticket.ticketId === selectedTicket.value?.ticketId ? { ...ticket, state } : ticket)
 }
+/** The header's back button closes an open ticket first. */
+function leaveTicket(): boolean {
+  if (!detailOpen.value) return false
+  backToList()
+  return true
+}
 function backToList(): void {
   clearDetail()
   listState.value = tickets.value.length || hasMore.value ? 'ready' : 'empty'
@@ -348,23 +355,9 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 <template>
   <view class="yx-page v2-support-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-support-state="stateName" :class="themeClass">
     <PageGestures :paused="detailOpen" :refresh="() => detailOpen ? undefined : refreshList()" />
-    <MobilePageHeader page="support" compact :title="supportT('navTitle')" back-icon-src="/static/figma-support-169-13903/e7767604-ee86-4801-9dc5-20c00d5027cb.svg" :show-settings="false" />
+    <MobilePageHeader page="support" compact :title="detailOpen ? supportT('detailTitle') : supportT('navTitle')" :show-settings="false" :on-back="leaveTicket" />
 
     <view class="v2-support-body">
-      <view class="v2-support-intro">
-        <text class="v2-support-title">{{ supportT('pageTitle') }}</text>
-        <text class="v2-support-subtitle">{{ supportT('pageSubtitle') }}</text>
-      </view>
-
-      <view v-if="!detailOpen" class="v2-support-info" role="status">
-        <view class="v2-support-info-badge" aria-hidden="true"><image src="/static/figma-support-169-13602/dbca4a4d-8dfc-42bd-9a81-6e11a78a15a4.svg" mode="aspectFit" /></view>
-        <view class="v2-support-info-copy">
-          <text class="v2-support-info-title">{{ supportT('infoTitle') }}</text>
-          <text class="v2-support-muted">{{ supportT('infoDesc') }}</text>
-          <text v-if="supportNumber" class="v2-support-muted">{{ supportNumber }}</text>
-        </view>
-      </view>
-
       <view v-if="!detailOpen && session.isAuthenticated" class="v2-support-card" data-section="compose">
         <SupportCompose :key="session.identityRevision" @created="created" />
       </view>
@@ -372,9 +365,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
       <view v-if="!detailOpen" class="v2-support-card v2-support-tickets" data-section="tickets">
         <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text><button v-if="!fixedPrimaryStrong" tabindex="0" role="button" type="button" class="v2-support-refresh" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button></view>
         <view v-if="listState === 'loading'" class="v2-support-state" role="status">
-          <text class="v2-support-muted">{{ supportT('loading') }}</text>
-          <view class="v2-support-skeleton" aria-hidden="true"></view>
-          <view class="v2-support-skeleton" aria-hidden="true"></view>
+          <SkeletonScreen :rows="3" :label="supportT('loading')" />
         </view>
         <view v-else-if="listState === 'error'" class="v2-support-notice" role="alert">
           <text class="v2-support-error">{{ listErrorText }}</text>
@@ -398,17 +389,14 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
           <button v-if="hasMore && moreState !== 'error'" tabindex="0" role="button" class="v2-support-btn" type="button" :disabled="moreState === 'loading'" @click="loadMore">{{ moreState === 'loading' ? supportT('loadingMore') : supportT('loadMore') }}</button>
         </view>
       </view>
+      <text v-if="!detailOpen && supportNumber" class="v2-support-muted v2-support-number">{{ supportNumber }}</text>
 
-      <view v-else class="v2-support-card v2-support-detail" data-section="detail">
-        <view class="v2-support-head">
-          <text class="v2-support-card-title">{{ supportT('detailTitle') }}</text>
-        </view>
-        <view v-if="detailState === 'loading'" class="v2-support-state" role="status"><text class="v2-support-muted">{{ supportT('querying') }}</text></view>
+      <view v-if="detailOpen" class="v2-support-card v2-support-detail" data-section="detail">
+        <view v-if="detailState === 'loading'" class="v2-support-state" ><SkeletonScreen kind="cards" :rows="2" :label="supportT('querying')" /></view>
         <view v-else-if="detailState !== 'ready'" class="v2-support-notice" role="alert">
           <text class="v2-support-error">{{ detailErrorText }}</text>
         </view>
         <template v-else-if="selectedTicket">
-          <text class="v2-support-muted">{{ supportT('detailNote') }}</text>
           <text v-if="selectedTicket.legacy && !selectedTicket.text" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
           <view class="v2-support-ticket-rows">
             <view class="v2-support-ticket-row">
@@ -441,7 +429,6 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
     </view>
 
     <view v-if="detailOpen || fixedPrimaryStrong" class="v2-support-fixed ios-bar" role="group" :aria-label="supportT('supportActions')">
-      <button v-if="detailOpen" tabindex="0" role="button" class="v2-support-btn v2-support-btn--ghost" type="button" @click="backToList">{{ supportT('back') }}</button>
       <button tabindex="0" role="button" class="v2-support-btn" :class="fixedPrimaryStrong ? 'v2-support-btn--primary' : 'v2-support-btn--soft'" type="button" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button>
     </view>
   </view>
@@ -507,4 +494,6 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 .v2-support-page[data-resolved-theme="high-contrast"] .v2-support-btn--primary{color:var(--v2-side)}
 @media(max-width:360px){.v2-support-page.yx-page{padding-inline:16px}.v2-support-title{font-size:24px;line-height:32px}.v2-support-card,.v2-support-info{padding:16px}.v2-support-fixed{padding-inline:16px}.v2-support-ticket-row{gap:var(--v2-space-2)}.v2-support-badge{max-width:46%}}
 @media(prefers-reduced-motion:reduce){.v2-support-btn{transition:none}.v2-support-btn:active{transform:none}}
+:root:is([data-theme="dark"], [data-theme="high-contrast"]) :is(.v2-support-ticket-icon, .v2-support-row-icon) image { filter: brightness(2.2) saturate(.8); }
+.v2-support-number { text-align: center; }
 </style>

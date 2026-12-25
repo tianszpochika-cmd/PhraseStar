@@ -8,7 +8,6 @@ import { ensureMobilePageAccess } from '../../auth/navigation'
 import { notOpenFeature } from '../../domain/first-release'
 import { b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { useMobileExperience } from '../../platform/experience'
-import { openUniPage } from '../../platform/uni-runtime'
 
 /** One notice for every page outside the first release. The navigation guard sends them here (ADR-0032). */
 const { experienceStyle, experienceMotion } = useMobileExperience()
@@ -32,7 +31,6 @@ onShow(async () => { await ensureMobilePageAccess('/pages/not-open/not-open') })
         <text class="not-open-title" role="heading" aria-level="2">{{ notice.title }}</text>
         <text class="not-open-reason">{{ notice.reason }}</text>
       </view>
-      <button type="button" tabindex="0" class="not-open-back" @click="openUniPage('/pages/today/today')">{{ copy.back }}</button>
     </view>
   </view>
 </template>
@@ -45,5 +43,4 @@ onShow(async () => { await ensureMobilePageAccess('/pages/not-open/not-open') })
 .not-open-badge { color: var(--yx-brand); font-size: 13px; font-weight: 700; line-height: 20px; }
 .not-open-title { margin-top: 4px; color: var(--yx-text-primary); font-size: 22px; font-weight: 700; line-height: 32px; }
 .not-open-reason { max-width: 320px; margin-top: 8px; color: var(--yx-text-secondary); font-size: 15px; line-height: 24px; }
-.not-open-page.yx-page button.not-open-back { width: 100%; min-height: 48px; margin: 0; border: 0; border-radius: 14px; background: var(--closed-cta-background, var(--yx-brand)); color: var(--closed-cta-on, #fff); font-size: 16px; font-weight: 700; line-height: 1.5; }
 </style>

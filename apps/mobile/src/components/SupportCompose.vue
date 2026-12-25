@@ -39,7 +39,6 @@ async function submit(): Promise<void> {
 
 <template>
   <view class="st" data-support-compose>
-    <text class="st-text">{{ copy.composeIntro }}</text>
     <text class="st-label">{{ copy.category }}</text>
     <picker :range="SUPPORT_CATEGORIES.map((code) => supportCategory(code, locale))" :value="SUPPORT_CATEGORIES.indexOf(category)" :disabled="busy" @change="category = SUPPORT_CATEGORIES[Number($event.detail.value)] ?? 'TECHNICAL'">
       <view class="st-choice" tabindex="0" role="button" :aria-label="`${copy.category} ${supportCategory(category, locale)}`"><text>{{ supportCategory(category, locale) }}</text><text aria-hidden="true">▾</text></view>

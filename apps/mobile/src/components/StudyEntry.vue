@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onShow} from '@dcloudio/uni-app'
+import {onPageShow} from '../platform/page-show'
 import {computed,onMounted,ref} from 'vue'
 import {requestStudyEntry, pendingIndex, getStudyMaterial, restoreReceipts, studySummary, workspaceFor, readingPrefs, type StudyEntryKind} from '@englishflow/api-client'
 import {journeyText,revisionText} from '@englishflow/i18n/r5'
@@ -20,13 +20,14 @@ const saved=ref('')
 const bookTitle=ref('')
 const pending=ref(0)
 let mounted=false
+let shownFor=''
 onMounted(()=>{mounted=true;void refresh()})
-onShow(()=>{if(mounted)void refresh()})
+onPageShow(()=>{if(mounted)void refresh()})
 async function refresh(){
-  saved.value=''
-  bookTitle.value=''
-  pending.value=0
   const person=owner.value
+  // Clear only for someone else. Rows that vanish and come back make the page jump.
+  if(person!==shownFor || !session.isLearningReady){ saved.value=''; bookTitle.value=''; pending.value=0 }
+  shownFor=person
   if(!session.isLearningReady || !person)return
   try {
     const index=pendingIndex(readPrefs('study.pending.'+person))
@@ -57,10 +58,10 @@ const LOOK={pending:['refresh','orange'],word:['cards','violet'],card:['eye','pi
 const row=computed(()=>{
   switch(props.kind){
     case 'pending': return {title:ux.value.waiting,note:String(pending.value)}
-    case 'reading': return {title:bookTitle.value||t.value.reading,note:saved.value||t.value.book}
-    case 'card': return {title:ux.value.card+' · '+saved.value,note:ux.value.free}
-    case 'grammar': return {title:t.value.grammar,note:ux.value.extra}
-    case 'word': return {title:t.value.start,note:ux.value.extra}
+    case 'reading': return {title:bookTitle.value||t.value.reading,note:saved.value}
+    case 'card': return {title:ux.value.card+' · '+saved.value,note:''}
+    case 'grammar': return {title:t.value.grammar,note:''}
+    case 'word': return {title:t.value.start,note:''}
     default: return {title:ux.value.returnRecap,note:''}
   }
 })
@@ -79,5 +80,5 @@ function open(){
 </template>
 <style scoped>
 /* On its own the row is a card. Inside a group it is one line of the list. */
-.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
+.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-sheen), var(--ios-card); box-shadow: var(--ios-rim), var(--ios-shadow); -webkit-backdrop-filter: var(--ios-glass); backdrop-filter: var(--ios-glass); }
 </style>

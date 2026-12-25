@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
+import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import GlassTabBar from '../../components/GlassTabBar.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
@@ -11,9 +14,7 @@ import type { MobileB18ReviewQueueItem } from '../../api/b18-learning'
 import type { MobileContentCard, MobileContentDetail } from '../../domain/learner-content'
 import { shelfNote } from '../../domain/content-release'
 import { isAccessibleContent } from '../../domain/plan-today'
-import { weaknessView } from '../../domain/mistake-book'
 import { reviewFailureCopy } from '../../domain/review-stage'
-import { reviewEmpty } from '../../domain/review-history'
 import { STAGE_PROJECTION } from '../../domain/stage-projection'
 import {
   accessibleShelf,
@@ -34,7 +35,8 @@ import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { b10ThemeMode } from '../../platform/b10-foundation'
 import { consumePendingNavigationQuery, openUniPage } from '../../platform/uni-runtime'
-import { hideKeyboard } from '../../platform/touch'
+import { reviewEmpty } from '../../domain/review-history'
+import { hideKeyboard, refreshFailed } from '../../platform/touch'
 import { useSessionStore } from '../../stores/session'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useB18LearningStore } from '../../stores/b18-learning'
@@ -144,6 +146,8 @@ const historySummary = computed(() => {
   const deferred = learning.history.length - done
   return deferred ? learnT('historyDeferred', { done, deferred }) : learnT('historyDone', { done })
 })
+/** The review card is only there when it has something to say. */
+const hasReview = computed(() => learning.queue.length > 0 || learning.history.length > 0 || Boolean(reviewNotice.value || reviewFailureCopy(learning.lastError)))
 const reviewTitle = computed(() => reviewCountKnown.value ? learnT('reviewCount', { count: learning.queue.length }) : learnT('reviewHeading'))
 const pinnedVersion = computed(() => {
   if (!taskId.value) return null
@@ -176,8 +180,15 @@ async function loadShelf(): Promise<void> {
   const epoch = pageEpoch
   const owner = currentOwner()
   const current = (): boolean => pageVisible.value && gateReady.value && onLearnRoute() && token === shelfSeq && epoch === pageEpoch && owner !== '' && owner === currentOwner()
-  catalogPhase.value = 'loading'
-  await store.loadHome()
+  // What this person's home page already read shows at once and is read again behind the page.
+  if (store.home && (store.homeStatus === 'ready' || store.homeStatus === 'empty')) {
+    catalog.value = store.home.content
+    catalogPhase.value = 'ready'
+    if (!await store.refreshHome() && current()) refreshFailed()
+  } else {
+    catalogPhase.value = 'loading'
+    await store.loadHome()
+  }
   if (!current()) return
   if (store.homeStatus === 'forbidden') {
     catalog.value = []
@@ -216,16 +227,18 @@ async function loadContent(code: string, force = false): Promise<void> {
   const epoch = pageEpoch
   const owner = currentOwner()
   const current = (): boolean => pageVisible.value && gateReady.value && onLearnRoute() && token === readSeq && epoch === pageEpoch && owner !== '' && owner === currentOwner()
+  const keep = contentState.value === 'ready' && content.value?.contentCode === normalized
   contentCode.value = normalized
-  content.value = null
+  if (!keep) content.value = null
   contentError.value = null
   const known = catalogCard(normalized)
   if (known && (rightsBlocked(known.availability) || !isAccessibleContent(known))) {
+    content.value = null
     contentState.value = 'rights'
     loadedContentCode = ''
     return
   }
-  contentState.value = 'loading'
+  if (!keep) contentState.value = 'loading'
   try {
     const detail = await mobileLearnerContentApi.readContent(normalized)
     if (!current()) return
@@ -283,6 +296,11 @@ function returnToShelf(): void {
   const hash = window.location.hash
   const path = hash.split('?')[0]
   if (hash !== path) window.location.hash = path
+}
+/** The back button of a course goes to the list, which is on the same page. */
+function leaveDetail(): boolean {
+  returnToShelf()
+  return true
 }
 function onCourseInput(event: unknown): void {
   const detail = (event as { detail?: { value?: unknown } } | null)?.detail
@@ -411,15 +429,13 @@ watch(() => session.identityRevision, () => {
   >
     <PageGestures :refresh="pullPage" />
     <view class="learn-canvas">
-      <view class="learn-heading">
+      <MobilePageHeader v-if="surface === 'detail'" page="learn-detail" compact :title="learnT('title')" :show-settings="false" :on-back="leaveDetail" />
+      <view v-else class="learn-heading">
         <text class="learn-title mobile-page-title" role="heading" aria-level="1">{{ learnT('title') }}</text>
-        <text class="learn-subtitle">{{ surface === 'detail' ? learnT('detailSubtitle') : learnT('shelfSubtitle') }}</text>
       </view>
 
-      <view v-if="surface === 'shelf'" class="learn-shelf" data-learn-shelf>
-        <view v-if="catalogPhase === 'loading' || catalogPhase === 'idle'" class="learn-card" role="status">
-          <text>{{ learnT('loading') }}</text>
-        </view>
+      <view v-if="surface === 'shelf'" class="learn-shelf ios-appear" data-learn-shelf>
+        <view v-if="catalogPhase === 'loading' || catalogPhase === 'idle'"><SkeletonScreen :label="learnT('loading')" /></view>
         <view v-else-if="shelfKind === 'denial'" class="learn-card" role="alert">
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfDenial') }}</text>
@@ -505,11 +521,8 @@ watch(() => session.identityRevision, () => {
         </template>
       </view>
 
-      <view v-else class="learn-detail" data-learn-detail>
-        <button tabindex="0" role="button" type="button" class="learn-return" data-action="return-shelf" @click="returnToShelf"><AppIcon name="back" :size="20" />{{ learnT('returnShelf') }}</button>
-        <view v-if="contentState === 'loading' || contentState === 'idle' || (!gateReady && contentState !== 'error' && contentState !== 'auth' && contentState !== 'denial')" class="learn-card" role="status">
-          <text>{{ learnT('detailLoading') }}</text>
-        </view>
+      <view v-else class="learn-detail ios-appear" data-learn-detail>
+        <view v-if="contentState === 'loading' || contentState === 'idle' || (!gateReady && !content && contentState !== 'error' && contentState !== 'auth' && contentState !== 'denial')"><SkeletonScreen kind="detail" :label="learnT('detailLoading')" /></view>
         <view v-else-if="contentState === 'auth'" class="learn-card" role="alert">
           <text>{{ learnT('contentAuth') }}</text>
         </view>
@@ -556,14 +569,10 @@ watch(() => session.identityRevision, () => {
           </view>
         </template>
 
-        <view class="learn-card review-card" :data-stage-projection="learning.projectionVersion || STAGE_PROJECTION">
+        <view v-if="hasReview" class="learn-card review-card" :data-stage-projection="learning.projectionVersion || STAGE_PROJECTION">
           <text class="learn-section-title" role="heading" aria-level="2">{{ reviewTitle }}</text>
-          <text v-if="learning.queue.length === 0" class="learn-copy" data-weakness-unknown>{{ weaknessView(0).copy }}</text>
-          <text v-else class="learn-copy" data-weakness-evidence>{{ learnT('reviewEvidence') }}</text>
-          <text v-if="learning.state === 'idle' || learning.state === 'loading'" class="learn-copy" role="status">{{ learnT('reviewLoading') }}</text>
-          <text v-else-if="learning.state === 'empty'" class="learn-copy">{{ learnT('reviewEmpty') }}</text>
-          <text v-if="learning.queue[0]" class="learn-copy" data-stage>{{ stageLabel(learning.queue[0].state) }}</text>
           <text v-if="learning.queue.length === 0 && learning.state !== 'loading'" class="learn-copy" data-review-empty>{{ learning.emptyCopy || reviewEmpty(learning.state === 'error' || learning.state === 'offline', true, false).copy }}</text>
+          <text v-if="learning.queue[0]" class="learn-copy" data-stage>{{ stageLabel(learning.queue[0].state) }}</text>
           <text v-if="learning.history.length" class="learn-copy" data-review-history>{{ historySummary }}</text>
           <text v-if="reviewFailureCopy(learning.lastError)" class="learn-copy" data-review-illegal>{{ reviewFailureCopy(learning.lastError) }}</text>
           <template v-else-if="reviewNotice">
@@ -578,6 +587,7 @@ watch(() => session.identityRevision, () => {
         </view>
       </view>
     </view>
+    <GlassTabBar :active="3" />
   </view>
 </template>
 
@@ -620,7 +630,7 @@ watch(() => session.identityRevision, () => {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
+  padding: calc(4px + var(--ios-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
 .learn-heading { display: grid; gap: 6px; margin-bottom: 16px; }
 .learn-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); }
@@ -658,8 +668,7 @@ watch(() => session.identityRevision, () => {
 .learn-hero-title { font-size: 18px; line-height: 1.35; }
 .learn-row-title { font-size: 16px; }
 .learn-primary,
-.learn-secondary,
-.learn-return {
+.learn-secondary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -681,14 +690,12 @@ watch(() => session.identityRevision, () => {
   font-size: 16px;
   text-align: center;
 }
-#learn-shell .learn-secondary,
-#learn-shell .learn-return {
+#learn-shell .learn-secondary {
   width: auto;
   background: var(--yx-brand-soft, var(--v2-soft));
   color: var(--yx-r4-brand, var(--yx-brand));
   text-align: center;
 }
-#learn-shell .learn-return { display: inline-flex; gap: 4px; min-height: 44px; margin-bottom: 14px; padding: 8px 18px 8px 10px; border: 1px solid var(--ios-edge); background: var(--ios-card); color: var(--yx-text-primary); font-size: 15px; }
 .learn-search { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-bottom: 14px; padding: 0 4px 0 14px; border: 1px solid var(--ios-edge); border-radius: 23px; background: var(--ios-card); color: var(--yx-text-secondary); }
 #learn-shell .learn-search-input { flex: 1 1 auto; height: 44px; min-height: 44px; background: transparent; color: var(--yx-text-primary); font-size: 16px; }
 #learn-shell .learn-search-input:focus-visible { box-shadow: none; }
@@ -758,7 +765,6 @@ watch(() => session.identityRevision, () => {
 .learn-alert { display: block; color: var(--v2-danger, var(--yx-danger)); }
 .learn-internal { display: none !important; }
 .learn-hero .learn-icon { filter: brightness(0) invert(1); }
-#learn-shell[data-resolved-theme="dark"] .learn-hero .learn-icon { filter: brightness(0); }
 #learn-shell[data-resolved-theme="high-contrast"] .learn-hero .learn-icon { filter: brightness(0) invert(1); }
 #learn-shell[data-resolved-theme="high-contrast"] .learn-card,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-list-card,

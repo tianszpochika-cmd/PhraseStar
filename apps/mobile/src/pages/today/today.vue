@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { refreshFailed } from '../../platform/touch'
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
@@ -6,7 +8,7 @@ import { interpolate } from '@englishflow/i18n'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
-import { backMobile, mobileT, useMobileExperience } from '../../platform/experience'
+import { mobileT, useMobileExperience } from '../../platform/experience'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import type { MobileTask } from '../../domain/learner-content'
@@ -69,7 +71,6 @@ const summary = computed(() => {
 })
 const message = computed(() => emptyMessageKey(visual.value))
 const launchTask = computed(() => continueTask(store.home?.tasks ?? []))
-const planExplanation = computed(() => store.planQueue?.explanation ?? null)
 const firstLearningCopy = computed(() => {
   const first = store.planQueue?.firstLearning
   return first?.guideVisible ? firstLearningGuideCopy(first.reason) : null
@@ -88,7 +89,7 @@ const arrangementFacts = computed(() => {
   })
 })
 const showFacts = computed(() => visual.value === 'ready' || visual.value === 'no-plan' || visual.value === 'completed' || visual.value === 'no-content' || visual.value === 'no-due' || visual.value === 'no-tasks')
-const visiblePlanFacts = computed(() => showFacts.value && (arrangementFacts.value.length > 0 || Boolean(planExplanation.value) || Boolean(firstLearningCopy.value) || Boolean(store.planNotice)))
+const visiblePlanFacts = computed(() => showFacts.value && (arrangementFacts.value.length > 0 || Boolean(firstLearningCopy.value) || Boolean(store.planNotice)))
 
 function leaveRoute(): boolean {
   if (routeStillToday()) return false
@@ -107,7 +108,8 @@ async function enterToday(runEpoch: number): Promise<void> {
       const allowed = await ensureMobilePageAccess('/pages/today/today')
       if (leaveRoute() || !visible || runEpoch !== pageEpoch) return
       if (!allowed) return
-      await store.loadHome()
+      // What was read before stays while it is read again. A first visit, or one after an error, starts over.
+      if (!await store.refreshHome() && visible && runEpoch === pageEpoch) refreshFailed()
       if (requestedTask && visible && runEpoch===pageEpoch && dueRows.value.some(r=>r.practiceTaskId===requestedTask)) {
         practiceTaskId.value=requestedTask
         requestedTask=''
@@ -154,7 +156,6 @@ function viewTask(task: MobileTask): void {
   if (!url) return
   openUniPage(url)
 }
-function backHome(): void { getUniRuntime().switchTab({ url: '/pages/home/home' }) }
 function taskMeta(task: MobileTask): string {
   const key = taskCopyKey(task.status, task.minutes)
   return key.startsWith('meta') ? todayT(key, { count: task.minutes }) : todayT(key)
@@ -166,20 +167,19 @@ function taskMeta(task: MobileTask): string {
     <PageGestures :refresh="store.refreshHome" />
     <view class="today-column">
       <view class="today-pad">
-        <MobilePageHeader page="today" compact :title="todayT('navTitle')" :back-icon-src="frame.chev" :show-settings="false" />
+        <MobilePageHeader page="today" compact :title="todayT('navTitle')" :show-settings="false" />
       <StudyEntry kind="pending" /><StudyEntry kind="word" />
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
         <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"
           :has-next="!!nextPractice" @saved="store.refreshPlanQueue()" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
-        <view v-if="visual === 'loading'" class="today-scroll" role="status"><text>{{ todayT('loading') }}</text></view>
+        <view v-if="visual === 'loading'" class="today-scroll"><SkeletonScreen :label="todayT('loading')" /></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
           <view class="today-center">
             <view class="today-state" role="alert">
               <image v-if="frame.mascot" class="today-mascot" :src="frame.mascot" mode="aspectFit" aria-hidden="true" />
               <text class="today-state-title">{{ todayT(message.title) }}</text>
               <text class="today-state-body">{{ todayT(message.body) }}</text>
-              <button tabindex="0" role="button" type="button" class="today-link" @click="backMobile">{{ mobileT('back') }}</button>
             </view>
           </view>
         </view>
@@ -239,12 +239,10 @@ function taskMeta(task: MobileTask): string {
               <view v-if="frame.calendar" class="today-badge"><image class="today-badge-icon" :src="frame.calendar" mode="aspectFit" aria-hidden="true" /></view>
               <text class="today-state-title">{{ todayT(message.title) }}</text>
               <text class="today-state-body">{{ todayT(message.body) }}</text>
-              <button tabindex="0" role="button" type="button" class="today-link" @click="backHome">{{ todayT('backHome') }}</button>
             </view>
           </view>
           <view v-if="visiblePlanFacts" class="today-facts">
             <text v-for="item in arrangementFacts" :key="item.itemId" data-arrangement class="today-fact">{{ arrangementLabel(item.arrangement, item.arrangementCopy) }}</text>
-            <text v-if="planExplanation" class="today-fact" role="status">{{ planExplanation }}</text>
             <text v-if="firstLearningCopy" class="today-fact" role="status">{{ firstLearningCopy }}</text>
             <text v-if="store.planNotice" class="today-fact" role="status">{{ store.planNotice }}</text>
           </view>
@@ -266,7 +264,7 @@ function taskMeta(task: MobileTask): string {
 <style scoped>
 .today { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow-x: clip; background: linear-gradient(180deg, var(--v2-soft), var(--v2-bg)); color: var(--v2-ink); font-family: var(--v2-font); }
 .today-column { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
-.today-pad { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 18px 0; box-sizing: border-box; }
+.today-pad { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: calc(4px + var(--ios-top)) 18px 0; box-sizing: border-box; }
 .today-scroll { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-width: 0; padding-bottom: 24px; box-sizing: border-box; }
 .today-scroll--center { padding-bottom: 0; }
 .today-center { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; }

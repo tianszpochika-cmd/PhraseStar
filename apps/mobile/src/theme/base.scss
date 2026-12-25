@@ -5,7 +5,7 @@ body::after { animation: none !important; background-image: none !important; }
 uni-navigator > .navigator-wrap:empty { display: none !important; }
 page, uni-page-body { background: var(--yx-surface-page); color: var(--yx-text-primary); font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
 .yx-page, .yx-page view, .yx-page button, .yx-page input, .yx-page textarea { box-sizing: border-box; }
-.yx-page.yx-page { max-width: 860px; min-height: 100vh; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) 18px calc(32px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom))); color: var(--yx-text-primary); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.yx-page.yx-page { max-width: 860px; min-height: 100vh; margin: 0 auto; padding: calc(4px + var(--ios-top, env(safe-area-inset-top))) 18px calc(32px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom))); color: var(--yx-text-primary); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 .yx-page button { margin: 0; min-height: 44px; padding: 10px 16px; border: 1px solid var(--yx-border); border-radius: var(--yx-radius-button); background: var(--yx-surface-card); color: var(--yx-text-primary); font: inherit; line-height: 1.5; white-space: normal; }
 .yx-page button::after { border: 0; }
 .yx-page button[disabled] { opacity: .48; cursor: default; }
@@ -99,11 +99,6 @@ page, uni-page-body { background: var(--yx-surface-page); color: var(--yx-text-p
 @media (prefers-reduced-motion: reduce) { .yx-page *, .yx-page *::before, .yx-page *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 359px) { .yx-page.yx-page { padding-inline: 16px; } .mobile-intro--hero { padding: 23px 18px; } .mobile-page-title, .mobile-intro--hero .mobile-page-title { font-size: 23px; } .mobile-book-art { right: 4px; transform: none; } .yx-page .yx-card { padding: 18px; } .mobile-section-heading { flex-wrap: wrap; } }
 @media (min-width: 650px) { .yx-page.yx-page { padding-inline: 40px; } .mobile-intro--hero { min-height: 240px; padding: 35px; } .mobile-page-title, .mobile-intro--hero .mobile-page-title { font-size: 34px; } .mobile-book-art { right: 16px; bottom: 20px; transform: scale(1.05); transform-origin: right bottom; } .mobile-feature-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .yx-login-page .yx-login-card { max-width: 500px; margin: 24px auto 0; } }
-/* H5 tab chrome; native tab colors are synchronized through uni.setTabBarStyle. */
-uni-tabbar .uni-tabbar { border-top: 1px solid var(--yx-border); box-shadow: var(--yx-shadow); }
-uni-tabbar .uni-tabbar__label { font-size: 11px !important; }
-
-uni-tabbar .uni-tabbar { background: var(--yx-surface-card) !important; }
 .yx-page .mobile-auth-return { display: block; margin: 14px auto 0; }
 
 .mobile-success-note { display: block; padding: 14px; margin-bottom: 18px; border: 1px solid var(--yx-success-border); border-radius: 14px; background: var(--yx-success-soft); color: var(--yx-success); font-size: 13px; line-height: 1.7; }

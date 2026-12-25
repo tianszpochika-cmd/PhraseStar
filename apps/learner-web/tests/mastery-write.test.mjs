@@ -37,10 +37,10 @@ for (const [name, path] of [
 
 test('weakness surfaces separate the empty state from the evidence list', () => {
   const web = readFileSync(resolve('apps/learner-web/src/pages/MasteryPage.vue'), 'utf8')
+  assert.match(web, /data-weakness-unknown/)
+  assert.match(web, /data-weakness-evidence/)
+  assert.match(web, /weaknessView/)
+  // The phone page says nothing about weaknesses, so it cannot claim there are none.
   const mobile = readFileSync(resolve('apps/mobile/src/pages/learn/learn.vue'), 'utf8')
-  for (const source of [web, mobile]) {
-    assert.match(source, /data-weakness-unknown/)
-    assert.match(source, /data-weakness-evidence/)
-    assert.match(source, /weaknessView/)
-  }
+  assert.doesNotMatch(mobile, /weakness/i)
 })

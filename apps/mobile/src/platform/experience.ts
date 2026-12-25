@@ -165,6 +165,22 @@ function applyStoredMotion(): boolean {
   return applyMotionValue(read.value, false)
 }
 
+/**
+ * Learners no longer choose motion or quality: every start uses full motion and the highest quality, and choices
+ * saved by earlier versions are dropped. The phone's own reduce-motion setting and the automatic step-down on
+ * slow devices still apply.
+ */
+export function startWithFullMobileExperience(): void {
+  try { storage.removeItem(MOTION_KEY) } catch { /* Storage is unavailable. The values in memory are reset below. */ }
+  motionChosen = false
+  mobileMotionMode.value = 'FULL'
+  mobileExperienceEngine.setMotionDisabled(mobileExperienceEngine.state.reducedMotion)
+  try { mobileExperienceEngine.resetLevelToAutomatic() } catch { /* Same as above. */ }
+  chosenQuality = null
+  qualityChosen = false
+  sessionSafetyOverride = false
+}
+
 /** Read saved quality and motion once storage is reachable. Later calls do not replay a stale snapshot. */
 export function hydrateMobileExperienceRuntime(): void {
   if (runtimeHydrated || hydrating) return
@@ -193,43 +209,24 @@ else {
   runtimeHydrated = true
 }
 
-/**
- * The iPhone bar blurs what scrolls under it (pages.json blurEffect), so its color is a tint there.
- * The system keeps one blur style for both themes, which is why the dark tint is stronger.
- * Android has no native blur and gets a solid bar.
- */
-export function mobileTabBarStyle(theme: ResolvedTheme) {
-  const variables = { ...mobileExperienceVariables(theme), ...glassFor(theme, mobileExperienceEngine.state.level) }
-  let tinted = false
-  // #ifdef APP-PLUS
-  tinted = uni.getSystemInfoSync().platform === 'ios'
-  // #endif
-  return {
-    color: variables['--yx-text-secondary'],
-    selectedColor: variables['--ios-accent'].startsWith('var(') ? variables['--yx-brand'] : variables['--ios-accent'],
-    backgroundColor: (tinted ? variables : mobileFlatGlassVariables(theme))['--ios-tabbar'] ?? variables['--yx-surface-card'],
-    borderStyle: theme === 'light' ? 'white' : 'black',
-  } as const
-}
 /** Blur and the soft backdrop are the first things to go on slower devices. */
 function glassFor(theme: ResolvedTheme, level: PerformanceLevel): Record<string, string> {
   return level === 'Medium' || level === 'Performance' ? mobileFlatGlassVariables(theme) : {}
 }
 
+/**
+ * The bar is drawn on each tab page (components/GlassTabBar.vue), so the built-in one stays out of sight.
+ * It cannot be removed from pages.json: switchTab needs its routes.
+ */
 function syncMobileTabBar(): void {
-  const theme = mobileThemeController.resolvedTheme
-  const variables = mobileExperienceVariables(theme)
-  uni.setTabBarStyle({ ...mobileTabBarStyle(theme), fail: () => {} })
-  const tabs = ['home', 'b2-practice', 'growth', 'learn', 'profile']
-  const icons = ['home', 'practice', 'world', 'learn', 'profile']
-  tabs.forEach((page, index) => uni.setTabBarItem({ index, text: mobileT(`pages.${page}.short`), iconPath: `/static/navigation/${icons[index]}${theme === 'light' ? '' : '-dark'}.png`, selectedIconPath: `/static/navigation/${icons[index]}${theme === 'light' ? '-active' : '-dark-active'}.png`, fail: () => {} }))
+  uni.hideTabBar({ animation: false, fail: () => { /* Not a tab page. */ } })
 }
 
 /** Bind at each page root: native uni-app pages are not descendants of App.vue. */
 export function useMobileExperience() {
   const theme = ref(mobileThemeController.resolvedTheme)
   const performance = ref(mobileExperienceEngine.state)
-  const unsubscribeTheme = mobileThemeController.subscribe((state) => { theme.value = state.resolvedTheme; syncMobileTabBar() })
+  const unsubscribeTheme = mobileThemeController.subscribe((state) => { theme.value = state.resolvedTheme })
   const unsubscribePerformance = mobileExperienceEngine.subscribe((state) => { performance.value = state })
   onBeforeUnmount(() => { unsubscribeTheme(); unsubscribePerformance() })
   // A new function each time: Vue remembers the first page on a shared one and skips it once that page has closed.

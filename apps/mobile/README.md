@@ -18,6 +18,10 @@
 - 固定底栏用 `ios-bar`，圆形按钮用 `ios-round`，从底部弹出的弹层用 `ios-sheet ios-sheet--bottom`。
 - 下拉刷新和再点标签回顶部用 `PageGestures`，页面还要在 `pages.json` 打开 `enablePullDownRefresh`。弹层打开时传 `paused`。刷新函数返回 `false` 表示没有连上，页面保留原内容。
 - 左右滑和长按用 `src/platform/touch.ts`，左滑操作用 `SwipeRow`。每个手势都要有能点的按钮。
+- 标签栏用 `GlassTabBar`，加载用 `SkeletonScreen`，返回和标题用 `MobilePageHeader`，左右翻页跟手用 `SlideFx`。
+- 页面顶部间距用 `--ios-top`，底部用 `--ios-bottom`，不要直接写 `env(safe-area-inset-*)`。
+- 组件要知道页面显示、隐藏或下拉刷新时，用 `src/platform/page-show.ts`，不要用 uni 的 `onShow`。H5 只通知页面，不通知组件。
+- App 换页前由 `app-page-theme.ts` 等新页面画好再显示，避免闪白。
 - `onShow` 要传新的函数，例如 `onShow(() => sync())`。直接传共用函数，第一个页面关闭后就不再执行。
 
 ## 自有 JWT 认证边界

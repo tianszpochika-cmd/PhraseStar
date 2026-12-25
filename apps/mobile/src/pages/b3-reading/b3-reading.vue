@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import SlideFx from '../../components/SlideFx.vue'
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -45,7 +48,7 @@ import { currentMobilePagePath, ensureMobilePageAccess } from '../../auth/naviga
 import { b10ContentLocale, b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { backMobile, mobileExperienceEngine, mobileT, useMobileExperience } from '../../platform/experience'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
-import { createSwipe } from '../../platform/touch'
+import { afterSlide, createSwipe } from '../../platform/touch'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { useB10LearningStore } from '../../stores/b10-learning'
 import { useSessionStore } from '../../stores/session'
@@ -54,13 +57,6 @@ const graded = false
 const ROUTE_ID = 'b3-reading' as const
 const ROUTE_PATH = '/pages/b3-reading/b3-reading'
 const titleKey = 'titlePractice'
-const practiceChev = '/static/figma-reading-core/reading-article-168-1313/imgIconChevL.svg'
-const gradedChev = '/static/figma-reading-core/reading-graded-168-2513/imgIconChevL.svg'
-const chevSrc = graded ? gradedChev : practiceChev
-const chevClass = graded ? 'reading-icon-20' : 'reading-icon-22'
-const moreSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconMore.svg'
-const checkSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconCheckSq.svg'
-const chevRightSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconChevR.svg'
 const bookSrc = '/static/figma-reading-core/reading-empty-168-1246/imgIconBook.svg'
 const lockSrc = '/static/figma-reading-core/reading-rights-withdrawn-168-2607/imgIconLock.svg'
 const mascotRestrictedSrc = '/static/figma-reading-core/reading-restricted-168-2234/imgMascot.svg'
@@ -314,9 +310,10 @@ function moveParagraph(direction: -1 | 1): void {
 }
 /** Swipe the page like a book. The two paragraph buttons do the same. */
 const swipe = createSwipe(() => ({
-  left: safeIndex.value < blocks.value.length - 1 ? () => moveParagraph(1) : undefined,
-  right: safeIndex.value > 0 ? () => moveParagraph(-1) : undefined,
+  left: safeIndex.value < blocks.value.length - 1 ? afterSlide(() => moveParagraph(1)) : undefined,
+  right: safeIndex.value > 0 ? afterSlide(() => moveParagraph(-1)) : undefined,
 }))
+const swipes = computed(() => `${safeIndex.value < blocks.value.length - 1 ? 'left ' : ''}${safeIndex.value > 0 ? 'right' : ''}`)
 function chooseWord(blockId: string, word: string): void {
   const next = nextWordSelection(selectionGeneration.value, blockId, word)
   if (!next) return
@@ -559,16 +556,13 @@ onBeforeUnmount(() => {
     <view class="reading-canvas">
       <view class="reading-nav">
         <button type="button" class="reading-hit ios-round" data-action="back" :aria-label="t('back')" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backMobile" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateBack" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateBack">
-          <image :class="['reading-mono', chevClass]" :src="chevSrc" mode="aspectFit" />
+          <AppIcon name="back" :size="22" />
         </button>
         <text class="reading-nav-title ios-nav-title" role="heading" aria-level="1">{{ t(titleKey) }}</text>
-        <view v-if="graded" class="reading-hit" role="img" :aria-label="t('moreClosed')">
-          <image class="reading-mono reading-icon-20" :src="moreSrc" mode="aspectFit" />
-        </view>
-        <view v-else class="reading-hit" aria-hidden="true"></view>
+        <view class="reading-hit" aria-hidden="true"></view>
       </view>
 
-      <view v-if="shell === 'loading'" class="reading-loading" role="status">{{ t('loading') }}</view>
+      <view v-if="shell === 'loading'" class="reading-loading"><SkeletonScreen kind="article" :label="t('loading')" /></view>
 
       <view v-else-if="shell === 'empty'" class="reading-state">
         <view class="reading-card reading-card--center" role="status">
@@ -612,6 +606,7 @@ onBeforeUnmount(() => {
       </view>
 
       <view v-else-if="shell === 'ready' && current" class="reading-ready" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
+        <SlideFx :turn="`${safeIndex}|page`" :can="swipes" />
         <view class="reading-tools">
           <button type="button" class="reading-font" data-action="font-down" :aria-label="t('fontDown')" :disabled="fontPercent <= READING_FONT_MIN_PERCENT" @click="changeFont(-1)">A−</button>
           <text class="reading-font-value">{{ fontPercent }}%</text>
@@ -675,20 +670,8 @@ onBeforeUnmount(() => {
           <button type="button" class="reading-link" data-action="next" :tabindex="h5TabIndex(safeIndex < blocks.length - 1)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(safeIndex < blocks.length - 1)" :disabled="safeIndex >= blocks.length - 1" @click="moveParagraph(1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateParagraph(1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateParagraph(1)">{{ t('next') }}</button>
         </view>
 
-        <view v-if="graded" class="reading-check" role="status">
-          <view class="reading-check-tile" aria-hidden="true">
-            <image class="reading-icon-22" :src="checkSrc" mode="aspectFit" />
-          </view>
-          <view class="reading-check-copy">
-            <text class="reading-check-title">{{ t('comprehensionClosed') }}</text>
-            <text class="reading-meta-text">{{ t('comprehensionCount', { count: questionCount }) }}</text>
-          </view>
-          <image class="reading-mono reading-icon-20" :src="chevRightSrc" mode="aspectFit" alt="" />
-        </view>
-
         <view class="reading-closed" role="status">
           <button type="button" class="reading-cta" data-action="published-practice" :tabindex="h5TabIndex(practiceReady)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(practiceReady)" :disabled="!practiceReady" @click="continuePublishedPractice" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activatePublishedPractice" @keydown.space.stop.prevent @keyup.space.stop.prevent="activatePublishedPractice">{{ practiceLabel }}</button>
-          <text v-if="!practiceReady">{{ t('noServerReceipt') }}</text>
         </view>
       </view>
     </view>
@@ -711,12 +694,12 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 18px calc(40px + env(safe-area-inset-bottom, 0px));
+  padding: calc(4px + var(--ios-top)) 18px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .reading-nav {
   position: sticky;
   z-index: 910;
-  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  top: var(--ios-top);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -901,6 +884,9 @@ onBeforeUnmount(() => {
 }
 .reading-segment-btn {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 44px;
   font-size: 14px;
   font-weight: 500;

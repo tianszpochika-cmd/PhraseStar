@@ -315,9 +315,9 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "语学星",
-    "navigationBarBackgroundColor": "#f7f8fc",
-    "backgroundColor": "#f7f8fc",
+    "navigationBarBackgroundColor": "#f4f1fe",
+    "backgroundColor": "#f4f1fe",
     "backgroundTextStyle": "light",
-    "app-plus": { "softinputMode": "adjustResize" }
+    "app-plus": { "softinputMode": "adjustResize", "popGesture": "close", "animationType": "pop-in", "animationDuration": 300 }
   }
 }

@@ -42,7 +42,7 @@ const CLOSED_SKILLS = ['b3-listening', 'b3-speaking']
 const OPEN_ENTRIES = ['assessment', 'b10-report', 'b3-reading']
 const CLOSED_ENTRIES = ['b3-listening', 'b3-speaking']
 const EMPTY_ROUTES = ['b2-vocabulary', 'b11-reading', 'b3-grammar']
-const ENGINE_COPY = ['练习状态', '规则命中', '需要修复', '加载中', '本次练习已完成。']
+const ENGINE_COPY = ['练习状态', '规则命中', '需要修复', '本次练习已完成。']
 
 function compileView(filename, source) {
   const parsed = parse(source, { filename })
@@ -150,7 +150,7 @@ function legacyPage({ allowed = true } = {}) {
       getUniRuntime: () => ({ navigateTo: (options) => { calls.report.push(options.url) } }),
     },
     '../../stores/session': { useSessionStore: () => session },
-  }, ['answer', 'checkpoint', 'openReport', 'openLegacyAlternative', 'retryLegacyLoad', 'backLegacyHome', 'reopenLegacyAccess', 'setPerformance'], ['accessGranted', 'viewState', 'authKind', 'answerFeedback', 'performanceLevel'])
+  }, ['answer', 'checkpoint', 'openReport', 'openLegacyAlternative', 'retryLegacyLoad', 'backLegacyHome', 'reopenLegacyAccess'], ['accessGranted', 'viewState', 'authKind', 'answerFeedback'])
   return { ...page, calls, shown, store, quality, unmounted }
 }
 
@@ -221,25 +221,9 @@ test('practice hub template compiles and gates the registered route table', asyn
   assert.deepEqual(page.calls.navigate, [...OPEN_SKILLS, ...OPEN_ENTRIES].map((item) => `/pages/${item}/${item}`))
 })
 
-test('legacy practice follows the shared performance engine until unmount', () => {
+test('legacy practice leaves picture quality to the App', () => {
   const source = read('apps/mobile/src/pages/b2-practice/b2-practice.vue')
-  assert.doesNotMatch(source, /createAdaptivePerformanceEngine/)
-  assert.doesNotMatch(source, /\.dispose\(/)
-  assert.match(source, /mobileExperienceEngine\.subscribe\(\(state\) => \{ performanceLevel\.value = state\.level \}\)/)
-  assert.match(source, /setMobileQuality\(level\)/)
-  assert.match(source, /onUnmounted\(\(\) => \{ unsubscribeQuality\(\) \}\)/)
-  const page = legacyPage()
-  assert.equal(page.refs.performanceLevel.value, 'High')
-  assert.equal(page.quality.listeners.size, 1)
-  page.test.setPerformance('Medium')
-  assert.equal(page.quality.level, 'Medium')
-  assert.equal(page.refs.performanceLevel.value, 'Medium')
-  page.quality.publish('Performance')
-  assert.equal(page.refs.performanceLevel.value, 'Performance')
-  for (const callback of page.unmounted) callback()
-  assert.equal(page.quality.listeners.size, 0)
-  page.quality.publish('Ultra')
-  assert.equal(page.refs.performanceLevel.value, 'Performance')
+  assert.doesNotMatch(source, /createAdaptivePerformanceEngine|setMobileQuality|performanceLevel/)
 })
 
 test('legacy empty, failure and forbidden states keep real practice callers closed', async () => {

@@ -39,7 +39,7 @@ onMounted(async () => { await session.restore(); if (!await ensureMobilePageAcce
 
 <template>
   <view class="yx-page v2-closed-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion">
-    <MobilePageHeader page="b3-writing" compact :title="mobileT('closed.writing.navTitle')" back-icon-src="/static/figma-closed-168-6945/c2887965-483d-4879-8090-ebece5c7c6a6.svg" :show-settings="false" />
+    <MobilePageHeader page="b3-writing" compact :title="mobileT('closed.writing.navTitle')" :show-settings="false" />
     <MobileClosedPracticeNotice
       variant="writing"
       title-key="closed.writing.title"

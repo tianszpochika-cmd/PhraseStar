@@ -1,4 +1,5 @@
 import { getUniRuntime } from './uni-runtime'
+import { mobileT } from './experience'
 
 export type HapticStrength = 'light' | 'medium' | 'heavy'
 
@@ -22,10 +23,16 @@ export interface SwipeActions { left?: () => void; right?: () => void; edge?: ()
 const DISTANCE = 56
 const EDGE = 28
 const LONGEST_MS = 900
+const SLOW_DISTANCE = 130
+/** How long SlideFx takes to carry the old content away. */
+const SLIDE_OUT_MS = 170
+/** Changes the content once the old one has left the screen. */
+export const afterSlide = (run: () => void) => (): void => { setTimeout(run, SLIDE_OUT_MS) }
 
 /**
- * One-finger horizontal swipes, judged when the finger lifts. Nothing runs while it moves, so scrolling stays smooth
- * even though page events reach the App through a bridge. A mostly vertical, slow or two-finger gesture does nothing.
+ * One-finger horizontal swipes, judged when the finger lifts. The content follows the finger in the view layer
+ * (components/SlideFx.vue), because page events reach this code through a bridge. A mostly vertical or two-finger
+ * gesture does nothing, and a slow one counts only when it went a long way.
  */
 export function createSwipe(actions: () => SwipeActions, now: () => number = Date.now) {
   let from: { x: number; y: number; at: number } | null = null
@@ -48,8 +55,9 @@ export function createSwipe(actions: () => SwipeActions, now: () => number = Dat
       from = null
       const { touches, changedTouches } = event as TouchLike
       const point = read(changedTouches)
-      if (!begin || !point || (touches?.length ?? 0) > 0 || now() - begin.at > LONGEST_MS) return
+      if (!begin || !point || (touches?.length ?? 0) > 0) return
       const dx = point.x - begin.x
+      if (now() - begin.at > LONGEST_MS && Math.abs(dx) < SLOW_DISTANCE) return
       const dy = point.y - begin.y
       const { left, right, edge, down } = actions()
       let run: (() => void) | undefined
@@ -82,4 +90,10 @@ export function openQuickActions(actions: QuickAction[], fromHold = false): void
     success: ({ tapIndex }) => { held = false; actions[tapIndex]?.run() },
     fail() { held = false },
   })
+}
+
+/** Says that the page shows what was read before, because reading it again did not work. */
+export function refreshFailed(): void {
+  const runtime = getUniRuntime() as unknown as { showToast?: (options: { title: string; icon: 'none'; duration: number }) => void }
+  runtime.showToast?.({ title: mobileT('refreshFailed'), icon: 'none', duration: 2400 })
 }

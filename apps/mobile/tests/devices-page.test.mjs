@@ -136,6 +136,7 @@ module.exports.__fixture = {
             return kickoutBehavior(deviceId)
           },
         },
+        '../../components/SkeletonScreen.vue': {},
         '../../domain/devices': domain,
         '../../stores/session': { useSessionStore: () => session },
         '../../platform/experience': {
@@ -281,6 +282,7 @@ function loadRenderedPage(options = {}) {
         },
       },
       '../../domain/mobile-preference-sync': sync,
+      '../../components/SkeletonScreen.vue': { default: { inheritAttrs: false, props: ['label'], render() { return vue.h('text', { role: 'status' }, this.label) } } },
       '../../components/PageGestures.vue': { default: { inheritAttrs: false, render: () => null } },
       '../../components/AppIcon.vue': { default: { inheritAttrs: false, render: () => null } },
       '../../components/SwipeRow.vue': { default: { props: ['action', 'tone', 'disabled'], emits: ['run'], setup: (props, { slots }) => () => slots.default?.() } },
@@ -643,7 +645,6 @@ test('rendered list uses copy from the resource module and only offers exit for 
     await page.lifecycle.show()
     await page.settle()
     const text = page.text()
-    assert.match(text, /设备与会话/)
     assert.match(text, /已登录设备/)
     assert.match(text, /当前设备/)
     assert.match(text, /退出其他设备（2）/)

@@ -109,7 +109,7 @@ function loadProfile() {
   assert.ok(script, 'profile.vue exposes a script setup block')
   const fixtureExports = `
 module.exports.__fixture = {
-  pageTitle, pageSubtitle, goalLabel, goalMeta, uiLocaleLabel, contentLocaleLabel,
+  pageTitle, goalLabel, goalMeta, uiLocaleLabel, contentLocaleLabel,
   adultStatus, adultNote, initialized, hasLoadedAccount, accountError, retrying,
   navError, activeRow, goalBusy, navBusy, logoutOpen, logoutBusy, logoutError,
   showLoading, showError, showGuest, showReady, primaryServices, visibleServices, settingsServices,
@@ -218,7 +218,6 @@ test('profile SFC parses, compiles template/script/style, and keeps Figma asset 
     '/pages/b4-offline/b4-offline',
     '/pages/b4-avatar/b4-avatar',
     '/pages/settings/settings',
-    '/pages/b6-platform/b6-platform',
     '/pages/support/support',
   ]) assert.ok(page.includes(pagePath), `keeps the existing service entry ${pagePath}`)
   assert.match(page, /ensureMobilePageAccess\(PROFILE_PATH\)/)
@@ -398,6 +397,29 @@ test('profile ignores a late A account read after the verified identity moves to
   }
 })
 
+test('profile still opens when a cold start signs in again while the page is being checked', async () => {
+  const page = loadProfile()
+  const access = deferred()
+  page.session.status = 'restoring'
+  page.session.isAuthenticated = false
+  page.behaviors.access = () => access.promise
+  try {
+    const showing = page.fixture.showProfile()
+    page.session.isAuthenticated = true
+    page.session.status = 'authenticated'
+    page.session.identityRevision = 2
+    await vue.nextTick()
+    access.resolve(true)
+    await showing
+    await vue.nextTick()
+    assert.equal(page.calls.loads, 1)
+    assert.equal(page.fixture.showReady.value, true)
+    assert.equal(page.fixture.showLoading.value, false)
+  } finally {
+    page.dispose()
+  }
+})
+
 test('profile invalidates an in-flight account read when the page hides', async () => {
   const page = loadProfile()
   const pending = deferred()
@@ -490,11 +512,10 @@ test('profile service rows keep every existing entry and guard double navigation
       '/pages/b4-avatar/b4-avatar',
       '/pages/today/today',
       '/pages/b4-offline/b4-offline',
-      '/pages/b6-platform/b6-platform',
       '/pages/settings/settings',
       '/pages/support/support',
     ])
-    assert.deepEqual(page.fixture.visibleServices.map((row) => row.key), ['report', 'commerce', 'today', 'offline', 'platform'])
+    assert.deepEqual(page.fixture.visibleServices.map((row) => row.key), ['report', 'commerce', 'today', 'offline'])
 
     const pending = deferred()
     page.behaviors.open = async (url) => { if (url.includes('b10-report')) await pending.promise }

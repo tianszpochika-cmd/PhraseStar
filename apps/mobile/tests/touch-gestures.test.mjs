@@ -38,9 +38,13 @@ test('a swipe from the left edge is left to the system when the page has no edge
 test('short, slanted, slow and two-finger gestures do nothing', () => {
   assert.deepEqual(gesture({ from: [300, 400], to: [250, 400] }), [], 'under the distance')
   assert.deepEqual(gesture({ from: [300, 400], to: [200, 480] }), [], 'mostly a scroll')
-  assert.deepEqual(gesture({ from: [300, 400], to: [100, 400], ms: 1200 }), [], 'too slow')
+  assert.deepEqual(gesture({ from: [300, 400], to: [190, 400], ms: 1200 }), [], 'slow and short')
   assert.deepEqual(gesture({ from: [300, 400], to: [100, 400], fingers: 2 }), [], 'started with two fingers')
   assert.deepEqual(gesture({ from: [300, 400], to: [100, 400], left: 1 }), [], 'another finger is still down')
+})
+
+test('a slow drag that goes far still turns the page, as the page followed the finger', () => {
+  assert.deepEqual(gesture({ from: [300, 400], to: [160, 400], ms: 1200 }), ['left'])
 })
 
 test('a cancelled gesture and a missing action are ignored', () => {

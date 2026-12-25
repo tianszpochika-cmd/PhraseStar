@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { getCurrentInstance, watch } from 'vue'
-import { onPullDownRefresh, onShow, onTabItemTap } from '@dcloudio/uni-app'
 import { getUniRuntime } from '../platform/uni-runtime'
-import { mobileT } from '../platform/experience'
-import { haptic } from '../platform/touch'
+import { onPagePull, onPageShow } from '../platform/page-show'
+import { haptic, refreshFailed } from '../platform/touch'
 
-/**
- * Page-level gestures: pull down to read again (also turn it on for the page in pages.json),
- * and tap the current tab again to go back to the top. Each has a button or a scroll that does the same.
- */
+/** Pull down to read again. Also turn it on for the page in pages.json. */
 const props = defineProps<{ refresh?: () => unknown; paused?: boolean }>()
-type Runtime = { stopPullDownRefresh?: () => void; showToast?: (options: { title: string; icon: 'none'; duration: number }) => void; pageScrollTo?: (options: { scrollTop: number; duration: number }) => void }
+type Runtime = { stopPullDownRefresh?: () => void }
 const runtime = () => getUniRuntime() as unknown as Runtime
 /** iOS keeps the spinner a moment, so a quick answer does not look like a dropped gesture. */
 const SHORTEST_MS = 450
-let shownAt = 0
 let busy = false
 
 // #ifdef APP-PLUS
@@ -28,8 +23,8 @@ watch(() => props.paused, (paused) => {
 })
 // #endif
 
-onShow(() => { shownAt = Date.now(); runtime().stopPullDownRefresh?.() })
-onPullDownRefresh(async () => {
+onPageShow(() => { runtime().stopPullDownRefresh?.() })
+onPagePull(async () => {
   if (busy) return
   busy = true
   const started = Date.now()
@@ -39,11 +34,9 @@ onPullDownRefresh(async () => {
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, SHORTEST_MS - (Date.now() - started))))
     busy = false
     runtime().stopPullDownRefresh?.()
-    if (failed) runtime().showToast?.({ title: mobileT('refreshFailed'), icon: 'none', duration: 2400 })
+    if (failed) refreshFailed()
   }
 })
-/** Opening a tab reports a tap too. Only a tap on a page that was already open scrolls. */
-onTabItemTap(() => { if (Date.now() - shownAt > 500) runtime().pageScrollTo?.({ scrollTop: 0, duration: 260 }) })
 </script>
 
 <template><view class="page-gestures" aria-hidden="true"></view></template>

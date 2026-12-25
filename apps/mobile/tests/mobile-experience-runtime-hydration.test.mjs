@@ -441,6 +441,22 @@ describe('mobile experience runtime hydration', { concurrency: false }, () => {
     assert.equal(store.get(MOTION_KEY), 'OFF')
   })
 
+  serial('the App starts with full motion and automatic quality whatever was chosen before, and still follows the phone', async () => {
+    resetGlobals()
+    const store = new Map([[QUALITY_KEY, 'Performance'], [MOTION_KEY, 'OFF']])
+    installUni(store, { getThrows: false, setThrows: false, removeThrows: false })
+    const mod = await loadExperience()
+    mod.startWithFullMobileExperience()
+    mod.hydrateMobileExperienceRuntime()
+    assert.equal(mod.mobileMotionMode.value, 'FULL')
+    assert.equal(motionOf(mod), 'on')
+    assert.notEqual(mod.mobileExperienceEngine.state.level, 'Performance')
+    assert.notEqual(store.get(MOTION_KEY), 'OFF')
+    assert.notEqual(store.get(QUALITY_KEY), 'Performance')
+    const app = readFileSync(appPath, 'utf8')
+    assert.ok(app.indexOf('  startWithFullMobileExperience()') < app.indexOf('  hydrateMobileExperienceRuntime()'))
+  })
+
   serial('App launches hydration once and pages do not restore on show', () => {
     const app = readFileSync(appPath, 'utf8')
     const experience = readFileSync(experiencePath, 'utf8')

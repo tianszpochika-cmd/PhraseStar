@@ -42,6 +42,7 @@ function loadPage({ allowed = true, hash = '' } = {}) {
     planQueue: null,
     planNotice: null,
     loadHome: async () => { calls.loadHome += 1 },
+    refreshHome: async () => { calls.refreshHome = (calls.refreshHome ?? 0) + 1; return true },
   })
   const shown = []
   const hidden = []
@@ -69,8 +70,9 @@ function loadPage({ allowed = true, hash = '' } = {}) {
     '../../stores/learner-content': { useLearnerContentStore: () => store },
     '../../stores/session': { useSessionStore: () => session },
     './today-view': helper,
+    '../../platform/touch': { refreshFailed: () => { calls.refreshFailed = (calls.refreshFailed ?? 0) + 1 } },
   }
-  const exported = `${script}\nexport const __refs = { visual, design, frame, measured, summary, launchTask, message, dueRows, arrangementFacts };\nexport const __test = { viewTask, backHome, openPlanEmpty };\n`
+  const exported = `${script}\nexport const __refs = { visual, design, frame, measured, summary, launchTask, message, dueRows, arrangementFacts };\nexport const __test = { viewTask, openPlanEmpty };\n`
   const compiled = ts.transpileModule(exported, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const scope = vue.effectScope()
   const module = scope.run(() => {
@@ -135,7 +137,7 @@ test('today page keeps the gate in front of the read and does not launch a blank
   await denied.shown[0]()
   assert.equal(denied.calls.ensure, 1)
   assert.equal(denied.calls.target, '/pages/today/today')
-  assert.equal(denied.calls.loadHome, 0)
+  assert.equal(denied.calls.refreshHome ?? 0, 0)
   denied.scope.stop()
 
   const held = loadPage({ allowed: null })
@@ -145,19 +147,19 @@ test('today page keeps the gate in front of the read and does not launch a blank
   held.resolveGate(true)
   await pending
   await flush()
-  assert.equal(held.calls.loadHome, 0)
+  assert.equal(held.calls.refreshHome ?? 0, 0)
   held.scope.stop()
 
   const away = loadPage({ hash: '#/pages/home/home' })
   await away.shown[0]()
   assert.equal(away.calls.ensure, 0)
-  assert.equal(away.calls.loadHome, 0)
+  assert.equal(away.calls.refreshHome ?? 0, 0)
   away.scope.stop()
 
   const page = loadPage()
   await page.shown[0]()
   await flush()
-  assert.equal(page.calls.loadHome, 1)
+  assert.equal(page.calls.refreshHome, 1)
   page.store.homeStatus = 'ready'
   page.store.planQueueStatus = 'ready'
   page.store.planQueue = { emptyReason: 'READY', deferredCount: 2, explanation: null, firstLearning: null, arrangements: [], algorithmVersion: 'SM2_Q03_V1' }
@@ -181,7 +183,7 @@ test('today page keeps the gate in front of the read and does not launch a blank
   assert.deepEqual(page.calls.navigate, ['/pages/learn/learn?contentCode=live-1&taskId=live'])
   page.session.identityRevision += 1
   await flush()
-  assert.equal(page.calls.loadHome, 2)
+  assert.equal(page.calls.refreshHome, 2)
   page.scope.stop()
 })
 
@@ -192,7 +194,7 @@ test('today source keeps the catalog and empty pins and does not mount the login
   const storeSource = fs.readFileSync(path.join(appRoot, 'src/stores/learner-content.ts'), 'utf8')
   assert.equal((vueSource.match(/ensureMobilePageAccess\('/g) ?? []).length, 1)
   assert.match(vueSource, /ensureMobilePageAccess\('\/pages\/today\/today'\)/)
-  assert.match(vueSource, /store\.loadHome\(\)/)
+  assert.match(vueSource, /store\.refreshHome\(\)/)
   assert.match(vueSource, /viewTask\(task\)/)
   assert.doesNotMatch(vueSource, /store\.completeTask\(/)
   assert.match(vueSource, /store\.homeStatus === 'unavailable'[\s\S]*?role="status"/)

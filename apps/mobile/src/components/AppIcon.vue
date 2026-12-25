@@ -19,7 +19,7 @@ const props = withDefaults(
 
 const svg = computed(
   () =>
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="${props.size}" height="${props.size}">` +
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="${props.size}" height="${props.size}">` +
     V2_ICONS[props.name] +
     `</svg>`,
 );
@@ -30,4 +30,6 @@ const svg = computed(
   display: inline-flex;
   line-height: 0;
 }
+.app-icon :deep(.f) { fill: currentColor; stroke: none; opacity: var(--icon-soft, .22); }
+.app-icon :deep(.s) { fill: currentColor; stroke: none; }
 </style>

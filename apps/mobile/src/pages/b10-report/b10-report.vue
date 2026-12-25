@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SlideFx from '../../components/SlideFx.vue'
+import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { journeyText, revisionText } from '@englishflow/i18n/r5'
@@ -6,7 +8,7 @@ import { interpolate } from '@englishflow/i18n'
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
-import { afterHold, createSwipe, openQuickActions } from '../../platform/touch'
+import { afterHold, afterSlide, createSwipe, openQuickActions } from '../../platform/touch'
 import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
@@ -95,12 +97,6 @@ function masteryText(value: string): string {
   const label = mobileT(`reportPage.${key}`)
   return label === `reportPage.${key}` ? '' : label
 }
-function basisText(value: string): string {
-  if (!value) return ''
-  const key = `basis.${value}`
-  const label = mobileT(`reportPage.${key}`)
-  return label === `reportPage.${key}` ? reportT('suggestion.unknownBasis') : label
-}
 function minutesText(value: number): string {
   return reportT('stats.minutes', { count: mobileI18n.formatNumber(Math.round(value)) })
 }
@@ -150,7 +146,6 @@ const durationNote = computed(() => {
   return durationText.value ? period.value?.durationCopy || reportT('duration.missing') : ''
 })
 const suggestionText = computed(() => period.value?.suggestion || '')
-const basisLabel = computed(() => basisText(period.value?.suggestionBasis || ''))
 const isPartial = computed(() => availability.value === 'PARTIAL')
 const showShare = computed(() => (availability.value === 'READY') && Boolean(period.value))
 const shareMasked = computed(() => shareRef.value ? reportT('share.masked', { ref: maskRef(shareRef.value) }) : '')
@@ -247,11 +242,15 @@ async function showPage(): Promise<void> {
 }
 const VIEWS: View[] = ['mistakes', 'daily', 'weekly']
 /** Swipe across the page to move between the three tabs. */
+const swipes = computed(() => {
+  if (detailOpen.value || shareDecision.value || repairPracticeId.value) return ''
+  const at = VIEWS.indexOf(view.value)
+  return `${VIEWS[at + 1] ? 'left ' : ''}${VIEWS[at - 1] ? 'right' : ''}`
+})
 const swipe = createSwipe(() => {
   const at = VIEWS.indexOf(view.value)
-  const open = !detailOpen.value && !shareDecision.value && !repairPracticeId.value
-  const to = (next?: View) => open && next ? () => selectView(next) : undefined
-  return { left: to(VIEWS[at + 1]), right: to(VIEWS[at - 1]) }
+  const to = (way: string, next: View) => swipes.value.includes(way) ? afterSlide(() => selectView(next)) : undefined
+  return { left: to('left', VIEWS[at + 1]), right: to('right', VIEWS[at - 1]) }
 })
 /** Pull the detail down to close it, like the close button. */
 const sheetSwipe = createSwipe(() => ({ down: closeDetail }))
@@ -493,11 +492,11 @@ onHide(() => {
 <template>
   <view id="private-report-page" class="yx-page report-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-report-state="pageState">
     <PageGestures :paused="detailOpen || Boolean(shareDecision) || Boolean(repairPracticeId)" :refresh="() => view === 'mistakes' ? store.loadMistakes(true) : store.loadReport(view, true)" />
-    <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" back-icon-src="/static/figma-report-mistakes-169-667/imgIconChevL.svg" />
+    <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" />
     <view class="report-body" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
+      <SlideFx :turn="`${VIEWS.indexOf(view)}|${view}`" :can="swipes" />
       <StudyEntry v-if="recap" :kind="recap" />
-      <view v-if="view === 'mistakes'" class="report-title-block"><text class="report-title" role="heading" aria-level="1">{{ reportT('mistakes.title') }}</text><text class="report-subtitle" data-zero-only>{{ reportT('mistakes.subtitle') }}</text></view>
-      <view class="report-tabs ios-segments" role="tablist" :aria-label="reportT('tabs.aria')">
+      <view class="report-tabs ios-segments" data-slide-still role="tablist" :aria-label="reportT('tabs.aria')">
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'mistakes' }" :aria-selected="view === 'mistakes'" @click="selectView('mistakes')">{{ reportT('tabs.mistakes') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'daily' }" :aria-selected="view === 'daily'" @click="selectView('daily')">{{ reportT('tabs.daily') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'weekly' }" :aria-selected="view === 'weekly'" @click="selectView('weekly')">{{ reportT('tabs.weekly') }}</button>
@@ -505,11 +504,7 @@ onHide(() => {
 
       <LearningPracticePanel v-if="view === 'mistakes' && repairPracticeId" :key="repairPracticeId" kind="repair"
         :target-id="repairPracticeId" @saved="store.loadMistakes()" @close="repairPracticeId = ''" />
-      <view v-if="pageState === 'loading'" class="report-loading" role="status" aria-live="polite">
-        <text class="report-loading-copy">{{ view === 'mistakes' ? reportT('mistakes.loading') : reportT('report.loading') }}</text>
-        <view class="report-skeleton" aria-hidden="true"><view class="report-skeleton-title"></view><view class="report-skeleton-row"><view></view><view></view><view></view></view><view class="report-skeleton-line"></view></view>
-        <view class="report-loading-tips"><view class="report-dot-row"><image class="report-dot" src="/static/figma-report-daily-169-1058/imgDot.svg" mode="aspectFit" /><image class="report-dot" src="/static/figma-report-daily-169-1058/imgDot1.svg" mode="aspectFit" /><image class="report-dot" src="/static/figma-report-partial-169-1392/imgDot2.svg" mode="aspectFit" /></view><text class="report-muted">{{ reportT('loading') }}</text></view>
-      </view>
+      <SkeletonScreen v-if="pageState === 'loading'" class="report-loading" kind="cards" :label="view === 'mistakes' ? reportT('mistakes.loading') : reportT('report.loading')" />
 
       <view v-else-if="pageState === 'permission'" class="report-state-card" role="status">
         <view class="report-state-badge"><image class="report-state-icon" src="/static/figma-report-noaccess-169-991/imgIconLock.svg" mode="aspectFit" aria-hidden="true" /></view>
@@ -525,6 +520,7 @@ onHide(() => {
         <view v-if="pageState === 'empty'" class="report-empty-card">
           <image class="report-info-icon" src="/static/figma-report-mistakes-169-667/imgIconInfo.svg" mode="aspectFit" aria-hidden="true" />
           <text class="report-empty-title" data-empty-book>{{ reportT(mistakeBookEmptyTitle(store.emptyStatus)) }}</text>
+          <text class="report-state-body" data-zero-only>{{ reportT('mistakes.subtitle') }}</text>
         </view>
         <view v-else>
 
@@ -568,8 +564,6 @@ onHide(() => {
         <view v-if="durationText" class="report-card report-duration-card"><text class="report-card-title">{{ reportT('stats.duration') }} {{ durationText }}</text><text class="report-muted">{{ durationNote }}</text></view>
         <view v-if="suggestionText" class="report-card report-suggestion-card">
           <text class="report-card-title">{{ reportT('suggestion.prefix') }}{{ suggestionText }}</text>
-          <text v-if="period?.suggestionBasis" class="report-muted">{{ reportT('suggestion.basis') }}{{ basisLabel }}</text>
-          <text class="report-muted">{{ reportT('report.ruleNote') }}</text>
         </view>
         <view v-if="showShare" class="report-card report-share-card">
           <view class="report-share-head"><text class="report-card-title">{{ reportT('share.title') }}</text><image class="report-info-icon report-share-icon" src="/static/figma-report-mistakes-169-667/imgIconInfo.svg" mode="aspectFit" aria-hidden="true" /></view>
@@ -619,7 +613,7 @@ onHide(() => {
 </template>
 
 <style scoped>
-#private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
+#private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: calc(4px + var(--ios-top)) 0 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
 #private-report-page * { box-sizing: border-box; }
 .report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 18px calc(130px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
 .report-title-block { display: grid; gap: 4px; padding-top: 8px; }
@@ -669,6 +663,7 @@ onHide(() => {
 .report-notice { display: block; padding: 9px 12px; border-radius: 10px; background: var(--v2-soft); color: var(--v2-brand); font-size: 12px; line-height: 1.5; }
 .report-partial-note { background: var(--v2-warn-soft); color: var(--v2-warn); }
 .report-error-copy { color: var(--v2-bad); font-size: 12px; line-height: 1.5; }
+.report-detail-view { display: grid; gap: 14px; }
 .report-summary-card { gap: 10px; }
 .report-tag { display: inline-flex; flex: none; padding: 3px 10px; border-radius: 999px; background: var(--v2-ok-soft); color: var(--v2-ok); font-size: 12px; font-weight: 700; line-height: 1.4; }
 .report-tag.tag-partial, .report-tag.tag-generating { background: var(--v2-warn-soft); color: var(--v2-warn); }
@@ -690,7 +685,7 @@ onHide(() => {
 .report-action-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; gap: 6px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line); background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .report-action-note { color: var(--v2-mut); font-size: 11px; line-height: 1.4; text-align: center; }
 .report-primary { width: 100%; min-height: 48px; font-size: 16px; }
-.report-detail-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--ios-scrim); }
+.report-detail-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--ios-scrim); }
 .report-detail-sheet { display: grid; gap: 12px; width: 100%; max-width: 520px; max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; padding: 20px; border-radius: 22px; background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .report-detail-title { color: var(--v2-ink); font-size: 18px; font-weight: 700; }
 .report-detail-content { display: grid; gap: 8px; }

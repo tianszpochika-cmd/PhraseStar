@@ -3,7 +3,7 @@ import AccountPrivacy from '../../components/AccountPrivacy.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { mobileThemeController, mobileI18n } from '../../platform/v2-foundation'
 import { b10ContentLocale, b10UiLocale } from '../../platform/b10-foundation'
-import { mobileExperienceEngine, mobileMotionMode, mobileT, restoreMobileQualityDefault, setMobileMotion, setMobileQuality, useMobileExperience } from '../../platform/experience'
+import { mobileT, useMobileExperience } from '../../platform/experience'
 const { experienceStyle, experienceMotion } = useMobileExperience()
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -18,7 +18,6 @@ import type { M1016NotificationPreference, M1016NotificationPreferenceCommand } 
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
 import { interpolate } from '@englishflow/i18n'
 import { hasPendingMobilePreferenceSync, sameMobilePreferenceIdentity, setPendingMobilePreferenceSync, transitionMobilePreferenceSubject } from '../../domain/mobile-preference-sync'
-import type { PerformanceLevel } from '@englishflow/performance'
 import type { MobileMotionMode, MobileThemeMode } from '../../domain/learner-content'
 
 const store = useLearnerContentStore()
@@ -58,7 +57,6 @@ let previousFocus: HTMLElement | null = null
 let withdrawFocusGeneration = 0
 let profileNavGeneration = 0
 
-const iconBack = '/static/figma-settings-169-10755/imgIconChevL.svg'
 const iconDot = '/static/figma-settings-169-11760/imgDot.svg'
 const iconDot1 = '/static/figma-settings-169-11760/imgDot1.svg'
 const iconDot2 = '/static/figma-settings-169-11760/imgDot2.svg'
@@ -74,9 +72,9 @@ function settingsT(key: string, values?: Record<string, unknown>): string {
 }
 
 const themeMode = ref<MobileThemeMode>(mobileThemeController.theme === 'dark' ? 'DARK' : mobileThemeController.theme === 'light' ? 'LIGHT' : 'SYSTEM')
-const motionMode = ref<MobileMotionMode>(mobileMotionMode.value as MobileMotionMode)
+/** The account shares one motion choice with the web. It is read and sent back unchanged, never edited or applied here. */
+const motionMode = ref<MobileMotionMode>('FULL')
 const highContrast = ref(mobileThemeController.theme === 'high-contrast')
-const qualityLevel = ref<PerformanceLevel>(mobileExperienceEngine.state.level)
 const preferenceDraftDirty = ref(initialPreferenceScope.pendingSync)
 const saving = ref(false)
 const saved = ref(false)
@@ -109,8 +107,7 @@ const notificationDndConflict = ref(false)
 const notificationDndRetryPending = ref(false)
 const notificationDndRetryTarget = ref<NotificationDndRetryTarget | null>(null)
 watch([themeMode, highContrast], () => mobileThemeController.setTheme(highContrast.value ? 'high-contrast' : themeMode.value.toLowerCase() as 'light' | 'dark' | 'system'))
-watch(motionMode, (mode) => setMobileMotion(mode))
-watch([themeMode, highContrast, motionMode], () => {
+watch([themeMode, highContrast], () => {
   if (applyingAccountPreferences) return
   const subject = session.verifiedSubject
   if (!subject || subject !== preferenceSubject) return
@@ -170,10 +167,7 @@ watch([() => session.verifiedSubject, () => session.identityRevision], ([subject
     void loadNotificationSettings()
   }
 }, { flush: 'post' })
-const unsubscribeQuality = mobileExperienceEngine.subscribe((state) => { qualityLevel.value = state.level })
-const themeOptions: Array<{ value: MobileThemeMode; labelKey: string; descKey: string }> = [{ value: 'SYSTEM', labelKey: 'appearance.themeSystem', descKey: 'appearance.themeSystemDescription' }, { value: 'LIGHT', labelKey: 'appearance.themeLight', descKey: 'appearance.themeLightDescription' }, { value: 'DARK', labelKey: 'appearance.themeDark', descKey: 'appearance.themeDarkDescription' }]
-const motionOptions: Array<{ value: MobileMotionMode; labelKey: string }> = [{ value: 'FULL', labelKey: 'appearance.motionFull' }, { value: 'REDUCED', labelKey: 'appearance.motionReduced' }, { value: 'OFF', labelKey: 'appearance.motionOff' }]
-const qualityOptions: Array<{ value: PerformanceLevel; labelKey: string }> = [{ value: 'Ultra', labelKey: 'quality.ultra' }, { value: 'High', labelKey: 'quality.high' }, { value: 'Medium', labelKey: 'quality.medium' }, { value: 'Performance', labelKey: 'quality.performance' }]
+const themeOptions: Array<{ value: MobileThemeMode; labelKey: string }> = [{ value: 'SYSTEM', labelKey: 'appearance.themeSystem' }, { value: 'LIGHT', labelKey: 'appearance.themeLight' }, { value: 'DARK', labelKey: 'appearance.themeDark' }]
 const GOAL_KEYS: Record<string, string> = { FOUNDATION: 'FOUNDATION', ZERO_BASIS: 'FOUNDATION', COLLEGE_CET: 'COLLEGE_CET', CET_4_6: 'COLLEGE_CET', POSTGRADUATE_ENGLISH: 'POSTGRADUATE_ENGLISH', POSTGRADUATE: 'POSTGRADUATE_ENGLISH', WORKPLACE_DAILY: 'WORKPLACE_DAILY' }
 const goalLabel = computed(() => {
   const code = store.account.goal
@@ -196,12 +190,6 @@ function notificationLabel(category: string): string {
 }
 function chooseTheme(value: MobileThemeMode): void {
   themeMode.value = value
-  restoreNotice.value = ''
-  saved.value = false
-  saveError.value = ''
-}
-function chooseMotion(value: MobileMotionMode): void {
-  motionMode.value = value
   restoreNotice.value = ''
   saved.value = false
   saveError.value = ''
@@ -348,8 +336,6 @@ function restoreDisplayDefaults(): void {
   if (saving.value || localeSaving.value) return
   themeMode.value = 'SYSTEM'
   highContrast.value = false
-  motionMode.value = 'FULL'
-  restoreMobileQualityDefault()
   const subject = session.verifiedSubject
   preferenceDraftDirty.value = Boolean(subject && subject === preferenceSubject)
   saved.value = false
@@ -420,7 +406,6 @@ onBeforeUnmount(() => {
   withdrawConfirming.value = false
   previousFocus = null
   profileNavGeneration += 1
-  unsubscribeQuality()
   unsubscribeTheme()
 })
 
@@ -435,6 +420,7 @@ async function loadAccountPreferences(): Promise<void> {
   if (store.accountStatus !== 'ready' || store.lastError) return
   if (preferenceDraftDirty.value || hasPendingMobilePreferenceSync(identity.subject, preferenceSyncStorage())) {
     preferenceDraftDirty.value = true
+    motionMode.value = store.account.motionMode
     preferencesReady.value = true
     return
   }
@@ -671,7 +657,7 @@ async function selectContentLocale(index: number): Promise<void> {
   >
 
     <view class="settings-canvas">
-      <MobilePageHeader page="settings" compact :title="mobileT('settings')" :show-settings="false" :back-icon-src="iconBack" />
+      <MobilePageHeader page="settings" compact :title="mobileT('settings')" :show-settings="false" />
 
       <view class="settings-content">
         <view v-if="accountLoading" class="sp-status" role="status" aria-live="polite">
@@ -689,11 +675,7 @@ async function selectContentLocale(index: number): Promise<void> {
         <!-- An account waiting for deletion keeps only privacy and devices. -->
         <template v-if="!session.deletionPending">
         <view class="sp-card sp-card--appearance">
-          <view class="sp-card-head">
-            <text class="sp-title" role="heading" aria-level="2">{{ settingsT('appearance.title') }}</text>
-            <text class="sp-caption">{{ settingsT('appearance.previewHint') }}</text>
-          </view>
-          <text class="sp-label">{{ settingsT('appearance.theme') }}</text>
+          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('appearance.title') }}</text>
           <view class="sp-segments sp-segments--theme ios-segments">
             <button
               v-for="option in themeOptions"
@@ -708,32 +690,13 @@ async function selectContentLocale(index: number): Promise<void> {
               @click="chooseTheme(option.value)"
             >
               <text class="sp-segment-title">{{ settingsT(option.labelKey) }}</text>
-              <text class="sp-segment-desc">{{ settingsT(option.descKey) }}</text>
               <text class="sp-segment-state">{{ themeMode === option.value ? settingsT('appearance.themeSelected') : settingsT('appearance.themeUnselected') }}</text>
             </button>
           </view>
 
-          <text class="sp-label">{{ settingsT('appearance.motion') }}</text>
-          <view class="sp-segments ios-segments">
-            <button
-              v-for="option in motionOptions"
-              :key="option.value"
-              tabindex="0"
-              role="button"
-              type="button"
-              class="sp-segment"
-              :class="{ 'is-selected': motionMode === option.value }"
-              :aria-pressed="motionMode === option.value"
-              :disabled="!preferencesReady || saving || localeSaving"
-              @click="chooseMotion(option.value)"
-            >{{ settingsT(option.labelKey) }}</button>
-          </view>
-          <text class="sp-note">{{ settingsT('appearance.motionNote') }}</text>
-
           <button tabindex="0" role="switch" type="button" class="sp-toggle" :aria-checked="highContrast" :disabled="saving || localeSaving" @click="toggleHighContrast">
             <view class="sp-toggle-copy">
               <text class="sp-toggle-title">{{ settingsT('appearance.highContrast') }}</text>
-              <text class="sp-caption">{{ highContrast ? settingsT('appearance.highContrastOn') : settingsT('appearance.highContrastOff') }}</text>
             </view>
             <view class="ios-switch" :class="{ 'is-on': highContrast }" aria-hidden="true"></view>
           </button>
@@ -745,37 +708,11 @@ async function selectContentLocale(index: number): Promise<void> {
         </view>
 
         <view class="sp-card">
-          <view class="sp-card-head">
-            <text class="sp-title" role="heading" aria-level="2">{{ settingsT('quality.title') }}</text>
-            <text class="sp-caption">{{ settingsT('common.localOnly') }}</text>
-          </view>
-          <view class="sp-segments ios-segments">
-            <button
-              v-for="option in qualityOptions"
-              :key="option.value"
-              tabindex="0"
-              role="button"
-              type="button"
-              class="sp-segment"
-              :class="{ 'is-selected': qualityLevel === option.value }"
-              :aria-pressed="qualityLevel === option.value"
-              @click="setMobileQuality(option.value)"
-            >{{ settingsT(option.labelKey) }}</button>
-          </view>
-          <text class="sp-note">{{ settingsT('quality.note') }}</text>
-          <navigator class="sp-link" url="/pages/b6-platform/b6-platform">
-            <text>{{ settingsT('quality.help') }}</text>
-            <image class="sp-link-icon" :src="iconChevR" mode="aspectFit" aria-hidden="true" />
-          </navigator>
-        </view>
-
-        <view class="sp-card">
           <text class="sp-title" role="heading" aria-level="2">{{ settingsT('language.title') }}</text>
           <view class="sp-row">
             <text class="sp-row-label">{{ settingsT('language.ui') }}</text>
             <text class="sp-row-value">{{ settingsT('language.followDevice') }} · {{ localeName(b10UiLocale) }}</text>
           </view>
-          <text class="sp-note">{{ settingsT('language.uiFollowNote') }}</text>
           <view class="sp-row">
             <text class="sp-row-label">{{ settingsT('language.content') }}</text>
             <picker mode="selector" :disabled="saving || localeSaving" :range="['en-US', 'zh-CN']" :value="b10ContentLocale === 'zh-CN' ? 1 : 0" @change="selectContentLocale(Number($event.detail.value))">
@@ -803,14 +740,10 @@ async function selectContentLocale(index: number): Promise<void> {
         </view>
 
         <view class="sp-card">
-          <view class="sp-card-head">
-            <text class="sp-title" role="heading" aria-level="2">{{ settingsT('notifications.title') }}</text>
-            <text class="sp-caption">{{ settingsT('notifications.note') }}</text>
-          </view>
+          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('notifications.title') }}</text>
 
           <view v-if="notificationStatus === 'loading'" class="sp-inline-status" role="status" aria-live="polite">
             <text class="sp-status-title">{{ settingsT('notifications.loading') }}</text>
-            <text class="sp-note">{{ settingsT('notifications.loadingDetail') }}</text>
           </view>
           <view v-else-if="notificationStatus === 'error'" class="sp-inline-error" role="alert">
             <image class="sp-inline-icon sp-inline-icon--alert" :src="iconAlert" mode="aspectFit" aria-hidden="true" />
@@ -836,7 +769,6 @@ async function selectContentLocale(index: number): Promise<void> {
               <view class="sp-row">
                 <view class="sp-toggle-copy">
                   <text class="sp-row-title">{{ settingsT('notifications.dndTitle') }}</text>
-                  <text class="sp-note">{{ settingsT('notifications.dndOnlyInApp') }}</text>
                 </view>
                 <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)">
                   <view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view>
@@ -866,7 +798,6 @@ async function selectContentLocale(index: number): Promise<void> {
           <template v-if="!session.deletionPending">
           <view class="sp-divider"></view>
           <text class="sp-label">{{ settingsT('privacy.consentTitle') }}</text>
-          <text class="sp-note">{{ settingsT('privacy.revokeSummary') }}</text>
 
           <view v-if="withdrawSucceeded" ref="withdrawResultRef" tabindex="-1" class="sp-result" role="status">
             <text class="sp-badge">{{ settingsT('privacy.revokedBadge') }}</text>
@@ -898,7 +829,6 @@ async function selectContentLocale(index: number): Promise<void> {
 
         <view class="sp-card">
           <text class="sp-title" role="heading" aria-level="2">{{ settingsT('devices.title') }}</text>
-          <text class="sp-note">{{ settingsT('devices.description') }}</text>
           <navigator class="sp-link" url="/pages/devices/devices">
             <text>{{ settingsT('devices.manage') }}</text>
             <image class="sp-link-icon" :src="iconChevR" mode="aspectFit" aria-hidden="true" />
@@ -911,7 +841,7 @@ async function selectContentLocale(index: number): Promise<void> {
       <view class="settings-action-inner">
         <view class="sp-action-copy" role="status" aria-live="polite">
           <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>
-          <text class="sp-action-detail">{{ saving ? settingsT('appearance.savingDetail') : saved ? settingsT('appearance.savedDetail') : saveError || settingsT('appearance.saveScopeDetail') }}</text>
+          <text v-if="saveError" class="sp-action-detail">{{ saveError }}</text>
         </view>
         <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="!preferencesReady || saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save">
           {{ saving ? settingsT('common.saving') : saveError ? settingsT('common.retrySave') : settingsT('common.save') }}
@@ -1006,7 +936,7 @@ async function selectContentLocale(index: number): Promise<void> {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(8px + env(safe-area-inset-top)) 18px calc(130px + env(safe-area-inset-bottom));
+  padding: calc(4px + var(--ios-top)) 18px calc(130px + env(safe-area-inset-bottom));
 }
 .settings-content { display: grid; gap: 16px; min-width: 0; }
 .sp-card {
@@ -1089,7 +1019,7 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-save[disabled] { opacity: .72; background: var(--v2-soft); color: var(--v2-mut); border-color: var(--v2-line); box-shadow: none; }
 .sp-save.is-busy[disabled] { opacity: .72; background:var(--ios-accent-fill); color:var(--ios-on-accent); border-color: transparent; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-save[disabled] { opacity: 1; background: var(--v2-card); color: var(--v2-mut); border: 2px solid var(--v2-line); }
-.sp-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.sp-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .sp-scrim { position: absolute; inset: 0; background: var(--ios-scrim); }
 .sp-dialog { position: relative; z-index: 1; display: grid; gap: 10px; width: 100%; max-width: 342px; padding: 24px 24px 16px; border: 1px solid var(--yx-profile-glass-border, var(--v2-line)); border-radius: 28px; background: var(--v2-card); box-shadow: var(--yx-profile-card-shadow, none); text-align: center; }
 .sp-dialog-title { display: block; color: var(--v2-ink); font-size: 20px; line-height: 1.4; font-weight: 700; text-align: center; }

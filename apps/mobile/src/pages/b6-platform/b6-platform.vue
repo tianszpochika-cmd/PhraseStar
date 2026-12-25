@@ -170,7 +170,6 @@ onBeforeUnmount(() => { releaseSubscription() })
       compact
       :show-settings="false"
       :title="t('navTitle')"
-      :back-icon-src="A.chevL"
     >
       <template #trail>
         <button
@@ -291,7 +290,7 @@ onBeforeUnmount(() => { releaseSubscription() })
   position: relative;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: env(safe-area-inset-top, 0px) 0 calc(24px + env(safe-area-inset-bottom));
+  padding: calc(4px + var(--ios-top)) 0 calc(24px + env(safe-area-inset-bottom));
   overflow: hidden;
   color: var(--v2-ink);
   background: var(--yx-r4-page-color, #fcfaff);

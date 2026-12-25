@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import SkeletonScreen from './components/SkeletonScreen.vue'
 import { onHide, onLaunch, onShow } from '@dcloudio/uni-app'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { bootstrapMobileAuth, currentMobilePagePath, installMobileNavigationGuard, normalizeMobilePagePath } from './auth/navigation'
 import { safeMobileReturnTo } from './auth/gateway-auth'
 import { useSessionStore } from './stores/session'
 import { mobileExperienceVariables } from '@englishflow/design-tokens/mobile'
-import { disposeMobilePerformanceRuntime, hydrateMobileExperienceRuntime, mobileTabBarStyle, startMobilePerformanceRuntime, stopMobilePerformanceRuntime } from './platform/experience'
+import { disposeMobilePerformanceRuntime, hydrateMobileExperienceRuntime, startWithFullMobileExperience, startMobilePerformanceRuntime, stopMobilePerformanceRuntime } from './platform/experience'
 import { mobileI18nAdapter, mobileThemeController } from './platform/v2-foundation'
 import { applyMobilePublicAuthHandoff, mobilePublicAuthQuery, resolveMobilePublicAuthHandoff } from './platform/public-auth-handoff.mjs'
 
@@ -24,7 +25,6 @@ const unsubscribeDocumentLocale = mobileI18nAdapter.subscribe(({ locale }) => {
 function syncTheme(state = mobileThemeController.state): void {
   resolvedTheme.value = state.resolvedTheme
   themeVariables.value = { ...state.variables, ...mobileExperienceVariables(state.resolvedTheme) }
-  uni.setTabBarStyle?.({ ...mobileTabBarStyle(state.resolvedTheme), fail: () => { /* Public auth pages have no tab bar. */ } })
   // #ifdef APP-PLUS
   applyAppPageTheme(state.resolvedTheme, themeVariables.value)
   // System menus and alerts follow the App's theme rather than the phone's.
@@ -39,7 +39,8 @@ syncTheme()
 const unsubscribeTheme = mobileThemeController.subscribe(syncTheme)
 
 onLaunch((options) => {
-  // Module init runs before H5 installs uni. Read saved quality and motion once storage exists.
+  // Module init runs before H5 installs uni, so storage is only certain from here on.
+  startWithFullMobileExperience()
   hydrateMobileExperienceRuntime()
   installMobileNavigationGuard()
   const launchPath = normalizeMobilePagePath(options?.path, '/pages/home/home')
@@ -74,7 +75,7 @@ onHide(() => { stopMobilePerformanceRuntime() })
 
 <template>
   <view v-if="!bootstrapReady" class="yx-app-bootstrap" :class="themeClass" :style="themeVariables" aria-live="polite">
-    <text class="yx-app-bootstrap__title">{{ session.status === 'restoring' ? '正在恢复安全会话…' : '正在准备学习空间…' }}</text>
+    <SkeletonScreen kind="home" :label="session.status === 'restoring' ? '正在恢复安全会话…' : '正在准备学习空间…'" />
   </view>
   <view v-else class="yx-app" :class="themeClass" :style="themeVariables">
     <slot />
@@ -87,18 +88,16 @@ onHide(() => { stopMobilePerformanceRuntime() })
   min-height: 100vh;
   box-sizing: border-box;
   flex-direction: column;
-  justify-content: center;
-  padding: calc(48rpx + env(safe-area-inset-top)) 48rpx calc(48rpx + env(safe-area-inset-bottom));
+  padding: calc(48rpx + var(--ios-top, env(safe-area-inset-top))) 48rpx calc(48rpx + env(safe-area-inset-bottom));
   color: var(--yx-r4-ink, var(--yx-text-primary, #202332));
-  background-color: var(--yx-r4-page-color, var(--yx-surface-page, #f7f8fc));
+  background-color: var(--yx-r4-page-color, var(--yx-surface-page, #f4f1fe));
   background-image: var(--yx-r4-page-image, none);
 }
 .yx-app {
   min-height: 100vh;
   color: var(--yx-text-primary, #202332);
-  background: var(--yx-surface-page, #f7f8fc);
+  background: var(--yx-surface-page, #f4f1fe);
 }
-.yx-app-bootstrap__title { font-size: 34rpx; font-weight: 700; }
 </style>
 
 <style lang="scss">

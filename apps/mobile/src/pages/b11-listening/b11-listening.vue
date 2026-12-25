@@ -37,7 +37,7 @@ const alternatives = [
 
 <template>
   <view class="yx-page b11-page v2-b11listen-page v2-closed-page" :class="themeClass" :style="experienceStyle" :data-motion="store.motionDisabled || store.performanceLevel === 'Performance' ? 'off' : experienceMotion">
-    <MobilePageHeader page="b11-listening" compact :title="mobileT('closed.b11Listening.navTitle')" back-icon-src="/static/figma-closed-168-4327/3a7b6e37-d5f6-4494-8b21-2e493d4581ab.svg" :show-settings="false" />
+    <MobilePageHeader page="b11-listening" compact :title="mobileT('closed.b11Listening.navTitle')" :show-settings="false" />
     <view class="v2-b11listen-body">
     <MobileClosedPracticeNotice
       variant="listening"
