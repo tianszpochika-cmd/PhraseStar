@@ -12,6 +12,14 @@
 - `src/uni_modules/`: uni-app 插件，目前只有 `yx-secure-storage`
 - `src/stores/`: 移动端本地持久化与学习状态
 
+## 样式与手势
+- 颜色和玻璃材质取自 `packages/design-tokens/src/mobile.ts` 的 `--ios-*`，共用样式在 `src/theme/base.scss` 和 `glass.scss`。
+- 不要在 `src/uni.scss` 写样式。它会被复制进每个 `lang="scss"` 区块并盖过共用样式。
+- 固定底栏用 `ios-bar`，圆形按钮用 `ios-round`，从底部弹出的弹层用 `ios-sheet ios-sheet--bottom`。
+- 下拉刷新和再点标签回顶部用 `PageGestures`，页面还要在 `pages.json` 打开 `enablePullDownRefresh`。弹层打开时传 `paused`。刷新函数返回 `false` 表示没有连上，页面保留原内容。
+- 左右滑和长按用 `src/platform/touch.ts`，左滑操作用 `SwipeRow`。每个手势都要有能点的按钮。
+- `onShow` 要传新的函数，例如 `onShow(() => sync())`。直接传共用函数，第一个页面关闭后就不再执行。
+
 ## 自有 JWT 认证边界
 
 - uni-app 的账号密码登录、会话恢复、刷新、登出、设备撤销和成人 Gate 统一经 Gateway/IAM 适配器；不存在浏览器认证回调。
@@ -24,7 +32,9 @@
 - H5 固定端口：`18183`；启动前执行根目录 `pnpm ports:check`。
 - H5 开发：`pnpm --filter @englishflow/mobile dev:h5`；构建：`pnpm --filter @englishflow/mobile build:h5`。
 - App 资源构建运行 `pnpm --filter @englishflow/mobile build:app`。在 `dist/build/app` 核对 `manifest.json`、`app-service.js` 与页面资源。APK／IPA 由原生宿主另行打包。[B86 构建回执](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B86-APP-PLUS-COMPILER.md)
-- App 会话存储通过 UTS 接入 iOS Keychain 和 Android Keystore（API 23 起），已有宿主注入优先。构建输出原生桥接源码。独立 iOS 模拟器宿主通过 Keychain 读写，正式安装宿主和 Android 系统读写继续验收。[B98 模拟器回执](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B98-IOS-SIMULATOR-KEYCHAIN.md)
+- App 的逻辑层没有浏览器的 `URL`、`TextEncoder` 和 `crypto.subtle`，由 `src/platform/app-runtime.ts` 补上，只在 App 构建中加载。每个页面是独立的 WebView，主题由 `src/platform/app-page-theme.ts` 逐页设置。
+- App 构建要设 `VITE_PUBLIC_SITE_ORIGIN`（协议和隐私政策）和 `VITE_SHARE_PAGE_ORIGIN`（报告分享的 H5 地址）。没有设置时，对应入口会提示打不开。
+- App 会话存储通过 UTS 接入 iOS Keychain 和 Android Keystore（API 23 起），已有宿主注入优先。构建输出原生桥接源码。独立 iOS 模拟器宿主通过 Keychain 读写，iPhone 真机读写已于 2026-12-25 验证，正式安装宿主和 Android 系统读写继续验收。[B98 模拟器回执](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/takeover/mobile-figma-20261103/reviews/INTEGRATION-B98-IOS-SIMULATOR-KEYCHAIN.md)
 - TypeScript 检查：`pnpm exec tsc --noEmit -p apps/mobile/tsconfig.json`。
 - 移动端源码测试可用 `node scripts/dev/run-node-tests.mjs apps/mobile/tests` 运行。
 - DCloud 版本以本项目 `package.json` 与仓库锁文件为准；`src/compat/vue.ts` 兼容运行时导出差异，H5 的 `src/compat/page-lifecycle.ts` 补齐官方页面初始化调用，保证 `onLoad` 参数和 `onShow` 数据加载执行。业务页面接入前不得移除兼容层。

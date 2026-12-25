@@ -2,49 +2,54 @@
  * A refresh rotates the refresh token, and presenting the old one again ends the session. When a page is
  * reloaded, or the network drops, between the rotation and its reply, the browser still holds the old one.
  * IAM returns the same rotation for the same Idempotency-Key, so the key is kept until a reply arrives.
- * The key is not a credential: it is useless without the HttpOnly cookie it was sent with.
+ * The key is not a credential: it is useless without the refresh token it was sent with.
+ * A native app has no localStorage, so it passes its own key store.
  */
 const STORAGE_KEY = 'yx.session.refresh-attempt'
 const CONFLICT_RETRY_MS = 400
+type AttemptStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 let pending: string | null = null
 
-function storage(): Storage | null {
+function browserStorage(): AttemptStore | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null }
 }
 
-function readAttempt(): string | null {
-  try { return storage()?.getItem(STORAGE_KEY) || pending } catch { return pending }
+function readAttempt(storage: AttemptStore | null): string | null {
+  try { return storage?.getItem(STORAGE_KEY) || pending } catch { return pending }
 }
 
-function keepAttempt(key: string): void {
+function keepAttempt(storage: AttemptStore | null, key: string): void {
   pending = key
-  try { storage()?.setItem(STORAGE_KEY, key) } catch { /* memory still covers this page */ }
+  try { storage?.setItem(STORAGE_KEY, key) } catch { /* memory still covers this page */ }
 }
 
-function settleAttempt(key: string): void {
+function settleAttempt(storage: AttemptStore | null, key: string): void {
   if (pending === key) pending = null
-  try { if (storage()?.getItem(STORAGE_KEY) === key) storage()?.removeItem(STORAGE_KEY) } catch { /* nothing was stored */ }
+  try { if (storage?.getItem(STORAGE_KEY) === key) storage?.removeItem(STORAGE_KEY) } catch { /* nothing was stored */ }
 }
 
 export interface SessionRefreshOptions {
   newKey(): string
   /** HTTP status of a failed request, or 0 when no reply arrived. */
   statusOf(error: unknown): number
+  /** Where to keep the key between app launches. Defaults to localStorage. */
+  store?: AttemptStore
 }
 
 export async function refreshWithReplay<T>(send: (idempotencyKey: string) => Promise<T>, options: SessionRefreshOptions): Promise<T> {
+  const storage = options.store ?? browserStorage()
   const attempt = async (key: string): Promise<T> => {
-    keepAttempt(key)
+    keepAttempt(storage, key)
     try {
       const reply = await send(key)
-      settleAttempt(key)
+      settleAttempt(storage, key)
       return reply
     } catch (error) {
-      if (options.statusOf(error) !== 0) settleAttempt(key)
+      if (options.statusOf(error) !== 0) settleAttempt(storage, key)
       throw error
     }
   }
-  const earlier = readAttempt()
+  const earlier = readAttempt(storage)
   if (!earlier) return attempt(options.newKey())
   const conflicted = (error: unknown): void => { if (options.statusOf(error) !== 409) throw error }
   try { return await attempt(earlier) } catch (error) { conflicted(error) }

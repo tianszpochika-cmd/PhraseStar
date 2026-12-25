@@ -472,9 +472,6 @@ watch(() => session.identityRevision, () => {
 
 <template>
   <view class="yx-page world-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion">
-    <view class="world-glow" aria-hidden="true">
-      <image class="world-glow-image" src="/static/figma-world-core/imgGlow-a1692313.svg" mode="scaleToFill" />
-    </view>
     <view class="world-header">
       <MobilePageHeader
         page="world"
@@ -694,7 +691,7 @@ watch(() => session.identityRevision, () => {
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 0 calc(96px + env(safe-area-inset-bottom));
-  overflow-x: hidden;
+  overflow-x:clip;
   background-color: var(--v2-bg);
   background-image: linear-gradient(180deg, var(--v2-soft), var(--v2-bg));
   background-repeat: no-repeat;
@@ -702,8 +699,6 @@ watch(() => session.identityRevision, () => {
   color: var(--v2-ink);
   font-family: var(--v2-font);
 }
-.world-glow { position: absolute; top: -140px; right: -120px; width: min(360px, 92vw); height: 300px; overflow: hidden; pointer-events: none; }
-.world-glow-image { display: block; width: 100%; height: 100%; }
 .world-header { position: relative; z-index: 2; padding: calc(8px + env(safe-area-inset-top)) 24px 0; }
 .world-header :deep(.mobile-topbar),
 .world-header :deep(.mobile-kicker),
@@ -738,7 +733,7 @@ watch(() => session.identityRevision, () => {
 .world-page .world-state-retry {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%;
   min-height: 44px; height: auto; margin: 12px 0 0; padding: 12px 20px; border: 0; border-radius: 14px;
-  background-color: var(--v2-brand); background-image: var(--v2-grad); color: var(--v2-inverse);
+  background:var(--ios-accent-fill); background-image: var(--v2-grad); color:var(--ios-on-accent);
   font-family: var(--v2-font); font-size: 16px; font-weight: 700; line-height: 1.5;
 }
 .world-page .world-state-retry::after { border: 0; }
@@ -747,8 +742,8 @@ watch(() => session.identityRevision, () => {
 .world-page .world-link--start { justify-self: start; padding-left: 0; }
 .world-hero {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 22px 22px 20px; border-radius: 28px; color: var(--v2-inverse);
-  background-color: var(--v2-brand); background-image: var(--v2-grad);
+  padding: 22px 22px 20px; border-radius: 28px; color:var(--ios-on-accent);
+  background:var(--ios-accent-fill); background-image: var(--v2-grad);
   box-shadow: var(--v2-shadow);
 }
 .world-hero-copy { display: grid; gap: 4px; min-width: 0; }

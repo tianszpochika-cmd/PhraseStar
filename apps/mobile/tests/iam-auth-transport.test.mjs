@@ -62,7 +62,7 @@ function loadAuthAdapter(calls, native) {
       mobileIamBearerClient: client('iam-bearer', 'https://127.0.0.1:18087/api/v1'),
     },
     '../platform/gateway': { safeInternalReturnTo: (value, fallback) => (typeof value === 'string' ? value : fallback) },
-    '../platform/uni-runtime': { isNativeAppRuntime: () => native },
+    '../platform/uni-runtime': { getUniRuntime: () => ({}), isNativeAppRuntime: () => native },
   })
   return auth.createGatewayMobileAuthAdapter()
 }
@@ -128,7 +128,9 @@ test('native logout and current-session revoke stay on the Gateway client', asyn
   ])
   assert.equal(JSON.stringify(calls[0].options.data).includes(password), true)
   assert.equal(calls.some((call) => call.name === 'iam-bearer'), false)
-  assert.ok(calls.slice(1).every((call) => call.name === 'gateway' && headerOf(call, 'X-Auth-Transport') === undefined))
+  assert.ok(calls.slice(1).every((call) => call.name === 'gateway'))
+  // The IAM contract says nativeMustBeExplicit on login, refresh, logout and revoke. IAM answers 400 without it.
+  assert.ok(calls.every((call) => headerOf(call, 'X-Auth-Transport') === 'NATIVE_SECURE_STORAGE'))
 })
 
 test('mobile IAM client posts the password to TLS without the current bearer', async () => {

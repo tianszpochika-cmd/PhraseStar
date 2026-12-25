@@ -169,12 +169,12 @@ onBeforeUnmount(() => { left = true; clearTimeout(timer) })
 .ap-ok { color: var(--v2-ok); }
 .ap-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ap-button { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-brand); background: var(--v2-card); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 600; }
-.ap-button--main { border-color: var(--v2-brand); color: var(--v2-inverse); background: var(--v2-brand); }
+.ap-button--main { border-color: var(--v2-brand); color:var(--ios-on-accent); background:var(--ios-accent-fill); }
 .ap-button--danger { border-color: var(--v2-bad); color: var(--v2-bad); }
 .ap-button[disabled] { opacity: .55; }
 .ap-input { min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-ink); background: var(--v2-card); font-size: 16px; }
 .ap-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0; border: 0; color: var(--v2-ink); background: transparent; font: inherit; font-size: 13px; line-height: 1.5; text-align: left; }
 .ap-check__box { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--v2-line); border-radius: 6px; }
-.ap-check__box.is-on { border-color: var(--v2-brand); color: var(--v2-inverse); background: var(--v2-brand); }
+.ap-check__box.is-on { border-color: var(--v2-brand); color:var(--ios-on-accent); background:var(--ios-accent-fill); }
 .ap-check__text { flex: 1; }
 </style>

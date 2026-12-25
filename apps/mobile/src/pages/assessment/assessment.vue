@@ -502,14 +502,14 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
   <view id="assessment-page" ref="pageRoot" class="assessment-page" :style="experienceStyle" :data-motion="experienceMotion" :data-assessment-screen="visualScreen" :aria-busy="busy">
     <view class="assessment-shell">
       <view class="assessment-navigation">
-        <button id="assessment-back" class="assessment-nav-button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('back')"><image class="assessment-icon assessment-icon--ink" :src="visualAssets.back" mode="aspectFit" aria-hidden="true" /><text class="assessment-sr">{{ mobileT('back') }}</text></button>
-        <text id="assessment-title" class="assessment-title" role="heading" aria-level="1" tabindex="-1">{{ pageTitle }}</text>
-        <button id="assessment-settings" class="assessment-nav-button assessment-settings" role="button" tabindex="0" :aria-label="mobileT('settings')" :disabled="busy" :aria-disabled="busy" @click="requestLeave('settings')"><AppIcon name="gear" :size="22" /></button>
+        <button id="assessment-back" class="assessment-nav-button ios-round" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="requestLeave('back')"><AppIcon name="back" :size="22" /><text class="assessment-sr">{{ mobileT('back') }}</text></button>
+        <text id="assessment-title" class="assessment-title ios-nav-title" role="heading" aria-level="1" tabindex="-1">{{ pageTitle }}</text>
+        <button id="assessment-settings" class="assessment-nav-button assessment-settings ios-round" role="button" tabindex="0" :aria-label="mobileT('settings')" :disabled="busy" :aria-disabled="busy" @click="requestLeave('settings')"><AppIcon name="gear" :size="22" /></button>
       </view>
       <text v-if="errorKey && !questionAlert" id="assessment-error" class="assessment-error" role="alert">{{ mobileT(`assessment.${errorKey}`) }}</text>
 
       <view v-if="leaveDestination" class="assessment-leave-overlay">
-        <view id="assessment-leave-confirmation" class="assessment-confirmation" role="alertdialog" aria-labelledby="assessment-leave-title" aria-describedby="assessment-leave-description">
+        <view id="assessment-leave-confirmation" class="assessment-confirmation ios-sheet" role="alertdialog" aria-labelledby="assessment-leave-title" aria-describedby="assessment-leave-description">
           <text id="assessment-leave-title" class="assessment-confirm-title" role="heading" aria-level="2" tabindex="-1">{{ mobileT('assessment.leaveTitle') }}</text>
           <text id="assessment-leave-description" class="assessment-description">{{ mobileT('assessment.leaveDescription') }}</text>
           <view class="assessment-confirm-actions"><button id="assessment-leave-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelLeave">{{ mobileT('assessment.keepAnswering') }}</button><button id="assessment-leave-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="confirmLeave">{{ mobileT('assessment.leaveConfirm') }}</button></view>
@@ -537,7 +537,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
         <text v-if="planPending" class="assessment-description" role="status">{{ mobileT('assessment.planPending') }}</text>
         <text v-else-if="store.planNotice" class="assessment-error" role="alert">{{ mobileT('assessment.planUnavailable') }}</text>
         <view class="assessment-actions"><button id="assessment-today" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="requestLeave('today')">{{ mobileT('assessment.today') }}</button><button id="assessment-retest" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy || retestConfirmation" :aria-disabled="busy || retestConfirmation" @click="askRetest">{{ mobileT('assessment.retest') }}</button></view>
-        <view v-if="retestConfirmation" id="assessment-retest-confirmation" class="assessment-confirmation" role="alertdialog" aria-labelledby="assessment-retest-title" aria-describedby="assessment-retest-description">
+        <view v-if="retestConfirmation" id="assessment-retest-confirmation" class="assessment-confirmation ios-sheet" role="alertdialog" aria-labelledby="assessment-retest-title" aria-describedby="assessment-retest-description">
           <text id="assessment-retest-title" class="assessment-confirm-title" role="heading" aria-level="2" tabindex="-1">{{ mobileT('assessment.retestTitle') }}</text>
           <text id="assessment-retest-description" class="assessment-description">{{ mobileT('assessment.retestDescription') }}</text>
           <view class="assessment-confirm-actions"><button id="assessment-retest-cancel" class="assessment-button assessment-secondary" role="button" tabindex="0" :disabled="busy" @click="cancelRetest">{{ mobileT('assessment.cancel') }}</button><button id="assessment-retest-confirm" class="assessment-button assessment-primary" role="button" tabindex="0" :disabled="busy" @click="retest">{{ mobileT(pending === 'retest' ? 'assessment.retesting' : 'assessment.confirmRetest') }}</button></view>
@@ -602,11 +602,11 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 </template>
 
 <style scoped>
-.assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(12px + env(safe-area-inset-top)) 20px 0; overflow: hidden; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
+.assessment-page { box-sizing: border-box; display: flex; flex-direction: column; height: 100dvh; min-height: 100dvh; padding: calc(12px + env(safe-area-inset-top)) 20px 0; overflow:clip; background-color: var(--yx-r4-page-color); background-image: var(--yx-r4-home-image); color: var(--yx-text-primary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 16px; line-height: 1.5; }
 .assessment-shell { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; max-width: 560px; min-height: 0; margin: 0 auto; }
 .assessment-navigation { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 20px; }
-.assessment-page .assessment-nav-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--yx-text-primary); font: inherit; line-height: 1; }
-.assessment-title { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
+.assessment-page .assessment-nav-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; color: var(--yx-text-primary); font: inherit; line-height: 1; }
+.assessment-title { display: flex; justify-self: center; align-items: center; justify-content: center; min-height: 44px; margin: 0; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
 .assessment-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .assessment-icon { display: block; width: 22px; height: 22px; flex: none; }
 .assessment-card, .assessment-tip { border: 1px solid var(--yx-r4-glass-border); border-radius: 22px; background: var(--yx-r4-glass); box-shadow: var(--yx-r4-shadow-card); backdrop-filter: blur(var(--yx-r4-blur)); }
@@ -663,7 +663,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 .assessment-saved { display: block; margin: 28px 0 0; padding: 24px 0 0; border-top: 1px solid var(--yx-border); color: var(--yx-text-secondary); }
 .assessment-result > .assessment-description { margin-top: 16px; }
 .assessment-error { display: block; margin: 12px 0; color: var(--yx-danger); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
-.assessment-leave-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--yx-profile-scrim); background: color-mix(in srgb, var(--yx-profile-scrim) 60%, transparent); }
+.assessment-leave-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ios-scrim); }
 .assessment-confirmation { margin: 16px 0 24px; padding: 20px; border: 1px solid var(--yx-border); border-radius: 20px; background: var(--yx-surface-card); text-align: left; }
 .assessment-leave-overlay .assessment-confirmation { width: min(310px, 100%); margin: 0; }
 .assessment-confirm-title { display: block; margin-bottom: 8px; font-size: 18px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }

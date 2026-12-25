@@ -275,7 +275,7 @@ test('the vocabulary page keeps the contract literals and does not own a second 
 test('the glass card, hint, and bottom action dock stay separate at every listed width', () => {
   const glassStart = template.indexOf('class="vocab-card vocab-glass"')
   const tipStart = template.indexOf('class="vocab-tip"')
-  const dockStart = template.indexOf('class="vocab-dock"')
+  const dockStart = template.indexOf('class="vocab-dock ios-bar"')
   assert.ok(glassStart >= 0 && tipStart > glassStart && dockStart > tipStart)
   const glass = template.slice(glassStart, tipStart)
   const dock = template.slice(dockStart, template.lastIndexOf('</template>'))
@@ -525,6 +525,6 @@ test('vocab frame assets match the manifest bytes and grammar assets stay out', 
   }
   assert.equal(copiedNames.length, vocab.length)
   const used = [...page.matchAll(/\/static\/figma-vocabulary-core\/(vocab-[^'"\s]+)/g)].map((match) => match[1])
-  assert.ok(used.length >= 16)
+  assert.ok(used.length >= 12)
   for (const relative of used) assert.equal(fs.existsSync(path.join(staticRoot, relative)), true, relative)
 })

@@ -2,6 +2,7 @@
 import { watchLearningDay } from '@englishflow/api-client'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
+import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import FigmaAsset from '../../components/FigmaAsset.vue'
 import StudyDesk from '../../components/StudyDesk.vue'
@@ -11,6 +12,7 @@ import { homeAssets, homeDarkAssets } from '../../theme/figma-r4-assets'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
+import { openQuickActions } from '../../platform/touch'
 import { ensureMobilePageAccess, currentMobilePagePath } from '../../auth/navigation'
 import type { MobileTask } from '../../domain/learner-content'
 import { homeContentHref, homeGuidePath, homePrivateReadAllowed, homeProgressPercent, homeStillOnPage, homeTaskHref } from '../../domain/home-page'
@@ -41,6 +43,9 @@ function readViewportWidth(): number {
 }
 const tabletLayout = ref<HomeTabletLayout>(homeTabletLayout(readViewportWidth()))
 const isTablet = computed(() => tabletLayout.value !== 'phone')
+/** On a phone, a question or text takes the whole page: the heading, lists and tab bar step aside. */
+const studying = ref(false)
+const immersive = computed(() => studying.value && !isTablet.value)
 const isSidebar = computed(() => tabletLayout.value === 'sidebar')
 const tabletRingSize = computed(() => homeTabletRingSize(tabletLayout.value))
 const tabletBadge = computed(() => {
@@ -191,7 +196,7 @@ function scopedTabBarRuntime(): ScopedTabBarRuntime | null {
 function applyTabletTabBar(): void {
   const runtime = scopedTabBarRuntime()
   if (!runtime) return
-  const action = homeTabletTabBarAction(tabletLayout.value, pageVisible.value)
+  const action = immersive.value && pageVisible.value ? 'hide' : homeTabletTabBarAction(tabletLayout.value, pageVisible.value)
   if (action === 'hide') runtime.hideTabBar?.({ animation: false, fail: () => { /* Non-tab public pages have no bar. */ } })
   else runtime.showTabBar?.({ animation: false, fail: () => { /* The route may already be non-tab. */ } })
 }
@@ -216,6 +221,7 @@ function unlistenViewport(): void {
   window.removeEventListener('resize', syncTabletLayout)
   window.removeEventListener('orientationchange', syncTabletLayout)
 }
+watch(immersive, applyTabletTabBar)
 function navigateTablet(path: string): void {
   if (busy.value || path === '/pages/home/home') return
   void navigate(path, `tablet-nav-${path}`)
@@ -228,6 +234,21 @@ const visibleContent = computed(() => {
 })
 const releaseNote = computed(() => shelfNote(publishedContent.value))
 const contentUnavailable = computed(() => store.home?.contentStatus === 'UNAVAILABLE')
+/** The phone shows a few courses. The course tab holds the full list and search. */
+const HOME_COURSES = 3
+const shelfContent = computed(() => isTablet.value ? visibleContent.value : visibleContent.value.slice(0, HOME_COURSES))
+const deskVisible = computed(() => homeReady.value && session.isLearningReady && Boolean(store.planQueue?.planId))
+/** The study desk already says what is due or done, so the phone does not repeat it in a second card. */
+const tasksVisible = computed(() => isTablet.value || !deskVisible.value || planReadFailed.value || Boolean(store.home?.tasks.length))
+function openShortcuts(): void {
+  if (busy.value) return
+  openQuickActions([
+    { label: tr('viewTodayTasks'), run: () => { void navigate('/pages/today/today', 'today') } },
+    { label: mobileT('vocabularyPage.navTitle'), run: () => { void navigate('/pages/b2-vocabulary/b2-vocabulary', 'vocabulary') } },
+    { label: tr('mistakes'), run: () => { void navigate('/pages/b10-report/b10-report', 'mistakes') } },
+    { label: tr('changeGoal'), run: () => { void navigate('/pages/onboarding/onboarding', 'goal') } },
+  ])
+}
 const shelf = computed((): ShelfSearchState => shelfSearchState(
   publishedContent.value.length,
   visibleContent.value.length,
@@ -653,6 +674,13 @@ async function retryHome(): Promise<void> {
   }
 }
 
+/** The page stays readable while it refreshes, so the learner does not lose their place. */
+async function pullHome(): Promise<boolean> {
+  if (busy.value || reading.value) return true
+  if (!homeReady.value) { await retryHome(); return true }
+  return store.refreshHome()
+}
+
 async function retryPlan(): Promise<void> {
   if (busy.value) return
   const action = beginAction()
@@ -746,12 +774,6 @@ onMounted(() => {
 
 <template>
   <view class="yx-page yx-r4-screen home-page" :class="`home-page--${tabletLayout}`" :style="pageStyle" :data-motion="experienceMotion" :data-theme="theme">
-    <view class="home-fx yx-r4-fx" aria-hidden="true">
-      <FigmaAsset class="home-fx__glow" :src="art.glow" :width="540" :height="480" />
-      <FigmaAsset class="home-fx__blob-a" :src="art.blobA" :width="460" :height="460" />
-      <FigmaAsset class="home-fx__blob-c" :src="art.blobC" :width="300" :height="300" />
-      <FigmaAsset class="home-fx__blob-d" :src="art.blobD" :width="340" :height="340" />
-    </view>
     <HomeTabletNav
       v-if="isTablet"
       :variant="isSidebar ? 'sidebar' : 'rail'"
@@ -761,27 +783,20 @@ onMounted(() => {
       @navigate="navigateTablet"
     />
     <view class="home-body">
-    <view class="home-topbar">
-      <view class="home-brandline">
-        <FigmaAsset :src="art.sparkle" :width="22" :height="22" />
-        <view class="home-logo" aria-hidden="true">
-          <FigmaAsset class="home-logo__glow" :src="art.logoGlow" :width="64" :height="64" />
-          <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:40px;height:40px" />
-        </view>
-        <view class="home-wordmark">
-          <text class="home-brand">{{ mobileT('brand') }}</text>
-          <text class="home-brand-en">{{ mobileT('brandEnglish') }}</text>
-        </view>
+    <PageGestures :paused="immersive" :refresh="pullHome" />
+    <view v-if="!immersive" class="home-topbar">
+      <view class="home-heading">
+        <text class="home-hello">{{ greeting }}</text>
+        <text class="home-title" role="heading" aria-level="1">{{ tr('h1') }}</text>
+        <text v-if="isTablet" class="home-tablet-headline">{{ tabletHeadline }}</text>
+        <text v-if="isTablet" class="home-tablet-subtitle">{{ tr('tabletSubtitle') }}</text>
       </view>
-      <button tabindex="0" role="button" type="button" class="home-settings" :aria-label="mobileT('settings')" :disabled="busy !== null || reading" @click="navigate('/pages/settings/settings', 'settings')">
-        <AppIcon name="gear" :size="22" />
+      <button v-if="accessChecked && session.isAuthenticated" tabindex="0" role="button" type="button" class="home-shortcuts ios-round" :aria-label="tr('shortcuts')" :disabled="busy !== null || reading" @click="openShortcuts">
+        <AppIcon name="bolt" :size="21" />
       </button>
-    </view>
-
-    <view class="home-heading">
-      <text class="home-title" role="heading" aria-level="1">{{ tr('h1') }}</text>
-      <text v-if="isTablet" class="home-tablet-headline">{{ tabletHeadline }}</text>
-      <text v-if="isTablet" class="home-tablet-subtitle">{{ tr('tabletSubtitle') }}</text>
+      <button tabindex="0" role="button" type="button" class="home-settings ios-round" :aria-label="mobileT('settings')" :disabled="busy !== null || reading" @click="navigate('/pages/settings/settings', 'settings')">
+        <AppIcon name="gear" :size="21" />
+      </button>
     </view>
 
     <view v-if="!accessChecked" class="home-line" role="status">
@@ -816,7 +831,7 @@ onMounted(() => {
         <template v-else>
           <view v-if="navError" class="home-line home-line--error" role="alert"><text>{{ navError }}</text></view>
 
-          <StudyDesk v-if="homeReady && session.isLearningReady && store.planQueue?.planId" :key="session.identityRevision"
+          <StudyDesk v-if="deskVisible" :key="session.identityRevision" @focus="studying = $event"
             :next-task="nextDue" :completed="store.planQueueStatus === 'ready' ? store.planQueue?.completedTodayCount : null" :remaining="store.planQueueStatus === 'ready' ? Math.max(0, store.planQueue.itemCount - store.planQueue.deferredCount) : null" />
           <view v-else-if="homeReady" class="home-hero home-glass">
             <view class="home-hero__fx yx-r4-fx" aria-hidden="true">
@@ -886,6 +901,7 @@ onMounted(() => {
             </view>
           </view>
 
+          <template v-if="!immersive">
           <view v-if="statusMessages.length" class="home-status">
             <text v-for="message in statusMessages" :key="message.id" class="home-status__line" role="status">{{ message.text }}</text>
           </view>
@@ -903,7 +919,7 @@ onMounted(() => {
           </view>
 
           <view class="home-columns">
-          <view class="home-section home-card home-glass home-tasks">
+          <view v-if="tasksVisible" class="home-section home-card home-glass home-tasks">
             <view class="home-section__head">
               <text class="home-section__title" role="heading" aria-level="2">{{ tr('tasks') }}</text>
               <text v-if="(store.home?.tasks.length ?? 0) > 0" class="home-section__count">{{ tabletTaskCount }}</text>
@@ -982,7 +998,10 @@ onMounted(() => {
           </view>
 
           <view id="course-shelf" class="home-section home-card home-glass">
-            <text id="course-heading" class="home-section__title" role="heading" aria-level="2" tabindex="-1">{{ tabletCourseHeading }}</text>
+            <view class="home-section__head">
+              <text id="course-heading" class="home-section__title" role="heading" aria-level="2" tabindex="-1">{{ tabletCourseHeading }}</text>
+              <button v-if="!isTablet && publishedContent.length > HOME_COURSES" tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="navigate('/pages/learn/learn', 'courses')">{{ tr('allCourses') }}<AppIcon name="chev" :size="16" /></button>
+            </view>
             <view v-if="isTablet && tabletCourse && !contentUnavailable" class="home-tablet-course">
               <view class="home-tablet-course__art">
                 <text class="home-tablet-course__kicker">{{ tabletCourseKicker }}</text>
@@ -1007,7 +1026,7 @@ onMounted(() => {
                 </button>
               </view>
             </view>
-            <view class="home-search">
+            <view v-if="isTablet" class="home-search">
               <FigmaAsset :src="art.search" :width="20" :height="20" />
               <input
                 ref="searchField"
@@ -1041,7 +1060,7 @@ onMounted(() => {
             <view v-else-if="shelf === 'no-matches'" class="home-line"><text>{{ tr('noMatches') }}</text></view>
             <view v-else class="home-course-list">
               <button
-                v-for="item in visibleContent"
+                v-for="item in shelfContent"
                 :key="item.contentCode"
                 tabindex="0"
                 role="button"
@@ -1050,29 +1069,32 @@ onMounted(() => {
                 :disabled="busy !== null"
                 @click="openCourse(item.contentCode)"
               >
-                <FigmaAsset :src="art.courseArt" :width="40" :height="40" />
+                <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="learn" :size="20" /></view>
                 <view class="home-course__copy">
                   <text class="home-course__title">{{ item.title }}</text>
-                  <text class="home-course__desc">{{ item.summary || tr('noSummary') }}</text>
+                  <text v-if="item.summary" class="home-course__desc">{{ item.summary }}</text>
                 </view>
-                <FigmaAsset :src="art.chevron" :width="20" :height="20" />
+                <AppIcon class="home-chev" name="chev" :size="18" />
               </button>
             </view>
           </view>
           </view>
 
-          <button tabindex="0" role="button" type="button" class="home-navrow home-glass" :disabled="busy !== null" @click="navigate('/pages/b10-report/b10-report', 'mistakes')">
-            <view class="home-navrow__copy">
-              <text class="home-navrow__title">{{ tr('mistakes') }}</text>
-              <text class="home-navrow__desc">{{ tr('mistakesDesc') }}</text>
-            </view>
-            <FigmaAsset :src="art.chevron" :width="20" :height="20" />
-          </button>
-
-          <view v-if="secondaryVisible" class="home-secondary-row">
-            <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="navigate('/pages/onboarding/onboarding', 'goal')">{{ tr('changeGoal') }}</button>
-            <button v-if="!assessmentGuideVisible" tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="navigate('/pages/assessment/assessment', 'assessment')">{{ tr('takeAssessment') }}</button>
+          <view class="ios-group home-more">
+            <button tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/b10-report/b10-report', 'mistakes')">
+              <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="list" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('mistakes') }}</text><text class="ios-row__desc">{{ tr('mistakesDesc') }}</text></view><AppIcon name="chev" :size="18" />
+            </button>
+            <button v-if="secondaryVisible" tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/onboarding/onboarding', 'goal')">
+              <view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="target" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('changeGoal') }}</text></view><AppIcon name="chev" :size="18" />
+            </button>
+            <button v-if="secondaryVisible && !assessmentGuideVisible" tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/assessment/assessment', 'assessment')">
+              <view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="chart" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('takeAssessment') }}</text></view><AppIcon name="chev" :size="18" />
+            </button>
           </view>
+          </template>
         </template>
       </template>
     </template>
@@ -1087,11 +1109,11 @@ onMounted(() => {
   box-sizing: border-box;
   position: relative;
   width: 100%;
-  max-width: 390px;
+  max-width: 520px;
   margin-left: auto;
   margin-right: auto;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 24px calc(108px + env(safe-area-inset-bottom, 0px));
-  overflow-x: hidden;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  overflow-x: clip;
   color: var(--yx-r4-ink, var(--yx-text-primary));
   background-color: var(--yx-r4-page-color, var(--yx-surface-page));
   background-image: var(--yx-r4-home-image, none);
@@ -1101,22 +1123,11 @@ onMounted(() => {
 .home-page input {
   font-family: var(--v2-font);
 }
-.home-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.home-fx__glow { position: absolute; top: -200px; right: -160px; }
-.home-fx__blob-a { position: absolute; left: -240px; bottom: 80px; }
-.home-fx__blob-c { position: absolute; right: -140px; top: 180px; }
-.home-fx__blob-d { position: absolute; left: -80px; top: 420px; }
 .home-body { position: relative; z-index: 1; }
-.home-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.home-brandline { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.home-logo { position: relative; width: 40px; height: 40px; flex: 0 0 auto; }
-.home-logo__glow { position: absolute; left: -12px; top: -12px; }
-.home-wordmark { display: flex; flex-direction: column; min-width: 0; }
-.home-brand { color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.home-brand-en { color: var(--yx-r4-wordmark, var(--yx-r4-muted, var(--yx-text-secondary))); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
-.home-settings { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--yx-r4-glass-border, var(--yx-border)); border-radius: 50%; background: var(--yx-r4-glass, var(--yx-surface-card)); color: var(--yx-r4-ink, var(--yx-text-primary)); }
+.home-topbar { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 14px; }
+.home-hello { display: block; color: var(--yx-text-secondary); font-size: 14px; line-height: 20px; }
 .home-settings[disabled] { opacity: .55; }
-.home-title { display: block; margin: 12px 0 0; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 22px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.home-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 32px; font-weight: 750; line-height: 1.2; letter-spacing: -.6px; overflow-wrap: anywhere; }
 .home-glass { position: relative; border: 1px solid var(--yx-r4-glass-border, rgba(255, 255, 255, .72)); background-color: var(--yx-r4-glass, rgba(250, 247, 255, .74)); box-shadow: var(--yx-r4-shadow-card, none); backdrop-filter: blur(var(--yx-r4-blur, 0px)); -webkit-backdrop-filter: blur(var(--yx-r4-blur, 0px)); }
 .home-page[data-motion="reduced"] .home-glass,
 .home-page[data-motion="off"] .home-glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -1146,8 +1157,8 @@ onMounted(() => {
 .home-guide__steps { color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .home-section { margin-top: 16px; }
 .home-card { padding: 12px 20px 10px; border-radius: 24px; }
-#course-shelf.home-card { padding: 16px; border-radius: 18px; }
-.home-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+#course-shelf.home-card { padding: 14px 16px 6px; border-radius: 22px; }
+.home-section__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .home-section__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 18px; font-weight: 700; line-height: 26px; overflow-wrap: anywhere; }
 .home-section__title:focus-visible { outline: 2px solid var(--yx-focus); outline-offset: 2px; }
 .home-section__count { color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 1.6; }
@@ -1169,7 +1180,7 @@ onMounted(() => {
 .home-primary, .home-ghost { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: var(--yx-radius-button); font-family: inherit; font-weight: 650; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
 .home-primary.home-hero__cta { position: relative; width: 100%; min-height: 52px; height: auto; gap: 8px; padding: 12px 18px; border: 1px solid transparent; border-radius: 26px; background-color: var(--yx-r4-cta-color, var(--yx-brand)); background-image: var(--yx-r4-cta-image, none); box-shadow: var(--yx-r4-shadow-cta, none); color: var(--yx-r4-on-cta, var(--yx-on-brand)); font-size: 16px; font-weight: 700; }
 .home-ghost { min-height: 44px; padding: 10px 16px; border: 1px solid var(--yx-r4-brand, var(--yx-brand)); background: var(--yx-r4-field, var(--yx-surface-card)); color: var(--yx-r4-brand, var(--yx-brand)); font-size: 16px; white-space: normal; }
-.home-primary[disabled], .home-ghost[disabled], .home-text-action[disabled], .home-course[disabled], .home-navrow[disabled] { opacity: .55; }
+.home-primary[disabled], .home-ghost[disabled], .home-text-action[disabled], .home-course[disabled] { opacity: .55; }
 .home-search { display: flex; align-items: center; gap: 8px; box-sizing: border-box; margin-top: 12px; padding: 0 8px 0 16px; min-height: 48px; border: 1px solid var(--yx-r4-field-border, var(--yx-border)); border-radius: 24px; background: var(--yx-r4-field, var(--yx-surface-card)); color: var(--yx-r4-muted, var(--yx-text-secondary)); }
 .home-search__input { flex: 1 1 auto; min-width: 0; height: auto; min-height: 46px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; line-height: 1.5; }
 .home-search__input:focus-visible { outline: none; }
@@ -1192,18 +1203,17 @@ onMounted(() => {
 .home-search__clear { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--yx-text-secondary); }
 .home-search__count { display: block; margin-top: 8px; color: var(--yx-text-secondary); font-size: 14px; line-height: 1.6; }
 .home-note { display: block; margin-top: 8px; color: var(--yx-text-secondary); font-size: 14px; line-height: 1.6; overflow-wrap: break-word; }
-.home-course-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.home-course { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px; border: 1px solid var(--yx-r4-glass-border, transparent); border-radius: 18px; background: var(--yx-r4-field, var(--yx-surface-card)); color: var(--yx-r4-muted, var(--yx-text-secondary)); text-align: left; }
+.home-course-list { display: flex; flex-direction: column; margin-top: 4px; }
+.home-course { position: relative; display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 62px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: var(--yx-text-secondary); text-align: left; }
+.home-course + .home-course::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.home-chev { flex: none; opacity: .6; }
+.home-more { margin-top: 16px; }
 .home-course__copy { flex: 1 1 auto; min-width: 0; }
 .home-course__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
 .home-course__desc { display: block; margin-top: 2px; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.home-navrow { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 72px; margin-top: 16px; padding: 16px; border-radius: 18px; color: var(--yx-r4-muted, var(--yx-text-secondary)); text-align: left; }
-.home-navrow__copy { flex: 1 1 auto; min-width: 0; }
-.home-navrow__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
-.home-navrow__desc { display: block; margin-top: 2px; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.home-secondary-row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 8px; padding-top: 8px; }
 .home-text-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 4px; border: 0; border-radius: var(--yx-radius-button); background: transparent; color: var(--yx-r4-brand, var(--yx-brand)); font-size: 16px; font-weight: 650; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
-.home-settings:focus-visible, .home-primary:focus-visible, .home-ghost:focus-visible, .home-text-action:focus-visible, .home-course:focus-visible, .home-navrow:focus-visible, .home-task:focus-visible, .home-search__clear:focus-visible { outline: 2px solid var(--yx-focus); outline-offset: 2px; }
+.home-section__head .home-text-action { gap: 2px; min-width: 44px; margin: -8px -6px -8px 0; font-size: 15px; }
+.home-settings:focus-visible, .home-primary:focus-visible, .home-ghost:focus-visible, .home-text-action:focus-visible, .home-course:focus-visible, .home-task:focus-visible, .home-search__clear:focus-visible { outline: 2px solid var(--yx-focus); outline-offset: 2px; }
 :root[data-theme="high-contrast"] .home-hero__arrow,
 :root[data-theme="dark"] .home-task__check-art,
 :root[data-theme="high-contrast"] .home-task__check-art { display: none; }
@@ -1213,7 +1223,7 @@ onMounted(() => {
 :root[data-theme="high-contrast"] .home-task__check-fallback { display: inline-flex; }
 .home-columns { display: block; }
 .home-columns > .home-section { min-width: 0; }
-.home-heading { display: block; }
+.home-heading { flex: 1 1 auto; min-width: 0; }
 .home-tablet-headline,
 .home-tablet-subtitle,
 .home-stats,
@@ -1235,7 +1245,7 @@ onMounted(() => {
   min-height: 100vh;
   margin: 0 auto;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x:clip;
   color: var(--home-tablet-ink);
   background-color: var(--home-tablet-page-bg);
   background-image: var(--home-tablet-page-image);
@@ -1266,8 +1276,6 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.home-page--rail .home-fx,
-.home-page--sidebar .home-fx,
 .home-page--rail .home-topbar,
 .home-page--sidebar .home-topbar { display: none; }
 .home-page--rail .home-title,
@@ -1773,10 +1781,8 @@ onMounted(() => {
 .home-page--sidebar .home-empty__title { color: var(--home-tablet-ink); }
 .home-page--rail .home-empty__desc,
 .home-page--sidebar .home-empty__desc { color: var(--home-tablet-muted); }
-.home-page--rail .home-navrow,
-.home-page--sidebar .home-navrow,
-.home-page--rail .home-secondary-row,
-.home-page--sidebar .home-secondary-row { display: none; }
+.home-page--rail .home-more,
+.home-page--sidebar .home-more { display: none; }
 .home-page--rail .home-ghost,
 .home-page--sidebar .home-ghost {
   border-color: var(--home-tablet-panel-border);

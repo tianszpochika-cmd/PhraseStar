@@ -88,12 +88,29 @@ test('no client forgets the session because a refresh got no reply', async () =>
   const read = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
   assert.match(await read('apps/learner-web/src/stores/session.ts'), /clear\(\)\n\s+if \(interrupted\(error\)\) markSessionHint\(\)/);
   assert.match(await read('apps/admin-web/src/stores/admin.ts'), /this\.clear\(\)\n\s+if \(interrupted\(error\)\) markAdminSessionHint\(\)/);
-  assert.match(await read('apps/mobile/src/stores/session.ts'), /if \(refreshInterrupted && !native\) markMobileSessionHint\(\)/);
+  const mobile = await read('apps/mobile/src/stores/session.ts');
+  assert.match(mobile, /refreshInterrupted = isInterrupted\(error\)\n\s+endLocally\(refreshInterrupted\)/);
+  assert.match(mobile, /if \(canResume && !isNativeAppRuntime\(\)\) markMobileSessionHint\(\)/);
   // A rate-limited reply says nothing about the session either.
   for (const path of ['apps/learner-web/src/stores/session.ts', 'apps/admin-web/src/stores/admin.ts']) assert.match(await read(path), /error\.status === 429 \|\| error\.status >= 500/, path);
-  assert.match(await read('apps/mobile/src/stores/session.ts'), /failureStatus === 0 \|\| failureStatus === 429 \|\| failureStatus >= 500/);
+  assert.match(mobile, /status === 0 \|\| status === 429 \|\| status >= 500/);
   for (const app of ['learner-web', 'admin-web', 'mobile']) {
     const auth = await read(`apps/${app}/src/auth/gateway-auth.ts`);
     assert.match(auth, /refreshWithReplay\(\(key\) =>/, app);
   }
+});
+
+test('a native app keeps the attempt in the store it passes, not in localStorage', async () => {
+  const { kept, newKey } = browser();
+  const native = new Map();
+  const store = { getItem: (k) => native.get(k) ?? null, setItem: (k, v) => { native.set(k, v); }, removeItem: (k) => { native.delete(k); } };
+  const first = await openPage();
+  await assert.rejects(first.refreshWithReplay(async () => { throw new HttpError(0); }, { newKey, statusOf, store }));
+  assert.equal(native.size, 1);
+  assert.equal(kept.size, 0);
+  const sent = [];
+  const relaunched = await openPage();
+  assert.equal(await relaunched.refreshWithReplay(async (key) => { sent.push(key); return 'ok'; }, { newKey, statusOf, store }), 'ok');
+  assert.deepEqual(sent, ['refresh-1']);
+  assert.equal(native.size, 0);
 });

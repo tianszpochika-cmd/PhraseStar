@@ -1,0 +1,127 @@
+/* The iOS look shared by every page. Colors come from --ios-* in packages/design-tokens/src/mobile.ts. */
+
+/* One soft backdrop that stays still while content scrolls over it. */
+page, uni-page-body, body { background-color: var(--ios-bg); }
+body { -webkit-tap-highlight-color: transparent; }
+.yx-page, .today, .reading-page, .settings-shell, .assessment-page { position: relative; }
+.yx-page::before, .today::before, .reading-page::before, .settings-shell::before, .assessment-page::before {
+  content: ""; position: fixed; z-index: -1; inset: -2px; background: var(--ios-mesh) var(--ios-bg) no-repeat; pointer-events: none;
+}
+:root .yx-page, :root .today, :root .reading-page, :root .settings-shell, :root .assessment-page { background: transparent !important; }
+
+/* The older palettes resolve to the same glass. High contrast keeps its own opaque values.
+   Pages also bind the token set inline, so these need to win over the style attribute. */
+:root:not([data-theme="high-contrast"]) :is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page) {
+  --v2-bg: transparent !important;
+  --v2-card: var(--ios-card) !important;
+  --v2-surface: var(--ios-fill) !important;
+  --v2-line: var(--ios-line) !important;
+  --v2-shadow: var(--ios-shadow) !important;
+  --v2-grad: var(--ios-accent-fill) !important;
+  --v2-on-grad: var(--ios-on-accent) !important;
+  --r5-paper: var(--ios-card) !important;
+  --r5-canvas: var(--ios-fill) !important;
+  --r5-tint: var(--ios-fill) !important;
+  --r5-line: var(--ios-line) !important;
+  --r5-lift: var(--ios-shadow) !important;
+  --yx-border: var(--ios-line) !important;
+  --yx-border-subtle: var(--ios-line) !important;
+  --yx-surface-card: var(--ios-card) !important;
+  --yx-surface-soft: var(--ios-fill) !important;
+}
+.r5-panel { border: 1px solid var(--ios-edge); box-shadow: var(--ios-shadow); }
+
+/* Content fades under the clock and the bars instead of meeting a hard edge. */
+body::before {
+  content: ""; position: fixed; z-index: 900; top: 0; right: 0; left: 0; height: calc(env(safe-area-inset-top, 0px) + 14px);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); pointer-events: none;
+}
+
+/* Page header: controls float and stay reachable, the title scrolls away. */
+.mobile-page-header { display: contents; }
+.mobile-page-header .mobile-topbar { position: sticky; z-index: 910; top: calc(env(safe-area-inset-top, 0px) + 4px); min-height: 44px; margin-bottom: 12px; gap: 12px; pointer-events: none; }
+:is(#private-report-page, #report-share-page) > .mobile-page-header > .mobile-topbar { margin-inline: 18px; }
+.mobile-page-header .mobile-topbar > * { pointer-events: auto; }
+.mobile-page-title { margin-top: 0; font-size: 32px; line-height: 1.2; font-weight: 750; letter-spacing: -.6px; }
+.mobile-page-description { margin-top: 6px; font-size: 15px; line-height: 1.5; }
+:root .ios-round.ios-round {
+  display: flex; flex: 0 0 44px; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
+  border: 1px solid var(--ios-edge); border-radius: 50%; background: var(--ios-control); box-shadow: var(--ios-shadow); color: var(--yx-text-primary);
+  -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+}
+:root .ios-nav-title.ios-nav-title {
+  flex: 0 1 auto; min-width: 0; max-width: calc(100% - 120px); min-height: 36px; padding: 6px 16px; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 18px;
+  background: var(--ios-control); box-shadow: var(--ios-shadow); color: var(--yx-text-primary); font-size: 16px; line-height: 22px; font-weight: 650; text-align: center;
+  -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+}
+
+/* Grouped list, as in iOS Settings. */
+.ios-group { border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-card); box-shadow: var(--ios-shadow); overflow: hidden; }
+.ios-row.ios-row {
+  position: relative; display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 64px; margin: 0; padding: 11px 16px; border: 0; border-radius: 0;
+  background: transparent; color: var(--yx-text-primary); font: inherit; font-size: 16px; line-height: 1.4; text-align: left; white-space: normal; transition: background-color .15s;
+}
+.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; right: 0; left: 70px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.ios-row::after { border: 0 !important; }
+.ios-row__copy { display: block; flex: 1 1 auto; min-width: 0; }
+.ios-row__title { display: block; overflow: hidden; color: var(--yx-text-primary); font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; }
+.ios-row__desc { display: block; margin-top: 1px; color: var(--yx-text-secondary); font-size: 13px; line-height: 19px; }
+.ios-row__value { flex: 0 0 auto; max-width: 45%; color: var(--yx-text-secondary); font-size: 14px; line-height: 20px; text-align: right; }
+.ios-row > .app-icon:last-child { flex: none; color: var(--yx-text-secondary); opacity: .6; }
+.ios-tile { display: flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ios-tile, var(--ios-accent-fill)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+.ios-tile--violet { --ios-tile: linear-gradient(180deg, #9478f5, #6d4ae0); }
+.ios-tile--blue { --ios-tile: linear-gradient(180deg, #5aa5f7, #3170dd); }
+.ios-tile--green { --ios-tile: linear-gradient(180deg, #3fc48b, #178a5c); }
+.ios-tile--orange { --ios-tile: linear-gradient(180deg, #f9a54b, #d9731a); }
+.ios-tile--pink { --ios-tile: linear-gradient(180deg, #f47fb2, #d44a88); }
+.ios-tile--gray { --ios-tile: linear-gradient(180deg, #9a98b0, #6f6d86); }
+.ios-section { display: block; margin: 22px 4px 8px; color: var(--yx-text-secondary); font-size: 13px; line-height: 18px; font-weight: 600; }
+:root[data-theme="high-contrast"] .ios-tile { background: var(--yx-surface-soft); color: var(--yx-text-primary); border: 1px solid var(--yx-border); box-sizing: border-box; }
+
+/* Bars and sheets that content scrolls under. */
+:root .ios-bar.ios-bar { border-top: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ios-bar.ios-bar::before {
+  content: ""; position: absolute; z-index: -1; inset: -18px 0 0; background: var(--ios-chrome); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+  -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); pointer-events: none;
+}
+:root[data-theme="high-contrast"] .ios-bar.ios-bar { border-top: 1px solid var(--yx-border); background: var(--yx-surface-page); }
+:root .ios-sheet.ios-sheet { border: 1px solid var(--ios-edge); background: var(--ios-sheet); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); }
+
+.ios-sheet { animation: ios-sheet-in .32s cubic-bezier(.2, .9, .3, 1.1) both; }
+:has(> .ios-sheet--bottom), .ios-sheet--bottom > view:first-child, .ios-sheet--bottom > uni-view:first-child { touch-action: none; }
+.ios-sheet--bottom { position: relative; touch-action: pan-y; padding-top: 26px !important; border-radius: 30px !important; animation-name: ios-sheet-up; }
+.ios-sheet--bottom::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 5px; background: var(--yx-text-secondary); opacity: .45; }
+@keyframes ios-sheet-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes ios-sheet-up { from { opacity: .4; transform: translateY(60px); } }
+[data-motion="reduced"] .ios-sheet, [data-motion="off"] .ios-sheet { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ios-sheet { animation: none; } }
+
+/* The system switch and segmented control. The state is also in the thumb position and in aria attributes. */
+.ios-switch { position: relative; flex: 0 0 51px; width: 51px; height: 31px; border-radius: 31px; background: var(--ios-switch-off, rgba(120, 120, 140, .32)); transition: background-color .25s; }
+.ios-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .18), 0 1px 1px rgba(0, 0, 0, .12); transition: transform .3s cubic-bezier(.3, 1.3, .5, 1); }
+.ios-switch.is-on { background: #7a5cf0; }
+.ios-switch.is-on::after { transform: translateX(20px); }
+:root[data-theme="high-contrast"] .ios-switch { box-sizing: border-box; border: 2px solid var(--yx-text-primary); background: var(--yx-surface-card); }
+:root[data-theme="high-contrast"] .ios-switch::after { top: 0; left: 0; background: var(--yx-text-primary); }
+:root[data-theme="high-contrast"] .ios-switch.is-on { background: var(--yx-brand); }
+[data-motion="reduced"] .ios-switch::after, [data-motion="off"] .ios-switch::after { transition: none; }
+:root .ios-segments.ios-segments { gap: 2px; padding: 3px; border: 0; border-radius: 15px; background: var(--ios-fill); }
+:root .ios-segments.ios-segments > uni-button { min-height: 44px; margin: 0; border: 0; border-radius: 12px; background: transparent; color: var(--yx-text-secondary); font-size: 14px; font-weight: 600; box-shadow: none; }
+:root .ios-segments.ios-segments > uni-button:is(.is-selected, .active) { background: var(--ios-control); color: var(--yx-text-primary); box-shadow: 0 2px 8px -2px rgba(20, 8, 70, .24); }
+:root[data-theme="high-contrast"] .ios-segments.ios-segments > uni-button:is(.is-selected, .active) { outline: 2px solid var(--yx-brand); }
+
+/* Every control answers the finger at once, then settles back. */
+:is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page, .ios-layer) uni-button { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1), opacity .15s, background-color .15s; }
+:is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page, .ios-layer) uni-button.button-hover:not([disabled]):not(.ios-row) { transform: scale(.97); opacity: .82; transition-duration: .08s; }
+.ios-row.button-hover:not([disabled]) { background: var(--ios-fill) !important; transition-duration: 0s; }
+[data-motion="reduced"] uni-button.button-hover, [data-motion="off"] uni-button.button-hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { uni-button.button-hover { transform: none !important; } }
+
+/* Without a working blur the bars must still hide what is behind them. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-theme="high-contrast"]) { --ios-material: none; }
+  .ios-bar.ios-bar::before, .ios-sheet.ios-sheet, .ios-round.ios-round, .ios-nav-title { background: var(--ios-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* H5 tab bar. The App bar is native and blurs through pages.json. */
+uni-tabbar .uni-tabbar.uni-tabbar { border-top: 0; background: var(--ios-chrome) !important; -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); box-shadow: 0 -1px 0 var(--ios-line); }

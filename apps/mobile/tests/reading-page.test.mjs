@@ -174,7 +174,7 @@ test('reading ready pages keep one H5 word bypass before paragraph navigation', 
     const fontDown = page.slice(page.indexOf('data-action="font-down"'), page.indexOf('data-action="font-up"'))
     const fontUp = page.slice(page.indexOf('data-action="font-up"'), page.indexOf('class="reading-tools-gap"'))
     const translationStart = page.indexOf('data-action="translation"')
-    const translation = page.slice(translationStart, page.indexOf('class="reading-track"', translationStart))
+    const translation = page.slice(translationStart, page.indexOf('reading-track"', translationStart))
     const original = page.slice(page.indexOf('data-action="original"'), page.indexOf('data-action="bilingual"'))
     const bilingual = page.slice(page.indexOf('data-action="bilingual"'), page.indexOf('class="reading-word-bypass"', page.indexOf('data-action="bilingual"')))
     assert.doesNotMatch(translation, /h5TabIndex|h5ButtonRole|tabindex=/)
@@ -283,7 +283,7 @@ test('reading pages keep two route identities, original assets and closed-write 
   assert.match(b11, /imgIconMore\.svg/)
   assert.match(b11, /comprehensionClosed/)
   const refs = new Set([...`${b3}\n${b11}`.matchAll(/\/static\/figma-reading-core\/[A-Za-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 12, String(refs.size))
+  assert.ok(refs.size >= 9, String(refs.size))
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     const bytes = fs.readFileSync(file)
@@ -445,6 +445,7 @@ module.exports.__fixture = { state, article, questionCount, blockIndex, fontPerc
           backMobile() {},
           useMobileExperience: () => ({ experienceStyle: vue.ref({}), experienceMotion: vue.ref('on'), theme: vue.ref('light') }),
         },
+        '../../platform/touch': { createSwipe: () => ({ start() {}, end() {}, cancel() {} }) },
         '../../platform/uni-runtime': {
           getUniRuntime: () => ({
             getStorageSync(key) { return storage.has(key) ? storage.get(key) : '' },
@@ -1319,6 +1320,7 @@ module.exports.__fixture = { viewState, exercise, accessGranted, load, retryLega
             },
             '../../platform/b10-foundation': { b10ThemeMode: vue.ref('light'), b10T: (key) => key },
             '../../stores/b10-learning': { useB10LearningStore: () => store },
+            '../../platform/touch': { createSwipe: () => ({ start() {}, end() {}, cancel() {} }) },
             '../../platform/uni-runtime': uniRuntime,
             '../../stores/session': { useSessionStore: () => session },
           }
@@ -1979,6 +1981,7 @@ module.exports.__fixture = { viewState, exercise, accessGranted, load, retryLega
         },
         '../../platform/b10-foundation': { b10ThemeMode: vue.ref('light'), b10T: (key) => key },
         '../../stores/b10-learning': { useB10LearningStore: () => replicaStore },
+        '../../platform/touch': { createSwipe: () => ({ start() {}, end() {}, cancel() {} }) },
         '../../platform/uni-runtime': { openUniPage() {}, getUniRuntime: () => ({ navigateTo() {} }) },
         '../../stores/session': { useSessionStore: () => replicaSession },
       }

@@ -65,16 +65,6 @@ const stateName = computed(() => {
   if (b4.rooms.length) return 'rooms'
   return 'notifications'
 })
-const glowSrc = computed(() => {
-  if (showGated.value) return '/static/figma-social-gated-169-7496/8302e9dc-315b-4d4b-bc09-25b59fb896ba.svg'
-  if (showLoading.value) return '/static/figma-social-loading-169-6359/43db01a4-e610-421b-a658-93fd6851f980.svg'
-  if (showFatalError.value) return '/static/figma-social-error-169-6434/098b5ff2-ca00-4615-a1ce-91480700d999.svg'
-  if (showNoRooms.value) return '/static/figma-social-no-rooms-169-6809/f7660161-4f74-4113-aa80-fa9f1b087041.svg'
-  if (focusCompleted.value) return '/static/figma-social-completed-169-7228/a8ff0045-5a8f-4f1f-92a5-c8ff3e7c8b84.svg'
-  if (b4.activeFocus) return '/static/figma-social-focus-169-7071/10fc40f1-29a3-478c-b43b-2b63b98efa39.svg'
-  if (joinedRoom.value) return '/static/figma-social-joined-169-6985/c9620990-0cf7-4d93-ab37-97ab16b9e2d2.svg'
-  return '/static/figma-social-rooms-169-6882/3c246442-ffcb-4e13-8fff-0e4fac010522.svg'
-})
 
 watch(() => b4.activeFocus?.sessionId, () => { completedDismissed.value = false }, { flush: 'sync' })
 onShow(async () => {
@@ -131,7 +121,6 @@ function markAllRead(): void { void b4.readAllNotifications() }
 <template>
   <view class="yx-page v2-social-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :class="themeClass">
     <MobilePageHeader page="b4-social" compact :title="mobileT('social.navTitle')" back-icon-src="/static/figma-social-rooms-169-6882/14ab6b99-f06b-4dae-b2ca-46361c7db5e3.svg" :show-settings="false" />
-    <view class="v2-social-glow-wrap" aria-hidden="true"><image class="v2-social-glow" :src="glowSrc" mode="scaleToFill" /></view>
 
     <view class="v2-social-body" :data-social-state="stateName">
       <view v-if="showIntro" class="v2-social-intro">
@@ -277,11 +266,8 @@ function markAllRead(): void { void b4.readAllNotifications() }
 </template>
 
 <style scoped lang="scss">
-.v2-social-page[data-resolved-theme="high-contrast"] .v2-social-glow-wrap{display:none}
 .v2-social-page[data-resolved-theme="dark"] .v2-social-tile,.v2-social-page[data-resolved-theme="high-contrast"] .v2-social-tile{background:var(--yx-social-room-tile,var(--v2-ok-soft))}
 .v2-social-page.v2-social-page{position:relative;box-sizing:border-box;max-width:100%;min-width:0;overflow-x:clip;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 45%,var(--v2-card) 100%);font-family:var(--v2-font)}
-.v2-social-glow-wrap{position:absolute;top:-140px;left:150px;z-index:0;display:block;width:360px;height:300px;overflow:visible;pointer-events:none;opacity:.85;background:transparent}
-.v2-social-glow{position:absolute;top:-90px;left:-90px;display:block;width:540px;height:480px;max-width:none;pointer-events:none;background:transparent}
 .v2-social-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--v2-space-4);box-sizing:border-box;min-height:calc(100vh - 190px);width:100%;min-width:0;max-width:100%;font-family:var(--v2-font)}
 .v2-social-intro{display:flex;flex-direction:column;gap:var(--v2-space-1);padding-top:var(--v2-space-2)}
 .v2-social-intro__title{display:block;color:var(--v2-ink);font-size:28px;font-weight:700;line-height:36px;overflow-wrap:anywhere}
@@ -326,7 +312,7 @@ function markAllRead(): void { void b4.readAllNotifications() }
 .v2-social-status--warn{background:var(--v2-warn-soft);color:var(--v2-warn)}
 .v2-social-chips{display:flex;flex-wrap:wrap;gap:var(--v2-space-2);min-width:0;max-width:100%}
 .v2-social-chip{min-height:40px;margin:0;padding:0 14px;border:1px solid var(--v2-line);border-radius:var(--v2-radius-pill);background:var(--v2-card);color:var(--v2-ink);font-size:13px;line-height:1.4}
-.v2-social-chip--active{border-color:transparent;background:var(--v2-brand);color:var(--v2-side-ink);font-weight:700}
+.v2-social-chip--active{border-color:transparent;background:var(--ios-accent-fill);color:var(--ios-on-accent);font-weight:700}
 .v2-social-actions{display:flex;flex-wrap:wrap;gap:var(--v2-space-2);min-width:0;max-width:100%}
 .v2-social-actions .v2-social-button{flex:1 1 140px}
 .v2-social-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin:0;padding:12px 16px;border:1px solid var(--v2-line);border-radius:14px;background:var(--v2-soft);color:var(--v2-brand);font-size:15px;font-weight:700;line-height:1.5;text-align:center}
@@ -349,7 +335,7 @@ function markAllRead(): void { void b4.readAllNotifications() }
 .v2-social-ext{display:grid;gap:var(--v2-space-2);min-width:0;max-width:100%}
 .v2-social-body .v2-social-textbutton{min-height:36px;margin:0;padding:0;border:0;background:transparent;color:var(--v2-brand);font-size:var(--v2-text-sm);font-weight:700;line-height:1.5}
 .v2-social-body .v2-social-chip{min-height:40px;margin:0;padding:0 14px;border:1px solid var(--v2-line);border-radius:var(--v2-radius-pill);background:var(--v2-card);color:var(--v2-ink);font-size:13px;line-height:1.4}
-.v2-social-body .v2-social-chip--active{border-color:transparent;background:var(--v2-brand);color:var(--v2-side-ink);font-weight:700}
+.v2-social-body .v2-social-chip--active{border-color:transparent;background:var(--ios-accent-fill);color:var(--ios-on-accent);font-weight:700}
 .v2-social-body .v2-social-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin:0;padding:12px 16px;border:1px solid var(--v2-line);border-radius:14px;background:var(--v2-soft);color:var(--v2-brand);font-size:15px;font-weight:700;line-height:1.5;text-align:center}
 .v2-social-body .v2-social-button--primary{border-color:transparent;background:var(--v2-grad);color:var(--v2-side-ink);box-shadow:var(--v2-shadow)}
 .v2-social-body .v2-social-button--small{min-height:40px;padding:8px 12px;font-size:13px}

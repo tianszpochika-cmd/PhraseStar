@@ -8,7 +8,11 @@ import { onShow } from '@dcloudio/uni-app'
 import { mobileApiClient } from '../api/client'
 import { b10UiLocale } from '../platform/b10-foundation'
 import { getUniRuntime, openUniPage } from '../platform/uni-runtime'
+import { afterHold, createSwipe, haptic, openQuickActions } from '../platform/touch'
+import AppIcon from './AppIcon.vue'
 const props = defineProps<{ nextTask?:string; completed?: number | null; remaining?: number | null }>()
+/** True while a question, text or recap fills the page, so home can put everything else away. */
+const emit = defineEmits<{ focus: [active: boolean] }>()
 const session = useSessionStore()
 const owner = session.verifiedSubject ?? ''
 const revision = session.identityRevision
@@ -169,8 +173,20 @@ function launch(kind: StudyKind, item?:number, repeat=false) {
   if (target<0) {state.value.variant=false;state.value.phase='recap'}
   else resumeQuestion(state.value,material.value,kind,target,repeat)
 }
+// A question replaces the overview in place, so a learner who had scrolled down would land in the middle of it.
+watch(()=>[state.value.phase,state.value.kind,state.value.index].join(),()=>{
+  if(!['question','reader','recap'].includes(state.value.phase)) return
+  const page=getUniRuntime() as {pageScrollTo?:(options:{scrollTop:number;duration:number;fail:()=>void})=>void}
+  void nextTick(()=>page.pageScrollTo?.({scrollTop:0,duration:0,fail(){ /* The page left before it could scroll. */ }}))
+})
+// The next step is drawn where the last button was. A quick second tap must not answer or skip it, and a word answer is sent at once.
+const TAP_THROUGH_MS=350
+let shownAt=0
+watch(()=>[state.value.phase,state.value.kind,state.value.index,state.value.variant].join(),()=>{ shownAt=Date.now() },{flush:'sync'})
+const tooSoon=()=>Date.now()-shownAt<TAP_THROUGH_MS
 function choose(value:string) {
-  if(busy.value || !answer.value || answer.value.pending || answer.value.result) return
+  if(tooSoon() || busy.value || !answer.value || answer.value.pending || answer.value.result) return
+  haptic()
   answer.value.selection=value
   if(state.value.kind==='word') void submit()
 }
@@ -179,6 +195,7 @@ async function submit() {
   busy.value=true
   try {
     await sendStudyAnswer(io,state.value,q.value)
+    if(state.value.phase==='feedback') haptic(answer.value?.result?.bucket==='FULL'?'light':'heavy')
     // #ifdef H5
     if (state.value.phase==='feedback' && state.value.kind==='word'){
       await nextTick()
@@ -191,6 +208,7 @@ async function submit() {
   finally { busy.value=false }
 }
 function advance() {
+  if(tooSoon()) return
   if(state.value.kind==='word') launch('grammar',0,grammar.value.answered>0)
   else if (state.value.focus || state.value.index+1>=deck.value.length) state.value.phase='recap'
   else launch(state.value.kind,state.value.index+1)
@@ -210,14 +228,37 @@ function reopen() {
   }
   void load()
 }
+watch(()=>!!material.value && !loadError.value && state.value.phase!=='overview',active=>emit('focus',active),{immediate:true})
+const canAdvance=computed(()=>state.value.phase==='feedback' && !!answer.value?.result && !state.value.variant && (state.value.kind!=='word' || !!material.value?.questions.grammar.length))
+function turnPage(step:number){
+  const next=state.value.paragraph+step
+  if(evidenceAt.value===null && article.value?.blocks[next])state.value.paragraph=next
+}
+const swipe=createSwipe(()=>{
+  if(state.value.phase==='overview' || busy.value)return {}
+  const edge=home
+  if(state.value.phase==='reader')return {edge,left:()=>turnPage(1),right:()=>turnPage(-1)}
+  return canAdvance.value?{edge,left:advance}:{edge}
+})
+/** Press and hold a practice to choose where to go in. */
+function practiceMenu(kind:StudyKind){
+  const list=material.value?.questions[kind]??[]
+  const done=studySummary(state.value,list)
+  openQuickActions([
+    ...(kind==='reading'?[{label:t.value.book,run:reader}]:[]),
+    ...(done.next>=0 && list.length?[{label:done.answered?t.value.resume:t.value.start,run:()=>launch(kind)}]:[]),
+    ...(done.answered?[{label:t.value.retry,run:()=>launch(kind,0,true)}]:[]),
+    ...(done.answered && done.next<0?[{label:t.value.recap,run:()=>launch(kind)}]:[]),
+  ],true)
+}
 watch(()=>session.isAuthenticated,active=>{ if(!active) forgetWorkspace() })
 onShow(followEntry)
 onMounted(load)
-onUnmounted(()=>{ generation++ })
+onUnmounted(()=>{ generation++; emit('focus',false) })
 </script>
 
 <template>
-  <view class="desk" data-study-desk :data-kind="state.kind" :data-step="state.phase">
+  <view class="desk" data-study-desk :data-kind="state.kind" :data-step="state.phase" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
     <view v-if="loadError" role="alert" class="r5-notice care">
       <text>{{ t[loadError] }}</text>
       <button type="button" role="button" tabindex="0" class="r5-control alt" @click="load">{{ t.refresh }}</button>
@@ -226,45 +267,61 @@ onUnmounted(()=>{ generation++ })
     <template v-else-if="state.phase==='overview'">
       <view class="desk-grid">
         <view class="planet">
-          <text class="kicker">{{ t.brand }}　 /　{{ t.tasks }}</text>
+          <text class="kicker">{{ t.tasks }}</text>
           <view class="h2">{{ remaining == null ? ux.recheckDay : nextTask ? ux.required : remaining ? ux.recheckDay : completed ? ux.complete : ux.noDue }}</view>
           <text v-if="remaining===0 && completed===0">{{ ux.nextReview }}</text>
-          <text v-else-if="remaining!=null">{{ ux.remaining }}　{{ remaining }}</text>
-          <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }} →</button>
-        </view>
-        <view class="r5-panel stats">
-          <view class="line"><text class="strong">{{ t.progress }}</text><button type="button" role="button" tabindex="0" class="plain" @click="go('today')">{{ t.tasks }} ↗</button></view>
-          <template v-if="completed!=null && remaining!=null">
-            <text>{{ t.tasks }}　{{ completed }} / {{ completed+remaining }}</text>
-            <view class="meter"><view :style="{width:(completed+remaining ? 100*completed/(completed+remaining) : 0)+'%'}"></view></view>
+          <template v-else-if="completed!=null && remaining!=null">
+            <text>{{ completed }} / {{ completed+remaining }}</text>
+            <view class="meter" aria-hidden="true"><view :style="{width:(completed+remaining ? 100*completed/(completed+remaining) : 0)+'%'}"></view></view>
           </template>
-          <text>{{ ux.extra }} · {{ t.grammar }}　{{ grammar.answered }} / {{ material.questions.grammar.length }}</text>
-          <view class="meter"><view :style="{width:100*grammar.answered/Math.max(1,material.questions.grammar.length)+'%'}"></view></view>
-          <button type="button" role="button" tabindex="0" class="plain" @click="go('report')">{{ ux.report }} ↗</button>
+          <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }}<AppIcon name="arrow" :size="18" /></button>
         </view>
-        <view class="r5-panel list">
-          <view class="r5-notice" data-extra-note>{{ ux.extraRule }}</view>
-          <button type="button" tabindex="0" role="button" v-for="job in pendingItems" :key="questionKey(job.question)" class="r5-choice" data-pending @click="openJob(job)">{{ ux.waiting }} · {{ job.question.stem }} →</button>
-          <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="plain" data-recall @click="showCard">{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
-          <button type="button" role="button" tabindex="0" v-if="material.questions.word.length" class="row" data-word data-first @click="launch('word',0,word.answered>0)">
-            <text class="symbol">◇</text><text>{{ word.answered?ux.original:t.start }} · {{ material.word?.blocks[0]?.text }}</text><text>{{ word.answered ? '✓' : '→' }}</text>
+        <view v-if="pendingItems.length" class="ios-group">
+          <button type="button" tabindex="0" role="button" v-for="job in pendingItems" :key="questionKey(job.question)" class="ios-row" data-pending @click="openJob(job)">
+            <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="21" /></view>
+            <view class="ios-row__copy"><text class="ios-row__title">{{ ux.waiting }}</text><text class="ios-row__desc">{{ job.question.stem }}</text></view><AppIcon name="chev" :size="18" />
           </button>
-          <button type="button" role="button" tabindex="0" v-if="material.questions.grammar.length" class="row" data-grammar @click="launch('grammar')">
-            <text class="symbol">Aa</text><text>{{ t.grammar }}</text><text>{{ grammar.answered }} / {{ material.questions.grammar.length }}　→</text>
-          </button>
-          <text v-else>{{ t.unavailable }}</text>
         </view>
-        <button type="button" role="button" tabindex="0" v-if="article" class="r5-panel book" data-reader @click="reader">
-          <image mode="aspectFill" src="/static/r5/walk.svg" aria-hidden="true" />
-          <view><text class="kicker">{{ t.reading }}　/　{{ article.level }}</text>
-          <text class="strong">{{ article.title }}</text><text>{{ finished ? t.complete : state.paragraph ? ux.continueAt+(state.paragraph+1)+t.of : t.book }}　{{ reading.answered }}/{{ material.questions.reading.length }} →</text></view>
-        </button>
+        <view class="extra">
+          <text class="ios-section">{{ ux.extra }}</text>
+          <view class="ios-group">
+            <button type="button" role="button" tabindex="0" v-if="material.questions.word.length" class="ios-row" data-word data-first @click="afterHold(()=>launch('word',0,word.answered>0))" @longpress="practiceMenu('word')">
+              <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="cards" :size="21" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ material.word?.blocks[0]?.text }}</text><text class="ios-row__desc">{{ word.answered?ux.original:t.start }}</text></view>
+              <AppIcon v-if="word.answered" class="done" name="check" :size="20" :label="t.complete" /><AppIcon v-else name="chev" :size="18" />
+            </button>
+            <button type="button" role="button" tabindex="0" v-if="material.questions.grammar.length" class="ios-row" data-grammar @click="afterHold(()=>launch('grammar'))" @longpress="practiceMenu('grammar')">
+              <view class="ios-tile ios-tile--blue" aria-hidden="true"><AppIcon name="pen" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ t.grammar }}</text></view>
+              <text class="ios-row__value">{{ grammar.answered }} / {{ material.questions.grammar.length }}</text><AppIcon name="chev" :size="18" />
+            </button>
+            <button type="button" role="button" tabindex="0" v-if="article" class="ios-row" data-reader @click="afterHold(reader)" @longpress="practiceMenu('reading')">
+              <image class="thumb" mode="aspectFill" src="/static/r5/walk.svg" aria-hidden="true" />
+              <view class="ios-row__copy"><text class="ios-row__title">{{ article.title }}</text><text class="ios-row__desc">{{ t.reading }} · {{ article.level }} · {{ finished ? t.complete : state.paragraph ? ux.continueAt+(state.paragraph+1)+t.of : t.book }}</text></view>
+              <text class="ios-row__value">{{ reading.answered }} / {{ material.questions.reading.length }}</text><AppIcon name="chev" :size="18" />
+            </button>
+            <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="ios-row" data-recall @click="showCard">
+              <view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="eye" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ ux.card }}</text><text class="ios-row__desc">{{ material.word.blocks[0].text }}</text></view><AppIcon name="chev" :size="18" />
+            </button>
+            <button type="button" role="button" tabindex="0" class="ios-row" @click="go('report')">
+              <view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="chart" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ ux.report }}</text></view><AppIcon name="chev" :size="18" />
+            </button>
+          </view>
+          <text v-if="!material.questions.grammar.length" class="foot">{{ t.unavailable }}</text>
+          <text class="foot" data-extra-note>{{ ux.extraRule }}</text>
+        </view>
       </view>
     </template>
     <template v-else>
       <view class="line toolbar">
-        <button type="button" role="button" tabindex="0" class="plain" :disabled="busy" @click="home">← {{ t.overview }}</button>
-        <button type="button" role="button" tabindex="0" class="r5-control alt" :disabled="busy" @click="go('today')">{{ t.today }} ↗</button>
+        <button type="button" role="button" tabindex="0" class="plain ios-round" :aria-label="t.overview" :disabled="busy" @click="home"><AppIcon name="back" :size="22" /></button>
+        <view v-if="state.phase==='question' || state.phase==='feedback' || state.phase==='uncertain'" class="steps" role="img" :aria-label="(state.index+1)+' / '+deck.length">
+          <view v-for="(_,i) in deck" :key="i" class="step" :class="{on:i<=state.index}"></view>
+        </view>
+        <text v-else class="ios-nav-title">{{ state.phase==='reader' ? article?.title : state.phase==='recap' ? t.recap : heading }}</text>
+        <button type="button" role="button" tabindex="0" class="plain ios-round" :aria-label="t.today" :disabled="busy" @click="go('today')"><AppIcon name="calendar" :size="20" /></button>
       </view>
       <view v-if="state.phase==='card' && material.word" class="r5-panel body" data-word-card>
         <text class="word">{{ material.word.blocks[0].text }}</text>
@@ -279,10 +336,12 @@ onUnmounted(()=>{ generation++ })
       <view v-else-if="state.phase==='reader' && article && block" class="r5-panel spread">
         <image mode="aspectFill" class="illustration" :src="shownParagraph ? '/static/r5/dusk.svg' : '/static/r5/walk.svg'" aria-hidden="true" />
         <view class="body">
-          <view class="line"><text class="strong">{{ article.title }}</text><text>{{ shownParagraph+1 }} / {{ article.blocks.length }}</text></view>
-          <view class="r5-controls">
-            <button type="button" role="button" tabindex="0" class="plain" :aria-pressed="state.large" @click="state.large=!state.large">{{ state.large?t.normal:t.larger }}</button>
-            <button type="button" role="button" tabindex="0" v-if="block.translation" class="plain" :aria-pressed="state.translate" @click="state.translate=!state.translate">{{ state.translate?t.original:t.translation }}</button>
+          <view class="line">
+            <view class="dots" role="img" :aria-label="(shownParagraph+1)+' / '+article.blocks.length"><view v-for="(_,i) in article.blocks" :key="i" class="dot" :class="{on:i===shownParagraph}"></view></view>
+            <view class="tools">
+              <button type="button" role="button" tabindex="0" class="tool" :aria-pressed="state.large" @click="state.large=!state.large"><AppIcon name="textsize" :size="20" />{{ state.large?t.normal:t.larger }}</button>
+              <button type="button" role="button" tabindex="0" v-if="block.translation" class="tool" :aria-pressed="state.translate" @click="state.translate=!state.translate"><AppIcon name="translate" :size="20" />{{ state.translate?t.original:t.translation }}</button>
+            </view>
           </view>
           <view v-if="returnQuestion!==undefined" class="r5-notice" data-evidence>
             <text>{{ evidenceAt===null ? ux.noProof : ux.proof+' · '+(shownParagraph+1)+' / '+article.blocks.length }}</text>
@@ -291,29 +350,32 @@ onUnmounted(()=>{ generation++ })
           <view class="passage" :class="{large:state.large, evidence:evidenceAt!==null}" :data-block="shownParagraph+1" aria-live="polite">
             <text class="para" lang="en">{{ block.text }}</text><text class="para" v-if="state.translate">{{ block.translation }}</text>
           </view>
-          <button type="button" role="button" tabindex="0" v-if="block.translation || phrases.length" class="r5-choice" :aria-expanded="state.gloss" @click="state.gloss=!state.gloss">{{ t.meaning }} {{ state.gloss?'−':'+' }}</button>
+          <button type="button" role="button" tabindex="0" v-if="block.translation || phrases.length" class="r5-choice" :aria-expanded="state.gloss" @click="state.gloss=!state.gloss">{{ t.meaning }}<AppIcon class="fold" :class="{open:state.gloss}" name="down" :size="18" /></button>
           <view v-if="state.gloss && (block.translation || phrases.length)" class="r5-notice">
             <view v-for="pair in phrases" :key="pair.phrase"><text lang="en">{{ pair.phrase }}</text>　·　{{ pair.meaning }}</view>
             <text v-if="!phrases.length">{{ block.text }}　·　{{ block.translation }}</text>
           </view>
           <view class="r5-controls">
             <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph>0" class="r5-control alt" @click="state.paragraph--">{{ t.prevBlock }}</button>
-            <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph+1<article.blocks.length" class="r5-control" @click="state.paragraph++">{{ t.nextBlock }} →</button>
-            <button type="button" role="button" tabindex="0" v-else-if="returnQuestion===undefined && material.questions.reading.length" class="r5-control" @click="checkReading">{{ finished?t.done:t.quiz }} →</button>
+            <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph+1<article.blocks.length" class="r5-control" @click="state.paragraph++">{{ t.nextBlock }}<AppIcon name="arrow" :size="18" /></button>
+            <button type="button" role="button" tabindex="0" v-else-if="returnQuestion===undefined && material.questions.reading.length" class="r5-control" @click="checkReading">{{ finished?t.done:t.quiz }}<AppIcon name="arrow" :size="18" /></button>
           </view>
         </view>
       </view>
       <view v-else-if="state.phase==='recap'" class="r5-panel body">
-        <view class="summary"><text class="h2">{{ t.recap }}</text><text>{{ t.answered }}　{{ progress.answered }}/{{ deck.length }}　　 {{ t.correct }}　{{ progress.correct }}/{{ deck.length }}</text></view>
+        <view class="summary">
+          <view><text class="h2">{{ progress.answered }}/{{ deck.length }}</text><text>{{ t.answered }}</text></view>
+          <view><text class="h2">{{ progress.correct }}/{{ deck.length }}</text><text>{{ t.correct }}</text></view>
+        </view>
         <text>{{ ux.history }} {{ ux.extraRule }}</text>
-        <button type="button" tabindex="0" role="button" v-if="nextTask" class="r5-control" data-resume-today @click="doToday">{{ ux.todayGo }} · {{ ux.remaining }} {{ remaining }} →</button>
+        <button type="button" tabindex="0" role="button" v-if="nextTask" class="r5-control" data-resume-today @click="doToday">{{ ux.todayGo }} · {{ ux.remaining }} {{ remaining }}<AppIcon name="arrow" :size="18" /></button>
         <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="plain" @click="showCard">{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
         <button type="button" role="button" tabindex="0" v-for="(question,i) in deck" :key="questionKey(question)" class="row" :data-replay="i" @click="review(i)">
           <text class="symbol">{{ i+1 }}</text><text>{{ question.stem }}</text>
-          <text>{{ state.answers[questionKey(question)]?.first?.bucket==='FULL' ? '✓' : '↻' }} {{ t.retry }}</text>
+          <AppIcon :class="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'done' : 'redo'" :name="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'check' : 'refresh'" :size="20" :label="t.retry" />
         </button>
         <view class="r5-controls">
-          <button type="button" role="button" tabindex="0" class="r5-control" @click="go('report')">{{ ux.report }} ↗</button>
+          <button type="button" role="button" tabindex="0" class="r5-control" @click="go('report')">{{ ux.report }}</button>
           <button type="button" role="button" tabindex="0" v-if="article" class="r5-control alt" @click="reader">{{ t.book }}</button>
         </view>
       </view>
@@ -322,7 +384,7 @@ onUnmounted(()=>{ generation++ })
         <button type="button" role="button" tabindex="0" class="r5-control" @click="state.phase='question'">{{ t.resume }}</button>
       </view>
       <template v-else-if="q && answer">
-        <view class="line"><text class="h2">{{ heading }}</text><text>{{ state.index+1 }} / {{ deck.length }}</text></view>
+        <view class="line"><text class="h2">{{ heading }}</text></view>
         <view class="r5-panel spread" :class="{compact:state.kind!=='word'}">
           <image mode="aspectFill" v-if="state.kind==='word'" class="illustration" src="/static/r5/walk.svg" aria-hidden="true" />
           <view class="body">
@@ -338,12 +400,12 @@ onUnmounted(()=>{ generation++ })
             <view class="picks" :class="{pair:q.options.length===2}">
               <button type="button" role="button" tabindex="0" v-for="(option,i) in q.options" :key="option.key" class="r5-choice" :data-option="i"
                 :aria-pressed="option.key===answer.selection" :disabled="busy || !!answer.pending || !!answer.result" @click="choose(option.key)">
-                <text>{{ String.fromCharCode(65+i) }}</text>{{ option.text }}
+                <text class="letter">{{ String.fromCharCode(65+i) }}</text><text>{{ option.text }}</text>
               </button>
             </view>
             <view v-if="state.phase==='feedback' && answer.result" data-verdict class="r5-notice" :class="answer.result.bucket==='FULL'?'good':'care'" role="status">
               <text v-if="state.kind==='word'">{{ ux.chosen }} · {{ q.options.find(o=>o.key===answer?.result?.option)?.text }}　</text>
-              <text class="strong">{{ answer.result.bucket==='FULL' ? '✓ '+t.right : '↻ '+t.wrong }}</text>
+              <text class="strong"><AppIcon :name="answer.result.bucket==='FULL' ? 'check' : 'refresh'" :size="20" />{{ answer.result.bucket==='FULL' ? t.right : t.wrong }}</text>
               <view v-if="feedback" data-choice-feedback>
                 <view>{{ ux.chosen }} · {{ feedback.chosen }}</view>
                 <view>{{ ux.example }} · {{ feedback.sentence }}</view>
@@ -359,19 +421,19 @@ onUnmounted(()=>{ generation++ })
               <button type="button" role="button" tabindex="0" v-else class="r5-control" :disabled="busy" @click="reopen">{{ t.refresh }}</button>
             </view>
             <view v-else class="r5-controls">
-              <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="plain" @click="answer.hint=!answer.hint">{{ answer.hint?t.hideHint:t.hint }}</button>
-              <button type="button" role="button" tabindex="0" class="plain" :disabled="busy" @click="state.phase='pause'">{{ t.retryLater }}</button>
+              <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="tool" @click="answer.hint=!answer.hint"><AppIcon name="bulb" :size="19" />{{ answer.hint?t.hideHint:t.hint }}</button>
+              <button type="button" role="button" tabindex="0" class="tool" :disabled="busy" @click="state.phase='pause'"><AppIcon name="clock" :size="19" />{{ t.retryLater }}</button>
               <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="r5-control" :disabled="busy || !answer.selection" @click="submit">{{ busy?t.submitting:t.submit }}</button>
               <view v-if="answer.hint || state.kind==='word'" class="r5-notice">{{ busy?t.submitting:hint }}</view>
             </view>
             <view class="r5-controls" :class="{'word-actions':state.kind==='word' && !!answer.result}">
-              <button type="button" role="button" tabindex="0" v-if="state.kind==='reading'" class="plain" :disabled="busy" @click="proof">{{ t.proof }}</button>
+              <button type="button" role="button" tabindex="0" v-if="state.kind==='reading'" class="tool" :disabled="busy" @click="proof"><AppIcon name="search" :size="19" />{{ t.proof }}</button>
               <template v-if="answer.result">
                 <button type="button" tabindex="0" role="button" v-if="!state.variant && q.guide?.variant" class="r5-control" data-variant @click="extra">{{ ux.similar }}</button>
                 <button type="button" tabindex="0" role="button" v-if="state.variant" class="plain" @click="source">{{ ux.returnSource }}</button>
                 <button type="button" role="button" tabindex="0" class="r5-control alt" @click="review(state.index)">{{ state.kind==='word'?t.retry:ux.original }}</button>
-                <button type="button" role="button" tabindex="0" v-if="state.kind==='word' && material.questions.grammar.length" class="r5-control" @click="advance">{{ t.drill }} →</button>
-                <button type="button" role="button" tabindex="0" v-else-if="state.kind!=='word' && !state.variant" class="r5-control" @click="advance">{{ state.focus?t.revisit:state.index+1===deck.length?t.done:t.next }} →</button>
+                <button type="button" role="button" tabindex="0" v-if="state.kind==='word' && material.questions.grammar.length" class="r5-control" @click="advance">{{ t.drill }}<AppIcon name="arrow" :size="18" /></button>
+                <button type="button" role="button" tabindex="0" v-else-if="state.kind!=='word' && !state.variant" class="r5-control" @click="advance">{{ state.focus?t.revisit:state.index+1===deck.length?t.done:t.next }}<AppIcon name="arrow" :size="18" /></button>
               </template>
             </view>
           </view>
@@ -381,95 +443,101 @@ onUnmounted(()=>{ generation++ })
   </view>
 </template>
 <style scoped>
-.desk .evidence { padding:14px; background:var(--r5-care-bg); color:var(--r5-care); border-inline-start:4px solid var(--r5-care); border-radius:12px; }
-.desk [data-evidence] { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-.desk [data-extra-note] { font-size:14px; }
-.desk [data-choice-feedback] p { margin:5px 0; }
+.desk { width: 100%; min-width: 0; margin: 0 auto 18px; color: var(--yx-text-primary); font-size: 16px; line-height: 1.55; text-align: left; letter-spacing: normal; }
+.desk button::after { border: none; }
+.desk button:focus-visible { outline: 3px solid var(--r5-focus); outline-offset: 3px; }
+.desk .desk-grid { display: grid; gap: 18px; }
+.desk .extra .ios-section { margin-top: 4px; }
+.desk .foot { display: block; margin: 8px 4px 0; color: var(--yx-text-secondary); font-size: 12px; line-height: 18px; }
 
-.desk { color:var(--r5-ink); min-width:0; width:100%; margin:0 auto 18px; font-size:16px; text-align:left; line-height:1.55; letter-spacing:normal; }
-.desk .desk-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:18px; }
-.desk .planet,.desk .summary { box-sizing:border-box; display:grid; justify-items:start; align-content:center; gap:16px; background:var(--r5-purple) url('/static/r5/planet.svg') center / cover no-repeat; border-radius:var(--r5-radius); padding:clamp(24px,3vw,46px); color:var(--r5-inverse); }
-.desk .planet { min-height:272px; }
-.desk .planet .r5-control { background:var(--r5-inverse); color:var(--r5-purple); }
-.desk .h2,.desk h2 { font-weight:750; line-height:1.3; font-size:clamp(24px,2.4vw,38px); color:inherit; margin:10px 0; }
-.desk .strong,.desk strong { font-weight:700; font-size:1.17em; line-height:1.55; }
-.desk .stats,.desk .list,.desk .body { display:grid; align-content:center; gap:16px; }
-.desk .stats { justify-items:stretch; }
-.desk .meter { height:10px; overflow:hidden; border-radius:10px; background:var(--r5-tint); }
-.desk .meter>view,.desk .meter>div { height:100%; background:var(--r5-accent); border-radius:inherit; }
-.desk .line,.desk .row { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; }
-.desk .plain,.desk .row,.desk .book { border:0; min-height:44px; color:var(--r5-accent); font-weight:650; font-size:15px; margin:0; cursor:pointer; line-height:1.55; text-align:left; }
-.desk .plain { background:none; padding:8px 4px; }
-.desk .row { background:var(--r5-canvas); padding:14px; border-radius:16px; width:100%; box-sizing:border-box; }
-.desk .symbol { display:inline-grid; place-items:center; background:var(--r5-tint); color:var(--r5-accent); width:40px; height:40px; border-radius:12px; }
-.desk .row>*:nth-child(2) { flex:1; color:var(--r5-ink); }
-.desk .book { display:flex; gap:16px; align-items:center; padding:16px; }
-.desk .book img,.desk .book image { width:42%; min-height:138px; object-fit:cover; border-radius:16px; flex-shrink:0; }
-.desk .book strong,.desk .book .strong { color:var(--r5-ink); display:block; margin:10px 0; font-size:22px; }
-.desk .toolbar { margin-bottom:14px; }
-.desk .spread { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr); gap:var(--r5-gap); margin-top:15px; }
-.desk .compact { display:block; max-width:880px; margin:24px auto; }
-.desk .illustration { width:100%; height:100%; min-height:420px; border-radius:20px; object-fit:cover; }
-.desk .word { font-size:clamp(38px,5vw,64px); line-height:1.22; }
-.desk .body { min-width:0; padding:clamp(12px,2vw,30px); }
-.desk .question { font-size:clamp(20px,1.8vw,28px); }
-.desk .picks { display:grid; gap:12px; margin:6px 0; }
-.desk .pair { grid-template-columns:1fr 1fr; }
-.desk .r5-choice { justify-content:flex-start; min-height:60px; width:100%; margin:0; line-height:1.45; }
-.desk .r5-choice:disabled[aria-pressed=true] { opacity:1; }
-.desk .kicker { font-weight:650; font-size:15px; color:var(--r5-accent); }
-.desk .planet .kicker { color:inherit; }
-.desk .passage { font-size:22px; line-height:1.75; }
-.desk .large { font-size:29px; }
-.desk p,.desk .para { display:block; margin:12px 0; line-height:1.65; color:inherit; }
-.desk button::after { border:none; }
-.desk button:focus-visible { outline:3px solid var(--r5-focus); outline-offset:3px; }
-@media(max-width:980px){
- .desk .desk-grid,.desk .spread,.desk .pair { grid-template-columns:1fr; }
- .desk .illustration { height:185px; min-height:0; }
- .desk .desk-grid { gap:14px; }
- .desk .body { padding:0; }
- .desk .book img,.desk .book image { min-height:92px; height:92px; width:34%; }
- .desk .stats { gap:10px; }
- .desk .planet { min-height:210px; background-position:60% center; gap:12px; }
- .desk .r5-control { min-height:46px; }
- .desk .r5-choice { min-height:56px; }
- .desk .list { padding:12px; gap:8px; }
- .desk .line { gap:8px; }
- .desk .summary { background:var(--r5-night); }
-}
-.desk .r5-panel { --r5-gap:18px; }
-.desk .r5-control,.desk .r5-choice { font-size:16px; margin:0; padding:12px 18px; }
-.desk .r5-control { color:var(--r5-inverse); background:var(--r5-purple); }
-.desk .alt { color:var(--r5-accent); background:var(--r5-tint); }
-.desk .book image { height:134px; }
-.desk .planet { background-image:url('/static/r5/planet.svg'); }
-@media(max-width:700px){
- .desk[data-kind=word][data-step=question],.desk[data-kind=word][data-step=feedback] { border-radius:22px; padding:14px; box-sizing:border-box; background:var(--r5-night) url('/static/r5/today.svg') top center / 100% auto no-repeat; }
- .desk[data-kind=word] .toolbar .plain,.desk[data-kind=word] .line>.h2,.desk[data-kind=word][data-step=question]>.line,.desk[data-kind=word][data-step=feedback]>.line { color:var(--r5-inverse); }
- .desk[data-kind=word] .illustration { display:none; }
- .desk .word { font-size:38px; }
- .desk .book image { height:92px; }
-}
-</style>
+/* Today's card */
+.desk .planet { display: grid; box-sizing: border-box; min-height: 214px; align-content: center; justify-items: start; gap: 10px; padding: 24px; border-radius: 26px; background: #5937d1 url('/static/r5/planet.svg') 62% center / cover no-repeat; box-shadow: var(--ios-float); color: #fff; }
+.desk .planet .kicker { color: #fff; opacity: .85; font-size: 14px; }
+.desk .planet .h2 { max-width: 68%; margin: 0; font-size: 25px; }
+.desk .planet .r5-control { margin-top: 6px; background: #fff; box-shadow: 0 8px 20px -10px rgba(20, 8, 70, .6); color: #5937d1; }
+.desk .meter { width: 150px; height: 6px; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, .28); }
+.desk .meter > view { height: 100%; border-radius: inherit; background: #fff; }
+.desk .thumb { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; }
+.desk .ios-row > .app-icon.done { color: var(--yx-success); opacity: 1; }
 
-<style scoped>
-.desk[data-kind=word][data-step=feedback] .body { padding-bottom:104px; }
+/* Shared text */
+.desk .h2 { display: block; margin: 4px 0; font-size: 24px; line-height: 1.3; font-weight: 750; color: inherit; }
+.desk .strong { font-size: 1.12em; line-height: 1.5; font-weight: 700; }
+.desk .kicker { color: var(--ios-accent); font-size: 14px; font-weight: 650; }
+.desk .para { display: block; margin: 10px 0; color: inherit; line-height: 1.65; }
+/* The page margin lies outside the desk. This strip lets a swipe that starts at the very edge reach it. */
+.desk:not([data-step="overview"])::before { content: ""; position: fixed; z-index: 1; top: 0; bottom: 0; left: 0; width: 18px; }
+.desk .line { display: flex; margin-bottom: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+
+/* Bar while studying: it stays put, content passes under it. */
+.desk .toolbar { position: sticky; z-index: 910; top: calc(env(safe-area-inset-top, 0px) + 4px); flex-wrap: nowrap; margin-bottom: 16px; }
+.desk .steps { display: flex; flex: 1 1 auto; gap: 5px; max-width: 220px; }
+.desk .step { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--ios-line); transition: background-color .3s; }
+.desk .step.on { background: var(--ios-accent); }
+
+/* Cards and controls */
+.desk .r5-panel { padding: 20px; border-radius: 26px; }
+.desk .body { display: grid; min-width: 0; align-content: center; gap: 16px; }
+.desk .r5-control, .desk .r5-choice { margin: 0; font-size: 16px; }
+.desk .r5-control { gap: 8px; min-height: 50px; padding: 12px 22px; border: 0; background: var(--ios-accent-fill); color: var(--ios-on-accent); }
+.desk .r5-control.alt { background: var(--ios-fill); color: var(--ios-accent); }
+.desk .r5-controls { gap: 10px; }
+.desk .r5-controls > .r5-control { flex: 1 1 130px; }
+.desk .r5-choice { justify-content: flex-start; width: 100%; min-height: 58px; padding: 12px 16px; border: 1px solid var(--ios-line); border-radius: 18px; background: var(--ios-card); box-shadow: none; color: var(--yx-text-primary); line-height: 1.45; text-align: left; }
+.desk .r5-choice[aria-pressed="true"] { border-color: var(--ios-accent); background: var(--ios-fill); box-shadow: inset 0 0 0 1px var(--ios-accent); color: var(--yx-text-primary); }
+.desk .r5-choice[disabled] { opacity: .62; }
+.desk .r5-choice[disabled][aria-pressed="true"] { opacity: 1; }
+.desk .letter { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ios-fill); color: var(--ios-accent); font-size: 14px; font-weight: 700; }
+.desk .r5-choice[aria-pressed="true"] .letter { background: var(--ios-accent-fill); color: var(--ios-on-accent); }
+.desk .picks { display: grid; gap: 10px; }
+.desk .plain:not(.ios-round), .desk .tool { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 8px 10px; border: 0; border-radius: 14px; background: none; color: var(--ios-accent); font-size: 15px; line-height: 1.5; font-weight: 600; }
+.desk .tool[aria-pressed="true"] { background: var(--ios-fill); }
+.desk .tools { display: flex; gap: 6px; }
+.desk .fold { margin-left: auto; color: var(--yx-text-secondary); transition: transform .25s; }
+.desk .fold.open { transform: rotate(180deg); }
+.desk .r5-notice { border-radius: 18px; }
+.desk .r5-notice .strong { display: flex; align-items: center; gap: 6px; }
+.desk [data-choice-feedback] > view { margin: 5px 0; }
+.desk [data-evidence] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* Word, question and reading */
+.desk .word { font-size: 40px; line-height: 1.2; letter-spacing: -.5px; }
+.desk .question { font-size: 20px; }
+.desk .illustration { width: 100%; height: 170px; border-radius: 20px; }
+.desk .spread { display: grid; gap: 18px; }
+.desk .passage { font-size: 20px; line-height: 1.75; }
+.desk .passage.large { font-size: 27px; }
+.desk .evidence { padding: 14px; border-inline-start: 4px solid var(--r5-care); border-radius: 14px; background: var(--r5-care-bg); color: var(--r5-care); }
+.desk .dots { display: flex; gap: 7px; }
+.desk .dot { width: 7px; height: 7px; border-radius: 7px; background: var(--ios-line); transition: width .25s, background-color .25s; }
+.desk .dot.on { width: 20px; background: var(--ios-accent); }
+
+/* Recap */
+.desk .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; }
+.desk .summary > view { display: grid; padding: 14px 8px; border-radius: 18px; background: var(--ios-fill); color: var(--yx-text-secondary); font-size: 13px; }
+.desk .summary .h2 { margin: 0; color: var(--yx-text-primary); }
+.desk .row { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0; padding: 12px 14px; border: 0; border-radius: 18px; background: var(--ios-fill); color: var(--yx-text-primary); font-size: 15px; line-height: 1.5; text-align: left; }
+.desk .row > *:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.desk .symbol { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ios-card); color: var(--ios-accent); font-size: 14px; font-weight: 700; }
+.desk .done { color: var(--yx-success); }
+.desk .redo { color: var(--ios-accent); }
+
+/* The next step after a word stays within thumb reach. */
+.desk[data-kind=word][data-step=feedback] .body { padding-bottom: 72px; }
 .desk .word-actions {
-  position:fixed; left:50%; transform:translateX(-50%); width:min(520px,calc(100vw - 24px));
-  z-index:90; bottom:calc(max(58px,var(--window-bottom,0px)) + env(safe-area-inset-bottom,0px) + 8px);
-  display:grid; grid-template-columns:1fr 1.2fr; gap:8px; padding:8px; box-sizing:border-box;
-  border:1px solid var(--r5-line); border-radius:22px; background:var(--r5-paper); box-shadow:var(--r5-lift);
+  position: fixed; z-index: 90; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); left: 16px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; max-width: 520px; margin: 0 auto; padding: 8px; box-sizing: border-box;
+  border: 1px solid var(--ios-edge); border-radius: 33px; background: var(--ios-sheet); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
 }
-.desk .word-actions .r5-control { width:100%; min-width:0; padding:12px 4px; min-height:50px; font-size:15px; }
-</style>
+.desk .word-actions .r5-control { width: 100%; min-width: 0; padding: 12px 8px; }
+.desk[data-kind=word][data-step=feedback] .illustration, .desk[data-kind=word][data-step=feedback] .picks { display: none; }
+.desk[data-kind=word][data-step=feedback] .word { font-size: 32px; }
 
-<style scoped>
-@media(max-width:700px) {
-  .desk[data-kind=word][data-step=feedback] .picks { display:none; }
-  .desk[data-kind=word][data-step=feedback] .body { gap:10px; }
-  .desk[data-kind=word][data-step=feedback] .word { font-size:30px; }
-  .desk[data-kind=word][data-step=feedback] .question { font-size:17px; }
-  .desk[data-kind=word][data-step=feedback] .para { margin:4px 0; }
+@media (min-width: 768px) {
+  .desk .desk-grid { grid-template-columns: 1.3fr 1fr; align-items: start; }
+  .desk .planet { min-height: 272px; padding: 36px; }
+  .desk .spread:not(.compact) { grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr); }
+  .desk .illustration { height: 100%; min-height: 420px; }
+  .desk .compact { max-width: 760px; margin: 0 auto; }
+  .desk .r5-controls > .r5-control { flex: 0 1 auto; }
 }
 </style>

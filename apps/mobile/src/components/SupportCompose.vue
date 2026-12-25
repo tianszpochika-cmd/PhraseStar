@@ -62,6 +62,6 @@ async function submit(): Promise<void> {
 .st-label { color: var(--v2-ink); font-weight: 600; }
 .st-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-ink); background: var(--v2-card); font-size: 15px; }
 .st-input { box-sizing: border-box; width: 100%; height: 132px; padding: 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-ink); background: var(--v2-card); font-size: 16px; line-height: 1.5; }
-.st-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--v2-brand); border-radius: 14px; color: var(--v2-inverse); background: var(--v2-brand); font: inherit; font-size: 15px; font-weight: 700; }
+.st-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--v2-brand); border-radius: 14px; color:var(--ios-on-accent); background:var(--ios-accent-fill); font: inherit; font-size: 15px; font-weight: 700; }
 .st-button[disabled] { opacity: .55; }
 </style>

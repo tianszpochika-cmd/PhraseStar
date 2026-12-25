@@ -812,13 +812,15 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
     catch (error) { if (!stillCurrent(owner) || practice.value !== selectedPractice) return; const info = b10ErrorInfo(error, '提交结算失败，未伪造报告。'); practiceStatus.value = info.kind; practiceMessage.value = info.message; persist() }
   }
 
-  async function loadMistakes(): Promise<void> {
+  /** `quiet` keeps the page as it is while reading and after a dropped connection, and then returns false. */
+  async function loadMistakes(quiet = false): Promise<boolean> {
     const owner = scope()
-    if (!owner) { reset(); status.value = 'forbidden'; return }
-    status.value = 'loading'; message.value = null
+    if (!owner) { reset(); status.value = 'forbidden'; return true }
+    const keep = quiet && (status.value === 'ready' || status.value === 'empty')
+    if (!keep) { status.value = 'loading'; message.value = null }
     try {
       const remote = await b10LearningApi.listMistakeBook(context())
-      if (!stillCurrent(owner)) return
+      if (!stillCurrent(owner)) return true
       mistakes.value = remote.items
       attemptCount.value = remote.attemptCount
       emptyStatus.value = remote.emptyStatus
@@ -829,7 +831,8 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
       status.value = mistakes.value.length ? 'ready' : 'empty'
       persist()
     }
-    catch (error) { if (!stillCurrent(owner)) return; const info = b10ErrorInfo(error, '错题服务暂时不可用。'); status.value = info.kind; message.value = info.message; persist() }
+    catch (error) { if (!stillCurrent(owner)) return true; const info = b10ErrorInfo(error, '错题服务暂时不可用。'); if (keep && info.kind !== 'forbidden') return false; status.value = info.kind; message.value = info.message; persist() }
+    return true
   }
 
   async function startMistakeRetry(mistakeId: number): Promise<void> {
@@ -840,12 +843,14 @@ export const useB10LearningStore = defineStore('mobile-b10-learning', () => {
     catch (error) { if (!stillCurrent(owner)) return; const info = b10ErrorInfo(error, '错题订正暂时不可用。'); status.value = info.kind; message.value = info.message }
   }
 
-  async function loadReport(period: 'daily' | 'weekly' = 'daily'): Promise<void> {
+  async function loadReport(period: 'daily' | 'weekly' = 'daily', quiet = false): Promise<boolean> {
     const owner = scope()
-    if (!owner) { reset(); reportStatus.value = 'forbidden'; return }
-    reportStatus.value = 'loading'
-    try { const remote = await b10LearningApi.readReport(context(), period); if (!stillCurrent(owner)) return; report.value = remote; reportStatus.value = report.value.status === 'FAILED' ? 'error' : report.value.status === 'GENERATING' ? 'loading' : 'ready'; persist() }
-    catch (error) { if (!stillCurrent(owner)) return; const info = b10ErrorInfo(error, '报告暂时不可用。'); reportStatus.value = info.kind; message.value = info.message; persist() }
+    if (!owner) { reset(); reportStatus.value = 'forbidden'; return true }
+    const keep = quiet && reportStatus.value === 'ready'
+    if (!keep) reportStatus.value = 'loading'
+    try { const remote = await b10LearningApi.readReport(context(), period); if (!stillCurrent(owner)) return true; report.value = remote; reportStatus.value = report.value.status === 'FAILED' ? 'error' : report.value.status === 'GENERATING' ? 'loading' : 'ready'; persist() }
+    catch (error) { if (!stillCurrent(owner)) return true; const info = b10ErrorInfo(error, '报告暂时不可用。'); if (keep && info.kind !== 'forbidden') return false; reportStatus.value = info.kind; message.value = info.message; persist() }
+    return true
   }
 
   return { restored, status, message, batch, currentIndex, queuedReviews, practice, answers, answerResults, mistakes, attemptCount, emptyStatus, emptyCopy, projectionVersion, remediationId, report, reportStatus, practiceStatus, practiceMessage, srsQueueCount, currentCard, currentExercise, restore, persist, loadSrs, loadCurrentFront, revealCard, rateCard, syncSrs, loadPractice, rememberReadingPractice, forgetReadingPractice, abandonReadingPracticeRead, readingPracticeEntryOpen, readingPracticeVisible, loadReadingPractice, submitAnswer, saveCheckpoint, completePractice, loadMistakes, startMistakeRetry, loadReport }

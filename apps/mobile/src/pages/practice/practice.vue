@@ -11,7 +11,6 @@ import { openUniPage } from '../../platform/uni-runtime'
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
 const themeClass = computed(() => `b10-theme--${b10ThemeMode.value}`)
 const hub = '/static/figma-practice-core/practice-hub-167-4008'
-const glowIcon = `${hub}/aec7d4b8-83b2-40af-ae6b-5f21e1a51dd5.svg`
 const chevronIcon = `${hub}/e95a8a4c-d6d2-4e79-a269-7bccb93b11c5.svg`
 
 const skills = [
@@ -41,7 +40,6 @@ onShow(async () => { await ensureMobilePageAccess('/pages/practice/practice') })
 
 <template>
   <view class="yx-page practice-hub" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="theme">
-    <view class="practice-glow" aria-hidden="true"><image class="practice-glow__img" :src="glowIcon" mode="aspectFit" /></view>
     <view class="practice-shell">
       <MobilePageHeader page="practice" kicker="" :title="mobileT('pages.practice.short')" />
       <view class="practice-skills">
@@ -89,11 +87,6 @@ onShow(async () => { await ensureMobilePageAccess('/pages/practice/practice') })
 <style scoped lang="scss">
 .practice-hub.yx-page { position: relative; overflow-x: clip; padding-inline: 24px; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
 .practice-shell { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; }
-.practice-glow { position: absolute; left: 150px; top: -140px; width: 360px; height: 300px; pointer-events: none; }
-.practice-glow__img { position: absolute; inset: -30% -25%; width: 150%; height: 160%; }
-.practice-hub[data-motion="reduced"] .practice-glow,
-.practice-hub[data-motion="off"] .practice-glow,
-.practice-hub[data-resolved-theme="high-contrast"] .practice-glow { display: none; }
 .practice-skills { display: flex; justify-content: space-between; gap: 8px; width: 100%; overflow-x: clip; }
 .practice-hub.yx-page button.practice-skill { display: flex; flex: 1 1 44px; flex-direction: column; align-items: center; gap: 8px; width: auto; min-width: 44px; max-width: 72px; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--yx-text-primary); font: inherit; line-height: 1.3; white-space: normal; }
 .practice-hub.yx-page button.practice-skill[aria-disabled="true"] { opacity: 0.65; }

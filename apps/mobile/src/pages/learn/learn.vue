@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import StudyEntry from '../../components/StudyEntry.vue';
+import PageGestures from '../../components/PageGestures.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -32,19 +34,12 @@ import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { b10ThemeMode } from '../../platform/b10-foundation'
 import { consumePendingNavigationQuery, openUniPage } from '../../platform/uni-runtime'
+import { hideKeyboard } from '../../platform/touch'
 import { useSessionStore } from '../../stores/session'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useB18LearningStore } from '../../stores/b18-learning'
 
-const shelfGlow = '/static/figma-learn-shelf-167-1933/imgGlow.svg'
-const shelfBook = '/static/figma-learn-shelf-167-1933/imgIconBook.svg'
-const shelfChevron = '/static/figma-learn-shelf-167-1933/imgWeightRegular.svg'
-const practiceBasicIcon = '/static/figma-learn-shelf-167-1933/imgFeatIconSolarAll.svg'
-const practiceReadingIcon = '/static/figma-learn-shelf-167-1933/imgFeatIconSolarBook.svg'
-const practiceGrammarIcon = '/static/figma-learn-shelf-167-1933/imgFeatIconSolarGrammar.svg'
-const detailGlow = '/static/figma-learn-detail-167-2065/imgGlow.svg'
 const detailBook = '/static/figma-learn-detail-167-2065/imgIconBook.svg'
-const unitBook = '/static/figma-learn-detail-167-2065/imgIconBook1.svg'
 
 const session = useSessionStore()
 const store = useLearnerContentStore()
@@ -134,7 +129,6 @@ const shelfKind = computed((): LearnShelfKind => classifyLearnShelf({
   accessibleCount: publishedContent.value.length,
   matchCount: visibleContent.value.length,
 }))
-const featured = computed(() => (shelfKind.value === 'results' ? visibleContent.value[0] ?? null : null))
 const releaseNote = computed(() => shelfNote(publishedContent.value))
 const showResultCount = computed(() => Boolean(courseQuery.value.trim()) && (shelfKind.value === 'results' || shelfKind.value === 'no-matches'))
 const units = computed(() => content.value ? learnerUnits(content.value.items) : [])
@@ -203,6 +197,16 @@ async function loadShelf(): Promise<void> {
   }
   catalog.value = remote?.content ?? []
   catalogPhase.value = 'ready'
+}
+/** Keeps the list on screen while it refreshes. */
+async function pullPage(): Promise<boolean> {
+  if (catalogPhase.value !== 'ready' || !currentOwner()) { await syncPage(); return true }
+  const owner = currentOwner()
+  const refreshed = await store.refreshHome()
+  if (owner !== currentOwner() || !onLearnRoute()) return true
+  if (store.homeStatus === 'ready' || store.homeStatus === 'empty') catalog.value = store.home?.content ?? []
+  else await loadShelf()
+  return refreshed
 }
 async function loadContent(code: string, force = false): Promise<void> {
   const normalized = code.trim()
@@ -405,9 +409,7 @@ watch(() => session.identityRevision, () => {
     :data-learn-surface="surface"
     :data-shelf-state="surface === 'shelf' ? shelfKind : undefined"
   >
-    <view class="learn-glow-wrap" aria-hidden="true">
-      <image class="learn-glow" :src="surface === 'detail' ? detailGlow : shelfGlow" mode="aspectFit" />
-    </view>
+    <PageGestures :refresh="pullPage" />
     <view class="learn-canvas">
       <view class="learn-heading">
         <text class="learn-title mobile-page-title" role="heading" aria-level="1">{{ learnT('title') }}</text>
@@ -433,18 +435,8 @@ watch(() => session.identityRevision, () => {
           <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
         </view>
         <template v-else>
-          <StudyEntry kind="reading" @progress="progress=$event" />
-          <view class="learn-card learn-explore">
-            <view class="learn-badge" aria-hidden="true"><image class="learn-badge-icon learn-icon" :src="shelfBook" mode="aspectFit" /></view>
-            <text class="learn-state-title" role="heading" aria-level="2">{{ learnT('explore') }}</text>
-            <text v-if="featured" class="learn-copy">{{ learnT('featuredBody', { title: featured.title }) }}</text>
-            <text v-else-if="shelfKind === 'no-matches'" class="learn-copy">{{ learnT('noMatches') }}</text>
-            <text v-else class="learn-copy">{{ learnT('catalogEmpty') }}</text>
-            <button v-if="featured" tabindex="0" role="button" type="button" class="learn-primary" data-action="open-featured" @click="openCourse(featured.contentCode)">{{ learnT('openCourse') }}</button>
-            <button v-else-if="shelfKind === 'no-matches'" tabindex="0" role="button" type="button" class="learn-secondary" @click="clearSearch">{{ learnT('searchClear') }}</button>
-          </view>
-
           <view class="learn-search">
+            <AppIcon name="search" :size="18" />
             <input
               class="learn-search-input"
               type="search"
@@ -453,9 +445,16 @@ watch(() => session.identityRevision, () => {
               :aria-label="learnT('searchLabel')"
               :placeholder="learnT('searchPlaceholder')"
               placeholder-style="color: var(--yx-text-secondary); opacity: 1; font-family: inherit; font-size: inherit; font-weight: inherit;"
+              confirm-type="search"
               @input="onCourseInput"
+              @confirm="hideKeyboard"
             />
-            <button v-if="courseQuery" tabindex="0" role="button" type="button" class="learn-search-clear" :aria-label="learnT('searchClear')" @click="clearSearch">{{ learnT('searchClear') }}</button>
+            <button v-if="courseQuery" tabindex="0" role="button" type="button" class="learn-search-clear" :aria-label="learnT('searchClear')" @click="clearSearch"><AppIcon name="x" :size="16" /></button>
+          </view>
+          <StudyEntry v-if="!courseQuery" kind="reading" class="learn-resume" @progress="progress=$event" />
+          <view v-if="shelfKind !== 'results'" class="learn-card learn-explore" role="status">
+            <text class="learn-copy">{{ shelfKind === 'no-matches' ? learnT('noMatches') : learnT('catalogEmpty') }}</text>
+            <button v-if="shelfKind === 'no-matches'" tabindex="0" role="button" type="button" class="learn-secondary" @click="clearSearch">{{ learnT('searchClear') }}</button>
           </view>
           <text v-if="showResultCount" class="learn-count">{{ learnT('resultCount', { count: visibleContent.length, total: publishedContent.length }) }}</text>
           <text v-if="releaseNote" class="learn-note">{{ releaseNote }}</text>
@@ -475,13 +474,14 @@ watch(() => session.identityRevision, () => {
               :data-content-code="item.contentCode"
               @click="openCourse(item.contentCode)"
             >
+              <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="learn" :size="20" /></view>
               <view class="learn-row-copy">
                 <text class="learn-row-title">{{ item.title }}</text>
                 <text v-if="progress && progress.code===item.contentCode && progress.version===item.contentVersionId"
                   data-book-progress class="learn-row-desc">{{ progress.label }}</text>
-                <text class="learn-row-desc">{{ item.summary || learnT('noSummary') }}</text>
+                <text v-if="item.summary" class="learn-row-desc">{{ item.summary }}</text>
               </view>
-              <image class="learn-chevron learn-icon" :src="shelfChevron" mode="aspectFit" aria-hidden="true" />
+              <AppIcon class="learn-chevron" name="chev" :size="18" />
             </button>
           </view>
 
@@ -489,15 +489,15 @@ watch(() => session.identityRevision, () => {
             <text class="learn-section-title" role="heading" aria-level="2">{{ learnT('practiceTitle') }}</text>
             <view class="learn-tiles">
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="basic" @click="open('/pages/b2-practice/b2-practice')">
-                <view class="learn-tile-well learn-tile-well--basic"><image class="learn-tile-icon" :src="practiceBasicIcon" mode="aspectFit" aria-hidden="true" /></view>
+                <view class="ios-tile ios-tile--orange learn-tile-well" aria-hidden="true"><AppIcon name="pen" :size="24" /></view>
                 <text>{{ learnT('practiceBasic') }}</text>
               </button>
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="reading" @click="open('/pages/b11-reading/b11-reading')">
-                <view class="learn-tile-well learn-tile-well--reading"><image class="learn-tile-icon" :src="practiceReadingIcon" mode="aspectFit" aria-hidden="true" /></view>
+                <view class="ios-tile ios-tile--green learn-tile-well" aria-hidden="true"><AppIcon name="book" :size="24" /></view>
                 <text>{{ learnT('practiceReading') }}</text>
               </button>
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="grammar" @click="open('/pages/b3-grammar/b3-grammar')">
-                <view class="learn-tile-well learn-tile-well--grammar"><image class="learn-tile-icon" :src="practiceGrammarIcon" mode="aspectFit" aria-hidden="true" /></view>
+                <view class="ios-tile ios-tile--blue learn-tile-well" aria-hidden="true"><AppIcon name="type" :size="24" /></view>
                 <text>{{ learnT('practiceGrammar') }}</text>
               </button>
             </view>
@@ -506,7 +506,7 @@ watch(() => session.identityRevision, () => {
       </view>
 
       <view v-else class="learn-detail" data-learn-detail>
-        <button tabindex="0" role="button" type="button" class="learn-return" data-action="return-shelf" @click="returnToShelf">{{ learnT('returnShelf') }}</button>
+        <button tabindex="0" role="button" type="button" class="learn-return" data-action="return-shelf" @click="returnToShelf"><AppIcon name="back" :size="20" />{{ learnT('returnShelf') }}</button>
         <view v-if="contentState === 'loading' || contentState === 'idle' || (!gateReady && contentState !== 'error' && contentState !== 'auth' && contentState !== 'denial')" class="learn-card" role="status">
           <text>{{ learnT('detailLoading') }}</text>
         </view>
@@ -549,7 +549,7 @@ watch(() => session.identityRevision, () => {
               <text v-if="units.length" class="learn-section-count">{{ units.length }}</text>
             </view>
             <view v-for="unit in units" :key="unit.itemId" class="learn-unit">
-              <view class="learn-unit-well" aria-hidden="true"><image class="learn-unit-icon learn-icon" :src="unitBook" mode="aspectFit" /></view>
+              <view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="book" :size="20" /></view>
               <text class="learn-unit-text">{{ unit.text }}</text>
             </view>
             <text v-if="!units.length" class="learn-copy">{{ learnT('noUnits') }}</text>
@@ -614,18 +614,16 @@ watch(() => session.identityRevision, () => {
 #learn-shell button:focus-visible,
 #learn-shell input:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 #learn-shell button[disabled] { cursor: default; opacity: .72; }
-.learn-glow-wrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.learn-glow { position: absolute; top: -120px; right: -80px; width: min(540px, 100%); height: 320px; }
 .learn-canvas {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(24px + env(safe-area-inset-top)) clamp(16px, 5vw, 24px) calc(112px + env(safe-area-inset-bottom));
+  padding: calc(12px + env(safe-area-inset-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
 .learn-heading { display: grid; gap: 6px; margin-bottom: 16px; }
-.learn-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 28px; line-height: 1.29; font-weight: 700; }
+.learn-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); }
 .learn-subtitle,
 .learn-copy,
 .learn-note,
@@ -633,6 +631,7 @@ watch(() => session.identityRevision, () => {
 .learn-row-desc,
 .learn-hero-summary,
 .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.5; }
+#learn-shell .learn-resume { margin: 0 0 14px; }
 .learn-note { margin: 8px 0; }
 .learn-card,
 .learn-list-card,
@@ -650,16 +649,6 @@ watch(() => session.identityRevision, () => {
 .learn-explore { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .learn-explore .learn-copy,
 .learn-explore .learn-state-title { text-align: center; }
-.learn-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: var(--yx-brand-soft, var(--v2-soft));
-}
-.learn-badge-icon { width: 26px; height: 26px; }
 .learn-state-title,
 .learn-section-title,
 .learn-row-title,
@@ -699,36 +688,25 @@ watch(() => session.identityRevision, () => {
   color: var(--yx-r4-brand, var(--yx-brand));
   text-align: center;
 }
-.learn-return { margin-bottom: 12px; }
-.learn-search { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.learn-search-input {
-  flex: 1 1 auto;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid var(--yx-r4-field-border, var(--yx-border));
-  border-radius: 16px;
-  background: var(--yx-r4-field, var(--yx-surface-card));
-  box-shadow: var(--yx-r4-shadow-field, none);
-  color: var(--yx-r4-ink, var(--yx-text-primary));
-}
-.learn-search-clear { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--v2-soft); color: var(--v2-brand); }
+#learn-shell .learn-return { display: inline-flex; gap: 4px; min-height: 44px; margin-bottom: 14px; padding: 8px 18px 8px 10px; border: 1px solid var(--ios-edge); background: var(--ios-card); color: var(--yx-text-primary); font-size: 15px; }
+.learn-search { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-bottom: 14px; padding: 0 4px 0 14px; border: 1px solid var(--ios-edge); border-radius: 23px; background: var(--ios-card); color: var(--yx-text-secondary); }
+#learn-shell .learn-search-input { flex: 1 1 auto; height: 44px; min-height: 44px; background: transparent; color: var(--yx-text-primary); font-size: 16px; }
+#learn-shell .learn-search-input:focus-visible { box-shadow: none; }
+.learn-search:focus-within { border-color: var(--ios-accent); }
+.learn-search-clear { display: flex; flex: 0 0 38px; align-items: center; justify-content: center; height: 44px; }
 .learn-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .learn-section-count { flex: 0 0 auto; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; }
 .learn-row,
 .learn-unit,
-.learn-review-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 64px;
-  margin-top: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--yx-r4-tip, var(--yx-surface-soft));
-}
+.learn-review-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 0; }
+.learn-row + .learn-row::before,
+.learn-unit + .learn-unit::before,
+.learn-review-row::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.learn-review-row::before { left: 0; }
+.learn-chevron { flex: none; color: var(--yx-text-secondary); opacity: .6; }
+.learn-practice .learn-section-title { margin: 4px 4px 12px; }
+#learn-shell .learn-list-card { padding: 16px 16px 4px; border-radius: 22px; }
 .learn-row-copy { flex: 1 1 auto; min-width: 0; }
-.learn-chevron { width: 24px; height: 24px; flex: 0 0 24px; }
 .learn-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 #learn-shell .learn-tile {
   display: grid;
@@ -743,20 +721,7 @@ watch(() => session.identityRevision, () => {
   font-size: 13px;
   font-weight: 650;
 }
-.learn-tile-well {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border: 1px solid var(--yx-r4-glass-border, var(--yx-border));
-  border-radius: 18px;
-  box-shadow: var(--yx-r4-shadow-field, none);
-}
-.learn-tile-well--basic { background: var(--yx-profile-tile-neutral, var(--yx-surface-soft)); }
-.learn-tile-well--reading { background: var(--yx-success-soft); }
-.learn-tile-well--grammar { background: var(--yx-brand-soft); }
-.learn-tile-icon { width: 28px; height: 28px; }
+.learn-tile-well { width: 56px; height: 56px; flex: none; border-radius: 18px; }
 #learn-shell .learn-hero {
   display: flex;
   align-items: flex-start;
@@ -787,24 +752,6 @@ watch(() => session.identityRevision, () => {
   background: color-mix(in srgb, var(--yx-r4-on-cta, var(--yx-on-brand)) 18%, transparent);
 }
 .learn-units { padding-top: 8px; padding-bottom: 8px; }
-.learn-unit {
-  align-items: center;
-  margin-top: 0;
-  border-radius: 0;
-  background: transparent;
-  border-top: 1px solid var(--yx-border, var(--v2-line));
-}
-.learn-unit-well {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border-radius: 14px;
-  background: var(--yx-brand-soft, var(--v2-soft));
-}
-.learn-unit-icon { width: 22px; height: 22px; }
 .learn-unit-text { flex: 1 1 auto; min-width: 0; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 15px; line-height: 22px; font-weight: 700; }
 .learn-review-row { flex-wrap: wrap; }
 .learn-review-row .learn-row-title { flex: 1 1 auto; }
@@ -812,14 +759,7 @@ watch(() => session.identityRevision, () => {
 .learn-internal { display: none !important; }
 .learn-hero .learn-icon { filter: brightness(0) invert(1); }
 #learn-shell[data-resolved-theme="dark"] .learn-hero .learn-icon { filter: brightness(0); }
-#learn-shell[data-resolved-theme="dark"] .learn-badge-icon,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-badge-icon,
-#learn-shell[data-resolved-theme="dark"] .learn-chevron,
-#learn-shell[data-resolved-theme="dark"] .learn-unit-icon,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-chevron,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-unit-icon,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-hero .learn-icon { filter: brightness(0) invert(1); }
-#learn-shell[data-resolved-theme="high-contrast"] .learn-glow-wrap { display: none; }
 #learn-shell[data-resolved-theme="high-contrast"] .learn-card,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-list-card,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-hero,
@@ -831,7 +771,6 @@ watch(() => session.identityRevision, () => {
 #learn-shell[data-resolved-theme="high-contrast"] .learn-primary,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-search-input { border: 2px solid var(--v2-ink); }
 @media (max-width: 360px) {
-  .learn-title { font-size: 26px; }
   .learn-hero-title { font-size: 22px; }
   .learn-tiles { gap: 8px; }
   #learn-shell .learn-tile { font-size: 12px; }

@@ -107,7 +107,7 @@ test('the page keeps list, detail, and practice as separate states', () => {
   assert.match(page, /v-else-if="screen === 'structure' && activePoint"/u)
   assert.match(page, /examplePage && examplePage\.total > 1/u)
   assert.doesNotMatch(page, /position:\s*fixed/u)
-  assert.match(page, /class="grammar-footer"/u)
+  assert.match(page, /class="grammar-footer ios-bar"/u)
   assert.match(page, /<view class="grammar-scroll">/u)
   assert.match(page, /\.v2-grammar-page\.b10-theme--high-contrast \.grammar-button\.grammar-primary\{background-color:var\(--closed-cta-background\);background-image:none;color:var\(--closed-cta-on\);box-shadow:none\}/u)
   const listBranch = template.slice(template.indexOf("screen === 'list' && points.length"), template.indexOf("screen === 'detail'"))

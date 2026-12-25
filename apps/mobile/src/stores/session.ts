@@ -8,6 +8,8 @@ import { resolveSecureStorage } from '../platform/secure-storage-provider'
 import { removeAllLearningCaches } from './learning-cache'
 
 const REFRESH_TOKEN_KEY = 'yx.auth.mobile.refresh-token'
+/** Not a credential. IAM checks it against the refresh token on a native refresh. */
+const DEVICE_ID_KEY = 'yx.auth.mobile.device-id'
 const RETURN_TO_KEY = 'yx.auth.mobile.return-to'
 const MOBILE_SESSION_HINT_KEY = 'yx.auth.mobile.session-hint'
 
@@ -44,6 +46,12 @@ export const ADULT_GATE_POLICY_VERSION = 'b30-adult-v1'
 function runtimeOrNull(): UniRuntime | null { try { return getUniRuntime() } catch { return null } }
 function secureStorage(): UniSecureStorage | undefined { return resolveSecureStorage() }
 function secureValue(key: string): string | null { try { const value = secureStorage()?.getItem(key); return typeof value === 'string' && value.trim() ? value.trim() : null } catch { return null } }
+function storedDeviceId(): string | null { try { const value = runtimeOrNull()?.getStorageSync(DEVICE_ID_KEY); return typeof value === 'string' && value.trim() ? value.trim() : null } catch { return null } }
+/** No reply, too many requests, or a server fault: only IAM can say the session is over. */
+function isInterrupted(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status
+  return typeof status === 'number' && (status === 0 || status === 429 || status >= 500)
+}
 function deviceType(): MobileLoginCredentials['device']['deviceType'] {
   if (!isNativeAppRuntime()) return 'H5'
   const platform = String(runtimeOrNull()?.getSystemInfoSync?.().osName ?? runtimeOrNull()?.getSystemInfoSync?.().platform ?? '').toLowerCase()
@@ -68,6 +76,8 @@ export const useSessionStore = defineStore('session', () => {
   const deletionPending = ref(false)
   const lastError = ref<string | null>(null)
   const restored = ref(false)
+  /** The last attempt got no verdict from IAM and the saved sign-in is still there, so it can be tried again. */
+  const resumable = ref(false)
   const isAuthenticated = computed(() => status.value === 'authenticated' && Boolean(accessToken.value) && Boolean(verifiedSubject.value))
   const isLearningReady = computed(() => isAuthenticated.value && adultGate.value === 'PASSED' && adultLearningAccess.value === 'ELIGIBLE' && permissions.value.includes('learning.plan.read'))
   let activeAdapter: MobileAuthAdapter | null = null
@@ -117,11 +127,13 @@ export const useSessionStore = defineStore('session', () => {
     accessToken.value = pair.accessToken.trim()
     refreshToken.value = native ? nextRefresh : null
     deviceId.value = pair.deviceId?.trim() || deviceId.value
+    if (native && deviceId.value) { try { runtimeOrNull()?.setStorageSync(DEVICE_ID_KEY, deviceId.value) } catch { /* The next launch then asks for a sign-in. */ } }
     sessionId.value = pair.sessionId?.trim() || sessionId.value
     adultGate.value = pair.adultGate ?? adultGate.value
     adultLearningAccess.value = pair.adultLearningAccess ?? 'UNKNOWN'
     setInMemoryAccessToken(accessToken.value)
     markMobileSessionHint()
+    resumable.value = false
     lastError.value = null
   }
   async function restore(): Promise<void> {
@@ -139,7 +151,12 @@ export const useSessionStore = defineStore('session', () => {
       forgetInMemoryLearningIdentity()
       status.value = 'restoring'
       accessToken.value = getInMemoryAccessToken()
-      refreshToken.value = isNativeAppRuntime() ? secureValue(REFRESH_TOKEN_KEY) : null
+      let unreadable = false
+      if (isNativeAppRuntime()) {
+        // iOS can start the app before the phone is unlocked, and the Keychain refuses reads until then.
+        try { refreshToken.value = secureStorage()?.getItem(REFRESH_TOKEN_KEY)?.trim() || null } catch { refreshToken.value = null; unreadable = true }
+      } else refreshToken.value = null
+      deviceId.value = isNativeAppRuntime() ? storedDeviceId() : null
       try {
         let restoredSession = false
         if (accessToken.value) {
@@ -149,16 +166,24 @@ export const useSessionStore = defineStore('session', () => {
         }
         if (!restoredSession && (isNativeAppRuntime() ? Boolean(refreshToken.value) : hasMobileSessionHint())) restoredSession = await refreshSilently()
         if (epoch !== authEpoch) return
-        if (!restoredSession) { clear(); if (refreshInterrupted && !isNativeAppRuntime()) markMobileSessionHint(); return }
+        if (!restoredSession) { endLocally(refreshInterrupted || unreadable); return }
         if (!verifiedSubject.value) {
           const snapshot = await adapter().getPermissions()
           if (epoch !== authEpoch) return
           acceptPermissions(snapshot)
         }
         status.value = 'authenticated'
-      } catch (error) { if (epoch === authEpoch) { clear(); lastError.value = error instanceof Error ? error.message : 'SESSION_RESTORE_FAILED' } } finally { restored.value = true; restorePromise = null }
-    })()
+      } catch (error) { if (epoch === authEpoch) { endLocally(isInterrupted(error)); lastError.value = error instanceof Error ? error.message : 'SESSION_RESTORE_FAILED' } } finally { restored.value = true }
+      // Cleared outside the body: with nothing to wait for, the body ends before the assignment above.
+    })().finally(() => { restorePromise = null })
     return restorePromise
+  }
+  /** Try the saved sign-in again after an interrupted attempt. */
+  async function resume(): Promise<boolean> {
+    if (!resumable.value || isAuthenticated.value) return isAuthenticated.value
+    restored.value = false
+    await restore()
+    return isAuthenticated.value
   }
   function withdrawnMarker(): boolean {
     if (learningConsentWithdrawn.value) return true
@@ -262,7 +287,7 @@ export const useSessionStore = defineStore('session', () => {
       if (!native && !hasMobileSessionHint() && !getInMemoryAccessToken()) { clear(); return false }
       status.value = 'refreshing'
       try {
-        const pair = await adapter().refresh(nativeRefreshToken ? { refreshToken: nativeRefreshToken } : undefined)
+        const pair = await adapter().refresh(nativeRefreshToken ? { refreshToken: nativeRefreshToken, ...(deviceId.value ? { deviceId: deviceId.value } : {}) } : undefined)
         if (epoch !== authEpoch) return false
         setTokenPair(pair)
         const snapshot = await adapter().getPermissions()
@@ -280,10 +305,8 @@ export const useSessionStore = defineStore('session', () => {
         const failureStatus = hasStatus ? (error as { status: number }).status : 0
         refreshFailureStatus = failureStatus
         if (failureStatus === 401 || failureStatus === 403) refreshExpirySerial += 1
-        clear()
-        // No reply, too many requests, or a reload that cut the request off: only IAM can say the session is over.
-        refreshInterrupted = hasStatus && (failureStatus === 0 || failureStatus === 429 || failureStatus >= 500)
-        if (refreshInterrupted && !native) markMobileSessionHint()
+        refreshInterrupted = isInterrupted(error)
+        endLocally(refreshInterrupted)
         lastError.value = error instanceof Error ? error.message : 'SESSION_EXPIRED'
         return false
       } finally { refreshPromise = null }
@@ -426,9 +449,16 @@ export const useSessionStore = defineStore('session', () => {
     gateRequest = { epoch, promise }
     return promise
   }
-  function clear(): void {
+  /** Close the session on screen. When IAM gave no verdict, keep what the next launch needs to resume it. */
+  function endLocally(canResume: boolean): void {
+    clear(canResume)
+    resumable.value = canResume
+    if (canResume && !isNativeAppRuntime()) markMobileSessionHint()
+  }
+  function clear(keepCredential = false): void {
     const withdrawn = withdrawnMarker()
     authEpoch += 1
+    resumable.value = false
     gateVerifiedAt = null
     pendingAuthExpiryId = null
     invalidateLearningIdentity()
@@ -444,11 +474,14 @@ export const useSessionStore = defineStore('session', () => {
     status.value = 'unauthenticated'
     setInMemoryAccessToken(null)
     clearMobileSessionHint()
-    try { secureStorage()?.removeItem(REFRESH_TOKEN_KEY) } catch { /* best effort */ }
+    if (!keepCredential) {
+      try { secureStorage()?.removeItem(REFRESH_TOKEN_KEY) } catch { /* best effort */ }
+      try { runtimeOrNull()?.removeStorageSync(DEVICE_ID_KEY) } catch { /* best effort */ }
+    }
     if (withdrawn) learningConsentWithdrawn.value = true
   }
 
-  return { accessToken, deviceId, sessionId, verifiedSubject, identityRevision, permissions, status, adultGate, adultLearningAccess, learningConsentWithdrawn, deletionPending, lastError, restored, isAuthenticated, isLearningReady, getMobileApiIdentity, restore, login, register, requestPasswordReset, confirmPasswordReset, refreshSilently, refreshSilentlyForIdentity, refreshForIdentity, logout, revokeCurrentSession, confirmAdultGate, setReturnTo, peekReturnTo, consumeReturnTo, setAuthAdapter, markLearningConsentWithdrawn, refreshGateFromServer, clear }
+  return { accessToken, deviceId, sessionId, verifiedSubject, identityRevision, permissions, status, adultGate, adultLearningAccess, learningConsentWithdrawn, deletionPending, lastError, restored, resumable, isAuthenticated, isLearningReady, getMobileApiIdentity, restore, resume, login, register, requestPasswordReset, confirmPasswordReset, refreshSilently, refreshSilentlyForIdentity, refreshForIdentity, logout, revokeCurrentSession, confirmAdultGate, setReturnTo, peekReturnTo, consumeReturnTo, setAuthAdapter, markLearningConsentWithdrawn, refreshGateFromServer, clear }
 })
 
 export function readAccessToken(): string | null { return getInMemoryAccessToken() }

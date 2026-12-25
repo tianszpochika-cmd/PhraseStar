@@ -27,15 +27,11 @@ const nextReviewDate = computed(() => latest.value
   : '')
 const asset = {
   chev: '/static/figma-vocabulary-core/vocab-front-167-6151/56241daf-28ee-4ed6-95c7-f9e8a7ab7eac.svg',
-  glowFront: '/static/figma-vocabulary-core/vocab-front-167-6151/5049469a-71df-4f14-a6d6-5578f1ef0e8f.svg',
   volume: '/static/figma-vocabulary-core/vocab-front-167-6151/603828ac-fbae-4fc2-9643-8185f44cd4c8.svg',
   dot: '/static/figma-vocabulary-core/vocab-front-167-6151/8c893a6b-672e-4bd2-a608-b76b63a49ad8.svg',
-  glowBack: '/static/figma-vocabulary-core/vocab-back-167-6396/123337de-a571-469c-81d7-46d763dd9135.svg',
   volumeBack: '/static/figma-vocabulary-core/vocab-back-167-6396/3fdb6f26-b853-4e11-9dd7-c3d983d7ec85.svg',
   calendar: '/static/figma-vocabulary-core/vocab-back-167-6396/105f1e1d-8a0b-4bbb-802d-f0280a27c185.svg',
   volumeX: '/static/figma-vocabulary-core/vocab-audio-167-6316/5d4371f4-7ffa-4533-bd86-2e0c20b19328.svg',
-  glowAudio: '/static/figma-vocabulary-core/vocab-audio-167-6316/6604364c-8fb0-4ad6-9be2-15dda01af4e1.svg',
-  glowDone: '/static/figma-vocabulary-core/vocab-complete-167-6927/c6ec15d8-f987-40a0-9cda-232e90222e5e.svg',
   track: '/static/figma-vocabulary-core/vocab-complete-167-6927/c9666ad3-f22f-44ae-b401-37f1e5c2fdc0.svg',
   arc: '/static/figma-vocabulary-core/vocab-complete-167-6927/5f5a80c3-c2ea-4eea-9403-c7b2634b6bb0.svg',
   chart: '/static/figma-vocabulary-core/vocab-complete-167-6927/ec034b5f-f7ea-4dbb-b837-35d2943c09b3.svg',
@@ -116,12 +112,6 @@ const statusFlags = computed(() => ({
   stale: store.status === 'stale',
 }))
 const progressPercent = computed(() => view.value.totalCount > 0 ? Math.round((view.value.acceptedCount / view.value.totalCount) * 100) : 0)
-const glowSrc = computed(() => {
-  if (view.value.phase === 'complete') return asset.glowDone
-  if (view.value.phase === 'back') return asset.glowBack
-  if (view.value.audioMode !== 'play') return asset.glowAudio
-  return asset.glowFront
-})
 const volumeSrc = computed(() => {
   if (view.value.audioMode !== 'play') return asset.volumeX
   return view.value.phase === 'back' ? asset.volumeBack : asset.volume
@@ -375,7 +365,6 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     :data-stale="statusFlags.stale"
     :aria-busy="statusFlags.loading"
   >
-    <image v-if="experienceMotion !== 'off'" class="vocab-glow" :src="glowSrc" mode="aspectFit" aria-hidden="true" />
     <MobilePageHeader page="b2-vocabulary" compact :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" :back-icon-src="asset.chev" />
 
     <view class="vocab-body">
@@ -515,7 +504,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
       </template>
     </view>
 
-    <view v-if="!gradedReview && (view.phase === 'front' || view.phase === 'back')" class="vocab-dock">
+    <view v-if="!gradedReview && (view.phase === 'front' || view.phase === 'back')" class="vocab-dock ios-bar">
       <view class="vocab-dock-inner">
         <text v-if="statusFlags.loading && view.phase === 'front'" class="vocab-copy" role="status">{{ mobileT('vocabularyPage.revealing') }}</text>
         <button v-if="view.phase === 'front'" tabindex="0" role="button" class="vocab-cta" type="button" :disabled="!view.revealEnabled" @click="reveal">{{ mobileT('vocabularyPage.showAnswer') }}</button>
@@ -547,7 +536,6 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 .vocab-page[data-phase="front"] { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
 .vocab-page[data-phase="back"] { padding-bottom: calc(248px + env(safe-area-inset-bottom)); }
 .vocab-page, .vocab-page text, .vocab-page button { overflow-wrap: anywhere; white-space: normal; }
-.vocab-glow { position: absolute; top: 0; left: 50%; width: min(540px, 100%); height: 240px; transform: translateX(-50%); pointer-events: none; z-index: 0; }
 .vocab-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--v2-space-4); width: 100%; max-width: 720px; margin: 0 auto; font-family: var(--v2-font); }
 .vocab-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v2-space-3); min-height: 44px; }
 .vocab-progress-label { color: var(--v2-brand); font-family: var(--v2-font); font-size: var(--v2-text-sm); font-weight: 700; line-height: 1.4; }
@@ -581,7 +569,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 .vocab-retry { align-self: flex-start; min-height: 44px; padding: var(--v2-space-2) var(--v2-space-3); border: 1px solid var(--v2-line); border-radius: var(--v2-radius-md); background: var(--v2-card); color: var(--v2-ink); font-family: var(--v2-font); font-size: var(--v2-text-sm); font-weight: 700; }
 .vocab-dock { position: fixed; right: 0; bottom: 0; left: 0; z-index: 3; box-sizing: border-box; padding: var(--v2-space-3) max(24px, env(safe-area-inset-right)) calc(var(--v2-space-6) + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .vocab-dock-inner { display: flex; flex-direction: column; gap: var(--v2-space-2); width: 100%; max-width: 720px; margin: 0 auto; }
-.vocab-cta, .vocab-link { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--v2-space-3); width: 100%; min-height: 48px; padding: var(--v2-space-3) var(--v2-space-4); border: 0; border-radius: var(--v2-radius-md); background: var(--v2-brand); color: var(--v2-inverse); font-family: var(--v2-font); font-size: var(--v2-text-sm); font-weight: 700; line-height: 1.5; }
+.vocab-cta, .vocab-link { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--v2-space-3); width: 100%; min-height: 48px; padding: var(--v2-space-3) var(--v2-space-4); border: 0; border-radius: var(--v2-radius-md); background:var(--ios-accent-fill); color:var(--ios-on-accent); font-family: var(--v2-font); font-size: var(--v2-text-sm); font-weight: 700; line-height: 1.5; }
 .vocab-cta-secondary { border: 1px solid var(--v2-line); background: var(--v2-card); color: var(--v2-ink); }
 .vocab-next { display: flex; flex-direction: column; padding: var(--v2-space-2) var(--v2-space-5); border-radius: 24px; }
 .vocab-link { justify-content: flex-start; min-height: 56px; border: 0; border-radius: 0; background: transparent; color: var(--v2-ink); text-align: left; box-shadow: none; }
@@ -596,7 +584,7 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
 .vocab-rate-brand { color: var(--v2-brand); }
 .vocab-rate-ok { color: var(--v2-ok); }
 .vocab-rate:disabled, .vocab-cta:disabled, .vocab-retry:disabled { opacity: 0.55; }
-.vocab-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v2-space-4); width: 100%; padding: var(--v2-space-6); border-radius: 28px; background: var(--v2-brand); color: var(--v2-inverse); box-shadow: var(--v2-shadow); }
+.vocab-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v2-space-4); width: 100%; padding: var(--v2-space-6); border-radius: 28px; background:var(--ios-accent-fill); color:var(--ios-on-accent); box-shadow: var(--v2-shadow); }
 .vocab-hero .vocab-kicker, .vocab-hero .vocab-title, .vocab-hero .vocab-copy, .vocab-hero .vocab-count { color: var(--v2-inverse); text-align: left; }
 .vocab-ring { position: relative; display: flex; flex: 0 0 96px; flex-direction: column; align-items: center; justify-content: center; width: 96px; height: 96px; }
 .vocab-ring-art { position: absolute; inset: 0; width: 96px; height: 96px; }
@@ -638,7 +626,6 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
   .vocab-page button:active { transform: none; }
   .vocab-page, .vocab-page * { animation: none; transition: none; }
 }
-.vocab-page[data-motion="off"] .vocab-glow, .vocab-page[data-motion="reduced"] .vocab-glow { animation: none; }
 .vocab-page[data-motion="off"] button:active, .vocab-page[data-motion="reduced"] button:active { transform: none; }
 .vocab-page[data-motion="off"] *, .vocab-page[data-motion="reduced"] * { animation: none; transition: none; }
 </style>

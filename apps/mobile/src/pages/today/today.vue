@@ -3,6 +3,7 @@ import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
+import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
 import { backMobile, mobileT, useMobileExperience } from '../../platform/experience'
@@ -162,7 +163,7 @@ function taskMeta(task: MobileTask): string {
 
 <template>
   <view class="today" :style="experienceStyle" :data-motion="experienceMotion" :data-visual="visual" :data-design="design" :data-algorithm-version="store.planQueue?.algorithmVersion || undefined">
-    <image class="today-glow" :src="frame.glow" mode="aspectFit" aria-hidden="true" />
+    <PageGestures :refresh="store.refreshHome" />
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" compact :title="todayT('navTitle')" :back-icon-src="frame.chev" :show-settings="false" />
@@ -249,13 +250,13 @@ function taskMeta(task: MobileTask): string {
           </view>
         </view>
       </view>
-      <view v-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-bar">
+      <view v-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-bar ios-bar">
         <button tabindex="0" role="button" type="button" class="today-cta" @click="store.loadHome()">{{ todayT(message.action) }}</button>
       </view>
-      <view v-else-if="visual === 'ready' && launchTask" class="today-bar">
+      <view v-else-if="visual === 'ready' && launchTask" class="today-bar ios-bar">
         <button tabindex="0" role="button" type="button" class="today-cta" @click="viewTask(launchTask)">{{ todayT('continueLabel', { title: launchTask.title }) }}</button>
       </view>
-      <view v-else-if="message && planEmpty" class="today-bar">
+      <view v-else-if="message && planEmpty" class="today-bar ios-bar">
         <button tabindex="0" role="button" type="button" class="today-cta" @click="openPlanEmpty(planEmpty)">{{ todayT(message.action) }}</button>
       </view>
     </view>
@@ -264,9 +265,8 @@ function taskMeta(task: MobileTask): string {
 
 <style scoped>
 .today { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow-x: clip; background: linear-gradient(180deg, var(--v2-soft), var(--v2-bg)); color: var(--v2-ink); font-family: var(--v2-font); }
-.today-glow { position: absolute; top: -140px; right: -40px; width: 360px; height: 300px; pointer-events: none; }
 .today-column { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
-.today-pad { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: 8px 24px 0; box-sizing: border-box; }
+.today-pad { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 18px 0; box-sizing: border-box; }
 .today-scroll { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-width: 0; padding-bottom: 24px; box-sizing: border-box; }
 .today-scroll--center { padding-bottom: 0; }
 .today-center { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-width: 0; }
@@ -294,7 +294,9 @@ function taskMeta(task: MobileTask): string {
 .today-list-head, .today-row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; }
 .today-list-head { padding: 2px 0 8px; }
 .today-count { margin-left: auto; font-size: 13px; line-height: 20px; }
-.today-row { min-height: 44px; padding: 10px 0; border: 0; background: transparent; color: inherit; text-align: left; }
+.today-row::after { border: 0; }
+.today-row + .today-row { border-top: 1px solid var(--v2-line); }
+.today-row { min-height: 44px; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; }
 .today-tile { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 44px; border: 1px solid var(--v2-card); border-radius: 14px; background: var(--v2-soft); }
 .today-tile-icon { width: 26px; height: 26px; }
 .today-row-copy { flex: 1 1 auto; min-width: 0; }
@@ -303,20 +305,15 @@ function taskMeta(task: MobileTask): string {
 .today-chev { width: 20px; height: 20px; flex: 0 0 20px; }
 .today-link, .today-cta { box-sizing: border-box; overflow-wrap: anywhere; white-space: normal; }
 .today-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 10px 8px; border: 0; background: transparent; color: var(--v2-brand); font-size: 14px; font-weight: 600; line-height: 1.5; }
-.today-bar { flex: 0 0 auto; box-sizing: border-box; width: 100%; padding: 12px 24px calc(30px + env(safe-area-inset-bottom)); background: var(--v2-card); box-shadow: 0 -4px 16px color-mix(in srgb, var(--v2-ink) 8%, transparent); }
+.today-bar { position: sticky; z-index: 20; bottom: 0; flex: 0 0 auto; box-sizing: border-box; width: 100%; padding: 12px 24px calc(30px + env(safe-area-inset-bottom)); background: var(--v2-card); box-shadow: 0 -4px 16px color-mix(in srgb, var(--v2-ink) 8%, transparent); }
 .today-cta {
   display: flex; align-items: center; justify-content: center; width: 100%; height: auto; margin: 0;
   min-height: 44px; min-height: max(44px, 3em); padding: 12px 20px; border: 0; border-radius: 14px;
-  background-color: var(--v2-brand); background-image: var(--v2-grad); color: var(--v2-inverse);
+  background:var(--ios-accent-fill); background-image: var(--v2-grad); color:var(--ios-on-accent);
   font-size: 16px; font-weight: 700; line-height: 1.5;
 }
 .today-link::after { border: 0; }
 .today-cta::after { border: 0; }
-.today :deep(.mobile-back) {
-  width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
-  border: 0; border-radius: 0; background: transparent; line-height: 1; box-shadow: none;
-}
-.today :deep(.mobile-back)::after { border: 0; }
 .today-link:focus-visible, .today-cta:focus-visible, .today-row:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 .today-facts { display: grid; gap: 8px; }
 .empty { color: var(--v2-mut); font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }

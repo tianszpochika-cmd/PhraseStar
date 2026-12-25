@@ -121,12 +121,11 @@ test('report page SFC compiles, uses reportPage copy and all original assets', (
   assert.match(source, /issueReportShare/)
   assert.match(source, /revokeReportShare/)
   assert.match(source, /setClipboardData/)
-  assert.doesNotMatch(source, /AppIcon/)
   assert.doesNotMatch(source, /[\u4e00-\u9fff]/)
   assert.doesNotMatch(source, /score|percentile|aiScore|correctRate/)
   assert.doesNotMatch(source, /sharePath\s*\}\}/)
   const refs = new Set([...source.matchAll(/\/static\/figma-report-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 8, String(refs.size))
+  assert.ok(refs.size >= 7, String(refs.size))
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `missing ${ref}`)

@@ -67,7 +67,7 @@ function syncPending(): void { void b4.syncOffline() }
 </template>
 
 <style scoped lang="scss">
-.v2-closed-page.v2-closed-page{box-sizing:border-box;max-width:100%;min-width:0;overflow-x:hidden;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 42%,var(--v2-card) 100%);font-family:var(--v2-font)}
+.v2-closed-page.v2-closed-page{box-sizing:border-box;max-width:100%;min-width:0;overflow-x:clip;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 42%,var(--v2-card) 100%);font-family:var(--v2-font)}
 .v2-offline-queue{display:flex;flex-direction:column;gap:var(--v2-space-2);box-sizing:border-box;width:100%;min-width:0;max-width:520px;margin:0 auto;padding:var(--v2-space-4);border:1px solid var(--v2-line);border-radius:18px;background:var(--v2-card);box-shadow:var(--v2-shadow);font-family:var(--v2-font)}
 .v2-offline-queue-head{display:flex;align-items:center;justify-content:space-between;gap:var(--v2-space-2);min-width:0;max-width:100%}
 .v2-offline-queue-title{display:block;color:var(--v2-ink);font-family:var(--v2-font);font-size:var(--v2-text-md);font-weight:700;line-height:1.5}

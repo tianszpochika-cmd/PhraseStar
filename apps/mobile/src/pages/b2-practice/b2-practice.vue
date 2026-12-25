@@ -3,6 +3,7 @@ import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import type { PerformanceLevel } from '@englishflow/performance'
+import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import B10ExerciseCard from '../../components/b10/B10ExerciseCard.vue'
@@ -20,8 +21,6 @@ const UNAUTHORIZED_MESSAGE = '请先登录后再继续学习。'
 const LEGACY_ALTERNATIVES = ['b2-vocabulary', 'b11-reading', 'b3-grammar'] as const
 const legacy = '/static/figma-practice-core/practice-legacy-167-5317'
 const offline = '/static/figma-practice-core/practice-dark-offline-270-3004'
-const legacyGlow = `${legacy}/397a0e7c-11ea-484c-b1f0-fe1385096df2.svg`
-const offlineGlow = `${offline}/a1983f1f-bd1f-459a-b997-caf66ba0137e.svg`
 const mascotIcon = `${offline}/619cb08d-1a66-4bfb-a20a-6841b39f7c8f.svg`
 const inboxIcon = `${legacy}/855cdefa-2dc7-4b82-82a0-64426fbc7293.svg`
 const chevronIcon = `${legacy}/30313a8e-dc17-4dda-be08-c9e542c92f4a.svg`
@@ -87,7 +86,6 @@ const viewState = computed(() => {
   return 'unavailable'
 })
 const showEngineChrome = computed(() => accessGranted.value && (resume.value.stopped || Boolean(exercise.value) || finished.value || store.practiceStatus === 'loading' || store.practiceStatus === 'idle'))
-const glowSrc = computed(() => viewState.value === 'unavailable' ? offlineGlow : legacyGlow)
 
 function setPerformance(level: PerformanceLevel): void { setMobileQuality(level) }
 function practiceEntryMarked(query: Record<string, string>): boolean {
@@ -169,16 +167,27 @@ onUnmounted(() => { unsubscribeQuality() })
 
 <template>
   <view class="yx-page practice-legacy" :class="themeClass" :data-performance="performanceLevel" :data-state="viewState" :data-resolved-theme="theme" :style="experienceStyle" :data-motion="experienceMotion">
-    <view class="practice-glow" aria-hidden="true"><image class="practice-glow__img" :src="glowSrc" mode="aspectFit" /></view>
+    <PageGestures />
     <view class="practice-shell">
       <MobilePageHeader page="b2-practice" kicker="" :title="mobileT('pages.b2-practice.short')" :description="mobileT('pages.b2-practice.title')" />
-      <view v-if="accessGranted && session.isLearningReady && showMenu" class="r5-panel study-menu">
-        <image src="/static/r5/walk.svg" mode="aspectFill" aria-hidden="true" />
-        <StudyEntry kind="word" />
-        <StudyEntry kind="grammar" />
-        <StudyEntry kind="reading" />
-        <button class="r5-control" type="button" role="button" tabindex="0" @click="openUniPage('/pages/b2-vocabulary/b2-vocabulary')">{{ mobileT('vocabularyPage.navTitle') }} →</button>
-        <button class="r5-control alt" type="button" role="button" tabindex="0" @click="showMenu=false;load()">{{ mobileT('legacyPracticePage.title') }}</button>
+      <view v-if="accessGranted && session.isLearningReady && showMenu" class="study-menu">
+        <image class="study-menu__art" src="/static/r5/walk.svg" mode="aspectFill" aria-hidden="true" />
+        <view class="ios-group">
+          <StudyEntry kind="pending" />
+          <StudyEntry kind="word" />
+          <StudyEntry kind="grammar" />
+          <StudyEntry kind="reading" />
+        </view>
+        <view class="ios-group">
+          <button class="ios-row" type="button" role="button" tabindex="0" @click="openUniPage('/pages/b2-vocabulary/b2-vocabulary')">
+            <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="20" /></view>
+            <text class="ios-row__copy ios-row__title">{{ mobileT('vocabularyPage.navTitle') }}</text><AppIcon name="chev" :size="18" />
+          </button>
+          <button class="ios-row" type="button" role="button" tabindex="0" @click="showMenu=false;load()">
+            <view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="clock" :size="20" /></view>
+            <text class="ios-row__copy ios-row__title">{{ mobileT('legacyPracticePage.title') }}</text><AppIcon name="chev" :size="18" />
+          </button>
+        </view>
       </view>
       <template v-else>
       <B10StatusPanel v-if="showEngineChrome" class="v2-b2p-status" :status="store.practiceStatus" :message="store.practiceMessage" :performance-level="performanceLevel" @retry="load" @performance="setPerformance" />
@@ -273,14 +282,10 @@ onUnmounted(() => { unsubscribeQuality() })
 
 <style scoped lang="scss">
 .b10-practice-card{display:grid;gap:18rpx}.b10-practice-card__progress,.b10-practice-card__actions{display:flex;align-items:center;justify-content:space-between;gap:12rpx;color:var(--yx-text-secondary);font-size:23rpx}.b10-practice-card__actions{align-items:stretch}.b10-practice-card__actions .yx-button{flex:1}.b10-result{display:grid;gap:8rpx;padding:18rpx;border:1rpx solid var(--yx-success-border);border-radius:14rpx;background:var(--yx-success-soft);color:var(--yx-text-secondary);font-size:23rpx;line-height:1.5}.b10-result__title{color:var(--yx-success-strong);font-size:30rpx;font-weight:750}.b10-result__stale{color:var(--yx-warning-strong)}.b10-empty{display:grid;gap:16rpx;color:var(--yx-text-secondary);font-size:24rpx}.b10-empty__title{color:var(--yx-text-primary);font-size:32rpx;font-weight:750}
-.practice-legacy.yx-page { position: relative; overflow-x: clip; padding-inline: 24px; padding-bottom: calc(112px + env(safe-area-inset-bottom)); background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
+.practice-legacy.yx-page { position: relative; overflow-x: clip; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
 .practice-shell { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; }
-.practice-glow { position: absolute; left: 150px; top: -140px; width: 360px; height: 300px; pointer-events: none; }
-.practice-glow__img { position: absolute; inset: -30% -25%; width: 150%; height: 160%; }
-.practice-legacy[data-motion="reduced"] .practice-glow,
-.practice-legacy[data-motion="off"] .practice-glow,
-.practice-legacy[data-resolved-theme="high-contrast"] .practice-glow,
-.practice-legacy[data-performance="Performance"] .practice-glow { display: none; }
+.study-menu { display: grid; gap: 18px; }
+.study-menu__art { width: 100%; height: 132px; border-radius: 22px; }
 .practice-glass { position: relative; overflow: hidden; border: 1px solid var(--yx-profile-glass-border); background: var(--yx-profile-glass); box-shadow: var(--yx-profile-card-shadow), var(--yx-settings-card-inset, none); backdrop-filter: blur(var(--yx-profile-blur)); }
 .practice-retired { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 24px; text-align: center; }
 .practice-badge { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--yx-surface-page); }
@@ -316,7 +321,7 @@ onUnmounted(() => { unsubscribeQuality() })
 .v2-b2p-actions{display:flex;align-items:stretch;gap:var(--v2-space-2)}
 .v2-b2p-actions .v2-b2p-btn{flex:1}
 .practice-legacy.yx-page button.v2-b2p-btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:0;padding:var(--v2-space-3) var(--v2-space-4);border:1px solid var(--v2-line);border-radius:var(--v2-radius-md);background:var(--v2-card);color:var(--v2-ink);font-family:var(--v2-font);font-size:var(--v2-text-sm);font-weight:600;line-height:1.5}
-.practice-legacy.yx-page button.v2-b2p-submit{border-color:transparent;background:var(--v2-brand);color:var(--v2-inverse);font-weight:700}
+.practice-legacy.yx-page button.v2-b2p-submit{border-color:transparent;background:var(--ios-accent-fill);color:var(--ios-on-accent);font-weight:700}
 .v2-b2p-d{display:block;color:var(--v2-mut);font-size:var(--v2-text-sm);line-height:1.7}
 @media (max-width: 359px) {
   .practice-legacy.yx-page { padding-inline: 16px; }
@@ -327,7 +332,4 @@ onUnmounted(() => { unsubscribeQuality() })
 </style>
 
 <style scoped>
-.study-menu { display:grid; gap:12px; padding:18px; }
-.study-menu image { width:100%; height:154px; border-radius:18px; }
-.study-menu button { width:100%; }
 </style>

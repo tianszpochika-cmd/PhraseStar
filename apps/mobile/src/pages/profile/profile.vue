@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
+import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { authT } from '../../auth/i18n'
@@ -20,19 +21,8 @@ const unsubscribeTheme = mobileThemeController.subscribe((state) => { resolvedTh
 
 const PROFILE_PATH = '/pages/profile/profile'
 const LOGIN_PATH = '/pages/login/login'
-const glowLoading = '/static/figma-profile-169-9356/imgGlow.svg'
-const glowError = '/static/figma-profile-169-9446/imgGlow.svg'
-const glowGuest = '/static/figma-profile-169-9707/imgGlow.svg'
-const glowReady = '/static/figma-profile-169-9544/imgGlow.svg'
-const glowDark = '/static/figma-profile-248-4123/imgGlow.svg'
 const errorMascot = '/static/figma-profile-169-9446/imgMascot.svg'
 const guestInfo = '/static/figma-profile-169-9707/imgMaterialInfo.svg'
-const iconChart = '/static/figma-profile-169-9544/imgIconChart.svg'
-const iconCrown = '/static/figma-profile-169-9544/imgIconCrown.svg'
-const iconShirt = '/static/figma-profile-169-9544/imgIconShirt.svg'
-const iconSettings = '/static/figma-profile-169-9544/imgIconSettings.svg'
-const iconHelp = '/static/figma-profile-169-9544/imgIconHelp.svg'
-const iconChevron = '/static/figma-profile-169-9544/imgIconChevR.svg'
 
 function profileT(key: string, values?: Record<string, unknown>): string {
   const message = mobileT(key)
@@ -62,12 +52,6 @@ const showReady = computed(() => !showGuest.value && hasLoadedAccount.value)
 const showError = computed(() => initialized.value && !authPending.value && !showGuest.value && !hasLoadedAccount.value && Boolean(accountError.value))
 const showLoading = computed(() => !showReady.value && !showError.value && !showGuest.value)
 const navBusy = computed(() => Boolean(activeRow.value) || goalBusy.value)
-const glowSrc = computed(() => {
-  if (showError.value) return glowError
-  if (showGuest.value) return glowGuest
-  if (showReady.value) return glowReady
-  return glowLoading
-})
 
 const GOAL_KEYS: Record<string, string> = {
   FOUNDATION: 'FOUNDATION',
@@ -116,29 +100,28 @@ const adultNote = computed(() => {
   return { tone: 'warn', text: profileT('profile.adultRequiredNote'), action: profileT('profile.verify'), path: '/pages/onboarding/onboarding', key: 'adult-verify' }
 })
 
-type ServiceIcon = 'calendar' | 'inbox' | 'grid'
+type ServiceIcon = 'calendar' | 'inbox' | 'phone' | 'chart' | 'star' | 'users' | 'gear' | 'help'
 interface ServiceRow {
   key: string
   path: string
   titleKey: string
   descKey: string
-  iconSrc?: string
-  icon?: ServiceIcon
-  tone: 'brand' | 'warn' | 'ok' | 'neutral'
+  icon: ServiceIcon
+  tone: 'violet' | 'green' | 'orange' | 'pink' | 'blue' | 'gray'
 }
 const primaryServices: readonly ServiceRow[] = [
-  { key: 'report', path: '/pages/b10-report/b10-report', titleKey: 'pages.b10-report.short', descKey: 'profile.reportDesc', iconSrc: iconChart, tone: 'brand' },
-  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', descKey: 'profile.commerceDesc', iconSrc: iconCrown, tone: 'warn' },
-  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', descKey: 'profile.avatarDesc', iconSrc: iconShirt, tone: 'ok' },
-  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', descKey: 'profile.todayDesc', icon: 'calendar', tone: 'brand' },
-  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', descKey: 'profile.offlineDesc', icon: 'inbox', tone: 'neutral' },
-  { key: 'platform', path: '/pages/b6-platform/b6-platform', titleKey: 'pages.b6-platform.short', descKey: 'profile.platformDesc', icon: 'grid', tone: 'neutral' },
+  { key: 'report', path: '/pages/b10-report/b10-report', titleKey: 'pages.b10-report.short', descKey: 'profile.reportDesc', icon: 'chart', tone: 'green' },
+  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', descKey: 'profile.commerceDesc', icon: 'star', tone: 'orange' },
+  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', descKey: 'profile.avatarDesc', icon: 'users', tone: 'pink' },
+  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', descKey: 'profile.todayDesc', icon: 'calendar', tone: 'violet' },
+  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', descKey: 'profile.offlineDesc', icon: 'inbox', tone: 'gray' },
+  { key: 'platform', path: '/pages/b6-platform/b6-platform', titleKey: 'pages.b6-platform.short', descKey: 'profile.platformDesc', icon: 'phone', tone: 'blue' },
 ]
 /** Entries for features outside the first release stay registered but are not listed. */
 const visibleServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
 const settingsServices: readonly ServiceRow[] = [
-  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', descKey: 'profile.settingsDesc', iconSrc: iconSettings, tone: 'neutral' },
-  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', descKey: 'profile.helpDesc', iconSrc: iconHelp, tone: 'neutral' },
+  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', descKey: 'profile.settingsDesc', icon: 'gear', tone: 'gray' },
+  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', descKey: 'profile.helpDesc', icon: 'help', tone: 'blue' },
 ]
 
 function closeLogout(force = false): void {
@@ -332,11 +315,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 
 <template>
   <view id="profile-shell" class="yx-page profile-shell" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-profile-state="showLoading ? 'loading' : showError ? 'error' : showGuest ? 'guest' : 'ready'">
-    <view class="profile-glow-wrap" aria-hidden="true">
-      <image class="profile-glow profile-glow--light" :src="glowSrc" mode="aspectFit" />
-      <image class="profile-glow profile-glow--dark" :src="glowDark" mode="aspectFit" />
-    </view>
-
+    <PageGestures />
     <view class="profile-canvas">
       <view class="profile-heading">
         <text class="profile-title" role="heading" aria-level="1">{{ pageTitle }}</text>
@@ -430,15 +409,12 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
             </view>
             <view class="profile-rows">
               <button v-for="row in visibleServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
-                <view class="profile-tile" :class="`profile-tile--${row.tone}`" aria-hidden="true">
-                  <image v-if="row.iconSrc" class="profile-row-icon" :src="row.iconSrc" mode="aspectFit" />
-                  <AppIcon v-else :name="row.icon ?? 'me'" :size="22" />
-                </view>
+                <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
                 <view class="profile-row-copy">
                   <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
                   <text class="profile-row-desc">{{ activeRow === row.key ? mobileT('forbidden.opening') : profileT(row.descKey) }}</text>
                 </view>
-                <image class="profile-chevron" :src="iconChevron" mode="aspectFit" aria-hidden="true" />
+                <AppIcon class="profile-chevron" name="chev" :size="18" />
               </button>
             </view>
           </view>
@@ -446,15 +422,12 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
           <view class="profile-card profile-settings profile-area-settings">
             <view class="profile-rows">
               <button v-for="row in settingsServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
-                <view class="profile-tile" :class="`profile-tile--${row.tone}`" aria-hidden="true">
-                  <image v-if="row.iconSrc" class="profile-row-icon" :src="row.iconSrc" mode="aspectFit" />
-                  <AppIcon v-else :name="row.icon ?? 'me'" :size="22" />
-                </view>
+                <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
                 <view class="profile-row-copy">
                   <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
                   <text class="profile-row-desc">{{ activeRow === row.key ? mobileT('forbidden.opening') : profileT(row.descKey) }}</text>
                 </view>
-                <image class="profile-chevron" :src="iconChevron" mode="aspectFit" aria-hidden="true" />
+                <AppIcon class="profile-chevron" name="chev" :size="18" />
               </button>
             </view>
           </view>
@@ -472,7 +445,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 
     <view v-if="logoutOpen" class="profile-overlay">
       <view class="profile-scrim" aria-hidden="true" @click="closeLogout()"></view>
-      <view class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-text">
+      <view class="profile-dialog ios-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-text">
         <text id="profile-logout-title" class="profile-dialog-title" role="heading" aria-level="2">{{ mobileT('profile.logoutConfirmTitle') }}</text>
         <text id="profile-logout-text" class="profile-dialog-text">{{ mobileT('profile.logoutConfirmText') }}</text>
         <text v-if="logoutError" class="profile-inline-error" role="alert">{{ logoutError }}</text>
@@ -524,20 +497,16 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 #profile-shell button:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 #profile-shell button[disabled] { cursor: default; opacity: .72; }
 
-.profile-glow-wrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.profile-glow { position: absolute; top: -140px; right: -120px; width: 360px; height: 300px; }
-.profile-glow--dark { display: none; }
-
 .profile-canvas {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(24px + env(safe-area-inset-top)) clamp(16px, 6vw, 24px) calc(112px + env(safe-area-inset-bottom));
+  padding: calc(12px + env(safe-area-inset-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
-.profile-heading { display: grid; gap: 4px; padding: 8px 0 0; margin-bottom: 16px; }
-.profile-title { display: block; color: var(--yx-r4-ink); font-size: 28px; line-height: 1.29; font-weight: 700; }
+.profile-heading { display: grid; gap: 4px; margin-bottom: 18px; }
+.profile-title { display: block; color: var(--yx-r4-ink); font-size: 32px; line-height: 1.2; font-weight: 750; letter-spacing: -.6px; }
 .profile-subtitle { display: block; color: var(--yx-r4-muted); font-size: 14px; line-height: 1.5; }
 
 .profile-state { display: grid; gap: 16px; }
@@ -615,31 +584,14 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 .profile-note-action { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; color: inherit; font-size: 13px; line-height: 1.5; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .profile-note-action text { color: inherit; }
 
-.profile-services, .profile-settings { padding: 6px 20px; }
+.profile-services, .profile-settings { padding: 4px 16px; }
 .profile-rows { display: grid; min-width: 0; }
-.profile-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 20px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 0;
-  border-radius: 18px;
-  color: var(--yx-r4-ink);
-  text-align: left;
-}
-.profile-row + .profile-row { border-top: 1px solid var(--v2-line); }
-.profile-tile { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; }
-.profile-tile--brand { background: var(--v2-soft); color: var(--v2-brand); }
-.profile-tile--warn { background: var(--v2-warn-soft); color: var(--v2-warn); }
-.profile-tile--ok { background: var(--v2-ok-soft); color: var(--v2-ok); }
-.profile-tile--neutral { background: var(--yx-profile-tile-neutral, var(--yx-on-brand)); color: var(--v2-side); }
-.profile-row-icon { display: block; width: 22px; height: 22px; }
+#profile-shell .profile-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 0; color: var(--yx-text-primary); }
+.profile-row + .profile-row::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .profile-row-copy { display: grid; gap: 2px; min-width: 0; }
-.profile-row-title { display: block; color: var(--yx-r4-ink); font-size: 15px; line-height: 1.5; font-weight: 700; }
-.profile-row-desc { display: block; color: var(--yx-r4-muted); font-size: 12px; line-height: 1.5; }
-.profile-chevron { display: block; width: 20px; height: 20px; }
+.profile-row-title { display: block; color: var(--yx-r4-ink); font-size: 16px; line-height: 22px; font-weight: 600; }
+.profile-row-desc { display: block; color: var(--yx-r4-muted); font-size: 13px; line-height: 1.5; }
+.profile-chevron { color: var(--yx-text-secondary); opacity: .6; }
 
 .profile-logout-wrap { display: grid; gap: 8px; }
 .profile-logout {
@@ -703,7 +655,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 .profile-guest-action { margin-left: auto; padding: 0 10px; }
 
 .profile-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; }
-.profile-scrim { position: absolute; inset: 0; background: var(--yx-profile-scrim, var(--v2-side)); opacity: var(--yx-profile-scrim-opacity, .45); }
+.profile-scrim { position: absolute; inset: 0; background: var(--ios-scrim); }
 .profile-dialog {
   position: relative;
   z-index: 1;
@@ -712,18 +664,13 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   width: 100%;
   max-width: 342px;
   padding: 24px 24px 16px;
-  border: 1px solid var(--yx-profile-glass-border, var(--yx-r4-glass-border));
-  border-radius: 28px;
-  background: var(--yx-profile-glass, var(--yx-r4-glass));
-  box-shadow: var(--yx-profile-card-shadow, var(--yx-r4-shadow-card));
-  backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur)));
-  -webkit-backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur)));
+  border-radius: 30px;
   text-align: center;
 }
 .profile-dialog-title { display: block; color: var(--yx-r4-ink); font-size: 20px; line-height: 1.4; font-weight: 700; text-align: center; }
 .profile-dialog-text { display: block; color: var(--yx-r4-muted); font-size: 15px; line-height: 1.5; text-align: center; }
 .profile-dialog .profile-inline-error { justify-content: center; text-align: center; }
-.profile-danger {
+#profile-shell .profile-danger {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -741,12 +688,9 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   text-align: center;
 }
 .profile-danger text { color: inherit; }
-.profile-cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 12px 8px; color: var(--yx-r4-brand); font-size: 14px; line-height: 1.5; font-weight: 500; text-align: center; }
+#profile-shell .profile-cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 12px 8px; color: var(--yx-r4-brand); font-size: 14px; line-height: 1.5; font-weight: 500; text-align: center; }
 .profile-cancel text { color: inherit; }
 
-#profile-shell[data-resolved-theme="dark"] .profile-glow--light { display: none; }
-#profile-shell[data-resolved-theme="dark"] .profile-glow--dark { display: block; }
-#profile-shell[data-resolved-theme="high-contrast"] .profile-glow-wrap { display: none; }
 
 @media (min-width: 700px) {
   .profile-grid {
@@ -773,7 +717,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   .profile-summary { padding: 16px; gap: 10px; }
   .profile-account { padding: 16px; }
   .profile-services, .profile-settings { padding-inline: 16px; }
-  .profile-row { grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 10px; }
   .profile-dialog { padding: 20px 20px 12px; }
 }
 

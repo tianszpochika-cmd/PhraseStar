@@ -6,7 +6,8 @@ import {
   type PracticeReview, type VerifiedPracticeKind,
 } from '@englishflow/api-client'
 import { mobileApiClient, MobileApiError } from '../../api/client'
-import { mobileI18n, mobileT } from '../../platform/experience'
+import { mobileT } from '../../platform/experience'
+import { mobileI18n } from '../../platform/v2-foundation'
 import { createClientId } from '../../platform/client-id'
 import { useSessionStore } from '../../stores/session'
 
@@ -156,8 +157,9 @@ onUnmounted(() => { generation += 1 })
 .verified-practice-result { color: var(--v2-bad); font-weight: 700; }
 .verified-practice-result[data-correct='true'] { color: var(--v2-ok); }
 .verified-practice-next { width: 100%; margin-top: 12px; }
-.verified-practice-option, .verified-practice-submit, .verified-practice-close { min-height: 44px; margin: 0; padding: 5px 12px; font: inherit; color: inherit; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; }
-.verified-practice-option { text-align: left; }
+.verified-practice-option, .verified-practice-submit, .verified-practice-close { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 5px 12px; font: inherit; color: inherit; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; }
+.verified-practice-option { justify-content: flex-start; text-align: left; }
+.verified-practice-option::after, .verified-practice-submit::after, .verified-practice-close::after { border: 0; }
 .verified-practice-option[aria-pressed='true'], .verified-practice-submit { border-color: currentColor; font-weight: 700; }
 .verified-practice-option:focus-visible, .verified-practice-submit:focus-visible, .verified-practice-close:focus-visible { outline: 2px solid currentColor; }
 </style>

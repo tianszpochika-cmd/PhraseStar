@@ -93,7 +93,7 @@ function loadDevicesPage(options = {}) {
   const fixtureExports = `
 module.exports.__fixture = {
   devices, status, errorKind, errorMessage, actionError, busyAction, outcome, pendingIds,
-  revocableDevices, noIdentity, busy, dialogBusy, notice, glowSrc, confirmOpen, confirmBulk,
+  revocableDevices, noIdentity, busy, dialogBusy, notice, confirmOpen, confirmBulk,
   confirmTarget, resolvedTheme, loadDevices, retryLoad, refreshList, refreshFromNotice,
   openConfirm, openBulkConfirm, closeConfirm, confirmAndRevoke, onDocumentKeydown,
   lastLoginLabel, deviceTypeLabel, rowTag, showExit, shortDeviceId
@@ -281,6 +281,9 @@ function loadRenderedPage(options = {}) {
         },
       },
       '../../domain/mobile-preference-sync': sync,
+      '../../components/PageGestures.vue': { default: { inheritAttrs: false, render: () => null } },
+      '../../components/AppIcon.vue': { default: { inheritAttrs: false, render: () => null } },
+      '../../components/SwipeRow.vue': { default: { props: ['action', 'tone', 'disabled'], emits: ['run'], setup: (props, { slots }) => () => slots.default?.() } },
     }
     if (!(name in modules)) throw new Error(`unexpected import ${name} in ${PAGE}`)
     return modules[name]
@@ -360,7 +363,7 @@ test('devices SFC parses, compiles script/template/style, and only references ca
   assert.deepEqual(style.errors, [])
 
   const refs = new Set([...source.matchAll(/\/static\/figma-devices-[a-z0-9-]+\/[0-9a-f-]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 12, `expected the cached device assets, got ${refs.size}`)
+  assert.ok(refs.size >= 6, `expected the cached device assets, got ${refs.size}`)
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `referenced static asset exists: ${ref}`)
@@ -368,9 +371,6 @@ test('devices SFC parses, compiles script/template/style, and only references ca
     assert.match(svg, /<svg[^>]*width="[\d.]+"[^>]*height="[\d.]+"/, `SVG root keeps width/height: ${ref}`)
     assert.doesNotMatch(svg, /<image\b|data:image\//, `asset is not a whole-page bitmap: ${ref}`)
   }
-  const glow = fs.readFileSync(path.join(appRoot, 'src/static/figma-devices-358-6788/1c011da0-ff9e-4bc0-bb25-789d6d65bac1.svg'), 'utf8')
-  assert.match(glow, /width="540"[^>]*height="480"/, 'glow keeps its native 540x480 box')
-  assert.match(source, /\.dev-glow \{ position: absolute; left: 60px; top: -230px; width: 540px; height: 480px;/)
 
   const rgbaOutsideVar = [...descriptor.styles[0].content.matchAll(/rgba?\([^)]*\)/g)]
     .filter((match) => {

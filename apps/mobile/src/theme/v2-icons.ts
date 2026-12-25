@@ -1,4 +1,4 @@
-/* 由 docs/06-design/v2-980plus/redesign/mockups/webDemo/shared/icons.js 中 P 对象生成：
+/* 前半由 docs/06-design/v2-980plus/redesign/mockups/webDemo/shared/icons.js 中 P 对象生成，arrow 以后是移动端补充的同风格图标：
    key 为图标名，value 为对应 <symbol> 内部的 SVG 内容字符串。 */
 export const V2_ICONS = {
   brand: '<path d="M12 2.5 14.2 9l6.3 2.2-6.3 2.2L12 20l-2.2-6.6-6.3-2.2L9.8 9 12 2.5Z"/>',
@@ -37,6 +37,22 @@ export const V2_ICONS = {
   store: '<path d="M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6"/>',
   type: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
   book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h12"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  more: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
+  bolt: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  cards: '<rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 3.5h10A2.5 2.5 0 0 1 20.5 6v11"/>',
+  pen: '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14.5 6l3 3"/>',
+  translate: '<path d="M3 6h11M8.500 3.500V6M12 6c-.8 4-3.600 7.200-8 9M5.500 9c1.500 2.700 3.800 4.600 6.500 5.800"/><path d="m12 21 4.500-10L21 21M13.500 18h6"/>',
+  textsize: '<path d="M2.500 19 7.500 6l5 13M4.200 15h6.600"/><path d="m14.500 19 3.200-8.500L21 19M15.500 16.400h4.400"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6.500 6.500 0 0 0-4 11.600c.7.6 1 1.300 1 2.100V18h6v-1.300c0-.8.3-1.500 1-2.100A6.500 6.500 0 0 0 12 3z"/>',
+  phone: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.500 18.500h3"/>',
+  laptop: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.500h20"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.800L16 7"/><path d="M6 11H5.500A1.500 1.500 0 0 0 4 12.500v7A1.500 1.500 0 0 0 5.500 21h13a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500H18"/>',
+  logout: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9.500"/>',
+  bell: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.700-2.100-.4-1.500.5-2.400 2-2.400H18a3 3 0 0 0 3-3C21 7.500 17 3 12 3z"/><path d="M7.500 12h.01M9.500 8h.01M14.500 7.500h.01"/>',
+  chat: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
 } as const;
 
 export type V2IconName = keyof typeof V2_ICONS;
