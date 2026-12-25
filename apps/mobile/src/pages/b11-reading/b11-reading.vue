@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TopNotice from '../../components/TopNotice.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import SlideFx from '../../components/SlideFx.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
@@ -501,12 +502,13 @@ onBeforeUnmount(() => {
     data-selection-persisted="false"
   >
     <view class="reading-canvas">
-      <view class="reading-nav">
+      <TopNotice />
+      <view class="reading-nav ios-nav">
         <button type="button" class="reading-hit ios-round" data-action="back" :aria-label="t('back')" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backMobile" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateBack" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateBack">
-          <AppIcon name="back" :size="22" />
+          <AppIcon name="back" :size="24" />
         </button>
         <text class="reading-nav-title ios-nav-title" role="heading" aria-level="1">{{ t(titleKey) }}</text>
-        <view class="reading-hit" aria-hidden="true"></view>
+        <view class="reading-nav-end" aria-hidden="true"></view>
       </view>
 
       <view v-if="shell === 'loading'" class="reading-loading"><SkeletonScreen kind="article" :label="t('loading')" /></view>
@@ -519,7 +521,7 @@ onBeforeUnmount(() => {
           <text class="reading-state-title">{{ t('emptyTitle') }}</text>
           <text class="reading-state-body">{{ t('emptyBody') }}</text>
         </view>
-        <button type="button" class="reading-cta" data-action="refresh" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad">{{ t('refresh') }}</button>
+        <button type="button" class="reading-cta" data-action="refresh" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad"><AppIcon name="refresh" :size="18" />{{ t('refresh') }}</button>
       </view>
 
       <view v-else-if="shell === 'withdrawn'" class="reading-state">
@@ -530,7 +532,7 @@ onBeforeUnmount(() => {
           <text class="reading-state-title">{{ t('revokedTitle') }}</text>
           <text class="reading-state-body">{{ t('revokedBody') }}</text>
         </view>
-        <button type="button" class="reading-cta" data-action="reread" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad">{{ t('reread') }}</button>
+        <button type="button" class="reading-cta" data-action="reread" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad"><AppIcon name="refresh" :size="18" />{{ t('reread') }}</button>
       </view>
 
       <view v-else-if="shell === 'error'" class="reading-state">
@@ -539,7 +541,7 @@ onBeforeUnmount(() => {
           <text class="reading-state-title">{{ t('errorTitle') }}</text>
           <text class="reading-state-body">{{ t('errorBody') }}</text>
         </view>
-        <button type="button" class="reading-cta" data-action="retry" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad">{{ t('retry') }}</button>
+        <button type="button" class="reading-cta" data-action="retry" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad"><AppIcon name="refresh" :size="18" />{{ t('retry') }}</button>
       </view>
 
       <view v-else-if="shell === 'restricted'" class="reading-state">
@@ -548,8 +550,8 @@ onBeforeUnmount(() => {
           <text class="reading-state-title">{{ t('restrictedTitle') }}</text>
           <text class="reading-state-body">{{ restrictedBody }}</text>
         </view>
-        <button type="button" class="reading-cta" data-action="retry" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad">{{ t('retry') }}</button>
-        <button type="button" class="reading-link" data-action="back-practice" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backToPractice" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activatePractice" @keydown.space.stop.prevent @keyup.space.stop.prevent="activatePractice">{{ t('backPractice') }}</button>
+        <button type="button" class="reading-cta" data-action="retry" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="load" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateLoad" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateLoad"><AppIcon name="refresh" :size="18" />{{ t('retry') }}</button>
+        <button type="button" class="reading-link" data-action="back-practice" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backToPractice" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activatePractice" @keydown.space.stop.prevent @keyup.space.stop.prevent="activatePractice"><AppIcon name="back" :size="18" />{{ t('backPractice') }}</button>
       </view>
 
       <view v-else-if="shell === 'ready' && current" class="reading-ready" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
@@ -613,9 +615,9 @@ onBeforeUnmount(() => {
           <!-- #ifdef H5 -->
           <view :id="paragraphNavId" class="reading-paragraph-target" data-reading-paragraph-target="" tabindex="-1" role="navigation" :aria-label="t('paragraphNav')"></view>
           <!-- #endif -->
-          <button type="button" class="reading-link" data-action="prev" :tabindex="h5TabIndex(safeIndex > 0)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(safeIndex > 0)" :disabled="safeIndex <= 0" @click="moveParagraph(-1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateParagraph(-1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateParagraph(-1)">{{ t('prev') }}</button>
+          <button type="button" class="reading-link" data-action="prev" :tabindex="h5TabIndex(safeIndex > 0)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(safeIndex > 0)" :disabled="safeIndex <= 0" @click="moveParagraph(-1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateParagraph(-1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateParagraph(-1)"><AppIcon name="back" :size="18" />{{ t('prev') }}</button>
           <text class="reading-meta-text">{{ t('localPosition', { index: safeIndex + 1, count: blocks.length }) }}</text>
-          <button type="button" class="reading-link" data-action="next" :tabindex="h5TabIndex(safeIndex < blocks.length - 1)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(safeIndex < blocks.length - 1)" :disabled="safeIndex >= blocks.length - 1" @click="moveParagraph(1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateParagraph(1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateParagraph(1)">{{ t('next') }}</button>
+          <button type="button" class="reading-link" data-action="next" :tabindex="h5TabIndex(safeIndex < blocks.length - 1)" :role="h5ButtonRole()" :aria-disabled="h5AriaDisabled(safeIndex < blocks.length - 1)" :disabled="safeIndex >= blocks.length - 1" @click="moveParagraph(1)" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateParagraph(1)" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateParagraph(1)">{{ t('next') }}<AppIcon name="arrow" :size="18" /></button>
         </view>
 
       </view>
@@ -641,21 +643,7 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: calc(4px + var(--ios-top)) 18px calc(40px + env(safe-area-inset-bottom, 0px));
 }
-.reading-nav {
-  position: sticky;
-  z-index: 910;
-  top: var(--ios-top);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  margin-bottom: 12px;
-}
-.reading-nav-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.reading-nav-end { flex: 0 0 32px; }
 .reading-hit,
 .reading-font,
 .reading-toggle,
@@ -712,9 +700,10 @@ onBeforeUnmount(() => {
   padding: 0;
   font-size: 15px;
   font-weight: 700;
-  background: var(--yx-surface-card);
-  border: 1px solid var(--yx-border);
-  border-radius: 14px;
+  background: var(--ios-card);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--ios-shadow);
 }
 .reading-font-value {
   min-width: 44px;
@@ -741,10 +730,10 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   width: 100%;
   margin-top: 16px;
-  padding: 22px 24px;
+  padding: 18px;
   background: var(--closed-card-bg);
   border: 1px solid var(--closed-card-border);
-  border-radius: 28px;
+  border-radius: 20px;
   box-shadow: var(--closed-card-shadow);
 }
 .reading-card--center {
@@ -823,16 +812,18 @@ onBeforeUnmount(() => {
   display: flex;
   width: 100%;
   margin-top: 12px;
-  padding: 4px;
-  background: var(--yx-brand-soft);
-  border-radius: 16px;
+  box-sizing: border-box;
+  padding: 3px;
+  background: var(--ios-fill);
+  border-radius: 14px;
 }
 .reading-segment-btn {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
+  height: 40px;
+  min-height: 40px;
   font-size: 14px;
   font-weight: 500;
   color: var(--yx-text-secondary);
@@ -842,8 +833,9 @@ onBeforeUnmount(() => {
 }
 .reading-segment-btn[aria-pressed="true"] {
   font-weight: 700;
-  color: var(--yx-brand);
-  background: var(--yx-surface-card);
+  color: var(--yx-text-primary);
+  background: var(--ios-control);
+  box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .25);
 }
 .reading-body {
   display: block;
@@ -900,12 +892,14 @@ onBeforeUnmount(() => {
 }
 .reading-para { justify-content: space-between; margin-top: 8px; }
 .reading-link {
-  padding: 12px 8px;
-  font-size: 16px;
+  padding: 10px 18px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ios-accent);
-  background: transparent;
+  background: var(--ios-card);
   border: 0;
+  border-radius: 22px;
+  box-shadow: var(--ios-shadow);
 }
 .reading-link[disabled] { color: var(--yx-text-secondary); opacity: .5; }
 .reading-check {

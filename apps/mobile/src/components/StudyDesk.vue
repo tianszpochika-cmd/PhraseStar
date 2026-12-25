@@ -6,8 +6,9 @@ import { createClientId } from '../platform/client-id'
 import { useSessionStore } from '../stores/session'
 import { mobileApiClient } from '../api/client'
 import { b10UiLocale } from '../platform/b10-foundation'
+import { mobileT } from '../platform/experience'
 import { getUniRuntime, openUniPage } from '../platform/uni-runtime'
-import { afterHold, afterSlide, createSwipe, haptic, openQuickActions } from '../platform/touch'
+import { afterHold, afterSlide, createSwipe, openQuickActions } from '../platform/touch'
 import { onPageShow } from '../platform/page-show'
 import AppIcon from './AppIcon.vue'
 import SlideFx from './SlideFx.vue'
@@ -188,7 +189,6 @@ watch(()=>[state.value.phase,state.value.kind,state.value.index,state.value.vari
 const tooSoon=()=>Date.now()-shownAt<TAP_THROUGH_MS
 function choose(value:string) {
   if(tooSoon() || busy.value || !answer.value || answer.value.pending || answer.value.result) return
-  haptic()
   answer.value.selection=value
   if(state.value.kind==='word') void submit()
 }
@@ -197,7 +197,6 @@ async function submit() {
   busy.value=true
   try {
     await sendStudyAnswer(io,state.value,q.value)
-    if(state.value.phase==='feedback') haptic(answer.value?.result?.bucket==='FULL'?'light':'heavy')
     // #ifdef H5
     if (state.value.phase==='feedback' && state.value.kind==='word'){
       await nextTick()
@@ -281,17 +280,17 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
     <SlideFx :turn="slideTurn" :can="swipes" />
     <view v-if="loadError" role="alert" class="r5-notice care">
       <text>{{ t[loadError] }}</text>
-      <button type="button" role="button" tabindex="0" class="r5-control alt" @click="load">{{ t.refresh }}</button>
+      <button type="button" role="button" tabindex="0" class="r5-control alt" @click="load"><AppIcon name="refresh" :size="18" />{{ t.refresh }}</button>
     </view>
     <SkeletonScreen v-else-if="!material" kind="home" :label="t.load" />
     <template v-else-if="state.phase==='overview'">
-      <view class="desk-grid ios-appear">
-        <view class="planet">
+      <view class="desk-grid">
+        <view class="ios-pane now">
           <text class="kicker">{{ t.tasks }}</text>
           <view class="h2">{{ remaining == null ? ux.recheckDay : nextTask ? ux.required : remaining ? ux.recheckDay : completed ? ux.complete : ux.noDue }}</view>
-          <text v-if="remaining===0 && completed===0">{{ ux.nextReview }}</text>
+          <text v-if="remaining===0 && completed===0" class="now-note">{{ ux.nextReview }}</text>
           <template v-else-if="completed!=null && remaining!=null">
-            <text>{{ completed }} / {{ completed+remaining }}</text>
+            <text class="now-note">{{ completed }} / {{ completed+remaining }}</text>
             <view class="meter" aria-hidden="true"><view :style="{width:(completed+remaining ? 100*completed/(completed+remaining) : 0)+'%'}"></view></view>
           </template>
           <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }}<AppIcon name="arrow" :size="18" /></button>
@@ -316,7 +315,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
               <text class="ios-row__value">{{ grammar.answered }} / {{ material.questions.grammar.length }}</text><AppIcon name="chev" :size="18" />
             </button>
             <button type="button" role="button" tabindex="0" v-if="article" class="ios-row" data-reader @click="afterHold(reader)" @longpress="practiceMenu('reading')">
-              <image class="thumb" mode="aspectFill" src="/static/r5/walk.svg" aria-hidden="true" />
+              <view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="book" :size="20" /></view>
               <view class="ios-row__copy"><text class="ios-row__title">{{ article.title }}</text><text class="ios-row__desc">{{ t.reading }} · {{ article.level }} · {{ finished ? t.complete : state.paragraph ? ux.continueAt+(state.paragraph+1)+t.of : t.book }}</text></view>
               <text class="ios-row__value">{{ reading.answered }} / {{ material.questions.reading.length }}</text><AppIcon name="chev" :size="18" />
             </button>
@@ -325,8 +324,8 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
               <view class="ios-row__copy"><text class="ios-row__title">{{ ux.card }}</text><text class="ios-row__desc">{{ material.word.blocks[0].text }}</text></view><AppIcon name="chev" :size="18" />
             </button>
             <button type="button" role="button" tabindex="0" class="ios-row" @click="go('report')">
-              <view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="chart" :size="20" /></view>
-              <view class="ios-row__copy"><text class="ios-row__title">{{ ux.report }}</text></view><AppIcon name="chev" :size="18" />
+              <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="chart" :size="20" /></view>
+              <view class="ios-row__copy"><text class="ios-row__title">{{ mobileT('pages.b10-report.short') }}</text></view><AppIcon name="chev" :size="18" />
             </button>
           </view>
           <text v-if="!material.questions.grammar.length" class="foot">{{ t.unavailable }}</text>
@@ -334,8 +333,8 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
       </view>
     </template>
     <template v-else>
-      <view class="line toolbar">
-        <button type="button" role="button" tabindex="0" class="plain ios-round" :aria-label="t.overview" :disabled="busy" @click="home"><AppIcon name="back" :size="22" /></button>
+      <view class="line toolbar ios-nav">
+        <button type="button" role="button" tabindex="0" class="plain ios-round" :aria-label="t.overview" :disabled="busy" @click="home"><AppIcon name="back" :size="24" /></button>
         <view v-if="state.phase==='question' || state.phase==='feedback' || state.phase==='uncertain'" class="steps" role="img" :aria-label="(state.index+1)+' / '+deck.length">
           <view v-for="(_,i) in deck" :key="i" class="step" :class="{on:i<=state.index}"></view>
         </view>
@@ -345,10 +344,10 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
       <view v-if="state.phase==='card' && material.word" class="r5-panel body" data-word-card>
         <text class="word">{{ material.word.blocks[0].text }}</text>
         <text>{{ material.word.blocks[1].text }}</text>
-        <button type="button" tabindex="0" role="button" class="r5-choice" :aria-expanded="flipped" @click="flipped=!flipped">{{ flipped?t.fold:ux.flip }}</button>
+        <button type="button" tabindex="0" role="button" class="r5-choice" :aria-expanded="flipped" @click="flipped=!flipped"><AppIcon name="swap" :size="18" />{{ flipped?t.fold:ux.flip }}</button>
         <view v-if="flipped">{{ material.word.blocks[0].translation }} · {{ material.word.blocks[1].translation }}</view>
-        <button type="button" tabindex="0" role="button" class="r5-control" @click="state.phase=returnPhase">{{ returnPhase==='recap'?t.revisit:t.overview }}</button>
-        <button type="button" tabindex="0" role="button" class="r5-control alt" @click="dueReview">{{ ux.due }}</button>
+        <button type="button" tabindex="0" role="button" class="r5-control" @click="state.phase=returnPhase"><AppIcon name="back" :size="18" />{{ returnPhase==='recap'?t.revisit:t.overview }}</button>
+        <button type="button" tabindex="0" role="button" class="r5-control alt" @click="dueReview"><AppIcon name="calendar" :size="18" />{{ ux.due }}</button>
       </view>
       <view v-else-if="state.phase==='reader' && article && block" class="r5-panel spread">
         <image mode="aspectFill" class="illustration" :src="shownParagraph ? '/static/r5/dusk.svg' : '/static/r5/walk.svg'" aria-hidden="true" />
@@ -362,7 +361,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
           </view>
           <view v-if="returnQuestion!==undefined" class="r5-notice" data-evidence>
             <text>{{ evidenceAt===null ? ux.noProof : ux.proof+' · '+(shownParagraph+1)+' / '+article.blocks.length }}</text>
-            <button type="button" tabindex="0" role="button" class="r5-control" data-back-question @click="checkReading">{{ ux.returnQuestion }}{{ returnQuestion+1 }}{{ ux.question }}</button>
+            <button type="button" tabindex="0" role="button" class="r5-control" data-back-question @click="checkReading"><AppIcon name="back" :size="18" />{{ ux.returnQuestion }}{{ returnQuestion+1 }}{{ ux.question }}</button>
           </view>
           <view class="passage" :class="{large:state.large, evidence:evidenceAt!==null}" :data-block="shownParagraph+1" aria-live="polite">
             <text class="para" lang="en">{{ block.text }}</text><text class="para" v-if="state.translate">{{ block.translation }}</text>
@@ -373,7 +372,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
             <text v-if="!phrases.length">{{ block.text }}　·　{{ block.translation }}</text>
           </view>
           <view class="r5-controls">
-            <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph>0" class="r5-control alt" @click="state.paragraph--">{{ t.prevBlock }}</button>
+            <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph>0" class="r5-control alt" @click="state.paragraph--"><AppIcon name="back" :size="18" />{{ t.prevBlock }}</button>
             <button type="button" role="button" tabindex="0" v-if="evidenceAt===null && state.paragraph+1<article.blocks.length" class="r5-control" @click="state.paragraph++">{{ t.nextBlock }}<AppIcon name="arrow" :size="18" /></button>
             <button type="button" role="button" tabindex="0" v-else-if="returnQuestion===undefined && material.questions.reading.length" class="r5-control" @click="checkReading">{{ finished?t.done:t.quiz }}<AppIcon name="arrow" :size="18" /></button>
           </view>
@@ -384,21 +383,21 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
           <view><text class="h2">{{ progress.answered }}/{{ deck.length }}</text><text>{{ t.answered }}</text></view>
           <view><text class="h2">{{ progress.correct }}/{{ deck.length }}</text><text>{{ t.correct }}</text></view>
         </view>
-        <text>{{ ux.history }} {{ ux.extraRule }}</text>
+        <text class="now-note">{{ ux.history }} {{ ux.extraRule }}</text>
         <button type="button" tabindex="0" role="button" v-if="nextTask" class="r5-control" data-resume-today @click="doToday">{{ ux.todayGo }} · {{ ux.remaining }} {{ remaining }}<AppIcon name="arrow" :size="18" /></button>
-        <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="plain" @click="showCard">{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
+        <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="plain" @click="showCard"><AppIcon name="eye" :size="18" />{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
         <button type="button" role="button" tabindex="0" v-for="(question,i) in deck" :key="questionKey(question)" class="row" :data-replay="i" @click="review(i)">
           <text class="symbol">{{ i+1 }}</text><text>{{ question.stem }}</text>
           <AppIcon :class="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'done' : 'redo'" :name="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'check' : 'refresh'" :size="20" :label="t.retry" />
         </button>
         <view class="r5-controls">
-          <button type="button" role="button" tabindex="0" class="r5-control" @click="go('report')">{{ ux.report }}</button>
-          <button type="button" role="button" tabindex="0" v-if="article" class="r5-control alt" @click="reader">{{ t.book }}</button>
+          <button type="button" role="button" tabindex="0" class="r5-control" @click="go('report')"><AppIcon name="chart" :size="18" />{{ mobileT('pages.b10-report.short') }}</button>
+          <button type="button" role="button" tabindex="0" v-if="article" class="r5-control alt" @click="reader"><AppIcon name="book" :size="18" />{{ t.book }}</button>
         </view>
       </view>
       <view v-else-if="state.phase==='pause'" class="r5-panel body">
         <text class="h2">{{ t.pauseTitle }}</text><text class="para">{{ t.pauseText }}</text>
-        <button type="button" role="button" tabindex="0" class="r5-control" @click="state.phase='question'">{{ t.resume }}</button>
+        <button type="button" role="button" tabindex="0" class="r5-control" @click="state.phase='question'">{{ t.resume }}<AppIcon name="arrow" :size="18" /></button>
       </view>
       <template v-else-if="q && answer">
         <view class="line"><text class="h2">{{ heading }}</text></view>
@@ -433,22 +432,22 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
             </view>
             <view v-else-if="state.phase==='uncertain'" role="alert" class="r5-notice care">
               <text class="strong">{{ t.pending }}</text><text class="para">{{ !answer.pending?.option && (!answer.error || answer.error==='network') ? ux.awaitingReceipt : t[answer.error ?? 'network'] }}</text>
-              <button type="button" tabindex="0" role="button" class="r5-control alt" :disabled="busy" @click="home">{{ ux.later }}</button>
-              <button type="button" role="button" tabindex="0" v-if="!answer.error || answer.error==='network'" class="r5-control" :disabled="busy" @click="verify">{{ t.confirm }}</button>
-              <button type="button" role="button" tabindex="0" v-else class="r5-control" :disabled="busy" @click="reopen">{{ t.refresh }}</button>
+              <button type="button" tabindex="0" role="button" class="r5-control alt" :disabled="busy" @click="home"><AppIcon name="clock" :size="18" />{{ ux.later }}</button>
+              <button type="button" role="button" tabindex="0" v-if="!answer.error || answer.error==='network'" class="r5-control" :disabled="busy" @click="verify"><AppIcon name="check" :size="18" />{{ t.confirm }}</button>
+              <button type="button" role="button" tabindex="0" v-else class="r5-control" :disabled="busy" @click="reopen"><AppIcon name="refresh" :size="18" />{{ t.refresh }}</button>
             </view>
             <view v-else class="r5-controls">
               <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="tool" @click="answer.hint=!answer.hint"><AppIcon name="bulb" :size="19" />{{ answer.hint?t.hideHint:t.hint }}</button>
               <button type="button" role="button" tabindex="0" class="tool" :disabled="busy" @click="state.phase='pause'"><AppIcon name="clock" :size="19" />{{ t.retryLater }}</button>
-              <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="r5-control" :disabled="busy || !answer.selection" @click="submit">{{ busy?t.submitting:t.submit }}</button>
+              <button type="button" role="button" tabindex="0" v-if="state.kind!=='word'" class="r5-control" :disabled="busy || !answer.selection" @click="submit"><AppIcon name="check" :size="18" />{{ busy?t.submitting:t.submit }}</button>
               <view v-if="answer.hint || state.kind==='word'" class="r5-notice">{{ busy?t.submitting:hint }}</view>
             </view>
             <view class="r5-controls" :class="{'word-actions':state.kind==='word' && !!answer.result}">
               <button type="button" role="button" tabindex="0" v-if="state.kind==='reading'" class="tool" :disabled="busy" @click="proof"><AppIcon name="search" :size="19" />{{ t.proof }}</button>
               <template v-if="answer.result">
-                <button type="button" tabindex="0" role="button" v-if="!state.variant && q.guide?.variant" class="r5-control" data-variant @click="extra">{{ ux.similar }}</button>
-                <button type="button" tabindex="0" role="button" v-if="state.variant" class="plain" @click="source">{{ ux.returnSource }}</button>
-                <button type="button" role="button" tabindex="0" class="r5-control alt" @click="review(state.index)">{{ state.kind==='word'?t.retry:ux.original }}</button>
+                <button type="button" tabindex="0" role="button" v-if="!state.variant && q.guide?.variant" class="r5-control" data-variant @click="extra"><AppIcon name="spark" :size="18" />{{ ux.similar }}</button>
+                <button type="button" tabindex="0" role="button" v-if="state.variant" class="plain" @click="source"><AppIcon name="back" :size="18" />{{ ux.returnSource }}</button>
+                <button type="button" role="button" tabindex="0" class="r5-control alt" @click="review(state.index)"><AppIcon name="refresh" :size="18" />{{ state.kind==='word'?t.retry:ux.original }}</button>
                 <button type="button" role="button" tabindex="0" v-if="state.kind==='word' && material.questions.grammar.length" class="r5-control" @click="advance">{{ t.drill }}<AppIcon name="arrow" :size="18" /></button>
                 <button type="button" role="button" tabindex="0" v-else-if="state.kind!=='word' && !state.variant" class="r5-control" @click="advance">{{ state.focus?t.revisit:state.index+1===deck.length?t.done:t.next }}<AppIcon name="arrow" :size="18" /></button>
               </template>
@@ -463,18 +462,18 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
 .desk { width: 100%; min-width: 0; margin: 0 auto 18px; color: var(--yx-text-primary); font-size: 16px; line-height: 1.55; text-align: left; letter-spacing: normal; }
 .desk button::after { border: none; }
 .desk button:focus-visible { outline: 3px solid var(--r5-focus); outline-offset: 3px; }
-.desk .desk-grid { display: grid; gap: 18px; }
+.desk .desk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .desk .extra .ios-section { margin-top: 4px; }
 .desk .foot { display: block; margin: 8px 4px 0; color: var(--yx-text-secondary); font-size: 12px; line-height: 18px; }
 
 /* Today's card */
-.desk .planet { display: grid; box-sizing: border-box; min-height: 214px; align-content: center; justify-items: start; gap: 10px; padding: 24px; border-radius: 26px; background: #5937d1 url('/static/r5/planet.svg') 62% center / cover no-repeat; box-shadow: var(--ios-float); color: #fff; }
-.desk .planet .kicker { color: #fff; opacity: .85; font-size: 14px; }
-.desk .planet .h2 { max-width: 68%; margin: 0; font-size: 25px; }
-.desk .planet .r5-control { margin-top: 6px; background: #fff; box-shadow: 0 8px 20px -10px rgba(20, 8, 70, .6); color: #5937d1; }
-.desk .meter { width: 150px; height: 6px; overflow: hidden; border-radius: 6px; background: rgba(255, 255, 255, .28); }
-.desk .meter > view { height: 100%; border-radius: inherit; background: #fff; }
-.desk .thumb { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; }
+.desk .now { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; align-content: center; gap: 6px; padding: 18px; border-radius: 20px; }
+.desk .now .kicker { font-size: 13px; line-height: 18px; }
+.desk .now .h2 { margin: 0; font-size: 22px; line-height: 30px; }
+.desk .now-note { display: block; color: var(--yx-text-secondary); font-size: 14px; line-height: 20px; }
+.desk .now .r5-control { width: 100%; margin-top: 8px; }
+.desk .meter { height: 6px; overflow: hidden; border-radius: 6px; background: var(--ios-fill); }
+.desk .meter > view { height: 100%; border-radius: inherit; background: var(--ios-accent); }
 .desk .ios-row > .app-icon.done { color: var(--yx-success); opacity: 1; }
 
 /* Shared text */
@@ -487,22 +486,22 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
 .desk .line { display: flex; margin-bottom: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 
 /* Bar while studying: it stays put, content passes under it. */
-.desk .toolbar { position: sticky; z-index: 910; top: var(--ios-top); flex-wrap: nowrap; margin-bottom: 16px; }
+.desk .toolbar { flex-wrap: nowrap; }
 .desk .toolbar-end { flex: 0 0 44px; }
 .desk .steps { display: flex; flex: 1 1 auto; gap: 5px; max-width: 220px; }
 .desk .step { flex: 1 1 0; height: 5px; border-radius: 5px; background: var(--ios-line); transition: background-color .3s; }
 .desk .step.on { background: var(--ios-accent); }
 
 /* Cards and controls */
-.desk .r5-panel { padding: 20px; border-radius: 26px; }
+.desk .r5-panel { padding: 18px; border-radius: 20px; }
 .desk .body { display: grid; min-width: 0; align-content: center; gap: 16px; }
 .desk .r5-control, .desk .r5-choice { margin: 0; font-size: 16px; }
 .desk .r5-control { gap: 8px; min-height: 50px; padding: 12px 22px; border: 0; background: var(--ios-accent-fill); color: var(--ios-on-accent); }
 .desk .r5-control.alt { background: var(--ios-fill); color: var(--ios-accent); }
 .desk .r5-controls { gap: 10px; }
 .desk .r5-controls > .r5-control { flex: 1 1 130px; }
-.desk .r5-choice { justify-content: flex-start; width: 100%; min-height: 58px; padding: 12px 16px; border: 1px solid var(--ios-line); border-radius: 18px; background: var(--ios-card); box-shadow: none; color: var(--yx-text-primary); line-height: 1.45; text-align: left; }
-.desk .r5-choice[aria-pressed="true"] { border-color: var(--ios-accent); background: var(--ios-fill); box-shadow: inset 0 0 0 1px var(--ios-accent); color: var(--yx-text-primary); }
+.desk .r5-choice { justify-content: flex-start; width: 100%; min-height: 58px; padding: 12px 16px; border: 2px solid transparent; border-radius: 16px; background: var(--ios-fill); box-shadow: none; color: var(--yx-text-primary); line-height: 1.45; text-align: left; }
+.desk .r5-choice[aria-pressed="true"] { border-color: var(--ios-accent); background: var(--ios-violet-soft, var(--ios-fill)); color: var(--yx-text-primary); }
 .desk .r5-choice[disabled] { opacity: .62; }
 .desk .r5-choice[disabled][aria-pressed="true"] { opacity: 1; }
 .desk .letter { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ios-fill); color: var(--ios-accent); font-size: 14px; font-weight: 700; }
@@ -552,7 +551,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
 
 @media (min-width: 768px) {
   .desk .desk-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
-  .desk .planet { min-height: 272px; padding: 36px; }
+  .desk .now { padding: 28px; }
   .desk .spread:not(.compact) { grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr); }
   .desk .illustration { height: 100%; min-height: 420px; }
   .desk .compact { max-width: 760px; margin: 0 auto; }

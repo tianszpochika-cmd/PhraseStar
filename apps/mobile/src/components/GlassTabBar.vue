@@ -3,9 +3,18 @@ import { computed, defineComponent, ref } from 'vue'
 import { onPageHide, onPageShow } from '../platform/page-show'
 import AppIcon from './AppIcon.vue'
 import { mobileT } from '../platform/experience'
-import { haptic } from '../platform/touch'
 import { enterTab, MOBILE_TABS } from '../platform/tabs'
 import { getUniRuntime, openUniPage } from '../platform/uni-runtime'
+
+/** The App needs a moment to draw the next page, and the old content leaves in that time. A browser would switch at once. */
+function openAfterLeave(open: () => void): void {
+  // #ifdef APP-PLUS
+  open()
+  // #endif
+  // #ifndef APP-PLUS
+  setTimeout(open, 140)
+  // #endif
+}
 
 /**
  * The bottom bar, drawn on the page so that it can be glass: content shows through it, the drop slides from the last
@@ -21,27 +30,41 @@ export default defineComponent({
     /** The tab that was tapped. The drop goes there at once, before the page behind it is ready. */
     const next = ref(-1)
     const at = computed(() => next.value < 0 ? props.active : next.value)
-    onPageShow(() => { next.value = -1; from.value = enterTab(props.active); turn.value += 1 })
-    onPageHide(() => { next.value = -1 })
+    /** Left through the bar. The content stays out of sight until it comes back in from a side. */
+    const away = ref(false)
+    let leaving = false
+    onPageShow(() => { leaving = false; away.value = false; next.value = -1; from.value = enterTab(props.active); turn.value += 1 })
+    onPageHide(() => { away.value = leaving; leaving = false; next.value = -1 })
     function go(index: number): void {
-      haptic()
       if (index !== props.active) {
         from.value = props.active
         next.value = index
-        void openUniPage(MOBILE_TABS[index].path)
-        setTimeout(() => { next.value = -1 }, 900)
+        leaving = true
+        openAfterLeave(() => { void openUniPage(MOBILE_TABS[index].path) })
+        setTimeout(() => { next.value = -1; leaving = false }, 900)
         return
       }
       const runtime = getUniRuntime() as unknown as { pageScrollTo?: (options: { scrollTop: number; duration: number; fail: () => void }) => void }
       runtime.pageScrollTo?.({ scrollTop: 0, duration: 260, fail() { /* The page has already left. */ } })
     }
     const labels = computed(() => MOBILE_TABS.map((tab) => mobileT(`pages.${tab.page}.short`)))
-    return { from, at, turn, go, labels, tabs: MOBILE_TABS }
+    return { from, at, turn, away, go, labels, tabs: MOBILE_TABS }
   },
 })
 </script>
 
 <script module="bar" lang="renderjs">
+/** The old content leaves the moment a tab is tapped, toward the side it is on. This must not wait for the service layer, which is busy opening the page. */
+function leave(bar, to) {
+  const root = document.documentElement
+  const step = to - Number(bar.getAttribute('data-active'))
+  if (!step || root.classList.contains('tab-leave')) return
+  root.style.setProperty('--tab-way', step > 0 ? '1' : '-1')
+  root.classList.remove('tab-enter')
+  root.classList.add('tab-leave')
+  setTimeout(() => root.classList.remove('tab-leave'), 900)
+}
+
 export default {
   data() { return { x: 0, moved: false, box: null, at: -1 } },
   mounted() {
@@ -54,21 +77,28 @@ export default {
       last = y
     }
     window.addEventListener('scroll', this.onScroll, { passive: true })
+    this.onTap = (event) => {
+      const item = event.target.closest && event.target.closest('.glass-tabs__item')
+      if (item) leave(item.parentElement, Array.from(item.parentElement.querySelectorAll('.glass-tabs__item')).indexOf(item))
+    }
+    document.addEventListener('click', this.onTap, true)
   },
-  beforeDestroy() { window.removeEventListener('scroll', this.onScroll); document.documentElement.classList.remove('tabs-small') },
-  beforeUnmount() { window.removeEventListener('scroll', this.onScroll); document.documentElement.classList.remove('tabs-small') },
+  beforeDestroy() { window.removeEventListener('scroll', this.onScroll); document.removeEventListener('click', this.onTap, true); document.documentElement.classList.remove('tabs-small') },
+  beforeUnmount() { window.removeEventListener('scroll', this.onScroll); document.removeEventListener('click', this.onTap, true); document.documentElement.classList.remove('tabs-small') },
   methods: {
-    /** The page slides in from the side its tab is on. */
+    /** The new content comes in from the side its tab is on. */
     shown(turn, before, owner, bar) {
       const root = document.documentElement
-      root.classList.remove('tabs-small', 'tab-enter')
+      root.classList.remove('tabs-small', 'tab-enter', 'tab-leave')
       const style = getComputedStyle((bar && bar.$el) || bar || root)
       const step = Number(style.getPropertyValue('--to')) - Number(style.getPropertyValue('--from'))
       if (!step) return
-      root.style.setProperty('--tab-from', step > 0 ? '44px' : '-44px')
+      root.style.setProperty('--tab-way', step > 0 ? '1' : '-1')
+      // An App page is drawn below the old one first (platform/app-page-theme.ts), so it waits in its starting place.
+      root.style.setProperty('--tab-wait', window.plus ? '.03s' : '0s')
       void root.offsetWidth
       root.classList.add('tab-enter')
-      setTimeout(() => root.classList.remove('tab-enter'), 480)
+      setTimeout(() => root.classList.remove('tab-enter'), 520)
     },
     start(event) {
       this.x = event.touches[0].clientX
@@ -80,8 +110,8 @@ export default {
       if (!this.moved && Math.abs(x - this.x) < 8) return
       if (event.cancelable) event.preventDefault()
       const bar = document.querySelector('.glass-tabs')
-      const cell = (this.box.width - 10) / 5
-      const place = Math.max(0, Math.min(4, (x - this.box.left - 5) / cell - .5))
+      const cell = (this.box.width - 10) / 4
+      const place = Math.max(0, Math.min(3, (x - this.box.left - 5) / cell - .5))
       this.moved = true
       this.at = Math.round(place)
       bar.classList.add('is-held')
@@ -93,6 +123,7 @@ export default {
       bar.classList.remove('is-held')
       bar.style.removeProperty('--at')
       this.moved = false
+      leave(bar, this.at)
       owner.callMethod('go', this.at)
     },
   },
@@ -100,11 +131,10 @@ export default {
 </script>
 
 <template>
-  <text v-if="!hidden" class="ios-nav-title ios-nav-mini" aria-hidden="true">{{ labels[active] }}</text>
   <view v-if="!hidden" class="glass-tabs-space" aria-hidden="true"></view>
   <view
-    v-if="!hidden" class="glass-tabs" :class="turn % 2 ? 'is-odd' : 'is-even'" :style="{ '--from': from, '--to': at }" role="tablist"
-    :turn="turn" :change:turn="bar.shown" @touchstart="bar.start" @touchmove="bar.move" @touchend="bar.end" @touchcancel="bar.end"
+    v-if="!hidden" class="glass-tabs" :class="turn % 2 ? 'is-odd' : 'is-even'" :style="{ '--from': from, '--to': at }" role="tablist" :data-away="away || undefined"
+    :data-active="active" :turn="turn" :change:turn="bar.shown" @touchstart="bar.start" @touchmove="bar.move" @touchend="bar.end" @touchcancel="bar.end"
   >
     <view class="glass-tabs__drop" aria-hidden="true"></view>
     <button
@@ -121,17 +151,12 @@ export default {
 .glass-tabs-space { height: 78px; }
 .glass-tabs {
   --at: var(--to);
-  position: fixed; z-index: 880; right: 0; bottom: max(calc(var(--ios-bottom, env(safe-area-inset-bottom, 0px)) * .62), 10px); left: 0; display: flex; box-sizing: border-box; width: calc(100% - 28px); max-width: 460px; height: 64px;
-  margin: 0 auto; padding: 5px; border-radius: 34px; background: var(--ios-liquid); box-shadow: var(--ios-rim), var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+  position: fixed; z-index: 880; right: 0; bottom: max(calc(var(--ios-bottom, env(safe-area-inset-bottom, 0px)) * .62), 10px); left: 0; display: flex; box-sizing: border-box; width: calc(100% - 36px); max-width: 420px; height: 62px;
+  margin: 0 auto; padding: 5px; border-radius: 34px; background: var(--ios-liquid); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
   transition: height .38s cubic-bezier(.3, 1.25, .5, 1), width .38s cubic-bezier(.3, 1.25, .5, 1); touch-action: none; user-select: none; -webkit-user-select: none;
 }
-/* Light caught along the rim: bright at two corners, gone between them. */
-.glass-tabs::after {
-  content: ""; position: absolute; z-index: 3; inset: 0; padding: 1.4px; border-radius: inherit; background: var(--ios-edge-light); pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
 .glass-tabs__drop {
-  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 30px; background: var(--ios-drop); box-shadow: var(--ios-rim), 0 6px 16px -8px rgba(70, 40, 170, .5);
+  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 4); border-radius: 30px; background: var(--ios-drop);
   transform: translateX(calc(var(--at) * 100%));
 }
 .is-odd > .glass-tabs__drop { animation: tab-drop-a .52s cubic-bezier(.3, 1.2, .4, 1) both; }
@@ -148,10 +173,9 @@ export default {
 .glass-tabs__label { overflow: hidden; max-width: 100%; max-height: 14px; text-overflow: ellipsis; white-space: nowrap; transition: max-height .3s, opacity .2s; }
 .on > :deep(.app-icon) { animation: tab-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes tab-pop { from { transform: scale(.72) translateY(3px); } }
-:global(.tabs-small .glass-tabs) { width: 264px !important; height: 50px !important; }
+:global(.tabs-small .glass-tabs) { width: 236px !important; height: 50px !important; }
 :global(.tabs-small .glass-tabs .glass-tabs__label) { max-height: 0; opacity: 0; }
 :global(:root[data-theme="high-contrast"] .glass-tabs) { border: 2px solid var(--yx-border); }
-:global(:root[data-theme="high-contrast"] .glass-tabs::after) { display: none; }
 :global(:root[data-theme="high-contrast"] .glass-tabs .on) { outline: 2px solid var(--yx-brand); outline-offset: -3px; text-decoration: underline; }
 :global([data-motion="off"] .glass-tabs), :global([data-motion="off"] .glass-tabs *), :global([data-motion="reduced"] .glass-tabs *) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .glass-tabs, .glass-tabs * { animation: none !important; transition: none !important; } }

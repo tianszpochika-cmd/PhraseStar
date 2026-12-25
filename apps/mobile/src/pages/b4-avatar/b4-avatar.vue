@@ -332,7 +332,7 @@ onUnmounted(() => {
 
 <template>
   <view class="yx-page b4-avatar v2-avatar-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-avatar-state="pageState" :data-avatar-surface="surface" :data-current-known="currentName ? 'true' : 'false'" :data-manifest-ready="manifestReady ? 'true' : 'false'" :class="themeClass">
-    <MobilePageHeader page="b4-avatar" compact :title="avatarT('navTitle')" :show-settings="false" :on-back="returnAvatarStep" />
+    <MobilePageHeader page="b4-avatar" :title="avatarT('navTitle')" :show-settings="false" :on-back="returnAvatarStep" />
 
     <view class="v2-avatar-body">
 

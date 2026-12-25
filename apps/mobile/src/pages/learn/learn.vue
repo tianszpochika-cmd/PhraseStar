@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import GlassTabBar from '../../components/GlassTabBar.vue'
@@ -41,7 +42,6 @@ import { useSessionStore } from '../../stores/session'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useB18LearningStore } from '../../stores/b18-learning'
 
-const detailBook = '/static/figma-learn-detail-167-2065/imgIconBook.svg'
 
 const session = useSessionStore()
 const store = useLearnerContentStore()
@@ -57,6 +57,7 @@ const contentCode = ref('')
 const taskId = ref('')
 const content = ref<MobileContentDetail | null>(null)
 const contentState = ref<'idle' | 'loading' | 'ready' | 'error' | 'auth' | 'denial' | 'unavailable' | 'rights' | 'version'>('idle')
+useNotice(() => Boolean(taskId.value) && contentState.value === 'ready' && learnT('taskClosed'), 'info')
 const contentError = ref<string | null>(null)
 const progress=ref<{code:string;version:number;label:string}>()
 const catalog = ref<MobileContentCard[]>([])
@@ -429,12 +430,10 @@ watch(() => session.identityRevision, () => {
   >
     <PageGestures :refresh="pullPage" />
     <view class="learn-canvas">
-      <MobilePageHeader v-if="surface === 'detail'" page="learn-detail" compact :title="learnT('title')" :show-settings="false" :on-back="leaveDetail" />
-      <view v-else class="learn-heading">
-        <text class="learn-title mobile-page-title" role="heading" aria-level="1">{{ learnT('title') }}</text>
-      </view>
+      <MobilePageHeader v-if="surface === 'detail'" page="learn-detail" :title="learnT('title')" :show-settings="false" :on-back="leaveDetail" />
+      <MobilePageHeader v-else page="learn" :title="learnT('title')" :show-settings="false" />
 
-      <view v-if="surface === 'shelf'" class="learn-shelf ios-appear" data-learn-shelf>
+      <view v-if="surface === 'shelf'" class="learn-shelf tab-body" data-learn-shelf>
         <view v-if="catalogPhase === 'loading' || catalogPhase === 'idle'"><SkeletonScreen :label="learnT('loading')" /></view>
         <view v-else-if="shelfKind === 'denial'" class="learn-card" role="alert">
           <text class="learn-state-title">{{ learnT('explore') }}</text>
@@ -443,12 +442,12 @@ watch(() => session.identityRevision, () => {
         <view v-else-if="shelfKind === 'error'" class="learn-card" role="alert">
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfError') }}</text>
-          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <view v-else-if="shelfKind === 'unavailable'" class="learn-card" role="alert">
           <text class="learn-state-title">{{ learnT('explore') }}</text>
           <text>{{ learnT('shelfUnavailable') }}</text>
-          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <template v-else>
           <view class="learn-search">
@@ -470,7 +469,7 @@ watch(() => session.identityRevision, () => {
           <StudyEntry v-if="!courseQuery" kind="reading" class="learn-resume" @progress="progress=$event" />
           <view v-if="shelfKind !== 'results'" class="learn-card learn-explore" role="status">
             <text class="learn-copy">{{ shelfKind === 'no-matches' ? learnT('noMatches') : learnT('catalogEmpty') }}</text>
-            <button v-if="shelfKind === 'no-matches'" tabindex="0" role="button" type="button" class="learn-secondary" @click="clearSearch">{{ learnT('searchClear') }}</button>
+            <button v-if="shelfKind === 'no-matches'" tabindex="0" role="button" type="button" class="learn-secondary" @click="clearSearch"><AppIcon name="x" :size="18" />{{ learnT('searchClear') }}</button>
           </view>
           <text v-if="showResultCount" class="learn-count">{{ learnT('resultCount', { count: visibleContent.length, total: publishedContent.length }) }}</text>
           <text v-if="releaseNote" class="learn-note">{{ releaseNote }}</text>
@@ -505,15 +504,15 @@ watch(() => session.identityRevision, () => {
             <text class="learn-section-title" role="heading" aria-level="2">{{ learnT('practiceTitle') }}</text>
             <view class="learn-tiles">
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="basic" @click="open('/pages/b2-practice/b2-practice')">
-                <view class="ios-tile ios-tile--orange learn-tile-well" aria-hidden="true"><AppIcon name="pen" :size="24" /></view>
+                <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="pen" :size="20" /></view>
                 <text>{{ learnT('practiceBasic') }}</text>
               </button>
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="reading" @click="open('/pages/b11-reading/b11-reading')">
-                <view class="ios-tile ios-tile--green learn-tile-well" aria-hidden="true"><AppIcon name="book" :size="24" /></view>
+                <view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="book" :size="20" /></view>
                 <text>{{ learnT('practiceReading') }}</text>
               </button>
               <button tabindex="0" role="button" type="button" class="learn-tile" data-practice="grammar" @click="open('/pages/b3-grammar/b3-grammar')">
-                <view class="ios-tile ios-tile--blue learn-tile-well" aria-hidden="true"><AppIcon name="type" :size="24" /></view>
+                <view class="ios-tile ios-tile--blue" aria-hidden="true"><AppIcon name="type" :size="20" /></view>
                 <text>{{ learnT('practiceGrammar') }}</text>
               </button>
             </view>
@@ -535,15 +534,15 @@ watch(() => session.identityRevision, () => {
         </view>
         <view v-else-if="contentState === 'version'" class="learn-card" role="alert">
           <text>{{ learnT('contentVersion') }}</text>
-          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <view v-else-if="contentState === 'unavailable'" class="learn-card" role="alert">
           <text>{{ contentError || learnT('contentError') }}</text>
-          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <view v-else-if="contentState === 'error'" class="learn-card" role="alert">
           <text>{{ contentError || learnT('contentError') }}</text>
-          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync">{{ learnT('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="learn-primary" @click="startSync"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
         </view>
         <template v-else-if="content">
           <view class="learn-hero">
@@ -553,9 +552,8 @@ watch(() => session.identityRevision, () => {
               <text v-if="content.summary" class="learn-hero-summary">{{ content.summary }}</text>
               <text v-if="units.length" class="learn-hero-count">{{ learnT('unitCount', { count: units.length }) }}</text>
             </view>
-            <image class="learn-hero-book learn-icon" :src="detailBook" mode="aspectFit" aria-hidden="true" />
+            <view class="ios-tile learn-hero-book" aria-hidden="true"><AppIcon name="learn" :size="26" /></view>
           </view>
-          <text v-if="taskId" class="learn-note" role="status">{{ learnT('taskClosed') }}</text>
           <view class="learn-card learn-units">
             <view class="learn-section-head">
               <text class="learn-section-title" role="heading" aria-level="2">{{ learnT('units') }}</text>
@@ -577,7 +575,7 @@ watch(() => session.identityRevision, () => {
           <text v-if="reviewFailureCopy(learning.lastError)" class="learn-copy" data-review-illegal>{{ reviewFailureCopy(learning.lastError) }}</text>
           <template v-else-if="reviewNotice">
             <text class="learn-alert" role="alert">{{ reviewFailureCopy(learning.lastError) || reviewNotice }}</text>
-            <button v-if="learning.state !== 'permission' && learning.state !== 'recovery'" tabindex="0" role="button" type="button" class="learn-secondary" @click="learning.load()">{{ learnT('retry') }}</button>
+            <button v-if="learning.state !== 'permission' && learning.state !== 'recovery'" tabindex="0" role="button" type="button" class="learn-secondary" @click="learning.load()"><AppIcon name="refresh" :size="18" />{{ learnT('retry') }}</button>
           </template>
           <view v-for="item in reviewRows" :key="item.queueItemId" class="learn-review-row">
             <text class="learn-row-title">{{ reviewLabel(item) }}</text>
@@ -587,7 +585,7 @@ watch(() => session.identityRevision, () => {
         </view>
       </view>
     </view>
-    <GlassTabBar :active="3" />
+    <GlassTabBar :active="2" />
   </view>
 </template>
 
@@ -632,25 +630,21 @@ watch(() => session.identityRevision, () => {
   margin: 0 auto;
   padding: calc(4px + var(--ios-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
-.learn-heading { display: grid; gap: 6px; margin-bottom: 16px; }
-.learn-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); }
 .learn-subtitle,
 .learn-copy,
-.learn-note,
 .learn-count,
 .learn-row-desc,
 .learn-hero-summary,
 .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.5; }
-#learn-shell .learn-resume { margin: 0 0 14px; }
-.learn-note { margin: 8px 0; }
+#learn-shell .learn-resume { margin: 0 0 14px; background: var(--ios-card); }
 .learn-card,
 .learn-list-card,
 .learn-hero {
   min-width: 0;
   margin-bottom: 16px;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--yx-r4-glass-border, var(--yx-border));
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--yx-r4-glass, var(--yx-surface-card));
   box-shadow: var(--yx-r4-shadow-card, var(--yx-shadow));
   backdrop-filter: blur(var(--yx-r4-blur, 0px));
@@ -665,13 +659,14 @@ watch(() => session.identityRevision, () => {
 .learn-hero-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-weight: 700; overflow-wrap: anywhere; }
 .learn-state-title,
 .learn-section-title,
-.learn-hero-title { font-size: 18px; line-height: 1.35; }
-.learn-row-title { font-size: 16px; }
+.learn-hero-title { font-size: 17px; line-height: 24px; }
+.learn-row-title { font-size: 16px; line-height: 22px; font-weight: 600; }
 .learn-primary,
 .learn-secondary {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   min-height: 48px;
   padding: 12px 16px;
   border-radius: 999px;
@@ -705,86 +700,57 @@ watch(() => session.identityRevision, () => {
 .learn-section-count { flex: 0 0 auto; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; }
 .learn-row,
 .learn-unit,
-.learn-review-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 0; }
+.learn-review-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; }
 .learn-row + .learn-row::before,
 .learn-unit + .learn-unit::before,
-.learn-review-row::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.learn-review-row::before { content: ""; position: absolute; top: 0; right: 0; left: 48px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .learn-review-row::before { left: 0; }
 .learn-chevron { flex: none; color: var(--yx-text-secondary); opacity: .6; }
 .learn-practice .learn-section-title { margin: 4px 4px 12px; }
-#learn-shell .learn-list-card { padding: 16px 16px 4px; border-radius: 22px; }
+#learn-shell .learn-list-card { padding: 14px 16px 4px; }
 .learn-row-copy { flex: 1 1 auto; min-width: 0; }
 .learn-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 #learn-shell .learn-tile {
   display: grid;
   justify-items: center;
   gap: 8px;
-  min-height: 92px;
-  padding: 0 4px;
-  border-radius: 18px;
-  background: transparent;
+  align-content: center;
+  min-height: 96px;
+  padding: 12px 4px;
+  border-radius: 20px;
+  background: var(--ios-card);
+  box-shadow: var(--ios-shadow);
   color: var(--yx-r4-ink, var(--yx-text-primary));
   text-align: center;
   font-size: 13px;
   font-weight: 650;
 }
-.learn-tile-well { width: 56px; height: 56px; flex: none; border-radius: 18px; }
-#learn-shell .learn-hero {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 22px;
-  border-color: transparent;
-  border-radius: 28px;
-  background-color: var(--yx-r4-cta-color, var(--yx-brand));
-  background-image: var(--yx-r4-cta-image, var(--closed-cta-background));
-  box-shadow: var(--yx-r4-shadow-cta, var(--closed-cta-shadow));
-  color: var(--yx-r4-on-cta, var(--yx-on-brand));
-}
+#learn-shell .learn-hero { display: flex; align-items: flex-start; gap: 14px; padding: 18px; }
 .learn-hero-copy { flex: 1 1 auto; min-width: 0; }
-.learn-hero-meta,
-.learn-hero-title,
-.learn-hero-summary,
-.learn-hero-count { color: var(--yx-r4-on-cta, var(--yx-on-brand)); }
-.learn-hero-meta { font-size: 13px; line-height: 20px; opacity: 0.8; }
-.learn-hero-title { font-size: 24px; line-height: 1.33; }
-.learn-hero-summary { font-size: 14px; line-height: 22px; opacity: 0.9; }
-.learn-hero-count { font-size: 12px; line-height: 18px; opacity: 0.85; }
-.learn-hero-book {
-  width: 72px;
-  height: 72px;
-  flex: 0 0 72px;
-  padding: 19px;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--yx-r4-on-cta, var(--yx-on-brand)) 18%, transparent);
-}
+.learn-hero-meta, .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 18px; }
+.learn-hero-title { margin: 2px 0 4px; font-size: 20px; line-height: 28px; }
+.learn-hero-book { flex-basis: 52px; width: 52px; height: 52px; border-radius: 16px; }
 .learn-units { padding-top: 8px; padding-bottom: 8px; }
 .learn-unit-text { flex: 1 1 auto; min-width: 0; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 15px; line-height: 22px; font-weight: 700; }
 .learn-review-row { flex-wrap: wrap; }
 .learn-review-row .learn-row-title { flex: 1 1 auto; }
 .learn-alert { display: block; color: var(--v2-danger, var(--yx-danger)); }
 .learn-internal { display: none !important; }
-.learn-hero .learn-icon { filter: brightness(0) invert(1); }
-#learn-shell[data-resolved-theme="high-contrast"] .learn-hero .learn-icon { filter: brightness(0) invert(1); }
 #learn-shell[data-resolved-theme="high-contrast"] .learn-card,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-list-card,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-hero,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-row,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-unit,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-tile,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-tile-well,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-unit-well,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-primary,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-search-input { border: 2px solid var(--v2-ink); }
+#learn-shell[data-resolved-theme="high-contrast"] .learn-resume,
+#learn-shell[data-resolved-theme="high-contrast"] .learn-primary { border: 2px solid var(--v2-ink); }
 @media (max-width: 360px) {
-  .learn-hero-title { font-size: 22px; }
   .learn-tiles { gap: 8px; }
   #learn-shell .learn-tile { font-size: 12px; }
-  .learn-tile-well { width: 48px; height: 48px; }
-  #learn-shell .learn-hero { flex-wrap: wrap; }
 }
 @media (min-width: 768px) {
-  .learn-canvas { max-width: 720px; padding-top: 32px; padding-right: 32px; padding-left: 32px; }
+  .learn-canvas { max-width: 720px; padding-right: 32px; padding-left: 32px; }
   .learn-list-card .learn-row { min-height: 72px; }
 }
 </style>

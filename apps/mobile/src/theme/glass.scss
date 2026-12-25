@@ -8,17 +8,10 @@
 @media (orientation: portrait) { :root { --ios-inset: var(--ios-inset-top, env(safe-area-inset-top, 0px)); } }
 @media (orientation: landscape) { :root { --ios-bottom: env(safe-area-inset-bottom, 0px) !important; } body { padding-right: env(safe-area-inset-right, 0px); padding-left: env(safe-area-inset-left, 0px); } }
 
-/* A still sky behind the page. Glass only reads as glass when there is something behind it to blur. */
+/* One plain color behind every page. */
 page, uni-page-body, body { background-color: var(--ios-bg); }
 body { -webkit-tap-highlight-color: transparent; }
 .yx-page, .today, .reading-page, .settings-shell, .assessment-page { position: relative; }
-.yx-page::before, .today::before, .reading-page::before, .settings-shell::before, .assessment-page::before {
-  content: ""; position: fixed; z-index: -1; inset: -2px; background: var(--ios-mesh) var(--ios-bg) no-repeat; pointer-events: none;
-}
-.yx-page::after, .today::after, .reading-page::after, .settings-shell::after, .assessment-page::after {
-  content: ""; position: fixed; z-index: -1; inset: 0; background: url('/static/r5/sky.svg') center / cover no-repeat; opacity: var(--ios-sky, 0); pointer-events: none;
-}
-:root[data-theme="dark"] :is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page)::after { background-image: url('/static/r5/sky-dark.svg'); }
 :root .yx-page, :root .today, :root .reading-page, :root .settings-shell, :root .assessment-page { background: transparent !important; }
 
 /* The older palettes resolve to the same glass. High contrast keeps its own opaque values.
@@ -42,84 +35,84 @@ body { -webkit-tap-highlight-color: transparent; }
   --yx-surface-soft: var(--ios-fill) !important;
 }
 .r5-panel { border: 1px solid var(--ios-edge); box-shadow: var(--ios-shadow); }
-/* Every card is the same pane of glass. */
+/* Every card is the same surface, raised by its shadow. */
 :root:not([data-theme="high-contrast"]) :is(
   .ios-group, .r5-panel, .yx-card, .home-glass, .home-block, .home-guide, .practice-glass, .grammar-glass, .vocab-glass, .vocab-tip, .vocab-next, .learn-glass, .assessment-card, .assessment-tip,
   .report-card, .report-state-card, .report-empty-card, .report-mistake-card, .share-report-card, .share-state-card, .share-tip-card, .share-duration-card, .share-suggestion-card,
   .sp-card, .login-content, .register-panel, .reset-panel, .onboarding-panel, .not-open-card, .forbidden-card, .v2-support-card, .v2-support-info, .v2-closed-notice__card, .platform-card, .reading-card, .ios-pane
 ) {
-  border-color: var(--ios-edge); background-color: var(--ios-card); background-image: var(--ios-sheen); box-shadow: var(--ios-rim), var(--ios-shadow); -webkit-backdrop-filter: var(--ios-glass); backdrop-filter: var(--ios-glass);
+  border-color: var(--ios-edge); background-color: var(--ios-card); background-image: none; box-shadow: var(--ios-shadow); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 
-/* Content fades under the clock and the bars instead of meeting a hard edge. The blur grows with the scroll. */
-body::before {
-  content: ""; position: fixed; z-index: 900; top: 0; right: 0; left: 0; height: calc(var(--ios-top) + 34px);
-  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
-  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); pointer-events: none;
+/* The bar along the top. It is as wide as the screen and reaches behind the clock, so nothing scrolls into the controls on it. */
+:root .ios-nav.ios-nav::before {
+  content: ""; position: absolute; z-index: -1; top: calc(-4px - var(--ios-top)); right: calc(50% - 50vw); bottom: -4px; left: calc(50% - 50vw);
+  background: var(--ios-chrome); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); pointer-events: none;
+}
+/* Pages without that bar still keep the clock readable. */
+body:not(:has(.ios-nav))::before {
+  content: ""; position: fixed; z-index: 900; top: 0; right: 0; left: 0; height: var(--ios-top);
+  background: var(--ios-chrome); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); pointer-events: none;
 }
 @supports (animation-timeline: scroll()) {
-  /* A page too short to scroll has no timeline, so the veil starts out hidden. */
-  body::before { visibility: hidden; animation: ios-veil linear both; animation-timeline: scroll(root); animation-range: 0 40px; }
+  /* The line under the bar shows once something is below it. */
+  :root .ios-nav.ios-nav::before { animation: ios-nav-line linear both; animation-timeline: scroll(root); animation-range: 0 24px; }
 }
-@keyframes ios-veil { from { visibility: hidden; height: 0; } to { visibility: visible; } }
+@keyframes ios-nav-line { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--ios-line); } }
+:root[data-theme="high-contrast"] .ios-nav.ios-nav::before { border-bottom: 1px solid var(--yx-border); }
 
-/* Page header: controls float and stay reachable, the title scrolls away. */
 .mobile-page-header { display: contents; }
-.mobile-page-header .mobile-topbar { position: sticky; z-index: 910; top: var(--ios-top); min-height: 44px; margin-bottom: 12px; gap: 12px; pointer-events: none; }
-:is(#private-report-page, #report-share-page) > .mobile-page-header > .mobile-topbar { margin-inline: 18px; }
-.mobile-page-header .mobile-topbar > * { pointer-events: auto; }
-.mobile-page-title { margin-top: 0; font-size: 32px; line-height: 1.2; font-weight: 750; letter-spacing: -.6px; }
+:root .ios-nav.ios-nav {
+  position: sticky; z-index: 910; top: calc(var(--ios-top) + 4px); display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; min-height: 44px; margin-top: 0; margin-bottom: 14px; padding: 0; gap: 8px;
+  border: 0; background: none; box-shadow: none;
+}
+:is(#private-report-page, #report-share-page) > .mobile-page-header > .ios-nav { margin-inline: 18px; }
+.mobile-page-title { margin-top: 0; font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.4px; }
 :root .ios-round.ios-round {
   display: flex; flex: 0 0 44px; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
-  border: 1px solid var(--ios-edge); border-radius: 50%; color: var(--yx-text-primary);
-  background: var(--ios-liquid); box-shadow: var(--ios-rim), var(--ios-shadow); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+  border: 0; border-radius: 50%; background: var(--ios-fill); box-shadow: none; color: var(--yx-text-primary);
 }
+/* On the bar a button is only its icon. The outer ones line up with the cards below. */
+:root .ios-nav .ios-round.ios-round { background: transparent; }
+:root .ios-nav .ios-round.ios-round:first-child { margin-left: -12px; }
+:root .ios-nav .ios-round.ios-round:last-child { margin-right: -10px; }
 :root .ios-nav-title.ios-nav-title {
-  flex: 0 1 auto; min-width: 0; max-width: calc(100% - 120px); min-height: 36px; padding: 6px 16px; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 18px;
-  background: var(--ios-liquid); box-shadow: var(--ios-rim), var(--ios-shadow); color: var(--yx-text-primary); font-size: 16px; line-height: 22px; font-weight: 650; text-align: center;
-  -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material);
+  flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--yx-text-primary); font-size: 17px; line-height: 24px; font-weight: 650; text-align: center; text-overflow: ellipsis; white-space: nowrap;
 }
-
-/* On a tab page the large title scrolls away and comes back small, beside the clock's notch. */
-:root .ios-nav-mini.ios-nav-mini { position: fixed; z-index: 911; top: calc(var(--ios-top) + 4px); left: 50%; visibility: hidden; transform: translateX(-50%); pointer-events: none; }
-@supports (animation-timeline: scroll()) {
-  :root .ios-nav-mini.ios-nav-mini { animation: ios-mini linear both; animation-timeline: scroll(root); animation-range: 44px 76px; }
-}
-@keyframes ios-mini { from { visibility: hidden; opacity: 0; transform: translate(-50%, 12px) scale(.94); } to { visibility: visible; opacity: 1; transform: translateX(-50%); } }
+/* A tab page has nothing to go back to, so its title starts the bar. */
+:root .ios-nav-large.ios-nav-large { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--yx-text-primary); font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -.4px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Grouped list, as in iOS Settings. */
-.ios-group { border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-card); box-shadow: var(--ios-shadow); overflow: hidden; }
+.ios-group { border: 1px solid var(--ios-edge); border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); overflow: hidden; }
 .ios-row.ios-row {
-  position: relative; display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 64px; margin: 0; padding: 11px 16px; border: 0; border-radius: 0;
+  position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 60px; margin: 0; padding: 10px 16px; border: 0; border-radius: 0;
   background: transparent; color: var(--yx-text-primary); font: inherit; font-size: 16px; line-height: 1.4; text-align: left; white-space: normal; transition: background-color .15s;
 }
-.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; right: 0; left: 72px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.ios-row + .ios-row::before { content: ""; position: absolute; top: 0; right: 0; left: 64px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .ios-row::after { border: 0 !important; }
 .ios-row__copy { display: block; flex: 1 1 auto; min-width: 0; }
-.ios-row__title { display: block; overflow: hidden; color: var(--yx-text-primary); font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; }
-.ios-row__desc { display: block; margin-top: 1px; color: var(--yx-text-secondary); font-size: 13px; line-height: 19px; }
+.ios-row__title { display: block; overflow: hidden; color: var(--yx-text-primary); font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ios-row__desc { display: block; margin-top: 1px; overflow: hidden; color: var(--yx-text-secondary); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
 .ios-row__value { flex: 0 0 auto; max-width: 45%; color: var(--yx-text-secondary); font-size: 14px; line-height: 20px; text-align: right; }
 .ios-row > .app-icon:last-child { flex: none; color: var(--yx-text-secondary); opacity: .6; }
-/* A drop of colored glass with an orbit across it, so each mark sits in the same small sky. */
-.ios-tile { position: relative; display: flex; flex: 0 0 42px; align-items: center; justify-content: center; width: 42px; height: 42px; overflow: hidden; border-radius: 14px; background: var(--ios-tile, var(--ios-accent-fill)); color: #fff; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .65), inset 0 -8px 12px -8px rgba(255, 255, 255, .5), 0 8px 16px -9px var(--ios-tile-glow, rgba(90, 55, 200, .8)); }
-.ios-tile::before { content: ""; position: absolute; top: 7px; left: -16px; width: 74px; height: 28px; border: 1px solid rgba(255, 255, 255, .42); border-radius: 50%; transform: rotate(-32deg); }
-.ios-tile::after { content: ""; position: absolute; top: 5px; right: 6px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px 1px rgba(255, 255, 255, .8); }
-.ios-tile > .app-icon { position: relative; z-index: 1; }
-.ios-tile--violet { --ios-tile: radial-gradient(120% 120% at 20% 0, #b69bff, #7a55ea 52%, #5a34c9); --ios-tile-glow: rgba(98, 62, 214, .85); }
-.ios-tile--blue { --ios-tile: radial-gradient(120% 120% at 20% 0, #8accff, #3f86ee 52%, #2459c4); --ios-tile-glow: rgba(44, 104, 214, .8); }
-.ios-tile--green { --ios-tile: radial-gradient(120% 120% at 20% 0, #7be8bd, #24a876 52%, #0c7a53); --ios-tile-glow: rgba(20, 138, 92, .75); }
-.ios-tile--orange { --ios-tile: radial-gradient(120% 120% at 20% 0, #ffce85, #f08a2c 52%, #c65c0c); --ios-tile-glow: rgba(214, 112, 22, .75); }
-.ios-tile--pink { --ios-tile: radial-gradient(120% 120% at 20% 0, #ffabd3, #e75a9c 52%, #bb3173); --ios-tile-glow: rgba(208, 66, 130, .75); }
-.ios-tile--gray { --ios-tile: radial-gradient(120% 120% at 20% 0, #bdbcd6, #7f7d9b 52%, #5d5b76); --ios-tile-glow: rgba(90, 88, 118, .7); }
-.ios-section { display: block; margin: 22px 4px 8px; color: var(--yx-text-secondary); font-size: 13px; line-height: 18px; font-weight: 600; }
-:root[data-theme="high-contrast"] .ios-tile { background: var(--yx-surface-soft); color: var(--yx-text-primary); border: 1px solid var(--yx-border); box-shadow: none; box-sizing: border-box; }
-:root[data-theme="high-contrast"] .ios-tile::before, :root[data-theme="high-contrast"] .ios-tile::after { display: none; }
+/* A quiet tint behind a mark of the same color. Color groups the features, and the shape names each one. */
+.ios-tile { display: flex; flex: 0 0 36px; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 11px; background: var(--ios-violet-soft); color: var(--ios-violet); }
+.ios-tile--blue { background: var(--ios-blue-soft); color: var(--ios-blue); }
+.ios-tile--green { background: var(--ios-green-soft); color: var(--ios-green); }
+.ios-tile--orange { background: var(--ios-orange-soft); color: var(--ios-orange); }
+.ios-tile--pink { background: var(--ios-pink-soft); color: var(--ios-pink); }
+.ios-tile--gray { background: var(--ios-gray-soft); color: var(--ios-gray); }
+.ios-section { display: block; margin: 20px 4px 8px; color: var(--yx-text-secondary); font-size: 13px; line-height: 18px; font-weight: 600; }
+:root[data-theme="high-contrast"] .ios-pane { border: 1px solid var(--yx-border); }
+:root[data-theme="high-contrast"] .ios-tile { background: var(--yx-surface-soft); color: var(--yx-text-primary); border: 1px solid var(--yx-border); box-sizing: border-box; }
 
-/* The one shape for the button a page is about: a capsule with light along its top edge. */
+/* The one shape for the button a page is about: a capsule, with the icon beside its words. */
 :root :is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page) uni-button:is(
   .report-primary, .vocab-cta, .grammar-button:not(.grammar-pager), .today-cta, .sp-save, .sp-primary, .sp-secondary, .sp-danger, .sp-danger-outline, .sp-cancel, .dev-cta, .v2-support-btn, .st-button, .ap-button, .assessment-button,
   .onboarding-primary, .learn-primary, .reading-cta, .profile-primary, .profile-danger, .profile-cancel, .profile-logout, .login-submit, .register-submit, .reset-submit, .forbidden-primary, .yx-button, .verified-practice-submit, .r5-control, .home-ghost, .report-secondary-button, .dev-soft-button, .dev-danger
-) { border-radius: 27px !important; }
+) { border-radius: 25px !important; }
+:is(.yx-page, .today, .reading-page, .settings-shell, .assessment-page) uni-button > .app-icon { flex: none; }
+:where(.yx-page, .today, .reading-page, .settings-shell, .assessment-page) uni-button:has(> .app-icon) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 
 /* Bars and sheets that content scrolls under. */
 :root .ios-bar.ios-bar { border-top: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -128,7 +121,7 @@ body::before {
   -webkit-mask-image: linear-gradient(transparent, #000 26px); mask-image: linear-gradient(transparent, #000 26px); pointer-events: none;
 }
 :root[data-theme="high-contrast"] .ios-bar.ios-bar { border-top: 1px solid var(--yx-border); background: var(--yx-surface-page); }
-:root .ios-sheet.ios-sheet { border: 1px solid var(--ios-edge); background: var(--ios-sheet); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); }
+:root .ios-sheet.ios-sheet { border: 0; background: var(--ios-sheet); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); }
 
 .ios-sheet { animation: ios-sheet-in .32s cubic-bezier(.2, .9, .3, 1.1) both; }
 :has(> .ios-sheet--bottom), .ios-sheet--bottom > view:first-child, .ios-sheet--bottom > uni-view:first-child { touch-action: none; }
@@ -163,7 +156,8 @@ body::before {
 /* Without a working blur the bars must still hide what is behind them. */
 @media (prefers-reduced-transparency: reduce) {
   :root:not([data-theme="high-contrast"]) { --ios-material: none; }
-  .ios-bar.ios-bar::before, .ios-sheet.ios-sheet, .ios-round.ios-round, .ios-nav-title { background: var(--ios-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .ios-bar.ios-bar::before, .ios-sheet.ios-sheet { background: var(--ios-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body::before, .ios-nav::before { background: var(--ios-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 /* The bar is drawn on the page (components/GlassTabBar.vue). The built-in one only keeps the routes. */
 uni-tabbar { display: none !important; }
@@ -174,7 +168,12 @@ uni-tabbar { display: none !important; }
 .ios-appear-list > :nth-child(3) { animation-delay: .08s; }
 .ios-appear-list > :nth-child(n + 4) { animation-delay: .12s; }
 @keyframes ios-rise { from { transform: translateY(18px); } }
-.tab-enter :is(.yx-page, .today, .reading-page, .settings-shell) > *:not(.glass-tabs) { animation: tab-enter .44s cubic-bezier(.2, .9, .3, 1); }
-@keyframes tab-enter { from { transform: translateX(var(--tab-from, 0)); } }
-[data-motion="reduced"] :is(.ios-appear, .ios-appear-list > *), [data-motion="off"] :is(.ios-appear, .ios-appear-list > *), .tab-enter [data-motion="off"] > *, .tab-enter [data-motion="reduced"] > * { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .ios-appear, .ios-appear-list > *, .tab-enter .yx-page > * { animation: none !important; } }
+/* Tabs change sideways: the old content leaves on one side while the new one comes in from the other. The bars stay. */
+.tab-leave :is(.yx-page, .today, .reading-page, .settings-shell) .tab-body { animation: tab-leave .2s cubic-bezier(.4, 0, .9, .8) forwards; }
+.tab-enter :is(.yx-page, .today, .reading-page, .settings-shell) .tab-body { animation: tab-enter .36s cubic-bezier(.16, .84, .3, 1) var(--tab-wait, 0s) both; }
+:root:not(.tab-enter):has(.glass-tabs[data-away]) .tab-body { opacity: 0; }
+@keyframes tab-leave { to { opacity: .12; transform: translateX(calc(var(--tab-way, 1) * -42vw)); } }
+@keyframes tab-enter { from { transform: translateX(calc(var(--tab-way, 1) * 100vw)); } }
+:root.tab-enter, :root.tab-leave { overflow-x: clip; }
+[data-motion="reduced"] :is(.ios-appear, .ios-appear-list > *), [data-motion="off"] :is(.ios-appear, .ios-appear-list > *), [data-motion="off"] .tab-body, [data-motion="reduced"] .tab-body { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ios-appear, .ios-appear-list > *, .tab-body { animation: none !important; } }

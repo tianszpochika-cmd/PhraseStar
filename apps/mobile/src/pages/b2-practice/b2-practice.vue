@@ -170,9 +170,9 @@ onShow(async () => {
     <PageGestures />
     <view class="practice-shell">
       <MobilePageHeader page="b2-practice" :title="mobileT('pages.b2-practice.short')" />
+      <view class="tab-body practice-body">
       <SkeletonScreen v-if="confirming" :label="b10T('practice.loading')" />
-      <view v-else-if="accessGranted && session.isLearningReady && showMenu" class="study-menu ios-appear">
-        <image class="study-menu__art" src="/static/r5/walk.svg" mode="aspectFill" aria-hidden="true" />
+      <view v-else-if="accessGranted && session.isLearningReady && showMenu" class="study-menu">
         <view class="ios-group">
           <StudyEntry kind="pending" />
           <StudyEntry kind="word" />
@@ -196,7 +196,7 @@ onShow(async () => {
       <view v-if="showGate" class="practice-glass practice-state" data-panel="gate" role="status">
         <text class="practice-state__title">{{ b10T('status.forbidden') }}</text>
         <text class="practice-state__body">{{ mobileT('pages.forbidden.description') }}</text>
-        <button type="button" class="practice-link" tabindex="0" @click="reopenLegacyAccess">{{ b10T('status.login') }}</button>
+        <button type="button" class="practice-link" tabindex="0" @click="reopenLegacyAccess"><AppIcon name="me" :size="18" />{{ b10T('status.login') }}</button>
       </view>
       <view v-else-if="resume.stopped" class="yx-card v2-b2p-card card" role="status" data-offline-exit>
         <view class="v2-b2p-eyebrow eyebrow"><AppIcon name="alert" :size="14" /><text>练习状态</text></view>
@@ -207,7 +207,7 @@ onShow(async () => {
         <view class="b10-practice-card__progress v2-b2p-meta meta"><text>{{ answeredCount }} / {{ store.practice?.exercises.length ?? 0 }}</text><text>{{ exercise.questionType }}</text></view>
         <B10ExerciseCard :exercise="exercise" :disabled="store.practiceStatus === 'loading' || submitting" data-single-submit @answer="answer" />
         <view class="b10-practice-card__actions v2-b2p-actions row">
-          <button tabindex="0" role="button" class="yx-button yx-button--secondary v2-b2p-btn btn" type="button" @click="checkpoint">{{ b10T('practice.checkpoint') }}</button>
+          <button tabindex="0" role="button" class="yx-button yx-button--secondary v2-b2p-btn btn" type="button" @click="checkpoint"><AppIcon name="clock" :size="18" />{{ b10T('practice.checkpoint') }}</button>
           <button tabindex="0" role="button" v-if="lastResult" class="yx-button yx-button--secondary v2-b2p-btn btn" type="button" @click="lastResult = null">{{ b10T('practice.next') }}<AppIcon name="chev" :size="14" /></button>
         </view>
         <view v-if="answerFeedback" class="b10-result v2-b2p-fb fb" role="alert">
@@ -257,7 +257,7 @@ onShow(async () => {
       <view v-else-if="authKind === 'unauthorized'" class="practice-glass practice-state" data-panel="unauthorized" role="status">
         <text class="practice-state__title">{{ mobileT('pages.login.short') }}</text>
         <text class="practice-state__body">{{ store.practiceMessage }}</text>
-        <button type="button" class="practice-link" tabindex="0" @click="reopenLegacyAccess">{{ b10T('status.login') }}</button>
+        <button type="button" class="practice-link" tabindex="0" @click="reopenLegacyAccess"><AppIcon name="me" :size="18" />{{ b10T('status.login') }}</button>
       </view>
       <view v-else-if="authKind === 'forbidden'" class="practice-glass practice-state" data-panel="forbidden" role="status">
         <text class="practice-state__title">{{ b10T('status.forbidden') }}</text>
@@ -269,11 +269,12 @@ onShow(async () => {
           <image class="practice-mascot" :src="mascotIcon" mode="aspectFit" />
           <text class="practice-state__title">{{ mobileT('legacyPracticePage.unavailableTitle') }}</text>
           <text class="practice-state__body">{{ store.practiceMessage || mobileT('legacyPracticePage.unavailableBody') }}</text>
-          <button type="button" class="practice-retry" tabindex="0" @click="retryLegacyLoad">{{ b10T('status.retry') }}</button>
-          <button type="button" class="practice-link" tabindex="0" @click="backLegacyHome">{{ mobileT('legacyPracticePage.backHome') }}</button>
+          <button type="button" class="practice-retry" tabindex="0" @click="retryLegacyLoad"><AppIcon name="refresh" :size="18" />{{ b10T('status.retry') }}</button>
+          <button type="button" class="practice-link" tabindex="0" @click="backLegacyHome"><AppIcon name="home" :size="18" />{{ mobileT('legacyPracticePage.backHome') }}</button>
         </view>
       </view>
       </template>
+      </view>
     </view>
     <GlassTabBar :active="1" />
   </view>
@@ -282,9 +283,9 @@ onShow(async () => {
 <style scoped lang="scss">
 .b10-practice-card{display:grid;gap:18rpx}.b10-practice-card__progress,.b10-practice-card__actions{display:flex;align-items:center;justify-content:space-between;gap:12rpx;color:var(--yx-text-secondary);font-size:23rpx}.b10-practice-card__actions{align-items:stretch}.b10-practice-card__actions .yx-button{flex:1}.b10-result{display:grid;gap:8rpx;padding:18rpx;border:1rpx solid var(--yx-success-border);border-radius:14rpx;background:var(--yx-success-soft);color:var(--yx-text-secondary);font-size:23rpx;line-height:1.5}.b10-result__title{color:var(--yx-success-strong);font-size:30rpx;font-weight:750}.b10-result__stale{color:var(--yx-warning-strong)}.b10-empty{display:grid;gap:16rpx;color:var(--yx-text-secondary);font-size:24rpx}.b10-empty__title{color:var(--yx-text-primary);font-size:32rpx;font-weight:750}
 .practice-legacy.yx-page { position: relative; overflow-x: clip; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
-.practice-shell { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; }
-.study-menu { display: grid; gap: 18px; }
-.study-menu__art { width: 100%; height: 132px; border-radius: 22px; }
+.practice-body { display: flex; flex-direction: column; gap: 16px; }
+.practice-shell { position: relative; z-index: 1; width: 100%; max-width: 720px; margin: 0 auto; }
+.study-menu { display: grid; gap: 16px; }
 .practice-glass { position: relative; overflow: hidden; border: 1px solid var(--yx-profile-glass-border); background: var(--yx-profile-glass); box-shadow: var(--yx-profile-card-shadow), var(--yx-settings-card-inset, none); backdrop-filter: blur(var(--yx-profile-blur)); }
 .practice-retired { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 24px; text-align: center; }
 .practice-badge { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--yx-surface-page); }

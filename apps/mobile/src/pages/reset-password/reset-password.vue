@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import TopNotice from '../../components/TopNotice.vue'
+import { useNotice } from '../../platform/notice'
 import FigmaAsset from '../../components/FigmaAsset.vue'
 import { loginAssets, loginDarkAssets } from '../../theme/figma-r4-assets'
 import { openUniPage } from '../../platform/uni-runtime'
@@ -127,6 +130,7 @@ const pointerFeedback = usePointerFeedback({
   },
 })
 const visualFeedback = computed(() => pointerFeedback.value ?? currentFeedback())
+useNotice(() => serverError.value)
 let passwordControls = 'mobile-reset-newPassword-host'
 // #ifdef H5
 passwordControls = 'mobile-reset-newPassword'
@@ -310,11 +314,11 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-r4-screen v2-reset" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
+    <TopNotice />
     <view class="reset-column reset-content">
       <view class="reset-hero">
         <view class="reset-brand">
           <view class="reset-logo">
-            <view class="reset-logo__glow"><FigmaAsset :src="frameAssets.logoGlow" :width="88" :height="88" /></view>
             <FigmaAsset :src="frameAssets.logo" :width="54" :height="54" />
           </view>
           <view class="reset-wordmark">
@@ -363,14 +367,13 @@ async function submit(event?: SubmitEvent): Promise<void> {
                 <text v-if="visualFeedback.active && visualFeedback.fields.newPassword.last" id="mobile-reset-newPassword-error" class="reset-field-error" :class="{ 'is-clear': !visualFeedback.fields.newPassword.current }" :role="visualFeedback.fields.newPassword.current ? 'alert' : undefined" :aria-hidden="!visualFeedback.fields.newPassword.current">{{ visualFeedback.fields.newPassword.current || visualFeedback.fields.newPassword.last }}</text>
               </view>
             </view>
-            <view v-if="step === 'request'" class="reset-privacy"><FigmaAsset v-if="theme === 'light'" :src="requestAssets.dot" :width="8" :height="8" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
-            <text v-if="visualFeedback.server" class="reset-server-error" role="alert">{{ visualFeedback.server }}</text>
+            <view v-if="step === 'request'" class="reset-privacy"><AppIcon name="shield" :size="18" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
             <text v-if="visualFeedback.receipt && step === 'request'" class="reset-receipt" :class="{ 'is-clear': !requestSent }" :role="requestSent ? 'status' : undefined" :aria-hidden="!requestSent">{{ mobileT('resetSent') }}</text>
-            <button class="reset-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown="submitKeyDown" @keyup="submitKeyUp">{{ mobileT(step === 'request' ? submitting ? 'auth.resetPassword.sending' : 'auth.resetPassword.sendInstructions' : submitting ? 'auth.resetPassword.resetting' : 'auth.resetPassword.resetAction') }}</button>
+            <button class="reset-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown="submitKeyDown" @keyup="submitKeyUp">{{ mobileT(step === 'request' ? submitting ? 'auth.resetPassword.sending' : 'auth.resetPassword.sendInstructions' : submitting ? 'auth.resetPassword.resetting' : 'auth.resetPassword.resetAction') }}<AppIcon name="arrow" :size="18" /></button>
             <view class="reset-switch"><button class="reset-step-button reset-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="switchStep">{{ mobileT(step === 'request' ? 'auth.resetPassword.receivedCode' : 'auth.resetPassword.back') }}</button></view>
           </view>
         </form>
-        <view class="reset-exit"><button class="reset-login-button reset-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="returnLogin">{{ mobileT('auth.resetPassword.returnLogin') }}</button></view>
+        <view class="reset-exit"><button class="reset-login-button reset-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="returnLogin"><AppIcon name="back" :size="18" />{{ mobileT('auth.resetPassword.returnLogin') }}</button></view>
       </view>
     </view>
   </view>
@@ -391,15 +394,10 @@ async function submit(event?: SubmitEvent): Promise<void> {
   font-family: var(--v2-font);
   line-height: 1.6;
 }
-.v2-reset[data-motion="reduced"] .reset-logo__glow,
-.v2-reset[data-motion="off"] .reset-logo__glow,
-.v2-reset[data-theme="dark"] .reset-logo__glow,
-.v2-reset[data-theme="high-contrast"] .reset-logo__glow { display: none; }
 .reset-column { position: relative; display: flex; width: 100%; max-width: 390px; margin: 0 auto; flex-direction: column; gap: 14px; }
 .reset-hero { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 24px 0; }
 .reset-brand { display: flex; min-width: 0; min-height: 54px; align-items: center; gap: 10px; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 30px; font-weight: 700; line-height: 1.2; }
 .reset-logo { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }
-.reset-logo__glow { position: absolute; left: -17px; top: -17px; }
 .reset-wordmark { display: flex; min-width: 0; flex-direction: column; }
 .reset-wordmark text { overflow-wrap: anywhere; }
 .reset-wordmark__en { color: var(--yx-auth-wordmark, var(--yx-auth-ink)); font-size: 11px; font-weight: 500; line-height: 16px; }
@@ -423,7 +421,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .v2-reset .reset-password-toggle { position: absolute; top: 50%; right: 0; z-index: 1; display: flex; width: 44px; height: 44px; min-height: 44px; padding: 0; align-items: center; justify-content: center; transform: translateY(-50%); border: 0; border-radius: 8px; background: transparent; }
 .v2-reset .reset-password-toggle:active:not([disabled]) { transform: translateY(-50%); background: var(--v2-soft); }
 .reset-password-hint { color: var(--yx-auth-muted, var(--yx-text-secondary)); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-.reset-privacy { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--yx-auth-tip, var(--yx-surface-soft)); color: var(--yx-auth-tip-ink, var(--yx-text-primary)); font-size: 12px; line-height: 1.6; }
+.reset-privacy { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--yx-auth-tip, var(--yx-surface-soft)); color: var(--yx-auth-tip-ink, var(--yx-text-primary)); font-size: 12px; line-height: 1.6; }
 .reset-privacy text { min-width: 0; overflow-wrap: anywhere; }
 .reset-field-error, .reset-server-error { display: block; color: var(--yx-danger, var(--v2-bad)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .reset-field-error.is-clear, .reset-receipt.is-clear { visibility: hidden; }

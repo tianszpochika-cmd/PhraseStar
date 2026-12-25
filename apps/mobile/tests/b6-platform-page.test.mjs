@@ -127,7 +127,6 @@ test('page uses the shared singleton and required guard/lifecycle seams', () => 
   assert.match(source, /releaseSubscription/)
   assert.match(source, /onUnload/)
   assert.match(source, /onBeforeUnmount/)
-  assert.match(source, /compact/)
   assert.match(source, /show-settings="false"/)
   assert.match(source, /#trail/)
   assert.doesNotMatch(source, /createAdaptivePerformanceEngine/)

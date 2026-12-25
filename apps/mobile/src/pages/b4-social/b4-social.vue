@@ -120,7 +120,7 @@ function markAllRead(): void { void b4.readAllNotifications() }
 
 <template>
   <view class="yx-page v2-social-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :class="themeClass">
-    <MobilePageHeader page="b4-social" compact :title="mobileT('social.navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b4-social" :title="mobileT('social.navTitle')" :show-settings="false" />
 
     <view class="v2-social-body" :data-social-state="stateName">
       <view v-if="showIntro" class="v2-social-intro">

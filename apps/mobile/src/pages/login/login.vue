@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import TopNotice from '../../components/TopNotice.vue'
+import { useNotice } from '../../platform/notice'
 import FigmaAsset from '../../components/FigmaAsset.vue'
 import { loginAssets, loginDarkAssets } from '../../theme/figma-r4-assets'
 import { openPublicDocument } from '../../platform/public-documents'
@@ -31,8 +34,10 @@ const deletionNotice = computed(() => deletionDate.value
 const submitting = ref(false)
 const initialized = ref(false)
 const error = ref<string | null>(null)
-const lastErrorText = ref<string | null>(null)
 const requiredError = ref(false)
+// A missing field is said beside the form. Everything else is about the request, so it goes to the top.
+useNotice(() => !requiredError.value && error.value)
+useNotice(() => deletionNotice.value, 'info')
 const validationAttempted = ref(false)
 const identifierMissing = computed(() => validationAttempted.value && !identifier.value.trim())
 const passwordMissing = computed(() => validationAttempted.value && !password.value)
@@ -40,7 +45,6 @@ const identifierFocused = ref(false)
 const passwordFocused = ref(false)
 const identifierField = ref<{ $el?: HTMLElement } | null>(null)
 const passwordField = ref<{ $el?: HTMLElement } | null>(null)
-watch(error, (value) => { if (value) lastErrorText.value = value }, { flush: 'sync' })
 let passwordControls = 'mobile-login-password-host'
 // #ifdef H5
 passwordControls = 'mobile-login-password'
@@ -244,12 +248,12 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view class="yx-page yx-r4-screen v2-login" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
+    <TopNotice />
     <view class="login-column">
     <view class="login-hero">
       <view class="login-copy">
         <view class="login-brand">
           <view class="login-logo">
-            <view class="login-logo__glow"><FigmaAsset :src="assets.logoGlow" :width="88" :height="88" /></view>
             <image mode="aspectFit" aria-hidden="true" src="/static/r5/logo.png" style="width:54px;height:54px" />
           </view>
           <view class="login-wordmark">
@@ -260,7 +264,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
         <text id="mobile-login-title" class="login-title" role="heading" aria-level="1">{{ mobileT('auth.login.title') }}</text>
         <text class="login-description">{{ mobileT('auth.login.description') }}</text>
       </view>
-      <view class="login-mascot" aria-hidden="true"><FigmaAsset :src="assets.sparkle" :width="25" :height="25" /></view>
     </view>
     <view class="login-content" aria-labelledby="mobile-login-title">
       <text class="login-panel__title">{{ mobileT('auth.login.panelTitle') }}</text>
@@ -337,14 +340,13 @@ async function submit(event?: SubmitEvent): Promise<void> {
           <view class="login-recovery"><button class="login-text-button" tabindex="0" role="button" :disabled="submitting" :aria-disabled="submitting" @click="navigate('/pages/reset-password/reset-password')">{{ mobileT('auth.login.forgotAction') }}</button></view>
         </view>
         </view>
-        <view class="login-privacy"><FigmaAsset :src="assets.dot" :width="8" :height="8" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
+        <view class="login-privacy"><AppIcon name="shield" :size="18" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
         <view v-if="(session.resumable || resuming) && !error" class="login-resume" data-login-resume role="status">
           <text class="login-notice">{{ mobileT(resuming ? 'auth.login.resuming' : 'auth.login.resume') }}</text>
-          <button class="login-text-button" tabindex="0" role="button" :disabled="resuming || submitting" :aria-disabled="resuming || submitting" @click="resumeSession">{{ mobileT('auth.login.resumeRetry') }}</button>
+          <button class="login-text-button" tabindex="0" role="button" :disabled="resuming || submitting" :aria-disabled="resuming || submitting" @click="resumeSession"><AppIcon name="refresh" :size="18" />{{ mobileT('auth.login.resumeRetry') }}</button>
         </view>
-        <text v-if="deletionNotice && !error" class="login-notice" role="status">{{ deletionNotice }}</text>
-        <text v-if="lastErrorText" :id="error ? 'mobile-login-error' : undefined" class="login-error" :class="{ 'is-cleared': !error }" :role="error ? 'alert' : undefined" :aria-hidden="!error || undefined">{{ error || lastErrorText }}</text>
-        <button class="login-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? authT('login.submitting') : mobileT('auth.login.continueAction') }}</button>
+        <text v-if="requiredError && error" id="mobile-login-error" class="login-error" role="alert">{{ error }}</text>
+        <button class="login-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? authT('login.submitting') : mobileT('auth.login.continueAction') }}<AppIcon name="arrow" :size="18" /></button>
         </view>
       </form>
       <view class="login-follow">
@@ -380,10 +382,9 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .login-column { position: relative; width: 100%; max-width: 390px; margin: 0 auto; }
 .login-hero, .login-content { position: relative; width: 100%; }
 .login-hero { min-height: 0; padding: 8px 24px 12px; }
-.login-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; padding-right: 72px; }
+.login-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 14px; }
 .login-brand { display: flex; min-height: 54px; align-items: center; gap: 10px; min-width: 0; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 30px; font-weight: 700; line-height: 1.2; }
 .login-logo { position: relative; width: 54px; height: 54px; flex: 0 0 54px; }
-.login-logo__glow { position: absolute; left: -17px; top: -17px; }
 .login-wordmark { display: flex; min-width: 0; flex-direction: column; }
 .login-wordmark__en { color: var(--yx-auth-wordmark, var(--yx-auth-ink)); font-size: 11px; font-weight: 500; line-height: 16px; }
 .login-resume { display: flex; align-items: center; gap: 8px; }
@@ -392,7 +393,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .login-notice { display: block; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 13px; line-height: 1.6; }
 .login-title { display: block; margin: 0; color: var(--yx-auth-ink, var(--yx-text-primary)); text-align: left; font-size: 24px; line-height: 40px; font-weight: 700; letter-spacing: .5px; overflow-wrap: anywhere; }
 .login-description { display: block; color: var(--yx-auth-subtitle, var(--yx-text-primary)); text-align: left; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.login-mascot { position: absolute; top: 5px; right: 24px; display: flex; width: 60px; height: 60px; align-items: center; justify-content: center; border: 2.5px solid var(--yx-auth-mascot-border, transparent); border-radius: 30px; background-color: var(--yx-auth-mascot-color, transparent); background-image: var(--yx-auth-mascot-image, none); box-shadow: var(--yx-auth-shadow-mascot, none); }
 .login-content { margin-top: 0; padding: 28px 24px; border: 1px solid var(--yx-auth-glass-border, var(--yx-border)); border-radius: 28px 28px 20px 20px; background: var(--yx-auth-glass, var(--yx-surface-card)); box-shadow: var(--yx-auth-shadow-card, none); backdrop-filter: blur(var(--yx-auth-blur, 0px)); -webkit-backdrop-filter: blur(var(--yx-auth-blur, 0px)); }
 .login-panel__title { display: block; margin: 0 0 18px; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 20px; font-weight: 700; line-height: 1.4; }
 .login-form { display: flex; flex-direction: column; min-width: 0; }
@@ -414,10 +414,9 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .v2-login .login-password-toggle:active:not([disabled]) { transform: translateY(-50%); background: var(--v2-soft); }
 .login-recovery { display: flex; justify-content: flex-end; padding-right: 4px; }
 .v2-login .login-text-button { display: inline-flex; width: auto; min-width: 44px; min-height: 44px; margin: 0; padding: 12px 8px; align-items: center; justify-content: center; border: 0; border-radius: 0; background: transparent; color: var(--yx-auth-brand, var(--yx-brand)); font-size: 14px; line-height: 1.6; font-weight: 500; text-align: center; }
-.login-privacy { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--yx-auth-tip, var(--yx-surface-soft)); color: var(--yx-auth-tip-ink, var(--yx-text-primary)); font-size: 12px; line-height: 1.6; }
+.login-privacy { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--yx-auth-tip, var(--yx-surface-soft)); color: var(--yx-auth-tip-ink, var(--yx-text-primary)); font-size: 12px; line-height: 1.6; }
 .login-privacy text { min-width: 0; overflow-wrap: anywhere; }
 .login-error { display: block; margin: -10px 0; color: var(--yx-danger); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.login-error.is-cleared { visibility: hidden; }
 .v2-login .login-submit { display: flex; width: 100%; min-height: 48px; margin: 0; padding: 14px 20px; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 14px; background-color: var(--yx-auth-cta-color, var(--yx-brand)); background-image: var(--yx-auth-cta-image, none); color: var(--yx-auth-on-cta, var(--yx-on-brand)); box-shadow: var(--yx-auth-shadow-cta, none); font-size: 16px; line-height: 1.5; font-weight: 700; }
 .v2-login .login-submit:active:not([disabled]) { transform: none; }
 .v2-login button[disabled] { cursor: default; }
@@ -431,8 +430,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
 @media (max-width: 359px) {
   .login-hero { padding-right: 16px; padding-left: 16px; }
   .login-content { padding-right: 16px; padding-left: 16px; }
-  .login-copy { padding-right: 64px; }
-  .login-mascot { right: 16px; }
   .login-brand { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {

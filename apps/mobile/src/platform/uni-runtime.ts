@@ -119,7 +119,6 @@ export function isNativeAppRuntime(runtime?: UniRuntime): boolean {
 const TAB_BAR_PATHS = new Set([
   '/pages/home/home',
   '/pages/b2-practice/b2-practice',
-  '/pages/growth/growth',
   '/pages/learn/learn',
   '/pages/profile/profile',
 ])

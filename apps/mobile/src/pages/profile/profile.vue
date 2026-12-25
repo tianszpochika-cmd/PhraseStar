@@ -4,13 +4,17 @@ import GlassTabBar from '../../components/GlassTabBar.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
+import { firstReleaseText } from '@englishflow/i18n/first-release'
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { authT } from '../../auth/i18n'
+import { b10UiLocale } from '../../platform/b10-foundation'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { mobileI18n, mobileThemeController } from '../../platform/v2-foundation'
 import { notOpenPagePath } from '../../domain/first-release'
+import { useNotice } from '../../platform/notice'
 import { openUniPage } from '../../platform/uni-runtime'
 import { useLearnerContentStore } from '../../stores/learner-content'
 import { useSessionStore } from '../../stores/session'
@@ -45,6 +49,9 @@ const logoutConfirmRef = ref<{ $el?: HTMLElement; focus?: () => void } | null>(n
 let loadGeneration = 0
 let dialogGeneration = 0
 let previousFocus: HTMLElement | null = null
+
+useNotice(() => navError.value)
+useNotice(() => logoutError.value)
 
 const pageTitle = computed(() => mobileT('pages.profile.short'))
 const authPending = computed(() => !session.isAuthenticated && ['unknown', 'restoring', 'refreshing'].includes(session.status))
@@ -101,27 +108,39 @@ const adultNote = computed(() => {
   return { tone: 'warn', text: profileT('profile.adultRequiredNote'), action: profileT('profile.verify'), path: '/pages/onboarding/onboarding', key: 'adult-verify' }
 })
 
-type ServiceIcon = 'calendar' | 'inbox' | 'phone' | 'chart' | 'star' | 'users' | 'gear' | 'help'
+type ServiceIcon = 'list' | 'check' | 'calendar' | 'inbox' | 'phone' | 'chart' | 'star' | 'users' | 'gear' | 'help'
 interface ServiceRow {
   key: string
   path: string
-  titleKey: string
+  title: string
   icon: ServiceIcon
   tone: 'violet' | 'green' | 'orange' | 'pink' | 'blue' | 'gray'
 }
-const primaryServices: readonly ServiceRow[] = [
-  { key: 'report', path: '/pages/b10-report/b10-report', titleKey: 'pages.b10-report.short', icon: 'chart', tone: 'green' },
-  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', icon: 'star', tone: 'orange' },
+const growthCopy = computed(() => firstReleaseText(b10UiLocale.value).growthRows)
+const REPORT = '/pages/b10-report/b10-report'
+/** What the learner can look back on. These were a tab of their own before. */
+const growthRows = computed<readonly ServiceRow[]>(() => [
+  { key: 'daily', path: `${REPORT}?view=daily`, title: growthCopy.value.daily.title, icon: 'calendar', tone: 'violet' },
+  { key: 'weekly', path: `${REPORT}?view=weekly`, title: growthCopy.value.weekly.title, icon: 'chart', tone: 'green' },
+  { key: 'mistakes', path: REPORT, title: growthCopy.value.mistakes.title, icon: 'list', tone: 'orange' },
+])
+const primaryServices = [
+  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', icon: 'check', tone: 'blue' },
+  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', icon: 'star', tone: 'pink' },
   { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', icon: 'users', tone: 'pink' },
-  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', icon: 'calendar', tone: 'violet' },
   { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', icon: 'inbox', tone: 'gray' },
-]
+] as const
 /** Entries for features outside the first release stay registered but are not listed. */
-const visibleServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
-const settingsServices: readonly ServiceRow[] = [
+const openServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
+const settingsServices = [
   { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', icon: 'gear', tone: 'gray' },
   { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', icon: 'help', tone: 'blue' },
-]
+] as const
+const titled = (rows: ReadonlyArray<Omit<ServiceRow, 'title'> & { titleKey: string }>): readonly ServiceRow[] => rows.map(({ titleKey, ...row }) => ({ ...row, title: mobileT(titleKey) }))
+const groups = computed(() => [
+  { key: 'growth', title: mobileT('pages.growth.short'), rows: growthRows.value },
+  { key: 'services', title: mobileT('profileLinks'), rows: [...titled(openServices), ...titled(settingsServices)] },
+])
 
 function closeLogout(force = false): void {
   if (logoutBusy.value && !force) return
@@ -322,12 +341,9 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   <view id="profile-shell" class="yx-page profile-shell" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-profile-state="showLoading ? 'loading' : showError ? 'error' : showGuest ? 'guest' : 'ready'">
     <PageGestures />
     <view class="profile-canvas">
-      <view class="profile-heading">
-        <text class="profile-title" role="heading" aria-level="1">{{ pageTitle }}</text>
-      </view>
+      <MobilePageHeader page="profile" :title="pageTitle" />
 
-      <text v-if="navError" class="profile-inline-error" role="alert">{{ navError }}</text>
-
+      <view class="tab-body">
       <SkeletonScreen v-if="showLoading" class="profile-state" :label="profileT('profile.loading')" />
 
       <view v-else-if="showError" class="profile-state">
@@ -337,22 +353,20 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
           <text class="profile-error-title" role="heading" aria-level="2">{{ profileT('profile.errorTitle') }}</text>
           <text class="profile-error-text">{{ accountError }}</text>
           <button tabindex="0" role="button" type="button" class="profile-primary" :disabled="retrying" :aria-busy="retrying ? 'true' : 'false'" @click="retryAccount">
-            <text>{{ retrying ? profileT('profile.retrying') : profileT('profile.retry') }}</text>
+            <AppIcon name="refresh" :size="19" /><text>{{ retrying ? profileT('profile.retrying') : profileT('profile.retry') }}</text>
           </button>
         </view>
       </view>
 
-      <view v-else class="profile-ready ios-appear">
+      <view v-else class="profile-ready">
         <view class="profile-grid">
           <view class="profile-card profile-summary profile-area-summary">
-            <view class="profile-avatar" aria-hidden="true"><text>{{ showGuest ? '客' : '学' }}</text></view>
+            <view class="profile-avatar" aria-hidden="true"><AppIcon name="me" :size="26" /></view>
             <view class="profile-summary-copy">
               <text class="profile-summary-title" role="heading" aria-level="2">{{ showGuest ? profileT('profile.guestName') : profileT('profile.summaryTitle') }}</text>
               <text class="profile-summary-meta">{{ showGuest ? profileT('profile.goalUnset') : goalMeta }}</text>
             </view>
-            <button v-if="showReady" tabindex="0" role="button" type="button" class="profile-text-link profile-goal-link" :disabled="navBusy" :aria-busy="goalBusy ? 'true' : 'false'" @click="openGoal">
-              <text>{{ goalBusy ? mobileT('forbidden.opening') : (store.account.goal ? profileT('profile.modifyGoal') : profileT('profile.setGoal')) }}</text>
-            </button>
+            <button v-if="showReady" tabindex="0" role="button" type="button" class="profile-goal-link ios-round" :aria-label="store.account.goal ? profileT('profile.modifyGoal') : profileT('profile.setGoal')" :disabled="navBusy" :aria-busy="goalBusy ? 'true' : 'false'" @click="openGoal"><AppIcon name="pen" :size="20" /></button>
           </view>
 
           <view v-if="showGuest" class="profile-card profile-guest-alert profile-area-account">
@@ -361,17 +375,12 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
               <text class="profile-guest-title">{{ profileT('profile.guestTitle') }}</text>
               <text class="profile-guest-text">{{ profileT('profile.guestText') }}</text>
             </view>
-            <button tabindex="0" role="button" type="button" class="profile-text-link profile-guest-action" :disabled="navBusy" @click="openLogin">
-              <text>{{ activeRow === 'login' ? mobileT('forbidden.opening') : profileT('profile.guestAction') }}</text>
-            </button>
+            <button tabindex="0" role="button" type="button" class="profile-text-link profile-guest-action" :disabled="navBusy" @click="openLogin"><AppIcon name="me" :size="18" /><text>{{ activeRow === 'login' ? mobileT('forbidden.opening') : profileT('profile.guestAction') }}</text></button>
           </view>
 
           <view v-else class="profile-card profile-account profile-area-account">
             <view class="profile-card-head">
               <text class="profile-card-title" role="heading" aria-level="2">{{ profileT('profile.accountTitle') }}</text>
-              <button tabindex="0" role="button" type="button" class="profile-text-link" :disabled="navBusy" @click="openPath('/pages/settings/settings', 'settings-link')">
-                <text>{{ profileT('profile.accountSettings') }}</text>
-              </button>
             </view>
             <view class="profile-facts">
               <view class="profile-fact">
@@ -390,47 +399,28 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
             <view v-if="adultNote" class="profile-note" :class="`profile-note--${adultNote.tone}`">
               <AppIcon :name="adultNote.tone === 'bad' ? 'alert' : 'shield'" :size="18" />
               <text class="profile-note-text">{{ adultNote.text }}</text>
-              <button tabindex="0" role="button" type="button" class="profile-note-action" :disabled="navBusy" @click="openPath(adultNote.path, adultNote.key)">
-                <text>{{ adultNote.action }}</text>
-              </button>
+              <button tabindex="0" role="button" type="button" class="profile-note-action" :disabled="navBusy" @click="openPath(adultNote.path, adultNote.key)"><text>{{ adultNote.action }}</text><AppIcon name="arrow" :size="18" /></button>
             </view>
           </view>
 
-          <view class="profile-card profile-services profile-area-services">
-            <view class="profile-card-head profile-card-head--services">
-              <text class="profile-card-title" role="heading" aria-level="2">{{ mobileT('profileLinks') }}</text>
-            </view>
-            <view class="profile-rows">
-              <button v-for="row in visibleServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
+          <view v-for="group in groups" :key="group.key" :class="`profile-area-${group.key}`">
+            <text class="ios-section profile-section" role="heading" aria-level="2">{{ group.title }}</text>
+            <view class="ios-group">
+              <button v-for="row in group.rows" :key="row.key" tabindex="0" role="button" type="button" class="ios-row" :data-profile-row="row.key" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
                 <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
-                <view class="profile-row-copy">
-                  <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
-                </view>
-                <AppIcon class="profile-chevron" name="chev" :size="18" />
-              </button>
-            </view>
-          </view>
-
-          <view class="profile-card profile-settings profile-area-settings">
-            <view class="profile-rows">
-              <button v-for="row in settingsServices" :key="row.key" tabindex="0" role="button" type="button" class="profile-row" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
-                <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
-                <view class="profile-row-copy">
-                  <text class="profile-row-title">{{ mobileT(row.titleKey) }}</text>
-                </view>
-                <AppIcon class="profile-chevron" name="chev" :size="18" />
+                <view class="ios-row__copy"><text class="ios-row__title">{{ row.title }}</text></view>
+                <AppIcon name="chev" :size="18" />
               </button>
             </view>
           </view>
 
           <view v-if="showReady" class="profile-logout-wrap profile-area-logout">
             <button tabindex="0" role="button" type="button" class="profile-logout" :disabled="logoutBusy" :aria-busy="logoutBusy ? 'true' : 'false'" @click="openLogout">
-              <text>{{ logoutBusy ? mobileT('forbidden.signingOut') : authT('session.logout') }}</text>
+              <AppIcon name="logout" :size="20" /><text>{{ logoutBusy ? mobileT('forbidden.signingOut') : authT('session.logout') }}</text>
             </button>
-            <text v-if="logoutError" class="profile-inline-error" role="alert">{{ logoutError }}</text>
           </view>
         </view>
-        <text v-if="showGuest && logoutError" class="profile-inline-error" role="alert">{{ logoutError }}</text>
+      </view>
       </view>
     </view>
 
@@ -439,16 +429,13 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
       <view class="profile-dialog ios-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-logout-title" aria-describedby="profile-logout-text">
         <text id="profile-logout-title" class="profile-dialog-title" role="heading" aria-level="2">{{ mobileT('profile.logoutConfirmTitle') }}</text>
         <text id="profile-logout-text" class="profile-dialog-text">{{ mobileT('profile.logoutConfirmText') }}</text>
-        <text v-if="logoutError" class="profile-inline-error" role="alert">{{ logoutError }}</text>
-        <button ref="logoutConfirmRef" tabindex="0" role="button" type="button" class="profile-danger" :disabled="logoutBusy" :aria-busy="logoutBusy ? 'true' : 'false'" @click="confirmLogout">
-          <text>{{ logoutBusy ? mobileT('forbidden.signingOut') : mobileT('profile.logoutConfirm') }}</text>
-        </button>
+        <button ref="logoutConfirmRef" tabindex="0" role="button" type="button" class="profile-danger" :disabled="logoutBusy" :aria-busy="logoutBusy ? 'true' : 'false'" @click="confirmLogout"><AppIcon name="logout" :size="18" /><text>{{ logoutBusy ? mobileT('forbidden.signingOut') : mobileT('profile.logoutConfirm') }}</text></button>
         <button tabindex="0" role="button" type="button" class="profile-cancel" :disabled="logoutBusy" @click="closeLogout()">
           <text>{{ mobileT('profile.cancel') }}</text>
         </button>
       </view>
     </view>
-    <GlassTabBar :active="4" />
+    <GlassTabBar :active="3" />
   </view>
 </template>
 
@@ -497,44 +484,28 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   margin: 0 auto;
   padding: calc(4px + var(--ios-top)) 18px calc(28px + max(var(--window-bottom, 0px), env(safe-area-inset-bottom)));
 }
-.profile-heading { display: grid; gap: 4px; margin-bottom: 18px; }
-.profile-title { display: block; color: var(--yx-r4-ink); font-size: 32px; line-height: 1.2; font-weight: 750; letter-spacing: -.6px; }
 
 .profile-state { display: grid; gap: 16px; }
 .profile-ready { display: block; }
-.profile-grid { display: grid; gap: 16px; align-items: start; }
-.profile-area-summary, .profile-area-account, .profile-area-services, .profile-area-settings, .profile-area-logout { min-width: 0; }
+.profile-grid { display: grid; gap: 14px; align-items: start; }
+.profile-area-summary, .profile-area-account, .profile-area-growth, .profile-area-services, .profile-area-logout { min-width: 0; }
 
 .profile-card {
   position: relative;
   min-width: 0;
   border: 1px solid var(--yx-profile-glass-border, var(--yx-r4-glass-border));
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--yx-profile-glass, var(--yx-r4-glass));
   box-shadow: var(--yx-profile-card-shadow, var(--yx-r4-shadow-card));
   backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur)));
   -webkit-backdrop-filter: blur(var(--yx-profile-blur, var(--yx-r4-blur)));
   overflow: hidden;
 }
-.profile-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 20px; }
-.profile-avatar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
-  background-image: var(--yx-profile-avatar-image, linear-gradient(128.66deg, var(--v2-brand2) 7.4%, var(--v2-brand) 81.5%));
-  color: var(--yx-on-brand);
-  font-size: 22px;
-  line-height: 1.4;
-  font-weight: 700;
-}
-.profile-avatar text { color: inherit; }
+.profile-summary { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.profile-avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ios-violet-soft, var(--yx-surface-soft)); color: var(--ios-violet, var(--yx-text-primary)); }
 .profile-summary-copy { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; }
-.profile-summary-title { display: block; color: var(--yx-r4-ink); font-size: 18px; line-height: 1.44; font-weight: 700; }
-.profile-summary-meta { display: block; color: var(--yx-r4-muted); font-size: 12px; line-height: 1.5; }
+.profile-summary-title { display: block; color: var(--yx-r4-ink); font-size: 18px; line-height: 24px; font-weight: 700; }
+.profile-summary-meta { display: block; color: var(--yx-r4-muted); font-size: 13px; line-height: 18px; }
 
 .profile-text-link {
   display: inline-flex;
@@ -551,12 +522,12 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 }
 .profile-text-link text { color: inherit; }
 .profile-text-link:hover { color: var(--v2-brand2); }
-.profile-goal-link { margin-left: auto; }
+#profile-shell .profile-goal-link { background: var(--ios-fill); color: var(--ios-accent); }
+#profile-shell .ios-row { padding: 10px 16px; font-size: 16px; line-height: 1.4; }
 
-.profile-account { padding: 18px 20px; }
+.profile-account { padding: 14px 16px 6px; }
 .profile-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
-.profile-card-title { display: block; color: var(--yx-r4-ink); font-size: 18px; line-height: 1.44; font-weight: 700; }
-.profile-card-head--services { padding: 2px 0 6px; border-bottom: 1px solid var(--v2-line); }
+.profile-card-title { display: block; color: var(--yx-r4-ink); font-size: 16px; line-height: 22px; font-weight: 650; }
 .profile-facts { display: grid; gap: 0; margin-top: 6px; }
 .profile-fact { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--v2-line); }
 .profile-fact:first-child { border-top: 0; }
@@ -575,30 +546,10 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 .profile-note-action { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; color: inherit; font-size: 13px; line-height: 1.5; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .profile-note-action text { color: inherit; }
 
-.profile-services, .profile-settings { padding: 4px 16px; }
-.profile-rows { display: grid; min-width: 0; }
-#profile-shell .profile-row { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 0; color: var(--yx-text-primary); }
-.profile-row + .profile-row::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
-.profile-row-copy { display: grid; gap: 2px; min-width: 0; }
-.profile-row-title { display: block; color: var(--yx-r4-ink); font-size: 16px; line-height: 22px; font-weight: 600; }
-.profile-chevron { color: var(--yx-text-secondary); opacity: .6; }
+.profile-section.profile-section { margin: 4px 4px 8px; }
 
 .profile-logout-wrap { display: grid; gap: 8px; }
-.profile-logout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 48px;
-  padding: 14px 20px;
-  border-radius: 14px;
-  background: var(--v2-soft);
-  color: var(--yx-r4-brand);
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 700;
-  text-align: center;
-}
+#profile-shell .profile-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 12px 20px; border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); color: var(--v2-bad); font-size: 16px; line-height: 24px; font-weight: 600; text-align: center; }
 .profile-logout text { color: inherit; }
 
 .profile-inline-error { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 6px 2px; color: var(--v2-bad); font-size: 13px; line-height: 1.5; }
@@ -613,6 +564,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   width: 100%;
   min-height: 48px;
   padding: 14px 20px;
@@ -655,6 +607,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   width: 100%;
   min-height: 48px;
   margin-top: 6px;
@@ -675,17 +628,17 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 
 @media (min-width: 700px) {
   .profile-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "summary summary"
       "account account"
-      "services settings"
+      "growth services"
       "logout logout";
   }
   .profile-area-summary { grid-area: summary; }
   .profile-area-account { grid-area: account; }
   .profile-area-services { grid-area: services; }
-  .profile-area-settings { grid-area: settings; }
+  .profile-area-growth { grid-area: growth; }
   .profile-area-logout { grid-area: logout; }
   .profile-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
   .profile-fact { display: grid; align-content: start; justify-content: start; gap: 2px; min-height: 0; padding: 8px 0; border-top: 0; }
@@ -697,7 +650,6 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   .profile-canvas { padding-inline: 16px; }
   .profile-summary { padding: 16px; gap: 10px; }
   .profile-account { padding: 16px; }
-  .profile-services, .profile-settings { padding-inline: 16px; }
   .profile-dialog { padding: 20px 20px 12px; }
 }
 

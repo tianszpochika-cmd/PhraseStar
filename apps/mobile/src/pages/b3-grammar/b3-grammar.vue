@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
@@ -24,6 +26,7 @@ const performanceLevel = ref<PerformanceLevel>(mobileExperienceEngine.level)
 const unsubscribePerformance = mobileExperienceEngine.subscribe((state) => { performanceLevel.value = state.level })
 const status = ref<'idle' | 'loading' | 'ready' | 'empty' | 'offline' | 'forbidden' | 'stale' | 'error'>('idle')
 const message = ref<string | null>(null)
+useNotice(() => status.value === 'ready' && message.value)
 const points = ref<B10GrammarPoint[]>([])
 const activePoint = ref<B10GrammarPoint | null>(null)
 const graph = ref<B10SyntaxGraph | null>(null)
@@ -262,12 +265,12 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 
 <template>
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
-    <MobilePageHeader page="b3-grammar" compact :title="grammarT('navTitle')" :show-settings="false" />
+    <MobilePageHeader page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
       <StudyEntry kind="grammar" />
     <view class="grammar-scroll">
       <SkeletonScreen v-if="status === 'loading'" kind="cards" :label="grammarT('loading')" />
-      <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry">{{ grammarT('back') }}</button></view>
-      <view v-else-if="status === 'offline' || status === 'error' || status === 'stale'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ status === 'offline' ? grammarT('offline') : status === 'stale' ? grammarT('stale') : message ?? grammarT('error') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry">{{ grammarT('retry') }}</button></view>
+      <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="back" :size="18" />{{ grammarT('back') }}</button></view>
+      <view v-else-if="status === 'offline' || status === 'error' || status === 'stale'" class="grammar-state grammar-glass" role="alert"><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ status === 'offline' ? grammarT('offline') : status === 'stale' ? grammarT('stale') : message ?? grammarT('error') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="refresh" :size="18" />{{ grammarT('retry') }}</button></view>
 
       <template v-else>
         <template v-if="screen === 'list' && points.length">
@@ -297,9 +300,9 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
             <text v-if="examplePage" class="grammar-example">{{ examplePage.text }}</text>
             <text v-else class="grammar-meta">{{ grammarT('exampleMissing') }}</text>
             <view v-if="examplePage && examplePage.total > 1" class="grammar-example-pager">
-              <button class="grammar-button grammar-pager" type="button" tabindex="0" role="button" @click="shiftExample(-1)">{{ grammarT('examplePrevious') }}</button>
+              <button class="grammar-button grammar-pager" type="button" tabindex="0" role="button" @click="shiftExample(-1)"><AppIcon name="back" :size="18" />{{ grammarT('examplePrevious') }}</button>
               <text class="grammar-meta">{{ grammarT('examplePage', { current: examplePage.index + 1, total: examplePage.total }) }}</text>
-              <button class="grammar-button grammar-pager" type="button" tabindex="0" role="button" @click="shiftExample(1)">{{ grammarT('exampleNext') }}</button>
+              <button class="grammar-button grammar-pager" type="button" tabindex="0" role="button" @click="shiftExample(1)">{{ grammarT('exampleNext') }}<AppIcon name="arrow" :size="18" /></button>
             </view>
           </view>
           <button class="grammar-glass grammar-structure" type="button" tabindex="0" role="button" @click="openStructure">
@@ -342,12 +345,11 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
             <text v-if="exercise.sourceText" class="grammar-source">{{ exercise.sourceText }}</text>
             <view v-if="exercise.options.length" class="grammar-options">
               <button v-for="option in exercise.options" :key="option.key" type="button" tabindex="0" role="button" class="grammar-option" :class="{ selected: selectedOption === option.key }" :aria-pressed="selectedOption === option.key" :aria-disabled="answerBusy" @click="selectedOption = option.key">
-                <view class="grammar-option-mark"><image v-if="selectedOption === option.key" :src="grammarAssets.check" mode="aspectFit" aria-hidden="true" /></view>
-                <text class="grammar-option-key">{{ option.key }}</text><text class="grammar-option-text">{{ option.text }}</text>
+                <view class="grammar-option-mark"><image v-if="selectedOption === option.key" :src="grammarAssets.check" mode="aspectFit" aria-hidden="true" /><text v-else class="grammar-option-key">{{ option.key.toUpperCase() }}</text></view>
+                <text class="grammar-option-text">{{ option.text }}</text>
               </button>
             </view>
             <B10ExerciseCard v-else :exercise="exercise" :disabled="answerBusy" @answer="submitExerciseAnswer" />
-            <text v-if="message" class="grammar-inline-error" role="alert">{{ message }}</text>
             <view v-if="feedback" class="grammar-feedback" role="status">
               <text class="grammar-feedback-title">{{ grammarT('feedbackConfirmed') }}</text>
               <text v-if="feedback.correct !== null" class="grammar-meta">{{ feedback.correct ? grammarT('feedbackCorrect') : grammarT('feedbackIncorrect') }}</text>
@@ -362,15 +364,15 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
         <view v-else-if="status === 'empty'" class="grammar-glass grammar-state" role="status">
           <view class="grammar-closed-icon"><image :src="grammarAssets.closedGrid" mode="aspectFit" aria-hidden="true" /></view>
           <text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('emptyTitle') }}</text><text class="grammar-meta">{{ grammarT('emptyBody') }}</text>
-          <button class="grammar-button" type="button" tabindex="0" role="button" @click="retry">{{ grammarT('retry') }}</button>
+          <button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="refresh" :size="18" />{{ grammarT('retry') }}</button>
         </view>
       </template>
     </view>
-    <view v-if="status === 'ready' && screen === 'detail' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
-    <view v-else-if="status === 'ready' && screen === 'structure' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
+    <view v-if="status === 'ready' && screen === 'detail' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice"><AppIcon name="pen" :size="18" />{{ grammarT('startPractice') }}</button></view>
+    <view v-else-if="status === 'ready' && screen === 'structure' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice"><AppIcon name="pen" :size="18" />{{ grammarT('startPractice') }}</button></view>
     <view v-else-if="status === 'ready' && practiceVisible && exercise && exercise.options.length" class="grammar-footer ios-bar">
-      <button v-if="feedback" class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="nextExercise">{{ completed ? grammarT('done') : grammarT('next') }}</button>
-      <button v-else class="grammar-button grammar-primary" type="button" tabindex="0" role="button" :aria-disabled="answerBusy || !selectedOption" @click="submitChoice">{{ submitting ? grammarT('submitting') : grammarT('submit') }}</button>
+      <button v-if="feedback" class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="nextExercise">{{ completed ? grammarT('done') : grammarT('next') }}<AppIcon name="arrow" :size="18" /></button>
+      <button v-else class="grammar-button grammar-primary" type="button" tabindex="0" role="button" :aria-disabled="answerBusy || !selectedOption" @click="submitChoice"><AppIcon name="check" :size="18" />{{ submitting ? grammarT('submitting') : grammarT('submit') }}</button>
     </view>
   </view>
 </template>
@@ -392,7 +394,7 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 .grammar-local{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--yx-brand-soft)}.grammar-local-title{color:var(--v2-brand);font-size:12px;font-weight:700;line-height:18px}
 .grammar-exercise-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.grammar-exercise-progress{color:var(--v2-brand);font-size:13px;font-weight:700;line-height:20px}.grammar-progress{height:8px;border-radius:999px;overflow:hidden;background:var(--yx-brand-soft)}.grammar-progress>view{height:100%;border-radius:inherit;background-color:var(--yx-r4-cta-color);background-image:var(--yx-r4-cta-image)}
 .grammar-question{color:var(--v2-ink);font-size:18px;font-weight:700;line-height:27px;overflow-wrap:anywhere}.grammar-source{padding:12px 14px;border-radius:14px;background:var(--yx-brand-soft);color:var(--v2-ink);font-size:15px;line-height:22px;overflow-wrap:anywhere}
-.grammar-options{display:grid;gap:10px}.grammar-option{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:14px;border:1px solid var(--v2-line);border-radius:12px;background:var(--yx-surface-card);color:var(--v2-ink);font:inherit;text-align:left;cursor:pointer}.grammar-option.selected{border:2px solid var(--v2-brand);background:var(--yx-brand-soft)}.grammar-option-mark{display:flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--yx-brand-soft)}.grammar-option-mark image{width:16px;height:16px}.grammar-option-key{flex:none;color:var(--v2-mut);font-size:12px;font-weight:700}.grammar-option-text{color:var(--v2-ink);font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.grammar-options{display:grid;gap:10px}.grammar-option{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px 14px;border:2px solid transparent;border-radius:16px;background:var(--ios-fill);color:var(--v2-ink);font:inherit;text-align:left;cursor:pointer}.grammar-option.selected{border:2px solid var(--v2-brand);background:var(--ios-violet-soft,var(--ios-fill))}.grammar-option-mark{display:flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--ios-violet-soft,var(--ios-fill))}.grammar-option-mark image{width:16px;height:16px}.grammar-option-key{flex:none;color:var(--ios-accent);font-size:13px;font-weight:700}.grammar-option-text{color:var(--v2-ink);font-size:16px;line-height:22px;overflow-wrap:anywhere}
 .grammar-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:14px 20px;border:1px solid var(--v2-line);border-radius:14px;background:var(--yx-surface-card);color:var(--v2-ink);font:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:center;white-space:normal;cursor:pointer}.grammar-button.grammar-primary{border-color:transparent;background-color:var(--yx-r4-cta-color);background-image:var(--yx-r4-cta-image);color:var(--yx-r4-on-cta);box-shadow:var(--yx-r4-shadow-cta)}.grammar-button[aria-disabled="true"]{cursor:default}.v2-grammar-page.b10-theme--high-contrast .grammar-button.grammar-primary{background-color:var(--closed-cta-background);background-image:none;color:var(--closed-cta-on);box-shadow:none}
 .grammar-inline-error{color:var(--v2-bad);font-size:13px;line-height:20px}.grammar-feedback{display:grid;gap:4px;padding:14px;border:1px solid var(--v2-line);border-radius:16px;background:var(--yx-brand-soft)}.grammar-feedback-title{color:var(--v2-ink);font-size:14px;font-weight:700;line-height:20px}.grammar-completed{color:var(--v2-brand);font-size:14px;font-weight:700;line-height:20px}
 .grammar-state{display:grid;justify-items:center;gap:12px;padding:28px 20px;text-align:center}.grammar-state-title{color:var(--v2-ink);font-size:22px;font-weight:700;line-height:30px;overflow-wrap:anywhere}.grammar-closed-icon{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:28px;background:var(--yx-brand-soft)}.grammar-closed-icon image{width:40px;height:40px}

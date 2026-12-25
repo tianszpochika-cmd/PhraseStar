@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import type { V2IconName } from '../../theme/v2-icons'
+import TopNotice from '../../components/TopNotice.vue'
+import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import { revisionText } from '@englishflow/i18n/r5'
 import { b10UiLocale as goalLocale } from '../../platform/b10-foundation'
@@ -118,6 +122,7 @@ function openAccountMenuFromKey(event: { preventDefault?: () => void }): void {
   void toggleAccountMenu()
   // #endif
 }
+const GOAL_ICONS: Readonly<Record<string, V2IconName>> = { FOUNDATION: 'spark', COLLEGE_CET: 'flag', POSTGRADUATE_ENGLISH: 'learn', WORKPLACE_DAILY: 'chat' }
 function minuteLabel(value: number | null): string { return interpolate(mobileT('onboarding.minutes'), { count: value === null ? '' : mobileI18n.formatNumber(value) }) }
 function reportErrors(): void {
   if (yearError.value) lastYearError.value = yearError.value
@@ -129,6 +134,7 @@ function currentFeedback() {
 }
 const pointerFeedback = usePointerFeedback({ root: () => pageRoot.value?.$el ?? null, actions: '.onboarding-primary,.onboarding-text,.onboarding-record-toggle,.onboarding-document', capture: currentFeedback, disabled: () => busy.value, afterRelease: () => { syncNativeYear() } })
 const feedback = computed(() => pointerFeedback.value ?? currentFeedback())
+useNotice(() => actionError.value)
 function syncNativeYear(): void {
   // #ifdef H5
   const input = yearField.value?.$el?.querySelector<HTMLInputElement>('.uni-input-input')
@@ -495,18 +501,12 @@ async function cancel(): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-onboarding" :aria-busy="busy" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme" :data-figma-ref="onboardingFrameRef(step, Boolean(goal))">
-    <view class="onboarding-scene" aria-hidden="true">
-      <FigmaAsset class="onboarding-blob onboarding-blob-a" :src="onboardingChrome.blob" :width="180" :height="180" />
-      <FigmaAsset class="onboarding-blob onboarding-blob-b" :src="onboardingChrome.blobWide" :width="260" :height="260" />
-      <FigmaAsset class="onboarding-blob onboarding-blob-c" :src="onboardingChrome.blobTall" :width="300" :height="300" />
-      <FigmaAsset class="onboarding-particles" :src="onboardingChrome.particles" :width="180" :height="140" />
-    </view>
+    <TopNotice />
     <view class="onboarding-content" :class="{ 'is-wide': step === 'goal' || step === 'consent' }">
       <view class="onboarding-hero">
         <view class="onboarding-topline">
           <view class="onboarding-brand">
             <view class="onboarding-logo">
-              <FigmaAsset class="onboarding-logo-glow" :src="onboardingChrome.logoGlow" :width="64" :height="64" />
               <image class="app-icon" src="/static/r5/logo.png" mode="aspectFit" alt="" />
             </view>
             <view class="onboarding-brand-copy">
@@ -516,8 +516,8 @@ async function cancel(): Promise<void> {
           </view>
           <button v-if="step !== 'assessment'" class="onboarding-more" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" :aria-expanded="accountMenuOpen ? 'true' : 'false'" aria-controls="mobile-onboarding-exits" :aria-label="mobileT('onboarding.more')" @click="toggleAccountMenu" @keydown.enter="keepMoreKey" @keyup.enter="openAccountMenuFromKey" @keydown.space="keepMoreKey" @keyup.space="openAccountMenuFromKey" @keydown.escape.prevent="closeAccountMenu"><FigmaAsset :src="onboardingChrome.more" :width="22" :height="22" /></button>
           <view v-if="accountMenuOpen && step !== 'assessment'" id="mobile-onboarding-exits" class="onboarding-exits onboarding-account-menu" role="group" :aria-label="mobileT('onboarding.more')" @keydown.escape.prevent="closeAccountMenu">
-            <button id="mobile-onboarding-account-settings" class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings" @keydown.escape.prevent="closeAccountMenu">{{ mobileT('onboarding.accountSettings') }}</button>
-            <button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel" @keydown.escape.prevent="closeAccountMenu">{{ mobileT('onboarding.logout') }}</button>
+            <button id="mobile-onboarding-account-settings" class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings" @keydown.escape.prevent="closeAccountMenu"><AppIcon name="gear" :size="18" />{{ mobileT('onboarding.accountSettings') }}</button>
+            <button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel" @keydown.escape.prevent="closeAccountMenu"><AppIcon name="logout" :size="18" />{{ mobileT('onboarding.logout') }}</button>
           </view>
         </view>
         <view class="onboarding-progress" :aria-label="mobileT('onboarding.progress')">
@@ -553,8 +553,7 @@ async function cancel(): Promise<void> {
             <view class="onboarding-note-copy"><text class="onboarding-note-title">{{ mobileT('onboarding.whyTitle') }}</text><text class="onboarding-hint">{{ mobileT('onboarding.whyBody') }}</text></view>
           </view>
           <view class="onboarding-spacer" aria-hidden="true" />
-          <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
-          <button class="onboarding-primary" form-type="submit" role="button" tabindex="0" :disabled="busy || !yearValid || !ageConfirmed" :aria-disabled="busy || !yearValid || !ageConfirmed" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
+          <button class="onboarding-primary" form-type="submit" role="button" tabindex="0" :disabled="busy || !yearValid || !ageConfirmed" :aria-disabled="busy || !yearValid || !ageConfirmed" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
           </view>
         </form>
         <view v-else-if="step === 'consent'" class="onboarding-body">
@@ -589,11 +588,10 @@ async function cancel(): Promise<void> {
           <text v-else-if="!reading && !restoring && signableDocuments.length !== 3 && !consentRefreshPending" class="onboarding-blocked" role="status">{{ mobileT('onboarding.consentBlocked') }}</text>
           <view class="onboarding-spacer" aria-hidden="true" />
           <text class="onboarding-hint onboarding-center">{{ mobileT('onboarding.consentFooter') }}</text>
-          <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
-          <button v-if="consentCurrent" class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
-          <button v-else-if="consentRefreshPending || consentWritesSettled" class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ mobileT('onboarding.retrySession') }}</button>
-          <button v-else-if="signableDocuments.length === 3" class="onboarding-primary" role="button" tabindex="0" :disabled="busy || recordsError || !pendingDocumentsOpened" :aria-disabled="busy || recordsError || !pendingDocumentsOpened" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ mobileT('onboarding.agreeContinue') }}</button>
-          <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume">{{ mobileT('onboarding.reload') }}</button>
+          <button v-if="consentCurrent" class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
+          <button v-else-if="consentRefreshPending || consentWritesSettled" class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()"><AppIcon name="refresh" :size="18" />{{ mobileT('onboarding.retrySession') }}</button>
+          <button v-else-if="signableDocuments.length === 3" class="onboarding-primary" role="button" tabindex="0" :disabled="busy || recordsError || !pendingDocumentsOpened" :aria-disabled="busy || recordsError || !pendingDocumentsOpened" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ mobileT('onboarding.agreeContinue') }}<AppIcon name="arrow" :size="18" /></button>
+          <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume"><AppIcon name="refresh" :size="18" />{{ mobileT('onboarding.reload') }}</button>
         </view>
         <view v-else-if="step === 'goal'" class="onboarding-body">
           <text v-if="targetUnreadable" class="onboarding-error" role="alert">{{ mobileT('onboarding.targetUnreadable') }}</text>
@@ -601,7 +599,7 @@ async function cancel(): Promise<void> {
             <text class="onboarding-label">{{ mobileT('onboarding.target') }}</text>
             <view class="onboarding-choices">
               <button v-for="item in goalOptions" :key="item.value" class="onboarding-choice" :class="{ 'is-selected': goal === item.value }" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" :aria-pressed="goal === item.value" :data-goal-code="item.value" @click="chooseGoal(item.value)">
-                <view v-if="goalArt(item.value)" class="onboarding-goal-art"><FigmaAsset :src="goalArt(item.value).src" :width="32" :height="32" /></view>
+                <view v-if="goalArt(item.value)" class="onboarding-goal-art"><AppIcon :name="GOAL_ICONS[item.value] ?? 'target'" :size="20" /></view>
                 <view class="onboarding-choice-copy"><text class="onboarding-choice-label">{{ mobileT(`onboarding.goals.${item.value}.label`) }}</text><text class="onboarding-help">{{ mobileT(`onboarding.goals.${item.value}.description`) }}</text></view>
                 <view class="onboarding-radio" :class="{ 'is-selected': goal === item.value }"><FigmaAsset v-if="goal === item.value" :src="onboardingChrome.goalCheck" :width="13" :height="13" /></view>
               </button>
@@ -615,27 +613,25 @@ async function cancel(): Promise<void> {
           </view>
           <text v-if="localGoalDraft" class="onboarding-hint">{{ mobileT('onboarding.localDraft') }}</text>
           <view class="onboarding-spacer" aria-hidden="true" />
-          <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
           <text v-if="savedGoal" class="onboarding-help">{{ revisionText(goalLocale).impact }}</text>
-          <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy || !goal || targetUnreadable" :aria-disabled="busy || !goal || targetUnreadable" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
-          <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume">{{ mobileT('onboarding.reload') }}</button>
+          <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy || !goal || targetUnreadable" :aria-disabled="busy || !goal || targetUnreadable" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
+          <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume"><AppIcon name="refresh" :size="18" />{{ mobileT('onboarding.reload') }}</button>
         </view>
         <view v-else-if="step === 'assessment'" class="onboarding-body">
           <view class="onboarding-summary">
-            <view class="onboarding-summary-head"><text class="onboarding-choice-label">{{ mobileT('onboarding.planTitle') }}</text><button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="adjustGoal">{{ mobileT('onboarding.adjustGoal') }}</button></view>
+            <view class="onboarding-summary-head"><text class="onboarding-choice-label">{{ mobileT('onboarding.planTitle') }}</text><button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="adjustGoal"><AppIcon name="pen" :size="18" />{{ mobileT('onboarding.adjustGoal') }}</button></view>
             <view class="onboarding-summary-row">
-              <view v-if="goalArt(savedGoal)" class="onboarding-goal-art"><FigmaAsset :src="goalArt(savedGoal).src" :width="32" :height="32" /></view>
+              <view v-if="goalArt(savedGoal)" class="onboarding-goal-art"><AppIcon :name="GOAL_ICONS[savedGoal ?? ''] ?? 'target'" :size="20" /></view>
               <view><text class="onboarding-help">{{ mobileT('onboarding.savedTarget') }}</text><text class="onboarding-label">{{ mobileT(`onboarding.goals.${savedGoal}.label`) }}</text></view>
             </view>
             <view class="onboarding-summary-row">
-              <view class="onboarding-goal-art"><FigmaAsset :src="onboardingChrome.schedule" :width="17" :height="17" /></view>
+              <view class="onboarding-goal-art"><AppIcon name="clock" :size="20" /></view>
               <view><text class="onboarding-help">{{ mobileT('onboarding.dailyShort') }}</text><text class="onboarding-label">{{ minuteLabel(savedQuota) }}</text></view>
             </view>
           </view>
           <view class="onboarding-spacer" aria-hidden="true" />
-          <text v-if="feedback.action" class="onboarding-error" role="alert">{{ feedback.action }}</text>
-          <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}</button>
-          <view id="mobile-onboarding-exits" class="onboarding-exits"><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings">{{ mobileT('onboarding.accountSettings') }}</button><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel">{{ mobileT('onboarding.logout') }}</button></view>
+          <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
+          <view id="mobile-onboarding-exits" class="onboarding-exits"><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings"><AppIcon name="gear" :size="18" />{{ mobileT('onboarding.accountSettings') }}</button><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel"><AppIcon name="logout" :size="18" />{{ mobileT('onboarding.logout') }}</button></view>
         </view>
       </view>
     </view>
@@ -646,19 +642,12 @@ async function cancel(): Promise<void> {
 .yx-page.yx-onboarding { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: none; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 0; overflow-x: clip; background-color: #fbf8ff; background-image: linear-gradient(180deg, #ede6ff 0%, #f4eeff 45%, #fbf8ff 100%); color: var(--v2-ink); font-family: var(--v2-font); line-height: 1.5; }
 .yx-onboarding[data-theme="dark"] { background-color: var(--yx-auth-page-color, var(--v2-bg)); background-image: var(--yx-auth-page-image, none); }
 .yx-onboarding[data-theme="high-contrast"] { background-color: var(--yx-surface-page, var(--v2-bg)); background-image: none; }
-.onboarding-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.onboarding-blob, .onboarding-particles { position: absolute; opacity: .9; }
-.onboarding-blob-a { top: 20px; right: -4px; }
-.onboarding-blob-b { top: -60px; right: -80px; }
-.onboarding-blob-c { top: -180px; left: -120px; }
-.onboarding-particles { top: 40px; left: 194px; }
 .onboarding-content { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; width: 100%; max-width: 420px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; }
 .onboarding-content.is-wide { max-width: 560px; }
-.onboarding-hero { display: grid; gap: 16px; padding: calc(16px + var(--ios-top)) 18px 24px; }
+.onboarding-hero { display: grid; gap: 12px; padding: calc(16px + var(--ios-top)) 18px 24px; }
 .onboarding-topline { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .onboarding-brand { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; color: var(--v2-ink); }
 .onboarding-logo { position: relative; width: 40px; height: 40px; flex: none; }
-.onboarding-logo-glow { position: absolute; left: -12px; top: -12px; }
 .onboarding-brand .app-icon { position: relative; display: block; width: 40px; height: 40px; }
 .onboarding-brand-copy { display: flex; flex-flow: row wrap; align-items: center; column-gap: 8px; min-width: 0; }
 .onboarding-brand-name { font-size: 22px; font-weight: 700; line-height: 22px; white-space: nowrap; }
@@ -677,7 +666,7 @@ async function cancel(): Promise<void> {
 .onboarding-progress-item.is-done .onboarding-step-number { border-color: transparent; background:var(--ios-accent-fill); color:var(--ios-on-accent); }
 .onboarding-step-line { flex: 1 1 4px; height: 2px; min-width: 4px; border-radius: 1px; background: var(--v2-line); }
 .onboarding-progress-item.is-done + .onboarding-step-line, .onboarding-step-line:has(+ .onboarding-progress-item.is-done), .onboarding-step-line:has(+ .onboarding-progress-item.is-current) { background:var(--ios-accent-fill); }
-.onboarding-title { display: block; font-size: 24px; font-weight: 700; line-height: 40px; letter-spacing: .5px; }
+.onboarding-title { display: block; font-size: 24px; font-weight: 700; line-height: 32px; }
 .onboarding-description { display: block; color: var(--v2-mut); font-size: 14px; line-height: 21px; }
 .onboarding-panel { display: flex; flex-direction: column; flex: 1 1 auto; box-sizing: border-box; width: 100%; min-width: 0; margin: 0; padding: 24px 24px calc(32px + env(safe-area-inset-bottom)); border: 1px solid var(--yx-auth-glass-border, rgba(255, 255, 255, 0.72)); border-radius: 28px 28px 20px 20px; background: var(--yx-auth-glass, rgba(250, 247, 255, 0.74)); box-shadow: var(--yx-auth-shadow-card, 0 6px 16px rgba(89, 53, 184, 0.08), 0 -12px 16px -2px rgba(42, 22, 96, 0.14)); backdrop-filter: blur(var(--yx-auth-blur, 10px)); -webkit-backdrop-filter: blur(var(--yx-auth-blur, 10px)); }
 .onboarding-form { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
@@ -690,7 +679,7 @@ async function cancel(): Promise<void> {
 .onboarding-field, .onboarding-note-copy, .onboarding-record-copy { display: grid; gap: 8px; min-width: 0; }
 .onboarding-label, .onboarding-choice-label, .onboarding-note-title { display: block; font-size: 14px; font-weight: 700; line-height: 22px; }
 .onboarding-year-control { position: relative; }
-.yx-onboarding .onboarding-input { width: 100%; min-height: 48px; height: 48px; padding: 0 42px 0 14px; border: 1px solid var(--v2-mut); border-radius: 14px; background: var(--v2-card); color: var(--v2-ink); font-size: 16px; font-weight: 600; line-height: 19px; }
+.yx-onboarding .onboarding-input { width: 100%; min-height: 48px; height: 48px; padding: 0 42px 0 14px; border: 1px solid transparent; border-radius: 14px; background: var(--ios-fill); color: var(--v2-ink); font-size: 16px; font-weight: 600; line-height: 19px; }
 .onboarding-input :deep(.uni-input-input), .onboarding-input :deep(.uni-input-placeholder) { font: inherit; color: inherit; }
 .onboarding-input :deep(.uni-input-placeholder) { color: var(--v2-mut); font-weight: 400; }
 .onboarding-year-unit { position: absolute; top: 0; right: 14px; height: 48px; display: flex; align-items: center; color: var(--v2-mut); font-size: 14px; pointer-events: none; }
@@ -704,7 +693,7 @@ async function cancel(): Promise<void> {
 .onboarding-check-row checkbox:focus-visible { outline: 2px solid var(--v2-brand); outline-offset: 2px; border-radius: 6px; }
 .onboarding-note-card, .onboarding-tip { box-sizing: border-box; width: 100%; border: 1px solid var(--closed-card-border, rgba(255, 255, 255, 0.9)); background: var(--closed-card-bg, rgba(255, 255, 255, 0.62)); box-shadow: var(--closed-card-shadow, 0 6px 16px -2px rgba(42, 22, 96, 0.09)); }
 .onboarding-note-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 8px 12px 14px; border-radius: 16px; }
-.onboarding-note-badge { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, #c4b5fd 0%, #5935b8 71.429%); box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.7), 0 3px 8px rgba(89, 53, 184, 0.5); }
+.onboarding-note-badge { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 8px; background: var(--ios-accent-fill); }
 .onboarding-tip { display: grid; gap: 6px; padding: 14px 16px; border-radius: 18px; }
 .onboarding-tip-row { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .onboarding-note-title { color: var(--v2-brand); }
@@ -714,31 +703,31 @@ async function cancel(): Promise<void> {
 .yx-onboarding[data-theme="dark"] .onboarding-primary { color: var(--v2-ink); }
 .yx-onboarding .onboarding-text { display: inline-flex; min-height: 44px; min-width: 44px; padding: 8px; margin: 0; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 0; color: var(--v2-brand); font-size: 14px; font-weight: 500; line-height: 20px; }
 .onboarding-choices { display: grid; gap: 8px; }
-.yx-onboarding .onboarding-choice { display: flex; gap: 12px; width: 100%; margin: 0; padding: 12px 16px 12px 14px; min-height: 70px; align-items: center; border: 1px solid var(--v2-mut); border-radius: 16px; background: var(--v2-card); color: var(--v2-ink); text-align: left; }
+.yx-onboarding .onboarding-choice { display: flex; gap: 12px; width: 100%; margin: 0; padding: 12px 16px 12px 14px; min-height: 64px; align-items: center; border: 2px solid transparent; border-radius: 16px; background: var(--ios-fill); color: var(--v2-ink); text-align: left; }
 .onboarding-choice-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .onboarding-choice-label { font-size: 16px; }
-.onboarding-goal-art { display: flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; border-radius: 14px; background: var(--v2-soft); }
+.onboarding-goal-art { display: flex; width: 40px; height: 40px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: var(--ios-violet-soft, var(--v2-soft)); color: var(--ios-violet, var(--v2-ink)); }
 .onboarding-radio { display: flex; width: 22px; height: 22px; flex: none; align-items: center; justify-content: center; border: 1.5px solid var(--v2-mut); border-radius: 11px; background: var(--v2-card); }
 .onboarding-radio.is-selected { border-color: var(--v2-brand); background:var(--ios-accent-fill); }
 .yx-onboarding .is-selected.onboarding-choice { border: 2px solid var(--v2-brand); background: var(--v2-soft); }
 .onboarding-quotas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--v2-surface); }
-.yx-onboarding .onboarding-quota { display: flex; min-height: 44px; margin: 0; padding: 8px; align-items: center; justify-content: center; border: 1px solid var(--v2-mut); border-radius: 12px; background: var(--v2-card); color: var(--v2-ink); font-size: 14px; font-weight: 500; line-height: 20px; text-align: center; overflow-wrap: anywhere; }
+.yx-onboarding .onboarding-quota { display: flex; min-height: 44px; margin: 0; padding: 8px; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: transparent; color: var(--v2-ink); font-size: 14px; font-weight: 500; line-height: 20px; text-align: center; overflow-wrap: anywhere; }
 .yx-onboarding .onboarding-quota.is-selected { border-color: transparent; background: var(--v2-grad); color: var(--v2-on-grad); font-weight: 700; }
 .onboarding-documents { display: grid; gap: 12px; min-width: 0; }
 .onboarding-document-row { display: grid; gap: 8px; min-width: 0; }
-.yx-onboarding .onboarding-document { display: flex; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 12px 14px; align-items: flex-start; gap: 12px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-card); color: var(--v2-ink); text-align: left; }
+.yx-onboarding .onboarding-document { display: flex; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 12px 14px; align-items: flex-start; gap: 12px; border: 0; border-radius: 16px; background: var(--ios-fill); color: var(--v2-ink); text-align: left; }
 .onboarding-document-action { flex: none; max-width: 40%; color: var(--v2-brand); font-size: 13px; font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
 .onboarding-document-body { box-sizing: border-box; width: 100%; min-width: 0; max-height: 40vh; overflow: auto; padding: 12px; border: 1px solid var(--v2-line); border-radius: 12px; background: var(--v2-surface); color: var(--v2-ink); }
 .onboarding-document-body:focus { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
 .onboarding-document-text { display: block; font-size: 14px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.onboarding-record { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-card); }
+.onboarding-record { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--ios-fill); }
 .onboarding-record-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; line-height: 22px; }
 .onboarding-tag { padding: 1px 6px; border-radius: 6px; background: var(--v2-soft); color: var(--v2-brand); font-size: 12px; font-weight: 500; line-height: 16px; }
 .onboarding-provenance { display: grid; gap: 8px; font-size: 13px; color: var(--v2-mut); overflow-wrap: anywhere; }
 .onboarding-blocked, .onboarding-status { display: block; color: var(--v2-mut); font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
 .onboarding-error { display: block; font-size: 14px; line-height: 1.6; color: var(--v2-bad); overflow-wrap: anywhere; }
 .onboarding-error.is-clear { visibility: hidden; }
-.onboarding-summary { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--v2-line); border-radius: 22px; background: var(--v2-card); }
+.onboarding-summary { display: grid; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--ios-fill); }
 .onboarding-summary-head, .onboarding-summary-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .onboarding-summary-head { justify-content: space-between; }
 .onboarding-exits { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
@@ -750,13 +739,10 @@ async function cancel(): Promise<void> {
   .onboarding-panel { padding-left: 16px; padding-right: 16px; }
   .onboarding-progress { flex-wrap: wrap; row-gap: 8px; }
   .onboarding-quotas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .onboarding-particles { left: auto; right: 0; }
   .yx-onboarding .onboarding-document { padding: 10px 12px; }
   .onboarding-document-body { max-height: 50vh; }
 }
 .yx-onboarding[data-theme="high-contrast"] .onboarding-progress-item.is-current .onboarding-step-number { box-shadow: none; }
-.yx-onboarding[data-motion="reduced"] .onboarding-scene,
-.yx-onboarding[data-motion="off"] .onboarding-scene { display: none; }
 .yx-onboarding[data-motion="reduced"] .onboarding-panel,
 .yx-onboarding[data-motion="off"] .onboarding-panel,
 .yx-onboarding[data-motion="reduced"] .onboarding-more,

@@ -293,12 +293,6 @@
         "selectedIconPath": "static/navigation/practice-active.png"
       },
       {
-        "pagePath": "pages/growth/growth",
-        "text": "成长",
-        "iconPath": "static/navigation/world.png",
-        "selectedIconPath": "static/navigation/world-active.png"
-      },
-      {
         "pagePath": "pages/learn/learn",
         "text": "课程",
         "iconPath": "static/navigation/learn.png",

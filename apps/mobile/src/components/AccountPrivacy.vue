@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
+import { useNotice } from '../platform/notice'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { M1017AccountDeletion, M1017PrivacyExport } from '@englishflow/contracts'
 import { interpolate } from '@englishflow/i18n'
@@ -26,6 +28,8 @@ const understood = ref(false)
 const busy = ref(false)
 const error = ref('')
 const notice = ref('')
+useNotice(() => error.value)
+useNotice(() => notice.value, 'good')
 let timer: ReturnType<typeof setTimeout> | undefined
 let left = false
 
@@ -110,13 +114,13 @@ onBeforeUnmount(() => { left = true; clearTimeout(timer) })
     <text v-if="loading" class="ap-note" role="status">…</text>
     <view v-else-if="unreadable" class="ap-block">
       <text class="ap-error" role="alert">{{ copy.readFailed }}</text>
-      <button tabindex="0" role="button" class="ap-button" type="button" @click="load">{{ copy.retry }}</button>
+      <button tabindex="0" role="button" class="ap-button" type="button" @click="load"><AppIcon name="refresh" :size="18" />{{ copy.retry }}</button>
     </view>
     <template v-else>
       <view v-if="deletion" class="ap-block" data-deletion-pending>
         <text class="ap-heading" role="heading" aria-level="3">{{ when(copy.pendingTitle, deletion.executeAt) }}</text>
         <text class="ap-note">{{ deletion.status === 'PENDING_COOLING_OFF' ? copy.pendingBody : copy.pendingRunning }}</text>
-        <button tabindex="0" role="button" v-if="deletion.status === 'PENDING_COOLING_OFF' && action !== 'cancel'" class="ap-button ap-button--main" type="button" @click="open('cancel')">{{ copy.cancelDeletion }}</button>
+        <button tabindex="0" role="button" v-if="deletion.status === 'PENDING_COOLING_OFF' && action !== 'cancel'" class="ap-button ap-button--main" type="button" @click="open('cancel')"><AppIcon name="refresh" :size="18" />{{ copy.cancelDeletion }}</button>
       </view>
 
       <view class="ap-block" data-data-export>
@@ -127,8 +131,8 @@ onBeforeUnmount(() => { left = true; clearTimeout(timer) })
         <text v-else-if="downloadable && exported" class="ap-state" role="status">{{ when(copy.exportReady, exported.expiresAt) }}</text>
         <text v-else-if="exported?.status === 'EXPIRED'" class="ap-note">{{ copy.exportExpired }}</text>
         <view class="ap-actions">
-          <button tabindex="0" role="button" v-if="downloadable" class="ap-button ap-button--main" type="button" :disabled="busy" :aria-disabled="busy" @click="save">{{ copy.exportDownload }}</button>
-          <button tabindex="0" role="button" v-if="!collecting && exported?.status !== 'RECOVERY_REQUIRED' && action !== 'export'" class="ap-button" type="button" :disabled="busy" :aria-disabled="busy" @click="open('export')">{{ exported ? copy.exportAgain : copy.exportStart }}</button>
+          <button tabindex="0" role="button" v-if="downloadable" class="ap-button ap-button--main" type="button" :disabled="busy" :aria-disabled="busy" @click="save"><AppIcon name="inbox" :size="18" />{{ copy.exportDownload }}</button>
+          <button tabindex="0" role="button" v-if="!collecting && exported?.status !== 'RECOVERY_REQUIRED' && action !== 'export'" class="ap-button" type="button" :disabled="busy" :aria-disabled="busy" @click="open('export')"><AppIcon name="inbox" :size="18" />{{ exported ? copy.exportAgain : copy.exportStart }}</button>
         </view>
       </view>
 
@@ -136,7 +140,7 @@ onBeforeUnmount(() => { left = true; clearTimeout(timer) })
         <text class="ap-heading" role="heading" aria-level="3">{{ copy.deleteTitle }}</text>
         <text class="ap-note">{{ copy.deleteIntro }}</text>
         <text class="ap-note">{{ copy.deleteKept }}</text>
-        <button tabindex="0" role="button" v-if="action !== 'delete'" class="ap-button ap-button--danger" type="button" :disabled="busy" :aria-disabled="busy" @click="open('delete')">{{ copy.deleteStart }}</button>
+        <button tabindex="0" role="button" v-if="action !== 'delete'" class="ap-button ap-button--danger" type="button" :disabled="busy" :aria-disabled="busy" @click="open('delete')"><AppIcon name="x" :size="18" />{{ copy.deleteStart }}</button>
       </view>
 
       <form v-if="action" class="ap-block" @submit="submit">
@@ -147,12 +151,10 @@ onBeforeUnmount(() => { left = true; clearTimeout(timer) })
           <text class="ap-check__box" :class="{ 'is-on': understood }" aria-hidden="true">{{ understood ? '✓' : '' }}</text><text class="ap-check__text">{{ copy.deleteCheck }}</text>
         </button>
         <view class="ap-actions">
-          <button tabindex="0" role="button" class="ap-button ap-button--main" form-type="submit" :disabled="busy || !password || (action === 'delete' && !understood)" :aria-disabled="busy || !password || (action === 'delete' && !understood)">{{ busy ? copy.working : action === 'delete' ? copy.deleteSubmit : action === 'cancel' ? copy.cancelDeletion : copy.confirm }}</button>
+          <button tabindex="0" role="button" class="ap-button ap-button--main" form-type="submit" :disabled="busy || !password || (action === 'delete' && !understood)" :aria-disabled="busy || !password || (action === 'delete' && !understood)"><AppIcon name="check" :size="18" />{{ busy ? copy.working : action === 'delete' ? copy.deleteSubmit : action === 'cancel' ? copy.cancelDeletion : copy.confirm }}</button>
           <button tabindex="0" role="button" class="ap-button" type="button" :disabled="busy" :aria-disabled="busy" @click="close">{{ copy.back }}</button>
         </view>
       </form>
-      <text v-if="error" class="ap-error" role="alert">{{ error }}</text>
-      <text v-if="notice" class="ap-ok" role="status">{{ notice }}</text>
     </template>
   </view>
 </template>

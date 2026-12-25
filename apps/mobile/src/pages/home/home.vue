@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useNotice } from '../../platform/notice'
+import TopNotice from '../../components/TopNotice.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import GlassTabBar from '../../components/GlassTabBar.vue'
 import { watchLearningDay } from '@englishflow/api-client'
@@ -70,6 +72,8 @@ const reading = ref(false)
 const guideReady = ref(false)
 const searchFocus = ref(false)
 const courseJumpFailed = ref(false)
+useNotice(() => navError.value)
+useNotice(() => courseJumpFailed.value && tr('coursesJumpFailed'))
 const searchField = ref<{ $el?: HTMLElement } | null>(null)
 let pageEpoch = 0
 let entrySeq = 0
@@ -766,26 +770,26 @@ onMounted(() => {
     />
     <view class="home-body">
     <PageGestures :paused="immersive" :refresh="pullHome" />
-    <view v-if="!immersive" class="home-topbar">
+    <TopNotice />
+    <view v-if="!immersive" class="home-topbar" :class="{ 'ios-nav': !isTablet }">
       <view class="home-heading">
-        <text class="home-hello">{{ greeting }}</text>
-        <text class="home-title" role="heading" aria-level="1">{{ tr('h1') }}</text>
+        <text class="home-title ios-nav-large" role="heading" aria-level="1">{{ tr('h1') }}</text>
         <text v-if="isTablet" class="home-tablet-headline">{{ tabletHeadline }}</text>
         <text v-if="isTablet" class="home-tablet-subtitle">{{ tr('tabletSubtitle') }}</text>
       </view>
       <button v-if="accessChecked && session.isAuthenticated" tabindex="0" role="button" type="button" class="home-shortcuts ios-round" :aria-label="tr('shortcuts')" :disabled="busy !== null || reading" @click="openShortcuts">
-        <AppIcon name="bolt" :size="21" />
+        <AppIcon name="bolt" :size="22" />
       </button>
       <button tabindex="0" role="button" type="button" class="home-settings ios-round" :aria-label="mobileT('settings')" :disabled="busy !== null || reading" @click="navigate('/pages/settings/settings', 'settings')">
-        <AppIcon name="gear" :size="21" />
+        <AppIcon name="gear" :size="22" />
       </button>
     </view>
 
+    <view class="tab-body">
     <view v-if="!accessChecked" :class="confirmedAnonymous ? 'home-line' : 'home-loading'" role="status">
       <template v-if="confirmedAnonymous">
         <text>{{ tr('loginNote') }}</text>
-        <button tabindex="0" role="button" type="button" class="home-text-action" @click="recoverLogin">{{ tr('loginAction') }}</button>
-        <text v-if="navError" class="home-line--error">{{ navError }}</text>
+        <button tabindex="0" role="button" type="button" class="home-text-action" @click="recoverLogin"><AppIcon name="me" :size="18" />{{ tr('loginAction') }}</button>
       </template>
       <SkeletonScreen v-else kind="home" :label="tr('checking')" />
     </view>
@@ -793,7 +797,7 @@ onMounted(() => {
     <template v-else>
       <view v-if="!session.isAuthenticated" class="home-line" role="status">
         <text>{{ tr('loginNote') }}</text>
-        <button tabindex="0" role="button" type="button" class="home-text-action" @click="recoverLogin">{{ tr('loginAction') }}</button>
+        <button tabindex="0" role="button" type="button" class="home-text-action" @click="recoverLogin"><AppIcon name="me" :size="18" />{{ tr('loginAction') }}</button>
       </view>
 
       <template v-else>
@@ -802,7 +806,7 @@ onMounted(() => {
         <view v-else-if="store.homeStatus === 'offline' || store.homeStatus === 'error'" class="home-block" role="alert">
           <text class="home-block__title">{{ tr('errorTitle') }}</text>
           <text class="home-block__desc">{{ tr('errorHint') }}</text>
-          <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="retryHome">{{ tr('retry') }}</button>
+          <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="retryHome"><AppIcon name="refresh" :size="18" />{{ tr('retry') }}</button>
         </view>
 
         <view v-else-if="store.homeStatus === 'forbidden'" class="home-block" role="alert">
@@ -811,8 +815,6 @@ onMounted(() => {
         </view>
 
         <template v-else>
-          <view v-if="navError" class="home-line home-line--error" role="alert"><text>{{ navError }}</text></view>
-
           <StudyDesk v-if="deskVisible" :key="session.identityRevision" @focus="studying = $event"
             :next-task="nextDue" :completed="store.planQueueStatus === 'ready' ? store.planQueue?.completedTodayCount : null" :remaining="store.planQueueStatus === 'ready' ? Math.max(0, store.planQueue.itemCount - store.planQueue.deferredCount) : null" />
           <view v-else-if="homeReady" class="home-hero home-glass">
@@ -891,12 +893,12 @@ onMounted(() => {
           <view v-if="guideVisible" class="home-guide">
             <template v-if="assessmentGuideVisible">
               <text class="home-guide__label">{{ tr('guideAssessmentReady') }}</text>
-              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate(guidePath, 'guide')">{{ tr('takeAssessment') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate(guidePath, 'guide')"><AppIcon name="flag" :size="18" />{{ tr('takeAssessment') }}</button>
             </template>
             <template v-else>
               <text class="home-guide__label">{{ guideLabel }}</text>
               <text v-if="guideRemainingText" class="home-guide__steps">{{ guideRemainingText }}</text>
-              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate(guidePath, 'guide')">{{ tr('guideContinueSetup') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate(guidePath, 'guide')">{{ tr('guideContinueSetup') }}<AppIcon name="arrow" :size="18" /></button>
             </template>
           </view>
 
@@ -910,7 +912,7 @@ onMounted(() => {
 
             <view v-if="planReadFailed" class="home-line home-line--error" role="alert">
               <text>{{ tr('planReadFailed') }}</text>
-              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryPlan">{{ tr('retry') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryPlan"><AppIcon name="refresh" :size="18" />{{ tr('retry') }}</button>
             </view>
 
             <view v-if="planEmpty" class="home-empty">
@@ -921,7 +923,7 @@ onMounted(() => {
 
             <view v-else-if="dueReviewCount" class="home-empty">
               <text class="home-empty__desc">{{ tr('dueReviewSummary', { count: dueReviewCount }) }}</text>
-              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate('/pages/today/today', 'today')">{{ tr('viewTodayTasks') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-ghost" :disabled="busy !== null" @click="navigate('/pages/today/today', 'today')"><AppIcon name="calendar" :size="18" />{{ tr('viewTodayTasks') }}</button>
             </view>
 
             <view v-else-if="showNoTasks" class="home-empty">
@@ -1027,16 +1029,15 @@ onMounted(() => {
               </button>
             </view>
             <text v-if="courseQuery.trim()" class="home-search__count">{{ resultCount }}</text>
-            <view v-if="courseJumpFailed" class="home-line home-line--error" role="status"><text>{{ tr('coursesJumpFailed') }}</text></view>
             <text v-if="releaseNote" class="home-note">{{ releaseNote }}</text>
 
             <view v-if="contentUnavailable" class="home-line home-line--error" role="alert">
               <text>{{ tr('shelfUnavailable') }}</text>
-              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryHome">{{ tr('retry') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryHome"><AppIcon name="refresh" :size="18" />{{ tr('retry') }}</button>
             </view>
             <view v-else-if="shelf === 'error'" class="home-line home-line--error" role="alert">
               <text>{{ tr('shelfError') }}</text>
-              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryHome">{{ tr('retry') }}</button>
+              <button tabindex="0" role="button" type="button" class="home-text-action" :disabled="busy !== null" @click="retryHome"><AppIcon name="refresh" :size="18" />{{ tr('retry') }}</button>
             </view>
             <view v-else-if="shelf === 'catalog-empty'" class="home-line"><text>{{ tr('catalogEmpty') }}</text></view>
             <view v-else-if="shelf === 'no-matches'" class="home-line"><text>{{ tr('noMatches') }}</text></view>
@@ -1081,6 +1082,7 @@ onMounted(() => {
       </template>
     </template>
     </view>
+    </view>
     <GlassTabBar :active="0" :hidden="immersive || isTablet" />
   </view>
 </template>
@@ -1107,10 +1109,7 @@ onMounted(() => {
   font-family: var(--v2-font);
 }
 .home-body { position: relative; z-index: 1; }
-.home-topbar { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 14px; }
-.home-hello { display: block; color: var(--yx-text-secondary); font-size: 14px; line-height: 20px; }
 .home-settings[disabled] { opacity: .55; }
-.home-title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 32px; font-weight: 750; line-height: 1.2; letter-spacing: -.6px; overflow-wrap: anywhere; }
 .home-glass { position: relative; border: 1px solid var(--yx-r4-glass-border, rgba(255, 255, 255, .72)); background-color: var(--yx-r4-glass, rgba(250, 247, 255, .74)); box-shadow: var(--yx-r4-shadow-card, none); backdrop-filter: blur(var(--yx-r4-blur, 0px)); -webkit-backdrop-filter: blur(var(--yx-r4-blur, 0px)); }
 .home-page[data-motion="reduced"] .home-glass,
 .home-page[data-motion="off"] .home-glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -1139,10 +1138,10 @@ onMounted(() => {
 .home-guide__label { color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
 .home-guide__steps { color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .home-section { margin-top: 16px; }
-.home-card { padding: 12px 20px 10px; border-radius: 24px; }
-#course-shelf.home-card { padding: 14px 16px 6px; border-radius: 22px; }
+.home-card { padding: 14px 16px 10px; border-radius: 20px; }
+#course-shelf.home-card { padding: 14px 16px 4px; }
 .home-section__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.home-section__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 18px; font-weight: 700; line-height: 26px; overflow-wrap: anywhere; }
+.home-section__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 17px; font-weight: 700; line-height: 24px; overflow-wrap: anywhere; }
 .home-section__title:focus-visible { outline: 2px solid var(--yx-focus); outline-offset: 2px; }
 .home-section__count { color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 1.6; }
 .home-empty { display: grid; justify-items: start; gap: 6px; padding: 12px 0 8px; }
@@ -1160,7 +1159,7 @@ onMounted(() => {
 .home-task__state { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; max-width: 46%; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .home-task__check { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px; background: var(--yx-success); }
 .home-task__check-fallback { display: none; }
-.home-primary, .home-ghost { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: var(--yx-radius-button); font-family: inherit; font-weight: 650; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.home-primary, .home-ghost { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: var(--yx-radius-button); font-family: inherit; font-weight: 650; line-height: 1.5; text-align: center; gap: 7px; overflow-wrap: anywhere; }
 .home-primary.home-hero__cta { position: relative; width: 100%; min-height: 52px; height: auto; gap: 8px; padding: 12px 18px; border: 1px solid transparent; border-radius: 26px; background-color: var(--yx-r4-cta-color, var(--yx-brand)); background-image: var(--yx-r4-cta-image, none); box-shadow: var(--yx-r4-shadow-cta, none); color: var(--yx-r4-on-cta, var(--yx-on-brand)); font-size: 16px; font-weight: 700; }
 .home-ghost { min-height: 44px; padding: 10px 16px; border: 1px solid var(--yx-r4-brand, var(--yx-brand)); background: var(--yx-r4-field, var(--yx-surface-card)); color: var(--yx-r4-brand, var(--yx-brand)); font-size: 16px; white-space: normal; }
 .home-primary[disabled], .home-ghost[disabled], .home-text-action[disabled], .home-course[disabled] { opacity: .55; }
@@ -1187,14 +1186,14 @@ onMounted(() => {
 .home-search__count { display: block; margin-top: 8px; color: var(--yx-text-secondary); font-size: 14px; line-height: 1.6; }
 .home-note { display: block; margin-top: 8px; color: var(--yx-text-secondary); font-size: 14px; line-height: 1.6; overflow-wrap: break-word; }
 .home-course-list { display: flex; flex-direction: column; margin-top: 4px; }
-.home-course { position: relative; display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 62px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: var(--yx-text-secondary); text-align: left; }
-.home-course + .home-course::before { content: ""; position: absolute; top: 0; right: 0; left: 54px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
+.home-course { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 60px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; color: var(--yx-text-secondary); text-align: left; }
+.home-course + .home-course::before { content: ""; position: absolute; top: 0; right: 0; left: 48px; height: 1px; background: var(--ios-line); transform: scaleY(.5); }
 .home-chev { flex: none; opacity: .6; }
 .home-more { margin-top: 16px; }
 .home-course__copy { flex: 1 1 auto; min-width: 0; }
-.home-course__title { display: block; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
-.home-course__desc { display: block; margin-top: 2px; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.home-text-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 4px; border: 0; border-radius: var(--yx-radius-button); background: transparent; color: var(--yx-r4-brand, var(--yx-brand)); font-size: 16px; font-weight: 650; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.home-course__title { display: block; overflow: hidden; color: var(--yx-r4-ink, var(--yx-text-primary)); font-size: 16px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.home-course__desc { display: block; margin-top: 1px; overflow: hidden; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.home-text-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 4px; border: 0; border-radius: var(--yx-radius-button); background: transparent; color: var(--yx-r4-brand, var(--yx-brand)); font-size: 16px; font-weight: 650; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
 .home-section__head .home-text-action { gap: 2px; min-width: 44px; margin: -8px -6px -8px 0; font-size: 15px; }
 .home-settings:focus-visible, .home-primary:focus-visible, .home-ghost:focus-visible, .home-text-action:focus-visible, .home-course:focus-visible, .home-task:focus-visible, .home-search__clear:focus-visible { outline: 2px solid var(--yx-focus); outline-offset: 2px; }
 :root[data-theme="high-contrast"] .home-hero__arrow,
@@ -1204,6 +1203,7 @@ onMounted(() => {
 :root[data-theme="high-contrast"] .home-task__check { background: transparent; }
 :root[data-theme="dark"] .home-task__check-fallback,
 :root[data-theme="high-contrast"] .home-task__check-fallback { display: inline-flex; }
+.home-page--rail .tab-body, .home-page--sidebar .tab-body { display: contents; }
 .home-columns { display: block; }
 .home-columns > .home-section { min-width: 0; }
 .home-heading { flex: 1 1 auto; min-width: 0; }
@@ -1244,21 +1244,6 @@ onMounted(() => {
   column-gap: 32px;
   padding-right: 34px;
 }
-.home-page--rail::before,
-.home-page--sidebar::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  top: -135px;
-  right: 0;
-  width: 385px;
-  height: 360px;
-  border-radius: 180px;
-  background: var(--home-tablet-glow);
-  filter: blur(36px);
-  pointer-events: none;
-}
-
 .home-page--rail .home-topbar,
 .home-page--sidebar .home-topbar { display: none; }
 .home-page--rail .home-title,

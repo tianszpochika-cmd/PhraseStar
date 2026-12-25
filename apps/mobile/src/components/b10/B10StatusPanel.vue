@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '../AppIcon.vue'
 import type { B10Status } from '../../domain/b10'
 import { b10T } from '../../platform/b10-foundation'
 import { openUniPage } from '../../platform/uni-runtime'
@@ -24,9 +25,9 @@ function openLogin(): void { openUniPage('/pages/login/login') }
     </view>
     <view class="b10-status__actions">
       <text v-if="queueCount" class="b10-status__queue">{{ queueCount }} · {{ b10T('status.pending') }}</text>
-      <button tabindex="0" role="button" v-if="status === 'offline' || status === 'error' || status === 'stale'" class="b10-mini-button" type="button" @click="emit('retry')">{{ b10T('status.retry') }}</button>
-      <button tabindex="0" role="button" v-if="status === 'forbidden'" class="b10-mini-button" type="button" @click="openLogin">{{ b10T('status.login') }}</button>
-      <button tabindex="0" role="button" v-if="queueCount" class="b10-mini-button" type="button" @click="emit('sync')">{{ b10T('status.sync') }}</button>
+      <button tabindex="0" role="button" v-if="status === 'offline' || status === 'error' || status === 'stale'" class="b10-mini-button" type="button" @click="emit('retry')"><AppIcon name="refresh" :size="18" />{{ b10T('status.retry') }}</button>
+      <button tabindex="0" role="button" v-if="status === 'forbidden'" class="b10-mini-button" type="button" @click="openLogin"><AppIcon name="me" :size="18" />{{ b10T('status.login') }}</button>
+      <button tabindex="0" role="button" v-if="queueCount" class="b10-mini-button" type="button" @click="emit('sync')"><AppIcon name="refresh" :size="18" />{{ b10T('status.sync') }}</button>
     </view>
   </view>
 </template>

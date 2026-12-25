@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '../../components/AppIcon.vue'
+import { useNotice } from '../../platform/notice'
 import AccountPrivacy from '../../components/AccountPrivacy.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { mobileThemeController, mobileI18n } from '../../platform/v2-foundation'
@@ -64,7 +66,6 @@ const iconChevR = '/static/figma-settings-169-11915/imgIconChevR.svg'
 const iconMaterialInfo = '/static/figma-settings-169-11760/imgMaterialInfo.svg'
 const iconMaterialError = '/static/figma-settings-169-10652/imgMaterialError.svg'
 const iconAlert = '/static/figma-settings-169-11619/imgIconAlert.svg'
-const iconCheck = '/static/figma-settings-169-11343/imgIconCheckCircle.svg'
 
 function settingsT(key: string, values?: Record<string, unknown>): string {
   const message = mobileT(`settingsPage.${key}`)
@@ -99,6 +100,12 @@ const notificationStatus = ref<'loading' | 'ready' | 'error'>('loading')
 const notificationBusy = ref<string | null>(null)
 const notificationError = ref('')
 const notificationSuccess = ref('')
+useNotice(() => restoreNotice.value, 'good')
+useNotice(() => localeSaved.value && settingsT('language.contentSynced'), 'good')
+useNotice(() => notificationStatus.value === 'ready' && notificationError.value)
+useNotice(() => notificationSuccess.value, 'good')
+useNotice(() => profileNavError.value)
+useNotice(() => !withdrawSucceeded.value && withdrawNotice.value)
 const notificationDndEnabled = ref(false)
 const notificationDndStart = ref(DEFAULT_NOTIFICATION_DND_WINDOW.startLocalTime)
 const notificationDndEnd = ref(DEFAULT_NOTIFICATION_DND_WINDOW.endLocalTime)
@@ -657,7 +664,7 @@ async function selectContentLocale(index: number): Promise<void> {
   >
 
     <view class="settings-canvas">
-      <MobilePageHeader page="settings" compact :title="mobileT('settings')" :show-settings="false" />
+      <MobilePageHeader page="settings" :title="mobileT('settings')" :show-settings="false" />
 
       <view class="settings-content">
         <view v-if="accountLoading" class="sp-status" role="status" aria-live="polite">
@@ -669,13 +676,13 @@ async function selectContentLocale(index: number): Promise<void> {
             <text class="sp-status-title">{{ settingsT('appearance.accountError') }}</text>
             <text class="sp-status-text">{{ store.lastError || settingsT('appearance.accountErrorDetail') }}</text>
           </view>
-          <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="accountLoading" @click="loadAccountPreferences">{{ settingsT('common.retryRead') }}</button>
+          <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="accountLoading" @click="loadAccountPreferences"><AppIcon name="refresh" :size="18" />{{ settingsT('common.retryRead') }}</button>
         </view>
 
         <!-- An account waiting for deletion keeps only privacy and devices. -->
         <template v-if="!session.deletionPending">
         <view class="sp-card sp-card--appearance">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('appearance.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--violet" aria-hidden="true"><AppIcon name="palette" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('appearance.title') }}</text></view>
           <view class="sp-segments sp-segments--theme ios-segments">
             <button
               v-for="option in themeOptions"
@@ -702,13 +709,12 @@ async function selectContentLocale(index: number): Promise<void> {
           </button>
 
           <view class="sp-restore">
-            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="!preferencesReady || saving || localeSaving" @click="restoreDisplayDefaults">{{ settingsT('appearance.restore') }}</button>
-            <text v-if="restoreNotice" class="sp-success" role="status">{{ restoreNotice }}</text>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="!preferencesReady || saving || localeSaving" @click="restoreDisplayDefaults"><AppIcon name="refresh" :size="18" />{{ settingsT('appearance.restore') }}</button>
           </view>
         </view>
 
         <view class="sp-card">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('language.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--blue" aria-hidden="true"><AppIcon name="translate" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('language.title') }}</text></view>
           <view class="sp-row">
             <text class="sp-row-label">{{ settingsT('language.ui') }}</text>
             <text class="sp-row-value">{{ settingsT('language.followDevice') }} · {{ localeName(b10UiLocale) }}</text>
@@ -719,18 +725,14 @@ async function selectContentLocale(index: number): Promise<void> {
               <view class="sp-picker">{{ localeSaving ? settingsT('common.saving') : localeName(b10ContentLocale) }}</view>
             </picker>
           </view>
-          <view v-if="localeSaved" class="sp-success-row" role="status">
-            <image class="sp-inline-icon sp-inline-icon--check" :src="iconCheck" mode="aspectFit" aria-hidden="true" />
-            <text class="sp-success">{{ settingsT('language.contentSynced') }}</text>
-          </view>
           <view v-if="localeError" class="sp-inline-error" role="alert">
             <text>{{ localeError }}</text>
-            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="localeSaving" @click="retryContentLocale">{{ settingsT('common.retry') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="localeSaving" @click="retryContentLocale"><AppIcon name="refresh" :size="18" />{{ settingsT('common.retry') }}</button>
           </view>
         </view>
 
         <view class="sp-card">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('learning.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="target" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('learning.title') }}</text></view>
           <view class="sp-row"><text class="sp-row-label">{{ settingsT('learning.currentGoal') }}</text><text class="sp-row-value">{{ goalLabel }}</text></view>
           <view class="sp-row"><text class="sp-row-label">{{ settingsT('learning.dailyGoal') }}</text><text class="sp-row-value">{{ quotaLabel }}</text></view>
           <navigator class="sp-link" url="/pages/onboarding/onboarding">
@@ -740,7 +742,7 @@ async function selectContentLocale(index: number): Promise<void> {
         </view>
 
         <view class="sp-card">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('notifications.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="bell" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('notifications.title') }}</text></view>
 
           <view v-if="notificationStatus === 'loading'" class="sp-inline-status" role="status" aria-live="polite">
             <text class="sp-status-title">{{ settingsT('notifications.loading') }}</text>
@@ -751,7 +753,7 @@ async function selectContentLocale(index: number): Promise<void> {
               <text class="sp-status-title">{{ settingsT('notifications.errorTitle') }}</text>
               <text>{{ notificationError || settingsT('notifications.errorHint') }}</text>
             </view>
-            <button tabindex="0" role="button" type="button" class="sp-text-btn" @click="loadNotificationSettings">{{ settingsT('common.retry') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-text-btn" @click="loadNotificationSettings"><AppIcon name="refresh" :size="18" />{{ settingsT('common.retry') }}</button>
           </view>
           <view v-else>
             <view v-for="setting in notificationSettings" :key="setting.category" class="sp-notification-row">
@@ -770,9 +772,7 @@ async function selectContentLocale(index: number): Promise<void> {
                 <view class="sp-toggle-copy">
                   <text class="sp-row-title">{{ settingsT('notifications.dndTitle') }}</text>
                 </view>
-                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)">
-                  <view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view>
-                </button>
+                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)"><AppIcon name="check" :size="18" /><view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view></button>
               </view>
               <view v-if="notificationDndConflict" class="sp-inline-hint" role="status">
                 <image class="sp-inline-icon" :src="iconMaterialInfo" mode="aspectFit" aria-hidden="true" />
@@ -780,19 +780,15 @@ async function selectContentLocale(index: number): Promise<void> {
               </view>
               <view class="sp-row"><text class="sp-row-label">{{ settingsT('notifications.start') }}</text><picker mode="time" :value="notificationDndStart" :disabled="Boolean(notificationBusy)" @change="onNotificationDndTimeChange('start', String($event.detail.value))"><view class="sp-picker">{{ notificationDndStart }}</view></picker></view>
               <view class="sp-row"><text class="sp-row-label">{{ settingsT('notifications.end') }}</text><picker mode="time" :value="notificationDndEnd" :disabled="Boolean(notificationBusy)" @change="onNotificationDndTimeChange('end', String($event.detail.value))"><view class="sp-picker">{{ notificationDndEnd }}</view></picker></view>
-              <button v-if="notificationDndDirty || notificationDndRetryPending" tabindex="0" role="button" type="button" class="sp-secondary" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(notificationDndRetryPending ? notificationDndEnabled : true)">
-                {{ notificationBusy === 'dnd' ? settingsT('common.saving') : notificationDndRetryPending ? settingsT('notifications.retryUnified') : settingsT('notifications.saveWindow') }}
-              </button>
+              <button v-if="notificationDndDirty || notificationDndRetryPending" tabindex="0" role="button" type="button" class="sp-secondary" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(notificationDndRetryPending ? notificationDndEnabled : true)"><AppIcon name="check" :size="18" />{{ notificationBusy === 'dnd' ? settingsT('common.saving') : notificationDndRetryPending ? settingsT('notifications.retryUnified') : settingsT('notifications.saveWindow') }}</button>
             </view>
 
-            <text v-if="notificationError" class="sp-error" role="alert">{{ notificationError }}</text>
-            <text v-if="notificationSuccess" class="sp-success" role="status">{{ notificationSuccess }}</text>
           </view>
         </view>
 
         </template>
         <view class="sp-card">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('privacy.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="shield" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('privacy.title') }}</text></view>
           <!-- H5 keeps old pages alive, so another sign-in must start from a fresh panel. -->
           <AccountPrivacy v-if="session.verifiedSubject" :key="session.identityRevision" />
           <template v-if="!session.deletionPending">
@@ -814,21 +810,16 @@ async function selectContentLocale(index: number): Promise<void> {
               <image class="sp-dot" :src="iconDot2" mode="aspectFit" aria-hidden="true" />
               <view class="sp-dot-copy"><text class="sp-row-title">{{ settingsT('privacy.feedback') }}</text><text class="sp-note">{{ settingsT('privacy.feedbackDetail') }}</text></view>
             </view>
-            <text v-if="profileNavError" class="sp-error" role="alert">{{ profileNavError }}</text>
-            <button tabindex="0" role="button" type="button" class="sp-primary" :disabled="profileNavBusy" :aria-busy="profileNavBusy ? 'true' : 'false'" @click="returnToProfile">{{ profileNavBusy ? settingsT('common.saving') : settingsT('privacy.returnMe') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-primary" :disabled="profileNavBusy" :aria-busy="profileNavBusy ? 'true' : 'false'" @click="returnToProfile"><AppIcon name="me" :size="18" />{{ profileNavBusy ? settingsT('common.saving') : settingsT('privacy.returnMe') }}</button>
           </view>
           <view v-else>
-            <view v-if="withdrawNotice" class="sp-inline-error" role="alert">
-              <text>{{ withdrawNotice }}</text>
-              <button tabindex="0" role="button" type="button" class="sp-text-btn" :disabled="withdrawing" @click="openWithdrawConfirm">{{ settingsT('privacy.retry') }}</button>
-            </view>
-            <button tabindex="0" role="button" type="button" class="sp-danger-outline" :disabled="withdrawing" @click="openWithdrawConfirm">{{ settingsT('privacy.revoke') }}</button>
+            <button tabindex="0" role="button" type="button" class="sp-danger-outline" :disabled="withdrawing" @click="openWithdrawConfirm"><AppIcon name="x" :size="18" />{{ settingsT('privacy.revoke') }}</button>
           </view>
           </template>
         </view>
 
         <view class="sp-card">
-          <text class="sp-title" role="heading" aria-level="2">{{ settingsT('devices.title') }}</text>
+          <view class="sp-head"><view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="phone" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('devices.title') }}</text></view>
           <navigator class="sp-link" url="/pages/devices/devices">
             <text>{{ settingsT('devices.manage') }}</text>
             <image class="sp-link-icon" :src="iconChevR" mode="aspectFit" aria-hidden="true" />
@@ -843,9 +834,7 @@ async function selectContentLocale(index: number): Promise<void> {
           <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>
           <text v-if="saveError" class="sp-action-detail">{{ saveError }}</text>
         </view>
-        <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="!preferencesReady || saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save">
-          {{ saving ? settingsT('common.saving') : saveError ? settingsT('common.retrySave') : settingsT('common.save') }}
-        </button>
+        <button tabindex="0" role="button" type="button" class="sp-save" :class="{ 'is-busy': saving }" :disabled="!preferencesReady || saving || localeSaving || !preferenceDraftDirty" :aria-busy="saving ? 'true' : 'false'" @click="save"><AppIcon name="check" :size="18" />{{ saving ? settingsT('common.saving') : saveError ? settingsT('common.retrySave') : settingsT('common.save') }}</button>
       </view>
     </view>
 
@@ -854,7 +843,6 @@ async function selectContentLocale(index: number): Promise<void> {
       <view ref="withdrawDialogRef" class="sp-dialog ios-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-withdraw-title" aria-describedby="settings-withdraw-text">
         <text id="settings-withdraw-title" class="sp-dialog-title" role="heading" aria-level="2">{{ settingsT('privacy.revokeConfirmTitle') }}</text>
         <text id="settings-withdraw-text" class="sp-dialog-text">{{ settingsT('privacy.revokeSummary') }}</text>
-        <text v-if="withdrawNotice && !withdrawSucceeded" class="sp-error" role="alert">{{ withdrawNotice }}</text>
         <button tabindex="0" role="button" type="button" class="sp-danger" :disabled="withdrawing" :aria-busy="withdrawing ? 'true' : 'false'" @click="confirmWithdrawLearningConsent">
           {{ withdrawing ? settingsT('privacy.withdrawing') : settingsT('privacy.revokeConfirm') }}
         </button>
@@ -955,7 +943,8 @@ async function selectContentLocale(index: number): Promise<void> {
 }
 .sp-card > * { position: relative; z-index: 1; min-width: 0; }
 .sp-card-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
-.sp-title { display: block; color: var(--v2-ink); font-size: 18px; line-height: 1.45; font-weight: 700; }
+.sp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.sp-title { display: block; color: var(--v2-ink); font-size: 17px; line-height: 24px; font-weight: 700; }
 .sp-caption { display: block; color: var(--v2-mut); font-size: 12px; line-height: 1.5; }
 .sp-label { display: block; margin-top: 4px; color: var(--v2-mut); font-size: 13px; line-height: 1.5; }
 .sp-note { display: block; color: var(--v2-mut); font-size: 12px; line-height: 1.6; }

@@ -74,7 +74,7 @@ test('Home gives the bottom bar up to the tablet navigation and uses real tablet
   assert.match(page, /id="course-heading"[^>]*tabindex="-1"/)
   assert.match(page, /home-tablet-cta-arrow/)
   assert.match(nav, /\/pages\/b2-practice\/b2-practice/)
-  assert.match(nav, /\/pages\/growth\/growth/)
+  assert.doesNotMatch(nav, /\/pages\/growth\/growth/)
   assert.match(nav, /\/pages\/learn\/learn/)
   assert.match(nav, /\/pages\/profile\/profile/)
   assert.match(nav, /aria-current/)

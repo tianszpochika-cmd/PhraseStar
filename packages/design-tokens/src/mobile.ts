@@ -50,14 +50,13 @@ export function mobileExperienceVariables(theme: ResolvedTheme): Record<string, 
 /**
  * One material for the whole App. `--ios-*` is the source; the older R4, profile, closed and auth
  * surface keys point at it so that every page shares the same glass.
- * Cards blur the still sky behind the page (`--ios-glass`), and floating controls blur the content that
- * scrolls under them (`--ios-material`). High contrast stays opaque with no blur or image.
+ * The page is one plain color and cards are raised by their shadow, in the dark theme as well. Only the bars are glass:
+ * they blur the content that scrolls under them (`--ios-material`). High contrast stays opaque with no blur.
  */
 function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
   if (theme === 'high-contrast') {
     return {
       '--ios-bg': 'var(--yx-surface-page)',
-      '--ios-mesh': 'none',
       '--ios-card': 'var(--yx-surface-card)',
       '--ios-sheet': 'var(--yx-surface-card)',
       '--ios-chrome': 'var(--yx-surface-page)',
@@ -65,74 +64,57 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
       '--ios-fill': 'var(--yx-surface-soft)',
       '--ios-line': 'var(--yx-border)',
       '--ios-edge': 'var(--yx-border)',
-      '--ios-shine': 'none',
       '--ios-shadow': 'none',
       '--ios-float': 'none',
       '--ios-material': 'none',
-      '--ios-glass': 'none',
-      '--ios-sheen': 'none',
-      '--ios-rim': 'none',
-      '--ios-edge-light': 'none',
-      '--ios-sky': '0',
       '--ios-liquid': 'var(--yx-surface-card)',
       '--ios-drop': 'var(--yx-surface-soft)',
       '--ios-scrim': 'rgba(0, 0, 0, 0.8)',
       '--ios-accent': 'var(--yx-brand)',
       '--ios-accent-fill': 'var(--yx-brand)',
+      '--ios-toast': 'var(--yx-surface-card)',
       '--ios-on-accent': 'var(--yx-surface-page)',
     }
   }
   const dark = theme === 'dark'
-  const card = dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(255, 255, 255, 0.46)'
-  const edge = dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.92)'
-  const field = dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.66)'
-  const shadow = dark ? '0 12px 32px -18px rgba(0, 0, 0, 0.6)' : '0 1px 2px rgba(42, 27, 96, 0.05), 0 18px 40px -20px rgba(64, 38, 150, 0.34)'
-  const accent = dark ? 'linear-gradient(180deg, #8467e8, #6b4bd6)' : 'linear-gradient(180deg, #6f4ee0, #5532c4)'
-  const lift = dark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -10px 16px -10px rgba(214, 196, 255, 0.4), 0 10px 24px -12px rgba(107, 75, 214, 0.7)' : 'inset 0 1px 0 rgba(255, 255, 255, 0.46), inset 0 -10px 16px -10px rgba(222, 206, 255, 0.5), 0 12px 24px -12px rgba(85, 50, 196, 0.7)'
+  const card = dark ? '#211f29' : '#ffffff'
+  const field = dark ? '#2c2a36' : '#f3f2f7'
+  const shadow = dark ? '0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 30px -12px rgba(0, 0, 0, 0.72)' : '0 1px 2px rgba(30, 26, 54, 0.04), 0 10px 26px -14px rgba(30, 26, 54, 0.16)'
+  const accent = dark ? 'linear-gradient(180deg, #7a5fdc, #6a4fcd)' : 'linear-gradient(180deg, #6a4bd8, #5a3bc8)'
+  const lift = dark ? '0 10px 20px -12px rgba(0, 0, 0, 0.8)' : '0 10px 20px -12px rgba(74, 46, 170, 0.55)'
+  const tones: Record<string, readonly [string, string]> = dark
+    ? { violet: ['#bcabff', '#2f2a48'], blue: ['#a3bff0', '#272f42'], green: ['#93cfb6', '#24352f'], orange: ['#e3b587', '#3a3027'], pink: ['#e2a6c4', '#3a2a35'], gray: ['#bcbacb', '#302e3a'] }
+    : { violet: ['#5f43c8', '#eeebfa'], blue: ['#3a66b4', '#e8eef9'], green: ['#25785a', '#e5f2ec'], orange: ['#9a5c1c', '#f8eee2'], pink: ['#a5446f', '#f8e9f0'], gray: ['#5f5e74', '#ededf2'] }
   return {
-    '--ios-bg': dark ? '#0d0a1c' : '#f4f1fe',
-    '--ios-mesh': dark
-      ? 'radial-gradient(120% 52% at 100% -8%, rgba(128, 84, 246, 0.62), transparent 70%), radial-gradient(100% 44% at -14% 30%, rgba(46, 104, 224, 0.42), transparent 70%), radial-gradient(100% 46% at 114% 84%, rgba(198, 66, 160, 0.36), transparent 70%)'
-      : 'radial-gradient(120% 52% at 100% -8%, rgba(164, 126, 255, 0.72), transparent 70%), radial-gradient(100% 44% at -14% 30%, rgba(126, 180, 255, 0.7), transparent 70%), radial-gradient(100% 46% at 114% 84%, rgba(255, 166, 212, 0.68), transparent 70%)',
-    '--ios-sky': '1',
+    '--ios-bg': dark ? '#131218' : '#f5f5f9',
     '--ios-card': card,
-    '--ios-sheet': dark ? 'rgba(38, 33, 60, 0.74)' : 'rgba(250, 248, 255, 0.72)',
-    '--ios-chrome': dark ? 'rgba(17, 14, 29, 0.66)' : 'rgba(244, 242, 252, 0.68)',
-    '--ios-tabbar': dark ? 'rgba(22, 18, 36, 0.86)' : 'rgba(250, 248, 255, 0.5)',
-    '--ios-control': dark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.52)',
-    '--ios-liquid': dark ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.1)), rgba(24, 18, 44, 0.5)' : 'linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 52%, rgba(255, 255, 255, 0.38)), rgba(246, 242, 255, 0.22)',
-    '--ios-drop': dark ? 'linear-gradient(180deg, rgba(190, 168, 255, 0.36), rgba(150, 120, 255, 0.2))' : 'linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(226, 214, 255, 0.72))',
-    '--ios-fill': dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(89, 60, 190, 0.08)',
-    '--ios-line': dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(50, 36, 110, 0.1)',
-    '--ios-edge': edge,
-    '--ios-shine': dark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.08)' : 'inset 0 1px 0 rgba(255, 255, 255, 0.9)',
-    '--ios-sheen': dark
-      ? 'linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 62%, rgba(180, 150, 255, 0.07))'
-      : 'linear-gradient(150deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.1) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.34))',
-    '--ios-rim': dark
-      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.06), inset 0 0 22px rgba(255, 255, 255, 0.04)'
-      : 'inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, 0.6), inset 0 0 22px rgba(255, 255, 255, 0.4)',
-    '--ios-edge-light': dark
-      ? 'linear-gradient(118deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0.04) 66%, rgba(196, 174, 255, 0.6))'
-      : 'linear-gradient(118deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.2) 30%, rgba(150, 120, 240, 0.16) 66%, rgba(255, 255, 255, 1))',
-    '--ios-glass': 'saturate(170%) blur(16px)',
+    '--ios-sheet': dark ? 'rgba(40, 38, 50, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+    '--ios-chrome': dark ? 'rgba(19, 18, 24, 0.8)' : 'rgba(245, 245, 249, 0.8)',
+    '--ios-control': dark ? '#3a3747' : '#ffffff',
+    '--ios-liquid': dark ? 'rgba(48, 45, 60, 0.66)' : 'rgba(255, 255, 255, 0.66)',
+    '--ios-drop': dark ? 'rgba(188, 171, 255, 0.17)' : 'rgba(95, 67, 200, 0.1)',
+    '--ios-toast': dark ? 'rgba(52, 49, 64, 0.88)' : 'rgba(255, 255, 255, 0.86)',
+    '--ios-fill': dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(60, 50, 110, 0.06)',
+    '--ios-line': dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(40, 34, 80, 0.09)',
+    '--ios-edge': 'transparent',
     '--ios-shadow': shadow,
-    '--ios-float': dark ? '0 14px 40px -12px rgba(0, 0, 0, 0.7)' : '0 14px 40px -12px rgba(42, 27, 96, 0.28)',
-    '--ios-material': dark ? 'saturate(190%) blur(14px) brightness(1.12)' : 'saturate(190%) blur(14px) brightness(1.06)',
-    '--ios-scrim': dark ? 'rgba(4, 2, 12, 0.62)' : 'rgba(24, 14, 62, 0.34)',
+    '--ios-float': dark ? '0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px -10px rgba(0, 0, 0, 0.8)' : '0 2px 6px rgba(30, 26, 54, 0.05), 0 16px 36px -12px rgba(30, 26, 54, 0.26)',
+    '--ios-material': 'saturate(180%) blur(20px)',
+    '--ios-scrim': dark ? 'rgba(4, 3, 8, 0.62)' : 'rgba(24, 20, 44, 0.36)',
     '--ios-accent': dark ? '#c4b5ff' : '#5937d1',
     '--ios-accent-fill': accent,
     '--ios-on-accent': '#ffffff',
+    ...Object.fromEntries(Object.entries(tones).flatMap(([name, [ink, soft]]) => [[`--ios-${name}`, ink], [`--ios-${name}-soft`, soft]])),
 
     '--yx-r4-page-color': 'transparent',
     '--yx-r4-page-image': 'none',
     '--yx-r4-home-image': 'none',
     '--yx-r4-glass': card,
-    '--yx-r4-glass-border': edge,
+    '--yx-r4-glass-border': 'transparent',
     '--yx-r4-field': field,
-    '--yx-r4-field-border': 'var(--ios-line)',
+    '--yx-r4-field-border': 'transparent',
     '--yx-r4-tip': 'var(--ios-fill)',
-    '--yx-r4-blur': '16px',
+    '--yx-r4-blur': '0px',
     '--yx-r4-shadow-card': shadow,
     '--yx-r4-shadow-field': 'none',
     '--yx-r4-cta-color': '#5f3fd0',
@@ -141,14 +123,14 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
     '--yx-r4-shadow-cta': lift,
     '--yx-profile-page-image': 'none',
     '--yx-profile-glass': card,
-    '--yx-profile-glass-border': edge,
+    '--yx-profile-glass-border': 'transparent',
     '--yx-profile-card-shadow': shadow,
     '--yx-profile-cta-shadow': lift,
-    '--yx-profile-blur': '16px',
+    '--yx-profile-blur': '0px',
     '--yx-profile-tile-neutral': 'var(--ios-fill)',
     '--yx-settings-card-inset': 'none',
     '--closed-card-bg': card,
-    '--closed-card-border': edge,
+    '--closed-card-border': 'transparent',
     '--closed-card-shadow': shadow,
     '--closed-cta-background': accent,
     '--closed-cta-on': '#ffffff',
@@ -156,9 +138,9 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
     '--yx-auth-page-color': 'transparent',
     '--yx-auth-page-image': 'none',
     '--yx-auth-glass': card,
-    '--yx-auth-glass-border': edge,
+    '--yx-auth-glass-border': 'transparent',
     '--yx-auth-field': field,
-    '--yx-auth-field-border': 'var(--ios-line)',
+    '--yx-auth-field-border': 'transparent',
     '--yx-auth-tip': 'var(--ios-fill)',
     '--yx-auth-cta-color': '#5f3fd0',
     '--yx-auth-cta-image': accent,
@@ -166,15 +148,16 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
     '--yx-auth-shadow-card': shadow,
     '--yx-auth-shadow-cta': lift,
     '--yx-auth-shadow-field': 'none',
-    '--yx-auth-blur': '16px',
+    '--yx-auth-blur': '0px',
   }
 }
 
-/** Medium and Performance quality: the same layout with opaque bars, no blur and no backdrop image. */
+/** Medium and Performance quality: the same layout with opaque bars and no blur. */
 export function mobileFlatGlassVariables(theme: ResolvedTheme): Record<string, string> {
   if (theme === 'high-contrast') return {}
-  const solid = theme === 'dark' ? '#1b1829' : '#faf9ff'
-  return { '--ios-material': 'none', '--ios-glass': 'none', '--ios-sky': '0', '--ios-liquid': solid, '--yx-r4-blur': '0px', '--yx-profile-blur': '0px', '--yx-auth-blur': '0px', '--ios-mesh': 'none', '--ios-chrome': solid, '--ios-tabbar': solid, '--ios-control': theme === 'dark' ? '#3a3553' : '#ffffff', '--ios-sheet': solid }
+  const dark = theme === 'dark'
+  const raised = dark ? '#2a2833' : '#ffffff'
+  return { '--ios-material': 'none', '--ios-chrome': dark ? '#131218' : '#f5f5f9', '--ios-liquid': raised, '--ios-sheet': raised, '--ios-toast': raised }
 }
 
 export type MobileHomeTabletLayout = 'rail' | 'sidebar'

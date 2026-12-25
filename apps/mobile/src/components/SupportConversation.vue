@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
+import { useNotice } from '../platform/notice'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { SupportConversation } from '@englishflow/contracts'
 import { interpolate } from '@englishflow/i18n'
@@ -17,6 +19,8 @@ const message = ref('')
 const busy = ref(false)
 const error = ref('')
 const notice = ref('')
+useNotice(() => error.value)
+useNotice(() => notice.value, 'good')
 let key = ''
 let sentText = ''
 let request = 0
@@ -72,7 +76,7 @@ onBeforeUnmount(() => { request += 1 })
   <view class="st" data-support-conversation>
     <template v-if="failed">
       <text class="st-error" role="alert">{{ copy.readFailed }}</text>
-      <button class="st-button" type="button" role="button" tabindex="0" @click="load">{{ copy.retry }}</button>
+      <button class="st-button" type="button" role="button" tabindex="0" @click="load"><AppIcon name="refresh" :size="18" />{{ copy.retry }}</button>
     </template>
     <text v-else-if="!conversation" class="st-text" role="status">{{ copy.loading }}</text>
     <text v-else-if="!conversation.messages.length" class="st-text">{{ copy.legacy }}</text>
@@ -88,11 +92,9 @@ onBeforeUnmount(() => { request += 1 })
         <text class="st-label">{{ copy.reply }}</text>
         <textarea v-model="message" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.replyHint" :aria-label="copy.reply" />
         <text class="st-text">{{ interpolate(copy.count, { count: message.length }) }}</text>
-        <button class="st-button" type="button" role="button" tabindex="0" :disabled="busy || !message.trim()" :aria-disabled="busy || !message.trim()" data-support-send @click="send">{{ busy ? copy.sending : copy.send }}</button>
+        <button class="st-button" type="button" role="button" tabindex="0" :disabled="busy || !message.trim()" :aria-disabled="busy || !message.trim()" data-support-send @click="send">{{ busy ? copy.sending : copy.send }}<AppIcon name="arrow" :size="18" /></button>
       </template>
       <text v-else class="st-text">{{ copy.closed }}</text>
-      <text v-if="error" class="st-error" role="alert">{{ error }}</text>
-      <text v-if="notice" class="st-ok" role="status">{{ notice }}</text>
     </template>
   </view>
 </template>
@@ -104,11 +106,11 @@ onBeforeUnmount(() => { request += 1 })
 .st-error { color: var(--v2-bad); }
 .st-ok { color: var(--v2-ok); }
 .st-label { color: var(--v2-ink); font-weight: 600; }
-.st-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-ink); background: var(--v2-card); font-size: 15px; }
-.st-input { box-sizing: border-box; width: 100%; height: 132px; padding: 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-ink); background: var(--v2-card); font-size: 16px; line-height: 1.5; }
+.st-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; color: var(--v2-ink); background: var(--ios-fill); font-size: 15px; }
+.st-input { box-sizing: border-box; width: 100%; height: 132px; padding: 12px; border: 0; border-radius: 16px; color: var(--v2-ink); background: var(--ios-fill); font-size: 16px; line-height: 1.5; }
 .st-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--v2-brand); border-radius: 14px; color:var(--ios-on-accent); background:var(--ios-accent-fill); font: inherit; font-size: 15px; font-weight: 700; }
 .st-button[disabled] { opacity: .55; }
-.st-message { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--v2-line); border-radius: 14px; background: var(--v2-surface); }
-.st-message.is-support { border-color: var(--v2-brand); }
+.st-message { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid transparent; border-radius: 16px; background: var(--v2-surface); }
+.st-message.is-support { background: var(--ios-violet-soft, var(--v2-surface)); }
 .st-body { display: block; color: var(--v2-ink); font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
