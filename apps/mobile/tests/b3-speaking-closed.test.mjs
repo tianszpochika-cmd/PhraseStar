@@ -38,8 +38,6 @@ test('MB031 b3-speaking delegates l01 assets and keeps recording disabled', asyn
   assert.match(notice, /:alternatives="alternatives"/u)
   assert.match(notice, /@back="backToLearning"/u)
   assert.match(notice, /@select="openRelated"/u)
-  assert.match(notice, /glow-src="\/static\/figma-closed-168-5501\/abaf7a75-11e2-4a95-b329-8bc1452320fe\.svg"/u)
-  assert.match(notice, /icon-src="\/static\/figma-closed-168-5501\/679cf7aa-0ce1-4ae7-8caf-70db9789cc07\.svg"/u)
   assert.doesNotMatch(notice, /<AppIcon/u)
   assert.doesNotMatch(page.template, /<AppIcon|B2StatusPanel|@click=/u)
   assert.doesNotMatch(page.source, /function\s+(?:load|loadDemoAudio|playDemoAudio|startRecording|stopRecording|saveRecording|openRoleplay|advanceRoleplay|setRating|playLocal)\s*\(/u)

@@ -229,7 +229,7 @@ test('profile SFC parses, compiles template/script/style, and keeps Figma asset 
   assert.match(page, /session\.logout\(\)/)
   assert.match(page, /role="dialog"/)
   assert.match(page, /v-if="showGuest" class="profile-card profile-guest-alert/)
-  assert.match(page, /v-else class="profile-card profile-account/)
+  assert.match(page, /v-if="!showGuest" class="profile-card profile-account/)
   assert.match(page, /v-if="showReady" class="profile-logout-wrap/)
   assert.match(page, /useNotice\(\(\) => logoutError\.value\)/)
   assert.match(page, /aria-modal="true"/)
@@ -243,7 +243,8 @@ test('profile SFC parses, compiles template/script/style, and keeps Figma asset 
   assert.doesNotMatch(descriptor.styles[0].content, /rgba?\(|hsla?\(/)
 
   const assetRefs = new Set([...page.matchAll(/\/static\/figma-profile-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(assetRefs.size >= 2)
+  assert.ok(assetRefs.size >= 1)
+  for (const name of ['me', 'alert']) assert.match(page, new RegExp(`<StarArt name="${name}"`))
   for (const ref of assetRefs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `referenced static asset exists: ${ref}`)

@@ -4,6 +4,7 @@ import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
+import StarArt from '../../components/StarArt.vue'
 import { mobileT, useMobileExperience } from '../../platform/experience'
 import { getGatewayBaseUrl } from '../../platform/gateway'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
@@ -248,8 +249,6 @@ const basisText = computed(() => {
 const showSuggestion = computed(() => Boolean(publicShare.value?.suggestion))
 const showBottomBar = computed(() => status.value !== 'LOADING' || retrying.value)
 const isPartial = computed(() => publicShare.value?.availability === 'PARTIAL')
-const iconLink = '/static/figma-report-share-169-1799/imgIconLink.svg'
-const iconMascot = '/static/figma-report-share-169-1863/imgMascot.svg'
 const iconLightbulb = '/static/figma-report-share-169-1714/imgIconLightbulb.svg'
 const loadingTips = [
   { title: 'loadingTip1Title', body: 'loadingTip1Body', dot: '/static/figma-report-share-169-1652/imgDot.svg' },
@@ -260,7 +259,7 @@ const loadingTips = [
 
 <template>
   <view id="report-share-page" class="yx-page share-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-share-status="status">
-    <MobilePageHeader page="report-share" :title="shareT('title')" :show-settings="false" />
+    <MobilePageHeader tone="gold" page="report-share" :title="shareT('title')" :show-settings="false" />
     <view class="share-body" :class="{ 'share-body--state': status !== 'LOADING' && status !== 'ACTIVE' }">
       <view v-if="status === 'LOADING' || status === 'ACTIVE'" class="share-title-block">
         <text class="share-page-title" role="heading" aria-level="1">{{ shareT('title') }}</text>
@@ -279,22 +278,22 @@ const loadingTips = [
       </view>
 
       <view v-else-if="status === 'ERROR'" class="share-state-card" role="alert">
-        <image class="share-mascot" :src="iconMascot" mode="aspectFit" aria-hidden="true" />
+        <StarArt name="alert" :size="148" live />
         <text class="share-state-title">{{ shareT('errorTitle') }}</text>
         <text class="share-state-body">{{ shareT('errorBody') }}</text>
       </view>
       <view v-else-if="status === 'NOT_FOUND'" class="share-state-card" role="status">
-        <view class="share-badge"><image class="share-link-icon" :src="iconLink" mode="aspectFit" aria-hidden="true" /></view>
+        <StarArt name="lock" :size="140" live />
         <text class="share-state-title">{{ shareT('notFoundTitle') }}</text>
         <text class="share-state-body">{{ shareT('notFoundBody') }}</text>
       </view>
       <view v-else-if="status === 'REVOKED'" class="share-state-card" role="status">
-        <view class="share-badge"><image class="share-link-icon" :src="iconLink" mode="aspectFit" aria-hidden="true" /></view>
+        <StarArt name="lock" :size="140" live />
         <text class="share-state-title">{{ shareT('revokedTitle') }}</text>
         <text class="share-state-body">{{ shareT('revokedBody') }}</text>
       </view>
       <view v-else-if="status === 'EXPIRED'" class="share-state-card" role="status">
-        <view class="share-badge"><image class="share-link-icon" :src="iconLink" mode="aspectFit" aria-hidden="true" /></view>
+        <StarArt name="lock" :size="140" live />
         <text class="share-state-title">{{ shareT('expiredTitle') }}</text>
         <text class="share-state-body">{{ shareT('expiredBody') }}</text>
       </view>
@@ -339,7 +338,6 @@ const loadingTips = [
 .share-state-card { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 24px; border: 1px solid var(--v2-line); border-radius: 18px; background: var(--v2-card); box-shadow: var(--yx-profile-card-shadow, none); text-align: center; }
 .share-badge { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 48px; background: var(--v2-surface); }
 .share-link-icon { display: block; width: 44px; height: 44px; }
-.share-mascot { display: block; width: 120px; height: 120px; }
 .share-state-title { display: block; color: var(--v2-ink); font-size: 22px; font-weight: 700; line-height: 1.4; text-align: center; }
 .share-state-body { display: block; color: var(--v2-mut); font-size: 15px; line-height: 1.5; text-align: center; }
 .share-report { display: grid; gap: 16px; }

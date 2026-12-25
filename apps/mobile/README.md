@@ -16,9 +16,9 @@
 - 风格是纯色背景加实色卡片，用阴影分层，不画边框。只有高对比主题保留边框。毛玻璃只用在底栏、弹层和顶部通知。
 - 颜色和材质取自 `packages/design-tokens/src/mobile.ts` 的 `--ios-*`，共用样式在 `src/theme/base.scss` 和 `glass.scss`。
 - 不要在 `src/uni.scss` 写样式。它会被复制进每个 `lang="scss"` 区块并盖过共用样式。
-- 固定底栏用 `ios-bar`，圆形按钮用 `ios-round`，从底部弹出的弹层用 `ios-sheet ios-sheet--bottom`。
+- 固定底栏用 `ios-bar`，圆形按钮用 `ios-round`，确认框用居中的 `ios-sheet`。
 - 下拉刷新和再点标签回顶部用 `PageGestures`，页面还要在 `pages.json` 打开 `enablePullDownRefresh`。弹层打开时传 `paused`。刷新函数返回 `false` 表示没有连上，页面保留原内容。
-- 左右滑和长按用 `src/platform/touch.ts`，左滑操作用 `SwipeRow`。每个手势都要有能点的按钮。
+- 左右滑用 `src/platform/touch.ts`，左滑操作用 `SwipeRow`。每个手势都要有能点的按钮。
 - 标签栏用 `GlassTabBar`，加载用 `SkeletonScreen`，返回和标题用 `MobilePageHeader`（整行，不浮动），左右翻页跟手用 `SlideFx`。
 - 操作结果和错误用 `src/platform/notice.ts` 的 `notify` 或 `useNotice`，由 `TopNotice` 在顶部显示。字段校验、整页加载失败和带重试按钮的内容留在页面里。
 - 底部有四个标签：学习、练习、课程、我的。“成长”的内容在“我的”，旧地址 `/pages/growth/growth` 会转过去。切换标签时只有 `.tab-body` 里的内容滑动。
@@ -27,6 +27,29 @@
 - 组件要知道页面显示、隐藏或下拉刷新时，用 `src/platform/page-show.ts`，不要用 uni 的 `onShow`。H5 只通知页面，不通知组件。
 - App 换页前由 `app-page-theme.ts` 等新页面画好再显示，避免闪白。
 - `onShow` 要传新的函数，例如 `onShow(() => sync())`。直接传共用函数，第一个页面关闭后就不再执行。
+
+## 装饰与分类
+
+`tests/star-design.test.mjs` 会检查这些规则。
+
+- 功能的颜色、图标和插画只在 `src/theme/spots.ts` 定义，名称只在 `packages/i18n/src/mobile-resources/subjects.ts` 定义。单词紫、语法蓝、阅读绿、单词复习橙、错题本粉、学习报告金，还没开放的功能用灰色。
+- 插画用 `StarArt`，页面顶部的星轨由 `MobilePageHeader` 的 `tone` 决定，进度圆环用 `OrbitRing`，答对时用 `StarBurst`，课程封面用 `CourseCover`。
+- 卡片用 `src/theme/stars.scss` 的 `star-card`：并排的入口用 `--tile`，整行的入口用 `--wide`。每页最多一张 `star-hero`。
+- 星星闪烁只用在页面的大插画上。SVG 里的动画每帧都要重画，小图也闪时，iPhone 上滚动会从 60 帧降到 42 帧。
+- 插画对读屏隐藏，旁边必须有文字。对错和完成除了颜色，还要有图标。
+- 高对比主题只留线条；减弱动态效果时全部静止；低画质时暂停循环动画。
+
+## 操作要一步到位
+
+`tests/one-step-actions.test.mjs` 会检查前四条。
+
+- 点一下就到目的地或直接执行。不用系统菜单、长按菜单、“更多”菜单，也不用从底部弹出的选择框。
+- 选项不多时全部摆在页面上，用分段按钮或胶囊按钮，不用滚轮。时间用前后箭头，每次 30 分钟。
+- 只有难以撤回的动作才再问一次：退出登录、退出设备、撤回同意、公开或停止分享、离开时有未提交的答案、重新定级。注销账号要输入密码。只问一次，确认框在屏幕中间。
+- 确认框里不再打开别的弹层。新增确认框要先改上面这个测试里的名单，并写明原因。
+- 设置点了就生效并自动保存，不再要求按“保存”。保存失败时在原处显示原因和重试按钮。
+- 不要做内容与卡片相同的“详情”，也不要在两步之间加只有一个按钮的中间页。
+- 手势只是可见按钮的另一种操作方式。
 
 ## 自有 JWT 认证边界
 

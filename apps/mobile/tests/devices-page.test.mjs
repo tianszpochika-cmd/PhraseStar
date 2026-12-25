@@ -288,6 +288,7 @@ function loadRenderedPage(options = {}) {
       '../../components/SkeletonScreen.vue': { default: { inheritAttrs: false, props: ['label'], render() { return vue.h('text', { role: 'status' }, this.label) } } },
       '../../components/PageGestures.vue': { default: { inheritAttrs: false, render: () => null } },
       '../../components/AppIcon.vue': { default: { inheritAttrs: false, render: () => null } },
+      '../../components/StarArt.vue': { default: { inheritAttrs: false, render: () => null } },
       '../../components/SwipeRow.vue': { default: { props: ['action', 'tone', 'disabled'], emits: ['run'], setup: (props, { slots }) => () => slots.default?.() } },
     }
     if (!(name in modules)) throw new Error(`unexpected import ${name} in ${PAGE}`)

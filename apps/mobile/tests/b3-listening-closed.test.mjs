@@ -34,8 +34,6 @@ test('MB029 b3-listening delegates k01 assets and never opens the player', async
   assert.match(notice, /:alternatives="alternatives"/u)
   assert.match(notice, /@back="backToLearning"/u)
   assert.match(notice, /@select="openRelated"/u)
-  assert.match(notice, /glow-src="\/static\/figma-closed-168-3746\/055e2e46-2327-4a80-8732-dc6ba0135825\.svg"/u)
-  assert.match(notice, /icon-src="\/static\/figma-closed-168-3746\/7473ba78-43b2-49ac-949f-bf252f5b027c\.svg"/u)
   assert.doesNotMatch(notice, /<AppIcon/u)
   assert.doesNotMatch(page.template, /<AppIcon|B2StatusPanel|@click=/u)
   assert.doesNotMatch(page.source, /function\s+(?:load|playAudio|pauseAudio|submit)\s*\(/u)

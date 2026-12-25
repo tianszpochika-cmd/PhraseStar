@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import TopNotice from '../../components/TopNotice.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
 import SlideFx from '../../components/SlideFx.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
@@ -53,10 +55,6 @@ const graded = true
 const ROUTE_ID = 'b11-reading' as const
 const ROUTE_PATH = '/pages/b11-reading/b11-reading'
 const titleKey = 'titleGraded'
-const bookSrc = '/static/figma-reading-core/reading-empty-168-1246/imgIconBook.svg'
-const lockSrc = '/static/figma-reading-core/reading-rights-withdrawn-168-2607/imgIconLock.svg'
-const mascotRestrictedSrc = '/static/figma-reading-core/reading-restricted-168-2234/imgMascot.svg'
-const mascotErrorSrc = '/static/figma-reading-core/reading-error-168-3333/imgMascot.svg'
 
 const session = useSessionStore()
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
@@ -398,7 +396,7 @@ function focusParagraphNav(event: { preventDefault?: () => void }): void {
   pageRoot.value?.$el?.querySelector<HTMLElement>('#' + paragraphNavId)?.focus()
   // #endif
 }
-function backToPractice(): void { openUniPage('/pages/practice/practice') }
+function backToPractice(): void { openUniPage('/pages/b2-practice/b2-practice') }
 function onVisibility(): void {
   if (typeof document === 'undefined') return
   if (documentHidden()) {
@@ -501,6 +499,7 @@ onBeforeUnmount(() => {
     :data-graded="graded ? 'true' : 'false'"
     data-selection-persisted="false"
   >
+    <StarSky tone="green" page />
     <view class="reading-canvas">
       <TopNotice />
       <view class="reading-nav ios-nav">
@@ -515,9 +514,7 @@ onBeforeUnmount(() => {
 
       <view v-else-if="shell === 'empty'" class="reading-state">
         <view class="reading-card reading-card--center" role="status">
-          <view class="reading-badge reading-badge--book" aria-hidden="true">
-            <image class="reading-icon-44" :src="bookSrc" mode="aspectFit" />
-          </view>
+          <StarArt name="reading" :size="140" live />
           <text class="reading-state-title">{{ t('emptyTitle') }}</text>
           <text class="reading-state-body">{{ t('emptyBody') }}</text>
         </view>
@@ -526,9 +523,7 @@ onBeforeUnmount(() => {
 
       <view v-else-if="shell === 'withdrawn'" class="reading-state">
         <view class="reading-card reading-card--center" role="alert">
-          <view class="reading-badge reading-badge--lock" aria-hidden="true">
-            <image class="reading-icon-44" :src="lockSrc" mode="aspectFit" />
-          </view>
+          <StarArt name="lock" :size="140" live />
           <text class="reading-state-title">{{ t('revokedTitle') }}</text>
           <text class="reading-state-body">{{ t('revokedBody') }}</text>
         </view>
@@ -537,7 +532,7 @@ onBeforeUnmount(() => {
 
       <view v-else-if="shell === 'error'" class="reading-state">
         <view class="reading-card reading-card--center" role="alert">
-          <image class="reading-mascot" :src="mascotErrorSrc" mode="aspectFit" alt="" />
+          <StarArt name="alert" :size="148" live />
           <text class="reading-state-title">{{ t('errorTitle') }}</text>
           <text class="reading-state-body">{{ t('errorBody') }}</text>
         </view>
@@ -546,7 +541,7 @@ onBeforeUnmount(() => {
 
       <view v-else-if="shell === 'restricted'" class="reading-state">
         <view class="reading-card reading-card--center" role="alert">
-          <image class="reading-mascot" :src="mascotRestrictedSrc" mode="aspectFit" alt="" />
+          <StarArt name="lock" :size="148" live />
           <text class="reading-state-title">{{ t('restrictedTitle') }}</text>
           <text class="reading-state-body">{{ restrictedBody }}</text>
         </view>

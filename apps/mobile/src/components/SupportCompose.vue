@@ -44,9 +44,9 @@ async function submit(): Promise<void> {
 <template>
   <view class="st" data-support-compose>
     <text class="st-label">{{ copy.category }}</text>
-    <picker :range="SUPPORT_CATEGORIES.map((code) => supportCategory(code, locale))" :value="SUPPORT_CATEGORIES.indexOf(category)" :disabled="busy" @change="category = SUPPORT_CATEGORIES[Number($event.detail.value)] ?? 'TECHNICAL'">
-      <view class="st-choice" tabindex="0" role="button" :aria-label="`${copy.category} ${supportCategory(category, locale)}`"><text>{{ supportCategory(category, locale) }}</text><AppIcon name="down" :size="18" /></view>
-    </picker>
+    <view class="st-choices" role="group" :aria-label="copy.category">
+      <button v-for="code in SUPPORT_CATEGORIES" :key="code" type="button" role="button" tabindex="0" class="st-choice" :class="{ 'is-selected': category === code }" :aria-pressed="category === code" :disabled="busy" @click="category = code"><AppIcon v-if="category === code" name="check" :size="16" />{{ supportCategory(code, locale) }}</button>
+    </view>
     <text class="st-label">{{ copy.message }}</text>
     <textarea v-model="message" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.messageHint" :aria-label="copy.message" />
     <text class="st-text">{{ interpolate(copy.count, { count: message.length }) }}</text>
@@ -61,7 +61,9 @@ async function submit(): Promise<void> {
 .st-error { color: var(--v2-bad); }
 .st-ok { color: var(--v2-ok); }
 .st-label { color: var(--v2-ink); font-weight: 600; }
-.st-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; color: var(--v2-ink); background: var(--ios-fill); font-size: 15px; }
+.st-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.st .st-choice { display: flex; align-items: center; gap: 4px; min-height: 44px; margin: 0; padding: 0 16px; border: 1px solid transparent; border-radius: 22px; color: var(--v2-ink); background: var(--ios-fill); font: inherit; font-size: 14px; line-height: 1.4; }
+.st .st-choice.is-selected { border-color: var(--v2-brand); color: var(--v2-brand); font-weight: 650; }
 .st-input { box-sizing: border-box; width: 100%; height: 132px; padding: 12px; border: 0; border-radius: 16px; color: var(--v2-ink); background: var(--ios-fill); font-size: 16px; line-height: 1.5; }
 .st-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0; padding: 0 16px; border: 1px solid var(--v2-brand); border-radius: 14px; color:var(--ios-on-accent); background:var(--ios-accent-fill); font: inherit; font-size: 15px; font-weight: 700; }
 .st-button[disabled] { opacity: .55; }

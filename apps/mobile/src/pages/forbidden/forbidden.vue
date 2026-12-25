@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
 import { useNotice } from '../../platform/notice'
 import TopNotice from '../../components/TopNotice.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
@@ -18,7 +20,6 @@ const forbiddenStyle = computed(() => ({ ...experienceStyle.value, ...mobileForb
 const forbiddenRoot = '/static/figma-forbidden-270-3110'
 const forbiddenGlow = `${forbiddenRoot}/2d5ef976-9cf8-4009-ab82-25cc08972ab5.svg`
 const forbiddenStar = `${forbiddenRoot}/58acf21e-1d4e-4951-95cb-f9cb7ab83774.svg`
-const forbiddenLock = `${forbiddenRoot}/7e7a30be-58d2-4996-8a79-c66b7d718b71.svg`
 const session = useSessionStore()
 const pending = ref<Action | null>(null)
 const verifiedOwner = ref<Identity | null>(null)
@@ -146,6 +147,7 @@ async function logout(): Promise<void> {
 
 <template>
   <view class="yx-page forbidden-page" :style="forbiddenStyle" :data-motion="experienceMotion" :data-theme="theme" :aria-busy="busy">
+    <StarSky page />
     <TopNotice />
     <view class="forbidden-nav ios-nav">
       <text class="ios-nav-title">{{ mobileT('pages.forbidden.short') }}</text>
@@ -159,7 +161,7 @@ async function logout(): Promise<void> {
         </view>
         <view class="forbidden-gap" aria-hidden="true" />
         <view class="forbidden-card" aria-labelledby="mobile-forbidden-title" aria-describedby="mobile-forbidden-description">
-          <view class="forbidden-badge"><view class="forbidden-lock"><FigmaAsset :src="forbiddenLock" :width="44" :height="44" /></view></view>
+          <StarArt name="lock" :size="148" live />
           <view class="forbidden-card-gap forbidden-card-gap-short" aria-hidden="true" />
           <text id="mobile-forbidden-title" class="forbidden-title" role="heading" aria-level="1">{{ title }}</text>
           <text id="mobile-forbidden-description" class="forbidden-description">{{ description }}</text>

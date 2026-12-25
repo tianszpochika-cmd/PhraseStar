@@ -227,6 +227,8 @@ export function openExternalUrl(url: string, env?: PublicOpenEnv): void {
 }
 
 /** Use switchTab for tab-bar pages; navigateTo is rejected by uni-h5 for them. */
+let opening = { url: '', at: 0 }
+/** A second tap on the same control, before the page has slid in, does not open the page again. */
 export function openUniPage(url: string): void | Promise<unknown> {
   const runtime = getUniRuntime()
   const path = url.split('?')[0]
@@ -238,6 +240,9 @@ export function openUniPage(url: string): void | Promise<unknown> {
     }
     return runtime.switchTab({ url: path })
   }
+  const now = Date.now()
+  if (opening.url === url && now - opening.at >= 0 && now - opening.at < 700) return
+  opening = { url, at: now }
   return runtime.navigateTo({ url })
 }
 

@@ -55,10 +55,10 @@ body:not(:has(.ios-nav))::before {
   background: var(--ios-chrome); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); pointer-events: none;
 }
 @supports (animation-timeline: scroll()) {
-  /* The line under the bar shows once something is below it. */
-  :root .ios-nav.ios-nav::before { animation: ios-nav-line linear both; animation-timeline: scroll(root); animation-range: 0 24px; }
+  /* The bar turns to glass once something is below it. Until then the sky of the page shows. */
+  :root .ios-nav.ios-nav::before { opacity: 0; animation: ios-nav-line linear both; animation-timeline: scroll(root); animation-range: 0 28px; }
 }
-@keyframes ios-nav-line { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--ios-line); } }
+@keyframes ios-nav-line { to { opacity: 1; box-shadow: 0 1px 0 var(--ios-line); } }
 :root[data-theme="high-contrast"] .ios-nav.ios-nav::before { border-bottom: 1px solid var(--yx-border); }
 
 .mobile-page-header { display: contents; }
@@ -101,6 +101,7 @@ body:not(:has(.ios-nav))::before {
 .ios-tile--green { background: var(--ios-green-soft); color: var(--ios-green); }
 .ios-tile--orange { background: var(--ios-orange-soft); color: var(--ios-orange); }
 .ios-tile--pink { background: var(--ios-pink-soft); color: var(--ios-pink); }
+.ios-tile--gold { background: var(--ios-gold-soft); color: var(--ios-gold); }
 .ios-tile--gray { background: var(--ios-gray-soft); color: var(--ios-gray); }
 .ios-section { display: block; margin: 20px 4px 8px; color: var(--yx-text-secondary); font-size: 13px; line-height: 18px; font-weight: 600; }
 :root[data-theme="high-contrast"] .ios-pane { border: 1px solid var(--yx-border); }
@@ -124,11 +125,7 @@ body:not(:has(.ios-nav))::before {
 :root .ios-sheet.ios-sheet { border: 0; background: var(--ios-sheet); box-shadow: var(--ios-float); -webkit-backdrop-filter: var(--ios-material); backdrop-filter: var(--ios-material); }
 
 .ios-sheet { animation: ios-sheet-in .32s cubic-bezier(.2, .9, .3, 1.1) both; }
-:has(> .ios-sheet--bottom), .ios-sheet--bottom > view:first-child, .ios-sheet--bottom > uni-view:first-child { touch-action: none; }
-.ios-sheet--bottom { position: relative; touch-action: pan-y; padding-top: 26px !important; border-radius: 30px !important; animation-name: ios-sheet-up; }
-.ios-sheet--bottom::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 5px; background: var(--yx-text-secondary); opacity: .45; }
 @keyframes ios-sheet-in { from { opacity: 0; transform: scale(.94); } }
-@keyframes ios-sheet-up { from { opacity: .4; transform: translateY(60px); } }
 [data-motion="reduced"] .ios-sheet, [data-motion="off"] .ios-sheet { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ios-sheet { animation: none; } }
 
@@ -141,9 +138,15 @@ body:not(:has(.ios-nav))::before {
 :root[data-theme="high-contrast"] .ios-switch::after { top: 0; left: 0; background: var(--yx-text-primary); }
 :root[data-theme="high-contrast"] .ios-switch.is-on { background: var(--yx-brand); }
 [data-motion="reduced"] .ios-switch::after, [data-motion="off"] .ios-switch::after { transition: none; }
-:root .ios-segments.ios-segments { gap: 2px; padding: 3px; border: 0; border-radius: 15px; background: var(--ios-fill); }
+:root .ios-segments.ios-segments { --parts: 2; --at: 0; position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 3px; border: 0; border-radius: 15px; background: var(--ios-fill); }
+.ios-segments.ios-segments:has(> uni-button:nth-of-type(3)) { --parts: 3; }
+.ios-segments.ios-segments:has(> uni-button:nth-of-type(2):is(.is-selected, .active)) { --at: 1; }
+.ios-segments.ios-segments:has(> uni-button:nth-of-type(3):is(.is-selected, .active)) { --at: 2; }
+/* One thumb slides to the chosen part. */
+.ios-segments.ios-segments::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--parts)); border-radius: 12px; background: var(--ios-control); box-shadow: 0 2px 8px -2px rgba(20, 8, 70, .24); transform: translateX(calc(var(--at) * 100%)); transition: transform .34s cubic-bezier(.3, 1.250, .5, 1); }
+[data-motion="reduced"] .ios-segments::before, [data-motion="off"] .ios-segments::before { transition: none; }
 :root .ios-segments.ios-segments > uni-button { min-height: 44px; margin: 0; border: 0; border-radius: 12px; background: transparent; color: var(--yx-text-secondary); font-size: 14px; font-weight: 600; box-shadow: none; }
-:root .ios-segments.ios-segments > uni-button:is(.is-selected, .active) { background: var(--ios-control); color: var(--yx-text-primary); box-shadow: 0 2px 8px -2px rgba(20, 8, 70, .24); }
+:root .ios-segments.ios-segments > uni-button:is(.is-selected, .active) { color: var(--yx-text-primary); }
 :root[data-theme="high-contrast"] .ios-segments.ios-segments > uni-button:is(.is-selected, .active) { outline: 2px solid var(--yx-brand); }
 
 /* Every control answers the finger at once, then settles back. */

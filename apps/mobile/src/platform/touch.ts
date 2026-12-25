@@ -10,7 +10,7 @@ export function hideKeyboard(): void {
 interface TouchPoint { clientX?: number; clientY?: number; pageX?: number; pageY?: number }
 interface TouchLike { touches?: ArrayLike<TouchPoint>; changedTouches?: ArrayLike<TouchPoint>; timeStamp?: number }
 /** `edge` is a right swipe from the left edge. Without it that strip is left to the system back gesture. */
-export interface SwipeActions { left?: () => void; right?: () => void; edge?: () => void; down?: () => void }
+export interface SwipeActions { left?: () => void; right?: () => void; edge?: () => void }
 
 const DISTANCE = 56
 const EDGE = 28
@@ -36,7 +36,6 @@ export function createSwipe(actions: () => SwipeActions, now: () => number = Dat
   }
   return {
     start(event: unknown): void {
-      held = false
       const { touches } = event as TouchLike
       const point = touches?.length === 1 ? read(touches) : null
       from = point && { ...point, at: now() }
@@ -51,35 +50,18 @@ export function createSwipe(actions: () => SwipeActions, now: () => number = Dat
       const dx = point.x - begin.x
       if (now() - begin.at > LONGEST_MS && Math.abs(dx) < SLOW_DISTANCE) return
       const dy = point.y - begin.y
-      const { left, right, edge, down } = actions()
-      let run: (() => void) | undefined
-      if (Math.abs(dx) >= DISTANCE && Math.abs(dx) >= Math.abs(dy) * 1.8) run = dx < 0 ? left : begin.x <= EDGE ? edge : right
-      else if (dy >= DISTANCE && dy >= Math.abs(dx) * 1.8) run = down
-      if (!run) return
-      run()
+      const { left, right, edge } = actions()
+      if (Math.abs(dx) < DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.8) return
+      const run = dx < 0 ? left : begin.x <= EDGE ? edge : right
+      run?.()
     },
   }
 }
 
-/** Lifting the finger after a long press still sends a click, so the row under it must not open as well. */
-let held = false
-export function afterHold(run: () => void): void {
-  if (held) { held = false; return }
-  run()
-}
-
-export interface QuickAction { label: string; run: () => void }
-
-/** The system action sheet, so it follows the phone's own look and sits above the tab bar. */
-export function openQuickActions(actions: QuickAction[], fromHold = false): void {
-  if (!actions.length) return
-  held = fromHold
-  const runtime = getUniRuntime() as unknown as { showActionSheet?: (options: { itemList: string[]; success: (result: { tapIndex: number }) => void; fail: () => void }) => void }
-  runtime.showActionSheet?.({
-    itemList: actions.map((action) => action.label),
-    success: ({ tapIndex }) => { held = false; actions[tapIndex]?.run() },
-    fail() { held = false },
-  })
+/** For content that takes the place of a long list, so it is not opened above or below what is on screen. */
+export function scrollPage(to: { scrollTop: number } | { selector: string }): void {
+  const page = getUniRuntime() as unknown as { pageScrollTo?: (options: object) => void }
+  page.pageScrollTo?.({ ...to, duration: 0, fail() { /* The page left before it could scroll. */ } })
 }
 
 /** Says that the page shows what was read before, because reading it again did not work. */

@@ -18,6 +18,6 @@ const features = [
         <text v-if="!compact" class="mobile-feature-description">{{ mobileT(`pages.${feature.page}.description`) }}</text>
       </button>
     </view>
-    <button v-if="compact" tabindex="0" role="button" class="mobile-text-button" @click="openUniPage('/pages/practice/practice')">{{ mobileT('morePractice') }} →</button>
+    <button v-if="compact" tabindex="0" role="button" class="mobile-text-button" @click="openUniPage('/pages/b2-practice/b2-practice')">{{ mobileT('morePractice') }} →</button>
   </view>
 </template>

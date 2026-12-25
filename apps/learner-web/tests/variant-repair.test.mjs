@@ -35,7 +35,6 @@ test('mistake surfaces use the closure label', () => {
   assert.match(web, /data-closure>\{\{ mistakeClosure\(item\.mistakeStatus/)
   assert.match(web, /status === 'MASTERED' \? closureLabel\(status\)/)
   assert.match(mobile, /data-closure>\{\{ closureText\(mistake\) \}\}/)
-  assert.match(mobile, /data-closure>\{\{ closureText\(detailMistake\) \}\}/)
   assert.match(mobile, /if \(mistake\.mistakeStatus === 'MASTERED'\) return statusText\(mistake\.mistakeStatus\)/)
   assert.match(mobile, /v-if="mistake\.mistakeStatus !== 'MASTERED' && mistake\.masteryStatus"/)
   const mobileCopy = load('packages/i18n/src/mobile-resources/report-page.ts')

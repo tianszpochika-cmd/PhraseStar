@@ -74,6 +74,7 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
       '--ios-accent-fill': 'var(--yx-brand)',
       '--ios-toast': 'var(--yx-surface-card)',
       '--ios-on-accent': 'var(--yx-surface-page)',
+      ...Object.fromEntries(['violet', 'blue', 'green', 'orange', 'pink', 'gold', 'gray'].flatMap((name) => [[`--ios-${name}-soft`, 'transparent'], [`--ios-${name}-a`, 'var(--yx-border)'], [`--ios-${name}-b`, 'var(--yx-surface-soft)']])),
     }
   }
   const dark = theme === 'dark'
@@ -82,9 +83,26 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
   const shadow = dark ? '0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 30px -12px rgba(0, 0, 0, 0.72)' : '0 1px 2px rgba(30, 26, 54, 0.04), 0 10px 26px -14px rgba(30, 26, 54, 0.16)'
   const accent = dark ? 'linear-gradient(180deg, #7a5fdc, #6a4fcd)' : 'linear-gradient(180deg, #6a4bd8, #5a3bc8)'
   const lift = dark ? '0 10px 20px -12px rgba(0, 0, 0, 0.8)' : '0 10px 20px -12px rgba(74, 46, 170, 0.55)'
-  const tones: Record<string, readonly [string, string]> = dark
-    ? { violet: ['#bcabff', '#2f2a48'], blue: ['#a3bff0', '#272f42'], green: ['#93cfb6', '#24352f'], orange: ['#e3b587', '#3a3027'], pink: ['#e2a6c4', '#3a2a35'], gray: ['#bcbacb', '#302e3a'] }
-    : { violet: ['#5f43c8', '#eeebfa'], blue: ['#3a66b4', '#e8eef9'], green: ['#25785a', '#e5f2ec'], orange: ['#9a5c1c', '#f8eee2'], pink: ['#a5446f', '#f8e9f0'], gray: ['#5f5e74', '#ededf2'] }
+  // Per feature color: text and icons, the quiet tint behind them, and the light and deep side of its planet.
+  const tones: Record<string, readonly [string, string, string, string]> = dark
+    ? {
+        violet: ['#bcabff', '#2f2a48', '#a890ff', '#6a4bd8'],
+        blue: ['#a3bff0', '#252f45', '#7fabf0', '#3c68bd'],
+        green: ['#93cfb6', '#21372f', '#69c39b', '#247f5f'],
+        orange: ['#e3b587', '#3d3126', '#f3b06a', '#c96f2c'],
+        pink: ['#e2a6c4', '#3d2a36', '#ec92b6', '#b94c7d'],
+        gold: ['#e0c67d', '#383221', '#f3c95c', '#cc8d23'],
+        gray: ['#bcbacb', '#302e3a', '#9d9bb2', '#66647c'],
+      }
+    : {
+        violet: ['#5f43c8', '#eeebfa', '#a48cf5', '#6446d6'],
+        blue: ['#3a66b4', '#e6eefb', '#82b4f8', '#3f72d2'],
+        green: ['#25785a', '#e2f3eb', '#6fd0a4', '#25906a'],
+        orange: ['#9a5c1c', '#fbeedd', '#ffc27a', '#e8853a'],
+        pink: ['#a5446f', '#fbe8f0', '#f9a3c4', '#d65a90'],
+        gold: ['#80650f', '#faf1d6', '#ffd76a', '#eda72c'],
+        gray: ['#5f5e74', '#ededf2', '#b5b4c8', '#7f7e98'],
+      }
   return {
     '--ios-bg': dark ? '#131218' : '#f5f5f9',
     '--ios-card': card,
@@ -104,7 +122,7 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
     '--ios-accent': dark ? '#c4b5ff' : '#5937d1',
     '--ios-accent-fill': accent,
     '--ios-on-accent': '#ffffff',
-    ...Object.fromEntries(Object.entries(tones).flatMap(([name, [ink, soft]]) => [[`--ios-${name}`, ink], [`--ios-${name}-soft`, soft]])),
+    ...Object.fromEntries(Object.entries(tones).flatMap(([name, [ink, soft, light, deep]]) => [[`--ios-${name}`, ink], [`--ios-${name}-soft`, soft], [`--ios-${name}-a`, light], [`--ios-${name}-b`, deep]])),
 
     '--yx-r4-page-color': 'transparent',
     '--yx-r4-page-image': 'none',
@@ -152,12 +170,12 @@ function mobileGlassVariables(theme: ResolvedTheme): Record<string, string> {
   }
 }
 
-/** Medium and Performance quality: the same layout with opaque bars and no blur. */
+/** Medium and Performance quality: the same layout with opaque bars, no blur and still decoration. */
 export function mobileFlatGlassVariables(theme: ResolvedTheme): Record<string, string> {
   if (theme === 'high-contrast') return {}
   const dark = theme === 'dark'
   const raised = dark ? '#2a2833' : '#ffffff'
-  return { '--ios-material': 'none', '--ios-chrome': dark ? '#131218' : '#f5f5f9', '--ios-liquid': raised, '--ios-sheet': raised, '--ios-toast': raised }
+  return { '--star-play': 'paused', '--ios-material': 'none', '--ios-chrome': dark ? '#131218' : '#f5f5f9', '--ios-liquid': raised, '--ios-sheet': raised, '--ios-toast': raised }
 }
 
 export type MobileHomeTabletLayout = 'rail' | 'sidebar'
@@ -317,14 +335,6 @@ function mobileDecorationVariables(theme: ResolvedTheme): Record<string, string>
   const high = theme === 'high-contrast'
   const stop = (hex: string, fallback: string) => (high ? fallback : hex)
   return {
-    '--closed-art-offline-from': stop('#38BDF8', 'var(--v2-info)'),
-    '--closed-art-offline-to': stop('#6366F1', 'var(--v2-brand)'),
-    '--closed-art-writing-from': stop('#34D399', 'var(--v2-ok)'),
-    '--closed-art-writing-to': stop('#38BDF8', 'var(--v2-info)'),
-    '--closed-art-listening-from': stop('#38BDF8', 'var(--v2-info)'),
-    '--closed-art-listening-to': stop('#818CF8', 'var(--v2-brand2)'),
-    '--closed-art-speaking-from': stop('#F472B6', 'var(--v2-brand2)'),
-    '--closed-art-speaking-to': stop('#A78BFA', 'var(--v2-brand)'),
     '--games-tile-sentence-from': stop('#A78BFA', 'var(--v2-brand2)'),
     '--games-tile-sentence-to': stop('#6D4AE0', 'var(--v2-brand)'),
     '--games-tile-match-from': stop('#F472B6', 'var(--v2-brand2)'),

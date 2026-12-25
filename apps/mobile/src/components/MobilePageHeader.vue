@@ -2,6 +2,7 @@
 /** The bar at the top of every page: a back button without words, the title, and one optional control. Tab pages start with their title. */
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
+import StarSky from './StarSky.vue'
 import TopNotice from './TopNotice.vue'
 import { backMobile, mobileT } from '../platform/experience'
 import { openUniPage } from '../platform/uni-runtime'
@@ -9,12 +10,15 @@ import { openUniPage } from '../platform/uni-runtime'
 const props = withDefaults(defineProps<{
   page: string
   title?: string
+  /** The color of the feature, for the sky behind the top of the page. */
+  tone?: 'violet' | 'blue' | 'green' | 'orange' | 'pink' | 'gold' | 'gray'
   /** The settings control. Pass false for an empty trail, which a page can fill through the `trail` slot. */
   showSettings?: boolean
   /** Page-owned back step. Return true to stay on the route. Omitted pages use backMobile. */
   onBack?: () => boolean
 }>(), {
   showSettings: true,
+  tone: 'violet',
 })
 
 function pressBack(): void {
@@ -28,6 +32,7 @@ const heading = computed(() => props.title ?? mobileT(`pages.${props.page}.short
 
 <template>
   <view class="mobile-page-header">
+    <StarSky :tone="tone" page />
     <TopNotice />
     <view class="mobile-topbar ios-nav">
       <button v-if="!isTab" tabindex="0" role="button" class="mobile-back ios-round" :aria-label="mobileT('back')" @click="pressBack"><AppIcon name="back" :size="24" /></button>

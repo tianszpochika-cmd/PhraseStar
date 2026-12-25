@@ -61,8 +61,6 @@ test('MB030 b11-listening delegates k08 assets and exposes only the closed exits
   assert.match(notice, /:alternatives="alternatives"/u)
   assert.match(notice, /@back="backToLearning"/u)
   assert.match(notice, /@select="openRelated"/u)
-  assert.match(notice, /glow-src="\/static\/figma-closed-168-4327\/235a9127-86dc-4f14-b784-028d2b50ce74\.svg"/u)
-  assert.match(notice, /icon-src="\/static\/figma-closed-168-4327\/39e8258c-9396-4ce3-8d3b-286415020f26\.svg"/u)
   assert.doesNotMatch(notice, /<AppIcon/u)
   assert.doesNotMatch(page.template, /<AppIcon|B11StatusPanel|@click=/u)
   assert.doesNotMatch(page.source, /function\s+(?:load|play|pause|setRate|setA|setB|selectClip)\s*\(/u)

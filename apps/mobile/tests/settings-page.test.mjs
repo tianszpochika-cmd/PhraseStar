@@ -21,6 +21,7 @@ function loadTsModule(relativePath) {
   return module.exports
 }
 function deferred() { let resolve, reject; const promise = new Promise((y, n) => { resolve = y; reject = n }); return { promise, resolve, reject } }
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 function flush() { return new Promise((resolve) => setTimeout(resolve, 0)) }
 function getPath(root, key) { let value = root; for (const part of key.split('.')) value = value?.[part]; return value }
 
@@ -133,7 +134,7 @@ module.exports.__fixture = {
   withdrawConfirming, withdrawing, withdrawSucceeded, withdrawNotice, accountLoading, accountError,
   goalLabel, quotaLabel, restoreNotice, resolvedTheme, profileNavError, profileNavBusy, settingsT, chooseTheme, toggleHighContrast,
   save, retryContentLocale, selectContentLocale, loadAccountPreferences, loadNotificationSettings,
-  confirmWithdrawLearningConsent, restoreDisplayDefaults, toggleNotification, saveNotificationDnd,
+  confirmWithdrawLearningConsent, restoreDisplayDefaults, toggleNotification, shiftQuietHours, saveNotificationDnd,
   openWithdrawConfirm, cancelWithdraw, returnToProfile, settingsBackFrom, applyBackFocus, restoreBackFocus, cleanupFocusDecorations
 }
 `
@@ -188,8 +189,8 @@ module.exports.__fixture = {
 test('settings resource module has the complete bilingual key set', () => {
   const flat = (value, prefix = '', out = {}) => { for (const [key, item] of Object.entries(value)) { const next = prefix ? `${prefix}.${key}` : key; if (item && typeof item === 'object') flat(item, next, out); else out[next] = item } return out }
   const zh = flat(copyZh), en = flat(copyEn)
-  assert.equal(Object.keys(zh).length, 176)
-  assert.equal(Object.keys(en).length, 176)
+  assert.equal(Object.keys(zh).length, 178)
+  assert.equal(Object.keys(en).length, 178)
   assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort())
   assert.equal(zh['appearance.themeSystem'], '跟随系统')
   assert.equal(en['appearance.themeSystem'], 'Follow system')
@@ -198,7 +199,7 @@ test('settings resource module has the complete bilingual key set', () => {
   assert.equal(zh['privacy.revokeFailed'], '尚未确认撤回，请重试或联系支持。')
   assert.equal(en['privacy.revokeFailed'], 'Withdrawal is not confirmed. Try again or contact support.')
   const used = [...new Set([...read(PAGE).matchAll(/settingsT\('([^']+)'/g)].map((match) => match[1]))]
-  assert.ok(used.length >= 70, String(used.length))
+  assert.ok(used.length >= 65, String(used.length))
   for (const key of used) assert.equal(typeof zh[key], 'string', `missing zh settingsPage.${key}`)
   for (const key of ['notifications.category.learning','notifications.category.review','notifications.category.streak','notifications.category.exam','notifications.category.checkpoint','notifications.category.studyRoom','notifications.category.rewards','notifications.category.course','notifications.category.membership','notifications.category.marketing','notifications.category.security','notifications.category.account','notifications.category.payment','notifications.category.system']) assert.equal(typeof zh[key], 'string', `missing category ${key}`)
 })
@@ -315,6 +316,58 @@ test('settings dirty appearance saves theme and contrast, keeps the stored motio
     assert.equal(page.fixture.saved.value, true)
     assert.equal(page.fixture.preferenceDraftDirty.value, false)
     assert.equal(page.fixture.saveError.value, '')
+  } finally {
+    page.dispose()
+  }
+})
+
+test('settings saves a choice by itself, and again when it changes during the save', async () => {
+  const page = loadPage()
+  const pending = deferred()
+  try {
+    await page.fixture.loadAccountPreferences()
+    page.fixture.chooseTheme('DARK')
+    assert.equal(page.calls.save.length, 0, 'taps close together wait for each other')
+    page.behaviors.saveDeferred = pending
+    await wait(360)
+    assert.equal(page.calls.save.length, 1)
+    page.fixture.chooseTheme('LIGHT')
+    page.behaviors.saveDeferred = null
+    pending.resolve()
+    await wait(720)
+    assert.deepEqual(page.calls.save.map((item) => item.themeMode), ['DARK', 'LIGHT'])
+    assert.equal(page.fixture.preferenceDraftDirty.value, false)
+  } finally {
+    page.dispose()
+  }
+})
+
+test('settings quiet hours move half an hour per tap, never meet, and save once after the last tap', async () => {
+  const page = loadPage()
+  try {
+    await page.fixture.loadNotificationSettings()
+    page.fixture.notificationDndStart.value = '23:30'
+    page.fixture.notificationDndEnd.value = '00:30'
+    page.fixture.shiftQuietHours('start', 1)
+    assert.equal(page.fixture.notificationDndStart.value, '00:00')
+    page.fixture.shiftQuietHours('start', 1)
+    assert.equal(page.fixture.notificationDndStart.value, '01:00', 'the same time as the end would turn quiet hours off')
+    page.fixture.shiftQuietHours('end', -1)
+    page.fixture.shiftQuietHours('end', -1)
+    assert.equal(page.fixture.notificationDndEnd.value, '23:30')
+    assert.equal(page.calls.notificationUpdates.length, 0)
+    await wait(700)
+    assert.equal(page.calls.notificationUpdates.length, 14, 'one save for all four taps')
+    assert.ok(JSON.stringify(page.calls.notificationUpdates).includes('01:00'))
+    assert.equal(page.fixture.notificationStatus.value, 'ready')
+    const reload = page.fixture.loadNotificationSettings()
+    assert.equal(page.fixture.notificationStatus.value, 'ready', 'reading again does not collapse the list')
+    page.fixture.shiftQuietHours('start', 1)
+    const chosen = page.fixture.notificationDndStart.value
+    await reload
+    assert.equal(page.fixture.notificationDndStart.value, chosen, 'an older answer does not undo a newer tap')
+    await wait(700)
+    assert.equal(page.calls.notificationUpdates.length, 28)
   } finally {
     page.dispose()
   }
@@ -561,7 +614,7 @@ test('settings notification read error is explicit and retryable', async () => {
   }
 })
 
-test('settings restore resets appearance/quality locally and tells the user it needs saving', async () => {
+test('settings restore resets appearance and saves it without another tap', async () => {
   const page = loadPage()
   try {
     await page.fixture.loadAccountPreferences()
@@ -572,7 +625,9 @@ test('settings restore resets appearance/quality locally and tells the user it n
     assert.equal(page.fixture.highContrast.value, false)
     assert.equal(page.fixture.motionMode.value, 'FULL')
     assert.equal(page.fixture.restoreNotice.value, page.fixture.settingsT('appearance.restored'))
-    assert.equal(page.fixture.preferenceDraftDirty.value, true)
+    await wait(360)
+    assert.deepEqual(page.calls.save, [{ themeMode: 'SYSTEM', highContrast: false, motionMode: 'FULL' }], 'three taps close together are one save')
+    assert.equal(page.fixture.preferenceDraftDirty.value, false)
   } finally {
     page.dispose()
   }

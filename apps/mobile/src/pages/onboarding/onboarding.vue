@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import AppIcon from '../../components/AppIcon.vue'
+import StarSky from '../../components/StarSky.vue'
+import StarArt from '../../components/StarArt.vue'
+import type { SpotName } from '../../theme/spots'
 import type { V2IconName } from '../../theme/v2-icons'
 import TopNotice from '../../components/TopNotice.vue'
 import { useNotice } from '../../platform/notice'
@@ -47,7 +50,6 @@ const lastYearError = ref('')
 const lastAgeError = ref('')
 const recordsOpen = ref(false)
 const recordsError = ref(false)
-const accountMenuOpen = ref(false)
 const publicationHold = ref(false)
 const publicationStale = ref(false)
 const consentRefreshPending = ref(false)
@@ -93,35 +95,7 @@ function stillOnOnboarding(): boolean {
   if (typeof window === 'undefined' && typeof read !== 'function') return true
   return currentMobilePagePath('/pages/login/login') === ONBOARDING_PATH
 }
-async function closeAccountMenu(): Promise<void> {
-  if (!accountMenuOpen.value) return
-  accountMenuOpen.value = false
-  await nextTick()
-  // #ifdef H5
-  pageRoot.value?.$el?.querySelector<HTMLElement>('.onboarding-more')?.focus()
-  // #endif
-}
-async function toggleAccountMenu(): Promise<void> {
-  if (busy.value) return
-  if (accountMenuOpen.value) { await closeAccountMenu(); return }
-  accountMenuOpen.value = true
-  await nextTick()
-  // #ifdef H5
-  // Compiled H5 host is uni-button, so a button tag selector never receives focus.
-  pageRoot.value?.$el?.querySelector<HTMLElement>('#mobile-onboarding-account-settings')?.focus()
-  // #endif
-}
-function keepMoreKey(event: { preventDefault?: () => void }): void {
-  // #ifdef H5
-  event.preventDefault?.()
-  // #endif
-}
-function openAccountMenuFromKey(event: { preventDefault?: () => void }): void {
-  // #ifdef H5
-  event.preventDefault?.()
-  void toggleAccountMenu()
-  // #endif
-}
+const STEP_ART: Readonly<Record<string, SpotName>> = { gate: 'welcome', consent: 'support', goal: 'goal' }
 const GOAL_ICONS: Readonly<Record<string, V2IconName>> = { FOUNDATION: 'spark', COLLEGE_CET: 'flag', POSTGRADUATE_ENGLISH: 'learn', WORKPLACE_DAILY: 'chat' }
 function minuteLabel(value: number | null): string { return interpolate(mobileT('onboarding.minutes'), { count: value === null ? '' : mobileI18n.formatNumber(value) }) }
 function reportErrors(): void {
@@ -146,7 +120,6 @@ function syncNativeYear(): void {
 watch([birthYear, yearFocused, feedback, busy, () => mobileT('onboarding.year')], async () => { await nextTick(); syncNativeYear() }, { flush: 'post' })
 onMounted(syncNativeYear)
 watch(step, async () => {
-  accountMenuOpen.value = false
   const request = generation
   const revision = session.identityRevision
   await nextTick()
@@ -175,7 +148,7 @@ function clearDrafts(): void {
   goal.value = savedGoal.value; quota.value = savedQuota.value ?? 15
   clearConsentReview(); consentRefreshPending.value = false; consentWritesSettled.value = false; publicationStale.value = false
 }
-function invalidate(): void { generation++; saving.value = false; reading.value = false; publicationHold.value = true; accountMenuOpen.value = false; clearDrafts() }
+function invalidate(): void { generation++; saving.value = false; reading.value = false; publicationHold.value = true; clearDrafts() }
 watch(() => session.identityRevision, () => {
   invalidate(); savedGoal.value = null; savedQuota.value = null; goal.value = null; quota.value = 15; step.value = 'gate'; actionError.value = null
   if (active && !restoring.value && session.isAuthenticated) void loadResume()
@@ -501,10 +474,12 @@ async function cancel(): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-onboarding" :aria-busy="busy" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme" :data-figma-ref="onboardingFrameRef(step, Boolean(goal))">
+    <StarSky page />
     <TopNotice />
     <view class="onboarding-content" :class="{ 'is-wide': step === 'goal' || step === 'consent' }">
       <view class="onboarding-hero">
         <view class="onboarding-topline">
+          <view v-if="step !== 'assessment'" class="star-greet"><StarArt :name="STEP_ART[step] ?? 'welcome'" :size="60" live /></view>
           <view class="onboarding-brand">
             <view class="onboarding-logo">
               <image class="app-icon" src="/static/r5/logo.png" mode="aspectFit" alt="" />
@@ -513,11 +488,6 @@ async function cancel(): Promise<void> {
               <text class="onboarding-brand-name">{{ mobileT('brand') }}</text>
               <text class="onboarding-mark">{{ mobileT('onboarding.mark') }}</text>
             </view>
-          </view>
-          <button v-if="step !== 'assessment'" class="onboarding-more" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" :aria-expanded="accountMenuOpen ? 'true' : 'false'" aria-controls="mobile-onboarding-exits" :aria-label="mobileT('onboarding.more')" @click="toggleAccountMenu" @keydown.enter="keepMoreKey" @keyup.enter="openAccountMenuFromKey" @keydown.space="keepMoreKey" @keyup.space="openAccountMenuFromKey" @keydown.escape.prevent="closeAccountMenu"><FigmaAsset :src="onboardingChrome.more" :width="22" :height="22" /></button>
-          <view v-if="accountMenuOpen && step !== 'assessment'" id="mobile-onboarding-exits" class="onboarding-exits onboarding-account-menu" role="group" :aria-label="mobileT('onboarding.more')" @keydown.escape.prevent="closeAccountMenu">
-            <button id="mobile-onboarding-account-settings" class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings" @keydown.escape.prevent="closeAccountMenu"><AppIcon name="gear" :size="18" />{{ mobileT('onboarding.accountSettings') }}</button>
-            <button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel" @keydown.escape.prevent="closeAccountMenu"><AppIcon name="logout" :size="18" />{{ mobileT('onboarding.logout') }}</button>
           </view>
         </view>
         <view class="onboarding-progress" :aria-label="mobileT('onboarding.progress')">
@@ -618,6 +588,7 @@ async function cancel(): Promise<void> {
           <button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="loadResume"><AppIcon name="refresh" :size="18" />{{ mobileT('onboarding.reload') }}</button>
         </view>
         <view v-else-if="step === 'assessment'" class="onboarding-body">
+          <view class="onboarding-art"><StarArt name="assessment" :size="156" live /></view>
           <view class="onboarding-summary">
             <view class="onboarding-summary-head"><text class="onboarding-choice-label">{{ mobileT('onboarding.planTitle') }}</text><button class="onboarding-text" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="adjustGoal"><AppIcon name="pen" :size="18" />{{ mobileT('onboarding.adjustGoal') }}</button></view>
             <view class="onboarding-summary-row">
@@ -631,8 +602,8 @@ async function cancel(): Promise<void> {
           </view>
           <view class="onboarding-spacer" aria-hidden="true" />
           <button class="onboarding-primary" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="next" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="next()" @keydown.space.stop.prevent @keyup.space.stop.prevent="next()">{{ primaryLabel }}<AppIcon name="arrow" :size="18" /></button>
-          <view id="mobile-onboarding-exits" class="onboarding-exits"><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings"><AppIcon name="gear" :size="18" />{{ mobileT('onboarding.accountSettings') }}</button><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel"><AppIcon name="logout" :size="18" />{{ mobileT('onboarding.logout') }}</button></view>
         </view>
+        <view id="mobile-onboarding-exits" class="onboarding-exits" role="group" :aria-label="mobileT('onboarding.more')"><button id="mobile-onboarding-account-settings" class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="accountSettings"><AppIcon name="gear" :size="18" />{{ mobileT('onboarding.accountSettings') }}</button><button class="onboarding-text" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" @click="cancel"><AppIcon name="logout" :size="18" />{{ mobileT('onboarding.logout') }}</button></view>
       </view>
     </view>
   </view>
@@ -645,6 +616,8 @@ async function cancel(): Promise<void> {
 .onboarding-content { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; width: 100%; max-width: 420px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; }
 .onboarding-content.is-wide { max-width: 560px; }
 .onboarding-hero { display: grid; gap: 12px; padding: calc(16px + var(--ios-top)) 18px 24px; }
+.onboarding-topline > .star-greet { top: 50%; right: 0; transform: translateY(-50%); }
+.onboarding-art { display: flex; justify-content: center; }
 .onboarding-topline { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .onboarding-brand { display: flex; min-width: 0; flex: 1; align-items: center; gap: 10px; color: var(--v2-ink); }
 .onboarding-logo { position: relative; width: 40px; height: 40px; flex: none; }
@@ -652,10 +625,6 @@ async function cancel(): Promise<void> {
 .onboarding-brand-copy { display: flex; flex-flow: row wrap; align-items: center; column-gap: 8px; min-width: 0; }
 .onboarding-brand-name { font-size: 22px; font-weight: 700; line-height: 22px; white-space: nowrap; }
 .onboarding-mark { color: var(--yx-auth-wordmark, #6b45b2); font-size: 11px; font-weight: 500; line-height: 15px; white-space: nowrap; }
-.yx-onboarding .onboarding-more { display: inline-flex; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--yx-auth-glass-border, rgba(255, 255, 255, 0.85)); border-radius: 14px; background: rgba(255, 255, 255, 0.55); box-shadow: 0 4px 12px rgba(89, 53, 184, 0.13); backdrop-filter: blur(var(--yx-auth-blur, 10px)); -webkit-backdrop-filter: blur(var(--yx-auth-blur, 10px)); }
-.yx-onboarding[data-theme="dark"] .onboarding-more { background: var(--yx-auth-glass, rgba(43, 37, 67, 0.88)); }
-.yx-onboarding[data-theme="high-contrast"] .onboarding-more { background: var(--yx-surface-card); box-shadow: none; backdrop-filter: none; }
-.onboarding-account-menu { position: absolute; top: 52px; right: 0; z-index: 4; display: flex; flex-direction: column; align-items: stretch; min-width: 160px; padding: 8px; border: 1px solid var(--yx-auth-glass-border, var(--v2-line)); border-radius: 16px; background: var(--yx-auth-glass, var(--v2-card)); box-shadow: var(--yx-auth-shadow-card, var(--v2-shadow)); }
 .onboarding-progress { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 28px; }
 .onboarding-progress-item { position: relative; display: flex; flex: none; align-items: center; gap: 4px; color: var(--v2-mut); font-size: 12px; line-height: 16px; white-space: nowrap; }
 .onboarding-step-label { white-space: nowrap; }
@@ -745,8 +714,6 @@ async function cancel(): Promise<void> {
 .yx-onboarding[data-theme="high-contrast"] .onboarding-progress-item.is-current .onboarding-step-number { box-shadow: none; }
 .yx-onboarding[data-motion="reduced"] .onboarding-panel,
 .yx-onboarding[data-motion="off"] .onboarding-panel,
-.yx-onboarding[data-motion="reduced"] .onboarding-more,
-.yx-onboarding[data-motion="off"] .onboarding-more,
 .yx-onboarding[data-motion="reduced"] .onboarding-note-card,
 .yx-onboarding[data-motion="off"] .onboarding-note-card,
 .yx-onboarding[data-motion="reduced"] .onboarding-tip,

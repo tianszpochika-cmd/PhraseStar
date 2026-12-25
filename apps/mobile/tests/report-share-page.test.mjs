@@ -117,7 +117,8 @@ test('report-share SFC compiles and all original assets are non-empty with root 
   const style = compileStyle({ source: descriptor.styles[0].content, filename: PAGE, id: 'report-share-page', scoped: true })
   assert.deepEqual(style.errors, [])
   const refs = new Set([...source.matchAll(/\/static\/figma-report-share-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 6, String(refs.size))
+  assert.ok(refs.size >= 4, String(refs.size))
+  for (const name of ['lock', 'alert']) assert.match(source, new RegExp(`<StarArt name="${name}"`), `${name} state has its own drawing`)
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `missing ${ref}`)

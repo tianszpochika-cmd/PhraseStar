@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import AppIcon from '../AppIcon.vue'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import StarBurst from '../StarBurst.vue'
+import StarArt from '../StarArt.vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { B10VerifiedPracticeAssignment } from '@englishflow/contracts'
 import {
   attemptReportId, practiceAnswer, practiceCompletePath, practiceExplanation, practiceOpenPath, readPracticeReview,
@@ -9,12 +11,13 @@ import {
 import { mobileApiClient, MobileApiError } from '../../api/client'
 import { mobileT } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
+import { scrollPage } from '../../platform/touch'
 import { createClientId } from '../../platform/client-id'
 import { useSessionStore } from '../../stores/session'
 
 interface Receipt { status: string; scoreBucket?: string; effectiveQuality?: number }
 const props = defineProps<{ kind: VerifiedPracticeKind; targetId: string; hasNext?: boolean }>()
-const emit = defineEmits<{ saved: [receipt: Receipt]; close: []; next: [] }>()
+const emit = defineEmits<{ saved: [receipt: Receipt]; close: []; next: []; empty: [] }>()
 const session = useSessionStore()
 const assignment = ref<B10VerifiedPracticeAssignment | null>(null)
 const selection = ref('')
@@ -23,6 +26,7 @@ const assessed = ref(false)
 const receipt = ref<Receipt | null>(null)
 const status = ref<'loading' | 'ready' | 'saving' | 'empty' | 'error' | 'saved'>('loading')
 const review = ref<PracticeReview | null>(null)
+const passed = computed(() => review.value ? review.value.correct : receipt.value?.scoreBucket === 'FULL')
 const explaining = ref(false)
 let reportId = ''
 const openKey = createClientId('practice-open')
@@ -45,6 +49,7 @@ async function open(): Promise<void> {
   } catch (error) {
     if (run !== generation) return
     status.value = error instanceof MobileApiError && (error.status === 404 || error.status === 410) ? 'empty' : 'error'
+    if (status.value === 'empty') emit('empty')
   }
 }
 
@@ -101,7 +106,7 @@ watch(() => session.identityRevision, () => {
   status.value = 'loading'
   emit('close')
 })
-onMounted(() => { void open() })
+onMounted(() => { scrollPage({ scrollTop: 0 }); void open() })
 onUnmounted(() => { generation += 1 })
 </script>
 
@@ -112,10 +117,11 @@ onUnmounted(() => { generation += 1 })
       <button type="button" class="verified-practice-close" @click="emit('close')"><AppIcon name="x" :size="18" />{{ copy('close') }}</button>
     </view>
     <text v-if="status === 'loading'" role="status">{{ copy('loading') }}</text>
-    <text v-else-if="status === 'empty'" role="status">{{ copy(kind + 'Empty') }}</text>
+    <view v-else-if="status === 'empty'" class="star-state" role="status"><StarArt name="day" :size="132" live /><text>{{ copy(kind + 'Empty') }}</text></view>
     <view v-else-if="receipt" role="status" :data-practice-result="receipt.status" :data-score-bucket="receipt.scoreBucket">
+      <view v-if="review || receipt.scoreBucket" class="verified-practice-art" :class="passed ? 'is-right' : 'is-wrong'"><StarArt :name="passed ? 'done' : 'review'" :size="112" live /><StarBurst v-if="passed" /></view>
       <text>{{ copy(receipt.status === 'RETRY_REQUIRED' ? 'retryRequired' : kind + 'Done') }}</text>
-      <text v-if="review || receipt.scoreBucket" class="verified-practice-feedback verified-practice-result" :data-correct="review ? review.correct : receipt.scoreBucket === 'FULL'">{{ copy((review ? review.correct : receipt.scoreBucket === 'FULL') ? 'correct' : 'incorrect') }}</text>
+      <text v-if="review || receipt.scoreBucket" class="verified-practice-feedback verified-practice-result" :data-correct="passed">{{ copy(passed ? 'correct' : 'incorrect') }}</text>
       <text v-if="assignment" class="verified-practice-feedback verified-practice-title">{{ assignment.question.stem }}</text>
       <text v-if="explaining" class="verified-practice-feedback">{{ copy('explaining') }}</text>
       <view v-else-if="review" data-practice-review>
@@ -131,10 +137,10 @@ onUnmounted(() => { generation += 1 })
     <view v-else-if="assignment" class="verified-practice-question">
       <template v-if="!assessed">
         <text data-practice-stem>{{ assignment.question.stem }}</text>
-        <button v-for="option in assignment.question.options" :key="option.optionId" type="button"
+        <button v-for="(option, at) in assignment.question.options" :key="option.optionId" type="button"
           class="verified-practice-option" :data-answer-option="option.optionId"
           :aria-pressed="selection === option.optionId" :disabled="status === 'saving' || !!submitted"
-          @click="selection = option.optionId">{{ option.label }}</button>
+          @click="selection = option.optionId"><view class="verified-practice-key" aria-hidden="true">{{ String.fromCharCode(65 + at) }}</view><text>{{ option.label }}</text></button>
       </template>
       <text v-if="status === 'error'" role="alert">{{ copy('writeFailed') }}</text>
       <button type="button" data-submit-practice class="verified-practice-submit"
@@ -157,8 +163,12 @@ onUnmounted(() => { generation += 1 })
 .verified-practice-result[data-correct='true'] { color: var(--v2-ok); }
 .verified-practice-next { width: 100%; margin-top: 12px; }
 .verified-practice-option, .verified-practice-submit, .verified-practice-close { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 5px 12px; font: inherit; color: inherit; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; }
-.verified-practice-option { justify-content: flex-start; text-align: left; }
+.verified-practice-option { justify-content: flex-start; gap: 12px; min-height: 58px; padding: 12px 16px; border: 2px solid transparent; border-radius: 16px; background: var(--ios-fill); text-align: left; }
+.verified-practice-key { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ios-fill); color: var(--ios-accent); font-size: 14px; font-weight: 700; }
+.verified-practice-option[aria-pressed='true'] .verified-practice-key { background: var(--ios-accent-fill); color: var(--ios-on-accent); }
+.verified-practice-art { position: relative; width: 112px; margin: 0 auto 6px; }
 .verified-practice-option::after, .verified-practice-submit::after, .verified-practice-close::after { border: 0; }
-.verified-practice-option[aria-pressed='true'], .verified-practice-submit { border-color: currentColor; font-weight: 700; }
+.verified-practice-option[aria-pressed='true'] { border-color: var(--ios-accent); background: var(--ios-violet-soft); font-weight: 650; }
+.verified-practice-submit { border-color: currentColor; font-weight: 700; }
 .verified-practice-option:focus-visible, .verified-practice-submit:focus-visible, .verified-practice-close:focus-visible { outline: 2px solid currentColor; }
 </style>

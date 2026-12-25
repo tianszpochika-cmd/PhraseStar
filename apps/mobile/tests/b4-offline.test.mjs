@@ -34,8 +34,6 @@ test('MB022 b4-offline delegates closed UI while retaining owner recovery and no
   assert.match(page.template, /page-title-key="closed\.offline\.title"/u)
   assert.match(page.template, /title-key="closed\.offline\.cardTitle"/u)
   assert.match(page.template, /description-key="closed\.offline\.reason"/u)
-  assert.match(page.template, /glow-src="\/static\/figma-closed-169-8610\/c6ebc160-a569-4d54-8b8e-1e8d8c24e667\.svg"/u)
-  assert.match(page.template, /icon-src="\/static\/figma-closed-169-8610\/39d39cfd-9d9f-4a74-87dd-7d2afa230999\.svg"/u)
   assert.match(page.template, /@back="backToLearning"/u)
   assert.match(page.template, /<template #queue>/u)
   assert.match(page.template, /v-if="b4\.queueCount" class="v2-offline-queue"/u)
