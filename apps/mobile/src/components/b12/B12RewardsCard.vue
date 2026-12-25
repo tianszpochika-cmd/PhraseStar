@@ -170,7 +170,7 @@ onMounted(() => { void loadRewards() })
 .b12-meta{display:block;color:var(--v2-mut);font-size:12px;line-height:18px;overflow-wrap:anywhere}
 .b12-link{grid-area:link;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:10px 8px;border:0!important;border-radius:12px;background:transparent!important;color:var(--v2-brand)!important;font:inherit;font-size:14px;font-weight:600;line-height:20px;text-align:center;white-space:normal}
 .b12-button{grid-area:cta;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px 20px;border:1px solid transparent;border-radius:14px;font:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:center;white-space:normal}
-.b12-button--primary{background:var(--v2-brand)!important;color:var(--v2-inverse,#fff)!important;border-color:transparent!important;box-shadow:var(--v2-shadow)}
+.b12-button--primary{background:var(--ios-accent-fill)!important;color:var(--ios-on-accent)!important;border-color:transparent!important;box-shadow:var(--v2-shadow)}
 .b12-button--secondary{border-color:var(--v2-line)!important;background:var(--v2-card)!important;color:var(--v2-brand)!important}
 .b12-button:disabled{opacity:.55;box-shadow:none}
 .b12-link:disabled{opacity:.55}

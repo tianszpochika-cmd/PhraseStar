@@ -4,8 +4,8 @@ import { loginAssets, loginDarkAssets } from '../../theme/figma-r4-assets'
 import { openPublicDocument } from '../../platform/public-documents'
 import { openUniPage } from '../../platform/uni-runtime'
 import { mobileT, useMobileExperience } from '../../platform/experience'
-import { onLoad, onReady } from '@dcloudio/uni-app'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { onHide, onLoad, onReady, onShow } from '@dcloudio/uni-app'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { interpolate } from '@englishflow/i18n'
 import { accountPrivacyCopy, accountPrivacyDate } from '@englishflow/i18n/account-privacy'
 import { authT } from '../../auth/i18n'
@@ -127,6 +127,34 @@ async function initialize(options?: { returnTo?: string; redirect?: string }): P
   }
 }
 
+// Starting without a connection keeps the saved sign-in. Try it again until the server answers,
+// unless the person has begun to type an account.
+const RESUME_DELAYS = [2_000, 5_000, 15_000, 30_000]
+const resuming = ref(false)
+let resumeTimer: ReturnType<typeof setTimeout> | undefined
+let resumeAttempt = 0
+let pageVisible = false
+function scheduleResume(): void {
+  clearTimeout(resumeTimer)
+  if (!pageVisible || !session.resumable || resuming.value || submitting.value || identifier.value || password.value) return
+  resumeTimer = setTimeout(() => { void resumeSession() }, RESUME_DELAYS[Math.min(resumeAttempt, RESUME_DELAYS.length - 1)])
+  resumeAttempt += 1
+}
+async function resumeSession(): Promise<void> {
+  if (resuming.value || submitting.value || !session.resumable) return
+  clearTimeout(resumeTimer)
+  resuming.value = true
+  try {
+    if (await session.resume()) await continueAfterLogin(session.consumeReturnTo())
+  } catch { /* The notice stays and the next try is scheduled. */ } finally { resuming.value = false }
+  scheduleResume()
+}
+watch(() => session.resumable, scheduleResume)
+watch([identifier, password], scheduleResume)
+onShow(() => { pageVisible = true; resumeAttempt = 0; scheduleResume() })
+onHide(() => { pageVisible = false; clearTimeout(resumeTimer) })
+onBeforeUnmount(() => { pageVisible = false; clearTimeout(resumeTimer) })
+
 onLoad((options) => {
   // Set by the settings page after a deletion request. Only a real date is shown.
   const requested = typeof options?.deletion === 'string' ? decodeURIComponent(options.deletion) : ''
@@ -216,13 +244,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view class="yx-page yx-r4-screen v2-login" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
-    <view class="login-fx" aria-hidden="true">
-      <view class="login-fx__mesh"><FigmaAsset :src="assets.mesh" :width="630" :height="615" /></view>
-      <view class="login-fx__blob login-fx__blob--a"><FigmaAsset :src="assets.blobA" :width="320" :height="320" /></view>
-      <view class="login-fx__blob login-fx__blob--b"><FigmaAsset :src="assets.blobB" :width="400" :height="400" /></view>
-      <view class="login-fx__blob login-fx__blob--c"><FigmaAsset :src="assets.blobC" :width="440" :height="440" /></view>
-      <view class="login-fx__particles"><FigmaAsset :src="assets.particles" :width="180" :height="140" /></view>
-    </view>
     <view class="login-column">
     <view class="login-hero">
       <view class="login-copy">
@@ -317,6 +338,10 @@ async function submit(event?: SubmitEvent): Promise<void> {
         </view>
         </view>
         <view class="login-privacy"><FigmaAsset :src="assets.dot" :width="8" :height="8" /><text>{{ mobileT('auth.login.privacyNote') }}</text></view>
+        <view v-if="(session.resumable || resuming) && !error" class="login-resume" data-login-resume role="status">
+          <text class="login-notice">{{ mobileT(resuming ? 'auth.login.resuming' : 'auth.login.resume') }}</text>
+          <button class="login-text-button" tabindex="0" role="button" :disabled="resuming || submitting" :aria-disabled="resuming || submitting" @click="resumeSession">{{ mobileT('auth.login.resumeRetry') }}</button>
+        </view>
         <text v-if="deletionNotice && !error" class="login-notice" role="status">{{ deletionNotice }}</text>
         <text v-if="lastErrorText" :id="error ? 'mobile-login-error' : undefined" class="login-error" :class="{ 'is-cleared': !error }" :role="error ? 'alert' : undefined" :aria-hidden="!error || undefined">{{ error || lastErrorText }}</text>
         <button class="login-submit" tabindex="0" role="button" form-type="submit" :disabled="submitting" :aria-disabled="submitting" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="submit()" @keydown.space.stop.prevent @keyup.space.stop.prevent="submit()">{{ submitting ? authT('login.submitting') : mobileT('auth.login.continueAction') }}</button>
@@ -344,7 +369,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
   max-width: none;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x:clip;
   padding: calc(8px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
   background-color: var(--yx-auth-page-color, var(--yx-surface-page));
   background-image: var(--yx-auth-page-image, none);
@@ -352,16 +377,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   font-family: var(--v2-font);
   line-height: 1.6;
 }
-.login-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.login-fx__mesh { position: absolute; left: -130px; top: -170px; }
-.login-fx__blob { position: absolute; }
-.login-fx__blob--a { right: -80px; top: 12px; }
-.login-fx__blob--b { right: -150px; top: -80px; }
-.login-fx__blob--c { left: -180px; top: -160px; }
-.login-fx__particles { position: absolute; left: 194px; top: 8px; opacity: .9; }
-.v2-login[data-motion="reduced"] .login-fx,
-.v2-login[data-motion="off"] .login-fx,
-.v2-login[data-theme="high-contrast"] .login-fx { display: none; }
 .login-column { position: relative; width: 100%; max-width: 390px; margin: 0 auto; }
 .login-hero, .login-content { position: relative; width: 100%; }
 .login-hero { min-height: 0; padding: 8px 24px 12px; }
@@ -371,6 +386,9 @@ async function submit(event?: SubmitEvent): Promise<void> {
 .login-logo__glow { position: absolute; left: -17px; top: -17px; }
 .login-wordmark { display: flex; min-width: 0; flex-direction: column; }
 .login-wordmark__en { color: var(--yx-auth-wordmark, var(--yx-auth-ink)); font-size: 11px; font-weight: 500; line-height: 16px; }
+.login-resume { display: flex; align-items: center; gap: 8px; }
+.login-resume .login-notice { flex: 1 1 auto; min-width: 0; }
+.login-resume .login-text-button { flex: none; }
 .login-notice { display: block; color: var(--yx-auth-ink, var(--yx-text-primary)); font-size: 13px; line-height: 1.6; }
 .login-title { display: block; margin: 0; color: var(--yx-auth-ink, var(--yx-text-primary)); text-align: left; font-size: 24px; line-height: 40px; font-weight: 700; letter-spacing: .5px; overflow-wrap: anywhere; }
 .login-description { display: block; color: var(--yx-auth-subtitle, var(--yx-text-primary)); text-align: left; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
@@ -418,7 +436,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   .login-brand { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v2-login .login-fx { display: none; }
   .v2-login * { transition: none; animation: none; }
 }
 </style>

@@ -142,7 +142,6 @@ async function logout(): Promise<void> {
 
 <template>
   <view class="yx-page forbidden-page" :style="forbiddenStyle" :data-motion="experienceMotion" :data-theme="theme" :aria-busy="busy">
-    <view class="forbidden-glow" aria-hidden="true"><view class="forbidden-glow-art"><FigmaAsset :src="forbiddenGlow" :width="540" :height="480" /></view></view>
     <view class="forbidden-nav">
       <view class="forbidden-nav-pad" aria-hidden="true" />
       <text class="forbidden-nav-title">{{ mobileT('pages.forbidden.short') }}</text>
@@ -185,8 +184,6 @@ async function logout(): Promise<void> {
 <style scoped>
 .yx-page.forbidden-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: none; min-width: 0; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 0; overflow-x: clip; background-color: var(--yx-forbidden-page, var(--v2-bg)); background-image: var(--yx-forbidden-page-image, none); color: var(--v2-ink); font-family: var(--v2-font); }
 .forbidden-page[data-theme="high-contrast"] { background-color: var(--v2-bg); background-image: none; }
-.forbidden-glow { position: absolute; top: -140px; left: calc(50% - 45px); width: 360px; height: 300px; pointer-events: none; z-index: 0; }
-.forbidden-glow-art { position: absolute; top: -30%; left: -25%; width: 540px; height: 480px; }
 .forbidden-nav, .forbidden-shell { position: relative; z-index: 1; }
 .forbidden-nav { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 52px; padding: env(safe-area-inset-top) 8px 0; }
 .forbidden-nav-pad { width: 44px; height: 44px; flex: none; }
@@ -210,7 +207,7 @@ async function logout(): Promise<void> {
 .forbidden-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; box-sizing: border-box; width: 100%; min-width: 0; padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); background-color: var(--v2-card); box-shadow: var(--yx-forbidden-actions-shadow, none); }
 .forbidden-primary, .forbidden-secondary, .forbidden-text { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; margin: 0; white-space: normal; overflow-wrap: anywhere; }
 .forbidden-primary, .forbidden-secondary { min-height: 48px; padding: 14px 20px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.5; }
-.forbidden-primary { background-color: var(--yx-forbidden-cta, var(--v2-brand)); background-image: var(--yx-forbidden-cta-image, var(--v2-grad)); color: var(--yx-forbidden-on-cta, var(--v2-inverse)); box-shadow: var(--yx-forbidden-cta-shadow, none); }
+.forbidden-primary { background-color: var(--yx-forbidden-cta, var(--v2-brand)); background-image: var(--yx-forbidden-cta-image, var(--v2-grad)); color: var(--yx-forbidden-on-cta, var(--v2-on-grad)); box-shadow: var(--yx-forbidden-cta-shadow, none); }
 .forbidden-secondary { background-color: var(--v2-soft); color: var(--v2-brand); }
 .forbidden-exit { display: flex; justify-content: center; width: 100%; min-width: 0; padding-top: 6px; }
 .forbidden-text { min-height: 44px; min-width: 44px; padding: 12px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--v2-brand); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.5; }
@@ -225,14 +222,8 @@ async function logout(): Promise<void> {
 .forbidden-page[data-theme="high-contrast"] .forbidden-primary { background-image: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .forbidden-page[data-theme="high-contrast"] .forbidden-card { background-color: var(--v2-card); border-color: var(--v2-line); }
 .forbidden-page[data-theme="high-contrast"] .forbidden-primary { background-color: var(--v2-brand); color: var(--v2-inverse); }
-.forbidden-page[data-motion="reduced"] .forbidden-glow,
-.forbidden-page[data-motion="off"] .forbidden-glow,
-.forbidden-page[data-theme="high-contrast"] .forbidden-glow,
 .forbidden-page[data-motion="reduced"] .forbidden-card,
 .forbidden-page[data-motion="off"] .forbidden-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.forbidden-page[data-motion="reduced"] .forbidden-glow,
-.forbidden-page[data-motion="off"] .forbidden-glow,
-.forbidden-page[data-theme="high-contrast"] .forbidden-glow { display: none; }
 .forbidden-page[data-motion="reduced"] .forbidden-primary,
 .forbidden-page[data-motion="off"] .forbidden-primary,
 .forbidden-page[data-theme="high-contrast"] .forbidden-actions { box-shadow: none; }
@@ -242,7 +233,6 @@ async function logout(): Promise<void> {
 }
 @media (max-height: 700px) { .forbidden-gap { height: 24px; } }
 @media (prefers-reduced-motion: reduce) {
-  .forbidden-glow { display: none; }
   .forbidden-card, .forbidden-primary { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 }
 </style>

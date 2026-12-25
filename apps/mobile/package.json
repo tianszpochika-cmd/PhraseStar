@@ -23,7 +23,8 @@
     "@englishflow/contracts": "workspace:*",
     "@englishflow/design-tokens": "workspace:*",
     "@englishflow/i18n": "workspace:*",
-    "@englishflow/performance": "workspace:*"
+    "@englishflow/performance": "workspace:*",
+    "core-js": "3.50.0"
   },
   "devDependencies": {
     "@dcloudio/uni-app": "3.0.0-alpha-1000920260909822",

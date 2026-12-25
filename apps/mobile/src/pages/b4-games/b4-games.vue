@@ -75,15 +75,6 @@ const stateName = computed(() => {
   if (showCatalog.value) return 'catalog'
   return 'empty'
 })
-const glowSrc = computed(() => {
-  if (b4.activeGame) return isPaused.value
-    ? '/static/figma-games-paused-169-5637/a231f701-d20a-4b35-97a8-c84d2a6a3b22.svg'
-    : '/static/figma-games-no-items-169-5811/92031080-c911-4049-9a71-a8b30e2bd73c.svg'
-  if (showSettlement.value) return '/static/figma-games-settlement-169-5726/27d5d44b-e0d7-40e3-b993-f70065b638ba.svg'
-  if (showLoading.value || showFailed.value) return '/static/figma-games-loading-169-5279/f55fe0b7-2f4d-4616-a752-f3d7005a212c.svg'
-  if (showEmpty.value) return '/static/figma-games-empty-169-5475/5a39c062-43c0-4f73-8a34-7d48751de671.svg'
-  return '/static/figma-games-catalog-169-5353/22806d99-c3c8-4573-b60d-dbc4ce94fc5a.svg'
-})
 
 watch(() => b4.lastGameResult, () => { settlementDismissed.value = false }, { flush: 'sync' })
 
@@ -119,7 +110,6 @@ function primaryAction(): void {
 <template>
   <view class="yx-page v2-games-page" :style="experienceStyle" :data-motion="experienceMotion" :class="themeClass">
     <MobilePageHeader page="b4-games" compact :title="mobileT('games.navTitle')" back-icon-src="/static/figma-games-catalog-169-5353/73e64094-9ca5-43cf-bfb9-5229b88801de.svg" :show-settings="false" />
-    <image class="v2-games-glow" :src="glowSrc" mode="scaleToFill" aria-hidden="true" />
 
     <view class="v2-games-body" :data-games-state="stateName">
       <view v-if="showIntro" class="v2-games-intro">
@@ -257,7 +247,7 @@ function primaryAction(): void {
         <text class="v2-games-state__desc">{{ mobileT('games.catalog.emptyDesc') }}</text>
       </view>
 
-      <view v-if="showBottomCta" class="v2-games-cta-wrap">
+      <view v-if="showBottomCta" class="v2-games-cta-wrap ios-bar">
         <button tabindex="0" role="button" class="v2-games-button v2-games-button--primary v2-games-cta" type="button" @click="primaryAction">
           {{ mobileT(b4.activeGame ? (isPaused ? 'games.actions.resume' : 'games.actions.refresh') : showSettlement ? 'games.settlement.backToHall' : showEmpty ? 'games.actions.emptyPractice' : 'games.actions.practice') }}
         </button>
@@ -268,8 +258,7 @@ function primaryAction(): void {
 
 <style scoped lang="scss">
 .v2-games-page{--games-tile-fallback-from:var(--v2-brand2);--games-tile-fallback-to:var(--v2-brand)}
-.v2-games-page.v2-games-page{position:relative;box-sizing:border-box;max-width:100%;min-width:0;overflow-x:hidden;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 45%,var(--v2-card) 100%);font-family:var(--v2-font)}
-.v2-games-glow{position:absolute;top:-140px;right:-300px;display:block;width:540px;height:480px;pointer-events:none;opacity:.85}
+.v2-games-page.v2-games-page{position:relative;box-sizing:border-box;max-width:100%;min-width:0;overflow-x:clip;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 45%,var(--v2-card) 100%);font-family:var(--v2-font)}
 .v2-games-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--v2-space-4);box-sizing:border-box;min-height:calc(100vh - 190px);width:100%;min-width:0;max-width:100%;font-family:var(--v2-font)}
 .v2-games-intro{display:flex;flex-direction:column;gap:var(--v2-space-1);padding-top:var(--v2-space-2)}
 .v2-games-intro__title{display:block;color:var(--v2-ink);font-size:28px;font-weight:700;line-height:36px;overflow-wrap:anywhere}

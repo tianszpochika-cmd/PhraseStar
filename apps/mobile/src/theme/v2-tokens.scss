@@ -51,6 +51,7 @@ page {
   --v2-motion-slow: 320ms;
   --v2-focus: 0 0 0 3px var(--v2-card), 0 0 0 6px var(--v2-brand);
   --v2-grad: linear-gradient(120deg, #49319a, #6c4dbb);
+  --v2-on-grad: #fff;
   --v2-grad-deep: var(--v2-grad);
   --v2-grad-soft: linear-gradient(120deg, var(--v2-soft), var(--v2-surface));
   --v2-r: var(--v2-radius-lg);
@@ -87,6 +88,7 @@ page {
   --v2-shadow: 0 8px 28px #00000026;
   --v2-shadow-pop: 0 18px 60px #00000066;
   --v2-grad: linear-gradient(120deg, #46317d, #6549a1);
+  --v2-on-grad: #f4f1ff;
 }
 
 /* The shared mobile adapter owns high-contrast colors. Bridge the v2 aliases
@@ -120,4 +122,5 @@ page {
   --v2-shadow: none;
   --v2-shadow-pop: none;
   --v2-grad: var(--v2-brand);
+  --v2-on-grad: var(--v2-inverse);
 }

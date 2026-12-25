@@ -310,13 +310,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-r4-screen v2-reset" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
-    <view class="reset-fx" aria-hidden="true">
-      <view class="reset-fx__mesh"><FigmaAsset :src="frameAssets.mesh" :width="630" :height="615" /></view>
-      <view class="reset-fx__blob reset-fx__blob--a"><FigmaAsset :src="frameAssets.blobA" :width="320" :height="320" /></view>
-      <view class="reset-fx__blob reset-fx__blob--b"><FigmaAsset :src="frameAssets.blobB" :width="400" :height="400" /></view>
-      <view class="reset-fx__blob reset-fx__blob--c"><FigmaAsset :src="frameAssets.blobC" :width="440" :height="440" /></view>
-      <view class="reset-fx__particles"><FigmaAsset :src="frameAssets.particles" :width="180" :height="140" /></view>
-    </view>
     <view class="reset-column reset-content">
       <view class="reset-hero">
         <view class="reset-brand">
@@ -390,7 +383,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
   max-width: none;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x:clip;
   padding: calc(8px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
   background-color: var(--yx-auth-page-color, var(--yx-surface-page));
   background-image: var(--yx-auth-page-image, none);
@@ -398,17 +391,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   font-family: var(--v2-font);
   line-height: 1.6;
 }
-.reset-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.reset-fx__mesh { position: absolute; left: -130px; top: -170px; }
-.reset-fx__blob { position: absolute; }
-.reset-fx__blob--a { left: 144px; top: -50px; }
-.reset-fx__blob--b { left: 150px; top: -130px; }
-.reset-fx__blob--c { left: -240px; top: -250px; }
-.reset-fx__particles { position: absolute; left: 194px; top: 40px; opacity: .9; }
-.v2-reset[data-motion="reduced"] .reset-fx,
-.v2-reset[data-motion="off"] .reset-fx,
-.v2-reset[data-theme="dark"] .reset-fx,
-.v2-reset[data-theme="high-contrast"] .reset-fx,
 .v2-reset[data-motion="reduced"] .reset-logo__glow,
 .v2-reset[data-motion="off"] .reset-logo__glow,
 .v2-reset[data-theme="dark"] .reset-logo__glow,
@@ -459,7 +441,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   .reset-brand { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v2-reset .reset-fx, .v2-reset .reset-logo__glow { display: none; }
   .v2-reset * { transition: none; animation: none; }
 }
 </style>

@@ -3,7 +3,8 @@ import { createSSRApp } from 'vue'
 import App from './App.vue'
 import { installMobileKeyboard } from './platform/experience'
 import { installUniPageLifecycle } from './compat/page-lifecycle'
-import './uni.scss'
+import './theme/base.scss'
+import './theme/glass.scss'
 import { mobileI18nAdapter, mobileThemeAdapter, mobileThemeController } from './platform/v2-foundation'
 import { pinia } from './stores/pinia'
 // #ifdef H5
@@ -11,6 +12,7 @@ import { uni as h5Uni } from '@dcloudio/uni-h5'
 // #endif
 // #ifdef APP-PLUS
 import { installNativeSecureStorage } from './platform/native-secure-storage'
+import { appPageThemeMixin } from './platform/app-page-theme'
 // #endif
 
 export function createApp() {
@@ -36,6 +38,9 @@ export function createApp() {
   const app = createSSRApp(App)
   // #ifdef H5
   installUniPageLifecycle(app)
+  // #endif
+  // #ifdef APP-PLUS
+  app.mixin(appPageThemeMixin)
   // #endif
   app.use(pinia)
   app.provide('i18n', mobileI18nAdapter)

@@ -9,6 +9,7 @@ import {useSessionStore} from '../stores/session'
 import {b10UiLocale} from '../platform/b10-foundation'
 import {mobileApiClient} from '../api/client'
 import {openUniPage,getUniRuntime} from '../platform/uni-runtime'
+import AppIcon from './AppIcon.vue'
 const session=useSessionStore()
 const owner=computed(()=>session.verifiedSubject??'')
 const t=computed(()=>journeyText(b10UiLocale.value))
@@ -16,12 +17,14 @@ const ux=computed(()=>revisionText(b10UiLocale.value))
 const readPrefs=(key:string)=>getUniRuntime().getStorageSync(key)
 const read=(path:string)=>mobileApiClient.request<unknown>(path)
 const saved=ref('')
+const bookTitle=ref('')
 const pending=ref(0)
 let mounted=false
 onMounted(()=>{mounted=true;void refresh()})
 onShow(()=>{if(mounted)void refresh()})
 async function refresh(){
   saved.value=''
+  bookTitle.value=''
   pending.value=0
   const person=owner.value
   if(!session.isLearningReady || !person)return
@@ -45,16 +48,21 @@ async function refresh(){
     const done=result.next<0 && result.answered>0
     const position=ux.value.continueAt+(prefs.paragraph+1)+t.value.of
     const label=[...(done?[t.value.complete]:[]),position,result.answered+'/'+m.questions.reading.length].join(' · ')
-    saved.value=m.reading.title+' · '+label
+    bookTitle.value=m.reading.title
+    saved.value=label
     emit('progress',{code:m.reading.code,version:m.reading.version,label})
   } catch { saved.value='' }
 }
-const caption=computed(()=>{
-  if(props.kind==='pending')return ux.value.waiting+' · '+pending.value
-  if(props.kind==='reading')return saved.value||t.value.book
-  if(props.kind==='card')return ux.value.card+' · '+saved.value+' · '+ux.value.free
-  if(props.kind==='recap' || props.kind==='reading-recap')return ux.value.returnRecap
-  return ux.value.extra+' · '+(props.kind==='grammar'?t.value.grammar:t.value.start)
+const LOOK={pending:['refresh','orange'],word:['cards','violet'],card:['eye','pink'],grammar:['pen','blue'],reading:['book','green'],recap:['chart','green'],'reading-recap':['chart','green']} as const
+const row=computed(()=>{
+  switch(props.kind){
+    case 'pending': return {title:ux.value.waiting,note:String(pending.value)}
+    case 'reading': return {title:bookTitle.value||t.value.reading,note:saved.value||t.value.book}
+    case 'card': return {title:ux.value.card+' · '+saved.value,note:ux.value.free}
+    case 'grammar': return {title:t.value.grammar,note:ux.value.extra}
+    case 'word': return {title:t.value.start,note:ux.value.extra}
+    default: return {title:ux.value.returnRecap,note:''}
+  }
 })
 function open(){
   if(!session.isLearningReady || !owner.value)return
@@ -63,11 +71,13 @@ function open(){
 }
 </script>
 <template>
-  <button v-if="session.isLearningReady && (kind!=='pending'||pending>0) && (kind!=='card'||saved)" type="button" tabindex="0" role="button" class="r5-control alt desk-entry" :data-lesson="kind" @click="open">
-    {{ caption }} ↗
+  <button v-if="session.isLearningReady && (kind!=='pending'||pending>0) && (kind!=='card'||saved)" type="button" tabindex="0" role="button" class="ios-row desk-entry" :data-lesson="kind" @click="open">
+    <view class="ios-tile" :class="`ios-tile--${LOOK[kind][1]}`" aria-hidden="true"><AppIcon :name="LOOK[kind][0]" :size="20" /></view>
+    <view class="ios-row__copy"><text class="ios-row__title">{{ row.title }}</text><text v-if="row.note" class="ios-row__desc">{{ row.note }}</text></view>
+    <AppIcon name="chev" :size="18" />
   </button>
 </template>
 <style scoped>
-button.desk-entry { white-space:normal; max-width:100%; box-sizing:border-box; padding:10px 16px; height:auto; margin:8px 0; font-size:15px; font-weight:650; min-height:46px; line-height:1.5; position:relative; border-radius:24px; background:var(--r5-tint); color:var(--r5-accent); }
-button.desk-entry::after { border:none; }
+/* On its own the row is a card. Inside a group it is one line of the list. */
+.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
 </style>

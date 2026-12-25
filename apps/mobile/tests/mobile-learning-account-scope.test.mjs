@@ -442,3 +442,55 @@ test('B1 and B11 reject legacy or mismatched owner caches and retain same-owner 
   assert.equal(JSON.parse(storage.get(B1_KEY)).subject, 'A')
   assert.equal(JSON.parse(storage.get(B11_KEY)).subject, 'A')
 })
+
+test('pull to refresh keeps the page on a dropped connection, swaps on success and clears on 403', async () => {
+  const { session, content, contentApi } = environment()
+  assert.equal(await session.login('A', 'fixture'), true)
+  const answer = (id) => ({ tasks: [{ id }], content: [], contentStatus: 'READY', targetMinutes: 15, completedMinutes: 4 })
+  contentApi.readHome = async () => answer('first')
+  await content.loadHome()
+  const pending = deferred()
+  contentApi.readHome = () => pending.promise
+  const quiet = content.refreshHome()
+  assert.equal(content.homeStatus, 'ready', 'no loading state while the page is readable')
+  assert.equal(content.home.tasks[0].id, 'first')
+  pending.resolve(answer('second'))
+  assert.equal(await quiet, true)
+  assert.equal(content.home.tasks[0].id, 'second')
+  contentApi.readHome = async () => { throw new Error('HTTP 503') }
+  assert.equal(await content.refreshHome(), false)
+  assert.equal(content.homeStatus, 'ready')
+  assert.equal(content.home.tasks[0].id, 'second')
+  contentApi.readHome = async () => { throw Object.assign(new Error('denied'), { status: 403 }) }
+  assert.equal(await content.refreshHome(), true)
+  assert.equal(content.homeStatus, 'forbidden')
+  assert.equal(content.home, null)
+})
+
+test('a quiet refresh that ends after an account switch does not bring the old page back', async () => {
+  const { session, content, contentApi } = environment()
+  assert.equal(await session.login('A', 'fixture'), true)
+  contentApi.readHome = async () => ({ tasks: [{ id: 'A-task' }], content: [], contentStatus: 'READY', targetMinutes: 15, completedMinutes: 4 })
+  await content.loadHome()
+  const late = deferred()
+  contentApi.readHome = () => late.promise
+  const quiet = content.refreshHome()
+  assert.equal(await session.login('B', 'fixture'), true)
+  late.resolve({ tasks: [{ id: 'A-late' }], content: [], contentStatus: 'READY', targetMinutes: 15, completedMinutes: 4 })
+  await quiet
+  assert.equal(content.home, null)
+})
+
+test('the mistake book stays on screen when a quiet refresh fails, and a normal read still reports the failure', async () => {
+  const { session, b10, b10Api } = environment()
+  assert.equal(await session.login('A', 'fixture'), true)
+  b10Api.listMistakeBook = async () => ({ items: [{ mistakeId: 1 }], attemptCount: 1 })
+  await b10.loadMistakes()
+  assert.equal(b10.status, 'ready')
+  b10Api.listMistakeBook = async () => { throw new Error('HTTP 503') }
+  assert.equal(await b10.loadMistakes(true), false)
+  assert.equal(b10.status, 'ready')
+  assert.equal(b10.mistakes.length, 1)
+  await b10.loadMistakes()
+  assert.notEqual(b10.status, 'ready')
+})

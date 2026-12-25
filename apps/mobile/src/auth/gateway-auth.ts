@@ -11,7 +11,7 @@ import {
 import { refreshWithReplay } from '@englishflow/api-client'
 import { MobileApiError, mobileApiClient, mobileIamAuthClient, mobileIamBearerClient } from '../api/client'
 import { safeInternalReturnTo } from '../platform/gateway'
-import { isNativeAppRuntime } from '../platform/uni-runtime'
+import { getUniRuntime, isNativeAppRuntime } from '../platform/uni-runtime'
 
 export type MobileAdultGateStatus = 'UNKNOWN' | 'REQUIRED' | 'PASSED' | 'REJECTED'
 export type MobileAdultLearningAccess = NonNullable<B8AdultGateResponse['learningAccess']> | 'UNKNOWN'
@@ -158,6 +158,21 @@ function authIdempotencyKey(prefix: string): string {
   return `${prefix}-${Date.now()}-${loginSequence}`
 }
 
+/** IAM refuses a native device that does not name its credential transport (ADR-0013). Browsers keep the cookie default. */
+function authHeaders(idempotencyKey: string): Record<string, string> {
+  return {
+    'Idempotency-Key': idempotencyKey,
+    ...(isNativeAppRuntime() ? { 'X-Auth-Transport': 'NATIVE_SECURE_STORAGE' } : {}),
+  }
+}
+
+/** Holds the refresh idempotency key only. Tokens never go to ordinary storage. */
+const nativeRefreshAttempts = {
+  getItem(key: string): string | null { const value = getUniRuntime().getStorageSync(key); return typeof value === 'string' && value ? value : null },
+  setItem(key: string, value: string): void { getUniRuntime().setStorageSync(key, value) },
+  removeItem(key: string): void { getUniRuntime().removeStorageSync(key) },
+}
+
 function sessionLifecycleClient() {
   return isNativeAppRuntime() ? mobileApiClient : mobileIamBearerClient
 }
@@ -168,7 +183,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       return parseTokenPair(await mobileIamAuthClient.request('/auth/login', {
         method: 'POST',
         data: input,
-        header: { 'Idempotency-Key': authIdempotencyKey('login') },
+        header: authHeaders(authIdempotencyKey('login')),
         skipAuthRetry: true,
       }))
     },
@@ -178,7 +193,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       const send = () => mobileIamAuthClient.request('/auth/register', {
         method: 'POST',
         data: input,
-        header: { 'Idempotency-Key': key },
+        header: authHeaders(key),
         skipAuthRetry: true,
       })
       const raw = await send().catch(error => {
@@ -191,7 +206,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       await mobileIamAuthClient.request('/auth/password-reset/request', {
         method: 'POST',
         data: input,
-        header: { 'Idempotency-Key': authIdempotencyKey('pwd-request') },
+        header: authHeaders(authIdempotencyKey('pwd-request')),
         skipAuthRetry: true,
       })
       return { accepted: true }
@@ -200,7 +215,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       await mobileIamAuthClient.request('/auth/password-reset/confirm', {
         method: 'POST',
         data: input,
-        header: { 'Idempotency-Key': authIdempotencyKey('pwd-confirm') },
+        header: authHeaders(authIdempotencyKey('pwd-confirm')),
         skipAuthRetry: true,
       })
     },
@@ -218,10 +233,10 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       return parseTokenPair(await refreshWithReplay((key) => mobileIamAuthClient.request('/auth/token/refresh', {
         method: 'POST',
         data,
-        header: { 'Idempotency-Key': key },
+        header: authHeaders(key),
         skipAuthRetry: true,
         authBootstrap: 'refresh',
-      }), { newKey: () => authIdempotencyKey('refresh'), statusOf: (error) => error instanceof MobileApiError ? error.status : 0 }))
+      }), { newKey: () => authIdempotencyKey('refresh'), statusOf: (error) => error instanceof MobileApiError ? error.status : 0, ...(isNativeAppRuntime() ? { store: nativeRefreshAttempts } : {}) }))
     },
     async getPermissions() {
       try {
@@ -244,7 +259,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       await sessionLifecycleClient().request('/auth/logout', {
         method: 'POST',
         data: input ?? {},
-        header: { 'Idempotency-Key': authIdempotencyKey('logout') },
+        header: authHeaders(authIdempotencyKey('logout')),
         skipAuthRetry: true,
         authBootstrap: 'logout',
       })
@@ -253,7 +268,7 @@ export function createGatewayMobileAuthAdapter(): MobileAuthAdapter {
       await sessionLifecycleClient().request(`/auth/sessions/${encodeURIComponent(sessionId)}/revoke`, {
         method: 'POST',
         data: {},
-        header: { 'Idempotency-Key': authIdempotencyKey('revoke') },
+        header: authHeaders(authIdempotencyKey('revoke')),
         skipAuthRetry: true,
         authBootstrap: 'revoke',
       })

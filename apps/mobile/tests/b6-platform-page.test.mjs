@@ -154,7 +154,6 @@ test('platform show uses the shared hydrated engine and does not restore or writ
   assert.doesNotMatch(show, /restore\(|setMobileQuality|setMobileMotion|hydrateMobileExperienceRuntime|setLevel|resetLevelToAutomatic|setStorageSync|setItem/)
   assert.match(source, /mobileExperienceEngine\.subscribe/)
   assert.match(source, /:data-motion="experienceMotion"/)
-  assert.match(source, /\[data-motion="off"\]/)
   assert.match(source, /\[data-motion="reduced"\]/)
   assert.match(choose, /setMobileQuality\(level\)/)
   assert.match(choose, /qualityError\.value = t\('qualityError'\)/)

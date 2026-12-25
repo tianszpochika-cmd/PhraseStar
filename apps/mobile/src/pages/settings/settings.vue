@@ -58,10 +58,7 @@ let previousFocus: HTMLElement | null = null
 let withdrawFocusGeneration = 0
 let profileNavGeneration = 0
 
-const iconGlow = '/static/figma-settings-169-10755/imgGlow.svg'
 const iconBack = '/static/figma-settings-169-10755/imgIconChevL.svg'
-const iconTrackOff = '/static/figma-settings-169-10755/imgTrackOff.svg'
-const iconTrackOn = '/static/figma-settings-169-10852/imgTrackOn.svg'
 const iconDot = '/static/figma-settings-169-11760/imgDot.svg'
 const iconDot1 = '/static/figma-settings-169-11760/imgDot1.svg'
 const iconDot2 = '/static/figma-settings-169-11760/imgDot2.svg'
@@ -84,6 +81,14 @@ const preferenceDraftDirty = ref(initialPreferenceScope.pendingSync)
 const saving = ref(false)
 const saved = ref(false)
 const saveError = ref('')
+/** The save bar comes up only when there is something to save, and stays a moment to confirm it. */
+const savedFlash = ref(false)
+let savedTimer: ReturnType<typeof setTimeout> | undefined
+watch(saved, (done) => {
+  clearTimeout(savedTimer)
+  savedFlash.value = done
+  if (done) savedTimer = setTimeout(() => { savedFlash.value = false }, 2200)
+})
 const localeSaving = ref(false)
 const localeSaved = ref(false)
 const localeError = ref('')
@@ -181,6 +186,7 @@ const quotaLabel = computed(() => store.account.quota && store.account.quota > 0
   ? settingsT('learning.minutes', { count: mobileI18n.formatNumber(store.account.quota) })
   : settingsT('learning.notSet'))
 const accountLoading = computed(() => store.accountStatus === 'idle' || store.accountStatus === 'loading')
+const saveBarOpen = computed(() => preferenceDraftDirty.value || saving.value || Boolean(saveError.value) || savedFlash.value)
 const accountError = computed(() => !accountLoading.value && store.accountStatus !== 'ready' && !saveError.value && !localeError.value)
 const LOCALE_KEYS: Record<string, string> = { 'zh-CN': 'language.localeZhCN', 'en-US': 'language.localeEnUS', 'en-GB': 'language.localeEnGB', 'de-DE': 'language.localeDeDE', 'fr-FR': 'language.localeFrFR', 'es-ES': 'language.localeEsES' }
 function localeName(code: string): string { return settingsT(LOCALE_KEYS[code] || 'language.localeUnknown') }
@@ -663,7 +669,6 @@ async function selectContentLocale(index: number): Promise<void> {
     :data-resolved-theme="resolvedTheme"
     :data-settings-state="accountError ? 'error' : accountLoading || !preferencesReady ? 'loading' : saved ? 'saved' : preferenceDraftDirty ? 'changed' : 'ready'"
   >
-    <view class="settings-glow-wrap" aria-hidden="true"><image class="settings-glow" :src="iconGlow" mode="aspectFit" /></view>
 
     <view class="settings-canvas">
       <MobilePageHeader page="settings" compact :title="mobileT('settings')" :show-settings="false" :back-icon-src="iconBack" />
@@ -689,7 +694,7 @@ async function selectContentLocale(index: number): Promise<void> {
             <text class="sp-caption">{{ settingsT('appearance.previewHint') }}</text>
           </view>
           <text class="sp-label">{{ settingsT('appearance.theme') }}</text>
-          <view class="sp-segments sp-segments--theme">
+          <view class="sp-segments sp-segments--theme ios-segments">
             <button
               v-for="option in themeOptions"
               :key="option.value"
@@ -709,7 +714,7 @@ async function selectContentLocale(index: number): Promise<void> {
           </view>
 
           <text class="sp-label">{{ settingsT('appearance.motion') }}</text>
-          <view class="sp-segments">
+          <view class="sp-segments ios-segments">
             <button
               v-for="option in motionOptions"
               :key="option.value"
@@ -730,7 +735,7 @@ async function selectContentLocale(index: number): Promise<void> {
               <text class="sp-toggle-title">{{ settingsT('appearance.highContrast') }}</text>
               <text class="sp-caption">{{ highContrast ? settingsT('appearance.highContrastOn') : settingsT('appearance.highContrastOff') }}</text>
             </view>
-            <image class="sp-track" :src="highContrast ? iconTrackOn : iconTrackOff" mode="aspectFit" aria-hidden="true" />
+            <view class="ios-switch" :class="{ 'is-on': highContrast }" aria-hidden="true"></view>
           </button>
 
           <view class="sp-restore">
@@ -744,14 +749,14 @@ async function selectContentLocale(index: number): Promise<void> {
             <text class="sp-title" role="heading" aria-level="2">{{ settingsT('quality.title') }}</text>
             <text class="sp-caption">{{ settingsT('common.localOnly') }}</text>
           </view>
-          <view class="sp-chips">
+          <view class="sp-segments ios-segments">
             <button
               v-for="option in qualityOptions"
               :key="option.value"
               tabindex="0"
               role="button"
               type="button"
-              class="sp-chip"
+              class="sp-segment"
               :class="{ 'is-selected': qualityLevel === option.value }"
               :aria-pressed="qualityLevel === option.value"
               @click="setMobileQuality(option.value)"
@@ -821,8 +826,9 @@ async function selectContentLocale(index: number): Promise<void> {
                 <text class="sp-row-title">{{ notificationLabel(setting.category) }}</text>
                 <text v-if="setting.unsupportedCadence" class="sp-note">{{ settingsT('notifications.unsupported') }}</text>
               </view>
-              <button tabindex="0" role="button" type="button" class="sp-mini" :aria-pressed="setting.enabled" :disabled="Boolean(notificationBusy)" @click="toggleNotification(setting)">
-                {{ notificationBusy === setting.category ? settingsT('common.saving') : setting.enabled ? settingsT('notifications.disable') : settingsT('notifications.enable') }}
+              <text v-if="notificationBusy === setting.category" class="sp-note" role="status">{{ settingsT('common.saving') }}</text>
+              <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-label="notificationLabel(setting.category)" :aria-checked="setting.enabled" :disabled="Boolean(notificationBusy)" @click="toggleNotification(setting)">
+                <view class="ios-switch" :class="{ 'is-on': setting.enabled }" aria-hidden="true"></view>
               </button>
             </view>
 
@@ -833,7 +839,7 @@ async function selectContentLocale(index: number): Promise<void> {
                   <text class="sp-note">{{ settingsT('notifications.dndOnlyInApp') }}</text>
                 </view>
                 <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)">
-                  <image class="sp-track" :src="notificationDndEnabled ? iconTrackOn : iconTrackOff" mode="aspectFit" aria-hidden="true" />
+                  <view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view>
                 </button>
               </view>
               <view v-if="notificationDndConflict" class="sp-inline-hint" role="status">
@@ -901,7 +907,7 @@ async function selectContentLocale(index: number): Promise<void> {
       </view>
     </view>
 
-    <view v-if="!session.deletionPending" class="settings-action-bar" role="region" :aria-label="settingsT('appearance.saveScope')">
+    <view v-if="!session.deletionPending && saveBarOpen" class="settings-action-bar ios-bar" role="region" :aria-label="settingsT('appearance.saveScope')">
       <view class="settings-action-inner">
         <view class="sp-action-copy" role="status" aria-live="polite">
           <text class="sp-action-title">{{ saving ? settingsT('appearance.savingTitle') : saved ? settingsT('appearance.saved') : saveError ? settingsT('appearance.saveFailed') : settingsT('appearance.saveScope') }}</text>
@@ -915,7 +921,7 @@ async function selectContentLocale(index: number): Promise<void> {
 
     <view v-if="withdrawConfirming" class="sp-overlay">
       <view class="sp-scrim" aria-hidden="true" @click="cancelWithdraw"></view>
-      <view ref="withdrawDialogRef" class="sp-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-withdraw-title" aria-describedby="settings-withdraw-text">
+      <view ref="withdrawDialogRef" class="sp-dialog ios-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-withdraw-title" aria-describedby="settings-withdraw-text">
         <text id="settings-withdraw-title" class="sp-dialog-title" role="heading" aria-level="2">{{ settingsT('privacy.revokeConfirmTitle') }}</text>
         <text id="settings-withdraw-text" class="sp-dialog-text">{{ settingsT('privacy.revokeSummary') }}</text>
         <text v-if="withdrawNotice && !withdrawSucceeded" class="sp-error" role="alert">{{ withdrawNotice }}</text>
@@ -964,7 +970,7 @@ async function selectContentLocale(index: number): Promise<void> {
 .v2-settings-fb{box-sizing:border-box;display:block;min-width:0;max-width:100%;margin-top:var(--v2-space-4);padding:var(--v2-space-3) var(--v2-space-4);border-radius:var(--v2-radius-md);background:var(--v2-surface);color:var(--v2-mut);font-family:var(--v2-font);font-size:var(--v2-text-sm);line-height:1.7;overflow-wrap:anywhere}
 .v2-settings-ok{background:var(--v2-ok-soft);color:var(--v2-ok)}
 .v2-settings-err{background:var(--v2-bad-soft);color:var(--v2-bad)}
-.v2-settings-submit{width:100%;border-color:transparent;background:var(--v2-brand);color:var(--v2-inverse);font-weight:700}
+.v2-settings-submit{width:100%;border-color:transparent;background:var(--ios-accent-fill);color:var(--ios-on-accent);font-weight:700}
 .v2-settings-submit:hover{border-color:var(--v2-brand)}
 .v2-settings-quiet{box-sizing:border-box;display:grid;gap:var(--v2-space-2);min-width:0;max-width:100%;margin-top:var(--v2-space-2);padding-top:var(--v2-space-2);border-top:1px solid var(--v2-line);font-family:var(--v2-font)}
 .v2-settings-quiet>*{min-width:0;max-width:100%}
@@ -989,24 +995,18 @@ async function selectContentLocale(index: number): Promise<void> {
   overflow-wrap: anywhere;
 }
 #settings-shell * { box-sizing: border-box; }
-#settings-shell :deep(.mobile-back) { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 0; background: transparent; color: var(--yx-text-secondary); font-size: 13px; }
-#settings-shell :deep(.mobile-back--icon) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; flex: 0 0 44px; }
 #settings-shell :deep(.mobile-back):focus .mobile-back-icon, #settings-shell :deep(.mobile-back--icon):focus .mobile-back-icon { outline: 2px solid var(--v2-focus) !important; outline-offset: 2px; border-radius: 50%; filter: drop-shadow(0 0 2px var(--v2-focus)); }
 #settings-shell :deep(.mobile-back):focus, #settings-shell :deep(.mobile-back--icon):focus { background: var(--v2-soft) !important; }
 #settings-shell :deep(.mobile-back)::after, #settings-shell :deep(.mobile-back--icon)::after { border: 0 !important; background: transparent !important; }
 #settings-shell :deep(.mobile-back):focus, #settings-shell :deep(.mobile-back--icon):focus, #settings-shell :deep(.mobile-back):focus-visible, #settings-shell :deep(.mobile-back--icon):focus-visible, #settings-shell :deep(.mobile-back):focus-within, #settings-shell :deep(.mobile-back--icon):focus-within { outline: 2px solid var(--v2-focus) !important; outline-offset: 2px; box-shadow: 0 0 0 2px var(--v2-focus) !important; border: 2px solid var(--v2-focus) !important; border-radius: 50%; }
 #settings-shell :deep(.mobile-back-icon) { display: block; width: 22px; height: 22px; }
-.settings-glow-wrap { position: absolute; top: -140px; right: -120px; z-index: 0; width: 360px; height: 300px; overflow: visible; pointer-events: none; }
-.settings-glow { position: absolute; top: -90px; left: -90px; width: 540px; height: 480px; max-width: none; }
-#settings-shell[data-resolved-theme="dark"] .settings-glow { opacity: .24; }
-#settings-shell[data-resolved-theme="high-contrast"] .settings-glow-wrap { display: none; }
 .settings-canvas {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: calc(18px + env(safe-area-inset-top)) clamp(16px, 6vw, 24px) calc(200px + env(safe-area-inset-bottom));
+  padding: calc(8px + env(safe-area-inset-top)) 18px calc(130px + env(safe-area-inset-bottom));
 }
 .settings-content { display: grid; gap: 16px; min-width: 0; }
 .sp-card {
@@ -1031,29 +1031,24 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-note { display: block; color: var(--v2-mut); font-size: 12px; line-height: 1.6; }
 .sp-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-width: 0; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--v2-line); }
 .sp-row:first-of-type { border-top: 0; }
-.sp-row-label { color: var(--v2-mut); font-size: 13px; line-height: 1.5; }
-.sp-row-value { color: var(--v2-ink); font-size: 13px; line-height: 1.5; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
-.sp-row-title { display: block; color: var(--v2-ink); font-size: 13px; line-height: 1.5; font-weight: 600; }
-.sp-segments { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; padding: 4px; border-radius: 16px; background: var(--v2-soft); }
-.sp-segment { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-width: max-content; max-width: 100%; min-height: 44px; padding: 8px 6px; border: 1px solid transparent; border-radius: 12px; color: var(--v2-mut); background: transparent; font: inherit; font-size: 13px; line-height: 1.5; text-align: center; }
-.sp-segment.is-selected { border-color: var(--v2-card); background: var(--v2-card); color: var(--v2-brand); box-shadow: var(--yx-settings-segment-shadow, none); font-weight: 600; }
+.sp-row-label { color: var(--v2-ink); font-size: 16px; line-height: 1.5; }
+.sp-row-value { color: var(--v2-mut); font-size: 16px; line-height: 1.5; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.sp-row-title { display: block; color: var(--v2-ink); font-size: 16px; line-height: 1.5; font-weight: 600; }
+.sp-segments { display: flex; min-width: 0; }
+.sp-segment { display: flex; flex: 1 1 0; align-items: center; justify-content: center; min-width: 0; padding: 6px 4px; line-height: 1.35; text-align: center; }
 .sp-segment-desc, .sp-segment-state { display: none; }
 .sp-segment-title { display: block; }
 .sp-toggle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--v2-line); color: var(--v2-ink); background: transparent; font: inherit; text-align: left; }
 .sp-toggle--compact { width: auto; border-top: 0; padding: 0; }
 .sp-toggle-copy { display: grid; gap: 2px; min-width: 0; }
-.sp-toggle-title { display: block; color: var(--v2-ink); font-size: 13px; line-height: 1.5; font-weight: 600; }
-.sp-track { display: block; flex: none; width: 52px; height: 32px; max-width: none; }
+.sp-toggle-title { display: block; color: var(--v2-ink); font-size: 16px; line-height: 1.5; font-weight: 600; }
 .sp-restore { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 2px; }
-.sp-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.sp-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--v2-line); border-radius: 22px; color: var(--v2-ink); background: var(--v2-card); font: inherit; font-size: 13px; line-height: 1.5; }
-.sp-chip.is-selected { border-color: var(--v2-brand); background: var(--v2-brand); color: var(--v2-inverse); font-weight: 600; }
-.sp-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--v2-line); color: var(--v2-brand); font-size: 13px; line-height: 1.5; text-decoration: none; }
-#settings-shell .sp-link :deep(.navigator-wrap) { display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; gap: 10px; width: 100% !important; min-width: 0; color: inherit; text-decoration: none; }
+.sp-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--v2-line); color: var(--v2-brand); font-size: 16px; line-height: 1.5; text-decoration: none; }
+#settings-shell .sp-link :deep(.navigator-wrap:not(:empty)) { display: flex !important; flex-wrap: nowrap !important; align-items: center; justify-content: space-between; gap: 10px; width: 100% !important; min-width: 0; color: inherit; text-decoration: none; }
 #settings-shell .sp-link :deep(.navigator-wrap uni-text) { flex: 1 1 auto; min-width: 0; }
 .sp-link text { min-width: 0; overflow-wrap: anywhere; flex: 1 1 auto; }
 .sp-link-icon { display: block; flex: 0 0 20px; width: 20px; height: 20px; }
-.sp-picker { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-brand); background: var(--v2-card); font-size: 13px; line-height: 1.5; }
+.sp-picker { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; color: var(--v2-brand); background: var(--ios-fill); font-size: 15px; line-height: 1.5; }
 .sp-status { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border: 1px solid var(--yx-profile-glass-border, var(--v2-line)); border-radius: 18px; background: var(--yx-profile-glass, var(--v2-card)); color: var(--v2-mut); font-size: 13px; line-height: 1.5; }
 .sp-status--bad { border-color: var(--v2-bad); background: var(--v2-bad-soft); color: var(--v2-bad); }
 .sp-status-icon { display: block; flex: none; width: 17px; height: 17px; margin-top: 2px; }
@@ -1064,7 +1059,6 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-text-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border: 0; color: var(--v2-brand); background: transparent; font: inherit; font-size: 13px; line-height: 1.5; font-weight: 600; }
 .sp-notification-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-width: 0; padding: 8px 0; border-top: 1px solid var(--v2-line); }
 .sp-notification-copy { display: grid; flex: 1 1 150px; gap: 2px; min-width: 0; }
-.sp-mini { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-brand); background: var(--v2-card); font: inherit; font-size: 13px; line-height: 1.5; }
 .sp-quiet { display: grid; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--v2-line); }
 .sp-secondary { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--v2-line); border-radius: 12px; color: var(--v2-brand); background: var(--v2-card); font: inherit; font-size: 13px; line-height: 1.5; font-weight: 600; }
 .sp-inline-status { display: grid; gap: 4px; padding: 8px 0; }
@@ -1085,18 +1079,18 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-dot { display: block; flex: none; width: 8px; height: 8px; margin-top: 6px; }
 .sp-dot-copy { display: grid; gap: 2px; min-width: 0; }
 .sp-danger-outline { display: inline-flex; align-items: center; justify-content: center; justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--v2-bad); border-radius: 14px; color: var(--v2-bad); background: transparent; font: inherit; font-size: 14px; line-height: 1.5; font-weight: 600; }
-.sp-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 14px; background: var(--v2-brand); color: var(--v2-inverse); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
+.sp-primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 14px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
 .settings-action-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; padding: 10px 24px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line); background: var(--v2-card); box-shadow: var(--yx-settings-bottom-bar-shadow, var(--yx-profile-card-shadow, none)); }
 .settings-action-inner { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; max-width: 760px; margin: 0 auto; }
 .sp-action-copy { display: grid; flex: 0 0 auto; gap: 2px; min-width: 0; }
 .sp-action-title { display: block; color: var(--v2-ink); font-size: 13px; line-height: 1.5; font-weight: 600; }
 .sp-action-detail { display: block; color: var(--v2-mut); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
-.sp-save { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid transparent; border-radius: 14px; background: var(--v2-brand); color: var(--v2-inverse); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
+.sp-save { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 18px; border: 1px solid transparent; border-radius: 14px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; line-height: 1.5; font-weight: 700; }
 .sp-save[disabled] { opacity: .72; background: var(--v2-soft); color: var(--v2-mut); border-color: var(--v2-line); box-shadow: none; }
-.sp-save.is-busy[disabled] { opacity: .72; background: var(--v2-brand); color: var(--v2-inverse); border-color: transparent; }
+.sp-save.is-busy[disabled] { opacity: .72; background:var(--ios-accent-fill); color:var(--ios-on-accent); border-color: transparent; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-save[disabled] { opacity: 1; background: var(--v2-card); color: var(--v2-mut); border: 2px solid var(--v2-line); }
 .sp-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 24px; }
-.sp-scrim { position: absolute; inset: 0; background: var(--yx-profile-scrim, var(--v2-side)); opacity: var(--yx-profile-scrim-opacity, .45); }
+.sp-scrim { position: absolute; inset: 0; background: var(--ios-scrim); }
 .sp-dialog { position: relative; z-index: 1; display: grid; gap: 10px; width: 100%; max-width: 342px; padding: 24px 24px 16px; border: 1px solid var(--yx-profile-glass-border, var(--v2-line)); border-radius: 28px; background: var(--v2-card); box-shadow: var(--yx-profile-card-shadow, none); text-align: center; }
 .sp-dialog-title { display: block; color: var(--v2-ink); font-size: 20px; line-height: 1.4; font-weight: 700; text-align: center; }
 .sp-dialog-text { display: block; color: var(--v2-mut); font-size: 15px; line-height: 1.5; text-align: center; }
@@ -1104,14 +1098,13 @@ async function selectContentLocale(index: number): Promise<void> {
 .sp-cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 10px 8px; border: 0; color: var(--v2-brand); background: transparent; font: inherit; font-size: 14px; line-height: 1.5; font-weight: 500; text-align: center; }
 #settings-shell .settings-content button, #settings-shell .settings-action-bar button, #settings-shell .sp-dialog button { margin: 0; font-family: var(--v2-font); white-space: normal; }
 #settings-shell .settings-content button::after, #settings-shell .settings-action-bar button::after, #settings-shell .sp-dialog button::after { border: 0; }
-#settings-shell .sp-segment:focus-visible, #settings-shell .sp-chip:focus-visible, #settings-shell .sp-mini:focus-visible, #settings-shell .sp-secondary:focus-visible, #settings-shell .sp-text-btn:focus-visible, #settings-shell .sp-toggle:focus-visible, #settings-shell .sp-save:focus-visible, #settings-shell .sp-primary:focus-visible, #settings-shell .sp-danger-outline:focus-visible, #settings-shell .sp-danger:focus-visible, #settings-shell .sp-cancel:focus-visible { outline: none; box-shadow: var(--v2-focus); }
+#settings-shell .sp-segment:focus-visible, #settings-shell .sp-secondary:focus-visible, #settings-shell .sp-text-btn:focus-visible, #settings-shell .sp-toggle:focus-visible, #settings-shell .sp-save:focus-visible, #settings-shell .sp-primary:focus-visible, #settings-shell .sp-danger-outline:focus-visible, #settings-shell .sp-danger:focus-visible, #settings-shell .sp-cancel:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 #settings-shell .sp-button-disabled, #settings-shell button:disabled { cursor: default; }
 #settings-shell[data-resolved-theme="high-contrast"] { background-color: var(--yx-settings-accessible-page, var(--v2-bg)); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-card { border-width: 2px; border-color: var(--yx-settings-accessible-border, var(--v2-line)); background: var(--yx-settings-accessible-surface, var(--v2-card)); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-caption, #settings-shell[data-resolved-theme="high-contrast"] .sp-note, #settings-shell[data-resolved-theme="high-contrast"] .sp-label, #settings-shell[data-resolved-theme="high-contrast"] .sp-row-label { color: var(--yx-settings-accessible-muted, var(--v2-mut)); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segment { border-color: var(--v2-line); }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-segment.is-selected { border: 2px solid var(--v2-brand); box-shadow: none; }
-#settings-shell[data-resolved-theme="high-contrast"] .sp-chip.is-selected { border-width: 2px; }
 #settings-shell[data-resolved-theme="high-contrast"] .settings-action-bar { border-top-width: 2px; box-shadow: none; }
 #settings-shell[data-resolved-theme="high-contrast"] .sp-status { border-width: 2px; }
 @media (max-width: 359px) {

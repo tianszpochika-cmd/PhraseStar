@@ -3,6 +3,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import type { B8Device } from '@englishflow/contracts'
+import PageGestures from '../../components/PageGestures.vue'
+import AppIcon from '../../components/AppIcon.vue'
+import SwipeRow from '../../components/SwipeRow.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { listMobileDevices, kickoutMobileDevice } from '../../api/devices'
@@ -32,12 +35,6 @@ const A = {
   dot: '/static/figma-devices-358-6788/2f1b5590-3fa8-4989-97d2-3eda52ec02c5.svg', // imgDot
   dotAlt: '/static/figma-devices-358-6788/61861281-89ce-4d9e-acf5-977f99d3469d.svg', // imgDot1
   dotGreen: '/static/figma-devices-169-12665/41e10610-dc91-443c-9f8f-95ff6e9fc90e.svg', // imgDot2
-  glowLoading: '/static/figma-devices-169-12516/b6bfd7b4-2930-47e9-9c10-d6436bf1183b.svg', // imgGlow
-  glowError: '/static/figma-devices-169-12591/534f02db-03d7-4e6e-8943-bb00232b0a0e.svg', // imgGlow
-  glowEmpty: '/static/figma-devices-169-12665/7b3dab5f-9add-492c-992a-8a40dbda523e.svg', // imgGlow
-  glowReady: '/static/figma-devices-358-6788/1c011da0-ff9e-4bc0-bb25-789d6d65bac1.svg', // imgGlow
-  glowPending: '/static/figma-devices-358-7072/971065fe-5bba-491b-8346-ebb1813d2286.svg', // imgGlow
-  glowRevoked: '/static/figma-devices-358-7264/31e8a0bc-621e-4e0f-8e8d-fc02fa9959f8.svg', // imgGlow
 } as const
 
 type LoadState = 'loading' | 'ready' | 'empty' | 'error'
@@ -93,14 +90,6 @@ const noIdentity = computed(() => !session.deviceId)
 const busy = computed(() => busyAction.value !== null)
 const dialogBusy = computed(() => (confirmBulk.value ? busyAction.value === 'others' : Boolean(confirmTarget.value && busyAction.value === confirmTarget.value?.deviceId)))
 
-const glowSrc = computed(() => {
-  if (status.value === 'loading') return A.glowLoading
-  if (status.value === 'error') return A.glowError
-  if (status.value === 'empty') return A.glowEmpty
-  if (outcome.value?.kind === 'revoked' || outcome.value?.kind === 'bulk-revoked') return A.glowRevoked
-  if (outcome.value) return A.glowPending
-  return A.glowReady
-})
 
 const notice = computed(() => {
   const value = outcome.value
@@ -140,17 +129,6 @@ function deviceTypeLabel(type: string): string {
 
 function deviceName(device: B8Device): string { return deviceTypeLabel(device.deviceType) }
 
-function deviceIcon(device: B8Device): string {
-  switch (device.deviceType.toUpperCase()) {
-    case 'IOS': return A.phone
-    case 'ANDROID':
-    case 'H5': return A.phoneAlt
-    case 'WEB':
-    case 'WEB_COOKIE': return A.monitor
-    default: return A.phoneAlt
-  }
-}
-
 function shortDeviceId(deviceId: string): string {
   return deviceId.length > 10 ? `…${deviceId.slice(-8)}` : deviceId
 }
@@ -175,6 +153,15 @@ function rowTag(device: B8Device): { label: string; tone: string } | null {
 function showExit(device: B8Device): boolean {
   return !noIdentity.value && !isCurrentMobileDevice(device, session.deviceId) && !pendingIds.value.includes(device.deviceId) && canRevokeMobileDevice(device, session.deviceId)
 }
+
+/** Signed-out devices are history, so they stay folded below the ones still in use. */
+const showEnded = ref(false)
+const isEnded = (device: B8Device) => device.status === 'REVOKED' && !isCurrentMobileDevice(device, session.deviceId) && !pendingIds.value.includes(device.deviceId)
+const endedCount = computed(() => devices.value.filter(isEnded).length)
+const listedDevices = computed(() => {
+  const active = devices.value.filter((device) => !isEnded(device))
+  return showEnded.value ? [...active, ...devices.value.filter(isEnded)] : active
+})
 
 function errorText(error: unknown): { kind: ErrorKind; message: string } {
   const code = typeof (error as { status?: unknown })?.status === 'number' ? (error as { status: number }).status : 0
@@ -525,9 +512,7 @@ onHide(() => {
     :data-resolved-theme="resolvedTheme"
     :data-devices-state="status"
   >
-    <view class="dev-glow" aria-hidden="true">
-      <image class="dev-glow-image" :src="glowSrc" mode="scaleToFill" />
-    </view>
+    <PageGestures :paused="confirmOpen" :refresh="() => busy ? undefined : loadDevices(status === 'ready')" />
 
     <view class="dev-canvas">
       <MobilePageHeader page="settings" compact :title="t('navTitle')" :show-settings="false" :back-icon-src="A.chevL" />
@@ -598,12 +583,11 @@ onHide(() => {
             <button tabindex="0" role="button" type="button" class="dev-text-link" :disabled="busy" :aria-busy="busyAction === 'refresh' ? 'true' : 'false'" @click="refreshList"><text>{{ busyAction === 'refresh' ? t('refreshing') : t('refresh') }}</text></button>
           </view>
           <view class="dev-divider"></view>
-          <template v-for="(device, index) in devices" :key="device.deviceId">
+          <template v-for="(device, index) in listedDevices" :key="device.deviceId">
             <view v-if="index > 0" class="dev-divider"></view>
+            <SwipeRow :action="t('rowExit')" tone="danger" :disabled="busy || !showExit(device)" @run="openConfirm(device)">
             <view class="dev-row" :class="{ 'dev-row--current': isCurrentMobileDevice(device, session.deviceId) }">
-              <view class="dev-tile" :class="{ 'dev-tile--brand': isCurrentMobileDevice(device, session.deviceId) }" aria-hidden="true">
-                <image class="dev-tile-icon" :src="deviceIcon(device)" mode="aspectFit" />
-              </view>
+              <view class="ios-tile" :class="isCurrentMobileDevice(device, session.deviceId) ? 'ios-tile--violet' : 'ios-tile--gray'" aria-hidden="true"><AppIcon :name="/^WEB/i.test(device.deviceType) ? 'laptop' : 'phone'" :size="21" /></view>
               <view class="dev-row-copy">
                 <text class="dev-row-title">{{ deviceName(device) }}</text>
                 <text class="dev-row-meta">{{ t('lastLoginLabel') }} {{ lastLoginLabel(device.lastActiveAt) }}</text>
@@ -613,7 +597,11 @@ onHide(() => {
               <button v-else-if="showExit(device)" tabindex="0" role="button" type="button" class="dev-row-action" :disabled="busy" :aria-label="`${t('rowExit')} ${deviceName(device)}`" @click="openConfirm(device)"><text>{{ t('rowExit') }}</text></button>
               <image v-else-if="noIdentity" class="dev-row-chevron" :src="A.chevR" mode="aspectFit" aria-hidden="true" />
             </view>
+            </SwipeRow>
           </template>
+          <button v-if="endedCount" tabindex="0" role="button" type="button" class="dev-more" :aria-expanded="showEnded" @click="showEnded = !showEnded">
+            <text>{{ t('endedDevices', { count: mobileI18n.formatNumber(endedCount) }) }}</text><AppIcon class="dev-more__icon" :class="{ 'is-open': showEnded }" name="down" :size="18" />
+          </button>
         </view>
 
         <text class="dev-footer-note">{{ t('footerNote') }}</text>
@@ -635,7 +623,7 @@ onHide(() => {
       </template>
     </view>
 
-    <view v-if="status === 'ready' || status === 'error'" class="dev-cta-bar">
+    <view v-if="status === 'ready' || status === 'error'" class="dev-cta-bar ios-bar">
       <button v-if="status === 'error'" tabindex="0" role="button" type="button" class="dev-cta" :disabled="busy" @click="retryLoad"><text>{{ t('retry') }}</text></button>
       <button
         v-else
@@ -650,7 +638,7 @@ onHide(() => {
     </view>
 
     <view v-if="confirmOpen" class="dev-overlay">
-      <view ref="dialogEl" class="dev-dialog" role="dialog" aria-modal="true" :aria-labelledby="t('dialogTitleId')" :aria-describedby="t('dialogTextId')">
+      <view ref="dialogEl" class="dev-dialog ios-sheet" role="dialog" aria-modal="true" :aria-labelledby="t('dialogTitleId')" :aria-describedby="t('dialogTextId')">
         <text :id="t('dialogTitleId')" class="dev-dialog-title" role="heading" aria-level="2">{{ confirmBulk ? t('confirmBulkTitle') : t('confirmSingleTitle') }}</text>
         <text :id="t('dialogTextId')" class="dev-dialog-text">{{ confirmBulk ? t('confirmBulkText', { count: mobileI18n.formatNumber(revocableDevices.length) }) : t('confirmSingleText', { device: confirmTarget ? `${deviceName(confirmTarget)} ${shortDeviceId(confirmTarget.deviceId)}` : '' }) }}</text>
         <button tabindex="0" role="button" type="button" class="dev-danger" :disabled="dialogBusy" :aria-busy="dialogBusy ? 'true' : 'false'" @click="confirmAndRevoke"><text>{{ dialogBusy ? t('confirmBusy') : t('confirmAction') }}</text></button>
@@ -665,8 +653,8 @@ onHide(() => {
   position: relative;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 0 0 calc(140px + env(safe-area-inset-bottom));
-  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) 0 calc(140px + env(safe-area-inset-bottom));
+  overflow:clip;
   background-color: var(--yx-r4-page-color, #fcfaff);
   background-image: var(--yx-profile-page-image, var(--yx-r4-home-image));
   background-repeat: no-repeat;
@@ -675,8 +663,6 @@ onHide(() => {
   font-family: var(--v2-font);
 }
 
-.dev-glow { position: absolute; left: 60px; top: -230px; width: 540px; height: 480px; z-index: 0; pointer-events: none; }
-.dev-glow-image { display: block; width: 540px; height: 480px; }
 
 .dev-canvas {
   position: relative;
@@ -686,10 +672,10 @@ onHide(() => {
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: 430px;
+  max-width: 520px;
   min-width: 0;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 8px 18px 0;
 }
 
 .dev-heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -720,6 +706,10 @@ onHide(() => {
 .dev-text-link:disabled { opacity: .55; }
 .dev-text-link:focus-visible, .dev-row-action:focus-visible, .dev-notice-action:focus-visible, .dev-cancel:focus-visible, .dev-soft-button:focus-visible, .dev-cta:focus-visible, .dev-danger:focus-visible { outline: none; box-shadow: var(--v2-focus); border-radius: 12px; }
 
+.dev-more { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--v2-line); border-radius: 0; background: transparent; color: var(--yx-text-secondary); font-size: 14px; }
+.dev-more::after { border: 0; }
+.dev-more__icon { transition: transform .25s; }
+.dev-more__icon.is-open { transform: rotate(180deg); }
 .dev-divider { height: 1px; background: var(--v2-line); }
 
 .dev-row { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 56px; padding: 10px 0; min-width: 0; }
@@ -844,7 +834,7 @@ onHide(() => {
 }
 .dev-cta:disabled { box-shadow: none; opacity: .55; }
 
-.dev-overlay::before { content: ""; position: absolute; inset: 0; background: var(--yx-profile-scrim, #1a1435); opacity: var(--yx-profile-scrim-opacity, .4); }
+.dev-overlay::before { content: ""; position: absolute; inset: 0; background: var(--ios-scrim); }
 .dev-dialog { position: relative; z-index: 1; }
 .dev-overlay {
   position: fixed;
@@ -893,7 +883,6 @@ onHide(() => {
 .dev-cancel { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 12px 8px; border: 0; background: transparent; color: var(--yx-r4-brand, var(--v2-brand)); font-size: 14px; font-weight: 500; }
 
 /* High contrast: no glow, 2px borders, text carries state, no color-only signal. */
-#devices-shell[data-resolved-theme="high-contrast"] .dev-glow { display: none; }
 #devices-shell[data-resolved-theme="high-contrast"] .dev-card,
 #devices-shell[data-resolved-theme="high-contrast"] .dev-tip,
 #devices-shell[data-resolved-theme="high-contrast"] .dev-notice,
@@ -912,7 +901,6 @@ onHide(() => {
 #devices-shell[data-motion="reduced"] .dev-danger,
 #devices-shell[data-motion="reduced"] .dev-card,
 #devices-shell[data-motion="reduced"] .dev-tip { transition: none; }
-#devices-shell[data-motion="off"] .dev-glow { display: none; }
 
 @media (max-width: 340px) {
   .dev-canvas { padding: 0 16px; }

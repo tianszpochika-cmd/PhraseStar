@@ -246,13 +246,6 @@ const basisText = computed(() => {
 const showSuggestion = computed(() => Boolean(publicShare.value?.suggestion))
 const showBottomBar = computed(() => status.value !== 'LOADING' || retrying.value)
 const isPartial = computed(() => publicShare.value?.availability === 'PARTIAL')
-const glowSrc = computed(() => {
-  if (status.value === 'ACTIVE') return '/static/figma-report-share-169-1714/imgGlow.svg'
-  if (status.value === 'REVOKED' || status.value === 'EXPIRED') return '/static/figma-report-share-169-1799/imgGlow.svg'
-  if (status.value === 'ERROR') return '/static/figma-report-share-169-1863/imgGlow.svg'
-  if (status.value === 'NOT_FOUND') return '/static/figma-report-share-169-1799/imgGlow.svg'
-  return '/static/figma-report-share-169-1652/imgGlow.svg'
-})
 const iconLink = '/static/figma-report-share-169-1799/imgIconLink.svg'
 const iconMascot = '/static/figma-report-share-169-1863/imgMascot.svg'
 const iconLightbulb = '/static/figma-report-share-169-1714/imgIconLightbulb.svg'
@@ -265,7 +258,6 @@ const loadingTips = [
 
 <template>
   <view id="report-share-page" class="yx-page share-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-share-status="status">
-    <view class="share-glow-wrap" aria-hidden="true"><image class="share-glow" :src="glowSrc" mode="aspectFit" /></view>
     <MobilePageHeader page="report-share" compact :title="shareT('title')" :show-settings="false" />
     <view class="share-body" :class="{ 'share-body--state': status !== 'LOADING' && status !== 'ACTIVE' }">
       <view v-if="status === 'LOADING' || status === 'ACTIVE'" class="share-title-block">
@@ -313,7 +305,7 @@ const loadingTips = [
       </view>
     </view>
 
-    <view v-if="showBottomBar" class="share-bottom-bar" role="region">
+    <view v-if="showBottomBar" class="share-bottom-bar ios-bar" role="region">
       <text v-if="actionError" class="share-error" role="alert">{{ actionError }}</text>
       <button v-if="status === 'ERROR' || retrying" tabindex="0" role="button" type="button" class="share-action" :disabled="requesting" :aria-busy="requesting ? 'true' : 'false'" @click="retry">{{ retrying ? shareT('retrying') : shareT('retry') }}</button>
       <button v-else tabindex="0" role="button" type="button" class="share-action" @click="returnHome">{{ shareT('returnHome') }}</button>
@@ -322,13 +314,9 @@ const loadingTips = [
 </template>
 
 <style scoped>
-#report-share-page { position: relative; box-sizing: border-box; min-height: 100vh; max-width: none; padding: 0; overflow-x: clip; background-color: var(--v2-bg); background-image: var(--yx-profile-page-image, none); background-repeat: no-repeat; background-size: cover; color: var(--v2-ink); font-family: var(--v2-font); }
+#report-share-page { position: relative; box-sizing: border-box; min-height: 100vh; max-width: none; padding: env(safe-area-inset-top, 0px) 0 0; overflow-x: clip; background-color: var(--v2-bg); background-image: var(--yx-profile-page-image, none); background-repeat: no-repeat; background-size: cover; color: var(--v2-ink); font-family: var(--v2-font); }
 #report-share-page * { box-sizing: border-box; }
 #report-share-page :deep(.mobile-back) { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
-.share-glow-wrap { position: absolute; top: -140px; right: -120px; z-index: 0; width: 360px; height: 300px; overflow: visible; pointer-events: none; }
-.share-glow { position: absolute; top: -90px; left: -90px; width: 540px; height: 480px; max-width: none; }
-.b10-theme--dark .share-glow { opacity: .24; }
-.b10-theme--high-contrast .share-glow-wrap { display: none; }
 .share-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 24px calc(118px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
 .share-title-block { display: grid; gap: 4px; padding: 8px 0 0; }
 .share-body--state { min-height: calc(100vh - 160px); align-content: center; }
@@ -369,7 +357,7 @@ const loadingTips = [
 .share-suggestion-head { display: flex; align-items: flex-start; gap: 8px; }
 .share-lightbulb { display: block; flex: none; width: 18px; height: 18px; margin-top: 2px; }
 .share-bottom-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; gap: 8px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line); background: var(--v2-card); box-shadow: var(--yx-settings-bottom-bar-shadow, var(--yx-profile-card-shadow, none)); }
-#report-share-page .share-action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 14px; background: var(--v2-brand); color: var(--v2-inverse); font: inherit; font-size: 16px; font-weight: 700; line-height: 1.5; }
+#report-share-page .share-action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 14px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 16px; font-weight: 700; line-height: 1.5; }
 .share-error { display: block; color: var(--v2-bad); font-size: 12px; line-height: 1.5; text-align: center; }
 #report-share-page .share-action:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
 .b10-theme--high-contrast .share-report-card, .b10-theme--high-contrast .share-tip-card, .b10-theme--high-contrast .share-state-card, .b10-theme--high-contrast .share-duration-card, .b10-theme--high-contrast .share-suggestion-card { border-width: 2px; background: var(--v2-card); box-shadow: none; }

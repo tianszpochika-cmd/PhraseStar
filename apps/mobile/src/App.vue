@@ -5,9 +5,13 @@ import { bootstrapMobileAuth, currentMobilePagePath, installMobileNavigationGuar
 import { safeMobileReturnTo } from './auth/gateway-auth'
 import { useSessionStore } from './stores/session'
 import { mobileExperienceVariables } from '@englishflow/design-tokens/mobile'
-import { disposeMobilePerformanceRuntime, hydrateMobileExperienceRuntime, startMobilePerformanceRuntime, stopMobilePerformanceRuntime } from './platform/experience'
+import { disposeMobilePerformanceRuntime, hydrateMobileExperienceRuntime, mobileTabBarStyle, startMobilePerformanceRuntime, stopMobilePerformanceRuntime } from './platform/experience'
 import { mobileI18nAdapter, mobileThemeController } from './platform/v2-foundation'
 import { applyMobilePublicAuthHandoff, mobilePublicAuthQuery, resolveMobilePublicAuthHandoff } from './platform/public-auth-handoff.mjs'
+
+// #ifdef APP-PLUS
+import { applyAppPageTheme } from './platform/app-page-theme'
+// #endif
 
 const session = useSessionStore()
 const bootstrapReady = ref(false)
@@ -20,7 +24,12 @@ const unsubscribeDocumentLocale = mobileI18nAdapter.subscribe(({ locale }) => {
 function syncTheme(state = mobileThemeController.state): void {
   resolvedTheme.value = state.resolvedTheme
   themeVariables.value = { ...state.variables, ...mobileExperienceVariables(state.resolvedTheme) }
-  uni.setTabBarStyle?.({ color: themeVariables.value['--yx-text-secondary'], selectedColor: themeVariables.value['--yx-brand'], backgroundColor: themeVariables.value['--yx-surface-card'], borderStyle: state.resolvedTheme === 'light' ? 'white' : 'black', fail: () => { /* Public auth pages have no tab bar. */ } })
+  uni.setTabBarStyle?.({ ...mobileTabBarStyle(state.resolvedTheme), fail: () => { /* Public auth pages have no tab bar. */ } })
+  // #ifdef APP-PLUS
+  applyAppPageTheme(state.resolvedTheme, themeVariables.value)
+  // System menus and alerts follow the App's theme rather than the phone's.
+  try { (plus as unknown as { nativeUI?: { setUIStyle?: (style: string) => void } }).nativeUI?.setUIStyle?.(state.resolvedTheme === 'light' ? 'light' : 'dark') } catch { /* Older runtimes keep the phone's own look. */ }
+  // #endif
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = state.resolvedTheme
     for (const [name, value] of Object.entries(themeVariables.value)) document.documentElement.style.setProperty(name, value)

@@ -27,7 +27,6 @@ const A = {
   monitor: '/static/figma-platform-169-11915/1284c006-b245-425b-946c-213d01904fae.svg',
   eye: '/static/figma-platform-169-11915/a47ee5e6-e735-4070-a6f4-78692db5c6ca.svg',
   chevR: '/static/figma-platform-169-11915/740be94e-dc88-4954-8d44-340fff1bd592.svg',
-  glow: '/static/figma-platform-169-11915/4d001dc4-0a0c-47cb-bcb9-341762f1234c.svg',
 } as const
 
 const QUALITY_LEVELS: readonly PerformanceLevel[] = ['Ultra', 'High', 'Medium', 'Performance']
@@ -165,7 +164,6 @@ onBeforeUnmount(() => { releaseSubscription() })
     :data-motion="experienceMotion"
     :data-resolved-theme="b10ThemeMode"
   >
-    <view class="platform-glow" aria-hidden="true"><image class="platform-glow-image" :src="A.glow" mode="scaleToFill" /></view>
 
     <MobilePageHeader
       page="b6-platform"
@@ -293,15 +291,13 @@ onBeforeUnmount(() => { releaseSubscription() })
   position: relative;
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 0 0 calc(24px + env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top, 0px) 0 calc(24px + env(safe-area-inset-bottom));
   overflow: hidden;
   color: var(--v2-ink);
   background: var(--yx-r4-page-color, #fcfaff);
   font-family: var(--v2-font);
 }
 
-.platform-glow { position: absolute; left: 60px; top: -230px; width: 540px; height: 480px; pointer-events: none; z-index: 0; }
-.platform-glow-image { display: block; width: 540px; height: 480px; }
 
 .platform-refresh { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
 .platform-refresh-icon { width: 20px; height: 20px; }
@@ -371,7 +367,7 @@ onBeforeUnmount(() => { releaseSubscription() })
 
 .platform-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .platform-choice { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; flex: 0 0 auto; width: max-content; max-width: 100%; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--v2-line); border-radius: 22px; color: var(--v2-mut); background: var(--v2-card); font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; overflow-wrap: anywhere; }
-.platform-choice--active { border-color: var(--v2-brand); color: var(--v2-inverse); background: var(--v2-brand); font-weight: 700; }
+.platform-choice--active { border-color: var(--v2-brand); color:var(--ios-on-accent); background:var(--ios-accent-fill); font-weight: 700; }
 .platform-choice:focus-visible, .platform-help:focus-visible, .platform-refresh:focus-visible, .platform-retry:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 .platform-choice:active { transform: scale(.97); }
 
@@ -386,11 +382,8 @@ onBeforeUnmount(() => { releaseSubscription() })
 .platform-alert { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--v2-bad); border-radius: 16px; color: var(--v2-bad); background: var(--v2-bad-soft); font-size: 14px; line-height: 1.5; }
 .platform-retry { min-height: 44px; padding: 10px 16px; border: 1px solid var(--v2-bad); border-radius: 12px; color: var(--v2-bad); background: transparent; font-size: 14px; font-weight: 600; }
 
-.platform-page .platform-glow { display: block; }
-.b10-theme--high-contrast .platform-glow { display: none; }
 .b10-theme--high-contrast .platform-card { border-width: 2px; border-color: var(--v2-line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .b10-theme--high-contrast .platform-choice { border-width: 2px; }
-[data-motion="off"] .platform-glow { display: none; }
 [data-motion="reduced"] .platform-choice, [data-motion="reduced"] .platform-help { transition: none; }
 
 @media (max-width: 340px) {

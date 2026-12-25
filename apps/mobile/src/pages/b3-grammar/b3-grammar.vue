@@ -9,7 +9,7 @@ import B10ExerciseCard from '../../components/b10/B10ExerciseCard.vue'
 import type { B10AnswerInput, B10AssessmentSession, B10GrammarPoint, B10RuleFeedback, B10SyntaxGraph } from '../../domain/b10'
 import { b10LearningApi, b10ErrorInfo, createB10ClientEventId } from '../../api/b10'
 import { grammarClosedDraftKey, grammarExerciseProgress, grammarGraphState, grammarPointExamples, isLocalGrammarSession } from '../../domain/grammar-page'
-import { grammarAssets, grammarExamplePage, grammarGlowAsset, grammarInitialView, grammarPointIcon, grammarPrerequisiteTitles, grammarRouteMatches, grammarShowsPractice, grammarViewBack, type GrammarViewName } from '../../domain/grammar-view'
+import { grammarAssets, grammarExamplePage, grammarInitialView, grammarPointIcon, grammarPrerequisiteTitles, grammarRouteMatches, grammarShowsPractice, grammarViewBack, type GrammarViewName } from '../../domain/grammar-view'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { b10ContentLocale, b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { mobileExperienceEngine, mobileT, useMobileExperience } from '../../platform/experience'
@@ -60,7 +60,6 @@ const pointExamples = computed(() => grammarPointExamples(activePoint.value))
 const examplePage = computed(() => grammarExamplePage(pointExamples.value, exampleIndex.value))
 const prerequisiteTitles = computed(() => grammarPrerequisiteTitles(activePoint.value?.prerequisites ?? [], points.value))
 const practiceVisible = computed(() => grammarShowsPractice(screen.value))
-const glowSrc = computed(() => grammarGlowAsset(screen.value, status.value === 'empty'))
 const answerEventIds = ref<Record<string, string>>({})
 const helpNotes = computed(() => [
   { title: grammarT('tipLowTitle'), body: grammarT('tipLowBody'), dot: grammarAssets.dotLow },
@@ -267,7 +266,6 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 
 <template>
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
-    <image class="grammar-glow" :src="glowSrc" mode="scaleToFill" aria-hidden="true" />
     <MobilePageHeader page="b3-grammar" compact :title="grammarT('navTitle')" :back-icon-src="grammarAssets.chevronBack" :show-settings="false" />
       <StudyEntry kind="grammar" />
     <view class="grammar-scroll">
@@ -379,9 +377,9 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
         </view>
       </template>
     </view>
-    <view v-if="status === 'ready' && screen === 'detail' && activePoint" class="grammar-footer"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
-    <view v-else-if="status === 'ready' && screen === 'structure' && activePoint" class="grammar-footer"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
-    <view v-else-if="status === 'ready' && practiceVisible && exercise && exercise.options.length" class="grammar-footer">
+    <view v-if="status === 'ready' && screen === 'detail' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
+    <view v-else-if="status === 'ready' && screen === 'structure' && activePoint" class="grammar-footer ios-bar"><button class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="startPractice">{{ grammarT('startPractice') }}</button></view>
+    <view v-else-if="status === 'ready' && practiceVisible && exercise && exercise.options.length" class="grammar-footer ios-bar">
       <button v-if="feedback" class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="nextExercise">{{ completed ? grammarT('done') : grammarT('next') }}</button>
       <button v-else class="grammar-button grammar-primary" type="button" tabindex="0" role="button" :aria-disabled="answerBusy || !selectedOption" @click="submitChoice">{{ submitting ? grammarT('submitting') : grammarT('submit') }}</button>
     </view>
@@ -389,9 +387,8 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 </template>
 
 <style scoped lang="scss">
-.v2-grammar-page.v2-grammar-page{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:720px;height:100vh;height:100dvh;max-height:100dvh;min-height:0;margin:0 auto;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 24px 0;background-color:var(--yx-r4-page-color);background-image:var(--yx-r4-home-image);background-repeat:no-repeat;background-size:cover;font-family:var(--v2-font)}
-.grammar-glow{position:absolute;top:-140px;left:150px;width:360px;height:300px;max-width:none;opacity:.85;pointer-events:none}
-.grammar-scroll{position:relative;z-index:1;display:flex;flex:1 1 auto;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;padding-bottom:16px;-webkit-overflow-scrolling:touch}
+.v2-grammar-page.v2-grammar-page{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:720px;height:100vh;height:100dvh;max-height:100dvh;min-height:0;margin:0 auto;overflow:clip;padding:calc(18px + env(safe-area-inset-top)) 24px 0;background-color:var(--yx-r4-page-color);background-image:var(--yx-r4-home-image);background-repeat:no-repeat;background-size:cover;font-family:var(--v2-font)}
+.grammar-scroll{position:relative;z-index:1;display:flex;flex:1 1 auto;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;min-width:0;min-height:0;overflow-x:clip;overflow-y:auto;padding-bottom:16px;-webkit-overflow-scrolling:touch}
 .grammar-hero{display:grid;gap:4px;padding-top:8px}.grammar-title{display:block;color:var(--v2-ink);font-size:28px;font-weight:700;line-height:36px;overflow-wrap:anywhere}.grammar-subtitle{display:block;color:var(--v2-mut);font-size:14px;line-height:22px;overflow-wrap:anywhere}.grammar-heading{outline:none}
 .grammar-glass{position:relative;box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--yx-profile-glass-border);border-radius:24px;background:var(--yx-profile-glass);box-shadow:var(--yx-profile-card-shadow);backdrop-filter:blur(var(--yx-profile-blur));-webkit-backdrop-filter:blur(var(--yx-profile-blur))}
 .grammar-list-card{display:flex;flex-direction:column;padding:6px 20px}.grammar-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:8px 0}.grammar-card-title{color:var(--v2-ink);font-size:18px;font-weight:700;line-height:26px;overflow-wrap:anywhere}.grammar-count{color:var(--v2-mut);font-size:13px;line-height:20px;white-space:nowrap}.grammar-meta{display:block;color:var(--v2-mut);font-size:13px;line-height:18px;overflow-wrap:anywhere}

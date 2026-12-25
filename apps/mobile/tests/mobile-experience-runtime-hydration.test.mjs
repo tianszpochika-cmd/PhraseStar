@@ -457,7 +457,7 @@ describe('mobile experience runtime hydration', { concurrency: false }, () => {
     assert.ok(hydrateAt >= 0 && guardAt >= 0 && hydrateAt < guardAt)
     assert.equal(launch.includes('onShow'), false)
     assert.equal(useBody.includes('hydrateMobileExperienceRuntime'), false)
-    assert.match(experience, /onShow\(syncMobileTabBar\)/)
+    assert.match(experience, /onShow\(\(\) => syncMobileTabBar\(\)\)/)
     assert.equal(experience.split('createAdaptivePerformanceEngine(').length - 1, 1)
     assert.equal(experience.includes('setInterval'), false)
     assert.equal(experience.includes('setTimeout'), false)

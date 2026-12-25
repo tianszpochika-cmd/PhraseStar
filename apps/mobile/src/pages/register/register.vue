@@ -238,13 +238,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
 
 <template>
   <view ref="pageRoot" class="yx-page yx-r4-screen v2-register" :style="experienceStyle" :data-motion="experienceMotion" :data-theme="theme">
-    <view class="register-fx" aria-hidden="true">
-      <view class="register-fx__mesh"><FigmaAsset :src="registerAssets.mesh" :width="630" :height="615" /></view>
-      <view class="register-fx__blob register-fx__blob--a"><FigmaAsset :src="registerAssets.blobA" :width="320" :height="320" /></view>
-      <view class="register-fx__blob register-fx__blob--b"><FigmaAsset :src="registerAssets.blobB" :width="400" :height="400" /></view>
-      <view class="register-fx__blob register-fx__blob--c"><FigmaAsset :src="registerAssets.blobC" :width="440" :height="440" /></view>
-      <view class="register-fx__particles"><FigmaAsset :src="registerAssets.particles" :width="180" :height="140" /></view>
-    </view>
     <view class="register-column">
       <view class="register-hero">
         <view class="register-brand">
@@ -320,7 +313,7 @@ async function submit(event?: SubmitEvent): Promise<void> {
   max-width: none;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x:clip;
   padding: calc(8px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
   background-color: var(--yx-auth-page-color, var(--yx-surface-page));
   background-image: var(--yx-auth-page-image, none);
@@ -328,17 +321,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   font-family: var(--v2-font);
   line-height: 1.6;
 }
-.register-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.register-fx__mesh { position: absolute; left: -130px; top: -170px; }
-.register-fx__blob { position: absolute; }
-.register-fx__blob--a { left: 144px; top: -50px; }
-.register-fx__blob--b { left: 150px; top: -130px; }
-.register-fx__blob--c { left: -240px; top: -250px; }
-.register-fx__particles { position: absolute; left: 194px; top: 40px; opacity: .9; }
-.v2-register[data-motion="reduced"] .register-fx,
-.v2-register[data-motion="off"] .register-fx,
-.v2-register[data-theme="dark"] .register-fx,
-.v2-register[data-theme="high-contrast"] .register-fx,
 .v2-register[data-motion="reduced"] .register-logo__glow,
 .v2-register[data-motion="off"] .register-logo__glow,
 .v2-register[data-theme="dark"] .register-logo__glow,
@@ -387,7 +369,6 @@ async function submit(event?: SubmitEvent): Promise<void> {
   .register-brand { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v2-register .register-fx, .v2-register .register-logo__glow { display: none; }
   .v2-register * { transition: none; animation: none; }
 }
 </style>

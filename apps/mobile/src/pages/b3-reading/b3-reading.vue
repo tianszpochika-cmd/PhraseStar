@@ -45,6 +45,7 @@ import { currentMobilePagePath, ensureMobilePageAccess } from '../../auth/naviga
 import { b10ContentLocale, b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { backMobile, mobileExperienceEngine, mobileT, useMobileExperience } from '../../platform/experience'
 import { getUniRuntime, openUniPage } from '../../platform/uni-runtime'
+import { createSwipe } from '../../platform/touch'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { useB10LearningStore } from '../../stores/b10-learning'
 import { useSessionStore } from '../../stores/session'
@@ -57,7 +58,6 @@ const practiceChev = '/static/figma-reading-core/reading-article-168-1313/imgIco
 const gradedChev = '/static/figma-reading-core/reading-graded-168-2513/imgIconChevL.svg'
 const chevSrc = graded ? gradedChev : practiceChev
 const chevClass = graded ? 'reading-icon-20' : 'reading-icon-22'
-const trackSrc = '/static/figma-reading-core/reading-article-168-1313/imgTrack.svg'
 const moreSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconMore.svg'
 const checkSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconCheckSq.svg'
 const chevRightSrc = '/static/figma-reading-core/reading-graded-168-2513/imgIconChevR.svg'
@@ -65,12 +65,6 @@ const bookSrc = '/static/figma-reading-core/reading-empty-168-1246/imgIconBook.s
 const lockSrc = '/static/figma-reading-core/reading-rights-withdrawn-168-2607/imgIconLock.svg'
 const mascotRestrictedSrc = '/static/figma-reading-core/reading-restricted-168-2234/imgMascot.svg'
 const mascotErrorSrc = '/static/figma-reading-core/reading-error-168-3333/imgMascot.svg'
-const glowArticle = '/static/figma-reading-core/reading-article-168-1313/imgGlow.svg'
-const glowEmpty = '/static/figma-reading-core/reading-empty-168-1246/imgGlow.svg'
-const glowGraded = '/static/figma-reading-core/reading-graded-168-2513/imgGlow.svg'
-const glowRestricted = '/static/figma-reading-core/reading-restricted-168-2234/imgGlow.svg'
-const glowWithdrawn = '/static/figma-reading-core/reading-rights-withdrawn-168-2607/imgGlow.svg'
-const glowError = '/static/figma-reading-core/reading-error-168-3333/imgGlow.svg'
 
 const session = useSessionStore()
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
@@ -318,6 +312,11 @@ function moveParagraph(direction: -1 | 1): void {
   selectionGeneration.value += 1
   persistLocal()
 }
+/** Swipe the page like a book. The two paragraph buttons do the same. */
+const swipe = createSwipe(() => ({
+  left: safeIndex.value < blocks.value.length - 1 ? () => moveParagraph(1) : undefined,
+  right: safeIndex.value > 0 ? () => moveParagraph(-1) : undefined,
+}))
 function chooseWord(blockId: string, word: string): void {
   const next = nextWordSelection(selectionGeneration.value, blockId, word)
   if (!next) return
@@ -491,13 +490,6 @@ const translationPx = computed(() => readingFontPx(fontPercent.value, READING_TR
 const shell = computed(() => readingShell(state.value))
 const themeClass = computed(() => `b10-theme--${b10ThemeMode.value}`)
 const pageStyle = computed(() => ({ ...experienceStyle.value, '--reading-body-size': `${bodyPx.value}px`, '--reading-translation-size': `${translationPx.value}px` }))
-const glowSrc = computed(() => {
-  if (shell.value === 'withdrawn') return glowWithdrawn
-  if (shell.value === 'error') return glowError
-  if (shell.value === 'restricted') return glowRestricted
-  if (shell.value === 'empty') return graded ? glowGraded : glowEmpty
-  return graded ? glowGraded : glowArticle
-})
 const restrictedBody = computed(() => {
   if (state.value === 'auth-401') return t('auth401')
   if (state.value === 'auth-403') return t('auth403')
@@ -564,15 +556,12 @@ onBeforeUnmount(() => {
     :data-graded="graded ? 'true' : 'false'"
     data-selection-persisted="false"
   >
-    <view class="reading-glow" aria-hidden="true">
-      <image class="reading-glow-image" :src="glowSrc" mode="aspectFit" />
-    </view>
     <view class="reading-canvas">
       <view class="reading-nav">
-        <button type="button" class="reading-hit" data-action="back" :aria-label="t('back')" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backMobile" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateBack" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateBack">
+        <button type="button" class="reading-hit ios-round" data-action="back" :aria-label="t('back')" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backMobile" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activateBack" @keydown.space.stop.prevent @keyup.space.stop.prevent="activateBack">
           <image :class="['reading-mono', chevClass]" :src="chevSrc" mode="aspectFit" />
         </button>
-        <text class="reading-nav-title" role="heading" aria-level="1">{{ t(titleKey) }}</text>
+        <text class="reading-nav-title ios-nav-title" role="heading" aria-level="1">{{ t(titleKey) }}</text>
         <view v-if="graded" class="reading-hit" role="img" :aria-label="t('moreClosed')">
           <image class="reading-mono reading-icon-20" :src="moreSrc" mode="aspectFit" />
         </view>
@@ -622,7 +611,7 @@ onBeforeUnmount(() => {
         <button type="button" class="reading-link" data-action="back-practice" :tabindex="h5TabIndex(true)" :role="h5ButtonRole()" @click="backToPractice" @keydown.enter.stop.prevent @keyup.enter.stop.prevent="activatePractice" @keydown.space.stop.prevent @keyup.space.stop.prevent="activatePractice">{{ t('backPractice') }}</button>
       </view>
 
-      <view v-else-if="shell === 'ready' && current" class="reading-ready">
+      <view v-else-if="shell === 'ready' && current" class="reading-ready" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
         <view class="reading-tools">
           <button type="button" class="reading-font" data-action="font-down" :aria-label="t('fontDown')" :disabled="fontPercent <= READING_FONT_MIN_PERCENT" @click="changeFont(-1)">A−</button>
           <text class="reading-font-value">{{ fontPercent }}%</text>
@@ -630,7 +619,7 @@ onBeforeUnmount(() => {
           <view class="reading-tools-gap" aria-hidden="true"></view>
           <button v-if="!graded" type="button" class="reading-toggle" data-action="translation" :aria-pressed="showTranslation ? 'true' : 'false'" :aria-label="showTranslation ? t('translationHide') : t('translationShow')" @click="showTranslation = !showTranslation">
             <text>{{ showTranslation ? t('translationHide') : t('translationShow') }}</text>
-            <image class="reading-track" :src="trackSrc" mode="aspectFit" alt="" />
+            <view class="ios-switch reading-track" :class="{ 'is-on': showTranslation }" aria-hidden="true"></view>
           </button>
         </view>
 
@@ -710,23 +699,10 @@ onBeforeUnmount(() => {
 .reading-page {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
+  overflow: clip;
   background-color: var(--yx-surface-page);
   background-image: var(--yx-profile-page-image);
   color: var(--yx-text-primary);
-}
-.reading-glow {
-  position: absolute;
-  top: -140px;
-  left: 50%;
-  width: 540px;
-  height: 480px;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.reading-glow-image {
-  width: 540px;
-  height: 480px;
 }
 .reading-canvas {
   position: relative;
@@ -735,21 +711,20 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 12px 24px 32px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 18px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .reading-nav {
+  position: sticky;
+  z-index: 910;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
   display: flex;
   align-items: center;
-  min-height: 52px;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 12px;
 }
 .reading-nav-title {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 24px;
-  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -787,7 +762,6 @@ onBeforeUnmount(() => {
 .reading-icon-20 { width: 20px; height: 20px; }
 .reading-icon-44 { width: 44px; height: 44px; }
 .reading-mascot { width: 120px; height: 120px; }
-.reading-track { width: 52px; height: 32px; }
 .reading-page[data-theme="dark"] .reading-mono,
 .reading-page[data-theme="high-contrast"] .reading-mono { filter: invert(1); }
 .reading-tools,
@@ -913,7 +887,7 @@ onBeforeUnmount(() => {
 }
 .reading-bar-fill {
   height: 6px;
-  background: var(--yx-brand);
+  background:var(--ios-accent-fill);
   border-radius: 3px;
 }
 .reading-page[data-motion="on"] .reading-bar-fill { transition: width var(--yx-motion-fast, 180ms) linear; }
@@ -996,13 +970,13 @@ onBeforeUnmount(() => {
 .reading-para { justify-content: space-between; margin-top: 8px; }
 .reading-link {
   padding: 12px 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--yx-text-primary);
-  text-decoration: underline;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ios-accent);
   background: transparent;
   border: 0;
 }
+.reading-link[disabled] { color: var(--yx-text-secondary); opacity: .5; }
 .reading-check {
   margin-top: 16px;
   padding: 12px 10px 12px 14px;

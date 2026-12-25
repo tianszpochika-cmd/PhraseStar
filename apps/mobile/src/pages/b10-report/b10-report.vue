@@ -3,7 +3,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { journeyText, revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
+import PageGestures from '../../components/PageGestures.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
+import { afterHold, createSwipe, openQuickActions } from '../../platform/touch'
 import PublicReportSummary from '../../components/PublicReportSummary.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
@@ -149,17 +152,10 @@ const durationNote = computed(() => {
 const suggestionText = computed(() => period.value?.suggestion || '')
 const basisLabel = computed(() => basisText(period.value?.suggestionBasis || ''))
 const isPartial = computed(() => availability.value === 'PARTIAL')
-const glowSrc = computed(() => {
-  if (pageState.value === 'permission') return '/static/figma-report-noaccess-169-991/imgGlow.svg'
-  if (pageState.value === 'error' || pageState.value === 'offline') return '/static/figma-report-mistakes-169-667/imgGlow.svg'
-  if (pageState.value === 'loading') return '/static/figma-report-daily-169-1058/imgGlow.svg'
-  if (view.value !== 'mistakes' && availability.value === 'PARTIAL') return '/static/figma-report-partial-169-1392/imgGlow.svg'
-  if (view.value !== 'mistakes') return '/static/figma-report-daily-169-1058/imgGlow.svg'
-  return '/static/figma-report-mistakes-169-667/imgGlow.svg'
-})
 const showShare = computed(() => (availability.value === 'READY') && Boolean(period.value))
 const shareMasked = computed(() => shareRef.value ? reportT('share.masked', { ref: maskRef(shareRef.value) }) : '')
-const publicOrigin = typeof window !== 'undefined' && window.location ? window.location.origin : ''
+// A native app has no page address of its own. The build names the H5 site that serves shared reports.
+const publicOrigin = typeof window !== 'undefined' && window.location ? window.location.origin : import.meta.env.VITE_SHARE_PAGE_ORIGIN ?? ''
 const sharePageUrl = computed(() => publicSharePageUrl(shareRef.value, publicOrigin))
 const primaryAction = computed<null | 'login' | 'retry' | 'practice' | 'share' | 'copy'>(() => {
   if (pageState.value === 'loading') return null
@@ -249,6 +245,25 @@ async function showPage(): Promise<void> {
     }
   }
 }
+const VIEWS: View[] = ['mistakes', 'daily', 'weekly']
+/** Swipe across the page to move between the three tabs. */
+const swipe = createSwipe(() => {
+  const at = VIEWS.indexOf(view.value)
+  const open = !detailOpen.value && !shareDecision.value && !repairPracticeId.value
+  const to = (next?: View) => open && next ? () => selectView(next) : undefined
+  return { left: to(VIEWS[at + 1]), right: to(VIEWS[at - 1]) }
+})
+/** Pull the detail down to close it, like the close button. */
+const sheetSwipe = createSwipe(() => ({ down: closeDetail }))
+/** Press and hold a mistake for the same actions as its buttons. */
+function mistakeMenu(mistake: B10Mistake): void {
+  const verified = mistake.variantStatus === 'CHECK_PUBLISHED'
+  openQuickActions([
+    { label: reportT('mistakes.detail'), run: () => { void openDetail(mistake) } },
+    ...(verified ? [{ label: mobileT('verifiedPractice.repair'), run: () => { repairPracticeId.value = String(mistake.mistakeId) } }] : []),
+    ...(!verified && mistake.mistakeStatus !== 'MASTERED' ? [{ label: reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry'), run: () => retryMistake(mistake) }] : []),
+  ], true)
+}
 function selectView(next: View): void {
   if (next === view.value) return
   const generation = ++pageGeneration
@@ -288,7 +303,7 @@ async function openDetail(mistake: B10Mistake): Promise<void> {
   detailMistake.value = null
   await nextTick()
   if (generation !== detailGeneration) return
-  if (typeof document !== 'undefined') document.querySelector<HTMLElement>('.report-detail-sheet .report-text-button')?.focus()
+  if (typeof document !== 'undefined') document.querySelector<HTMLElement>('.report-detail-sheet .ios-round')?.focus()
   // The legacy projection carries the owner's explanation on the list row.
   if (mistake.masteryStatus === 'REVIEW') {
     detailMistake.value = mistake
@@ -477,12 +492,12 @@ onHide(() => {
 
 <template>
   <view id="private-report-page" class="yx-page report-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-report-state="pageState">
-    <view class="report-glow-wrap" aria-hidden="true"><image class="report-glow" :src="glowSrc" mode="aspectFit" /></view>
+    <PageGestures :paused="detailOpen || Boolean(shareDecision) || Boolean(repairPracticeId)" :refresh="() => view === 'mistakes' ? store.loadMistakes(true) : store.loadReport(view, true)" />
     <MobilePageHeader page="b10-report" compact :title="reportT('title')" :show-settings="false" back-icon-src="/static/figma-report-mistakes-169-667/imgIconChevL.svg" />
-    <view class="report-body">
+    <view class="report-body" @touchstart="swipe.start" @touchend="swipe.end" @touchcancel="swipe.cancel">
       <StudyEntry v-if="recap" :kind="recap" />
       <view v-if="view === 'mistakes'" class="report-title-block"><text class="report-title" role="heading" aria-level="1">{{ reportT('mistakes.title') }}</text><text class="report-subtitle" data-zero-only>{{ reportT('mistakes.subtitle') }}</text></view>
-      <view class="report-tabs" role="tablist" :aria-label="reportT('tabs.aria')">
+      <view class="report-tabs ios-segments" role="tablist" :aria-label="reportT('tabs.aria')">
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'mistakes' }" :aria-selected="view === 'mistakes'" @click="selectView('mistakes')">{{ reportT('tabs.mistakes') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'daily' }" :aria-selected="view === 'daily'" @click="selectView('daily')">{{ reportT('tabs.daily') }}</button>
         <button tabindex="0" type="button" role="tab" class="report-tab" :class="{ active: view === 'weekly' }" :aria-selected="view === 'weekly'" @click="selectView('weekly')">{{ reportT('tabs.weekly') }}</button>
@@ -514,18 +529,18 @@ onHide(() => {
         <view v-else>
 
           <view class="report-mistake-list">
-            <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId">
+            <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId" @longpress="mistakeMenu(mistake)">
               <view class="report-mistake-top"><text class="report-closure" data-closure>{{ closureText(mistake) }}</text><text v-if="mistake.mistakeStatus !== 'MASTERED' && mistake.masteryStatus" class="report-mastery">{{ masteryText(mistake.masteryStatus) }}</text></view>
               <text v-if="domainText(mistake.itemType)" class="report-mistake-category">{{ domainText(mistake.itemType) }}</text>
               <text class="report-mistake-prompt">{{ mistake.prompt || mobileT('verifiedPractice.noStem') }}</text>
               <view class="report-reasons"><text v-for="reason in learnerReasons(mistake)" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
               <view class="report-mistake-actions">
-                <button type="button" role="button" tabindex="0" class="report-text-button" @click="openDetail(mistake)">{{ reportT('mistakes.detail') }}</button>
+                <button type="button" role="button" tabindex="0" class="report-text-button" @click="afterHold(() => openDetail(mistake))">{{ reportT('mistakes.detail') }}</button>
                 <button v-if="mistake.variantStatus === 'CHECK_PUBLISHED'" type="button" role="button" tabindex="0"
-                  class="report-secondary-button" data-start-verified-repair @click="repairPracticeId = String(mistake.mistakeId)">
+                  class="report-secondary-button" data-start-verified-repair @click="afterHold(() => { repairPracticeId = String(mistake.mistakeId) })">
                   {{ mobileT('verifiedPractice.repair') }}
                 </button>
-                <button v-else type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="retryMistake(mistake)">
+                <button v-else type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="mistake.mistakeStatus === 'MASTERED' || retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="afterHold(() => retryMistake(mistake))">
                   {{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}
                 </button>
               </view>
@@ -572,7 +587,7 @@ onHide(() => {
     </view>
 
     <view v-if="shareDecision && showShare" class="share-shade" @click.self="shareDecision=null">
-      <view class="r5-panel" role="dialog" aria-modal="true" :aria-label="shareDecision==='issue'?shareCopy.preview:shareCopy.revokeTitle" @keydown.esc="shareDecision=null">
+      <view class="r5-panel ios-sheet" role="dialog" aria-modal="true" :aria-label="shareDecision==='issue'?shareCopy.preview:shareCopy.revokeTitle" @keydown.esc="shareDecision=null">
         <text class="report-card-title">{{ shareDecision==='issue'?shareCopy.preview:shareCopy.revokeTitle }}</text>
         <PublicReportSummary v-if="shareDecision==='issue'" :report="period" preview />
         <view v-else class="r5-notice">{{ shareCopy.revokeText }}</view>
@@ -582,14 +597,14 @@ onHide(() => {
         </view>
       </view>
     </view>
-    <view v-if="primaryAction" class="report-action-bar">
+    <view v-if="primaryAction" class="report-action-bar ios-bar">
       <text v-if="retryNotice && view === 'mistakes'" class="report-action-note" role="status">{{ retryNotice }}</text>
       <button type="button" tabindex="0" class="report-primary" :disabled="primaryDisabled" :aria-busy="shareBusy || retryingId !== null ? 'true' : 'false'" @click="primaryClick">{{ primaryLabel }}</button>
     </view>
 
     <view v-if="detailOpen" class="report-detail-overlay" role="dialog" aria-modal="true" :aria-label="reportT('mistakes.detailTitle')" @click.self="closeDetail">
-      <view class="report-detail-sheet">
-        <view class="report-detail-head"><text class="report-detail-title">{{ reportT('mistakes.detailTitle') }}</text><button ref="detailCloseButton" type="button" role="button" tabindex="0" class="report-text-button" @click="closeDetail">{{ reportT('mistakes.close') }}</button></view>
+      <view class="report-detail-sheet ios-sheet ios-sheet--bottom" @touchstart="sheetSwipe.start" @touchend="sheetSwipe.end" @touchcancel="sheetSwipe.cancel">
+        <view class="report-detail-head"><text class="report-detail-title">{{ reportT('mistakes.detailTitle') }}</text><button ref="detailCloseButton" type="button" role="button" tabindex="0" class="ios-round" :aria-label="reportT('mistakes.close')" @click="closeDetail"><AppIcon name="x" :size="18" /></button></view>
         <text v-if="detailBusy" class="report-muted">{{ reportT('mistakes.detailLoading') }}</text>
         <text v-else-if="detailError" class="report-error-copy" role="alert">{{ detailError }}</text>
         <view v-else-if="detailMistake" class="report-detail-content">
@@ -604,18 +619,14 @@ onHide(() => {
 </template>
 
 <style scoped>
-#private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
+#private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
 #private-report-page * { box-sizing: border-box; }
-.report-glow-wrap { position: absolute; top: -140px; right: -120px; z-index: 0; width: 360px; height: 300px; overflow: visible; pointer-events: none; }
-.report-glow { position: absolute; top: -90px; left: -90px; width: 540px; height: 480px; max-width: none; }
-.b10-theme--dark .report-glow { opacity: .24; }
-.b10-theme--high-contrast .report-glow-wrap { display: none; }
-.report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 24px calc(160px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+.report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 18px calc(130px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
 .report-title-block { display: grid; gap: 4px; padding-top: 8px; }
 .report-title { display: block; color: var(--v2-ink); font-size: var(--v2-text-2xl); font-weight: 700; line-height: 1.3; }
 .report-subtitle { display: block; color: var(--v2-mut); font-size: var(--v2-text-sm); line-height: 1.5; }
 .report-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--v2-line); border-radius: 16px; background: var(--v2-surface); }
-.report-tab { min-height: 44px; padding: 8px 6px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--v2-mut); font: inherit; font-size: var(--v2-text-sm); font-weight: 600; line-height: 1.3; }
+.report-tab { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 6px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--v2-mut); font: inherit; font-size: var(--v2-text-sm); font-weight: 600; line-height: 1.3; }
 .report-tab.active { border-color: var(--v2-brand); background: var(--v2-soft); color: var(--v2-brand); }
 .report-tab:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 2px; }
 .report-loading { display: grid; gap: 12px; }
@@ -650,8 +661,8 @@ onHide(() => {
 .report-mistake-prompt { color: var(--v2-ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .report-reasons { display: grid; gap: 3px; }
 .report-reason { color: var(--v2-mut); font-size: 12px; line-height: 1.5; }
-.report-secondary-button, .report-primary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; background: var(--v2-brand); color: var(--v2-inverse); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.4; }
-.report-secondary-button { min-height: 40px; font-size: 13px; }
+.report-secondary-button, .report-primary { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; background:var(--ios-accent-fill); color:var(--ios-on-accent); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.report-secondary-button { min-height: 44px; font-size: 13px; }
 .report-secondary-button:disabled, .report-primary:disabled { opacity: .55; }
 .report-text-button { padding: 6px 0; border: 0; background: transparent; color: var(--v2-brand); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; }
 .report-text-button:disabled { opacity: .55; }
@@ -679,8 +690,8 @@ onHide(() => {
 .report-action-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; display: grid; gap: 6px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--v2-line); background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .report-action-note { color: var(--v2-mut); font-size: 11px; line-height: 1.4; text-align: center; }
 .report-primary { width: 100%; min-height: 48px; font-size: 16px; }
-.report-detail-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--v2-ink) 35%, transparent); }
-.report-detail-sheet { display: grid; gap: 12px; width: 100%; max-width: 520px; padding: 20px; border-radius: 22px; background: var(--v2-card); box-shadow: var(--v2-shadow); }
+.report-detail-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--ios-scrim); }
+.report-detail-sheet { display: grid; gap: 12px; width: 100%; max-width: 520px; max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; padding: 20px; border-radius: 22px; background: var(--v2-card); box-shadow: var(--v2-shadow); }
 .report-detail-title { color: var(--v2-ink); font-size: 18px; font-weight: 700; }
 .report-detail-content { display: grid; gap: 8px; }
 .b10-theme--high-contrast .report-card, .b10-theme--high-contrast .report-mistake-card, .b10-theme--high-contrast .report-state-card, .b10-theme--high-contrast .report-empty-card, .b10-theme--high-contrast .report-detail-sheet { border-width: 2px; box-shadow: none; }
@@ -690,7 +701,7 @@ onHide(() => {
 </style>
 
 <style scoped>
-.share-shade { position:fixed; inset:0; z-index:1000; display:grid; align-items:center; justify-items:center; background:color-mix(in srgb,var(--r5-night) 50%,transparent); padding:18px; }
+.share-shade { position:fixed; inset:0; z-index:1000; display:grid; align-items:center; justify-items:center; background:var(--ios-scrim); padding:18px; }
 .share-shade .r5-panel { display:grid; gap:16px; width:min(480px,100%); max-height:85vh; overflow:auto; }
 .share-shade button { margin:0; line-height:1.5; }
 </style>

@@ -11,6 +11,7 @@
   "app-plus": {
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",
+    "safearea": { "bottom": { "offset": "none" } },
     "screenOrientation": ["portrait-primary", "landscape-primary"]
   },
   "h5": {

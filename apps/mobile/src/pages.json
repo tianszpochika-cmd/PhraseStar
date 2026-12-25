@@ -4,6 +4,10 @@
       "path": "pages/home/home",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "学习"
       }
     },
@@ -11,6 +15,10 @@
       "path": "pages/learn/learn",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "学习流"
       }
     },
@@ -200,6 +208,7 @@
       "path": "pages/assessment/assessment",
       "style": {
         "navigationStyle": "custom",
+        "app-plus": { "popGesture": "none" },
         "navigationBarTitleText": "规则化测评"
       }
     },
@@ -207,6 +216,10 @@
       "path": "pages/today/today",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "今日任务"
       }
     },
@@ -221,6 +234,10 @@
       "path": "pages/b10-report/b10-report",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "错题与报告"
       }
     },
@@ -235,6 +252,10 @@
       "path": "pages/devices/devices",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "设备与会话"
       }
     },
@@ -242,6 +263,10 @@
       "path": "pages/support/support",
       "style": {
         "navigationStyle": "custom",
+        "enablePullDownRefresh": true,
+        "app-plus": {
+          "pullToRefresh": { "support": true, "style": "circle", "color": "#7a5cf0", "offset": "92px" }
+        },
         "navigationBarTitleText": "客服与帮助"
       }
     }
@@ -251,6 +276,9 @@
     "selectedColor": "#5937d1",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
+    "blurEffect": "extralight",
+    "iconWidth": "26px",
+    "fontSize": "10px",
     "list": [
       {
         "pagePath": "pages/home/home",
@@ -289,6 +317,7 @@
     "navigationBarTitleText": "语学星",
     "navigationBarBackgroundColor": "#f7f8fc",
     "backgroundColor": "#f7f8fc",
-    "backgroundTextStyle": "light"
+    "backgroundTextStyle": "light",
+    "app-plus": { "softinputMode": "adjustResize" }
   }
 }

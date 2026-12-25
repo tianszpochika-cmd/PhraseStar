@@ -373,9 +373,6 @@ function returnToLearning(): void {
 
 <template>
   <view class="commerce-page yx-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion">
-    <view v-if="b10ThemeMode !== 'high-contrast'" class="commerce-glow" aria-hidden="true">
-      <image class="commerce-glow-image" src="/static/figma-commerce-core/glow-540.svg" mode="scaleToFill" />
-    </view>
     <view class="commerce-header">
       <MobilePageHeader
         page="b5-commerce"
@@ -552,7 +549,7 @@ function returnToLearning(): void {
       </view>
     </view>
 
-    <view class="commerce-bottom-bar">
+    <view class="commerce-bottom-bar ios-bar">
       <view class="commerce-bottom-inner">
         <button
           v-if="activeEntitlements.length && !accessBlocked"
@@ -580,7 +577,7 @@ function returnToLearning(): void {
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 0 calc(112px + env(safe-area-inset-bottom));
-  overflow-x: hidden;
+  overflow-x:clip;
   color: var(--yx-r4-ink, var(--yx-text-primary));
   background-color: var(--yx-surface-page);
   background-image: var(--yx-r4-home-image);
@@ -588,16 +585,6 @@ function returnToLearning(): void {
   background-size: cover;
   font-family: var(--v2-font);
 }
-.commerce-glow {
-  position: absolute;
-  top: -140px;
-  right: -120px;
-  width: min(360px, 92vw);
-  height: 300px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.commerce-glow-image { display: block; width: 100%; height: 100%; }
 .commerce-header {
   position: relative;
   z-index: 2;
@@ -957,7 +944,7 @@ function returnToLearning(): void {
   border: 1px solid transparent;
   border-radius: 14px;
   color: var(--yx-r4-on-cta, var(--v2-inverse));
-  background-color: var(--v2-brand);
+  background:var(--ios-accent-fill);
   background-image: var(--yx-r4-cta-image);
   box-shadow: var(--yx-r4-shadow-cta, var(--v2-shadow));
   font-family: var(--v2-font);

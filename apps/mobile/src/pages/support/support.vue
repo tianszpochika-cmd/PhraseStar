@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import SupportCompose from '../../components/SupportCompose.vue'
 import SupportConversation from '../../components/SupportConversation.vue'
@@ -192,6 +193,26 @@ async function loadList(): Promise<void> {
     listState.value = 'error'
   }
 }
+/** Pull to refresh keeps the tickets on screen until the new page arrives. */
+async function refreshList(): Promise<boolean> {
+  const owner = accountSnapshot()
+  if (!owner || (listState.value !== 'ready' && listState.value !== 'empty') || moreState.value === 'loading') { await loadList(); return true }
+  const epoch = pageEpoch
+  const request = ++listRequest
+  try {
+    const desk = await loadMobileSupportDesk(undefined, pageSize.value)
+    if (!isCurrent(epoch, owner.subject, owner.revision) || request !== listRequest) return true
+    resetPagination()
+    applyDeskPage(desk, false)
+    listState.value = desk.tickets.length || hasMore.value ? 'ready' : 'empty'
+    return true
+  } catch (error) {
+    if (!isCurrent(epoch, owner.subject, owner.revision) || request !== listRequest) return true
+    if (!['unauthorized', 'forbidden'].includes(errorKind(error))) return false
+    await loadList()
+    return true
+  }
+}
 async function loadMore(): Promise<void> {
   if (moreState.value === 'loading' || !hasMore.value) return
   if (moreState.value === 'error' && moreErrorKind.value === 'cursor') return
@@ -326,8 +347,8 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 
 <template>
   <view class="yx-page v2-support-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-support-state="stateName" :class="themeClass">
+    <PageGestures :paused="detailOpen" :refresh="() => detailOpen ? undefined : refreshList()" />
     <MobilePageHeader page="support" compact :title="supportT('navTitle')" back-icon-src="/static/figma-support-169-13903/e7767604-ee86-4801-9dc5-20c00d5027cb.svg" :show-settings="false" />
-    <view class="v2-support-glow-wrap" aria-hidden="true"><image class="v2-support-glow" src="/static/figma-support-169-13903/4a33f481-cd16-4c61-bea1-96193f56fe8e.svg" mode="scaleToFill" /></view>
 
     <view class="v2-support-body">
       <view class="v2-support-intro">
@@ -349,7 +370,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
       </view>
 
       <view v-if="!detailOpen" class="v2-support-card v2-support-tickets" data-section="tickets">
-        <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text></view>
+        <view class="v2-support-head"><text class="v2-support-card-title">{{ supportT('listTitle') }}</text><button v-if="!fixedPrimaryStrong" tabindex="0" role="button" type="button" class="v2-support-refresh" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button></view>
         <view v-if="listState === 'loading'" class="v2-support-state" role="status">
           <text class="v2-support-muted">{{ supportT('loading') }}</text>
           <view class="v2-support-skeleton" aria-hidden="true"></view>
@@ -366,7 +387,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
           <button v-for="ticket in tickets" :key="ticket.ticketId" tabindex="0" role="button" class="v2-support-row" type="button" :data-ticket-id="ticket.ticketId" @click="openTicket(ticket.ticketId)">
             <view class="v2-support-row-icon" aria-hidden="true"><image src="/static/figma-support-169-13903/f4b24b66-c6a7-44a6-9023-1c2ac9fcf8b7.svg" mode="aspectFit" /></view>
             <view class="v2-support-row-copy">
-              <text class="v2-support-row-title">{{ supportT('ticket', { id: ticket.ticketId }) }}</text>
+              <text class="v2-support-row-title">{{ supportT('ticket', { id: ticket.ticketId.length > 12 ? ticket.ticketId.slice(0, 8) : ticket.ticketId }) }}</text>
               <text class="v2-support-muted">{{ categoryLabel(ticket) }} · {{ stateLabel(ticket) }}</text>
               <text v-if="ticket.legacy && !ticket.text" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
             </view>
@@ -419,7 +440,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
       </view>
     </view>
 
-    <view class="v2-support-fixed" role="group" :aria-label="supportT('supportActions')">
+    <view v-if="detailOpen || fixedPrimaryStrong" class="v2-support-fixed ios-bar" role="group" :aria-label="supportT('supportActions')">
       <button v-if="detailOpen" tabindex="0" role="button" class="v2-support-btn v2-support-btn--ghost" type="button" @click="backToList">{{ supportT('back') }}</button>
       <button tabindex="0" role="button" class="v2-support-btn" :class="fixedPrimaryStrong ? 'v2-support-btn--primary' : 'v2-support-btn--soft'" type="button" :disabled="fixedPrimaryDisabled" @click="fixedPrimaryAction">{{ fixedPrimaryLabel }}</button>
     </view>
@@ -428,11 +449,8 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 
 <style scoped>
 .v2-support-page.v2-support-page{position:relative;box-sizing:border-box;max-width:100%;min-width:0;overflow-x:clip;background:linear-gradient(180deg,var(--v2-soft) 0%,var(--v2-bg) 45%,var(--v2-card) 100%);font-family:var(--v2-font)}
-.v2-support-glow-wrap{position:absolute;top:-140px;left:150px;z-index:0;display:block;width:360px;height:300px;overflow:visible;pointer-events:none;opacity:.85;background:transparent}
-.v2-support-glow{position:absolute;top:-90px;left:-90px;display:block;width:540px;height:480px;max-width:none;pointer-events:none;background:transparent}
-.v2-support-page[data-resolved-theme="high-contrast"] .v2-support-glow-wrap{display:none}
 .v2-support-page[data-resolved-theme="high-contrast"] .v2-support-card,.v2-support-page[data-resolved-theme="high-contrast"] .v2-support-info{box-shadow:none}
-.v2-support-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--v2-space-4);box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding-bottom:calc(150px + env(safe-area-inset-bottom));font-family:var(--v2-font)}
+.v2-support-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:var(--v2-space-4);box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding-bottom:calc(110px + env(safe-area-inset-bottom));font-family:var(--v2-font)}
 .v2-support-intro{display:flex;flex-direction:column;gap:var(--v2-space-1);padding-top:var(--v2-space-2)}
 .v2-support-title{display:block;color:var(--v2-ink);font-size:28px;font-weight:700;line-height:36px;overflow-wrap:anywhere}
 .v2-support-subtitle{display:block;color:var(--v2-mut);font-size:var(--v2-text-sm);line-height:22px;overflow-wrap:anywhere}
@@ -478,6 +496,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
 .v2-support-badge--warn{color:var(--v2-warn)}
 .v2-support-badge--muted{color:var(--v2-mut)}
 .v2-support-actions{display:flex;flex-direction:column;gap:var(--v2-space-2);margin-top:var(--v2-space-2)}
+.v2-support-page .v2-support-refresh{width:auto;min-height:44px;margin:-8px -8px -8px auto;padding:8px;border:0;background:transparent;color:var(--ios-accent);font-size:15px;font-weight:600}
 .v2-support-fixed{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:stretch;gap:var(--v2-space-2);box-sizing:border-box;padding:12px 20px calc(30px + env(safe-area-inset-bottom));background:var(--v2-card);border-top:1px solid var(--v2-line);box-shadow:0 -4px 16px var(--v2-line)}
 .v2-support-fixed .v2-support-btn{width:auto;flex:1 1 0;min-width:0;white-space:normal;line-height:1.3}
 .v2-support-fixed .v2-support-btn--ghost{flex:0 1 42%}

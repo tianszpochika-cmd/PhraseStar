@@ -87,11 +87,6 @@ const currentName = computed(() => {
 const previewSlots = computed(() => previewLoadout.value ? loadoutSlots(previewLoadout.value, items.value) : [])
 const manifestReady = computed(() => resources.value?.manifestAvailable === true)
 const wardrobeEmpty = computed(() => surface.value === 'wardrobe' && !loadoutsError.value && loadouts.value.length === 0)
-const glowSrc = computed(() => {
-  if (pageState.value === 'unavailable') return UNAVAILABLE_GLOW
-  if (wardrobeEmpty.value) return EMPTY_GLOW
-  return surface.value === 'wardrobe' ? SETS_GLOW : PREVIEW_GLOW
-})
 const stageMascot = computed(() => {
   if (wardrobeEmpty.value) return EMPTY_MASCOT
   return surface.value === 'wardrobe' ? SETS_MASCOT : PREVIEW_MASCOT
@@ -338,7 +333,6 @@ onUnmounted(() => {
 <template>
   <view class="yx-page b4-avatar v2-avatar-page" :style="experienceStyle" :data-motion="experienceMotion" :data-resolved-theme="resolvedTheme" :data-avatar-state="pageState" :data-avatar-surface="surface" :data-current-known="currentName ? 'true' : 'false'" :data-manifest-ready="manifestReady ? 'true' : 'false'" :class="themeClass">
     <MobilePageHeader page="b4-avatar" compact :title="avatarT('navTitle')" back-icon-src="/static/figma-avatar-preview-169-8026/ee6ed16d-99b1-45e0-843e-92221e68344a.svg" :show-settings="false" :on-back="returnAvatarStep" />
-    <view class="v2-avatar-glow-wrap" aria-hidden="true"><image class="v2-avatar-glow" :src="glowSrc" mode="scaleToFill" /></view>
 
     <view class="v2-avatar-body">
 
@@ -475,15 +469,15 @@ onUnmounted(() => {
       </template>
     </view>
 
-    <view v-if="pageState === 'ready' && surface === 'preview' && !previewLoadout" class="v2-avatar-fixed"><button tabindex="0" role="button" class="v2-avatar-btn v2-avatar-btn--primary" type="button" @click="goWardrobe">{{ avatarT('goWardrobe') }}</button></view>
-    <view v-else-if="pageState === 'ready' && surface === 'wardrobe' && loadouts.length && !loadoutsError && !previewLoadout" class="v2-avatar-fixed">
+    <view v-if="pageState === 'ready' && surface === 'preview' && !previewLoadout" class="v2-avatar-fixed ios-bar"><button tabindex="0" role="button" class="v2-avatar-btn v2-avatar-btn--primary" type="button" @click="goWardrobe">{{ avatarT('goWardrobe') }}</button></view>
+    <view v-else-if="pageState === 'ready' && surface === 'wardrobe' && loadouts.length && !loadoutsError && !previewLoadout" class="v2-avatar-fixed ios-bar">
       <button tabindex="0" role="button" class="v2-avatar-btn v2-avatar-btn--closed" type="button" disabled aria-disabled="true">{{ avatarT('setCurrent') }}</button>
       <text class="v2-avatar-fixed-note">{{ avatarT('equipUnavailable') }}</text>
     </view>
-    <view v-else-if="pageState === 'unavailable'" class="v2-avatar-fixed"><button tabindex="0" role="button" class="v2-avatar-btn v2-avatar-btn--primary" type="button" @click="backToGrowth">{{ avatarT('backToGrowth') }}</button></view>
+    <view v-else-if="pageState === 'unavailable'" class="v2-avatar-fixed ios-bar"><button tabindex="0" role="button" class="v2-avatar-btn v2-avatar-btn--primary" type="button" @click="backToGrowth">{{ avatarT('backToGrowth') }}</button></view>
 
     <view v-if="previewLoadout" class="v2-avatar-modal" role="dialog" aria-modal="true" @click="closePreview">
-      <view ref="previewCard" class="v2-avatar-modal-card" tabindex="-1" @click.stop>
+      <view ref="previewCard" class="v2-avatar-modal-card ios-sheet" tabindex="-1" @click.stop>
         <view class="v2-avatar-modal-head"><text class="v2-avatar-card-title">{{ avatarT('loadoutPreview') }}</text><button tabindex="0" role="button" class="v2-avatar-close" type="button" :aria-label="avatarT('close')" @click="closePreview">×</button></view>
         <text class="v2-avatar-muted">{{ loadoutTitle(previewLoadout, loadouts.indexOf(previewLoadout)) }} · {{ avatarT('itemCount', { count: previewLoadout.items.length }) }}</text>
         <view v-if="previewSlots.length" class="v2-avatar-preview-slots"><text v-for="(slot, index) in previewSlots" :key="`${slot.itemCode}-${index}`" class="v2-avatar-preview-slot">{{ avatarT(slotKey(slot.slot)) }}</text></view>
@@ -501,11 +495,6 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .v2-avatar-page.v2-avatar-page{position:relative;box-sizing:border-box;max-width:720px;min-height:100vh;margin:0 auto;overflow-x:clip;padding:calc(8px + env(safe-area-inset-top)) 24px 24px;background-color:var(--yx-r4-page-color, var(--v2-bg));background-image:var(--yx-profile-page-image, none);color:var(--yx-r4-ink, var(--v2-ink));font-family:var(--v2-font)}
-.v2-avatar-glow-wrap{position:absolute;top:-140px;left:150px;z-index:0;width:360px;height:300px;overflow:visible;pointer-events:none;opacity:.85}
-.v2-avatar-glow{position:absolute;top:-90px;left:-90px;display:block;width:540px;height:480px;max-width:none}
-.v2-avatar-page[data-resolved-theme="high-contrast"] .v2-avatar-glow-wrap,
-.v2-avatar-page[data-motion="reduced"] .v2-avatar-glow-wrap,
-.v2-avatar-page[data-motion="off"] .v2-avatar-glow-wrap{display:none}
 .v2-avatar-page :deep(.mobile-page-header--nav-title .mobile-topbar){margin-bottom:8px}
 .v2-avatar-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:100%;min-width:0;padding-top:8px;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .v2-avatar-hero{display:flex;flex-direction:column;gap:4px;padding-top:8px}
@@ -580,7 +569,7 @@ onUnmounted(() => {
 .v2-avatar-page[data-resolved-theme="high-contrast"] .v2-avatar-fixed{box-shadow:none;border-top:1px solid var(--yx-border)}
 .v2-avatar-fixed .v2-avatar-btn{width:100%}
 .v2-avatar-fixed-note{display:block;color:var(--yx-text-tertiary, var(--v2-mut));font-size:12px;line-height:18px;text-align:center}
-.v2-avatar-modal{position:fixed;z-index:50;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.36)}
+.v2-avatar-modal{position:fixed;z-index:50;inset:0;display:flex;align-items:flex-end;justify-content:center;background:var(--ios-scrim)}
 .v2-avatar-modal-card{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;width:min(100%,720px);max-height:86vh;overflow:auto;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--v2-card);box-shadow:var(--v2-shadow);outline:none}
 .v2-avatar-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .v2-avatar-page .v2-avatar-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:var(--v2-surface);background-image:none;box-shadow:none;color:var(--yx-r4-ink, var(--v2-ink));font-size:24px;line-height:1}

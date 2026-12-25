@@ -506,6 +506,39 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
     if (!current()) return
     await refreshPlanQueue(owner, current)
   }
+  /**
+   * Pull to refresh: read again behind the page and swap only when both answers are in.
+   * A dropped connection returns false and leaves what the learner was reading. Losing access still clears it.
+   */
+  async function refreshHome(): Promise<boolean> {
+    const owner = scope()
+    if (!owner || !home.value || !['ready', 'empty', 'unavailable'].includes(homeStatus.value)) {
+      await loadHome()
+      return homeStatus.value !== 'offline'
+    }
+    const generation = ++homeGeneration
+    const current = (): boolean => generation === homeGeneration && stillCurrent(owner)
+    try {
+      const contentLocale = await ensureContentLocale(owner)
+      if (!current()) return true
+      if (!contentLocale) return false
+      const [remote, queue] = await Promise.all([mobileLearnerContentApi.readHome(contentLocale), readPlanToday()])
+      if (!current()) return true
+      planReadGeneration += 1
+      home.value = remote
+      homeStatus.value = remote.contentStatus === 'UNAVAILABLE' ? 'unavailable' : remote.tasks.length || remote.content.length ? 'ready' : 'empty'
+      planQueue.value = queue
+      planQueueStatus.value = queue.planId || queue.itemCount > 0 ? 'ready' : 'empty'
+      persist()
+      return true
+    } catch (error) {
+      if (!current()) return true
+      const status = httpStatus(error)
+      if (status !== 401 && status !== 403) return false
+      await loadHome()
+      return true
+    }
+  }
   let planReadGeneration = 0
   async function refreshPlanQueue(owner: Scope | null = scope(), stillWanted?: () => boolean): Promise<void> {
     if (!stillCurrent(owner) || (stillWanted && !stillWanted())) return
@@ -610,5 +643,5 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
       persist()
     }
   }
-  return { onboarding, goals, quotas, account, accountStatus, home, firstDay, placement, onboardingStatus, onboardingResume, homeStatus, firstDayStatus, placementStatus, lastError, planQueue, planQueueStatus, planNotice, ensuringPlan, skipToPlan, progress, restore, persist, loadOnboarding, loadOnboardingResume, forgetOnboardingResume, recordRequiredConsents, saveTarget, saveOnboarding, loadAccount, savePreferences, saveContentLocale, loadFirstDay, loadPlacement, submitPlacementAnswer, retestPlacement, loadHome, refreshPlanQueue, completeTask }
+  return { onboarding, goals, quotas, account, accountStatus, home, firstDay, placement, onboardingStatus, onboardingResume, homeStatus, firstDayStatus, placementStatus, lastError, planQueue, planQueueStatus, planNotice, ensuringPlan, skipToPlan, progress, restore, persist, loadOnboarding, loadOnboardingResume, forgetOnboardingResume, recordRequiredConsents, saveTarget, saveOnboarding, loadAccount, savePreferences, saveContentLocale, loadFirstDay, loadPlacement, submitPlacementAnswer, retestPlacement, loadHome, refreshHome, refreshPlanQueue, completeTask }
 })

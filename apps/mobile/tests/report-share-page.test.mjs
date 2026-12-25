@@ -41,7 +41,7 @@ function loadPage(options = {}) {
   const script = source.match(/<script setup lang="ts">([\s\S]*?)<\/script>/)?.[1]
   assert.ok(script, 'report-share.vue exposes script setup')
   const exports = `
-module.exports.__fixture = { status, publicShare, error: actionError, requesting, shareRef, periodText, availabilityTag, copyText, showStats, newItemsText, reviewItemsText, durationText, durationNote, basisText, showSuggestion, showBottomBar, isPartial, glowSrc, loadShare, retry, returnHome }
+module.exports.__fixture = { status, publicShare, error: actionError, requesting, shareRef, periodText, availabilityTag, copyText, showStats, newItemsText, reviewItemsText, durationText, durationNote, basisText, showSuggestion, showBottomBar, isPartial, loadShare, retry, returnHome }
 `
   const compiled = ts.transpileModule(`${script}\n${exports}`, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }
@@ -115,7 +115,7 @@ test('report-share SFC compiles and all original assets are non-empty with root 
   const style = compileStyle({ source: descriptor.styles[0].content, filename: PAGE, id: 'report-share-page', scoped: true })
   assert.deepEqual(style.errors, [])
   const refs = new Set([...source.matchAll(/\/static\/figma-report-share-[a-z0-9-]+\/[A-Za-z0-9]+\.svg/g)].map((match) => match[0]))
-  assert.ok(refs.size >= 8, String(refs.size))
+  assert.ok(refs.size >= 6, String(refs.size))
   for (const ref of refs) {
     const file = path.join(appRoot, 'src', ref.replace(/^\//, ''))
     assert.ok(fs.existsSync(file), `missing ${ref}`)
