@@ -8,8 +8,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
-import CourseCover from '../../components/CourseCover.vue'
+import CourseRow from '../../components/CourseRow.vue'
 import StarArt from '../../components/StarArt.vue'
+import StarRow from '../../components/StarRow.vue'
 import StarSky from '../../components/StarSky.vue'
 import { mixedShelf } from '../../domain/course-subject'
 import FigmaAsset from '../../components/FigmaAsset.vue'
@@ -224,7 +225,7 @@ const visibleContent = computed(() => {
 const releaseNote = computed(() => shelfNote(publishedContent.value))
 const contentUnavailable = computed(() => store.home?.contentStatus === 'UNAVAILABLE')
 /** The phone shows a few courses. The course tab holds the full list and search. */
-const HOME_COURSES = 6
+const HOME_COURSES = 4
 const shelfContent = computed(() => isTablet.value ? visibleContent.value : mixedShelf(visibleContent.value, HOME_COURSES))
 const deskVisible = computed(() => homeReady.value && session.isLearningReady && Boolean(store.planQueue?.planId))
 /** The study desk already says what is due or done, so the phone does not repeat it in a second card. */
@@ -1037,25 +1038,16 @@ onMounted(() => {
             </view>
             <view v-else-if="shelf === 'catalog-empty'" class="home-line"><text>{{ tr('catalogEmpty') }}</text></view>
             <view v-else-if="shelf === 'no-matches'" class="home-line"><text>{{ tr('noMatches') }}</text></view>
-            <view v-else class="home-course-list star-shelf">
-              <CourseCover v-for="item in shelfContent" :key="item.contentCode" :item="item" :disabled="busy !== null" @open="openCourse" />
+            <view v-else class="home-course-list star-list">
+              <CourseRow v-for="item in shelfContent" :key="item.contentCode" :item="item" :disabled="busy !== null" @open="openCourse" />
             </view>
           </view>
           </view>
 
-          <view v-if="!deskVisible" class="ios-group home-more">
-            <button tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/b10-report/b10-report', 'mistakes')">
-              <view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="list" :size="20" /></view>
-              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('mistakes') }}</text></view><AppIcon name="chev" :size="18" />
-            </button>
-            <button v-if="secondaryVisible" tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/onboarding/onboarding', 'goal')">
-              <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="flag" :size="20" /></view>
-              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('changeGoal') }}</text></view><AppIcon name="chev" :size="18" />
-            </button>
-            <button v-if="secondaryVisible && !assessmentGuideVisible" tabindex="0" role="button" type="button" class="ios-row" :disabled="busy !== null" @click="navigate('/pages/assessment/assessment', 'assessment')">
-              <view class="ios-tile ios-tile--gold" aria-hidden="true"><AppIcon name="target" :size="20" /></view>
-              <view class="ios-row__copy"><text class="ios-row__title">{{ tr('takeAssessment') }}</text></view><AppIcon name="chev" :size="18" />
-            </button>
+          <view v-if="!deskVisible" class="star-list home-more">
+            <StarRow name="mistakes" :title="tr('mistakes')" :disabled="busy !== null" @open="navigate('/pages/b10-report/b10-report', 'mistakes')" />
+            <StarRow v-if="secondaryVisible" name="goal" :title="tr('changeGoal')" :disabled="busy !== null" @open="navigate('/pages/onboarding/onboarding', 'goal')" />
+            <StarRow v-if="secondaryVisible && !assessmentGuideVisible" name="assessment" :title="tr('takeAssessment')" :disabled="busy !== null" @open="navigate('/pages/assessment/assessment', 'assessment')" />
           </view>
           </template>
         </template>

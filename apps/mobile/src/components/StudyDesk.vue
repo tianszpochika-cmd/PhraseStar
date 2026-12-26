@@ -10,11 +10,11 @@ import { mobileT } from '../platform/experience'
 import { getUniRuntime, openUniPage } from '../platform/uni-runtime'
 import { afterSlide, createSwipe } from '../platform/touch'
 import { onPageShow } from '../platform/page-show'
-import { SPOTS, type SpotName } from '../theme/spots'
 import AppIcon from './AppIcon.vue'
 import OrbitRing from './OrbitRing.vue'
 import StarArt from './StarArt.vue'
 import StarBurst from './StarBurst.vue'
+import StarRow from './StarRow.vue'
 import StarSky from './StarSky.vue'
 import SlideFx from './SlideFx.vue'
 import SkeletonScreen from './SkeletonScreen.vue'
@@ -265,16 +265,8 @@ const swipe=createSwipe(()=>{
 /** The option that was answered shows the result by color, mark and movement. */
 const mark=(key:string)=>state.value.phase==='feedback' && answer.value?.result && key===answer.value.selection ? (answer.value.result.bucket==='FULL' ? 'is-right' : 'is-wrong') : ''
 const allDone=computed(()=>props.remaining===0 && !!props.completed)
-/** What the learner can go back over. The word is there once it was answered. */
-const lookBack=computed(()=>{
-  const items:{name:SpotName;open:()=>void}[]=[
-    {name:'review',open:()=>{void openUniPage('/pages/b2-vocabulary/b2-vocabulary')}},
-    {name:'mistakes',open:()=>{void openUniPage('/pages/b10-report/b10-report')}},
-    {name:'report',open:()=>go('report')},
-  ]
-  if(material.value?.word && word.value.answered)items.unshift({name:'recall',open:showCard})
-  return items
-})
+/** The article, and how far the learner is in it. */
+const readingNote=computed(()=>[article.value?.title, finished.value ? t.value.complete : state.value.paragraph ? ux.value.continueAt+(state.value.paragraph+1)+t.value.of : ''].filter(Boolean).join(' · '))
 watch(()=>session.isAuthenticated,active=>{ if(!active) forgetWorkspace() })
 onPageShow(followEntry)
 onMounted(load)
@@ -304,37 +296,17 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
           </view>
           <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }}<AppIcon name="arrow" :size="18" /></button>
         </view>
-        <view v-if="pendingItems.length" class="ios-group">
-          <button type="button" tabindex="0" role="button" v-for="job in pendingItems" :key="questionKey(job.question)" class="ios-row" data-pending @click="openJob(job)">
-            <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="21" /></view>
-            <view class="ios-row__copy"><text class="ios-row__title">{{ ux.waiting }}</text><text class="ios-row__desc">{{ job.question.stem }}</text></view><AppIcon name="chev" :size="18" />
-          </button>
+        <view v-if="pendingItems.length" class="star-list">
+          <StarRow v-for="job in pendingItems" :key="questionKey(job.question)" name="review" :title="ux.waiting" :note="job.question.stem" data-pending @open="openJob(job)" />
         </view>
         <view class="extra">
           <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.learn') }}</text></view>
-          <view class="star-grid">
-            <button type="button" role="button" tabindex="0" v-if="material.questions.word.length" class="star-card star-card--tile star-tone--violet" data-word data-first @click="launch('word',0,word.answered>0)">
-              <StarArt name="word" /><text class="star-card__title">{{ mobileT('subjects.word') }}</text><text class="star-card__note">{{ material.word?.blocks[0]?.text }}</text>
-              <view v-if="word.answered" class="star-card__badge"><AppIcon name="check" :size="15" :label="t.complete" /></view>
-            </button>
-            <button type="button" role="button" tabindex="0" v-if="material.questions.grammar.length" class="star-card star-card--tile star-tone--blue" data-grammar @click="launch('grammar')">
-              <StarArt name="grammar" /><text class="star-card__title">{{ mobileT('subjects.grammar') }}</text><text class="star-card__note">{{ grammar.answered }} / {{ material.questions.grammar.length }}</text>
-              <view v-if="grammar.answered>=material.questions.grammar.length" class="star-card__badge"><AppIcon name="check" :size="15" :label="t.complete" /></view>
-            </button>
-            <button type="button" role="button" tabindex="0" v-if="article" class="star-card star-card--tile star-tone--green" data-reader @click="reader">
-              <StarArt name="reading" /><text class="star-card__title">{{ mobileT('subjects.reading') }}</text><text class="star-card__note">{{ finished ? t.complete : state.paragraph ? ux.continueAt+(state.paragraph+1)+t.of : article.title }}</text>
-              <view v-if="finished" class="star-card__badge"><AppIcon name="check" :size="15" :label="t.complete" /></view>
-            </button>
+          <view class="star-list">
+            <StarRow v-if="material.questions.word.length" name="word" :title="mobileT('subjects.word')" :note="material.word?.blocks[0]?.text" :done="word.answered ? t.complete : ''" data-word data-first @open="launch('word',0,word.answered>0)" />
+            <StarRow v-if="material.questions.grammar.length" name="grammar" :title="mobileT('subjects.grammar')" :note="grammar.answered+' / '+material.questions.grammar.length" :done="grammar.answered>=material.questions.grammar.length ? t.complete : ''" data-grammar @open="launch('grammar')" />
+            <StarRow v-if="article" name="reading" :title="mobileT('subjects.reading')" :note="readingNote" :done="finished ? t.complete : ''" data-reader @open="reader" />
           </view>
           <text v-if="!material.questions.grammar.length" class="foot">{{ t.unavailable }}</text>
-        </view>
-        <view>
-          <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.lookBack') }}</text></view>
-          <view class="star-grid" :class="{ 'star-grid--four': lookBack.length>3 }">
-            <button v-for="item in lookBack" :key="item.name" type="button" tabindex="0" role="button" class="star-card star-card--tile" :class="`star-tone--${SPOTS[item.name].tone}`" :data-recall="item.name==='recall' ? '' : undefined" @click="item.open">
-              <StarArt :name="item.name" :size="lookBack.length>3 ? 56 : 72" /><text class="star-card__title">{{ mobileT(`subjects.${item.name}`) }}</text>
-            </button>
-          </view>
         </view>
       </view>
     </template>

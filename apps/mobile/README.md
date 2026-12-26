@@ -33,8 +33,9 @@
 `tests/star-design.test.mjs` 会检查这些规则。
 
 - 功能的颜色、图标和插画只在 `src/theme/spots.ts` 定义，名称只在 `packages/i18n/src/mobile-resources/subjects.ts` 定义。单词紫、语法蓝、阅读绿、单词复习橙、错题本粉、学习报告金，还没开放的功能用灰色。
-- 插画用 `StarArt`，页面顶部的星轨由 `MobilePageHeader` 的 `tone` 决定，进度圆环用 `OrbitRing`，答对时用 `StarBurst`，课程封面用 `CourseCover`。
-- 卡片用 `src/theme/stars.scss` 的 `star-card`：并排的入口用 `--tile`，整行的入口用 `--wide`。每页最多一张 `star-hero`。
+- 四个标签页只用两种版块：开头一张 `star-hero` 主卡片，下面是 `star-list` 列表。列表与页面同宽，一行一个入口，行用 `StarRow`，课程用 `CourseRow`。不做图标网格，不做左右滑动的卡片，也不在同一页混用几种行。
+- 插画用 `StarArt`，页面顶部的星轨由 `MobilePageHeader` 的 `tone` 决定，进度圆环用 `OrbitRing`，答对时用 `StarBurst`。
+- 样式在 `src/theme/stars.scss`。平板上较长的列表加 `star-list--long`，分成两列。
 - 星星闪烁只用在页面的大插画上。SVG 里的动画每帧都要重画，小图也闪时，iPhone 上滚动会从 60 帧降到 42 帧。
 - 插画对读屏隐藏，旁边必须有文字。对错和完成除了颜色，还要有图标。
 - 高对比主题只留线条；减弱动态效果时全部静止；低画质时暂停循环动画。

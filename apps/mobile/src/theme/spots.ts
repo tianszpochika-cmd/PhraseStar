@@ -30,6 +30,9 @@ export const SPOTS = {
   empty: { tone: 'gray', icon: 'inbox', surface: 'craters', ring: true },
   alert: { tone: 'pink', icon: 'alert', surface: 'craters' },
   lock: { tone: 'gray', icon: 'lock', surface: 'craters', ring: true },
+  benefits: { tone: 'gold', icon: 'spark', surface: 'bands' },
+  avatar: { tone: 'pink', icon: 'users', surface: 'bands' },
+  settings: { tone: 'gray', icon: 'gear', surface: 'craters' },
   // Not open yet: gray, whatever the feature.
   offline: { tone: 'gray', icon: 'save', surface: 'plain', ring: true },
   listening: { tone: 'gray', icon: 'headphone', surface: 'bands' },

@@ -53,9 +53,7 @@ test('home, practice and the course page take the names of features from one lis
   const [zh, en] = [subjectsCopy(false), subjectsCopy(true)]
   assert.deepEqual(Object.keys(zh), Object.keys(en))
   for (const name of [...courses.COURSE_SUBJECTS, 'review', 'mistakes', 'report', 'recall', 'assessment']) assert.ok(zh[name] && en[name], name)
-  const order = (file) => [...read(file).matchAll(/\{ ?name: ?'(review|mistakes|report)'/g)].map(([, name]) => name)
-  assert.deepEqual(order('components/StudyDesk.vue'), ['review', 'mistakes', 'report'])
-  assert.deepEqual(order('pages/b2-practice/b2-practice.vue'), ['review', 'mistakes', 'report'])
+  for (const file of ['components/StudyDesk.vue', 'pages/b2-practice/b2-practice.vue', 'pages/learn/learn.vue']) assert.match(read(file), /mobileT\([`']subjects\./, file)
 })
 
 test('a course stands under the subject its kind or code names', () => {
@@ -88,7 +86,7 @@ test('decoration is silent and stands still when asked to', () => {
 test('only the large drawing of a page twinkles, so scrolling stays smooth', () => {
   const styles = read('theme/stars.scss')
   for (const [, selector] of styles.matchAll(/^([^\n{}]*spot-star[^\n{}]*) \{[^{}\n]*animation(?:-delay)?: (?!none)/gm)) assert.match(selector, /^\.star-art--live /, selector)
-  assert.match(styles, /\.star-card \.star-art--live \.spot-star \{ animation: none; \}/)
+  assert.doesNotMatch(read('components/StarRow.vue'), /\slive\b/)
 })
 
 test('the drawing styles use only variables that exist', () => {
@@ -99,8 +97,20 @@ test('the drawing styles use only variables that exist', () => {
   }
 })
 
-test('the reading tile on the home page says how far the learner is', () => {
-  const desk = read('components/StudyDesk.vue')
-  const tile = desk.slice(desk.indexOf('data-reader @click="reader"'), desk.indexOf('</button>', desk.indexOf('data-reader @click="reader"')))
-  assert.match(tile, /finished \? t\.complete : state\.paragraph \? ux\.continueAt\+/)
+test('the reading line on the home page says how far the learner is', () => {
+  assert.match(read('components/StudyDesk.vue'), /name="reading"[^\n]*:note="readingNote" :done="finished \? t\.complete : ''"/)
+  assert.match(read('components/StudyDesk.vue'), /readingNote=computed\([^\n]*finished\.value \? t\.value\.complete[^\n]*ux\.value\.continueAt\+/)
+})
+
+test('every entry of the four tabs is a line of the one shared list', () => {
+  const tabs = ['pages/home/home.vue', 'components/StudyDesk.vue', 'pages/b2-practice/b2-practice.vue', 'pages/learn/learn.vue', 'pages/profile/profile.vue']
+  for (const file of tabs) {
+    const page = read(file)
+    const template = page.slice(page.indexOf('<template>'), page.indexOf('<style'))
+    assert.match(template, /class="[^"]*star-list/, file)
+    // No grids of icons, no shelf that scrolls sideways, and no second kind of row beside the shared one.
+    assert.doesNotMatch(page, /star-(grid|shelf|cover|card)\b/, file)
+    assert.doesNotMatch(template, /class="ios-row\b|<scroll-view/, file)
+    assert.ok([...template.matchAll(/class="(?:[^"]* )?star-hero[ "]|look="hero"/g)].length <= 2, `${file}: one main card for a view`)
+  }
 })

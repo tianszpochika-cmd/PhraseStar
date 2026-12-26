@@ -6,8 +6,9 @@ import GlassTabBar from '../../components/GlassTabBar.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
-import CourseCover from '../../components/CourseCover.vue'
+import CourseRow from '../../components/CourseRow.vue'
 import StarArt from '../../components/StarArt.vue'
+import StarRow from '../../components/StarRow.vue'
 import StarSky from '../../components/StarSky.vue'
 import { courseSubject, subjectsIn, type CourseSubject } from '../../domain/course-subject'
 import { SPOTS } from '../../theme/spots'
@@ -486,7 +487,7 @@ watch(() => session.identityRevision, () => {
             />
             <button v-if="courseQuery" tabindex="0" role="button" type="button" class="learn-search-clear" :aria-label="learnT('searchClear')" @click="clearSearch"><AppIcon name="x" :size="16" /></button>
           </view>
-          <StudyEntry v-if="!courseQuery" kind="reading" look="wide" class="learn-resume" @progress="progress=$event" />
+          <StudyEntry v-if="!courseQuery" kind="reading" look="hero" @progress="progress=$event" />
           <view v-if="subjects.length > 1" class="star-chips" role="group" :aria-label="learnT('featuredHeading')">
             <button tabindex="0" role="button" type="button" class="star-chip star-tone--violet" data-subject="all" :aria-pressed="!subject" @click="pickedSubject = ''">{{ mobileT('subjects.all') }}</button>
             <button v-for="name in subjects" :key="name" tabindex="0" role="button" type="button" class="star-chip" :class="`star-tone--${SPOTS[name].tone}`" :data-subject="name" :aria-pressed="subject === name" @click="pickedSubject = subject === name ? '' : name"><AppIcon :name="SPOTS[name].icon" :size="17" />{{ mobileT(`subjects.${name}`) }}</button>
@@ -504,8 +505,8 @@ watch(() => session.identityRevision, () => {
               <text class="star-head__title" role="heading" aria-level="2">{{ learnT('featuredHeading') }}</text>
               <text class="star-head__count">{{ learnT('featuredCount', { count: visibleContent.length }) }}</text>
             </view>
-            <view class="star-grid star-grid--two">
-              <CourseCover
+            <view class="star-list star-list--long">
+              <CourseRow
                 v-for="item in visibleContent" :key="item.contentCode" :item="item"
                 :note="progress && progress.code === item.contentCode && progress.version === item.contentVersionId ? progress.label : ''"
                 :data-book-progress="progress && progress.code === item.contentCode && progress.version === item.contentVersionId ? '' : undefined" @open="openCourse"
@@ -515,10 +516,8 @@ watch(() => session.identityRevision, () => {
 
           <view class="learn-practice">
             <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ learnT('practiceTitle') }}</text></view>
-            <view class="star-grid">
-              <button v-for="item in PRACTICE" :key="item.key" tabindex="0" role="button" type="button" class="star-card star-card--tile" :class="`star-tone--${SPOTS[item.name].tone}`" :data-practice="item.key" @click="open(item.path)">
-                <StarArt :name="item.name" /><text class="star-card__title">{{ mobileT(`subjects.${item.name}`) }}</text>
-              </button>
+            <view class="star-list">
+              <StarRow v-for="item in PRACTICE" :key="item.key" :name="item.name" :title="mobileT(`subjects.${item.name}`)" :data-practice="item.key" @open="open(item.path)" />
             </view>
           </view>
         </template>
@@ -620,7 +619,7 @@ watch(() => session.identityRevision, () => {
   overflow-wrap: anywhere;
 }
 #learn-shell * { box-sizing: border-box; }
-#learn-shell button:where(:not(.star-card, .star-chip)),
+#learn-shell button:where(:not(.star-row, .star-chip, .star-hero)),
 #learn-shell input {
   min-width: 0;
   margin: 0;
@@ -628,7 +627,7 @@ watch(() => session.identityRevision, () => {
   font: inherit;
   line-height: inherit;
 }
-#learn-shell button:where(:not(.star-card, .star-chip)) { background: transparent; color: inherit; text-align: left; white-space: normal; }
+#learn-shell button:where(:not(.star-row, .star-chip, .star-hero)) { background: transparent; color: inherit; text-align: left; white-space: normal; }
 #learn-shell button::after { border: 0; }
 #learn-shell button:focus-visible,
 #learn-shell input:focus-visible { outline: none; box-shadow: var(--v2-focus); }
@@ -647,7 +646,6 @@ watch(() => session.identityRevision, () => {
 .learn-row-desc,
 .learn-hero-summary,
 .learn-hero-count { display: block; color: var(--yx-r4-muted, var(--yx-text-secondary)); font-size: 14px; line-height: 1.5; }
-#learn-shell .learn-resume { margin: 0 0 14px; }
 .learn-card,
 .learn-list-card,
 .learn-hero {
@@ -734,7 +732,6 @@ watch(() => session.identityRevision, () => {
 #learn-shell[data-resolved-theme="high-contrast"] .learn-tile,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-tile-well,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-unit-well,
-#learn-shell[data-resolved-theme="high-contrast"] .learn-resume,
 #learn-shell[data-resolved-theme="high-contrast"] .learn-primary { border: 2px solid var(--v2-ink); }
 @media (max-width: 360px) {
   .learn-tiles { gap: 8px; }

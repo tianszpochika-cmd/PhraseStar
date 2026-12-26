@@ -8,6 +8,7 @@ import { firstReleaseText } from '@englishflow/i18n/first-release'
 import PageGestures from '../../components/PageGestures.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import StarArt from '../../components/StarArt.vue'
+import StarRow from '../../components/StarRow.vue'
 import StarSky from '../../components/StarSky.vue'
 import type { SpotName } from '../../theme/spots'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -110,34 +111,31 @@ const adultNote = computed(() => {
   return { tone: 'warn', text: profileT('profile.adultRequiredNote'), action: profileT('profile.verify'), path: '/pages/onboarding/onboarding', key: 'adult-verify' }
 })
 
-type ServiceIcon = 'list' | 'check' | 'calendar' | 'inbox' | 'phone' | 'chart' | 'star' | 'users' | 'gear' | 'help'
 interface ServiceRow {
   key: string
   path: string
   title: string
-  icon: ServiceIcon
-  tone: 'violet' | 'green' | 'orange' | 'pink' | 'blue' | 'gold' | 'gray'
-  spot?: SpotName
+  spot: SpotName
 }
 const growthCopy = computed(() => firstReleaseText(b10UiLocale.value).growthRows)
 const REPORT = '/pages/b10-report/b10-report'
 /** What the learner can look back on. These were a tab of their own before. */
 const growthRows = computed<readonly ServiceRow[]>(() => [
-  { key: 'daily', path: `${REPORT}?view=daily`, title: growthCopy.value.daily.title, icon: 'star', tone: 'violet', spot: 'today' },
-  { key: 'weekly', path: `${REPORT}?view=weekly`, title: growthCopy.value.weekly.title, icon: 'chart', tone: 'gold', spot: 'report' },
-  { key: 'mistakes', path: REPORT, title: growthCopy.value.mistakes.title, icon: 'list', tone: 'pink', spot: 'mistakes' },
+  { key: 'daily', path: `${REPORT}?view=daily`, title: growthCopy.value.daily.title, spot: 'day' },
+  { key: 'weekly', path: `${REPORT}?view=weekly`, title: growthCopy.value.weekly.title, spot: 'report' },
+  { key: 'mistakes', path: REPORT, title: growthCopy.value.mistakes.title, spot: 'mistakes' },
 ])
 const primaryServices = [
-  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', icon: 'star', tone: 'violet' },
-  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', icon: 'spark', tone: 'gold' },
-  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', icon: 'users', tone: 'pink' },
-  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', icon: 'save', tone: 'gray' },
+  { key: 'today', path: '/pages/today/today', titleKey: 'pages.today.short', spot: 'today' },
+  { key: 'commerce', path: '/pages/b5-commerce/b5-commerce', titleKey: 'pages.b5-commerce.short', spot: 'benefits' },
+  { key: 'avatar', path: '/pages/b4-avatar/b4-avatar', titleKey: 'pages.b4-avatar.short', spot: 'avatar' },
+  { key: 'offline', path: '/pages/b4-offline/b4-offline', titleKey: 'pages.b4-offline.short', spot: 'offline' },
 ] as const
 /** Entries for features outside the first release stay registered but are not listed. */
 const openServices = primaryServices.filter((row) => row.key === 'commerce' || !notOpenPagePath(row.path))
 const settingsServices = [
-  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', icon: 'gear', tone: 'gray' },
-  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', icon: 'chat', tone: 'blue' },
+  { key: 'settings', path: '/pages/settings/settings', titleKey: 'pages.settings.short', spot: 'settings' },
+  { key: 'support', path: '/pages/support/support', titleKey: 'pages.support.short', spot: 'support' },
 ] as const
 const titled = (rows: ReadonlyArray<Omit<ServiceRow, 'title'> & { titleKey: string }>): readonly ServiceRow[] => rows.map(({ titleKey, ...row }) => ({ ...row, title: mobileT(titleKey) }))
 const groups = computed(() => [
@@ -384,17 +382,8 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
 
           <view v-for="group in groups" :key="group.key" :class="`profile-area-${group.key}`">
             <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ group.title }}</text></view>
-            <view v-if="group.key === 'growth'" class="star-grid">
-              <button v-for="row in group.rows" :key="row.key" tabindex="0" role="button" type="button" class="star-card star-card--tile" :class="`star-tone--${row.tone}`" :data-profile-row="row.key" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
-                <StarArt v-if="row.spot" :name="row.spot" /><text class="star-card__title">{{ row.title }}</text>
-              </button>
-            </view>
-            <view v-else class="ios-group">
-              <button v-for="row in group.rows" :key="row.key" tabindex="0" role="button" type="button" class="ios-row" :data-profile-row="row.key" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @click="openPath(row.path, row.key)">
-                <view class="ios-tile" :class="`ios-tile--${row.tone}`" aria-hidden="true"><AppIcon :name="row.icon" :size="20" /></view>
-                <view class="ios-row__copy"><text class="ios-row__title">{{ row.title }}</text></view>
-                <AppIcon name="chev" :size="18" />
-              </button>
+            <view class="star-list">
+              <StarRow v-for="row in group.rows" :key="row.key" :name="row.spot" :title="row.title" :data-profile-row="row.key" :disabled="navBusy" :aria-busy="activeRow === row.key ? 'true' : 'false'" @open="openPath(row.path, row.key)" />
             </view>
           </view>
 
@@ -468,7 +457,7 @@ watch(() => `${session.status}:${session.identityRevision}`, () => {
   overflow-wrap: anywhere;
 }
 #profile-shell * { box-sizing: border-box; }
-#profile-shell button:where(:not(.star-card, .star-chip)) {
+#profile-shell button:where(:not(.star-row, .star-chip)) {
   min-width: 0;
   margin: 0;
   padding: 0;
