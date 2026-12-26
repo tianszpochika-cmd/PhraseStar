@@ -30,10 +30,10 @@ withDefaults(defineProps<{ kind?: 'home' | 'list' | 'cards' | 'detail' | 'articl
 <style scoped>
 .sk { display: grid; gap: 16px; width: 100%; animation: sk-in .3s .12s both; }
 .sk-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sk-pane { overflow: hidden; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
+.sk-pane { overflow: hidden; box-sizing: border-box; border: 1px solid var(--ios-edge); border-radius: 22px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
 .sk-hero { display: grid; align-content: center; gap: 14px; min-height: 196px; padding: 24px; }
 .sk-body { display: grid; gap: 14px; padding: 22px 20px; }
-.sk-row { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 0 16px; }
+.sk-row { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 16px; }
 .sk-copy { display: grid; flex: 1 1 auto; gap: 8px; }
 .sk-bar, .sk-tile, .sk-pill, .sk-field, .sk-art { position: relative; overflow: hidden; background: var(--ios-line); }
 .sk-bar { width: 100%; height: 12px; border-radius: 12px; }
@@ -41,7 +41,7 @@ withDefaults(defineProps<{ kind?: 'home' | 'list' | 'cards' | 'detail' | 'articl
 .sk-bar--m { width: 58%; }
 .sk-bar--l { width: 78%; }
 .sk-hero > .sk-bar--l { height: 22px; }
-.sk-tile { flex: 0 0 42px; height: 42px; border-radius: 14px; }
+.sk-tile { flex: 0 0 42px; height: 42px; border-radius: 50%; }
 .sk-pill { width: 132px; height: 46px; border-radius: 46px; }
 .sk-pill--wide { width: 100%; }
 .sk-field { height: 48px; border-radius: 16px; }

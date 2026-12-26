@@ -4,16 +4,17 @@ import {computed,onMounted,ref} from 'vue'
 import {requestStudyEntry, pendingIndex, getStudyMaterial, restoreReceipts, studySummary, workspaceFor, readingPrefs, type StudyEntryKind} from '@englishflow/api-client'
 import {journeyText,revisionText} from '@englishflow/i18n/r5'
 const emit=defineEmits<{progress:[value:{code:string;version:number;label:string}]}>()
-/** `wide` is a card of its own with the planet of the feature, `tile` stands in a grid, and a row is a line in a list. */
-const props=withDefaults(defineProps<{kind:StudyEntryKind;look?:'row'|'wide'|'tile'}>(),{look:'row'})
+/** A line of a list, or the main card of a page. */
+const props=withDefaults(defineProps<{kind:StudyEntryKind;look?:'row'|'hero'}>(),{look:'row'})
 import {useSessionStore} from '../stores/session'
 import {b10UiLocale} from '../platform/b10-foundation'
 import {mobileApiClient} from '../api/client'
 import {openUniPage,getUniRuntime} from '../platform/uni-runtime'
 import {mobileT} from '../platform/experience'
 import {SPOTS,type SpotName} from '../theme/spots'
-import AppIcon from './AppIcon.vue'
 import StarArt from './StarArt.vue'
+import StarRow from './StarRow.vue'
+import StarSky from './StarSky.vue'
 const session=useSessionStore()
 const owner=computed(()=>session.verifiedSubject??'')
 const t=computed(()=>journeyText(b10UiLocale.value))
@@ -52,14 +53,13 @@ async function refresh(){
     const prefs=readingPrefs(readPrefs(['reading.ui',person,m.reading.id,m.reading.version].join('.')),m.reading)
     const done=result.next<0 && result.answered>0
     const position=ux.value.continueAt+(prefs.paragraph+1)+t.value.of
-    const label=[...(done?[t.value.complete]:[]),position,result.answered+'/'+m.questions.reading.length].join(' · ')
+    const label=[done?t.value.complete:position,result.answered+'/'+m.questions.reading.length].join(' · ')
     bookTitle.value=m.reading.title
     saved.value=label
     emit('progress',{code:m.reading.code,version:m.reading.version,label})
   } catch { saved.value='' }
 }
 const SPOT:Record<StudyEntryKind,SpotName>={pending:'review',word:'word',card:'recall',grammar:'grammar',reading:'reading',recap:'report','reading-recap':'report'}
-const spot=computed(()=>SPOTS[SPOT[props.kind]])
 const row=computed(()=>{
   switch(props.kind){
     case 'pending': return {title:ux.value.waiting,note:String(pending.value)}
@@ -77,21 +77,12 @@ function open(){
 }
 </script>
 <template>
-  <button v-if="session.isLearningReady && (kind!=='pending'||pending>0) && (kind!=='card'||saved)" type="button" tabindex="0" role="button"
-    :class="look==='row' ? 'ios-row desk-entry' : ['star-card', `star-card--${look}`, `star-tone--${spot.tone}`]" :data-lesson="kind" @click="open">
-    <template v-if="look==='row'">
-      <view class="ios-tile" :class="`ios-tile--${spot.tone}`" aria-hidden="true"><AppIcon :name="spot.icon" :size="20" /></view>
-      <view class="ios-row__copy"><text class="ios-row__title">{{ row.title }}</text><text v-if="row.note" class="ios-row__desc">{{ row.note }}</text></view>
-      <AppIcon name="chev" :size="18" />
-    </template>
-    <template v-else>
-      <StarArt v-if="look==='tile'" :name="SPOT[kind]" :size="66" />
-      <view class="star-card__copy"><text class="star-card__title">{{ row.title }}</text><text v-if="row.note" class="star-card__note">{{ row.note }}</text></view>
-      <StarArt v-if="look==='wide'" :name="SPOT[kind]" :size="92" live />
-    </template>
-  </button>
+  <template v-if="session.isLearningReady && (kind!=='pending'||pending>0) && (kind!=='card'||saved)">
+    <StarRow v-if="look==='row'" :name="SPOT[kind]" :title="row.title" :note="row.note" :data-lesson="kind" @open="open" />
+    <button v-else type="button" tabindex="0" role="button" class="star-hero" :class="`star-tone--${SPOTS[SPOT[kind]].tone}`" :data-lesson="kind" @click="open">
+      <StarSky :tone="SPOTS[SPOT[kind]].tone" />
+      <view class="star-hero__copy"><text class="star-hero__kicker">{{ row.title }}</text><text class="star-hero__title">{{ bookTitle||row.note }}</text><text v-if="saved" class="star-hero__note">{{ saved }}</text></view>
+      <StarArt :name="SPOT[kind]" :size="104" live />
+    </button>
+  </template>
 </template>
-<style scoped>
-/* On its own the row is a card. Inside a group it is one line of the list. */
-.desk-entry:not(.ios-group > .desk-entry) { margin: 0 0 12px; border: 1px solid var(--ios-edge); border-radius: 20px; background: var(--ios-card); box-shadow: var(--ios-shadow); }
-</style>

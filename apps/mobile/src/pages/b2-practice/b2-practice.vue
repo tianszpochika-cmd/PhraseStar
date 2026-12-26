@@ -8,7 +8,8 @@ import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import StarArt from '../../components/StarArt.vue'
-import { SPOTS } from '../../theme/spots'
+import StarRow from '../../components/StarRow.vue'
+import StarSky from '../../components/StarSky.vue'
 import B10ExerciseCard from '../../components/b10/B10ExerciseCard.vue'
 import B10StatusPanel from '../../components/b10/B10StatusPanel.vue'
 import type { B10AnswerInput, B10AnswerResult } from '../../domain/b10'
@@ -38,7 +39,6 @@ const store = useB10LearningStore()
 const readingRoute = ref(false)
 /** What can be gone over again. Home lists the same three in the same order. */
 const LOOK_BACK = [
-  { name: 'review', path: '/pages/b2-vocabulary/b2-vocabulary' },
   { name: 'mistakes', path: '/pages/b10-report/b10-report' },
   { name: 'report', path: '/pages/b10-report/b10-report?view=daily' },
 ] as const
@@ -181,24 +181,23 @@ onShow(async () => {
       <view class="tab-body practice-body">
       <SkeletonScreen v-if="confirming" :label="b10T('practice.loading')" />
       <view v-else-if="accessGranted && session.isLearningReady && showMenu" class="study-menu">
+        <button class="star-hero star-tone--orange" type="button" role="button" tabindex="0" @click="openUniPage('/pages/b2-vocabulary/b2-vocabulary')">
+          <StarSky tone="orange" />
+          <view class="star-hero__copy"><text class="star-hero__kicker">{{ mobileT('subjects.review') }}</text><text class="star-hero__title">{{ mobileT('subjects.reviewTitle') }}</text><text class="star-hero__note">{{ mobileT('subjects.reviewNote') }}</text></view>
+          <StarArt name="review" :size="104" live />
+        </button>
         <StudyEntry kind="pending" />
         <view>
           <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.learn') }}</text></view>
-          <view class="star-stack"><StudyEntry kind="word" look="wide" /><StudyEntry kind="grammar" look="wide" /><StudyEntry kind="reading" look="wide" /></view>
+          <view class="star-list"><StudyEntry kind="word" /><StudyEntry kind="grammar" /><StudyEntry kind="reading" /></view>
         </view>
         <view>
           <view class="star-head"><text class="star-head__title" role="heading" aria-level="2">{{ mobileT('subjects.lookBack') }}</text></view>
-          <view class="star-grid">
-            <button v-for="item in LOOK_BACK" :key="item.name" class="star-card star-card--tile" :class="`star-tone--${SPOTS[item.name].tone}`" type="button" role="button" tabindex="0" @click="openUniPage(item.path)">
-              <StarArt :name="item.name" /><text class="star-card__title">{{ mobileT(`subjects.${item.name}`) }}</text>
-            </button>
+          <view class="star-list">
+            <StudyEntry kind="card" />
+            <StarRow v-for="item in LOOK_BACK" :key="item.name" :name="item.name" :title="mobileT(`subjects.${item.name}`)" @open="openUniPage(item.path)" />
+            <StarRow name="history" :title="mobileT('legacyPracticePage.title')" @open="showMenu=false;load()" />
           </view>
-        </view>
-        <view class="ios-group">
-          <button class="ios-row" type="button" role="button" tabindex="0" @click="showMenu=false;load()">
-            <view class="ios-tile ios-tile--gray" aria-hidden="true"><AppIcon name="clock" :size="20" /></view>
-            <text class="ios-row__copy ios-row__title">{{ mobileT('legacyPracticePage.title') }}</text><AppIcon name="chev" :size="18" />
-          </button>
         </view>
       </view>
       <template v-else>
@@ -296,7 +295,8 @@ onShow(async () => {
 .practice-legacy.yx-page { position: relative; overflow-x: clip; background-color: var(--yx-r4-page-color, var(--yx-surface-page)); background-image: var(--yx-profile-page-image); }
 .practice-body { display: flex; flex-direction: column; gap: 16px; }
 .practice-shell { position: relative; z-index: 1; width: 100%; max-width: 720px; margin: 0 auto; }
-.study-menu { display: grid; gap: 16px; }
+.study-menu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.study-menu > .star-hero, .study-menu > .star-row { margin-bottom: 0 !important; }
 .practice-glass { position: relative; overflow: hidden; border: 1px solid var(--yx-profile-glass-border); background: var(--yx-profile-glass); box-shadow: var(--yx-profile-card-shadow), var(--yx-settings-card-inset, none); backdrop-filter: blur(var(--yx-profile-blur)); }
 .practice-retired { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 24px; text-align: center; }
 .practice-badge { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 28px; background: var(--yx-surface-page); }
