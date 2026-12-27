@@ -238,7 +238,21 @@ async function testUi(browser) {
       await find('[data-grammar-prompt]').waitFor()
       assert((await find('[data-grammar-prompt]').innerText()).includes('maps'))
       await answer('a1-choice','c')
-      assert(await find('[data-grammar-start="a1-choice"]').isDisabled())
+      // uni-app renders a custom uni-button. Playwright only recognizes
+      // disabled on native controls. Verify the next-day lock by touch too.
+      const deferred=find('[data-grammar-start="a1-choice"]')
+      assert(await deferred.evaluate(el=>el.hasAttribute('disabled') && el.getAttribute('disabled')!=='false'))
+      await deferred.scrollIntoViewIfNeeded()
+      const rect=await deferred.boundingBox()
+      assert(rect)
+      const prior=evidence.commands
+      await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2)
+      const last=find('[data-grammar-start="a1-contrast"]')
+      await last.scrollIntoViewIfNeeded()
+      await last.click({trial:true})
+      assert.equal(await find('[data-grammar-prompt]').count(),0)
+      assert.equal(evidence.commands,prior)
+      evidence.steps.push('mobile-last-topic-reachable')
       evidence.steps.push('deferred')
     } else {
       for(const [topic,value] of mobile?h5:web){await start(topic);await answer(topic,value)}

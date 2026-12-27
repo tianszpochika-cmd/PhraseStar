@@ -296,9 +296,11 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
 <template>
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
     <MobilePageHeader tone="blue" page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
-      <StudyEntry kind="grammar" />
+    <StudyEntry kind="grammar" />
     <!-- #ifdef H5 -->
-    <LocalGrammarDesk v-if="localOwner" :key="session.identityRevision" :initial="initialPoint" />
+    <view v-if="localOwner" class="grammar-scroll">
+      <LocalGrammarDesk :key="session.identityRevision" :initial="initialPoint" />
+    </view>
     <!-- #endif -->
     <template v-if="!localOwner">
     <view class="grammar-scroll">
