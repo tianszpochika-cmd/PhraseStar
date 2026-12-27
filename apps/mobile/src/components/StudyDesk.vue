@@ -45,7 +45,7 @@ const io: StudyTransport = {
 }
 function dueReview(){void openUniPage('/pages/b2-vocabulary/b2-vocabulary')}
 function doToday(){
-  if(!props.nextTask)return go('today')
+  if(!props.nextTask)return go(allDone.value ? 'report' : 'today')
   void openUniPage('/pages/today/today?practice='+encodeURIComponent(props.nextTask))
 }
 function go(to:'today'|'report'){ void openUniPage(to==='today'?'/pages/today/today':'/pages/b10-report/b10-report?view=daily&from=study'+(state.value.phase==='recap'?'&recap='+state.value.kind:'')) }
@@ -294,7 +294,7 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
             </view>
             <OrbitRing :name="allDone ? 'done' : 'today'" :done="completed ?? 0" :total="(completed ?? 0)+(remaining ?? 0)" />
           </view>
-          <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }}<AppIcon name="arrow" :size="18" /></button>
+          <button type="button" tabindex="0" role="button" class="r5-control" data-today-primary @click="doToday">{{ nextTask ? ux.todayGo : allDone ? ux.dailyResult : t.today }}<AppIcon name="arrow" :size="18" /></button>
         </view>
         <view v-if="pendingItems.length" class="star-list">
           <StarRow v-for="job in pendingItems" :key="questionKey(job.question)" name="review" :title="ux.waiting" :note="job.question.stem" data-pending @open="openJob(job)" />

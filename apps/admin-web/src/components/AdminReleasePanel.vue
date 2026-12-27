@@ -12,6 +12,7 @@ import { denialCopy, gapCopy, modeCopy, type ReleaseMode } from '../domain/conte
 import { useAdminStore } from '../stores/admin'
 
 const props=defineProps<{compact?:boolean}>()
+const emit=defineEmits<{ ready: [] }>()
 const session=useAdminStore()
 const router=useRouter()
 const route=useRoute()
@@ -19,7 +20,7 @@ const t=computed(()=>consoleText(adminI18n.locale))
 const release=computed(()=>releaseText(adminI18n.locale))
 function nextStep(row:ReleaseRow){
   const labels:Record<string,string>={DRAFT:release.value.edit,REVIEW_L1:release.value.firstReview,REVIEW_L2:release.value.finalReview,APPROVED:release.value.publish,PUBLISHING:release.value.sync,PUBLISHED:release.value.catalog}
-  return labels[releaseState(row)]??caption(row)
+  return labels[releaseState(row)]
 }
 const rows=ref<ReleaseRow[]>([])
 const selectedCode=ref('')
@@ -152,7 +153,7 @@ function apply(){
 function init(){
   let preferred=''
   try {const pref=JSON.parse(sessionStorage.getItem(cache())??'{}');preferred=String(pref.code??'');const selected=route.query.filter??pref.filter;filter.value=selected==='mine'||selected==='waiting'?selected:'all'}catch{ /* ignore invalid UI state */ }
-  void load(typeof route.query.release==='string'?route.query.release:preferred)
+  void load(typeof route.query.release==='string'?route.query.release:preferred).then(() => emit('ready'))
 }
 onMounted(init)
 watch(owner,()=>{++request;rows.value=[];selectedCode.value='';pending.value=undefined;view.value=null;notice.value='';title.value='';draft.value='';if(owner())init()})
@@ -177,7 +178,7 @@ watch(owner,()=>{++request;rows.value=[];selectedCode.value='';pending.value=und
       <div v-if="!failed" class="r5-panel queue" :aria-busy="loading">
         <template v-for="row in visible" :key="row.contentCode">
           <button class="work-row" :data-work-code="row.contentCode" :aria-pressed="selectedCode===row.contentCode" :disabled="busy||!!pending" @click="openRow(row)">
-            <span><strong>{{ row.title }}</strong><small>{{ row.contentCode }} · v{{ row.versionNumber }} · {{ nextStep(row) }}</small></span>
+            <span><strong>{{ row.title }}</strong><small>{{ row.contentCode }} · v{{ row.versionNumber }}<template v-if="nextStep(row)"> · {{ nextStep(row) }}</template></small></span>
             <span class="badge">{{ caption(row) }}</span>
             <span>{{ t.detail }} ›</span>
           </button>

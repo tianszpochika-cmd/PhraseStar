@@ -298,7 +298,7 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
     <MobilePageHeader tone="blue" page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
     <StudyEntry kind="grammar" />
     <!-- #ifdef H5 -->
-    <view v-if="localOwner" class="grammar-scroll">
+    <view v-if="localOwner" class="grammar-scroll" tabindex="0" role="region" :aria-label="grammarT('navTitle')">
       <LocalGrammarDesk :key="session.identityRevision" :initial="initialPoint" />
     </view>
     <!-- #endif -->

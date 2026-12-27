@@ -3,6 +3,8 @@
 :root {
   color-scheme: light;
   --site-ink: #211b35;
+  --site-step-target: 44px;
+  --site-step-gap: 12px;
   --site-text: #29233c;
   --site-muted: #5b5b72;
   --site-brand: #5937d1;

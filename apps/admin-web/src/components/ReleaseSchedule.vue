@@ -94,6 +94,7 @@ onMounted(load)
 </template>
 <style scoped>
 section { display:grid;gap:16px; }
+section:target { scroll-margin-block-start: calc(2 * var(--v2-space-12)); }
 select,input { width:100%; max-width:320px; display:block; border:1px solid var(--r5-line); color:var(--r5-ink); background:var(--r5-canvas); border-radius:12px; min-height:46px; padding:8px 16px; margin-top:6px; }
 .r5-controls { align-items:end; }
 h3 { margin:0 auto 0 0; align-self:center; }

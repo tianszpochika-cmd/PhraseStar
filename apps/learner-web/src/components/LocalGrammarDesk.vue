@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { grammarCopy } from '@englishflow/i18n/local-grammar'
-import { activeTopic, answerFor, bindGrammar, due, gradeLevels, grammarDesk, type Mode, type Topic } from '../../../../packages/domain/src/local-grammar'
+import { activeTopic, answerFor, bindGrammar, due, availableLevels, grammarDesk, type Mode, type Topic } from '../../../../packages/domain/src/local-grammar'
 import { useSessionStore } from '../stores/session'
 import { apiClient } from '../api/client'
 import { useLearningUi } from '../platform/learning-ui'
@@ -18,6 +18,7 @@ const topic = computed(()=>activeTopic(s))
 const task = computed(()=>s.page?.current)
 const canSubmit = computed(()=>!!answerFor(s) && !s.busy && !s.pending)
 const practice = computed(()=>props.mode==='practice')
+const levels = computed(() => availableLevels(s))
 const records = computed(()=>(s.page?.topics??[]).filter(entry=>entry.answered>0 && (props.mode!=='mistakes'||!!entry.dueAt))
   .sort((a,b)=>(b.latest?.completedAt??'').localeCompare(a.latest?.completedAt??'')))
 const listed = computed(()=>practice.value ? (s.page?.topics??[]).filter(item=>item.cefrLevel===s.level) : records.value)
@@ -103,8 +104,8 @@ onBeforeUnmount(()=>{alive=false;document.removeEventListener('visibilitychange'
         </template>
       </article>
       <template v-else>
-        <div v-if="practice" class="levels">
-          <button v-for="grade in gradeLevels" :key="grade" :disabled="s.busy||s.pending" :data-grammar-grade="grade"
+        <div v-if="practice" class="levels" :class="{ single: levels.length === 1 }">
+          <button v-for="grade in levels" :key="grade" :disabled="s.busy||s.pending" :data-grammar-grade="grade"
             :aria-pressed="grade===s.level" @click="s.level=grade">{{ grade }}</button>
         </div>
         <div v-else class="bar">
@@ -155,9 +156,10 @@ onBeforeUnmount(()=>{alive=false;document.removeEventListener('visibilitychange'
 .exercise{max-width:44rem;width:100%;margin-inline:auto}
 .stem{font-size:var(--v2-text-lg);line-height:1.7}
 .topics{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
-.levels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--v2-space-1)}
+.levels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--v2-space-1)}
 .practice button{font:inherit;white-space:normal;line-height:1.4;margin:0;display:flex;justify-content:center;align-items:center;min-height:var(--v2-space-12);padding:var(--v2-space-2) var(--v2-space-3);background:var(--v2-card);border:1px solid var(--v2-line);border-radius:var(--v2-radius-md);color:var(--v2-ink);cursor:pointer}
 .practice button::after{border:0}
+.levels.single{justify-self:start;min-width:var(--v2-space-12)}
 .practice .levels button{padding-inline:var(--v2-space-1)}
 .practice button:focus-visible,.practice textarea:focus-visible{outline:2px solid var(--v2-brand);outline-offset:2px}
 .practice button[aria-pressed=true],.practice button:hover:not(:disabled){background:var(--v2-soft);color:var(--v2-brand);box-shadow:inset 0 0 0 2px var(--v2-brand)}

@@ -368,13 +368,14 @@ async function cancel(): Promise<void> {
 .choice:hover, .tag:hover, .quota:hover { transform: translateY(-1px); border-color: var(--yx-color-brand-primary); }
 .choice { display: grid; gap: 6px; min-height: 92px; padding: 16px; }
 .choice span { color: var(--yx-color-text-secondary); font-size: 13px; line-height: 1.5; }
+.choice.selected span { color: var(--yx-color-text-primary); }
 .tag-list, .quota-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .tag, .quota { padding: 10px 14px; }
 .selected { border-color: var(--yx-color-brand-primary); color: var(--yx-color-brand-primary); background: var(--yx-color-brand-primary-soft); }
 .setup-error { margin: 18px 0 0; color: var(--yx-color-danger); font-size: 14px; line-height: 1.6; }
 .setup-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
 .setup-actions .button--primary { min-width: 176px; }
-.setup-cancel { display: block; margin: 18px auto 0; border: 0; color: var(--yx-color-text-tertiary); background: transparent; font-size: 13px; }
+.setup-cancel { display: block; margin: 18px auto 0; padding: var(--v2-space-3); border: 0; color: var(--yx-color-text-secondary); background: transparent; font-size: 13px; }
 .setup-cancel:hover { color: var(--yx-color-danger); }
 .setup-step-enter-active, .setup-step-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
 .setup-step-enter-from { opacity: 0; transform: translateX(12px); }

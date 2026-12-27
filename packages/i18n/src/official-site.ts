@@ -68,6 +68,8 @@ const zh = {
     title: "一次学习，四步走完",
     lead: "任务每天排好，打开就能开始。",
     region: "学习步骤，可左右滑动",
+    previous: "上一步",
+    next: "下一步",
     items: [
       { title: "1. 学一个词", note: "从句子里认识它，选错当场重试。", alt: "学习画面：在句子里认识 lunch，再选出它的意思" },
       { title: "2. 做三道题", note: "只练一条规则，几分钟做完。", alt: "学习画面：为 She goes to school every day 选出正确的动词" },

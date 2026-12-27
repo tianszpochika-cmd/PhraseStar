@@ -607,6 +607,7 @@ onMounted(() => {
         />
         <el-select
           v-model="cefr"
+          :aria-label="ui('filters.level')"
           placeholder="CEFR"
           clearable
           style="width: 130px"
@@ -620,6 +621,7 @@ onMounted(() => {
         </el-select>
         <el-select
           v-model="availability"
+          :aria-label="ui('filters.state')"
           placeholder="状态"
           clearable
           style="width: 150px"
@@ -633,6 +635,7 @@ onMounted(() => {
         </el-select>
         <el-select
           v-model="packCode"
+          :aria-label="ui('filters.pack')"
           placeholder="词包"
           clearable
           style="width: 200px"
@@ -647,6 +650,7 @@ onMounted(() => {
         </el-select>
         <el-select
           v-model="language"
+          :aria-label="ui('filters.language')"
           placeholder="语言"
           clearable
           style="width: 130px"

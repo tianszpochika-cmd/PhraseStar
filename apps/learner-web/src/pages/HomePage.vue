@@ -174,7 +174,34 @@ onBeforeUnmount(() => stopLearningDay?.())
 .home-experience.v2-home .daily-task:last-child { border-bottom: 0; }
 .home-experience.v2-home .daily-task:hover:not(:disabled) { background: var(--v2-surface); }
 .home-experience.v2-home .daily-task--done { opacity: .6; }
-.home-experience.v2-home .text-link { color: var(--v2-brand); font-weight: 600; }
+.home-experience.v2-home .text-link {
+  color: var(--v2-brand);
+  font-weight: 600;
+  min-height: var(--v2-space-12);
+}
+@media (max-width: 600px) {
+  .home-greeting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--v2-space-2);
+    row-gap: var(--v2-space-1);
+  }
+  .home-greeting > div { display: contents; }
+  .home-experience.v2-home .home-greeting h1 {
+    font-size: clamp(var(--v2-text-lg), 7.1vw, var(--v2-text-xl));
+  }
+  .home-greeting > a.text-link {
+    grid-area: 1 / 2;
+    font-size: var(--v2-text-xs);
+    margin: 0;
+  }
+  .home-greeting h1, .home-greeting p:not(.experience-eyebrow) {
+    grid-column: 1 / -1;
+    margin: 0;
+    text-wrap: balance;
+  }
+}
 .home-experience.v2-home .onboarding-guide { background: var(--v2-soft); border-color: var(--v2-line); }
 .home-experience.v2-home .v2-home-thead { display: grid; grid-template-columns: 44px minmax(0, 1fr) 90px 110px; gap: 12px; padding: 10px 16px; background: var(--v2-surface); color: var(--v2-mut); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--v2-line); }
 .home-experience.v2-home .v2-home-thead span:first-child { grid-column: 1 / 3; }

@@ -82,6 +82,28 @@ function projection(state, facetName) {
     }
   }
 
+  for (const width of [320, 390]) {
+    await check('learning steps can be explored without swiping', width, async (page, go) => {
+      await go('/method');
+      const list = page.locator('.steps ol');
+      const nav = page.locator('.step-nav');
+      const previous = nav.getByRole('button', { name: '上一步' });
+      const next = nav.getByRole('button', { name: '下一步' });
+      await previous.waitFor();
+      assert.equal(await previous.getAttribute('aria-disabled'), 'true');
+      await next.focus();
+      for (const step of [2, 3, 4]) {
+        await page.keyboard.press('Enter');
+        await nav.getByRole('status').filter({ hasText: step + ' / 4' }).waitFor();
+      }
+      assert.equal(await next.getAttribute('aria-disabled'), 'true');
+      assert.equal(await list.evaluate(el => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1), true);
+      await previous.click();
+      await nav.getByRole('status').filter({ hasText: '3 / 4' }).waitFor();
+      assert.equal(await focused(previous), true);
+    });
+  }
+
   for (const width of [390, 1440]) {
     await check('home trial: wrong, right, second sentence and focus', width, async (page, go) => {
       await go('/');

@@ -482,7 +482,7 @@ async function cancel(): Promise<void> {
           <view v-if="step !== 'assessment'" class="star-greet"><StarArt :name="STEP_ART[step] ?? 'welcome'" :size="60" live /></view>
           <view class="onboarding-brand">
             <view class="onboarding-logo">
-              <image class="app-icon" src="/static/r5/logo.png" mode="aspectFit" alt="" />
+              <image class="app-icon" src="/static/r5/logo.png" mode="aspectFit" alt="" aria-hidden="true" />
             </view>
             <view class="onboarding-brand-copy">
               <text class="onboarding-brand-name">{{ mobileT('brand') }}</text>

@@ -112,7 +112,14 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  scrollBehavior: (to, _from, saved) => {
+    if (saved) return saved;
+    if (to.path === "/content" && to.hash === "#schedules") {
+      const section = document.getElementById("schedules");
+      if (section) return { el: section };
+    }
+    return { top: 0 };
+  },
 });
 router.beforeEach(async (to) => {
   const session = useAdminStore(pinia);

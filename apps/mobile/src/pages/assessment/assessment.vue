@@ -552,11 +552,14 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
         <view class="assessment-art"><StarArt name="done" :size="148" live /><StarBurst /></view>
         <view class="assessment-complete"><view class="assessment-complete-icon"><AppIcon name="check" :size="20" /></view><text>{{ mobileT('assessment.completed') }}</text></view>
         <view data-placement-card class="assessment-result-facts">
-          <text v-if="report.cefrLevel" class="assessment-level">{{ report.cefrLevel }}</text>
-          <text v-else class="assessment-description">{{ mobileT('assessment.levelUnavailable') }}</text>
-          <text v-if="scorePercent !== null" class="assessment-score">{{ copy('score', { score: number(scorePercent) }) }}</text>
-          <text v-else class="assessment-description">{{ mobileT('assessment.scoreUnavailable') }}</text>
-          <text v-if="countedReport" class="assessment-description">{{ copy('answerCount', { full: number(countedReport.full), total: number(countedReport.total) }) }}</text>
+          <text v-if="countedReport" class="assessment-answer-count">{{ copy('answerCount', { full: number(countedReport.full), total: number(countedReport.total) }) }}</text>
+          <text v-if="!report.cefrLevel && scorePercent === null" class="assessment-description">{{ mobileT('assessment.resultUnavailable') }}</text>
+          <template v-else>
+            <text v-if="report.cefrLevel" class="assessment-level">{{ report.cefrLevel }}</text>
+            <text v-else class="assessment-description">{{ mobileT('assessment.levelUnavailable') }}</text>
+            <text v-if="scorePercent !== null" class="assessment-score">{{ copy('score', { score: number(scorePercent) }) }}</text>
+            <text v-else class="assessment-description">{{ mobileT('assessment.scoreUnavailable') }}</text>
+          </template>
         </view>
         <text class="assessment-saved">{{ mobileT('assessment.saved') }}</text>
         <text v-if="planPending" class="assessment-description" role="status">{{ mobileT('assessment.planPending') }}</text>
@@ -680,6 +683,7 @@ onShow(() => { active = true; pageVisible = true; entryRevalidating.value = true
 .assessment-result { text-align: center; }
 .assessment-complete { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 28px 0 20px; font-size: 16px; }
 .assessment-complete-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; color: var(--yx-success); background: var(--yx-success-soft); }
+.assessment-answer-count { color: var(--v2-ink); font-size: var(--v2-text-lg); font-weight: 650; }
 .assessment-result-facts { display: grid; gap: 16px; }
 .assessment-level { display: block; font-size: 64px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
 .assessment-score { display: block; font-size: 24px; line-height: 1.4; }

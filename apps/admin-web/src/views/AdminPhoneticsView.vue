@@ -190,13 +190,22 @@ const LANGUAGES = [
   { value: "fr-FR", label: "法语（37 音素）" },
 ];
 
+function groupLabel(group: string): string {
+  switch (group) {
+    case 'MONOPHTHONG': return ui('phoneticGroups.single')
+    case 'DIPHTHONG': return ui('phoneticGroups.double')
+    case 'CONSONANT': return ui('phoneticGroups.consonant')
+    case 'TEACHING_VARIANT': return ui('phoneticGroups.variant')
+    default: return group
+  }
+}
 const groupSummary = computed(() => {
   const counts = new Map<string, number>();
   phonemes.value.forEach((row) =>
     counts.set(row.group, (counts.get(row.group) ?? 0) + 1),
   );
   return [...counts.entries()]
-    .map(([group, count]) => `${group} ${count}`)
+    .map(([group, count]) => `${groupLabel(group)} ${count}`)
     .join(" · ");
 });
 
@@ -245,6 +254,7 @@ onMounted(() => {
       <el-space wrap class="phonetics-toolbar">
         <el-select
           v-model="language"
+          :aria-label="ui('filters.language')"
           placeholder="语言"
           style="width: 220px"
           @change="load()"
@@ -258,7 +268,7 @@ onMounted(() => {
         </el-select>
         <el-button :disabled="!canRead" @click="load()">刷新</el-button>
         <el-button type="primary" :disabled="!canWrite" @click="openEditor()">新建音素 / 对立对</el-button>
-        <span v-if="groupSummary" class="admin-header__eyebrow">{{
+        <span v-if="groupSummary" class="phonetic-summary">{{
           groupSummary
         }}</span>
       </el-space>
@@ -281,13 +291,15 @@ onMounted(() => {
 
     <el-card shadow="never" class="phonetics-list">
       <template #header><div class="card-header"><span>音素</span><el-tag>{{ phonemes.length }} 条</el-tag></div></template>
-      <el-skeleton v-if="state === 'loading'" :rows="5" animated /><el-table
+      <el-skeleton v-if="state === 'loading'" :rows="5" animated /><el-table :scrollbar-tabindex="0"
         v-else-if="phonemes.length && state === 'ready'"
         :data="phonemes"
         stripe
       >
         <el-table-column prop="symbol" label="音素" width="100" />
-        <el-table-column prop="group" label="分组" width="170" />
+        <el-table-column prop="group" label="分组" width="170">
+          <template #default="{ row }">{{ groupLabel(row.group) }}</template>
+        </el-table-column>
         <el-table-column prop="exampleWord" label="例词" min-width="140" />
         <el-table-column
           prop="description"
@@ -328,7 +340,7 @@ onMounted(() => {
         ><div class="card-header"><span>音标维护（{{ pack }}）</span><el-tag>{{ maintained.length }} 条</el-tag></div></template
       >
       <el-alert v-if="maintainError" :title="maintainError" type="error" :closable="false" show-icon />
-      <el-table v-else-if="maintained.length" :data="maintained" size="small">
+      <el-table :scrollbar-tabindex="0" v-else-if="maintained.length" :data="maintained" size="small">
         <el-table-column label="类型" width="110">
           <template #default="{ row }">{{ row.kind === "PHONEME" ? "音素" : "最小对立对" }}</template>
         </el-table-column>

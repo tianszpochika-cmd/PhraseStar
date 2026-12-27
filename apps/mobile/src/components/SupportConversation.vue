@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { labelField } from '../platform/native-field-label'
 import AppIcon from './AppIcon.vue'
 import { useNotice } from '../platform/notice'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
@@ -105,7 +106,7 @@ onBeforeUnmount(() => { request += 1 })
       <template v-if="conversation.canReply">
         <text v-if="conversation.state === 'RESOLVED'" class="st-text">{{ copy.resolvedHint }}</text>
         <text class="st-label">{{ copy.reply }}</text>
-        <textarea v-model="message" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.replyHint" :aria-label="copy.reply" />
+        <textarea v-model="message" :ref="field => labelField(field, copy.reply)" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.replyHint" :aria-label="copy.reply" />
         <text class="st-text">{{ interpolate(copy.count, { count: message.length }) }}</text>
         <button class="st-button" type="button" role="button" tabindex="0" :disabled="busy || !message.trim()" :aria-disabled="busy || !message.trim()" data-support-send @click="send">{{ busy ? copy.sending : copy.send }}<AppIcon name="arrow" :size="18" /></button>
       </template>

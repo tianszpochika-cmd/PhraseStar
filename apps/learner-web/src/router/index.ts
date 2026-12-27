@@ -250,6 +250,7 @@ export const router = createRouter({
 })
 
 const NON_RETURN_ROUTES = new Set(['not-found', 'login', 'register', 'reset-password'])
+const SETTINGS_SECTIONS = new Set(['profile', 'notifications', 'privacy', 'devices'])
 
 /**
  * Only honor a return path that resolves to a real learner route. Paths from other
@@ -267,6 +268,9 @@ export function learnerReturnTo(value: unknown, fallback = '/home'): string {
 }
 
 router.beforeEach(async (to) => {
+  if (to.name === 'settings' && !SETTINGS_SECTIONS.has(String(to.params.section))) {
+    return { name: 'settings', params: { section: 'profile' }, replace: true }
+  }
   const session = useSessionStore(pinia)
   await session.restore()
   if (to.name === 'report-share') return true

@@ -102,6 +102,29 @@
   color: var(--v2-ink);
   font-weight: 700;
 }
+@media (max-width: 540px) {
+  .admin-header {
+    padding-inline: var(--v2-space-3);
+    gap: var(--v2-space-2);
+  }
+  .admin-header__heading,
+  .admin-header__actions {
+    gap: var(--v2-space-1);
+  }
+  .admin-header__actions,
+  .admin-header .mobile-menu-trigger {
+    flex: none;
+  }
+  .admin-breadcrumb,
+  .admin-breadcrumb strong {
+    min-width: 0;
+  }
+  .admin-breadcrumb strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 .admin-search-trigger,
 .admin-icon-button {
   background: var(--v2-surface);

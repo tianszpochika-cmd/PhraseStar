@@ -58,7 +58,12 @@ test('permissions view wires write actions and Chinese disabled reasons', () => 
   assert.match(view, /iam\.policy\.submit/)
   assert.match(view, /iam\.policy\.approve/)
   assert.match(view, /iam\.policy\.activate/)
-  assert.match(view, /当前会话没有 iam\.policy\.submit 权限/)
+  const copy = load('../../packages/i18n/src/admin-experience.ts', {}).adminExperienceMessages
+  for (const [action, label] of [['submit', '送审'], ['approve', '审批'], ['activate', '激活']]) {
+    assert.ok(view.includes("ui('policyDenied." + action + "')"))
+    assert.equal(copy['zh-CN'].policyDenied[action], '当前账号无权' + label + '。')
+    assert.match(copy['en-US'].policyDenied[action], /^You cannot /)
+  }
   assert.match(view, /submitB8PolicyVersion/)
 })
 

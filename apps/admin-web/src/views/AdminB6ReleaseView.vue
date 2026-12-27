@@ -115,23 +115,23 @@ onMounted(() => {
       :closable="false"
       show-icon
     />
-    <el-row :gutter="16"
-      ><el-col :span="6"
+    <el-row class="release-grid" :gutter="16"
+      ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"
           ><span>目标平台</span><strong>{{ matrix.targets.length }}</strong
           ><small>{{ evidenceStatus(matrix.codeLayerStatus) }}</small></el-card
         ></el-col
-      ><el-col :span="6"
+      ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"
           ><span>告警</span><strong>{{ dashboard.alerts.length }}</strong
           ><small>历史代码基线，非实时监控</small></el-card
         ></el-col
-      ><el-col :span="6"
+      ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"
           ><span>无障碍检查</span><strong>{{ checklists.accessibility }}</strong
           ><small>上线阻断项</small></el-card
         ></el-col
-      ><el-col :span="6"
+      ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"
           ><span>性能档位</span
           ><strong>{{ checklists.performanceLevels }}</strong
@@ -148,7 +148,7 @@ onMounted(() => {
           }}</el-tag>
           <el-tag class="b6release-count-pill">{{ matrix.targets.length }} 条</el-tag>
         </div></template
-      ><el-table :data="matrix.targets" empty-text="暂无平台记录" stripe
+      ><el-table :scrollbar-tabindex="0" :data="matrix.targets" empty-text="暂无平台记录" stripe
         ><el-table-column
           prop="platformCode"
           label="平台"
@@ -174,8 +174,8 @@ onMounted(() => {
           label="安装/访问证据"
           min-width="180" /></el-table
     ></el-card>
-    <el-row :gutter="16"
-      ><el-col :span="12"
+    <el-row class="release-grid" :gutter="16"
+      ><el-col :xs="24" :span="12"
         ><el-card shadow="never" class="b6release-alerts"
           ><template #header
             ><div class="card-header">
@@ -186,7 +186,7 @@ onMounted(() => {
             </div></template
           ><el-empty
             v-if="dashboard.alerts.length === 0"
-            description="当前无代码层开放告警" /><el-table
+            description="当前无代码层开放告警" /><el-table :scrollbar-tabindex="0"
             v-else
             :data="dashboard.alerts"
             size="small"
@@ -195,7 +195,7 @@ onMounted(() => {
               label="级别" /><el-table-column
               prop="errorCode"
               label="错误码" /></el-table></el-card></el-col
-      ><el-col :span="12"
+      ><el-col :xs="24" :span="12"
         ><el-card shadow="never" class="b6release-state"
           ><template #header><span>运行关联字段</span></template>
           <div class="b6-admin-chip-list">
@@ -216,3 +216,8 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.release-grid { row-gap: var(--v2-space-4); }
+.release-grid .metric-card { height: 100%; }
+</style>

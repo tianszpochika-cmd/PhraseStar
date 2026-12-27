@@ -8,7 +8,8 @@ import ReadingEvidenceEditor from "../components/ReadingEvidenceEditor.vue";
 import EditorialReadingBuilder from "../components/EditorialReadingBuilder.vue";
 import { editorialItems } from "../../../../packages/i18n/src/editorial-items";
 import { authLocale } from "../auth/i18n";
-import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   ContentCommandError,
@@ -22,6 +23,17 @@ import {
   type ReviewTaskProjection,
 } from "../domain/content";
 import { useAdminStore } from "../stores/admin";
+
+const route = useRoute();
+// The asynchronously populated queue above the schedule changes its position.
+async function focusSchedule() {
+  await nextTick();
+  if (route.path !== "/content" || route.hash !== "#schedules") return;
+  const section = document.getElementById("schedules");
+  if (!section) return;
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ block: "start" });
+}
 
 type ContentViewState =
   "loading" | "ready" | "empty" | "permission" | "error" | "recovery";
@@ -657,8 +669,8 @@ onMounted(() => {
         :key="session.authGeneration"
       />
     </AdminPageIntro>
-    <AdminReleasePanel />
-    <ReleaseSchedule id="schedules" />
+    <AdminReleasePanel @ready="focusSchedule" />
+    <ReleaseSchedule id="schedules" tabindex="-1" />
 
     <el-alert
       v-if="viewState === 'permission'"

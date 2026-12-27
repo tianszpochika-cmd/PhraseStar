@@ -61,6 +61,11 @@ export function activeTopic(s:GrammarDesk) {
 export function due(s:GrammarDesk,topic:Topic) {
   return !!s.page && !!topic.dueAt && Date.parse(topic.dueAt)<=Date.parse(s.page.serverTime)
 }
+export function availableLevels(s: GrammarDesk) {
+  const topics = s.page?.topics ?? []
+  return gradeLevels.filter(level => topics.some(topic => topic.cefrLevel === level))
+}
+
 export function answerFor(s:GrammarDesk):LocalGrammarAnswer|undefined {
   const t=activeTopic(s)
   if(!t||s.page?.phase!=='QUESTION')return
@@ -118,7 +123,8 @@ export function bindGrammar(s:GrammarDesk,io:IO) {
       const fresh=decodeGrammar(response)
       if(edit)verify(fresh.revision>=edit.command.expectedRevision+1)
       s.page=fresh
-      s.level=activeTopic(s)?.cefrLevel??s.level
+      const levels = availableLevels(s)
+      s.level = activeTopic(s)?.cefrLevel ?? (levels.includes(s.level) ? s.level : levels[0] ?? s.level)
       clearForm()
     } catch(error) {
       if(!current())return

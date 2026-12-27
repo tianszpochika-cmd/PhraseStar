@@ -64,4 +64,13 @@ function switchLocale(value: string): void {
   white-space: nowrap;
 }
 .admin-locale-tag { font-size: 10px; opacity: 0.75; }
+@media (max-width: 540px) {
+  .admin-locale-button {
+    min-width: 0;
+    width: var(--v2-space-10);
+    padding-inline: var(--v2-space-1);
+  }
+  .admin-locale-button > [aria-hidden] { display: none; }
+  .admin-locale-tag { opacity: 1; }
+}
 </style>

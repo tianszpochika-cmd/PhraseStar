@@ -196,4 +196,21 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
 .v2-page--settings .v2-settings-side p { margin: 0; font-size: 13px; }
 .v2-page--settings .form-card select { min-height: 40px; border: 1px solid var(--v2-line); border-radius: var(--v2-radius-md); background: var(--v2-card); color: var(--v2-ink); padding: 0 10px; }
 @media (max-width: 900px) { .v2-page--settings .v2-settings-grid { grid-template-columns: 1fr; grid-template-areas: "nav" "main" "side"; } }
+@media (max-width: 660px) {
+  .v2-page--settings .v2-settings-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--v2-space-2);
+    gap: var(--v2-space-1);
+  }
+  .v2-page--settings .v2-settings-nav__title { display: none; }
+  .v2-page--settings .v2-settings-nav a {
+    padding: var(--v2-space-2);
+    overflow-wrap: anywhere;
+    justify-content: center;
+    text-align: center;
+  }
+  .v2-page--settings .v2-settings-nav a:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .v2-page--settings .v2-settings-nav a::after { content: none; }
+}
 </style>

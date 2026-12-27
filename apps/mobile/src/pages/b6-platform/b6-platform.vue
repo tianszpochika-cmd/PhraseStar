@@ -299,6 +299,7 @@ onBeforeUnmount(() => { releaseSubscription() })
 
 .platform-refresh { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
 .platform-refresh-icon { width: 20px; height: 20px; }
+.platform-page :deep(.mobile-topbar) { margin-inline: var(--v2-space-4); }
 .platform-refresh:disabled { opacity: .5; }
 /* The Figma refresh asset is a fixed dark stroke; invert it wherever the shared
    Header already inverts its back icon so the 44×44 control stays visible. */

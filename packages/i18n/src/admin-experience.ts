@@ -1,6 +1,12 @@
 /** Shared admin navigation and experience copy; content language is independent. */
 export const adminExperienceMessages = {
   "zh-CN": {
+    auditExportHint: "审计导出暂未开放，可在下方按条件查询记录。",
+    policyGuide: "查看权限变更流程和所需权限",
+    backToWorkspace: "返回可访问的页面",
+    policyDenied: { submit: "当前账号无权送审。", approve: "当前账号无权审批。", activate: "当前账号无权激活。" },
+    phoneticGroups: { single: "单元音", double: "双元音", consonant: "辅音", variant: "教学变体" },
+    filters: { level: "难度等级", state: "内容状态", pack: "词包", language: "语言", kind: "题目类型" },
     placementBank: {
       open: "定级题库",
       title: "本机定级题库",
@@ -267,6 +273,12 @@ export const adminExperienceMessages = {
     },
   },
   "en-US": {
+    auditExportHint: "Audit exports are not available yet. Use the filters below to find records.",
+    policyGuide: "View the approval process and required permissions",
+    backToWorkspace: "Back to an available page",
+    policyDenied: { submit: "You cannot submit for review.", approve: "You cannot approve this policy.", activate: "You cannot activate this policy." },
+    phoneticGroups: { single: "Monophthongs", double: "Diphthongs", consonant: "Consonants", variant: "Teaching variants" },
+    filters: { level: "Difficulty level", state: "Content status", pack: "Vocabulary pack", language: "Language", kind: "Question type" },
     placementBank: {
       open: "Placement bank",
       title: "Local placement bank",

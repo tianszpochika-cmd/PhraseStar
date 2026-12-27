@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { labelField } from '../../platform/native-field-label'
 import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
@@ -500,7 +501,7 @@ watch(() => session.identityRevision, () => {
           <view class="learn-search">
             <AppIcon name="search" :size="18" />
             <input
-              class="learn-search-input"
+              class="learn-search-input" :ref="field => labelField(field, learnT('searchLabel'))"
               type="search"
               data-learn-query
               :value="courseQuery"

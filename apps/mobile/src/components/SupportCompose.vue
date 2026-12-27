@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { labelField } from '../platform/native-field-label'
 import AppIcon from './AppIcon.vue'
 import { useNotice } from '../platform/notice'
 import { computed, ref } from 'vue'
@@ -48,7 +49,7 @@ async function submit(): Promise<void> {
       <button v-for="code in SUPPORT_CATEGORIES" :key="code" type="button" role="button" tabindex="0" class="st-choice" :class="{ 'is-selected': category === code }" :aria-pressed="category === code" :disabled="busy" @click="category = code"><AppIcon v-if="category === code" name="check" :size="16" />{{ supportCategory(code, locale) }}</button>
     </view>
     <text class="st-label">{{ copy.message }}</text>
-    <textarea v-model="message" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.messageHint" :aria-label="copy.message" />
+    <textarea v-model="message" :ref="field => labelField(field, copy.message)" class="st-input" :maxlength="SUPPORT_TEXT_LIMIT" :disabled="busy" :placeholder="copy.messageHint" :aria-label="copy.message" />
     <text class="st-text">{{ interpolate(copy.count, { count: message.length }) }}</text>
     <button class="st-button" type="button" role="button" tabindex="0" :disabled="busy" :aria-disabled="busy" data-support-submit @click="submit">{{ busy ? copy.submitting : copy.submit }}<AppIcon name="arrow" :size="18" /></button>
   </view>

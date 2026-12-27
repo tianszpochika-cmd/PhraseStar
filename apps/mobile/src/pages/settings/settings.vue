@@ -828,7 +828,7 @@ async function selectContentLocale(index: number): Promise<void> {
                 <view class="sp-toggle-copy">
                   <text class="sp-row-title">{{ settingsT('notifications.dndTitle') }}</text>
                 </view>
-                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)"><view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view></button>
+                <button tabindex="0" role="switch" type="button" class="sp-toggle sp-toggle--compact" :aria-label="settingsT('notifications.dndTitle')" :aria-checked="notificationDndEnabled" :disabled="Boolean(notificationBusy)" @click="saveNotificationDnd(!notificationDndEnabled)"><view class="ios-switch" :class="{ 'is-on': notificationDndEnabled }" aria-hidden="true"></view></button>
               </view>
               <view v-if="notificationDndConflict" class="sp-inline-hint" role="status">
                 <image class="sp-inline-icon" :src="iconMaterialInfo" mode="aspectFit" aria-hidden="true" />

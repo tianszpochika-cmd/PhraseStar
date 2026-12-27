@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-27　第四步 C，R1-001…115 首发范围。修正移动端和学员 Web 的任务与日报衔接、可用语法等级和无障碍控件，改善官网四步导航、后台小屏和排期入口。更新[四端复核结果](docs/takeover/local-integration-20261226.md#第四步-c-四端界面与交互复验)和[人工验收清单](docs/takeover/DEV-TO-UAT-20261212.md)。
+
 - 2026-12-27　R1-043…059 / L53-02 修复移动 H5 语法专项长列表无法滚动，补滚动区、末项触达和延期复习触控验证，记录冷启动后的双向续学及词典待验范围。更新 [Mac 操作说明](docs/07-operations/local-development.md#Mac-本机人工验收)、[四端验收清单](docs/takeover/DEV-TO-UAT-20261212.md)与[复验记录](docs/takeover/local-integration-20261226.md#Mac-首发候选复验)。
 
 - 2026-12-27　完成 Mac 环境只读盘点，补充[本地人工验收交付计划](docs/STATUS.md#本地人工验收交付计划)。列明副本升级、首发主线、回归与团队签收条件，保留开发暂停状态和历史测试结论。

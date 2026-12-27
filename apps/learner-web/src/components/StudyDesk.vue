@@ -33,8 +33,9 @@ const io: StudyTransport = {
   active:()=>!!owner && owner===session.userId && revision===session.authGeneration && session.isLearningReady,
 }
 function dueReview(){void router.push('/vocabulary')}
+const allDone = computed(() => props.remaining === 0 && !!props.completed)
 function doToday(){
-  if(!props.nextTask)return go('today')
+  if(!props.nextTask)return go(allDone.value ? 'report' : 'today')
   void router.push({path:'/today',query:{practice:props.nextTask}})
 }
 function go(to:'today'|'report'){ void router.push(to==='today'?'/today':'/b2/report?from=study'+(state.value.phase==='recap'?'&recap='+state.value.kind:'')) }
@@ -219,8 +220,9 @@ onUnmounted(()=>{ generation++ })
           <span class="kicker">{{ t.brand }}　 /　{{ t.tasks }}</span>
           <h2 class="h2">{{ remaining == null ? ux.recheckDay : nextTask ? ux.required : remaining ? ux.recheckDay : completed ? ux.complete : ux.noDue }}</h2>
           <span v-if="remaining===0 && completed===0">{{ ux.nextReview }}</span>
+          <span v-else-if="allDone">{{ completed }} / {{ completed }}</span>
           <span v-else-if="remaining!=null">{{ ux.remaining }}　{{ remaining }}</span>
-          <button class="r5-control" data-today-primary @click="doToday">{{ nextTask?ux.todayGo:t.today }} →</button>
+          <button class="r5-control" data-today-primary @click="doToday">{{ nextTask ? ux.todayGo : allDone ? ux.dailyResult : t.today }} →</button>
         </div>
         <div class="r5-panel stats">
           <div class="line"><strong>{{ t.progress }}</strong><button class="plain" @click="go('today')">{{ t.tasks }} ↗</button></div>
@@ -377,7 +379,7 @@ onUnmounted(()=>{ generation++ })
 
 .desk { color:var(--r5-ink); min-width:0; width:100%; margin:0 auto 18px; font-size:16px; text-align:left; line-height:1.55; letter-spacing:normal; }
 .desk .desk-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:18px; }
-.desk .planet,.desk .summary { box-sizing:border-box; display:grid; justify-items:start; align-content:center; gap:16px; background:var(--r5-purple) url('/r5/planet.svg') center / cover no-repeat; border-radius:var(--r5-radius); padding:clamp(24px,3vw,46px); color:var(--r5-inverse); }
+.desk .planet,.desk .summary { box-sizing:border-box; display:grid; justify-items:start; align-content:center; gap:16px; background:linear-gradient(90deg, color-mix(in srgb, var(--r5-purple) 84%, transparent), transparent 78%), var(--r5-purple) url('/r5/planet.svg') center / cover no-repeat; border-radius:var(--r5-radius); padding:clamp(24px,3vw,46px); color:var(--r5-inverse); }
 .desk .planet { min-height:272px; }
 .desk .planet .r5-control { background:var(--r5-inverse); color:var(--r5-purple); }
 .desk .h2,.desk h2 { font-weight:750; line-height:1.3; font-size:clamp(24px,2.4vw,38px); color:inherit; margin:10px 0; }
@@ -420,7 +422,13 @@ onUnmounted(()=>{ generation++ })
  .desk .body { padding:0; }
  .desk .book img,.desk .book image { min-height:92px; height:92px; width:34%; }
  .desk .stats { gap:10px; }
- .desk .planet { min-height:210px; background-position:60% center; gap:12px; }
+ .desk .planet {
+   min-height:210px;
+   background-image:linear-gradient(90deg, var(--r5-purple) 0%, color-mix(in srgb, var(--r5-purple) 88%, transparent) 53%, transparent), url('/r5/planet.svg');
+   background-position:center, 60% center;
+   gap:var(--v2-space-3);
+ }
+ .desk .planet .h2 { max-width: 78%; text-wrap: balance; }
  .desk .r5-control { min-height:46px; }
  .desk .r5-choice { min-height:56px; }
  .desk .list { padding:12px; gap:8px; }

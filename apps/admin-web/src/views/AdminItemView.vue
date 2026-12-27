@@ -368,6 +368,7 @@ onMounted(() => {
       <el-space wrap class="questions-toolbar">
         <el-select
           v-model="kind"
+          :aria-label="ui('filters.kind')"
           placeholder="类型"
           clearable
           style="width: 140px"
@@ -388,6 +389,7 @@ onMounted(() => {
         />
         <el-select
           v-model="availability"
+          :aria-label="ui('filters.state')"
           placeholder="状态"
           clearable
           style="width: 150px"

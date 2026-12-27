@@ -15,7 +15,7 @@ import {
 import { useB8PolicyStore } from '../stores/b8-policy'
 import type { B8PolicyVersion } from '@englishflow/contracts'
 import { useAdminStore } from '../stores/admin'
-import { adminPages, canOpenAdminPage } from '../platform/experience'
+import { adminPages, canOpenAdminPage, ui } from '../platform/experience'
 
 const permissionCopy = permissionPage()
 const store = useB8PolicyStore()
@@ -67,7 +67,7 @@ function actionsFor(policy: B8PolicyVersion): Array<{ key: string; label: string
       key: 'submit',
       label: '送审',
       disabled: !canSubmit(),
-      reason: canSubmit() ? '' : '当前会话没有 iam.policy.submit 权限，不能送审。',
+      reason: canSubmit() ? '' : ui('policyDenied.submit'),
     })
   }
   if (policy.status === 'SUBMITTED') {
@@ -75,7 +75,7 @@ function actionsFor(policy: B8PolicyVersion): Array<{ key: string; label: string
       key: 'approve',
       label: '审批',
       disabled: !canApprove(),
-      reason: canApprove() ? '' : '当前会话没有 iam.policy.approve 权限，不能审批。',
+      reason: canApprove() ? '' : ui('policyDenied.approve'),
     })
   }
   if (policy.status === 'APPROVED') {
@@ -83,7 +83,7 @@ function actionsFor(policy: B8PolicyVersion): Array<{ key: string; label: string
       key: 'activate',
       label: '激活',
       disabled: !canActivate(),
-      reason: canActivate() ? '' : '当前会话没有 iam.policy.activate 权限，不能激活。',
+      reason: canActivate() ? '' : ui('policyDenied.activate'),
     })
   }
   return out
@@ -129,16 +129,18 @@ watch(() => session.isAuthenticated, (authenticated) => {
 
 <template>
   <div class="view-stack policy-page">
-    <p data-permission-readonly>{{ permissionCopy.copy }}</p>
-    <p data-permission-write>{{ permissionCopy.writeCopy }}</p>
-    <el-alert v-if="actionNotice" :title="actionNotice" type="error" :closable="true" show-icon @close="actionNotice = ''" />
-    <button type="button" data-permission-return @click="backToAllowed">回到有权页面</button>
     <AdminPageIntro>
       <el-button :loading="store.viewState === 'loading'" @click="store.load">
         {{ b8PolicyT('refresh') }}
       </el-button>
+      <el-button data-permission-return @click="backToAllowed">{{ ui('backToWorkspace') }}</el-button>
     </AdminPageIntro>
-
+    <details class="policy-guide">
+      <summary>{{ ui('policyGuide') }}</summary>
+      <p data-permission-write>{{ permissionCopy.writeCopy }}</p>
+      <p data-permission-readonly>{{ permissionCopy.copy }}</p>
+    </details>
+    <el-alert v-if="actionNotice" :title="actionNotice" type="error" :closable="true" show-icon @close="actionNotice = ''" />
     <el-alert
       v-if="store.viewState === 'permission'"
       :title="store.lastError ?? b8PolicyT('permission')"
@@ -248,4 +250,7 @@ watch(() => session.isAuthenticated, (authenticated) => {
 .policy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .policy-page :deep(.mobile-table-hint) { display: none; }
 @media (max-width: 600px) { .policy-heading { align-items: flex-start; } }
+.policy-guide { color: var(--v2-mut); }
+.policy-guide summary { display: list-item; cursor: pointer; color: var(--v2-brand); padding-block: var(--v2-space-3); }
+.policy-guide p { margin: var(--v2-space-2) 0; }
 </style>
