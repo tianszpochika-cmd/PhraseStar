@@ -1,6 +1,6 @@
 # Changelog
 
-- 2026-12-27　R1-043…059 / L53-02 修复移动 H5 语法专项长列表无法滚动，补末项触达和延期复习触控验证。更新 [Mac 操作说明](docs/07-operations/local-development.md#Mac-本机人工验收)、[四端验收清单](docs/takeover/DEV-TO-UAT-20261212.md)与[复验记录](docs/takeover/local-integration-20261226.md#Mac-首发候选复验)。
+- 2026-12-27　R1-043…059 / L53-02 修复移动 H5 语法专项长列表无法滚动，补滚动区、末项触达和延期复习触控验证，记录冷启动后的双向续学及词典待验范围。更新 [Mac 操作说明](docs/07-operations/local-development.md#Mac-本机人工验收)、[四端验收清单](docs/takeover/DEV-TO-UAT-20261212.md)与[复验记录](docs/takeover/local-integration-20261226.md#Mac-首发候选复验)。
 
 - 2026-12-27　完成 Mac 环境只读盘点，补充[本地人工验收交付计划](docs/STATUS.md#本地人工验收交付计划)。列明副本升级、首发主线、回归与团队签收条件，保留开发暂停状态和历史测试结论。
 

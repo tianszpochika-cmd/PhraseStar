@@ -109,6 +109,10 @@ test('the page keeps list, detail, and practice as separate states', () => {
   assert.doesNotMatch(page, /position:\s*fixed/u)
   assert.match(page, /class="grammar-footer ios-bar"/u)
   assert.match(page, /<view class="grammar-scroll">/u)
+  // L53-02. The page clips its contents to the viewport. The H5 desk
+  // needs the scroll region even when the regular catalogue is hidden.
+  assert.match(template, /<view v-if="localOwner" class="grammar-scroll">\s*<LocalGrammarDesk\b/u)
+  assert.match(page, /\.grammar-scroll\s*\{[^}]*overflow-y:\s*auto\b/u)
   assert.match(page, /\.v2-grammar-page\.b10-theme--high-contrast \.grammar-button\.grammar-primary\{background-color:var\(--closed-cta-background\);background-image:none;color:var\(--closed-cta-on\);box-shadow:none\}/u)
   const listBranch = template.slice(template.indexOf("screen === 'list' && points.length"), template.indexOf("screen === 'detail'"))
   assert.match(listBranch, /class="grammar-hero"/u)
