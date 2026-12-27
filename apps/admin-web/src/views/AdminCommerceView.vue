@@ -2,7 +2,8 @@
 import { useListView } from "../platform/list-view";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useAdminStore } from "../stores/admin";
 import { ElMessage } from "element-plus";
 import {
@@ -16,6 +17,12 @@ import { recordList, text } from "../domain/b5";
 
 type Row = Record<string, unknown>;
 const session = useAdminStore();
+const route = useRoute();
+const LocalCommerce = import.meta.env.DEV && import.meta.env.VITE_LOCAL_COMMERCE === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalCommerce.vue")) : null;
+const sandbox = computed(() => LocalCommerce && session.isAuthenticated &&
+  session.can("commerce:local:manage") && route.query.localCommerce === "1");
 const canReadTickets = computed(() => session.can("admin.support.read") && session.can("support.ticket.read"));
 const canReadMetrics = computed(() => session.can("analytics.read"));
 const canRefund = computed(() => session.can("commerce.refund"));
@@ -186,12 +193,14 @@ async function confirmRefund(): Promise<void> {
 }
 
 onMounted(() => {
-  void load();
+  if (!sandbox.value) void load();
 });
+watch(sandbox, (active) => { if (!active) void load(); });
 </script>
 
 <template>
-  <div class="view-stack b13-ops">
+  <LocalCommerce v-if="LocalCommerce && sandbox" :key="session.authGeneration" />
+  <div v-else class="view-stack b13-ops">
     <div class="commerce-page">
     <AdminPageIntro
       ><el-button :loading="loading" @click="load"

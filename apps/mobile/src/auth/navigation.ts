@@ -55,27 +55,29 @@ export function isMobileLearningPath(path: unknown): boolean {
 
 function loginUrl(returnTo: string): string { return `${LOGIN_PATH}?returnTo=${encodeURIComponent(safeMobileReturnTo(returnTo))}` }
 
-let pendingAuthNavigation: string | null = null
+type AuthNavigation = { target: string; finished?: Promise<unknown> }
+let pendingAuthNavigation: AuthNavigation | null = null
 
 function relaunchOrNavigate(target: string): void {
-  if (pendingAuthNavigation === target) return
-  pendingAuthNavigation = target
+  if (pendingAuthNavigation?.target === target) return
+  const attempt: AuthNavigation = { target }
+  pendingAuthNavigation = attempt
   let navigation: void | Promise<unknown>
   try {
     const app = runtime()
     navigation = app.reLaunch ? app.reLaunch({ url: target }) : app.navigateTo({ url: target })
   } catch (error) {
-    pendingAuthNavigation = null
+    if (pendingAuthNavigation === attempt) pendingAuthNavigation = null
     throw error
   }
-  void Promise.resolve(navigation).catch(() => {
+  attempt.finished = Promise.resolve(navigation).catch(() => {
     // The app bootstrap and the page hook can both request the public route.
     // If one navigation loses that race, keep the intended destination.
-    if (typeof window !== 'undefined' && currentMobilePagePath() !== normalizeMobilePagePath(target)) {
+    if (pendingAuthNavigation === attempt && typeof window !== 'undefined' && currentMobilePagePath() !== normalizeMobilePagePath(target)) {
       window.location.hash = `#${target}`
     }
   }).finally(() => {
-    if (pendingAuthNavigation === target) pendingAuthNavigation = null
+    if (pendingAuthNavigation === attempt) pendingAuthNavigation = null
   })
 }
 
@@ -352,7 +354,14 @@ export async function bootstrapMobileAuth(initialPath: unknown): Promise<void> {
 
 /** Page-level fallback for direct deep links and first render on runtimes without route interception. */
 export async function ensureMobilePageAccess(target: string): Promise<boolean> {
-  return revalidateMobileAccess(target)
+  const allowed = await revalidateMobileAccess(target)
+  // The home page checks its location to offer a retry when navigation failed.
+  // Wait for its login redirect outside gateTail so other routes stay responsive.
+  const pending = pendingAuthNavigation
+  if (!allowed && pending?.target === loginUrl(normalizeMobilePagePath(target))) {
+    await pending.finished
+  }
+  return allowed
 }
 
 function decisionCode(details: unknown): string | null {

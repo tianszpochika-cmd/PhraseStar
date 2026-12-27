@@ -1,6 +1,7 @@
 import type { SupportConversation, SupportTextTicketRequest } from '@englishflow/contracts'
 import { createClientId } from '../platform/client-id'
 import { apiClient } from './client'
+import { ticketReplyCount } from '../../../../packages/domain/src/local-ticket-replies'
 import type { ClosureBoard } from '../domain/it7-closure'
 
 export type SupportTicketState =
@@ -12,6 +13,7 @@ export type SupportTicketState =
   | 'CLOSED'
 
 export interface SupportTicket {
+  unreadReplies?: number
   ticketId: string
   categoryCode: string
   state: SupportTicketState
@@ -41,6 +43,7 @@ function ticketOf(value: unknown): SupportTicket | null {
   if (!ticketId) return null
   return {
     ticketId,
+    ...ticketReplyCount(source),
     categoryCode: text(source.categoryCode, 'TECHNICAL'),
     state: (text(source.state, 'OPEN') as SupportTicket['state']),
     priority: text(source.priority, 'NORMAL'),

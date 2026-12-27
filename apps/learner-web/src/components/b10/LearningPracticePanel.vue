@@ -9,6 +9,8 @@ import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import { ApiError, apiClient } from '../../api/client'
 import { createClientId } from '../../platform/client-id'
 import { useLearningUi } from '../../platform/learning-ui'
+import type { PracticeActivityReceipt } from '@englishflow/contracts'
+import { browserAccountClock, type TimerView } from '../../../../../packages/domain/src/local-practice/browser-account-clock'
 import { useSessionStore } from '../../stores/session'
 
 const props = defineProps<{ kind: VerifiedPracticeKind; targetId: string; hasNext?: boolean }>()
@@ -26,6 +28,21 @@ const explaining = ref(false)
 let reportId = ''
 const openKey = createClientId('web-practice-open')
 let generation = 0
+const timerView = ref<TimerView>({status:'idle',seconds:0})
+let timer: ReturnType<typeof browserAccountClock> | null = null
+function bindTimer(round: B10VerifiedPracticeAssignment) {
+  timer?.discard()
+  timer = null
+  if (!import.meta.env.DEV || import.meta.env.VITE_LOCAL_STUDY_TIME !== '1' || round.assessed ||
+      typeof window === 'undefined' || window.location.hostname !== '127.0.0.1') return
+  const owner = session.authGeneration
+  timerView.value = {status:'idle',seconds:0}
+  timer = browserAccountClock(timerView.value, round.completion.completionFactRef,
+    async (signal,key,recover) => (await apiClient.post<{ data: PracticeActivityReceipt }>('/learning/stats/study-time' + (recover ? '?recover=true' : ''),
+      signal, {headers:{'Idempotency-Key':key}})).data,
+    () => session.authGeneration === owner)
+}
+watch(selected, value => { if (value) timer?.activity() })
 const copy = (key: string) => verifiedPracticeCopy(ui.locale.value === 'en-US')[key]
 
 async function open(): Promise<void> {
@@ -38,6 +55,7 @@ async function open(): Promise<void> {
     if (run !== generation) return
     assignment.value = data
     assessed.value = data.assessed
+    bindTimer(data)
     state.value = 'ready'
   } catch (error) {
     if (run !== generation) return
@@ -63,6 +81,11 @@ async function submit(): Promise<void> {
   const key = practice.completion.completionFactRef
   state.value = 'saving'
   try {
+    if (timer) {
+      await timer.finish()
+      timer = null
+      if (run !== generation || assignment.value !== practice) return
+    }
     if (!assessed.value) {
       if (!sent.value) sent.value = selected.value
       const attempt = await apiClient.post<unknown>('/assessment/sessions/' + encodeURIComponent(practice.sessionId) + '/attempts',
@@ -91,6 +114,8 @@ async function submit(): Promise<void> {
 }
 
 watch(() => session.authGeneration, () => {
+  timer?.discard()
+  timer = null
   generation += 1
   assignment.value = null
   receipt.value = null
@@ -101,7 +126,7 @@ watch(() => session.authGeneration, () => {
   emit('close')
 })
 onMounted(() => { void open() })
-onUnmounted(() => { generation += 1 })
+onUnmounted(() => { generation += 1; void timer?.finish() })
 </script>
 
 <template>
@@ -110,6 +135,10 @@ onUnmounted(() => { generation += 1 })
       <h3>{{ copy(kind) }}</h3>
       <button class="button button--secondary" type="button" data-close-practice @click="emit('close')">{{ copy('close') }}</button>
     </header>
+    <button v-if="timer && state==='ready' && !assessed" type="button" class="button button--secondary"
+      :data-account-time="timerView.status" @click="timer.toggle()">
+      {{ copy('clock_' + timerView.status) }} · {{ timerView.seconds }} {{ copy('creditedSeconds') }}
+    </button>
     <p v-if="state === 'loading'" role="status">{{ copy('loading') }}</p>
     <p v-else-if="state === 'empty'" role="status">{{ copy(kind + 'Empty') }}</p>
     <div v-else-if="receipt" class="verified-practice__form" role="status" :data-practice-result="receipt.status" :data-score-bucket="receipt.scoreBucket">

@@ -13,6 +13,7 @@ async function logout() { await session.logout(); await router.replace({ name: '
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel.vue'
 import { computed, onMounted, ref } from 'vue'
+import LocalMailboxEntry from '../components/LocalMailboxEntry.vue'
 import AccountPrivacyPanel from '../components/AccountPrivacyPanel.vue'
 import LearningPreferences from '../components/LearningPreferences.vue'
 import { useB1Store } from '../stores/b1'
@@ -137,7 +138,10 @@ async function refreshDevices(): Promise<void> { await b1.refreshDevices() }
     </article>
     <article v-else-if="section === 'privacy'" class="form-card">
       <h3>{{ et('settingsPrivacyTab') }}</h3>
-      <AccountPrivacyPanel />
+      <LocalMailboxEntry :requested="$route.query.localMailbox==='1' && !!session.userId && !session.deletionPending"
+        :return-label="et('settingsPrivacyTab')" :key="session.authGeneration">
+        <AccountPrivacyPanel />
+      </LocalMailboxEntry>
       <template v-if="!session.deletionPending">
       <h3>学习同意</h3>
       <p class="muted">{{ WITHDRAW_CONFIRM_COPY }}</p>

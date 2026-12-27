@@ -15,7 +15,7 @@ const DISTANCE = 56
 const EDGE = 28
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('[data-motion="off"], [data-motion="reduced"]')
 export default {
-  data() { return { root: null, can: '', from: null, dx: 0, live: false, side: 0, timer: 0 } },
+  data() { return { root: null, allowedSwipes: '', from: null, dx: 0, live: false, side: 0, timer: 0 } },
   mounted() { this.bind() },
   beforeDestroy() { this.free() },
   beforeUnmount() { this.free() },
@@ -54,14 +54,14 @@ export default {
       this.dx = 0
     },
     move(event) {
-      if (!this.from || !this.can) return
+      if (!this.from || !this.allowedSwipes) return
       const touch = event.touches[0]
       const dx = touch.clientX - this.from.x
       const dy = touch.clientY - this.from.y
       if (!this.live) {
         if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return
         const way = dx < 0 ? 'left' : this.from.x <= EDGE ? 'edge' : 'right'
-        if (Math.abs(dx) < Math.abs(dy) * 1.8 || !this.can.split(' ').includes(way)) { this.from = null; return }
+        if (Math.abs(dx) < Math.abs(dy) * 1.8 || !this.allowedSwipes.split(' ').includes(way)) { this.from = null; return }
         this.live = true
       }
       if (event.cancelable) event.preventDefault()
@@ -84,7 +84,7 @@ export default {
       this.put(0, 320, 'cubic-bezier(.2,1.1,.4,1)')
       this.rest(340)
     },
-    allow(can) { this.can = can || '' },
+    allow(can) { this.allowedSwipes = can || '' },
     show(turn, before) {
       if (before === undefined || before === null || before === '' || turn === before) return
       this.bind()

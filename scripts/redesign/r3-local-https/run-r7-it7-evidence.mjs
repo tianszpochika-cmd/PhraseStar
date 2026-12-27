@@ -4,6 +4,7 @@
  * It does not rewrite earlier evidence directories.
  */
 import { spawn, execFileSync } from 'node:child_process';
+import { catalogReadback } from '../../content/catalog-readback.mjs';
 import { createHash, createSign, randomBytes, randomUUID } from 'node:crypto';
 import { appendFileSync, createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -310,10 +311,14 @@ async function command(token, name, code, body = {}, key) {
   return { status: response.status, data: bodyJson && bodyJson.data ? bodyJson.data : null, error: bodyJson && bodyJson.error ? bodyJson.error : null };
 }
 async function catalog(token) {
-  const response = await request({ port: ports.gateway, path: '/api/v1/content/learner/catalog', token });
-  const body = parsed(response);
-  const items = body && body.data && Array.isArray(body.data.items) ? body.data.items : [];
-  return { status: response.status, items };
+  let status;
+  const { items } = await catalogReadback('/api/v1/content/learner/catalog?pageSize=100', async path => {
+    const response = await request({ port: ports.gateway, path, token });
+    status = response.status;
+    if (status !== 200) throw new Error(`learner catalog unavailable: HTTP ${status}`);
+    return parsed(response);
+  }, { legacy: true });
+  return { status, items };
 }
 function hasTitle(items, title) { return items.some((item) => item && item.title === title); }
 async function simpleFingerprint(token, code, title) {

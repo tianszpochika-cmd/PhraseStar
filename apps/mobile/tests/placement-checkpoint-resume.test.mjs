@@ -414,6 +414,20 @@ function seedCheckpoint(storage) {
   }))
 }
 
+test('new device and lost create response both recover by reading only', async () => {
+  const calls = []
+  placementApi.startPlacementImpl = async () => { calls.push('POST'); throw Error('lost response') }
+  placementApi.readPlacementImpl = async (_, id) => { calls.push(id); return placementModel(4) }
+  const first = bootMobileStore()
+  await first.store.loadPlacement()
+  await first.store.loadPlacement('resume')
+  assert.equal(first.store.placement.sessionId, 'asess_resume')
+  const other = bootMobileStore()
+  await other.store.loadPlacement('resume')
+  assert.equal(other.store.placement.sessionId, 'asess_resume')
+  assert.deepEqual(calls, ['POST', 'latest', 'latest'])
+})
+
 test('mobile re-entry GETs the stored asess_ session and does not keep the local choice', async () => {
   const calls = []
   placementApi.readPlacementImpl = async (locale, sessionId) => {

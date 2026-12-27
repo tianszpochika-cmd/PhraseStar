@@ -35,3 +35,35 @@
 
 所有页面设计必须能追溯到 PRD 章节、用户故事、路由、权限、埋点和验收标准。历史 HTML/PDF 不作为设计事实源。
 
+## 历史资料索引
+
+仅供追溯。当前开发范围和进度见[项目状态](../STATUS.md)。
+
+- [设计资源](phase-1/assets/README.md)
+- [Phase 1 全量覆盖补充设计](phase-1/full-coverage/README.md)
+- [Phase 1 UI/UX 设计文档（v1.0，历史包）](phase-1/README.md)
+- [语学星 Phase 1 UI/UX 设计总册 v1.0](phase-1/语学星_Phase1_UIUX设计总册_v1.0.md)
+- [Phase 2 设计：AI 成人学习](phase-2/README.md)
+- [Phase 3 设计：K12 与未成年人](phase-3/README.md)
+- [全局横向设计基线](shared/README.md)
+- [全量需求—设计追溯中心](traceability/README.md)
+- [关键用户流程](ux-flows.md)
+- [管理端演示入口](v2-980plus/redesign/mockups/webDemo/admin/DEMO-GUIDE.md)
+- [学员网页端 · 第二版静态演示](v2-980plus/redesign/mockups/webDemo/learner-web/README.md)
+- [移动端静态交互原型演示指南（2026-10-01 更新）](v2-980plus/redesign/mockups/webDemo/mobile/DEMO-GUIDE.md)
+- [随身学习静态原型](v2-980plus/redesign/mockups/webDemo/mobile/README.md)
+- [静态 Demo 逐页精修清单（R2）](v2-980plus/redesign/mockups/webDemo/POLISH-CHECKLIST.md)
+- [语学星 · 第二版静态 Demo UI/UX 重做](v2-980plus/redesign/mockups/webDemo/README.md)
+- [完整合成预览工作流](v2-980plus/redesign/mockups/webDemo/shared/preview-workflows-README.md)
+- [本地资源、存储失败与键盘边界独立检查](v2-980plus/redesign/mockups/webDemo/shared/qa-boundaries-README.md)
+- [学习端次要功能独立浏览器检查](v2-980plus/redesign/mockups/webDemo/shared/qa-secondary-README.md)
+- [B4 规范文档（多语言字段规范）](v2-980plus/single-tenant-direct-operation/B4/README.md)
+- [B4-01 单词语言缎带交付（TENANT-B4-01）](v2-980plus/single-tenant-direct-operation/B4-01-language-ribbon.md)
+- [B4-02 音标库分语言交付（TENANT-B4-02）](v2-980plus/single-tenant-direct-operation/B4-02-phonetics-language.md)
+- [B4-03 目标类型收敛交付（TENANT-B4-03）](v2-980plus/single-tenant-direct-operation/B4-03-goal-convergence.md)
+- [B4-04 词汇类别扩展机制交付（TENANT-B4-04）](v2-980plus/single-tenant-direct-operation/B4-04-pos-morphology.md)
+- [B4-05 句子/题目种类扩展交付（TENANT-B4-05）](v2-980plus/single-tenant-direct-operation/B4-05-item-kinds.md)
+- [B4-06 学习任务类型扩展交付（TENANT-B4-06）](v2-980plus/single-tenant-direct-operation/B4-06-learning-tasks.md)
+- [B4-07 法语种子包 + 德语管线交付（TENANT-B4-07）](v2-980plus/single-tenant-direct-operation/B4-07-seed-packs.md)
+- [B4-08 判分与排序本地化交付（TENANT-B4-08）](v2-980plus/single-tenant-direct-operation/B4-08-scoring-locale.md)
+- [B4-09 UI 语言包骨架交付（TENANT-B4-09）](v2-980plus/single-tenant-direct-operation/B4-09-i18n-skeleton.md)

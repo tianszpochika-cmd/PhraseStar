@@ -118,10 +118,14 @@ function environment() {
     readPlacement: async (locale) => { learningLocales.push(locale); return { sessionId: null, status: 'EMPTY', currentQuestion: null, report: null, isCompleted: false } },
     completeTask: async () => { throw new Error('Unexpected task completion') },
   }
+  const planApi = {
+    readPlanToday: async () => { planReads.push(session.verifiedSubject); return { planId: '', planVersion: 0, itemCount: 0 } },
+    ensureLearningPlan: async () => ({}), replanLearningPlan: async () => ({}),
+  }
   const contentModule = load('src/stores/learner-content.ts', {
     vue: require('vue'), pinia: require('pinia'),
     '../api/learner-content': { mobileLearnerContentApi: contentApi, mobileLearnerContentError: (error) => ({ message: error.message }) },
-    '../api/plan-today': { readPlanToday: async () => { planReads.push(session.verifiedSubject); return { planId: '', planVersion: 0, itemCount: 0 } }, ensureLearningPlan: async () => ({}), replanLearningPlan: async () => ({}) },
+    '../api/plan-today': planApi,
     '../domain/plan-today': { shouldEnsurePlan: () => false },
     '../domain/onboarding-resume': load('src/domain/onboarding-resume.ts', {}),
     '../platform/uni-runtime': platform,
@@ -153,7 +157,7 @@ function environment() {
     '../domain/b11': { contentVersionOf: (value, fallback) => value ?? fallback, createB11ClientEventId: (prefix) => `${prefix}-fixture` },
     './session': sessionModule, './learning-cache': cache,
   })
-  return { session, auth, storage, b10: b10Module.useB10LearningStore(), content: contentModule.useLearnerContentStore(), b1: b1Module.useB1Store(), b11: b11Module.useB11LearningStore(), b10Api, contentApi, b11Api, mobileI18n, persistedAccounts, accountReads, learningLocales, planReads }
+  return { session, auth, storage, b10: b10Module.useB10LearningStore(), content: contentModule.useLearnerContentStore(), b1: b1Module.useB1Store(), b11: b11Module.useB11LearningStore(), b10Api, contentApi, b11Api, mobileI18n, persistedAccounts, accountReads, learningLocales, planReads, planApi }
 }
 
 function practice(sessionId) {
@@ -465,6 +469,28 @@ test('pull to refresh keeps the page on a dropped connection, swaps on success a
   assert.equal(await content.refreshHome(), true)
   assert.equal(content.homeStatus, 'forbidden')
   assert.equal(content.home, null)
+})
+
+test('L29 a slow home and catalog refresh cannot replace the newer post-settlement count', async () => {
+  const {session,content,contentApi,planApi}=environment()
+  assert.equal(await session.login('A','fixture'),true)
+  const home={tasks:[{id:'lesson'}],content:[],contentStatus:'READY',targetMinutes:15,completedMinutes:4}
+  contentApi.readHome=async()=>home
+  const plan={planId:'plan-1',planVersion:2,itemCount:7,completedTodayCount:2}
+  planApi.readPlanToday=async()=>({...plan})
+  await content.loadHome()
+  const pending=deferred(),started=deferred()
+  contentApi.readHome=()=>pending.promise
+  planApi.readPlanToday=async()=>{started.resolve();return {...plan}}
+  const background=content.refreshHome()
+  await started.promise
+  planApi.readPlanToday=async()=>({...plan,completedTodayCount:3})
+  await content.refreshPlanQueue()
+  assert.equal(content.planQueue.completedTodayCount,3)
+  pending.resolve(home)
+  assert.equal(await background,true)
+  assert.equal(content.planQueue.completedTodayCount,3)
+  assert.equal(content.planQueueStatus,'ready')
 })
 
 test('a quiet refresh that ends after an account switch does not bring the old page back', async () => {

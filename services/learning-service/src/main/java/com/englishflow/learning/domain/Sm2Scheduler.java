@@ -1,10 +1,10 @@
 package com.englishflow.learning.domain;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.Objects;
 
 /**
@@ -14,8 +14,11 @@ import java.util.Objects;
 public final class Sm2Scheduler {
 
     public static final String ALGORITHM_VERSION = "SM2_Q03_V1";
-    private static final double MIN_EASE = 1.30d;
-    private static final double MAX_EASE = 2.50d;
+    private static final BigDecimal MIN_EASE = new BigDecimal("1.30");
+    private static final BigDecimal MAX_EASE = new BigDecimal("2.50");
+    private static final BigDecimal BONUS = new BigDecimal("0.10");
+    private static final BigDecimal BASE_PENALTY = new BigDecimal("0.08");
+    private static final BigDecimal PENALTY_STEP = new BigDecimal("0.02");
     private static final int[] INTERVAL_ANCHORS = {0, 1, 3, 7, 15, 30, 90};
 
     private Sm2Scheduler() {
@@ -36,10 +39,10 @@ public final class Sm2Scheduler {
         }
 
         int effectiveQuality = confidence.capQuality(rawQuality);
-        int distanceFromPerfect = 3 - effectiveQuality;
-        double nextEf = state.easinessFactor()
-                + 0.10d - distanceFromPerfect * (0.08d + distanceFromPerfect * 0.02d);
-        nextEf = Math.min(MAX_EASE, Math.max(MIN_EASE, round2(nextEf)));
+        BigDecimal distance = BigDecimal.valueOf(3 - effectiveQuality);
+        BigDecimal penalty = distance.multiply(BASE_PENALTY.add(distance.multiply(PENALTY_STEP)));
+        BigDecimal nextEf = BigDecimal.valueOf(state.easinessFactor()).add(BONUS).subtract(penalty)
+                .setScale(2, RoundingMode.HALF_UP).max(MIN_EASE).min(MAX_EASE);
 
         int repetitions;
         int intervalDays;
@@ -53,7 +56,8 @@ public final class Sm2Scheduler {
             intervalDays = repetitions <= 6
                     ? INTERVAL_ANCHORS[repetitions]
                     : Math.max(1, Math.min(365,
-                            (int) Math.round(state.intervalDays() * nextEf)));
+                            nextEf.multiply(BigDecimal.valueOf(state.intervalDays()))
+                                    .setScale(0, RoundingMode.HALF_UP).intValueExact()));
         }
 
         SrsStage after = effectiveQuality < 3 && state.stage() != SrsStage.NEW
@@ -61,14 +65,17 @@ public final class Sm2Scheduler {
                 : SrsStage.from(repetitions, intervalDays, effectiveQuality);
         SrsStage.assertTransition(state.stage(), after);
         ZoneId zone = ZoneId.of(state.timeZoneId());
-        LocalDate localReviewDate = reviewedAt.atZone(zone).toLocalDate();
-        Instant dueAt = reviewedAt.atZone(zone).plusDays(intervalDays).toInstant();
+        LocalDateTime local = reviewedAt.atZone(zone).toLocalDateTime().plusDays(intervalDays);
+        Instant dueAt = resolveLocalTime(local, zone);
         return new Sm2ReviewResult(
-                state.stage(), after, rawQuality, effectiveQuality, nextEf, repetitions,
+                state.stage(), after, rawQuality, effectiveQuality, nextEf.doubleValue(), repetitions,
                 intervalDays, lapseCount, dueAt, reviewedAt, state.stateVersion() + 1);
     }
 
-    private static double round2(double value) {
-        return Math.round(value * 100d) / 100d;
+    /** P1_TIME_SYNC_V1 shared by SRS and delayed verification. */
+    static Instant resolveLocalTime(LocalDateTime local, ZoneId zone) {
+        var transition = zone.getRules().getTransition(local);
+        if (transition != null && transition.isGap()) local = transition.getDateTimeAfter();
+        return local.atZone(zone).withEarlierOffsetAtOverlap().toInstant();
     }
 }

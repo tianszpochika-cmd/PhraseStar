@@ -351,8 +351,10 @@ public class ContentServiceConfiguration {
     ContentReadService contentReadService(
             ContentRepository repository,
             PublicProjectionStore projectionStore,
-            Clock contentClock) {
-        return new ContentReadService(repository, projectionStore, contentClock);
+            Clock contentClock, org.springframework.core.env.Environment environment) {
+        return new ContentReadService(repository, projectionStore, contentClock,
+                environment.matchesProfiles("local-real & !prod & !production")
+                && environment.getProperty("content.curriculum.local.enabled", Boolean.class, false));
     }
 
     private static boolean isBlank(String value) {

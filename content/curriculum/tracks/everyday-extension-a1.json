@@ -1,0 +1,466 @@
+[
+  {
+    "id": "breakfast", "articleId": 410031, "title": "Before the First Class", "goal": "说出上课前通常几点吃什么。", "scene": "social",
+    "blocks": [
+      ["I am a student. I get up at seven on weekdays.", "我是一名学生。我在工作日七点起床。"],
+      ["I always have breakfast at home. I often eat bread with an egg.", "我总是在家吃早餐，经常吃面包和一个鸡蛋。"],
+      ["I am never late for class. My first lesson begins at nine.", "我上课从不迟到。第一节课九点开始。"]
+    ],
+    "words": [
+      ["student", "NOUN", "学生", "a college student", "一名大学生", 1],
+      ["breakfast", "NOUN", "早餐", "have breakfast", "吃早餐", 2],
+      ["bread", "NOUN", "面包", "fresh bread", "新鲜面包", 2],
+      ["egg", "NOUN", "鸡蛋", "boil an egg", "煮一个鸡蛋", 2],
+      ["late", "ADJ", "迟到的", "late for class", "上课迟到", 3]
+    ],
+    "grammar": {
+      "topic": "频率副词的位置", "rule": "always、often 和 never 通常放在实义动词前、be 动词后。", "error": "never 已有否定意义，不要再加 not。",
+      "examples": [
+        ["I ___ breakfast at home.（总是吃）", "always have", "have always", "am always have"],
+        ["She ___ late.（从不）", "is never", "never does", "is not never"],
+        ["They ___ bread.（经常买）", "often buy", "are often buy", "buys often"]
+      ]
+    },
+    "questions": [
+      ["When does the student get up on weekdays?", "At seven", "At nine", "At eleven", "起床时间是七点，不要与上课时间混淆。"],
+      ["Where does the student eat breakfast?", "At home", "On the bus", "In class", "always have breakfast at home 说明早餐地点。"],
+      ["What starts at nine?", "A lesson", "A meal", "A bus ride", "My first lesson 是 begins 的主语。"]
+    ],
+    "production": "按频率高低，列出你每天早晨做的三件事。"
+  },
+  {
+    "id": "wallet", "articleId": 410032, "title": "A Green Wallet", "goal": "用 have 和 has 说明物品的特征。", "scene": "travel",
+    "blocks": [
+      ["A man at the station has a green wallet. It is on the bench beside him.", "车站里一位男士有一个绿色钱包。钱包放在他旁边的长凳上。"],
+      ["He has two coins in the wallet. He also has a photo of his dog.", "钱包里有两枚硬币。他还有一张爱犬的照片。"],
+      ["He sees a taxi and leaves in a hurry. I pick up the wallet and run after him.", "他看到一辆出租车，匆忙离开。我捡起钱包追了上去。"]
+    ],
+    "words": [
+      ["wallet", "NOUN", "钱包", "a green wallet", "一个绿色钱包", 1],
+      ["green", "ADJ", "绿色的", "a green door", "一扇绿门", 1],
+      ["photo", "NOUN", "照片", "a family photo", "一张全家福", 2],
+      ["taxi", "NOUN", "出租车", "take a taxi", "打车", 3],
+      ["hurry", "NOUN", "匆忙", "in a hurry", "匆忙地", 3]
+    ],
+    "grammar": {
+      "topic": "用 have 和 has 表示拥有", "rule": "I、you 和复数主语后用 have，he、she、it 和单数名词后用 has。", "error": "a man 表示一个人，后面用 has。",
+      "examples": [
+        ["The man ___ a green wallet.", "has", "have", "having"],
+        ["I ___ a photo of my dog.", "have", "has", "having"],
+        ["My friends ___ two coins.", "have", "has", "haves"]
+      ]
+    },
+    "questions": [
+      ["Where is the wallet at first?", "On the bench", "In a taxi", "On the bus", "首段明确写出 on the bench。"],
+      ["What animal is in the photo?", "A dog", "A horse", "A fish", "a photo of his dog 表示照片上有他的狗。"],
+      ["What does the writer pick up?", "The wallet", "A coin", "A phone", "最后一句中 pick up 的宾语是 the wallet。"]
+    ],
+    "production": "用两句英文介绍你和朋友各自拥有的物品。"
+  },
+  {
+    "id": "locker", "articleId": 410033, "title": "A Locker at the Pool", "goal": "解释如何使用储物柜，说明钥匙交给谁。", "scene": "social",
+    "blocks": [
+      ["My brother and I swim at the pool. We use one locker for our clothes.", "我和弟弟在游泳池游泳。我们共用一个储物柜放衣物。"],
+      ["I put my towel in the locker. My brother gives me the key.", "我把毛巾放进柜子里。弟弟把钥匙给了我。"],
+      ["A woman at the door helps us. She gives him a blue cap to wear in the water.", "门口的女士帮助了我们。她给了弟弟一顶蓝色泳帽，让他下水时戴。"]
+    ],
+    "words": [
+      ["brother", "NOUN", "兄弟", "my younger brother", "我的弟弟", 1],
+      ["swim", "VERB", "游泳", "swim in a pool", "在泳池游泳", 1],
+      ["locker", "NOUN", "储物柜", "share a locker", "共用储物柜", 1],
+      ["towel", "NOUN", "毛巾", "a clean towel", "一条干净的毛巾", 2],
+      ["cap", "NOUN", "帽子", "a swimming cap", "一顶泳帽", 3]
+    ],
+    "grammar": {
+      "topic": "动词后的人称代词宾格", "rule": "动词后作宾语的人称代词用宾格。I、he、we 的宾格分别是 me、him、us。", "error": "不要把主格直接放在 help 或 give 后作宾语。",
+      "examples": [
+        ["He gives ___ the key.（给我）", "me", "I", "my"],
+        ["A woman helps ___.（我们）", "us", "we", "our"],
+        ["She gives ___ a cap.（给他）", "him", "he", "his"]
+      ]
+    },
+    "questions": [
+      ["How many lockers do they use?", "One", "Two", "Three", "one locker 表示两人只用一个柜子。"],
+      ["Who receives the key?", "The writer", "The woman", "The swimming teacher", "gives me 表明接钥匙的是讲述者。"],
+      ["What does the brother receive from the woman?", "A cap", "A towel", "A ticket", "him 在此指弟弟，礼物是 a blue cap。"]
+    ],
+    "production": "写三条传递物品的指令，分别用 me、him、us 指明接收人。"
+  },
+  {
+    "id": "color", "articleId": 410034, "title": "A New Roommate", "goal": "说清楚哪些物品属于室友。", "scene": "social",
+    "blocks": [
+      ["A new roommate lives with me. Her name is Lin and she has a red cup.", "一位新室友和我住在一起。她叫林，有一个红色杯子。"],
+      ["Lin’s plate is white. My plate is blue, so we know which plate to use.", "林的盘子是白色的。我的盘子是蓝色的，所以我们知道该用哪个盘子。"],
+      ["There is one fridge in the room. Lin’s food is on the top shelf.", "房间里有一台冰箱。林的食物放在最上层。"]
+    ],
+    "words": [
+      ["roommate", "NOUN", "室友", "a new roommate", "一位新室友", 1],
+      ["cup", "NOUN", "杯子", "a red cup", "一个红色杯子", 1],
+      ["plate", "NOUN", "盘子", "a white plate", "一个白色盘子", 2],
+      ["blue", "ADJ", "蓝色的", "a blue plate", "一个蓝色盘子", 2],
+      ["fridge", "NOUN", "冰箱", "in the fridge", "在冰箱里", 3]
+    ],
+    "grammar": {
+      "topic": "单数名词的所有格", "rule": "表示某人的物品时，在人名或单数名词后加 ’s，再接物品名。", "error": "名字直接加 s 并不能表示所属。",
+      "examples": [
+        ["This is ___ cup.（林的）", "Lin’s", "Lins", "Lin"],
+        ["That is my ___ plate.（室友的）", "roommate’s", "roommate", "roommates’s"],
+        ["Here is ___ food.（本的）", "Ben’s", "Bens", "Ben"]
+      ]
+    },
+    "questions": [
+      ["What color is Lin’s cup?", "Red", "White", "Blue", "红色的是杯子，后面两种颜色描述盘子。"],
+      ["How do the roommates tell their plates apart?", "By color", "By size", "By price", "盘子的区别是 white 和 blue 两种颜色。"],
+      ["Where is Lin’s food?", "On the top shelf", "Under the table", "On the floor", "top shelf 表示最上层的架子。"]
+    ],
+    "production": "介绍室友或朋友的三件物品，写明颜色和所在位置。"
+  },
+  {
+    "id": "prints", "articleId": 410035, "title": "Two New Prints", "goal": "询问打印店有没有所需的材料。", "scene": "workplace",
+    "blocks": [
+      ["I need some paper for two pictures. The print shop has white paper and brown paper.", "我需要一些纸来打印两幅图。打印店有白纸和棕色纸。"],
+      ["There is some color ink, but there is not any black ink. I choose a picture of a pink flower first.", "店里有一些彩色墨水，但黑墨水用完了。我先选了一张粉色花朵的图片。"],
+      ["The second picture is of the sea. Both pictures look good on white paper.", "第二幅图画的是大海。两幅图片印在白纸上都很好看。"]
+    ],
+    "words": [
+      ["paper", "NOUN", "纸", "white paper", "白纸", 1],
+      ["print", "NOUN", "打印", "a print shop", "一家打印店", 1],
+      ["ink", "NOUN", "墨水", "black ink", "黑墨水", 2],
+      ["flower", "NOUN", "花", "a pink flower", "一朵粉色的花", 2],
+      ["sea", "NOUN", "大海", "by the sea", "在海边", 3]
+    ],
+    "grammar": {
+      "topic": "some 与 any 的常见用法", "rule": "肯定句中表示一些常用 some，否定句中表示一点也没有常用 not any，中性询问有无也常用 any。", "error": "表示泛指时，paper 和 ink 通常作不可数名词。",
+      "examples": [
+        ["I need ___ paper.（一些）", "some", "many", "a few"],
+        ["We do not have ___ ink.（一点也没有）", "any", "a few", "many"],
+        ["Is there ___ paper left?（询问有无）", "any", "many", "a few"]
+      ]
+    },
+    "questions": [
+      ["What two kinds of paper are available?", "White and brown", "Pink and blue", "Black and yellow", "首段列举 white paper 和 brown paper。"],
+      ["Which ink is missing?", "Black ink", "All color ink", "All ink", "not any black ink 表明缺的是黑墨水。"],
+      ["What is in the second picture?", "The sea", "A flower", "A shop", "the second picture 指第二幅画，内容是大海。"]
+    ],
+    "production": "给打印店写三句留言，说明需要的材料、自己没有的材料和想询问的库存。"
+  },
+  {
+    "id": "park", "articleId": 410036, "title": "A Walk After Work", "goal": "用地点词描述建筑物、道路和公园之间的位置。", "scene": "travel",
+    "blocks": [
+      ["I meet my friend outside the bank. A road runs between the bank and a park.", "我在银行外面和朋友见面。银行和公园之间有一条路。"],
+      ["We walk past a tall tree near the park. There is a white cat behind the tree.", "我们走过公园附近的一棵高树。树后有一只白猫。"],
+      ["We stop next to a small lake. We can see the bank from here.", "我们在一个小湖旁停下。从这里能看到银行。"]
+    ],
+    "words": [
+      ["bank", "NOUN", "银行", "outside the bank", "在银行外面", 1],
+      ["road", "NOUN", "道路", "a busy road", "一条繁忙的道路", 1],
+      ["tree", "NOUN", "树", "a tall tree", "一棵高树", 2],
+      ["behind", "PREP", "在……后面", "behind a tree", "在树后", 2],
+      ["lake", "NOUN", "湖", "a small lake", "一座小湖", 3]
+    ],
+    "grammar": {
+      "topic": "between、behind 和 next to", "rule": "between A and B 指在二者之间，behind 表示在后面，next to 表示紧挨着。", "error": "between 常与 and 配对，next 表示紧邻时要带 to。",
+      "examples": [
+        ["It runs ___ the bank and the park.（两者之间）", "between", "behind", "next"],
+        ["The cat is ___ the tree.（在后面）", "behind", "between", "next"],
+        ["We stop ___ a lake.（紧挨着）", "next to", "next", "between"]
+      ]
+    },
+    "questions": [
+      ["What is between the bank and the park?", "A road", "A lake", "A tree", "between 连接银行和公园，两者之间的是路。"],
+      ["What is behind the tree?", "A white cat", "A bank", "A bus", "behind the tree 前的名词是 a white cat。"],
+      ["Where do the friends stop?", "Next to a lake", "Inside the bank", "Under a bridge", "stop next to a small lake 指停在小湖旁边。"]
+    ],
+    "production": "画出一张三处地标的小地图，用三种方位说法指路。"
+  },
+  {
+    "id": "ticketline", "articleId": 410037, "title": "Two Lines at the Cinema", "goal": "说明哪一排队伍更适合自己。", "scene": "social",
+    "blocks": [
+      ["There are two lines at the cinema. One is for people with a ticket and one is for people without a ticket.", "电影院有两排队伍。一排是给有票的人的，另一排是给没票的人的。"],
+      ["My friend has a ticket, but I do not. She waits for me near the stairs.", "我朋友有票，但我没有。她在楼梯旁等我。"],
+      ["I buy a ticket and we go in together. We have ten minutes before the film starts.", "我买了票，我们一起进去。离电影开场还有十分钟。"]
+    ],
+    "words": [
+      ["cinema", "NOUN", "电影院", "at the cinema", "在电影院", 1],
+      ["without", "PREP", "没有", "without a ticket", "没有票", 1],
+      ["stairs", "NOUN", "楼梯", "near the stairs", "在楼梯附近", 2],
+      ["together", "ADV", "一起", "go in together", "一起进去", 3],
+      ["film", "NOUN", "电影", "watch a film", "看电影", 3]
+    ],
+    "grammar": {
+      "topic": "and、but 和 or", "rule": "补充并列信息用 and，说明转折用 but，列出可选项用 or。", "error": "先判断两部分是相加、相反还是二选一。",
+      "examples": [
+        ["She has a ticket, ___ I do not.（转折）", "but", "or", "so"],
+        ["Would you like tea ___ coffee?（二选一）", "or", "but", "so"],
+        ["We buy tickets ___ go inside.（接着）", "and", "or", "but"]
+      ]
+    },
+    "questions": [
+      ["How are the two lines different?", "One is for ticket holders", "One is for drivers", "One is for children", "有票和无票的人分开排队。"],
+      ["Who needs to buy a ticket?", "The writer", "The friend", "Both people", "I do not 省略了 have a ticket。"],
+      ["How much time is left before the film?", "Ten minutes", "Twenty minutes", "An hour", "ten minutes before the film starts 表明离开场还有十分钟。"]
+    ],
+    "production": "写一段与朋友买票的简短对话，包含一个选择和一个转折。"
+  },
+  {
+    "id": "camera", "articleId": 410038, "title": "A Photo Club", "goal": "介绍自己喜欢做的事情并发出邀请。", "scene": "social",
+    "blocks": [
+      ["My sister enjoys taking photos. She has a camera and a small book of ideas.", "姐姐喜欢拍照。她有一台相机和一本记灵感的小册子。"],
+      ["On Sunday we join a photo club. We enjoy meeting other people who like pictures.", "周日我们加入一个摄影俱乐部。我们喜欢结识其他热爱图片的人。"],
+      ["I enjoy taking pictures of the sky. My sister likes to take pictures of people.", "我喜欢拍天空。姐姐喜欢拍人像。"]
+    ],
+    "words": [
+      ["sister", "NOUN", "姐妹", "my older sister", "我的姐姐", 1],
+      ["camera", "NOUN", "照相机", "a digital camera", "一台数码相机", 1],
+      ["join", "VERB", "加入", "join a club", "加入俱乐部", 2],
+      ["club", "NOUN", "俱乐部", "a photo club", "摄影俱乐部", 2],
+      ["sky", "NOUN", "天空", "a blue sky", "蔚蓝的天空", 3]
+    ],
+    "grammar": {
+      "topic": "enjoy 后的动词形式", "rule": "enjoy 后面如果接另一个动作，要使用动词的 ing 形式。take 去掉词尾不发音的 e 后再加 ing。", "error": "不要把 enjoy taking 写成 enjoy to take。",
+      "examples": [
+        ["My sister enjoys ___ photos.", "taking", "take", "to take"],
+        ["We enjoy ___ new people.", "meeting", "meet", "to meet"],
+        ["He enjoys ___ in the park.", "walking", "walk", "to walk"]
+      ]
+    },
+    "questions": [
+      ["What does the sister keep in her book?", "Ideas", "Bus tickets", "Recipes", "a small book of ideas 是记录灵感的小册子。"],
+      ["When do they join the club?", "On Sunday", "On Monday", "On Friday", "第二段开头给出加入俱乐部的日期。"],
+      ["What does the writer like to photograph?", "The sky", "People", "Cars", "I 表示作者，拍人像的是姐姐。"]
+    ],
+    "production": "用 enjoy 写出两个兴趣，再邀请朋友参加一次活动。"
+  },
+  {
+    "id": "bills", "articleId": 410039, "title": "Three Small Bills", "goal": "问清一顿饭的价格和每人应付的金额。", "scene": "social",
+    "blocks": [
+      ["Three of us have dinner together. The bill is thirty dollars, and we each pay ten.", "我们三个人一起吃晚饭。账单是三十美元，每人付十美元。"],
+      ["I pay in cash. My friends pay by card.", "我付现金。朋友们刷卡付款。"],
+      ["We ask for a receipt each. The manager brings three small slips of paper.", "我们每人要一张收据。经理拿来三张小纸条。"]
+    ],
+    "words": [
+      ["dinner", "NOUN", "晚餐", "have dinner", "吃晚饭", 1],
+      ["bill", "NOUN", "账单", "pay the bill", "付账", 1],
+      ["cash", "NOUN", "现金", "pay in cash", "付现金", 2],
+      ["receipt", "NOUN", "收据", "ask for a receipt", "索要收据", 3],
+      ["manager", "NOUN", "经理", "the restaurant manager", "餐厅经理", 3]
+    ],
+    "grammar": {
+      "topic": "each 的单复数搭配", "rule": "each 修饰的可数名词用单数。each of 加复数名词或代词作主语时，谓语一般用单数。", "error": "We each pay 的主语是 we，和 Each of us pays 不同。",
+      "examples": [
+        ["Each ___ gets a receipt.", "person", "people", "persons"],
+        ["Each of us ___ ten dollars.", "pays", "pay", "paying"],
+        ["We each ___ a seat.", "have", "has", "having"]
+      ]
+    },
+    "questions": [
+      ["How much does one person pay?", "Ten dollars", "Thirty dollars", "Three dollars", "三人平分三十美元，每人付十美元。"],
+      ["How does the writer pay?", "In cash", "By card", "By phone", "I pay in cash 说明讲述者使用现金。"],
+      ["Why does the manager bring three slips?", "Each person wants a receipt", "The food is late", "Three people join the group", "a receipt each 表示每个人都需要收据。"]
+    ],
+    "production": "为一次多人聚餐写三句话，交代总价、分摊和付款方式。"
+  },
+  {
+    "id": "directions", "articleId": 410040, "title": "Which Way to the Bakery?", "goal": "听懂并转述简单的步行路线。", "scene": "travel",
+    "blocks": [
+      ["The bakery is not far from my home. I walk down my street to a traffic light.", "面包店离我家不远。我沿着家门口的街道走到一处交通信号灯旁。"],
+      ["I turn left at the light. There is a bookshop on the corner.", "我在信号灯处左转。拐角处有一家书店。"],
+      ["I walk past the bookshop to a little red building. The bakery is inside.", "我走过书店，到了一栋红色的小楼。面包店就在里面。"]
+    ],
+    "words": [
+      ["bakery", "NOUN", "面包店", "a small bakery", "一家小面包店", 1],
+      ["street", "NOUN", "街道", "a busy street", "一条繁忙的街道", 1],
+      ["left", "ADV", "向左", "turn left", "左转", 2],
+      ["corner", "NOUN", "拐角", "on the corner", "在拐角处", 2],
+      ["building", "NOUN", "建筑物", "a red building", "一栋红色建筑", 3]
+    ],
+    "grammar": {
+      "topic": "表示移动方向的介词", "rule": "to 指向目的地，past 表示经过某处，down 加道路表示沿路前行。", "error": "不要在 go home 中机械地加 to，home 在那里作副词。",
+      "examples": [
+        ["Walk ___ the shop and stop at its far side.（经过）", "past", "in", "under"],
+        ["I go ___ the bakery.（到达目的地）", "to", "above", "behind"],
+        ["Walk ___ this street.（沿着）", "down", "above", "inside"]
+      ]
+    },
+    "questions": [
+      ["Where does the writer walk first?", "To a traffic light", "To a lake", "To a museum", "第一段的 to a traffic light 是最先到达的地点。"],
+      ["Which way does the writer turn?", "Left", "Right", "Back", "turn left 表示向左转。"],
+      ["What is inside the red building?", "A bakery", "A bookshop", "A flower shop", "在路过书店之后，作者到了面包店所在的小楼。"]
+    ],
+    "production": "从一处路口开始，写出到熟悉商店的三步步行路线。"
+  },
+  {
+    "id": "money", "articleId": 410041, "title": "Saving for a Trip", "goal": "说明日常花销和每周储蓄计划。", "scene": "travel",
+    "blocks": [
+      ["I want to visit my aunt in May. I need money for the train.", "我想在五月去看望姨妈。我需要钱买火车票。"],
+      ["Every week I save a little. I make lunch at home and take it to work.", "我每周存一点钱。我在家做午饭，带到单位。"],
+      ["On Friday I count the money in my jar. I have enough for one train ticket now.", "星期五，我数了数罐子里的钱。现在我够买一张火车票了。"]
+    ],
+    "words": [
+      ["visit", "VERB", "拜访", "visit my aunt", "看望姨妈", 1],
+      ["aunt", "NOUN", "姨妈", "my aunt", "我的姨妈", 1],
+      ["save", "VERB", "存钱", "save some money", "存一些钱", 2],
+      ["count", "VERB", "数", "count the money", "数钱", 3],
+      ["jar", "NOUN", "罐子", "a glass jar", "一个玻璃罐", 3]
+    ],
+    "grammar": {
+      "topic": "用 every 表示周期", "rule": "every 后通常接单数可数名词，表示每一个时间单位。", "error": "不要把 every week 写成 every weeks。",
+      "examples": [
+        ["I save money every ___.", "week", "weeks", "a week"],
+        ["He writes to his aunt every ___.", "month", "months", "a month"],
+        ["We make lunch every ___.", "day", "days", "a day"]
+      ]
+    },
+    "questions": [
+      ["Who does the writer want to see?", "An aunt", "A colleague", "A manager", "visit my aunt 指去看望姨妈。"],
+      ["How does the writer spend less on lunch?", "By bringing food from home", "By skipping lunch", "By sharing a ticket", "在家做饭并带去单位，能减少外出就餐开销。"],
+      ["What can the writer now buy?", "One train ticket", "Two train tickets", "A car", "enough for one train ticket 表明只确认够一张票的钱。"]
+    ],
+    "production": "介绍一项储蓄目标和一件你每周会坚持做的事。"
+  },
+  {
+    "id": "weather", "articleId": 410042, "title": "A Weekend at Home", "goal": "说明周末天气如何影响安排。", "scene": "social",
+    "blocks": [
+      ["It is windy on Saturday. My kite is ready, but the park is closed.", "星期六风很大。我的风筝准备好了，可是公园关着。"],
+      ["There is a storm in the evening. I close the windows and read a story.", "傍晚有一场暴风雨。我关上窗户，读了一个故事。"],
+      ["It is sunny on Sunday. I take the kite to a field near my home.", "星期天阳光明媚。我带着风筝去了家附近的一块空地。"]
+    ],
+    "words": [
+      ["windy", "ADJ", "多风的", "a windy day", "一个多风的日子", 1],
+      ["kite", "NOUN", "风筝", "fly a kite", "放风筝", 1],
+      ["storm", "NOUN", "暴风雨", "a big storm", "一场大暴风雨", 2],
+      ["sunny", "ADJ", "晴朗的", "a sunny morning", "一个晴朗的早晨", 3],
+      ["field", "NOUN", "田野", "in a field", "在田野里", 3]
+    ],
+    "grammar": {
+      "topic": "天气描述中的 it", "rule": "描述天气时，用 it 作形式主语，后面接 be 动词和形容词。表示有一场天气现象也可用 there is 加名词。", "error": "It is windy 中的 it 不指具体物品。",
+      "examples": [
+        ["___ is sunny today.（描述天气）", "It", "There", "They"],
+        ["It ___ windy on the hill today.", "is", "are", "am"],
+        ["There ___ a storm outside.", "is", "are", "am"]
+      ]
+    },
+    "questions": [
+      ["Why can the writer not fly the kite in the park on Saturday?", "The park is closed", "The kite is missing", "There is no wind", "but 后面说明公园关门了。"],
+      ["What does the writer read during the storm?", "A story", "A map", "A bill", "read a story 说明作者读了一个故事。"],
+      ["Where does the writer take the kite on Sunday?", "To a field", "To the park", "To a shop", "星期日的目的地是 a field near my home。"]
+    ],
+    "production": "描述两天不同的天气，并说出你为此做出的一个安排。"
+  },
+  {
+    "id": "tools", "articleId": 410043, "title": "A Shelf for Books", "goal": "请邻居借用工具，并说明归还时间。", "scene": "social",
+    "blocks": [
+      ["I want to make a shelf for my books. I have some wood but no tools.", "我想给书做一个架子。我有木板，却没有工具。"],
+      ["My neighbor lets me borrow a hammer. She has a box of nails, too.", "邻居让我借用了一把锤子。她还有一盒钉子。"],
+      ["We finish the shelf before dinner. I give the hammer back and thank her.", "我们在晚饭前做好了架子。我还了锤子，并向她道谢。"]
+    ],
+    "words": [
+      ["wood", "NOUN", "木材", "a piece of wood", "一块木头", 1],
+      ["neighbor", "NOUN", "邻居", "my neighbor", "我的邻居", 2],
+      ["borrow", "VERB", "借入", "borrow a hammer", "借入一把锤子", 2],
+      ["hammer", "NOUN", "锤子", "a small hammer", "一把小锤子", 2],
+      ["finish", "VERB", "完成", "finish the job", "完成工作", 3]
+    ],
+    "grammar": {
+      "topic": "let 加宾语和动词原形", "rule": "表示让某人做某事，用 let 加宾语后接动词原形。me、him 和 us 可以作宾语。", "error": "let me borrow 中间不加 to。",
+      "examples": [
+        ["She lets me ___ a hammer.", "borrow", "to borrow", "borrowing"],
+        ["Let us ___ the shelf now.", "finish", "to finish", "finished"],
+        ["They let him ___ the tools.", "use", "uses", "to use"]
+      ]
+    },
+    "questions": [
+      ["What does the writer already have?", "Some wood", "A hammer", "A new shelf", "有木材，缺少的是工具。"],
+      ["Who lends the hammer?", "The neighbor", "The writer", "A shop owner", "lets me borrow 表示邻居把锤子借给了作者。"],
+      ["When is the shelf ready?", "Before dinner", "At midnight", "The next morning", "before dinner 意味着吃晚饭之前已完成。"]
+    ],
+    "production": "写一条借物请求和一条归还后的感谢消息。"
+  },
+  {
+    "id": "museumshop", "articleId": 410044, "title": "A Postcard for Home", "goal": "比较几种纪念品并说明想买哪一种。", "scene": "travel",
+    "blocks": [
+      ["In the museum shop I see a postcard with a mountain on it. It costs one dollar.", "在博物馆商店里，我看到一张印着山景的明信片。它卖一美元。"],
+      ["A blue pencil costs two dollars. I like the pencil, but I have only one dollar.", "一支蓝色铅笔卖两美元。我喜欢那支铅笔，但我只有一美元。"],
+      ["I buy the postcard and write a line to my uncle. He lives near that mountain.", "我买下明信片，给叔叔写了一行字。他就住在那座山附近。"]
+    ],
+    "words": [
+      ["postcard", "NOUN", "明信片", "send a postcard", "寄明信片", 1],
+      ["mountain", "NOUN", "山", "a high mountain", "一座高山", 1],
+      ["pencil", "NOUN", "铅笔", "a blue pencil", "一支蓝色铅笔", 2],
+      ["line", "NOUN", "一行文字", "write a line", "写一行字", 3],
+      ["uncle", "NOUN", "叔叔", "my uncle", "我的叔叔", 3]
+    ],
+    "grammar": {
+      "topic": "代词 it 指代单数事物", "rule": "提到一件物品后，可以用 it 代替这个单数物品。指代复数时，用 they 作主语。", "error": "不要用 they 代替单数物品。",
+      "examples": [
+        ["I see a card. ___ costs one dollar.", "It", "They", "We"],
+        ["Here are two pencils. ___ are blue.", "They", "It", "He"],
+        ["I need my pen. Where is ___?", "it", "they", "them"]
+      ]
+    },
+    "questions": [
+      ["What is on the postcard?", "A mountain", "A train", "A flower", "with a mountain on it 表示卡片上的图案是山。"],
+      ["Why does the writer not buy the pencil?", "It costs too much", "It is red", "It is too short", "铅笔两美元，作者只有一美元，钱不够。"],
+      ["Who lives near the mountain?", "The writer’s uncle", "A museum guide", "The writer’s sister", "最后一句的 He 指前文的叔叔。"]
+    ],
+    "production": "选一件纪念品并写一条推荐语，第二次提到它时改用 it。"
+  },
+  {
+    "id": "weekend", "articleId": 410045, "title": "An Afternoon of Music", "goal": "描述某人的能力和课余爱好。", "scene": "social",
+    "blocks": [
+      ["My friend plays the guitar on weekends. She likes to play songs from her hometown.", "我的朋友周末弹吉他。她喜欢演奏家乡的歌。"],
+      ["I do not play an instrument. I sing with her for half an hour after lunch.", "我不会演奏乐器。午饭后我和她一起唱半小时歌。"],
+      ["We practice in a garage. Our neighbor sometimes comes to listen.", "我们在车库里练习。邻居有时也过来听。"]
+    ],
+    "words": [
+      ["guitar", "NOUN", "吉他", "play the guitar", "弹吉他", 1],
+      ["hometown", "NOUN", "家乡", "my hometown", "我的家乡", 1],
+      ["instrument", "NOUN", "乐器", "play an instrument", "演奏乐器", 2],
+      ["sing", "VERB", "唱歌", "sing a song", "唱一首歌", 2],
+      ["garage", "NOUN", "车库", "in the garage", "在车库里", 3]
+    ],
+    "grammar": {
+      "topic": "for 加一段时间", "rule": "for 后面用一段时间来说明动作持续多久。具体的起始时刻可以用 at 表示。", "error": "half an hour 是持续时长，不能直接当作某个时刻。",
+      "examples": [
+        ["We sing ___ half an hour.（持续半小时）", "for", "at", "on"],
+        ["The lesson lasts ___ two hours.（持续两小时）", "for", "on", "at"],
+        ["He starts ___ ten o’clock.（十点整）", "at", "for", "in"]
+      ]
+    },
+    "questions": [
+      ["What does the friend play?", "The guitar", "The piano", "The drums", "plays the guitar 表示弹吉他。"],
+      ["How long do they sing?", "Thirty minutes", "Ten minutes", "Two hours", "half an hour 就是三十分钟。"],
+      ["Where do they practice?", "In a garage", "In a café", "At a station", "末段的第一句直接给出了练习地点。"]
+    ],
+    "production": "描述一项爱好，写明开始时间、持续时长和地点。"
+  },
+  {
+    "id": "flowers", "articleId": 410046, "title": "Flowers for the Table", "goal": "选择喜欢的东西并回答简单问句。", "scene": "social",
+    "blocks": [
+      ["There is a tall vase on our table. I want some flowers for it.", "我们的桌上有一个高花瓶。我想给它配些花。"],
+      ["‘Do you like roses?’ a shop assistant asks. ‘Yes, I do,’ I say. I choose three white ones.", "店员问我喜不喜欢玫瑰。我回答喜欢，选了三朵白色的。"],
+      ["At home I add a little water to the vase. The flowers are a surprise for my wife.", "回到家，我给花瓶加了一点水。这些花是给妻子的惊喜。"]
+    ],
+    "words": [
+      ["vase", "NOUN", "花瓶", "a tall vase", "一个高花瓶", 1],
+      ["table", "NOUN", "桌子", "on the table", "在桌子上", 1],
+      ["assistant", "NOUN", "店员", "a shop assistant", "一名店员", 2],
+      ["surprise", "NOUN", "惊喜", "a lovely surprise", "一份美好的惊喜", 3],
+      ["wife", "NOUN", "妻子", "my wife", "我的妻子", 3]
+    ],
+    "grammar": {
+      "topic": "回答一般疑问句", "rule": "用 Yes 或 No 简短回答时，沿用问句的助动词或 be 动词，并让人称与回答的主语一致。", "error": "Do you 开头的问题，自己肯定回答时用 Yes, I do。",
+      "examples": [
+        ["Do you like roses? Yes, I ___.", "do", "does", "am"],
+        ["Is the vase tall? Yes, it ___.", "is", "does", "are"],
+        ["Does she like flowers? No, she ___.", "doesn’t", "don’t", "isn’t"]
+      ]
+    },
+    "questions": [
+      ["What is already on the table?", "A tall vase", "Three roses", "A birthday cake", "开头说明桌上已经有一个高花瓶。"],
+      ["How many roses does the writer choose?", "Three", "One", "Five", "three white ones 中的 ones 指代玫瑰。"],
+      ["Who are the flowers for?", "The writer’s wife", "The shop assistant", "The writer’s teacher", "for my wife 表明了收花的人。"]
+    ],
+    "production": "编写一段三轮购物对话，分别用肯定和否定的简短回答。"
+  }
+]

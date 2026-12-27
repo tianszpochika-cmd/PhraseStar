@@ -26,6 +26,18 @@ export function notify(text: string, tone: NoticeTone = 'info'): void {
 }
 
 /** Shows a page message whenever it gets a new text. Sync, so a message that is cleared and set again shows again. */
-export function useNotice(message: () => string | null | undefined | false, tone: NoticeTone = 'bad'): void {
-  watch(message, (text) => { if (text) notify(text, tone) }, { flush: 'sync' })
+export function useNotice(
+  message: () => string | null | undefined | false,
+  tone: NoticeTone = 'bad',
+  options: { clearOnReset?: boolean } = {},
+): void {
+  let shownId: number | undefined
+  watch(message, (text) => {
+    if (text && text.trim()) {
+      notify(text, tone)
+      shownId = notice.value?.id
+    } else if (options.clearOnReset && shownId !== undefined && notice.value?.id === shownId) {
+      clearNotice()
+    }
+  }, { flush: 'sync' })
 }

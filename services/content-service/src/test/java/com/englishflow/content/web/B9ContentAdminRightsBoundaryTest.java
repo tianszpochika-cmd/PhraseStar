@@ -49,6 +49,65 @@ import static org.mockito.Mockito.mock;
 
 /** Service-boundary tests: draft input never establishes copyright authority. */
 class B9ContentAdminRightsBoundaryTest {
+    @Test
+    void editorCanRetainPrivateFieldsOnlyOnExplicitVersionedSave() {
+        var first = articleDraft(article(9001, List.of(block("First"),block("Second"))));
+        var row = question(9002, "Which?", twoOptions(), "alpha");
+        row.put("evidenceBlockId","block-2");
+        first.put("gradableQuestions", List.of(row));
+        String code = "retain-reading";
+        command("CREATE_DRAFT", code, first, editor(), "keep-first-draft");
+        var next = draft();
+        next.put("title", "New title");
+        next.put("preserveSealedMaterial", true);
+        var revision = repository.findByCode(code).orElseThrow().stateVersion();
+        var body = new LinkedHashMap<String,Object>();
+        body.put("contentCode",code);
+        body.put("command","SAVE_DRAFT");
+        body.put("expectedStateVersion",revision);
+        body.put("content",next);
+        assertThrows(ContentOperationException.class, () -> controller.command(body,editor(),"preserve-no-number",HEADERS));
+        for (Number malformed : List.of(1.5, 4294967297L, new java.math.BigInteger("18446744073709551617"))) {
+            body.put("targetVersionNumber", malformed);
+            assertThrows(ContentOperationException.class, () -> controller.command(body,editor(),"preserve-inexact",HEADERS));
+        }
+        body.put("targetVersionNumber",1);
+        body.put("expectedStateVersion", revision + 0.5);
+        assertThrows(ContentOperationException.class, () -> controller.command(body,editor(),"preserve-inexact-revision",HEADERS));
+        body.put("expectedStateVersion",revision);
+        next.put("gradableQuestions", List.of(row));
+        assertThrows(ContentOperationException.class, () -> controller.command(body,editor(),"preserve-mixed",HEADERS));
+        next.remove("gradableQuestions");
+        assertEquals(202,controller.command(body,editor(),"preserve-revision",HEADERS).getStatusCode().value());
+        assertEquals("Second",storedBlock(version(code,1),1).get("text"));
+        assertEquals("New title",storedArticle(version(code,1)).get("title"));
+        assertEquals("New title",editorDraft(code).get("title"));
+        assertFalse(hasKey(editorDraft(code), "answerRule"));
+        assertEquals("block-2",question(version(code,1),0).get("evidenceBlockId"));
+        assertNotEquals(seal(version(code,0)),seal(version(code,1)));
+        assertThrows(ContentOperationException.class, () -> controller.command(body,editor(),"preserve-stale",HEADERS));
+    }
+
+    @Test
+    void evidenceRequiresCanonicalBlockFromCurrentArticle() {
+        var row = question(9002L, "Evidence", twoOptions(), "alpha");
+        var input = articleDraft(article(9001L, List.of(block("One paragraph"))));
+        input.put("gradableQuestions", List.of(row));
+        for (String value : List.of("block-2", "block-0", "block-01", "block-10001", "answerRule")) {
+            row.put("evidenceBlockId", value);
+            assertThrows(ContentOperationException.class, () ->
+                    command("CREATE_DRAFT", "evidence-one", input, editor(), "evidence-bad-reference"));
+            assertTrue(repository.findByCode("evidence-one").isEmpty());
+        }
+        row.put("evidenceBlockId", "block-1");
+        var missing = draft();
+        missing.put("gradableQuestions", List.of(row));
+        assertThrows(ContentOperationException.class, () ->
+                command("CREATE_DRAFT", "evidence-one", missing, editor(), "evidence-no-article"));
+        command("CREATE_DRAFT", "evidence-one", input, editor(), "evidence-valid-article");
+        assertEquals("block-1", question(version("evidence-one", 0), 0).get("evidenceBlockId"));
+    }
+
 
     private static final String CODE = "rights-boundary-pack";
     private static final String ARTICLE_SECRET = "article-secret-block";

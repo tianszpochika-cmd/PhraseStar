@@ -1,0 +1,423 @@
+[
+  {
+    "number": 34,
+    "title": "The Piano on Platform Four",
+    "goal": "从两份现场目击记录判断观察者看到了哪段过程，区分片段与完整事件。",
+    "blocks": [
+      [
+        "At a busy station, a piano stands near the entrance to Platform Four. A volunteer records how often travelers stop to play. On Sunday her notebook listed seven performances, while a nearby shop owner remembered hearing at least eleven.",
+        "一座繁忙的车站在四号站台入口附近摆了一架钢琴。一名志愿者记录旅客停下来弹奏的次数。周日她的本子上记了七场演奏，附近一位店主却记得至少听到了十一场。"
+      ],
+      [
+        "The volunteer explained her rule. She had to see someone sit down at the piano, play, and leave. If she returned from a break and saw a traveler playing, she waited for the next person before making another mark.",
+        "志愿者解释了记录规则。她得亲眼看到一个人坐到钢琴前、弹奏、再离开。如果休息回来时她看到有人正在弹琴，就要等到下一位演奏者出现才会再记一次。"
+      ],
+      [
+        "The owner was usually inside his shop. Whenever he heard the music start again after a long silence, he counted a new performance. He admitted that a pianist might pause to check the next page and then continue the same piece.",
+        "店主大多在店里。每次沉寂一段时间后又响起琴声，他就算一次新演奏。他承认，演奏者也许只是停下来看看下一页，然后接着弹同一首曲子。"
+      ]
+    ],
+    "reading": [
+      [
+        "How many performances did the volunteer record on Sunday?",
+        "Seven",
+        "Four",
+        "Eleven",
+        "志愿者的笔记是七次。四是站台号，至少十一次是店主的说法。"
+      ],
+      [
+        "What did the volunteer do when a performance was already in progress on her return?",
+        "Waited for a different player before adding a mark",
+        "Recorded the performance immediately",
+        "Asked the pianist how long it had lasted",
+        "她会等到下一位演奏者出现才继续计数。"
+      ],
+      [
+        "What prompted the shop owner to add a performance to his total?",
+        "Music starting again after a long pause",
+        "Someone leaving the platform",
+        "An announcement about the piano",
+        "店主以一段较长的安静之后再次听到琴声为计数依据。"
+      ],
+      [
+        "What question do the two initial accounts raise about the figures?",
+        "Did both observers count the same kind of event?",
+        "Which station had the larger audience?",
+        "Was the piano moved to another platform?",
+        "地点和日期相同，计数却不同，首先需要核实双方把什么算作一次演奏。"
+      ],
+      [
+        "Which event could be absent from the volunteer's record even if she heard the final notes?",
+        "A performance that began during her break",
+        "A performance she watched from beginning to end",
+        "A full performance that she observed despite a short pause",
+        "她要求从坐下到离开的全过程，听见结尾不能补上错过的开头。"
+      ],
+      [
+        "How might the shop owner's rule produce two entries for one musician's performance?",
+        "A pause between pages might sound like the end of a piece.",
+        "The sound could be too quiet for anyone to hear.",
+        "The musician could leave before beginning to play.",
+        "同一首曲子中途停顿也可能满足店主的重新计数条件。"
+      ]
+    ],
+    "grammar": [
+      "感知动词后用原形和 -ing 区分完整事件与进行中的片段",
+      "see、hear、watch 后面接宾语，再用动词原形把动作当作整体呈现，或用 -ing 形式突出某时正在发生的动作。",
+      "主动句里通常不在这里的动词原形前加 to。-ing 描述观察到的阶段，并不说明动作后来一定没有完成。",
+      [
+        "说话人从整体角度描述一次动作时，用感知动词加宾语再加原形。主句的时态已经体现在感知动词上。",
+        [
+          "I saw the runner ___ the finish line and stop the clock.",
+          "cross",
+          "to cross",
+          "crossed"
+        ],
+        [
+          "Which wording presents a whole trip from departure to return?",
+          "We watched the boat leave the dock and return.",
+          "We watched the boat to leave and return.",
+          "We watched the boat left and returned."
+        ],
+        [
+          "“Did you hear the bell ___ three times?” Choose the bare verb form.",
+          "ring",
+          "to ring",
+          "rang"
+        ]
+      ],
+      [
+        "强调到场时正在发生的动作，用 -ing 形式描写当时看到或听到的片段。",
+        [
+          "I stepped into the hall halfway through a song. Which phrase best captures the scene at that moment?",
+          "I heard a choir singing.",
+          "I heard a choir sing the entire song.",
+          "I heard that the choir had already left."
+        ],
+        [
+          "I glanced outside for a moment and saw two workers ___ the fence. Their brushes were still moving.",
+          "painting",
+          "to paint",
+          "painted"
+        ],
+        [
+          "Which sentence describes a process in progress rather than a complete crossing?",
+          "I watched the ducks crossing the road.",
+          "I watched every duck cross and reach the other side.",
+          "I heard that the ducks had crossed."
+        ]
+      ],
+      [
+        "区分观察范围与实际结果。描述片段只说明所见所闻，并不能替观察者补上未见的开头或结尾。",
+        [
+          "“I saw Mei loading the van.” What remains unknown from this sentence alone?",
+          "Whether Mei finished loading it",
+          "Whether Mei was doing any loading",
+          "Whether a van was involved"
+        ],
+        [
+          "Which account provides evidence that the observer witnessed the final step?",
+          "I watched him sign the form and hand it in.",
+          "I saw him writing on a form.",
+          "I heard him asking where the form was."
+        ],
+        [
+          "I heard the actor rehearsing as I walked past. Which claim goes beyond this evidence?",
+          "I heard the entire rehearsal.",
+          "The actor was practicing.",
+          "I passed the rehearsal space."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A witness writes, “When I reached the corner, I saw a truck leaving the yard. Another driver later told me it had arrived before sunrise.” Which fact did the witness observe directly?",
+      "The truck was leaving the yard.",
+      "The truck arrived before sunrise.",
+      "The truck stayed there all night.",
+      "第一句是直接观察，第二句来自另一名司机。",
+      "The witness saw the departure in progress. The arrival time came from another driver."
+    ]
+  },
+  {
+    "number": 35,
+    "title": "A Desk That Stays Open",
+    "goal": "结合图书馆的交接安排，判断物品应保持的状态及其实际影响。",
+    "blocks": [
+      [
+        "When our library moved its information desk upstairs, the old desk remained in the entrance hall. Removing it would have meant taking apart the wall behind it. Instead, the staff turned it into a place where visitors could exchange free books.",
+        "图书馆把咨询台搬到楼上后，旧柜台还留在门厅。要把它移走就得拆开后面的墙。工作人员索性把它改成了一个让访客免费交换书籍的地方。"
+      ],
+      [
+        "A short note asked staff to keep the front of the desk clear and leave the drawers unlocked. A volunteer could then store extra books out of sight, while a visitor using a wheelchair could still reach the books on display.",
+        "一张简短的便条要求工作人员保持柜台前方畅通，不要锁抽屉。这样志愿者可以把多余的书收起来，坐轮椅的访客也仍然能够拿到展示的书。"
+      ],
+      [
+        "One evening a delivery left six boxes blocking the entrance to the desk. By closing time, not a single book had been taken. The next morning a supervisor marked a separate delivery area, and exchanges quickly returned to their usual level.",
+        "一天傍晚，有人送来六箱货，堵住了通往柜台的路。直到闭馆，没有一本书被取走。第二天早上，主管划出了单独的送货区，换书数量很快恢复到平常水平。"
+      ]
+    ],
+    "reading": [
+      [
+        "What new purpose did the old desk serve?",
+        "It became a free book exchange.",
+        "It became the main returns desk.",
+        "It sold books to raise money.",
+        "第一段说明工作人员把旧柜台改成免费换书点。"
+      ],
+      [
+        "What condition did the note specify for the drawers?",
+        "They should remain unlocked.",
+        "They should be removed.",
+        "They should be kept completely empty.",
+        "便条要求 leave the drawers unlocked，即让抽屉保持未上锁状态。"
+      ],
+      [
+        "What change did the supervisor make the next morning?",
+        "Set aside a different area for deliveries",
+        "Moved the exchange upstairs",
+        "Ordered six new bookcases",
+        "主管划出的是独立送货区，换书点并未搬走。"
+      ],
+      [
+        "Why was adapting the old desk an attractive option?",
+        "Moving it would have involved work on the building.",
+        "The library had run out of books upstairs.",
+        "Visitors had refused to use any other desk.",
+        "把柜台搬走得先动后墙，原地改用能避开这项工程。"
+      ],
+      [
+        "Which two goals did the instructions balance?",
+        "Space for extra books and easy access to displayed ones",
+        "Publicity for the library and higher book prices",
+        "Private staff seating and faster elevator service",
+        "抽屉方便收纳多余的书，柜台前的空地则便于访客取书。"
+      ],
+      [
+        "What does the change in the number of exchanges most strongly suggest?",
+        "Physical access affected how much the desk was used.",
+        "Visitors preferred books that arrived in boxes.",
+        "Demand for donated books had permanently disappeared.",
+        "堵塞时无书被取走，划区后数量回升，最能支持通行条件影响使用量的推断。"
+      ]
+    ],
+    "grammar": [
+      "用 keep 和 leave 加宾语补足语描述状态",
+      "keep 加宾语和补足语强调维持状态，leave 加宾语和补足语可说明离开时或某个动作之后留下的状态。补足语可以是形容词或分词。",
+      "要描述物品处于什么状态，用 keep the floor dry。dryly 说明做事方式，不能说明地面干燥。",
+      [
+        "形容词补足语说明宾语最后怎样或始终怎样。别把它误做修饰主句动词的方式副词。",
+        [
+          "The group included many first-time visitors, so the guide kept the instructions ___.",
+          "clear",
+          "clearly",
+          "clearness"
+        ],
+        [
+          "Which sentence asks people to maintain a low temperature in a room?",
+          "Keep the room cool.",
+          "Keep the room coolly.",
+          "Keep cool in the room."
+        ],
+        [
+          "By the time the last chair was gone, the movers had left the hallway completely ___.",
+          "empty",
+          "emptily",
+          "emptiness"
+        ]
+      ],
+      [
+        "宾语是动作的执行者时，-ing 补足语可以表示动作仍在持续。宾语是承受者时，常用过去分词描述结果状态。",
+        [
+          "When the clerk went to lunch, three customers were still in line. The clerk left them ___ outside.",
+          "waiting",
+          "waited",
+          "to have waited"
+        ],
+        [
+          "Only the manager should have access. Please keep the spare keys ___ in the office safe.",
+          "locked",
+          "locking",
+          "lock"
+        ],
+        [
+          "“The mechanic left the engine running.” What was happening when the mechanic stepped away?",
+          "The engine was still operating.",
+          "The engine had been removed.",
+          "The mechanic was running outside."
+        ]
+      ],
+      [
+        "用补足语判断哪一个对象处于所述状态。主句中的人和补足语描述的人或事物可能不同。",
+        [
+          "“Lee kept the audience laughing.” Who was laughing?",
+          "The audience",
+          "Only Lee",
+          "The person who booked the room"
+        ],
+        [
+          "Which report says a problem remained after a meeting?",
+          "The meeting left the question unanswered.",
+          "The chair answered the question in full.",
+          "The question had already been settled."
+        ],
+        [
+          "“The storm left the road blocked.” What does blocked describe?",
+          "The condition of the road",
+          "The movement of the storm",
+          "The driver's actions"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Daylight washes out the image on our screen. During afternoon screenings, thick curtains keep the room ___ so viewers can see the details.",
+      "dark",
+      "dimly",
+      "darkness",
+      "keep the room 后面要说明房间处于什么状态。dark 是形容词，dimly 是副词，darkness 是名词。",
+      "The curtains keep the room in a particular state. The adjective dark is the object complement, while dimly is an adverb and darkness is a noun."
+    ]
+  },
+  {
+    "number": 36,
+    "title": "The Name on the Workshop Door",
+    "goal": "结合用词和实际工作判断同一处场地为何有不同称呼，区分称谓与正式职务。",
+    "blocks": [
+      [
+        "The sign outside our neighborhood workshop reads “Repair Center.” On my first day as a volunteer, I expected customers to leave broken objects and return a week later. Instead, every person who walked through the door was offered a seat at a workbench.",
+        "社区工坊门外写着“维修中心”。我第一天来做志愿者时，以为顾客会放下坏物件，一周后再来取。可每位进门的人都被请到工作台前坐下。"
+      ],
+      [
+        "The founder describes the place as a classroom without grades. She regards a successful visit as one in which someone learns a useful skill, even if a lamp or a radio still needs a replacement part when the session ends.",
+        "创办人把这里形容为一间不打分的教室。在她看来，只要有人学到实用技能，这趟就算成功，即使活动结束时灯具或收音机还缺一个替换零件。"
+      ],
+      [
+        "Regular visitors refer to the volunteers as partners. When the city offered to print new signs, the group chose to keep the old name but added a line underneath it. The new line reads, “Bring something broken and stay to learn.”",
+        "常来的访客把志愿者称为伙伴。市里提出为他们印新招牌时，大家决定保留原名，只在下面加了一行：“带一件坏东西来，留下来学一学。”"
+      ]
+    ],
+    "reading": [
+      [
+        "Where were visitors invited to sit?",
+        "At a workbench",
+        "In the waiting room",
+        "At the front desk",
+        "第一段的 a seat at a workbench 是工作人员给每位来访者的安排。"
+      ],
+      [
+        "How does the founder describe the center?",
+        "A classroom without grades",
+        "A store for spare parts",
+        "A training program with final exams",
+        "创办人用不打分的教室来形容工坊。"
+      ],
+      [
+        "What did the group decide about the sign?",
+        "Keep the name and add a line",
+        "Replace the name with “Partners”",
+        "Remove the sign completely",
+        "最后一段说保留旧名，再在下方加一行文字。"
+      ],
+      [
+        "What made the writer's original expectation understandable?",
+        "The name suggested a place that fixes things for customers.",
+        "The sign promised a one-week repair service.",
+        "The volunteer had already seen people leave their radios.",
+        "招牌只写维修中心，容易让人想到代客维修。招牌并未承诺一周取件。"
+      ],
+      [
+        "Which visit would meet the founder's standard of success?",
+        "A visitor learns to identify a part that must be ordered.",
+        "A visitor collects a working lamp without learning anything.",
+        "A visitor pays a lower price but gains no new skill.",
+        "创办人重视学到技能，零件暂时买不到也不影响这项判断。"
+      ],
+      [
+        "How does the added line clarify the visitors' role?",
+        "It invites them to participate in the work.",
+        "It says that only trained volunteers may attend.",
+        "It asks them to leave their belongings and return later.",
+        "新增文字让人留下学习，与把志愿者视为伙伴的说法一致。"
+      ]
+    ],
+    "grammar": [
+      "用 regard、describe 和 refer to 加 as 说明身份或评价",
+      "regard A as B 表示把 A 视为 B。describe A as B 说明说话人怎样描述 A。refer to A as B 表示把 A 称作 B。",
+      "不要漏掉 refer 后的 to。as 前是被称呼或评价的对象，as 后才是名称、身份或评价。",
+      [
+        "regard 后面直接接对象，再用 as 加名词或形容词，说明如何看待该对象。",
+        [
+          "Many residents regard the old mill ___ a local landmark.",
+          "as",
+          "for",
+          "to"
+        ],
+        [
+          "Which sentence presents a change as an opportunity?",
+          "The team regards the change as an opportunity.",
+          "The team regards the opportunity as a change.",
+          "The team waits for an opportunity to change."
+        ],
+        [
+          "“They regard regular practice as essential.” What do they believe is essential?",
+          "Regular practice",
+          "A written exam",
+          "An outside opinion"
+        ]
+      ],
+      [
+        "用 describe A as B 转达对某人或某物的描述。要分清被描述的对象和描述它的人。",
+        [
+          "A critic described the final scene ___ unexpectedly moving.",
+          "as",
+          "by",
+          "of"
+        ],
+        [
+          "“Rosa described the journey as exhausting.” What did she describe as exhausting?",
+          "The journey",
+          "The person who drove",
+          "The seats at the station"
+        ],
+        [
+          "Which report represents the speaker's description? “The first chapter is unusually clear.”",
+          "She described the first chapter as unusually clear.",
+          "She described how to rewrite the first chapter.",
+          "She asked whether the first chapter was clear."
+        ]
+      ],
+      [
+        "refer to A as B 介绍人们使用的名称，不一定说明某人获得正式头衔或某处完成官方更名。",
+        [
+          "Staff often refer ___ the small office as the library.",
+          "to",
+          "for",
+          "with"
+        ],
+        [
+          "“They refer to Sam as the team historian.” What can we conclude?",
+          "They use that name for Sam.",
+          "Sam has a paid position as a historian.",
+          "Sam has been elected chair of the team."
+        ],
+        [
+          "Which sentence correctly reports a familiar name for the building?",
+          "Locals refer to it as the old station.",
+          "Locals refer it as the old station.",
+          "Locals refer to it the old station."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A review calls a small community theater “a landmark.” In this context, what does the word suggest?",
+      "The building is well known and easy to recognize.",
+      "The building has just been completed.",
+      "The building is used only for private events.",
+      "landmark 在这里是地标，指当地辨识度高的建筑。",
+      "A landmark is a recognizable feature of a place."
+    ]
+  }
+]
+

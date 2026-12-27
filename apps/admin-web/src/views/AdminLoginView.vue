@@ -2,9 +2,7 @@
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { consoleText } from '@englishflow/i18n/r5'
-import { adminI18n } from '../platform/v2-foundation'
-const text=computed(()=>consoleText(adminI18n.locale))
-import { authT } from "../auth/i18n";
+import { authLocale, authT } from "../auth/i18n";
 import { loginFailure } from "../domain/content-release";
 import { safeAdminReturnTo } from "../auth/gateway-auth";
 import { useAdminStore } from "../stores/admin";
@@ -13,6 +11,7 @@ import AdminIcon from "../components/AdminIcon.vue";
 import AdminPreferences from "../components/AdminPreferences.vue";
 import AdminLocaleSwitcher from "../components/AdminLocaleSwitcher.vue";
 const route = useRoute();
+const text = computed(() => consoleText(authLocale.value));
 const router = useRouter();
 const session = useAdminStore();
 const identifier = ref("");
@@ -176,3 +175,27 @@ async function submit() {
     </footer>
   </main>
 </template>
+
+<style scoped>
+/* A stacked layout crops the bright centre of the illustration behind the heading. */
+@media (max-width: 900px) {
+  .login-page .login-story { isolation: isolate; }
+  .login-page .login-story::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: -1;
+    background: linear-gradient(105deg, var(--r5-night) 0%, color-mix(in srgb, var(--r5-night) 66%, transparent) 58%, transparent 100%);
+  }
+  .login-page .login-topbar { height: auto; min-height: 0; }
+}
+@media (max-width: 440px) {
+  .login-page .login-story { padding: 18px; }
+  .login-page .login-lockup { min-height: 44px; gap: 8px; font-size: 18px; }
+  .login-lockup img { width: 36px; height: 36px; }
+  .login-lockup small { font-size: 12px; }
+  .login-page .login-story h2 { margin-top: 22px; font-size: 22px; }
+  .login-page .login-story p { font-size: 16px; }
+}
+</style>

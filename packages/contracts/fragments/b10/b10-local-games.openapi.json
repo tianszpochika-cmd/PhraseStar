@@ -1,0 +1,318 @@
+{
+  "paths": {
+    "/api/v1/games/local/rounds": {
+      "get": {
+        "tags": [
+          "b4-gamification"
+        ],
+        "operationId": "getLocalGameRound",
+        "summary": "Resume a synthetic local game round",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "gamification-service",
+          "authorization": "Local opt-in, eligible adult, subject-owned session. Server verifies sequence, deadline, challenge and score. No effect on commercial entitlements."
+        },
+        "responses": {
+          "200": {
+            "description": "Latest owner view. Only answered challenges include corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGameView"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "b4-gamification"
+        ],
+        "operationId": "playLocalGameRound",
+        "summary": "Start, answer, pause, resume, advance or abandon a local game",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "gamification-service",
+          "authorization": "Local opt-in, eligible adult, subject-owned session. Server verifies sequence, deadline, challenge and score. No effect on commercial entitlements."
+        },
+        "responses": {
+          "200": {
+            "description": "Latest owner view. Only answered challenges include corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGameView"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "subject-game-command",
+          "replayBehavior": "Original result returned on same payload.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalGameCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalGameCode": {
+        "type": "string",
+        "enum": [
+          "SENTENCE_TRAIN",
+          "WORD_MATCH",
+          "WORD_DEFENSE",
+          "WORD_PUZZLE"
+        ]
+      },
+      "LocalGameCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "START",
+              "ANSWER",
+              "NEXT",
+              "PAUSE",
+              "RESUME",
+              "ABANDON"
+            ]
+          },
+          "gameCode": {
+            "$ref": "#/components/schemas/LocalGameCode"
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^round_[a-f0-9]{32}$"
+          },
+          "expectedSeq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "responseToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z]+$|^[1-9](,[1-9])*$"
+          }
+        },
+        "description": "START takes gameCode only. Other actions require sessionId and expectedSeq. ANSWER also takes the answer as one-based comma-separated positions or a lowercase spelling. Never send a score."
+      },
+      "LocalGameView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "EMPTY",
+              "RUNNING",
+              "PAUSED",
+              "FEEDBACK",
+              "FINISHED",
+              "ABANDONED"
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "pattern": "^round_[a-f0-9]{32}$"
+          },
+          "gameCode": {
+            "$ref": "#/components/schemas/LocalGameCode"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "challenge": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "itemCode",
+              "instruction",
+              "labels"
+            ],
+            "properties": {
+              "itemCode": {
+                "type": "string"
+              },
+              "instruction": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 64
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 64
+              },
+              "remainingMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "feedback": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "correct",
+              "late",
+              "correction"
+            ],
+            "properties": {
+              "correct": {
+                "type": "boolean"
+              },
+              "late": {
+                "type": "boolean"
+              },
+              "correction": {
+                "type": "string"
+              }
+            }
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

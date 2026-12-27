@@ -1,0 +1,359 @@
+[
+  {
+    "number": 4,
+    "title": "An Extra Cup",
+    "goal": "看懂顾客点单后提出的小要求。",
+    "blocks": [
+      [
+        "Mika and her dad walk to a tea shop. They have one small table by the window.",
+        "米卡和爸爸走到一家茶铺。他们坐在窗边的一张小桌旁。"
+      ],
+      [
+        "“I'd like a pot of tea,” Dad says. Mika asks for a large orange juice.",
+        "“我想要一壶茶。”爸爸说。米卡点了一大杯橙汁。"
+      ],
+      [
+        "“Would you like some cake?” “No, thank you. We'd like one more cup. I want to try Dad's tea.”",
+        "“想来点蛋糕吗？”“不了，谢谢。我们想再要一个杯子。我想尝尝爸爸的茶。”"
+      ]
+    ],
+    "reading": [
+      [
+        "Where do Mika and her dad sit?",
+        "By a window",
+        "By the door",
+        "In the garden",
+        "第一段说桌子就在窗边。"
+      ],
+      [
+        "What does Mika order first?",
+        "Orange juice",
+        "Tea",
+        "A cake",
+        "米卡要了大杯橙汁，茶是爸爸点的。"
+      ],
+      [
+        "Why does Mika ask for a cup?",
+        "To taste the tea",
+        "To give it to a friend",
+        "To take the juice home",
+        "最后一句说明她想尝爸爸的茶。"
+      ]
+    ],
+    "grammar": [
+      "用 would like 点单和说明意愿",
+      "would like 后可直接说想要的东西。表示想做某事时接 to 和动词原形。",
+      "I'd like try 应改为 I'd like to try。",
+      [
+        "I、we 与 would 可以缩写为 I'd、we'd。would 后的 like 不变形。",
+        [
+          "I'd ___ a bottle of water, please.",
+          "like",
+          "likes",
+          "liking"
+        ],
+        [
+          "What would your friend ___ for lunch?",
+          "like",
+          "likes",
+          "liked"
+        ],
+        [
+          "We’d like two seats. What does “We’d” mean here?",
+          "We would",
+          "We did",
+          "We had"
+        ]
+      ],
+      [
+        "说想要做的动作，需用 to 加动词原形。",
+        [
+          "He'd like ___ the menu first.",
+          "to see",
+          "sees",
+          "to seeing"
+        ],
+        [
+          "Which coat would you like ___ on?",
+          "to try",
+          "trying",
+          "tries"
+        ],
+        [
+          "Choose the polite request for a table in the garden.",
+          "We'd like to eat in the garden, please.",
+          "We like eating at home.",
+          "We ate in the garden."
+        ]
+      ],
+      [
+        "礼貌询问时把 would 放在主语前。肯定答复常用 Yes, please。",
+        [
+          "___ you like another coffee?",
+          "Would",
+          "Are",
+          "Have"
+        ],
+        [
+          "Choose the order for the waiter.（我想要一碗汤。）",
+          "I'd like a bowl of soup.",
+          "I like bowls.",
+          "Would you like some soup?"
+        ],
+        [
+          "“Would you like a roll?” 选出礼貌接受的回答。",
+          "Yes, please.",
+          "No, thank you.",
+          "Not today, thanks."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The bill is on the table. What can you find on it at the end of a meal?",
+      "The amount to pay",
+      "The name of every cook",
+      "The next bus time",
+      "餐馆账单会写明应付金额。",
+      "The bill tells you how much the meal costs."
+    ]
+  },
+  {
+    "number": 5,
+    "title": "Before the Match",
+    "goal": "区分赛前和赛后的安排，找出聚餐时间。",
+    "blocks": [
+      [
+        "Our soccer team has breakfast at the hotel. I eat bread and fruit. My friend Tim only wants a banana.",
+        "我们足球队在酒店吃早餐。我吃面包和水果。朋友蒂姆只想要一根香蕉。"
+      ],
+      [
+        "We play soccer at ten. It is a long game. We finish at twelve.",
+        "我们十点踢足球。比赛很长，中午十二点才结束。"
+      ],
+      [
+        "Lunch is at one. We go to a little restaurant next to the park. Tim orders two big bowls of rice!",
+        "午饭一点吃。我们去了公园旁的小餐馆。蒂姆点了两大碗米饭！"
+      ]
+    ],
+    "reading": [
+      [
+        "What does Tim want in the morning?",
+        "A banana",
+        "Two bowls of rice",
+        "Bread and fruit",
+        "蒂姆早餐只想要一根香蕉，吃面包和水果的是叙述者。"
+      ],
+      [
+        "How long is the game?",
+        "Two hours",
+        "One hour",
+        "Three hours",
+        "比赛从十点持续到十二点。"
+      ],
+      [
+        "Where do the players eat lunch?",
+        "In a restaurant near the park",
+        "In the hotel",
+        "On the football field",
+        "吃午饭的餐馆在公园旁。"
+      ]
+    ],
+    "grammar": [
+      "日常三餐与球类运动的零冠词",
+      "泛指吃早餐、午餐或晚餐时通常说 have breakfast、have lunch、have dinner。play 后接球类运动名也通常不用冠词。",
+      "play the tennis 一般应说 play tennis。若特指某一顿饭，可以用 the。",
+      [
+        "泛指三餐时，通常只用餐名。注意区分 for breakfast 与 before breakfast。",
+        [
+          "Which pair of words names two daily meals?（找出两餐的名称。）",
+          "breakfast and dinner",
+          "toast and milk",
+          "bread and butter"
+        ],
+        [
+          "“What did you have ___ breakfast?” “Just toast.”",
+          "for",
+          "by",
+          "from"
+        ],
+        [
+          "When does May usually eat her evening meal?（找出意思相同的问题。）",
+          "What time does May have dinner?",
+          "Where does May make dinner?",
+          "Who has dinner with May?"
+        ]
+      ],
+      [
+        "play 后跟球类运动名，不用冠词。指具体的球时可以说 a ball 或 the ball。",
+        [
+          "Sam and Ali ___ basketball after school.（打篮球）",
+          "play",
+          "play the",
+          "play a"
+        ],
+        [
+          "Choose the natural invitation.（一起打网球吧。）",
+          "Let's play tennis.",
+          "Let's play the tennis.",
+          "Let's play a tennis."
+        ],
+        [
+          "“What sport do you play on Sunday?” “___.”（踢足球）",
+          "Soccer",
+          "A soccer",
+          "The soccer"
+        ]
+      ],
+      [
+        "特指对话中双方都能确定的那一次或那个物品时用 the。",
+        [
+          "How was ___ lunch you had with Jo yesterday?（特指那顿午饭）",
+          "the",
+          "an",
+          "these"
+        ],
+        [
+          "Yesterday we used one ball for the whole game. Where is ___ ball now?",
+          "the",
+          "an",
+          "some"
+        ],
+        [
+          "I put one tennis racket by the door. Please bring me ___ racket.（指刚才提到的那一把）",
+          "the",
+          "these",
+          "an"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A gym notice says, “No balls in this room. Use the court outside.” Where can you play basketball?",
+      "On the outdoor court",
+      "Inside this room",
+      "In the changing room",
+      "告示指定在室外球场打球。",
+      "The notice sends ball games to the court outside."
+    ]
+  },
+  {
+    "number": 6,
+    "title": "A Place for the Lamp",
+    "goal": "根据房间布置和用途判断台灯的去向。",
+    "blocks": [
+      [
+        "I have a new lamp. It is small and yellow. I want to use it in my bedroom.",
+        "我有了一盏新台灯。它小小的，黄黄的。我想把它放在卧室用。"
+      ],
+      [
+        "My desk is near the door. The desk is full of books. There is no room for the lamp there.",
+        "我的书桌在门边。桌上全是书，没有地方放灯。"
+      ],
+      [
+        "I put the lamp on a low box by my bed. Now I can read in bed at night.",
+        "我把台灯放到床边的矮箱子上。现在我晚上能在床上看书了。"
+      ]
+    ],
+    "reading": [
+      [
+        "What color is the new lamp?",
+        "Yellow",
+        "White",
+        "Blue",
+        "第一段用 yellow 描写台灯的颜色。"
+      ],
+      [
+        "Why can't the lamp go on the desk?",
+        "Books cover the desk.",
+        "The desk is outside.",
+        "There is no desk.",
+        "桌上摆满了书，没位置放灯。"
+      ],
+      [
+        "What holds the lamp at the end?",
+        "A box",
+        "A book",
+        "The bed",
+        "灯最终放在床边的矮箱子上。"
+      ]
+    ],
+    "grammar": [
+      "形容词修饰名词与作表语",
+      "英语里形容词可以放在名词前，也可以放在 be 后说明主语的特点，修饰复数名词时不变成复数。",
+      "a box low 的通常语序是 a low box。",
+      [
+        "直接描述一个物品时，冠词、形容词和名词依次出现。",
+        [
+          "He lives in ___.（一所小房子）",
+          "a small house",
+          "a house small",
+          "small a house"
+        ],
+        [
+          "Which phrase can come before “for the kitchen” in “We need ___ for the kitchen”?",
+          "a new table",
+          "new a table",
+          "a table new"
+        ],
+        [
+          "She opens ___.（一个空盒子）",
+          "an empty box",
+          "an box empty",
+          "empty an box"
+        ]
+      ],
+      [
+        "说明主语是什么样子，可以把形容词放在 be 后。",
+        [
+          "The soup ___ hot. Let it cool.",
+          "is",
+          "has",
+          "does"
+        ],
+        [
+          "These windows ___ dirty. Let's clean them.",
+          "are",
+          "is",
+          "do"
+        ],
+        [
+          "I ___ happy to see you.",
+          "am",
+          "have",
+          "do"
+        ]
+      ],
+      [
+        "形容词本身不随物品数量变化。",
+        [
+          "There are three ___ bags on the floor.（红色的）",
+          "red",
+          "reds",
+          "red's"
+        ],
+        [
+          "We sit on two ___.（两把舒适的椅子）",
+          "comfortable chairs",
+          "comfortables chairs",
+          "chairs comfortables"
+        ],
+        [
+          "The box is empty. Now describe two boxes.",
+          "The boxes are empty.",
+          "The boxes are empties.",
+          "The box are empty."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "There is ___ old clock above the door.",
+      "an",
+      "a",
+      "two",
+      "old 开头是元音音素，clock 在这里是单数。",
+      "Old begins with a vowel sound and clock is singular."
+    ]
+  }
+]

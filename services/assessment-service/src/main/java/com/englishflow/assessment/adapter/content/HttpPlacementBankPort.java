@@ -15,6 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -68,12 +69,19 @@ public final class HttpPlacementBankPort implements P1PlacementSourcePort {
     private final ObjectMapper mapper;
     private final HttpClient http;
     private final URI sealedUri;
+    private final boolean localEditions;
     private final URI targetUri;
     private final Duration timeout;
 
     public HttpPlacementBankPort(ObjectMapper mapper, String contentBaseUrl, String learnerBaseUrl,
                                  Duration timeout) {
+        this(mapper, contentBaseUrl, learnerBaseUrl, timeout, false);
+    }
+
+    public HttpPlacementBankPort(ObjectMapper mapper, String contentBaseUrl, String learnerBaseUrl,
+                                 Duration timeout, boolean localEditions) {
         this.mapper = mapper;
+        this.localEditions = localEditions;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
         this.sealedUri = URI.create(normalize(contentBaseUrl) + "/internal/v1/content/placement-bank/sealed");
         this.targetUri = URI.create(normalize(learnerBaseUrl) + "/api/v1/learner/targets");
@@ -83,12 +91,26 @@ public final class HttpPlacementBankPort implements P1PlacementSourcePort {
 
     @Override
     public Resolved resolve(VerifiedAssessmentPrincipal principal) {
+        return resolve(principal, sha256("static-placement-draw"));
+    }
+
+    @Override
+    public Resolved resolve(VerifiedAssessmentPrincipal principal, String drawDigest) {
         String bearer = bearerToken();
-        Map<String, Object> bank = getData(sealedUri, bearer, "placement bank");
+        Map<String, Object> goal = activeGoal(bearer);
+        URI delivery = sealedUri;
+        if (localEditions) {
+            // Only server-read learner facts and a one-way draw identifier cross the internal boundary.
+            delivery = sealedUri.resolve("draw?targetLevel="
+                    + URLEncoder.encode(token(goal.get("targetLevel"), "target level"), StandardCharsets.UTF_8)
+                    + "&goalCode="
+                    + URLEncoder.encode(token(goal.get("goalCode"), "goal code"), StandardCharsets.UTF_8)
+                    + "&drawDigest=" + digest(drawDigest, "draw digest"));
+        }
+        Map<String, Object> bank = getData(delivery, bearer, "placement bank");
         if (bank == null) {
             throw unavailable("placement bank snapshot is unavailable");
         }
-        Map<String, Object> goal = activeGoal(bearer);
         return new Resolved(targetPin(goal), contentPin(bank), completionPin(),
                 sealedItems(bank), true, true, true, true, true);
     }

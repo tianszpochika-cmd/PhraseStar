@@ -1,0 +1,422 @@
+[
+  {
+    "number": 22,
+    "title": "Counting the Same Customers",
+    "goal": "分辨不同统计口径产生的客流数字，理解句中两项事实形成的对照。",
+    "blocks": [
+      [
+        "A new shopping arcade has entrances at both ends. Each time somebody walks in, a small device adds one to the daily total. Last Saturday the devices recorded nearly nine thousand entries, whereas the company managing the building had expected only six thousand visitors.",
+        "新建的购物廊两端都有入口。每当有人走进去，小型装置就会给当天的总数加一。上周六，设备记录了近九千次进入，而大楼管理公司此前预计只有六千名访客。"
+      ],
+      [
+        "The cafe manager was puzzled because she had used about the usual amount of milk. She spent Sunday morning watching the doors. Several people came in for coffee, went out to collect cash, and returned a few minutes later. One delivery driver entered five times while she was watching.",
+        "咖啡店经理很困惑，因为店里用掉的牛奶和平日差不多。她在周日上午观察两个入口。有几个人进来喝咖啡，出去取钱，几分钟后又回来。一名送货司机在她观察期间进来了五次。"
+      ],
+      [
+        "The devices have since been left in place. The cleaners need to know how often the entrances are used, while the marketing team wants an estimate of the number of different shoppers. For that purpose, the team is testing a short survey at the exits.",
+        "这些装置后来一直留在原处。清洁人员需要知道入口的使用频率，营销团队则想估计有多少不同的顾客。为此，营销团队正在出口试用一份简短的调查问卷。"
+      ]
+    ],
+    "reading": [
+      [
+        "What triggered an increase in the daily total?",
+        "A person entering the arcade",
+        "A customer making a purchase",
+        "A visitor leaving by the other door",
+        "设备每检测到有人进入就计一次。"
+      ],
+      [
+        "What surprised the manager about Saturday's milk consumption?",
+        "It was close to the usual amount.",
+        "It was three times the usual amount.",
+        "The cafe ran out before lunch.",
+        "从统计看客流很大，但咖啡店用奶量却没明显变化。"
+      ],
+      [
+        "Which staff members can use a count of how often people enter?",
+        "The cleaners",
+        "The survey writers alone",
+        "The people ordering milk",
+        "末段明确说清洁人员需要知道入口使用频率。"
+      ],
+      [
+        "Why might comparing nine thousand with six thousand be misleading?",
+        "The recorded total and the forecast may refer to different units.",
+        "The devices counted people only on Sunday.",
+        "The forecast covered the entire month.",
+        "一个数字是进入次数，另一个是预计访客人数，计数单位可能不同。"
+      ],
+      [
+        "How much would the driver's visits alone add to a count of entries compared with a count of individual people?",
+        "Four extra entries",
+        "Five extra entries",
+        "One extra entry",
+        "五次进入只涉及一个人，因此比按人数计多四次。"
+      ],
+      [
+        "Why keep the devices when another way of measuring traffic is being tested?",
+        "The same data can be useful for one decision and insufficient for another.",
+        "The survey will cover only the cleaning staff.",
+        "The company no longer needs information about shoppers.",
+        "入口使用强度对清洁工作有用，区分不同顾客却需要另外收集信息。"
+      ]
+    ],
+    "grammar": [
+      "while 的时间义与 whereas 的对照义",
+      "while 既可引出同时发生的动作，也可对照两项事实。whereas 主要表示对照，不能单纯表示在某个动作期间。",
+      "I read while I waited. 只说等候时读书，不宜用 whereas 来替换 while。",
+      [
+        "对照两个对象在同一方面的差异，可用 whereas 连接两个有主语和谓语的分句。",
+        [
+          "The front rooms face the sea, ___ the back rooms overlook a yard. Choose the connector that directly signals contrast.",
+          "whereas",
+          "because",
+          "as soon as"
+        ],
+        [
+          "Which pair of facts makes a clear comparison about opening hours?",
+          "The museum closes at five, whereas the cafe stays open until eight.",
+          "The museum closes at five because it opens at nine.",
+          "The cafe stays open until the last guest leaves."
+        ],
+        [
+          "“Tea is included, whereas coffee costs extra.” What difference is highlighted?",
+          "What the price covers",
+          "When the order was placed",
+          "Where the drinks are served"
+        ]
+      ],
+      [
+        "while 如果回答的是某动作在什么时候发生，通常表示时间。whereas 不能表达这种单纯的同时性。",
+        [
+          "A phone rang halfway through my speech. It rang ___ I was speaking.",
+          "while",
+          "whereas",
+          "despite"
+        ],
+        [
+          "Which use of while tells us when something happened?",
+          "A fox crossed the path while we were setting up the tent.",
+          "My coat is red, while yours is green.",
+          "The bus is cheap, while the taxi is expensive."
+        ],
+        [
+          "“I take notes while the recording plays.” How are the actions related?",
+          "They overlap in time.",
+          "The notes are finished before playback begins.",
+          "The recording starts after the notes are filed."
+        ]
+      ],
+      [
+        "若 while 用于对照两种特征，改成 whereas 通常不改变核心意思。先看两边是否在比较同一属性。",
+        [
+          "In which sentence could whereas replace while without changing the intended comparison?",
+          "The north wall is brick, while the south wall is glass.",
+          "We waited while the assistant found a key.",
+          "The light went out while I was reading."
+        ],
+        [
+          "“While the old pass covered only trains, the new one includes buses.” What does while introduce here?",
+          "A point of comparison about the two passes",
+          "The length of a bus journey",
+          "The exact time the old pass expired"
+        ],
+        [
+          "Which rewrite keeps the contrast in “Nora likes a quiet desk, while Amir works best in a crowd”?",
+          "Nora prefers silence, whereas Amir prefers people around him.",
+          "Nora sits at her desk until Amir arrives.",
+          "Nora works quietly because Amir is busy."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A counter recorded 320 visits to a studio. Each of its 80 members visited at least once, and only members were admitted. What do the figures establish?",
+      "The average was four visits per member.",
+      "Every member came exactly four times.",
+      "At least 320 different people came.",
+      "总次数除以会员人数得平均四次，不能据此断言人人都来了四次。",
+      "Dividing visits by members gives the mean, with no information about the individual distribution."
+    ]
+  },
+  {
+    "number": 23,
+    "title": "The Shortcut under the Stage",
+    "goal": "从一次意外追踪积水的路径，分清暂时隔离和消除起因这两种处理方式。",
+    "blocks": [
+      [
+        "During a puppet show at the old theater, a dark patch spread across the stage just behind the painted forest. A stagehand slipped a tray beneath a loose joint in a pipe. The audience noticed nothing, and the puppets made it safely to the end of their journey.",
+        "老剧院上演木偶剧时，画着森林的布景后方，舞台上有一片深色水印不断扩大。舞台工人把托盘塞到一处松动的管道接头下。观众毫无察觉，木偶们顺利完成了旅程。"
+      ],
+      [
+        "The tray prevented any more water from reaching the stage, but the caretaker could still hear drops falling below his feet. Behind the scenery he found a cable running down through a hole in the floor. Water that had escaped before the tray was in place was following the cable.",
+        "托盘挡住了后续漏水，舞台没再被淋湿，管理员脚下却仍传来滴水声。他在布景后发现一根穿过地板孔洞向下延伸的线缆。放置托盘前漏出的水正顺着线缆往下流。"
+      ],
+      [
+        "A box of paper scenery was sitting directly underneath. Its lid was damp, but the sheets inside were dry. By the following afternoon the pipe had been repaired. The caretaker moved the box anyway, explaining that he could think of several other ways water might find that hole.",
+        "一箱纸制布景正好放在下面。箱盖潮了，里面的纸张还很干燥。到第二天下午，管道已经修好。管理员还是搬走了箱子，他说自己还想得出好几种水可能流进那个洞的方式。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where did the stagehand put the tray?",
+        "Below a loose pipe joint",
+        "Inside a scenery box",
+        "Above the painted forest",
+        "托盘放在了松动的管道接头下。"
+      ],
+      [
+        "What provided a path for the water to travel downstairs?",
+        "A cable through the floor",
+        "A staircase near the seats",
+        "A crack in the tray",
+        "地板上的线缆穿过孔洞，水顺着它往下流。"
+      ],
+      [
+        "What was damp when the caretaker examined the box?",
+        "The lid",
+        "The sheets inside",
+        "The bottom sheet only",
+        "末段区分了潮湿的盖子和干燥的纸张。"
+      ],
+      [
+        "What suggests that the interruption was handled discreetly?",
+        "The performance continued without the audience noticing.",
+        "The audience was asked to change seats.",
+        "A puppet announced the repair.",
+        "观众没有察觉，演出也顺利结束，说明处理时动静很小。"
+      ],
+      [
+        "How could drops keep falling below after the tray had been positioned?",
+        "Some water had already escaped and was still moving.",
+        "The tray had been removed before the show ended.",
+        "The cable had broken the joint a second time.",
+        "托盘能接住新滴下来的水，先前漏出的水仍在往下流。"
+      ],
+      [
+        "Why did the caretaker move the box once the pipe was fixed?",
+        "He saw a remaining risk from other possible sources of water.",
+        "The paper scenery needed to be replaced immediately.",
+        "The repair required him to widen the hole.",
+        "修好这一根管道并不能排除其他水源经过同一孔洞的可能。"
+      ]
+    ],
+    "grammar": [
+      "prevent 与 keep 后用 from doing 表示阻止",
+      "prevent someone from doing 和 keep someone from doing 都可表示使某人无法做某事。from 是介词，后接名词或动名词。",
+      "Keep the wheels turning 表示让轮子继续转动，keep the wheels from turning 则是阻止轮子转动。",
+      [
+        "介词 from 后接动词的 ing 形式。留意 sit、slip 等词构成现在分词时要双写末尾辅音字母。",
+        [
+          "A rubber strip prevents the ladder from ___ on the tiles.",
+          "slipping",
+          "slip",
+          "slipped"
+        ],
+        [
+          "This screen keeps insects from ___ the kitchen.",
+          "entering",
+          "enter",
+          "to enter"
+        ],
+        [
+          "The low ceiling prevented the musician from ___ up straight on the platform.",
+          "sitting",
+          "sit",
+          "sat"
+        ]
+      ],
+      [
+        "keep 加宾语和现在分词表示让动作继续，加 from 后则表示阻止该动作。用后续结果判断方向。",
+        [
+          "The lid must stay still in transit. Which instruction fits?",
+          "Keep the lid from moving.",
+          "Keep the lid moving.",
+          "Move the lid every few seconds."
+        ],
+        [
+          "“The comedian kept us laughing.” What did the comedian do?",
+          "Made us continue laughing",
+          "Stopped us from laughing",
+          "Warned us about laughing"
+        ],
+        [
+          "Which sentence describes a barrier to sleep?",
+          "The traffic kept me from sleeping.",
+          "The quiet room kept me asleep.",
+          "I slept until the traffic started."
+        ]
+      ],
+      [
+        "被动句把受阻的人或物放在主语位置，保留 from 和动名词。也可用 by 交代是什么造成阻碍。",
+        [
+          "A fallen tree blocked our way. We were prevented ___ reaching the cabin before dark.",
+          "from",
+          "to",
+          "for"
+        ],
+        [
+          "“The team was prevented from training by heavy rain.” Which version has the same meaning?",
+          "Heavy rain prevented the team from training.",
+          "The team trained until the rain stopped.",
+          "Training prevented the team from seeing the rain."
+        ],
+        [
+          "Which event was stopped in “The files were kept from circulating outside the office”?",
+          "Distribution of the files beyond the office",
+          "Preparation of the files by staff",
+          "Storage of the files inside the office"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A rehearsal was interrupted when a prop fell, but the crew put it back and the actors carried on. Which phrase best describes what happened?",
+      "The rehearsal resumed.",
+      "The production was abandoned.",
+      "The cast was replaced.",
+      "演员在中断后继续排练，resume 表示恢复先前的活动。",
+      "The actors continued an activity that had been interrupted."
+    ]
+  },
+  {
+    "number": 24,
+    "title": "Space for a Signature",
+    "goal": "追踪一张报名表在实际使用中发生的变化，判断空白区域所起的作用。",
+    "blocks": [
+      [
+        "The organizers of a neighborhood art fair redesigned their application form to fit on a single page. They reduced the space for artists to describe their work and removed a blank strip along the right edge. The instructions, fees and closing date all stayed exactly the same.",
+        "社区艺术节的组织者重新设计了申请表，好把内容压缩到一页。他们缩小了供艺术家描述作品的区域，去掉了右侧的一条空白。申请说明、费用和截止日期完全没变。"
+      ],
+      [
+        "On the first morning, a volunteer arrived with a stack of completed forms and asked where she should sign. For years, the team had used the empty strip for two people to confirm independently that each fee had been received. No one had thought to mention the practice to the designer.",
+        "第一天上午，一名志愿者拿着一叠填好的申请表来问应该在哪里签字。多年来，团队一直利用右侧空白让两个人分别确认每笔费用已经收到。此前没人想到要把这个习惯告诉设计者。"
+      ],
+      [
+        "The team could have added a second sheet for signatures. Instead, they moved a photograph of last year's fair to the website, leaving room for both volunteers to sign beneath the fee details. Next year they plan to watch a form go through the whole process before approving the layout.",
+        "团队本可以加一张签字页。他们最后把去年的艺术节照片移到了网站上，这就腾出了位置，让两名志愿者都能在费用明细下签字。明年，他们打算先观察一张表走完全部流程，再批准版式。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which part of the application became smaller?",
+        "The area for describing the artwork",
+        "The fee charged per artist",
+        "The photograph of the previous fair",
+        "第一段说作品描述区被压缩，没有提到申请费降低。"
+      ],
+      [
+        "What had two people used the blank strip to confirm?",
+        "Receipt of the fee",
+        "The age of each applicant",
+        "The size of each artwork",
+        "两人各自确认费用已经收到。"
+      ],
+      [
+        "What was moved online to make space for signatures?",
+        "A photograph",
+        "The application deadline",
+        "The full list of fees",
+        "第三段说把上一届活动的照片移到了网站。"
+      ],
+      [
+        "Why might the first redesign have seemed successful at first glance?",
+        "It saved space without changing key information for applicants.",
+        "It removed the need for volunteers to handle money.",
+        "It allowed artists to describe their work in greater detail.",
+        "表格缩到一页，申请说明、费用和截止日期都还在。"
+      ],
+      [
+        "Why did the designer overlook the need for the strip?",
+        "Its use depended on a practice that had never been explained to the designer.",
+        "The team had abandoned its payment checks years earlier.",
+        "The volunteer had requested an extra charge for signatures.",
+        "空白处的用途是沿用多年的内部习惯，没有人提前告诉设计者。"
+      ],
+      [
+        "What could watching a form go through the process reveal that reading it alone might miss?",
+        "How people use the sheet after applicants fill it in",
+        "Which artists will win next year's prizes",
+        "How much a visitor will spend on paintings",
+        "观察完整流程能发现填完申请表之后工作人员还要做的事。"
+      ]
+    ],
+    "grammar": [
+      "for 加动作执行者和不定式",
+      "名词后可用 for somebody to do 说明预留的用途或机会，for 后的名词或宾格代词是动作的执行者。这个人可以和主句主语不同。",
+      "We left a seat for him to use. for 后用 him，use 的对象是前面的 a seat，句尾不再重复 it。",
+      [
+        "for 引出执行者时，人称代词用宾格，后面的 to 接动词原形。",
+        [
+          "The editor left a gap for ___ to add a caption.",
+          "me",
+          "I",
+          "my"
+        ],
+        [
+          "We booked a room for the dancers to ___ in before the show.",
+          "warm up",
+          "warmed up",
+          "warming up"
+        ],
+        [
+          "Two guests wanted to respond. Which sentence says the hosts gave them time to speak?",
+          "We set aside time for them to speak.",
+          "We set aside time for they to speak.",
+          "We set aside time for them speaking to."
+        ]
+      ],
+      [
+        "区分安排条件的人和实际完成不定式动作的人。紧跟 for 的名词短语通常说明由谁做这件事。",
+        [
+          "“Lena brought a map for Bo to study.” Who is expected to study it?",
+          "Bo",
+          "Lena",
+          "The person who drew it"
+        ],
+        [
+          "The nurse put out some paper for the children to draw on. Which action belongs to the nurse?",
+          "Providing the paper",
+          "Drawing on the paper",
+          "Choosing the children's pictures"
+        ],
+        [
+          "“An assistant prepared three samples for the director to compare.” Which role did the director have?",
+          "Comparing the samples",
+          "Preparing all three samples",
+          "Hiring another assistant"
+        ]
+      ],
+      [
+        "若前面的名词已是后面动词的逻辑宾语，不再加 it 或 them。若动词需介词，可以把介词保留在后面。",
+        [
+          "Choose the natural description of a reading task.",
+          "Here are two reports for you to compare.",
+          "Here are two reports for you to compare them.",
+          "Here are two reports for you compare."
+        ],
+        [
+          "We brought a folding chair for Grandpa to sit ___.",
+          "on",
+          "it",
+          "on it"
+        ],
+        [
+          "The panel needs a quiet place for the candidates to wait. Which phrase would also fit after “needs”?",
+          "a room for the candidates to wait in",
+          "a room for the candidates to wait it",
+          "a room for the candidates to wait in it"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The architect left enough space for two wheelchairs ___ side by side through the entrance.",
+      "to pass",
+      "passing to",
+      "passed",
+      "for 后的 two wheelchairs 是 pass 的逻辑主语，接 to pass 表明空间的用途。",
+      "The infinitive names the action that the available space makes possible."
+    ]
+  }
+]

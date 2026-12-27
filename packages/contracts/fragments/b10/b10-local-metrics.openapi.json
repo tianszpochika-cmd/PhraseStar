@@ -1,0 +1,146 @@
+{
+  "paths": {
+    "/internal/v1/learning/admin/local-activity": {
+      "get": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "summary": "Aggregate marked synthetic practice activity by Beijing study date",
+        "operationId": "getLocalActivityCounts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "consumer": "analytics-service",
+          "access": "Local only, forwarded verified analytics.read admin JWT. No Gateway projection.",
+          "scope": "TODAY sessions on lab.practice.* content only. Range inclusive, 1 to 120 days. No principal, practice, item, answer or device identifiers."
+        },
+        "responses": {
+          "200": {
+            "description": "Daily aggregated counts, merged credited time and optional matured return counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalActivitySample"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalActivityCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "active",
+          "opened",
+          "completed",
+          "timed",
+          "studySeconds"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "opened": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "studySeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returningD1": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "returningD7": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LocalActivitySample": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "capturedAt",
+          "days"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LAB_PRACTICE_TODAY"
+            ]
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalActivityCounts"
+            },
+            "maxItems": 120
+          }
+        }
+      }
+    }
+  }
+}

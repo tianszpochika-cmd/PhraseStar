@@ -44,12 +44,19 @@ store.restore()
 const guidePending = ref(!store.assessment.sessionId?.startsWith('asess_'))
 const startRequested = ref(false)
 const retestPending = ref(false)
-onMounted(() => { if (!guidePending.value) void store.loadAssessment(); startedAt.value = Date.now() })
+async function resume(): Promise<void> {
+  if (isRestricted.value) return
+  await store.loadAssessment('resume')
+  guidePending.value = !store.assessment.sessionId?.startsWith('asess_')
+  if (guidePending.value && store.assessmentStatus === 'empty') startRequested.value = false
+  startedAt.value = Date.now()
+}
+onMounted(resume)
 async function submit(): Promise<void> { if (!selected.value) return; const answer = selected.value; selected.value = ''; await store.submitAnswer(answer, (Date.now() - startedAt.value) / 1000); startedAt.value = Date.now() }
 async function fastTrack(level: 'ZERO_A1' | 'CET4_B1' | 'CET6_B2' | 'POSTGRAD_B2_PLUS'): Promise<void> { await store.applyFastTrack(level) }
 async function restart(): Promise<void> { selected.value = ''; startedAt.value = Date.now(); await store.restartAssessment() }
 function begin(): void { if (startRequested.value) return; startRequested.value = true; guidePending.value = false; startedAt.value = Date.now(); void store.loadAssessment() }
-function retry(): void { void store.loadAssessment() }
+function retry(): void { void resume() }
 async function retest(): Promise<void> {
   if (retestPending.value) return
   retestPending.value = true

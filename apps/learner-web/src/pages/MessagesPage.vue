@@ -4,10 +4,17 @@ import { onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { listInboxMessages, markAllMessagesRead, markMessageRead, type InboxMessage } from '../api/notifications'
 import StatePanel from '../components/StatePanel.vue'
+import LocalReviewReminders from '../components/LocalReviewReminders.vue'
+import LocalTicketReplies from '../components/LocalTicketReplies.vue'
+import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
+import { useLearningUi } from '../platform/learning-ui'
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'error'
 
 const router = useRouter()
+const ui = useLearningUi()
+const copy = (key: string) => verifiedPracticeCopy(ui.locale.value === 'en-US')[key]
+let generation = 0
 const state = ref<ViewState>('loading')
 const lastError = ref<string | null>(null)
 const messages = ref<InboxMessage[]>([])
@@ -25,13 +32,16 @@ function stateFrom(error: unknown): ViewState {
 }
 
 async function load(): Promise<void> {
+  const current = ++generation
   state.value = 'loading'
   lastError.value = null
   try {
     const msgs = await listInboxMessages()
+    if (current !== generation) return
     messages.value = msgs
     state.value = msgs.length ? 'ready' : 'empty'
   } catch (error) {
+    if (current !== generation) return
     state.value = stateFrom(error)
     lastError.value = '消息暂时不可用，请重试。'
   }
@@ -76,6 +86,8 @@ onMounted(() => { void load() })
   <section class="page-stack v2-page v2-page--messages">
     <ExperienceHeader page="Messages" icon="bell" />
     <div class="v2-messages-body"><div class="v2-messages-main">
+    <LocalReviewReminders @changed="load" />
+    <LocalTicketReplies />
     <StatePanel
       v-if="state !== 'ready'"
       :state="state"
@@ -89,10 +101,11 @@ onMounted(() => { void load() })
         <div class="yx-section-heading"><div><p class="yx-kicker">站内消息<span class="v2-sr-only">收件箱</span></p><h3>站内消息</h3></div><span class="yx-fact-tag">{{ messages.filter((m) => !m.read).length }} 未读</span></div>
         <p v-if="!messages.length" class="yx-fact-tag">暂无消息。</p>
         <ul v-else class="yx-msg-list">
-          <li v-for="msg in messages" :key="msg.messageId" :class="{ 'yx-msg-list__unread': !msg.read }">
-            <div><strong>{{ msg.title ?? '通知' }}</strong><span class="yx-pill" :class="msg.read ? 'yx-pill--muted' : 'yx-pill--warning'">{{ msg.read ? '已读' : '未读' }}</span></div>
+          <li v-for="msg in messages" :key="msg.messageId" :data-review-message="msg.messageId.startsWith('lr-') ? String(msg.read) : undefined" :class="{ 'yx-msg-list__unread': !msg.read }">
+            <div><strong>{{ msg.messageId.startsWith('lr-') ? copy('reminderReady') : msg.title ?? '通知' }}</strong><span class="yx-pill" :class="msg.read ? 'yx-pill--muted' : 'yx-pill--warning'">{{ msg.read ? '已读' : '未读' }}</span></div>
             <span class="yx-fact-tag">{{ channelLabel(msg.channel) }}<template v-if="messageTime(msg.createdAt)"> · {{ messageTime(msg.createdAt) }}</template></span>
-            <p v-if="msg.safeBody">{{ msg.safeBody }}</p>
+            <p v-if="msg.messageId.startsWith('lr-')">{{ copy('reminderBody') }} <RouterLink to="/today">{{ copy('reminderGo') }}</RouterLink></p>
+            <p v-else-if="msg.safeBody">{{ msg.safeBody }}</p>
             <button v-if="!msg.read" class="button button--ghost" type="button" :disabled="busy" @click="read(msg.messageId)">标为已读</button>
           </li>
         </ul>

@@ -1,0 +1,122 @@
+[
+  {
+    "number": 28,
+    "title": "Two Voices on the Radio",
+    "goal": "从电台对话中识别两位嘉宾相同的经历和不同的选择。",
+    "blocks": [
+      [
+        "Every Friday, a local radio show invites two people who have never met. This week the guests are Mei, a florist, and Luke, a bus driver. They have to find three things they share.",
+        "当地一档广播节目每周五都会邀请两位素未谋面的嘉宾。这周来的是花店店员梅和公交车司机卢克。他们要找出彼此的三个共同点。"
+      ],
+      [
+        "“I start work at five,” Mei says. “So do I,” says Luke. “I don't drink coffee.” “Neither do I,” Mei replies. “My first drink is tea.” Luke prefers water.",
+        "梅说：“我五点开始上班。”卢克说：“我也是。我不喝咖啡。”梅回答：“我也不喝。我早上先喝茶。”卢克则更喜欢水。"
+      ],
+      [
+        "They have one minute left. “I was a cook before I got this job,” Luke says. “So was I!” Mei laughs. The host rings a little bell.",
+        "还剩一分钟。卢克说：“我做这份工作以前是厨师。”“我以前也是！”梅笑了。主持人摇响了一只小铃铛。"
+      ]
+    ],
+    "reading": [
+      [
+        "What do the guests have to find?",
+        "Three things they have in common",
+        "Two people they both know",
+        "One job they can do together",
+        "第一段说嘉宾要找出三个共同点。"
+      ],
+      [
+        "Which drink do both guests avoid?",
+        "Coffee",
+        "Tea",
+        "Water",
+        "卢克说不喝咖啡，梅用 Neither do I 回应，表示她也不喝。"
+      ],
+      [
+        "What job did both guests have before their current jobs?",
+        "Cook",
+        "Bus driver",
+        "Radio host",
+        "卢克说自己以前是厨师，梅用 So was I 表示经历相同。"
+      ]
+    ],
+    "grammar": [
+      "用 So 和 Neither 加助动词再接主语表示附和",
+      "同意对方的肯定陈述时用 So 加相应的助动词或 be 动词，再接主语。附和否定陈述时换成 Neither，不再加 not。",
+      "I work here 的附和是 So do I，而不是 So am I。原句用 be 动词时才对应使用 be 动词。",
+      [
+        "一般现在时里，普通实义动词的肯定句可用 So do I 等结构附和。助动词要与回答中的主语一致。",
+        [
+          "“I like quiet mornings.” “___.”（我也是。）",
+          "So do I",
+          "So am I",
+          "Neither do I"
+        ],
+        [
+          "“Mia works on Sundays.” “___ my brother.”（我哥哥也是。）",
+          "So does",
+          "So do",
+          "So is"
+        ],
+        [
+          "“Ben takes the train.” Who also takes it if Rosa says “So do we”?",
+          "Rosa and the people with her",
+          "Only Ben",
+          "Nobody in Rosa's group"
+        ]
+      ],
+      [
+        "附和否定陈述时用 Neither，后面的动词不用否定形式。区分两人都不做和其中一人做的情况。",
+        [
+          "“I don't own a car.” Choose the reply that means the same is true for you.",
+          "Neither do I.",
+          "So do I.",
+          "But I do."
+        ],
+        [
+          "“Max doesn't eat meat.” “___ his sisters.”（他的姐妹们也不吃。）",
+          "Neither do",
+          "Neither does",
+          "So do"
+        ],
+        [
+          "“Jo didn't see the message.” “Neither did I.” Who saw the message?",
+          "Neither Jo nor the person replying",
+          "Only Jo",
+          "Only the second speaker"
+        ]
+      ],
+      [
+        "根据原句时态和动词类型选择对应形式。一般过去时实义动词用 did，be 动词和情态动词沿用相应形式。",
+        [
+          "“I worked late yesterday.” “So ___ I.”",
+          "did",
+          "do",
+          "was"
+        ],
+        [
+          "“I was at the concert.” “___.”（我也在。）",
+          "So was I",
+          "So did I",
+          "Neither was I"
+        ],
+        [
+          "“I can't swim.” “___.”（我也不会。）",
+          "Neither can I",
+          "Neither do I",
+          "So can I"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "Two customers speak at a desk. “I haven't received my ticket,” says Kim. “Neither have I,” says Dan. Who is still waiting for a ticket?",
+      "Both customers",
+      "Only Kim",
+      "Only Dan",
+      "Neither have I 表明丹也没有收到票，因此两人都还在等。",
+      "Dan agrees with Kim's negative statement. Both are still waiting for a ticket."
+    ]
+  }
+]
+

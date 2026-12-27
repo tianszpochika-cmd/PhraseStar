@@ -52,6 +52,24 @@ test('a page message shows each time it is set, also when the same text comes ba
   scope.stop()
 })
 
+test('retrying login clears only its own failure, even when another notice has identical text', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { notice, notify, useNotice } = load()
+  const error = vue.ref(null)
+  const scope = vue.effectScope()
+  scope.run(() => useNotice(() => error.value, 'bad', { clearOnReset: true }))
+  error.value = 'login failed'
+  assert.equal(notice.value.text, 'login failed')
+  error.value = null
+  assert.equal(notice.value, null)
+  error.value = 'login failed'
+  notify('login failed', 'bad')
+  const newer = notice.value.id
+  error.value = null
+  assert.equal(notice.value.id, newer)
+  scope.stop()
+})
+
 test('every page draws the notice, once', () => {
   const pages = JSON.parse(read('src/pages.json').replace(/^\s*\/\/.*$/gm, '')).pages.map((page) => page.path)
   const redirectOnly = new Set(['pages/growth/growth'])

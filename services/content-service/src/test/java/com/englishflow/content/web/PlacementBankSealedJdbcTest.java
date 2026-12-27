@@ -102,7 +102,7 @@ public class PlacementBankSealedJdbcTest {
     @Test
     @SuppressWarnings("unchecked")
     void planItemsServeIdentifiersOnlyWithoutStemsOptionsOrAnswers() {
-        Map<String, Object> data = (Map<String, Object>) controller.planItems(learner).get("data");
+        Map<String, Object> data = (Map<String, Object>) controller.planItems(learner, false).get("data");
         assertEquals("P1_PLACEMENT_V1", data.get("bankCode"));
         assertEquals(266100L, ((Number) data.get("contentVersionId")).longValue());
         List<Map<String, Object>> items = (List<Map<String, Object>>) data.get("items");
@@ -115,6 +115,33 @@ public class PlacementBankSealedJdbcTest {
             assertEquals(266100L, ((Number) ref.get("contentVersionId")).longValue());
             assertEquals(String.valueOf(item.get("itemId")), ref.get("questionItemId"));
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void optInRepairAvailabilityAgreesWithOpeningAndDisclosesNoRelatedQuestion() {
+        Map<String, Object> data = (Map<String, Object>) controller.planItems(learner, true).get("data");
+        List<Map<String, Object>> items = (List<Map<String, Object>>) data.get("items");
+        assertEquals(10, items.size());
+        for (Map<String, Object> item : items) {
+            assertEquals(Set.of("itemId", "itemCode", "itemType", "dimension", "displayOrder",
+                    "practiceRef", "hasRepairVariant"), item.keySet());
+            long original = ((Number) item.get("itemId")).longValue();
+            boolean expected = original == 266004L || original == 266005L;
+            assertEquals(expected, item.get("hasRepairVariant"));
+            if (expected) {
+                Map<?, ?> opened = (Map<?, ?>) controller.repairVariant(learner, original, 266100L).get("data");
+                assertEquals(original == 266004L ? "266005" : "266004", opened.get("questionItemId"));
+            } else {
+                assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                        () -> controller.repairVariant(learner, original, 266100L)).getStatusCode());
+            }
+        }
+        assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(ResponseStatusException.class,
+                () -> controller.planItems(null, true)).getStatusCode());
+        jdbc.update("UPDATE content_placement_item SET rights_allows_learning = FALSE WHERE placement_item_id = 266005");
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows(ResponseStatusException.class,
+                () -> controller.planItems(learner, true)).getStatusCode());
     }
 
     @Test

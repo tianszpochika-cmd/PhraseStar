@@ -384,7 +384,7 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     }
   }
 
-  async function loadAssessment(): Promise<void> {
+  async function loadAssessment(mode?: 'resume'): Promise<void> {
     restore()
     const owner = identity()
     if (!stillCurrent(owner)) return
@@ -395,7 +395,8 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
     assessmentStatus.value = 'loading'
     lastError.value = null
     const storedSessionId = assessment.value.sessionId
-    const sessionId = storedSessionId && storedSessionId.startsWith('asess_') ? storedSessionId : null
+    const sessionId = storedSessionId && storedSessionId.startsWith('asess_') ? storedSessionId
+      : mode === 'resume' ? 'latest' : null
     try {
       // An existing asess_ session is restored by GET only. POST is only for
       // a learner who has no server checkpoint to resume.
@@ -416,11 +417,15 @@ export const useLearnerContentStore = defineStore('learner-content', () => {
       persist()
     } catch (error) {
       if (!stillCurrent(owner)) return
+      if (sessionId === 'latest' && error instanceof LearnerContentReadModelError && error.status === 404) {
+        assessmentStatus.value = 'empty'
+        return
+      }
       assessmentStatus.value = setError(error, sessionId ? '定级会话暂时读不到。请稍后重新读取，不会因此新开一套题。' : '测评入口暂时不可用，没有新开一套题。')
       if (sessionId || LOCAL_REAL_RUNTIME) {
         assessment.value = {
           ...assessment.value,
-          sessionId: sessionId ?? null,
+          sessionId: sessionId === 'latest' ? null : sessionId,
           currentQuestion: null,
           answers: [],
           status: 'error',

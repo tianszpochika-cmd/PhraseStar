@@ -88,6 +88,10 @@ public final class GatewayRouteExecutionPolicy {
             "services/content-service/src/main/java/com/englishflow/content/web/B3ContentJdbcController.java", "/internal/v1/content/learner");
     private static final ControllerEvidence CONTENT_ADMIN = evidence("content-service",
             "services/content-service/src/main/java/com/englishflow/content/web/B9ContentAdminController.java", "/internal/v1/content/admin-commands");
+    private static final ControllerEvidence PLACEMENT_ADMIN = evidence("content-service",
+            "services/content-service/src/main/java/com/englishflow/content/web/PlacementEditionAdminController.java", "/internal/v1/content/admin-commands/placement/editions");
+    private static final ControllerEvidence EXPLANATION_ADMIN = evidence("content-service",
+            "services/content-service/src/main/java/com/englishflow/content/web/CurriculumExplanationAdminController.java", "/internal/v1/content/admin-commands/curriculum/explanations");
     private static final ControllerEvidence LEARNING_B25 = evidence("learning-service",
             "services/learning-service/src/main/java/com/englishflow/learning/web/B25LearningJdbcController.java", "/internal/v1/learning");
     private static final ControllerEvidence LEARNING_ADMIN = evidence("learning-service",
@@ -105,8 +109,14 @@ public final class GatewayRouteExecutionPolicy {
             "services/learning-service/src/main/java/com/englishflow/learning/web/V2PlansController.java", "/api/v1/learning");
     private static final ControllerEvidence LEARNING_PRACTICE = evidence("learning-service",
             "services/learning-service/src/main/java/com/englishflow/learning/web/LearningPracticeController.java", "/api/v1/learning");
+    private static final ControllerEvidence LEARNING_STUDY_TIME = evidence("learning-service",
+            "services/learning-service/src/main/java/com/englishflow/learning/web/StudyTimeController.java", "/api/v1/learning");
+    private static final ControllerEvidence DAILY_ARCHIVE = evidence("learning-service",
+            "services/learning-service/src/main/java/com/englishflow/learning/web/DailyArchiveController.java", "/api/v1/learning");
     private static final ControllerEvidence ASSESSMENT_B10 = evidence("assessment-service",
             "services/assessment-service/src/main/java/com/englishflow/assessment/web/B10AssessmentJdbcController.java", "/internal/v1/assessment");
+    private static final ControllerEvidence ASSESSMENT_SKILLS = evidence("assessment-service",
+            "services/assessment-service/src/main/java/com/englishflow/assessment/web/LocalSkillsController.java", "/internal/v1/assessment/local-skills");
     private static final ControllerEvidence ASSESSMENT_P1 = evidence("assessment-service",
             "services/assessment-service/src/main/java/com/englishflow/assessment/web/P1PlacementJdbcController.java", "/internal/v1/assessment/placement");
     private static final ControllerEvidence ASSESSMENT_B25 = evidence("assessment-service",
@@ -117,14 +127,26 @@ public final class GatewayRouteExecutionPolicy {
             "services/media-service/src/main/java/com/englishflow/media/web/MediaController.java", "/internal/v1/media");
     private static final ControllerEvidence GAMIFICATION_LOCAL = evidence("gamification-service",
             "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/GamificationLocalFeatureController.java", "/internal/v1/gamification");
+    private static final ControllerEvidence GAME_ROUNDS = evidence("gamification-service",
+            "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/LocalGameRoundController.java", "/internal/v1/gamification/games/local/rounds");
+    private static final ControllerEvidence GAME_GROWTH = evidence("gamification-service",
+            "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/LocalGrowthController.java", "/internal/v1/gamification/games/local/growth");
     private static final ControllerEvidence GAMIFICATION_CORE = evidence("gamification-service",
             "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/GamificationController.java", "/internal/v1/gamification");
     private static final ControllerEvidence SOCIAL_PUBLIC = evidence("social-service",
             "services/social-service/src/main/java/com/englishflow/social/web/SocialLocalRealController.java", "/api/v1/social");
     private static final ControllerEvidence SOCIAL_INTERNAL = evidence("social-service",
             "services/social-service/src/main/java/com/englishflow/social/web/SocialLocalRealController.java", "/internal/v1/social");
+    private static final ControllerEvidence LOCAL_STUDY_ROOM = evidence("social-service",
+            "services/social-service/src/main/java/com/englishflow/social/web/LocalStudyRoomController.java", "/internal/v1/social/local/study-room");
+    private static final ControllerEvidence LOCAL_MEMBER = evidence("commerce-service",
+            "services/commerce-service/src/main/java/com/englishflow/commerce/adapter/http/LocalMembershipController.java", "/internal/v1/commerce/local-sandbox");
+    private static final ControllerEvidence LOCAL_COMMERCE_ADMIN = evidence("commerce-service",
+            "services/commerce-service/src/main/java/com/englishflow/commerce/adapter/http/LocalCommerceAdminController.java", "/internal/v1/commerce/admin/local-sandbox");
     private static final ControllerEvidence COMMERCE = evidence("commerce-service",
             "services/commerce-service/src/main/java/com/englishflow/commerce/adapter/http/CommerceController.java", "/internal/v1/commerce");
+    private static final ControllerEvidence LOCAL_REVIEW_CONSENT = evidence("notification-service",
+            "services/notification-service/src/main/java/com/englishflow/notification/localreview/LocalReviewConsentController.java", "/internal/v1/notifications/local-review");
     private static final ControllerEvidence NOTIFICATION = evidence("notification-service",
             "services/notification-service/src/main/java/com/englishflow/notification/adapter/http/NotificationController.java", "/internal/v1/notifications");
     private static final ControllerEvidence NOTIFICATION_READ = evidence("notification-service",
@@ -135,6 +157,18 @@ public final class GatewayRouteExecutionPolicy {
             "services/analytics-service/src/main/java/com/englishflow/analytics/web/AnalyticsController.java", "/internal/v1/analytics");
     private static final ControllerEvidence ADMIN_OPS = evidence("admin-ops-service",
             "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/AdminOpsController.java", "/internal/v1/admin-ops");
+    private static final ControllerEvidence LAB_TICKET = evidence("admin-ops-service",
+            "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/LocalTicketFilesController.java", "/internal/v1/admin-ops/support/tickets/{ticketId}/local-files");
+    private static final ControllerEvidence LAB_STAFF_TICKET = evidence("admin-ops-service",
+            "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/LocalStaffTicketFilesController.java", "/internal/v1/admin-ops/tickets/{ticketId}/local-files");
+    private static final ControllerEvidence LAB_RECOVERY = evidence("workflow-service",
+            "services/workflow-service/src/main/java/com/englishflow/workflow/localoperations/LocalRecoveryController.java", "/internal/v1/workflow/local-lab");
+    private static final ControllerEvidence LAB_OPS = evidence("admin-ops-service",
+            "services/admin-ops-service/src/main/java/com/englishflow/adminops/localoperations/LocalOperationsController.java", "/internal/v1/admin-ops/local-lab");
+    private static final ControllerEvidence LAB_OUTLINE_ADMIN = evidence("content-service",
+            "services/content-service/src/main/java/com/englishflow/content/web/LocalOutlineAdminController.java", "/internal/v1/content/admin-commands/curriculum/outline");
+    private static final ControllerEvidence LAB_OUTLINE_LEARNER = evidence("content-service",
+            "services/content-service/src/main/java/com/englishflow/content/web/LocalOutlineLearnerController.java", "/internal/v1/content/learner/curriculum/outline");
     private static final ControllerEvidence SUPPORT_ADMIN = evidence("admin-ops-service",
             "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/SupportController.java", "/internal/v1/admin-ops");
     private static final ControllerEvidence SUPPORT_SCOPED = evidence("admin-ops-service",
@@ -472,6 +506,7 @@ public final class GatewayRouteExecutionPolicy {
                 preserve("logout", "/api/v1/auth/logout", IAM_PUBLIC, HttpMethod.POST),
                 preserve("revoke-session", "/api/v1/auth/sessions/{sessionId}/revoke", IAM_PUBLIC, HttpMethod.POST));
         add(definitions, "iam-domain",
+                preserve("local-mailbox", "/api/v1/iam/local-email-confirmation", IAM_PUBLIC, HttpMethod.GET, HttpMethod.POST),
                 preserve("principal", "/api/v1/iam/principal/me", IAM_PUBLIC, HttpMethod.GET),
                 preserve("devices", "/api/v1/iam/devices", IAM_PUBLIC, HttpMethod.GET),
                 preserve("kickout", "/api/v1/iam/devices/{deviceId}/kickout", IAM_PUBLIC, HttpMethod.POST),
@@ -500,7 +535,12 @@ public final class GatewayRouteExecutionPolicy {
         add(definitions, "public-learning-report-share",
                 rewrite("read", "/api/v1/public/learning/report-shares/{ref}", "/internal/v1/learning/report-shares/{ref}", LEARNING_B25, HttpMethod.GET));
         add(definitions, "public-commerce", rewrite("catalog", "/api/v1/public/commerce/catalog", "/internal/v1/commerce/public/catalog", COMMERCE, HttpMethod.GET));
+        add(definitions, "admin-local-commerce",
+                rewrite("workspace", "/api/v1/admin/commerce/local-sandbox", "/internal/v1/commerce/admin/local-sandbox", LOCAL_COMMERCE_ADMIN, HttpMethod.GET, HttpMethod.POST));
         add(definitions, "admin-content",
+                rewrite("local-outline", "/api/v1/admin/content-commands/curriculum/outline", "/internal/v1/content/admin-commands/curriculum/outline", LAB_OUTLINE_ADMIN, HttpMethod.GET, HttpMethod.POST),
+                rewrite("placement-editions", "/api/v1/admin/content-commands/placement/editions", "/internal/v1/content/admin-commands/placement/editions", PLACEMENT_ADMIN, HttpMethod.GET, HttpMethod.POST),
+                rewrite("curriculum-explanations", "/api/v1/admin/content-commands/curriculum/explanations", "/internal/v1/content/admin-commands/curriculum/explanations", EXPLANATION_ADMIN, HttpMethod.POST),
                 rewrite("command-detail", "/api/v1/admin/content-commands/{contentCode}", "/internal/v1/content/admin-commands/{contentCode}", CONTENT_ADMIN, HttpMethod.GET),
                 rewrite("commands", "/api/v1/admin/content-commands", "/internal/v1/content/admin-commands", CONTENT_ADMIN, HttpMethod.GET, HttpMethod.POST),
                 // M3-002 live duel: idempotent batch import round-trip.
@@ -512,6 +552,7 @@ public final class GatewayRouteExecutionPolicy {
         // P1R decision 1A: recovery console routes (request/approve/reject/execute + saga views).
         // NOTE: projection order is significant — parity sorts by projectionId.
         add(definitions, "admin-recovery",
+                rewrite("local-lab", "/api/v1/admin/recovery/local-lab", "/internal/v1/workflow/local-lab", LAB_RECOVERY, HttpMethod.GET, HttpMethod.POST),
                 rewrite("recovery-detail", "/api/v1/admin/recovery/recoveries/{recoveryId}", "/internal/v1/workflow/recoveries/{recoveryId}", WORKFLOW_RECOVERY, HttpMethod.GET),
                 rewrite("recovery-approve", "/api/v1/admin/recovery/recoveries/{recoveryId}/approve", "/internal/v1/workflow/recoveries/{recoveryId}/approve", WORKFLOW_RECOVERY, HttpMethod.POST),
                 rewrite("recovery-execute", "/api/v1/admin/recovery/recoveries/{recoveryId}/execute", "/internal/v1/workflow/recoveries/{recoveryId}/execute", WORKFLOW_RECOVERY, HttpMethod.POST),
@@ -549,6 +590,7 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("status", "/api/v1/privacy/exports/{exportId}", "/internal/v1/learner/privacy/exports/{exportId}", LEARNER_EXPORTS, HttpMethod.GET));
 
         add(definitions, "content-domain",
+                rewrite("local-outline", "/api/v1/content/learner/curriculum/outline", "/internal/v1/content/learner/curriculum/outline", LAB_OUTLINE_LEARNER, HttpMethod.GET),
                 preserve("learner-catalog", "/api/v1/content/learner/catalog", CONTENT_LEARNER_CATALOG, HttpMethod.GET),
                 preserve("start-lesson", "/api/v1/content/learner/{contentCode}/study-pins", CONTENT_LEARNER_START, HttpMethod.POST),
                 preserve("learner-content", "/api/v1/content/learner/{contentCode}", CONTENT_LEARNER_DETAIL, HttpMethod.GET),
@@ -587,6 +629,8 @@ public final class GatewayRouteExecutionPolicy {
                 preserve("plans-ensure", "/api/v1/learning/plans:ensure", LEARNING_V2_PLANS, HttpMethod.POST),
                 preserve("plans-replan", "/api/v1/learning/plans:replan", LEARNING_V2_PLANS, HttpMethod.POST),
                 preserve("task-complete", "/api/v1/learning/tasks/{taskId}/complete", LEARNING_PRACTICE, HttpMethod.POST),
+                preserve("daily-archives", "/api/v1/learning/stats/daily-archives", DAILY_ARCHIVE, HttpMethod.GET, HttpMethod.POST),
+                preserve("study-time", "/api/v1/learning/stats/study-time", LEARNING_STUDY_TIME, HttpMethod.GET, HttpMethod.POST),
                 preserve("practice-open", "/api/v1/learning/practice/{kind}/{targetId}/open", LEARNING_PRACTICE, HttpMethod.POST),
                 preserve("practice-complete", "/api/v1/learning/practice/{kind}/{targetId}/complete", LEARNING_PRACTICE, HttpMethod.POST),
                 rewrite("daily-report", "/api/v1/learning/stats/daily-report", "/internal/v1/learning/stats/daily-report", LEARNING_B25, HttpMethod.GET),
@@ -619,6 +663,7 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("sync-pull", "/api/v1/offline/sync/pull", "/internal/v1/learning/experiences/offline/sync/pull", LEARNING_B3, HttpMethod.GET));
 
         add(definitions, "assessment-domain",
+                rewrite("local-skills", "/api/v1/assessment/local-skills", "/internal/v1/assessment/local-skills", ASSESSMENT_SKILLS, HttpMethod.GET, HttpMethod.POST),
                 rewrite("p1-placement-session-create", "/api/v1/assessment/placement/sessions", "/internal/v1/assessment/placement/sessions", ASSESSMENT_P1, HttpMethod.POST),
                 rewrite("p1-placement-session-read", "/api/v1/assessment/placement/sessions/{sessionId}", "/internal/v1/assessment/placement/sessions/{sessionId}", ASSESSMENT_P1, HttpMethod.GET),
                 rewrite("p1-placement-response", "/api/v1/assessment/placement/sessions/{sessionId}/responses", "/internal/v1/assessment/placement/sessions/{sessionId}/responses", ASSESSMENT_P1, HttpMethod.POST),
@@ -673,6 +718,8 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("me-reward-claim", "/api/v1/gamification/me/rewards/{grantId}/claim", "/internal/v1/gamification/rewards/{grantId}/claim", GAMIFICATION_CORE, HttpMethod.POST),
                 rewrite("season", "/api/v1/gamification/season", "/internal/v1/gamification/season", GAMIFICATION_CORE, HttpMethod.GET));
         add(definitions, "games-domain",
+                rewrite("local-rounds", "/api/v1/games/local/rounds", "/internal/v1/gamification/games/local/rounds", GAME_ROUNDS, HttpMethod.GET, HttpMethod.POST),
+                rewrite("local-growth", "/api/v1/games/local/growth", "/internal/v1/gamification/games/local/growth", GAME_GROWTH, HttpMethod.GET, HttpMethod.POST),
                 rewrite("catalog", "/api/v1/games/catalog", "/internal/v1/gamification/games/catalog", GAMIFICATION_LOCAL, HttpMethod.GET),
                 rewrite("sessions", "/api/v1/games/sessions", "/internal/v1/gamification/games/sessions", GAMIFICATION_LOCAL, HttpMethod.POST),
                 rewrite("session", "/api/v1/games/sessions/{sessionId}", "/internal/v1/gamification/games/sessions/{sessionId}", GAMIFICATION_LOCAL, HttpMethod.GET),
@@ -689,6 +736,7 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("resources", "/api/v1/avatar/resources", "/internal/v1/gamification/avatar/resources", GAMIFICATION_LOCAL, HttpMethod.GET),
                 rewrite("study-space", "/api/v1/avatar/study-space", "/internal/v1/gamification/avatar/study-space", GAMIFICATION_LOCAL, HttpMethod.GET, HttpMethod.PUT));
         add(definitions, "social-domain",
+                rewrite("local-study-room", "/api/v1/social/local/study-room", "/internal/v1/social/local/study-room", LOCAL_STUDY_ROOM, HttpMethod.GET, HttpMethod.POST),
                 preserve("rooms", "/api/v1/social/rooms", SOCIAL_PUBLIC, HttpMethod.GET),
                 preserve("room", "/api/v1/social/rooms/{roomId}", SOCIAL_PUBLIC, HttpMethod.GET),
                 preserve("join", "/api/v1/social/rooms/{roomId}/join", SOCIAL_PUBLIC, HttpMethod.POST),
@@ -703,6 +751,7 @@ public final class GatewayRouteExecutionPolicy {
                 preserve("room-report", "/api/v1/social/rooms/{roomId}/reports", SOCIAL_PUBLIC, HttpMethod.POST),
                 preserve("report", "/api/v1/social/reports/{reportId}", SOCIAL_PUBLIC, HttpMethod.GET));
         add(definitions, "commerce-domain",
+                rewrite("local-sandbox", "/api/v1/commerce/local-sandbox", "/internal/v1/commerce/local-sandbox", LOCAL_MEMBER, HttpMethod.GET, HttpMethod.POST),
                 rewrite("skus", "/api/v1/commerce/skus", "/internal/v1/commerce/skus", COMMERCE, HttpMethod.GET),
                 rewrite("orders", "/api/v1/commerce/orders", "/internal/v1/commerce/orders", COMMERCE, HttpMethod.GET, HttpMethod.POST),
                 rewrite("order", "/api/v1/commerce/orders/{orderId}", "/internal/v1/commerce/orders/{orderId}", COMMERCE, HttpMethod.GET),
@@ -711,7 +760,10 @@ public final class GatewayRouteExecutionPolicy {
                 rewrite("activation-redeem", "/api/v1/commerce/activation-codes/redeem", "/internal/v1/commerce/activation-codes/redeem", COMMERCE, HttpMethod.POST),
                 rewrite("refunds", "/api/v1/commerce/orders/{orderId}/refunds", "/internal/v1/commerce/orders/{orderId}/refunds", COMMERCE, HttpMethod.POST),
                 rewrite("readiness", "/api/v1/commerce/readiness", "/internal/v1/commerce/readiness", COMMERCE, HttpMethod.GET));
+        add(definitions, "local-notification-refresh",
+                rewrite("refresh", "/api/v1/notifications/local-review/refresh", "/internal/v1/notifications/local-review/refresh", LOCAL_REVIEW_CONSENT, HttpMethod.POST));
         add(definitions, "notifications-domain",
+                rewrite("local-review-consent", "/api/v1/notifications/local-review/consent", "/internal/v1/notifications/local-review/consent", LOCAL_REVIEW_CONSENT, HttpMethod.GET, HttpMethod.PUT),
                 rewrite("preferences", "/api/v1/notifications/preferences", "/internal/v1/notifications/preferences", NOTIFICATION, HttpMethod.GET),
                 rewrite("preference", "/api/v1/notifications/preferences/{notificationType}/{channel}", "/internal/v1/notifications/preferences/{notificationType}/{channel}", NOTIFICATION, HttpMethod.PUT),
                 rewrite("messages", "/api/v1/notifications/messages", "/internal/v1/notifications/messages", NOTIFICATION, HttpMethod.GET),
@@ -726,11 +778,14 @@ public final class GatewayRouteExecutionPolicy {
         // safely be guessed into that handler, so it remains unavailable.
         add(definitions, "settings-domain", rewrite("notifications", "/api/v1/settings/notifications", "/internal/v1/notifications/preferences", NOTIFICATION, HttpMethod.GET));
         add(definitions, "support-domain",
+                rewrite("local-ticket-files", "/api/v1/support/tickets/{ticketId}/local-files", "/internal/v1/admin-ops/support/tickets/{ticketId}/local-files", LAB_TICKET, HttpMethod.GET, HttpMethod.POST),
                 rewrite("tickets", "/api/v1/support/tickets", "/internal/v1/admin-ops/support/tickets", SUPPORT_SCOPED, HttpMethod.GET, HttpMethod.POST),
                 rewrite("ticket", "/api/v1/support/tickets/{ticketId}", "/internal/v1/admin-ops/support/tickets/{ticketId}", SUPPORT_SCOPED, HttpMethod.GET),
                 rewrite("text-tickets", "/api/v1/support/text-tickets", "/internal/v1/admin-ops/support/text-tickets", SUPPORT_SCOPED, HttpMethod.POST),
                 rewrite("conversation", "/api/v1/support/tickets/{ticketId}/conversation", "/internal/v1/admin-ops/support/tickets/{ticketId}/conversation", SUPPORT_SCOPED, HttpMethod.GET, HttpMethod.POST));
         add(definitions, "admin-domain",
+                rewrite("local-lab", "/api/v1/admin/ops/local-lab", "/internal/v1/admin-ops/local-lab", LAB_OPS, HttpMethod.GET, HttpMethod.POST),
+                rewrite("local-ticket-files", "/api/v1/admin/ops/tickets/{ticketId}/local-files", "/internal/v1/admin-ops/tickets/{ticketId}/local-files", LAB_STAFF_TICKET, HttpMethod.GET),
                 rewrite("commerce-orders", "/api/v1/admin/ops/commerce/orders", "/internal/v1/admin-ops/commerce/orders", ADMIN_OPS, HttpMethod.GET),
                 rewrite("tickets", "/api/v1/admin/ops/tickets", "/internal/v1/admin-ops/tickets", SUPPORT_ADMIN, HttpMethod.GET, HttpMethod.POST),
                 rewrite("ticket", "/api/v1/admin/ops/tickets/{ticketId}", "/internal/v1/admin-ops/tickets/{ticketId}", SUPPORT_ADMIN, HttpMethod.GET),

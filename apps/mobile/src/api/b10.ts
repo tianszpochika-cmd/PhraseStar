@@ -903,6 +903,8 @@ function parseMistake(value: unknown, legacyProjection = false): B10Mistake {
   if (!legacyOpen && !(MISTAKE_STATUSES as readonly string[]).includes(rawStatus)) throw protocolError()
   if (!legacyOpen && !legacyRepairPassed && !(MASTERY_STATUSES as readonly string[]).includes(rawMastery)) throw protocolError()
   if (value.reasonTrace !== undefined && !Array.isArray(value.reasonTrace)) throw protocolError()
+  const progress = isRecord(value.repairProgress) ? value.repairProgress : null
+  const dueDate = text(progress?.scheduledDueLocalDate)
   return {
     mistakeId,
     itemId,
@@ -924,6 +926,8 @@ function parseMistake(value: unknown, legacyProjection = false): B10Mistake {
     remediationId: nullableNumber(value.remediationId),
     closureCopy: text(value.closureCopy) || null,
     variantStatus: text(value.variantStatus) || null,
+    ...(progress && /^\d{4}-\d{2}-\d{2}$/.test(dueDate) && progress.workflowState === rawStatus
+      ? { scheduledCheck: dueDate, verificationDue: progress.isDue === true && progress.repairAvailability === 'ACTIVE' } : {}),
   }
 }
 
@@ -1131,7 +1135,10 @@ export const b10LearningApi = {
   },
 
   async listMistakeBook(context: B10RequestContext): Promise<{ items: B10Mistake[]; attemptCount: number; mistakeCount: number; emptyStatus: string; emptyCopy: string; projectionVersion: string }> {
-    const response = await mobileApiClient.request<unknown>(query(B10_GATEWAY_PATHS.assessment.masteryMistakes, { contentLocale: context.contentLocale }))
+    const response = await mobileApiClient.request<unknown>(query(B10_GATEWAY_PATHS.assessment.masteryMistakes, {
+      contentLocale: context.contentLocale,
+      includeRepairAvailability: true,
+    }))
     const payload = unwrap(response)
     const source = isRecord(payload) ? payload : {}
     const legacyProjection = source.projectionVersion === 'IT4-MISTAKE-1' && source.source === 'mysql'

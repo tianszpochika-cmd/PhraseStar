@@ -2,6 +2,8 @@
   "schemaVersion": "subject-data.v1",
   "service": "learning-service",
   "tables": [
+    {"table":"learning_local_completion_outbox","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learning_local_review_outbox","action":"DELETE","where":"principal_id = :subject"},
     {"table":"b25_learning_continue_context","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"b25_learning_library_entry","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"b25_learning_plan","action":"DELETE","where":"principal_id = :subject","export":true},
@@ -28,6 +30,9 @@
     {"table":"learning_runtime_task","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"learning_task","action":"DELETE","where":"subject_id = :subject","export":true},
     {"table":"learning_verified_practice","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_practice_signal","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_daily_archive","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_daily_assignment","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"mastery_projection","action":"DELETE","where":"subject_id = :subject","export":true}
   ]
 }

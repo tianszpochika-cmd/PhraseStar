@@ -200,6 +200,8 @@ public final class B9ContentAdminController {
         if (command.isBlank() || contentCode.isBlank()) {
             throw ContentOperationException.badRequest("CONTENT_COMMAND_INVALID", "command and contentCode are required");
         }
+        validateVersionNumber(input.get("targetVersionNumber"), 1, Integer.MAX_VALUE);
+        validateVersionNumber(input.get("expectedStateVersion"), 0, Long.MAX_VALUE);
         if (!"CREATE_DRAFT".equals(command) && !"SAVE_DRAFT".equals(command)
                 && ReadingArticleAuthoring.mentioned(input)) {
             throw ContentOperationException.badRequest(
@@ -496,6 +498,15 @@ public final class B9ContentAdminController {
             ContentActor actor, String requestKey, ContentRequestContext context) {
         String scope = actor.tenantId() + ":" + actor.subjectId() + ":content.b9.draft";
         Map<String, Object> supplied = record(input.get("content"));
+        boolean preserve = Boolean.TRUE.equals(supplied.get("preserveSealedMaterial"));
+        if (supplied.containsKey("preserveSealedMaterial") &&
+                (!(supplied.get("preserveSealedMaterial") instanceof Boolean) || !"SAVE_DRAFT".equals(command)
+                 || !(input.get("targetVersionNumber") instanceof Number)
+                 || (preserve && (supplied.containsKey(GradableQuestions.FIELD)
+                     || supplied.containsKey(ReadingArticleAuthoring.FIELD))))) {
+            throw ContentOperationException.badRequest("CONTENT_COMMAND_INVALID",
+                    "preservation requires a versioned save without replacement material");
+        }
         if (supplied.containsKey(GradableQuestions.SEAL_FIELD)) {
             throw ContentOperationException.badRequest(
                     "CONTENT_COMMAND_INVALID", "content command is invalid");
@@ -507,6 +518,7 @@ public final class B9ContentAdminController {
                     Map<String, Object> draft = record(input.get("content"));
                     ContentRights draftRights = rights(draft);
                     ContentId contentId;
+                    Map<String, Object> previous = null;
                     if ("CREATE_DRAFT".equals(command)) {
                         requireExpectedRevision(input, 0L);
                         if (repository.findByCode(contentCode).isPresent()) {
@@ -543,6 +555,7 @@ public final class B9ContentAdminController {
                             }
                         }
                         contentId = current.contentId();
+                        if (preserve) previous = latestVersion(current).payload().raw();
                         if (gradableQuestions != null) {
                             GradableQuestions.rejectSealedOwner(contentCode, contentId.value());
                         }
@@ -553,7 +566,7 @@ public final class B9ContentAdminController {
                     ContentVersionSnapshot created = commands.createVersion(
                             new ContentCommandService.CreateVersion(
                                     contentId, repository.nextVersionId(),
-                                    payload(draft, gradableQuestions, readingArticle), draftRights,
+                                    preserve ? preservedPayload(draft, previous) : payload(draft, gradableQuestions, readingArticle), draftRights,
                                     proposal(draft).validated(),
                                     textOr(draft.get("releaseNote"), "draft revision")),
                             actor, key(requestKey + ":version"), context);
@@ -582,6 +595,19 @@ public final class B9ContentAdminController {
             throw ContentOperationException.forbidden("CONTENT_TENANT_DENIED", "content tenant scope denied");
         }
         return content;
+    }
+
+    private static void validateVersionNumber(Object value, long minimum, long maximum) {
+        if (value == null) return; // Required fields are enforced by the selected command.
+        if (value instanceof Number number) {
+            try {
+                long exact = new java.math.BigDecimal(number.toString()).longValueExact();
+                if (exact >= minimum && exact <= maximum) return;
+            } catch (ArithmeticException | NumberFormatException ignored) {
+                // Reject fractions and overflows before any intValue/longValue conversion.
+            }
+        }
+        throw ContentOperationException.badRequest("CONTENT_COMMAND_INVALID", "invalid content version number");
     }
 
     private static void requireExpectedRevision(Map<String, Object> input, long current) {
@@ -713,6 +739,9 @@ public final class B9ContentAdminController {
             String subKey = "batch-" + ContentPayloadHash.sha256(Map.of(
                     "batchKey", batchKey, "index", index, "contentCode", contentCode));
             try {
+                if (draft.containsKey("preserveSealedMaterial") || item.containsKey("preserveSealedMaterial")) {
+                    throw ContentOperationException.badRequest("CONTENT_COMMAND_INVALID", "preservation requires a versioned save");
+                }
                 if (draft.containsKey(ReadingArticleAuthoring.FIELD)
                         || item.containsKey(ReadingArticleAuthoring.FIELD)) {
                     throw ContentOperationException.badRequest(
@@ -1356,6 +1385,32 @@ public final class B9ContentAdminController {
         }
     }
 
+    // The editor read model intentionally withholds the answer fields. Copy only the
+    // pinned material under the content version lock, never the previous grant or seal.
+    private static Map<String, Object> preservedPayload(Map<String, Object> draft, Map<String, Object> previous) {
+        Map<String, Object> next = new LinkedHashMap<>(draft);
+        if (previous.containsKey(GradableQuestions.FIELD)) {
+            next.put(GradableQuestions.FIELD, previous.get(GradableQuestions.FIELD));
+        }
+        if (previous.containsKey(ReadingArticleAuthoring.FIELD)) {
+            Map<String, Object> article = record(previous.get(ReadingArticleAuthoring.FIELD));
+            if (!(article.get("blocks") instanceof List<?> blocks) || article.get("articleId") == null) {
+                throw ContentOperationException.conflict("VERSION_CONFLICT", "stored article is incomplete");
+            }
+            List<Map<String, Object>> rows = new ArrayList<>();
+            for (Object block : blocks) {
+                Map<String, Object> fields = record(block);
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("text", fields.get("text"));
+                if (fields.containsKey("translation")) row.put("translation", fields.get("translation"));
+                rows.add(row);
+            }
+            next.put(ReadingArticleAuthoring.FIELD, Map.of("articleId", article.get("articleId"), "blocks", rows));
+        }
+        var questions = validatedGradableQuestions(next);
+        return payload(next, questions, validatedReadingArticle(next, questions));
+    }
+
     private static List<Map<String, Object>> validatedGradableQuestions(Map<String, Object> draft) {
         if (!draft.containsKey(GradableQuestions.FIELD)) {
             return null;
@@ -1366,6 +1421,9 @@ public final class B9ContentAdminController {
     private static Map<String, Object> validatedReadingArticle(
             Map<String, Object> draft, List<Map<String, Object>> gradableQuestions) {
         if (!draft.containsKey(ReadingArticleAuthoring.FIELD)) {
+            if (gradableQuestions != null && gradableQuestions.stream().anyMatch(q -> q.containsKey("evidenceBlockId"))) {
+                throw ContentOperationException.badRequest("READING_ARTICLE_REQUIRED", "evidence requires a reading article");
+            }
             return null;
         }
         return ReadingArticleAuthoring.copy(
@@ -1627,7 +1685,10 @@ public final class B9ContentAdminController {
         draft.put("status", version.status().name());
         draft.put("editor", version.editor());
         draft.put("contentType", content.kind().name());
-        draft.put("title", content.title());
+        // The aggregate name can predate a reading revision. Only return the
+        // display title here; the article, seal and answers remain owner-private.
+        var article = record(version.payload().raw().get(ReadingArticleAuthoring.FIELD));
+        draft.put("title", textOr(article.get("title"), content.title()));
         draft.put("contentHash", version.contentHash());
         draft.put("releaseNote", version.releaseNote());
         draft.put("sourceCode", version.rights().map(ContentRights::sourceCode).orElse(""));

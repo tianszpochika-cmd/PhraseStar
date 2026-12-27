@@ -1,0 +1,67 @@
+[
+  {
+    "level":"A1",
+    "vocabulary":[
+      ["It's cold outside. I put a scarf around my ___.","neck","plate","ticket","围巾围在脖子上。","A scarf keeps your neck warm."],
+      ["The milk is in the fridge. What must you open to get it?","The fridge door","A book","An umbrella","要从冰箱里拿牛奶，得打开冰箱门。","You open the fridge door to reach the milk."]
+    ],
+    "grammar":[
+      ["My brother and I ___ at home now.","are","is","am","两人组成复数主语，be 用 are。","My brother and I means we."],
+      ["Is this Anna's bag? Yes, it's ___ bag.","her","she","hers","名词 bag 前用形容词性物主代词 her。","Use her before the noun bag."]
+    ],
+    "reading":[["One cup is red. The other cup is blue. I take the blue cup. Which cup is left?","The red cup","The blue cup","No cup","一共两只杯子，拿走蓝色的，还剩红色的。","The blue cup goes with me. The red cup stays."]],
+    "listening":[["I want coffee. My younger sister wants tea. No sugar for either of us, please.","What does the speaker's sister want?","Tea without sugar","Coffee without sugar","Tea with sugar","妹妹要茶，两人的饮料都不加糖。","The sister wants tea, and neither drink needs sugar."]]
+  },
+  {
+    "level":"A2",
+    "vocabulary":[
+      ["The shop has run out of white paint. What does that mean?","There is no white paint left.","The white paint is cheaper now.","The shop is selling only white paint.","run out of 表示存货用完或售罄。","If a shop runs out of something, it has none left."],
+      ["I borrowed a coat from my aunt for the weekend. What do I plan to do with it afterwards?","Give it back","Sell it","Give it to another friend to keep","borrow 表示暂时借来，用完要归还。","You take something for a limited time when you borrow it."]
+    ],
+    "grammar":[
+      ["The train was full, so we had ___ until the next one came.","to wait","wait","waiting","had to 后接动词原形表示当时不得不做某事。","Had to wait expresses necessity in the past."],
+      ["How ___ bottles did you put in the bag?","many","much","long","bottles 是可数名词复数，问数量用 how many。","Use how many to ask for a number of bottles."]
+    ],
+    "reading":[["The library closes at five. After that, leave books in the box beside the entrance. You get there at six with a book to return. What should you do?","Use the box by the entrance.","Wait for a member of staff inside.","Keep the book until next week.","六点已经闭馆，可以按告示使用门旁的还书箱。","The box is for returns after the library closes."]],
+    "listening":[["The red lift only goes up to the fourth floor. For the sixth floor, take the lift by the stairs.","Which lift should a visitor use to reach floor six?","The one next to the stairs","The red one","Neither lift","红色电梯只到四楼，六楼要坐楼梯旁的那部。","The lift beside the stairs serves the sixth floor."]]
+  },
+  {
+    "level":"B1",
+    "vocabulary":[
+      ["I can cover your shift on Friday if you work mine on Sunday. What is being offered?","An exchange of working hours","A pay rise","A permanent change of job","双方各替对方上一次班，提议的是换班。","Each person would work the other's shift."],
+      ["The hall is available at no extra cost. Which detail does the notice make clear?","Using the hall adds nothing to the bill.","The hall is open every day.","The bill includes a meal.","at no extra cost 指不另外收费，没有说明开放日期或餐饮。","The phrase rules out an additional charge for the hall."]
+    ],
+    "grammar":[
+      ["I was writing the address when the pen ___ out of ink.","ran","runs","running","过去正在写字时发生了另一个动作，后者用一般过去时。","The pen ran out of ink during an action in progress."],
+      ["Do you know where ___ the spare batteries?","we keep","do we keep","keep we","嵌入式疑问句采用陈述语序，主语 we 在动词之前。","Inside the question, the subject we precedes the verb keep."]
+    ],
+    "reading":[["We received twenty bookings for the tour and have eighteen bicycles. Two visitors have agreed to bring their own bikes. Everyone else needs to borrow one. How many more bicycles must we find?","None","Two","Eighteen","两人自备车，余下十八人正好可以用现有的十八辆。","Eighteen visitors need bikes and eighteen bikes are available."]],
+    "listening":[["I ordered a desk for the spare room. It fits through the front door, but we can't get it round the corner at the top of the stairs. Could you bring some tools?","What difficulty does the speaker describe?","Turning the desk into the upstairs passage","Getting the desk through the front entrance","Choosing a desk for the spare room","门宽没有问题，困难在于楼梯顶端的转角。","The desk has passed the front door. The problem is the turn upstairs."]]
+  },
+  {
+    "level":"B2",
+    "vocabulary":[
+      ["The timetable is provisional until the drivers confirm their shifts. What should passengers bear in mind?","Some times may still change.","All departures have been cancelled.","The published times are guaranteed.","provisional 指暂定，仍可能调整。","A provisional timetable is subject to change."],
+      ["The wider entrance was intended to ease congestion in the lobby. What outcome would fulfil that aim?","People could move through with less crowding.","Fewer people could see the entrance.","Customers would spend longer in the queue.","ease congestion 表示缓解拥挤。","The intended result is a less crowded lobby."]
+    ],
+    "grammar":[
+      ["The proposal, ___ several members had objected, was withdrawn.","to which","which to","to that","object to 的介词可放在关系代词 which 前，此处是非限定性从句。","Object takes to, which can precede which in this relative clause."],
+      ["By the time the new venue opens next spring, the club ___ in temporary rooms for two years.","will have been meeting","has met","was meeting","以将来开馆为参照，强调持续至彼时的活动，用将来完成进行时。","The meetings continue up to a future reference point."]
+    ],
+    "reading":[["A café introduced a separate counter for takeaway orders. The queue inside became shorter, but observation showed that most of the missing customers were now waiting on the pavement. What evidence would best test whether service had become faster?","Time from joining either queue to receiving an order","The number of customers visible from the indoor tables","The length of the pavement outside","队伍移到街上也会使店内看似不拥挤，应比较完整等待时间。","A shorter indoor queue can reflect a change of location. End-to-end waiting time tests speed."]],
+    "listening":[["Our first guidebook covered every street in the district. Readers said they spent more time finding the page they needed than following the route. For the next edition we've kept all the routes but indexed them by starting point.","What did the editors change in response to readers?","How a route can be located in the book","The number of routes offered","The district covered by the guide","路线保留，改用起点索引以方便查找。","The new index changes access to the routes while retaining them all."]]
+  },
+  {
+    "level":"C1",
+    "vocabulary":[
+      ["The architect conceded that the design would cost more, while maintaining that it would last longer. What did the architect concede?","A point that counted against the design","The need to abandon the design","A guarantee that maintenance would be free","concede 在这里表示承认对己方不利的一点，后文仍为方案辩护。","The architect acknowledges a drawback without withdrawing the proposal."],
+      ["The additional interviews lend weight to the account, though they fall short of establishing the sequence of events. What has changed?","The account has gained support without being fully verified.","The timing of every event is now certain.","The account has been conclusively discredited.","lend weight to 增强支持力度，fall short of 则保留了证据的局限。","The interviews strengthen the account while leaving the chronology unresolved."]
+    ],
+    "grammar":[
+      ["Had the deposit been refundable, we ___ a second venue as a precaution last month. In the end, we reserved only one.","might have booked","will have booked","would have been booked by","句首 Had 引导与过去事实相反的条件，结果用 might have 加过去分词表示当时存在的可能。","The inverted past condition allows a possible past result with might have booked."],
+      ["No sooner had the final proofs arrived ___ the publisher requested a new introduction.","than","when","that","no sooner 与 than 构成固定搭配，表示两件事紧接着发生。","No sooner pairs with than to mark close succession."]
+    ],
+    "reading":[["The columnist praises a council for publishing the minutes of every meeting. She then notes that locating a single vote requires downloading dozens of files with indistinguishable names. Her closing line reads, ‘Transparency has certainly kept me busy.’ What is the force of that remark?","Formal disclosure can still leave information difficult to use.","The council should reduce the number of votes it takes.","Searching the files has persuaded her that no meetings occurred.","结尾借工作量之大反讽形式上的公开还没有带来便利的查询。","The irony exposes the gap between making records public and making them usable."]],
+    "listening":[["I wouldn't rule out restoring the original sign. What I baulk at is committing the whole year's budget before anyone has established whether the lettering underneath is still legible.","Which position does the speaker take?","Investigate the lettering before committing the funds.","Discard the sign because restoration is impossible.","Spend the entire budget on immediate restoration.","说话人对修复持开放态度，反对在弄清字迹状态前承诺全部预算。","The objection concerns the timing and scale of the commitment, leaving restoration open."]]
+  }
+]

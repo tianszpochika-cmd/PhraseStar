@@ -2,6 +2,9 @@
   "schemaVersion": "subject-data.v1",
   "service": "notification-service",
   "tables": [
+    {"table":"notification_local_review_refresh","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"notification_local_review_consent","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"notification_local_review_delivery","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"notification_delivery_attempt","action":"DELETE","where":"message_id IN (SELECT notification_id FROM notification_message WHERE subject_id = :subject)"},
     {"table":"b25_notification_message","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"b25_notification_preference","action":"DELETE","where":"principal_id = :subject","export":true},

@@ -89,6 +89,13 @@ public final class GradableAssessmentSnapshotController {
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
+    private boolean localCurriculum;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void configureCurriculum(org.springframework.core.env.Environment environment) {
+        localCurriculum = environment.matchesProfiles("local-real & !prod & !production")
+                && environment.getProperty("content.curriculum.local.enabled", Boolean.class, false);
+    }
 
     public GradableAssessmentSnapshotController(JdbcTemplate jdbc, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
@@ -144,11 +151,58 @@ public final class GradableAssessmentSnapshotController {
         if (!numberEquals(row.get("content_version_id"), versionId)) {
             throw notFound();
         }
+        requireGradable(row, versionId, Instant.now());
+        return reading(row, versionId);
+    }
+
+    /** Internal to this package. Never put these private fields on the open or score responses. */
+    record ReviewQuestion(long id, String stem, List<Map<String, Object>> options,
+                          String answer, String ruleDigest, String evidenceBlockId) {}
+
+    record ReviewCourse(String snapshotId, String snapshotHash, Map<Long, ReviewQuestion> questions,
+                        Map<String, String> evidence) {}
+
+    ReviewCourse reviewCourse(long version, String code) {
+        if (!localCurriculum || !code.matches("lab[.]practice[.][a-z0-9._-]{1,100}")) throw notFound();
+        return reviewCourse(loadRow(version), version, code);
+    }
+
+    /** Same authorization and sealed projection for a batch of owner-loaded course rows. */
+    ReviewCourse reviewCourse(Map<String,Object> row, long version, String code) {
+        if (!localCurriculum || !code.matches("lab[.]practice[.][a-z0-9._-]{1,100}")) throw notFound();
+        if (!numberEquals(row.get("content_version_id"), version) || !code.equals(row.get("content_code"))) {
+            throw conflict();
+        }
+        requireGradable(row, version, Instant.now());
+        Reading original = reading(row, version);
+        var payload = jsonMap(text(row.get("payload_json")));
+        if (!(payload.get("readingArticle") instanceof Map<?, ?> article)
+                || !(article.get("blocks") instanceof List<?> blocks)) throw gone();
+        Map<String, String> evidence = new LinkedHashMap<>();
+        for (Object raw : blocks) {
+            if (!(raw instanceof Map<?, ?> block) || !(block.get("blockId") instanceof String id)
+                    || !(block.get("text") instanceof String value) || value.isBlank()
+                    || evidence.put(id, value) != null) throw gone();
+        }
+        Map<Long, ReviewQuestion> questions = new LinkedHashMap<>();
+        for (var question : GradableQuestions.copy(payload.get(GradableQuestions.FIELD))) {
+            long id = ((Number) question.get("itemId")).longValue();
+            ReadingItem item = original.item(id);
+            if (item == null) throw gone();
+            questions.put(id, new ReviewQuestion(id, (String) question.get("stem"), visibleOptions(question.get("options")),
+                    item.correctOption(), item.ruleDigest(), (String) question.get("evidenceBlockId")));
+        }
+        return new ReviewCourse(original.snapshotId(), original.snapshotHash(), Map.copyOf(questions), Map.copyOf(evidence));
+    }
+
+    void requireGradable(Map<String, Object> row, long versionId, Instant now) {
+        if (requiredText(row.get("content_code")).startsWith("lab.practice.")
+                && (!localCurriculum || !"LOCAL-SYNTHETIC-COURSE-V1".equals(row.get("rights_source_code"))
+                || !"LOCAL-TEST-ONLY".equals(row.get("rights_license_code")))) throw notFound();
         rejectSealedBank(row);
         requireCurrentPublished(row, versionId);
         requireFourActors(row);
-        requireRights(row, Instant.now());
-        return reading(row, versionId);
+        requireRights(row, now);
     }
 
     private Map<String, Object> loadRow(long versionId) {
@@ -192,12 +246,14 @@ public final class GradableAssessmentSnapshotController {
             throw gone();
         }
         List<ItemDraft> drafts = drafts(questions, seal, versionId);
+        Map<Long, String> types = contentCode.startsWith("lab.practice.")
+                ? PublishedCurriculum.itemTypes(contentCode, versionId, payload, questions) : Map.of();
         String versionDigest = hmac(seal, "version|" + versionId + "|" + contentCode + "|" + proofs(drafts));
         List<Map<String, Object>> visibleItems = new ArrayList<>(drafts.size());
         List<ReadingItem> items = new ArrayList<>(drafts.size());
         for (int index = 0; index < drafts.size(); index++) {
             ItemDraft draft = drafts.get(index);
-            visibleItems.add(visibleItem(draft, index, versionDigest));
+            visibleItems.add(visibleItem(draft, index, versionDigest, types.getOrDefault(draft.itemId(), "READING")));
             items.add(new ReadingItem(draft.itemId(), draft.ruleDigest(), draft.correctOption()));
         }
         List<Map<String, Object>> frozenItems = List.copyOf(visibleItems);
@@ -229,7 +285,7 @@ public final class GradableAssessmentSnapshotController {
         }
     }
 
-    private static Map<String, Object> visibleItem(ItemDraft draft, int index, String versionDigest) {
+    private static Map<String, Object> visibleItem(ItemDraft draft, int index, String versionDigest, String itemType) {
         Map<String, Object> rule = new LinkedHashMap<>();
         rule.put("ruleRef", "rule:reading." + draft.itemId());
         rule.put("answerRuleVersion", versionDigest);
@@ -239,7 +295,7 @@ public final class GradableAssessmentSnapshotController {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("itemId", draft.itemId());
         item.put("itemCode", "item." + draft.itemId());
-        item.put("itemType", "READING");
+        item.put("itemType", itemType);
         item.put("stem", draft.stem());
         item.put("options", draft.options());
         item.put("displayOrder", index);

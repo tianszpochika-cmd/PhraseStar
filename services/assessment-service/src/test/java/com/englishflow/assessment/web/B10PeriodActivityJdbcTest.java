@@ -65,6 +65,16 @@ public class B10PeriodActivityJdbcTest {
     }
 
     @Test
+    void courseAssignmentIsNotCountedAsAStandaloneProtectedPractice() {
+        practice(1, "lab.practice.unit.one", 266102, "snap_reading_266102",
+                "learn_assign_0123456789abcdef0123456789abcdef", false);
+        practice(2, "lab.practice.unit.one", 266102, "snap_reading_266102", "open-study-2", false);
+        Map<?, ?> data = read(attempt(1) + "," + attempt(2));
+        assertEquals(1, ((List<?>) data.get("items")).size());
+        assertEquals(List.of(attempt(2)), data.get("protectedAttempts"));
+    }
+
+    @Test
     void sessionsAssignedByLearningStayWithLearning() {
         practice(1, "p1.placement.v1", 266100, "snap_p1.placement.v1-266100",
                 "learn_assign_0123456789abcdef0123456789abcdef", false);

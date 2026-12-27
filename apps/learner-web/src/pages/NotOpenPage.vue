@@ -1,12 +1,44 @@
 <script setup lang="ts">
 import { firstReleaseText, type HeldFeature } from '@englishflow/i18n/first-release'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
+import { useRoute } from 'vue-router'
+import { parseSkillRepairLink } from '../../../../packages/domain/src/local-practice/repair-link'
+import { useSessionStore } from '../stores/session'
 import AppIcon, { type AppIconName } from '../components/AppIcon.vue'
 import { useExperienceText } from '../platform/experience-ui'
 import { useLearningUi } from '../platform/learning-ui'
 
 /** The one page every feature outside the first release resolves to. */
 const props = defineProps<{ feature: HeldFeature }>()
+const route = useRoute()
+const repair = computed(() => parseSkillRepairLink(route.query.repair))
+const session = useSessionStore()
+const LocalStudyRoom = import.meta.env.DEV && import.meta.env.VITE_LOCAL_ROOM === '1'
+  ? defineAsyncComponent(() => import('../components/LocalStudyRoom.vue')) : null
+const showRoom = computed(() => LocalStudyRoom && window.location.hostname === '127.0.0.1'
+  && route.query.localRoom === '1' && props.feature === 'growth' && session.isLearningReady
+  && !session.learningConsentWithdrawn && !session.deletionPending)
+const LocalMembership = import.meta.env.DEV && import.meta.env.VITE_LOCAL_COMMERCE === '1'
+  ? defineAsyncComponent(() => import('../components/LocalMembership.vue')) : null
+const showCommerce = computed(() => LocalMembership && window.location.hostname === '127.0.0.1'
+  && route.query.localCommerce === '1' && props.feature === 'membership' && session.isLearningReady
+  && !session.learningConsentWithdrawn && !session.deletionPending)
+const LocalGameLab = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GAMES === '1'
+  ? defineAsyncComponent(() => import('../components/LocalGameLab.vue')) : null
+const showGames = computed(() => LocalGameLab && window.location.hostname === '127.0.0.1'
+  && route.query.localGames === '1' && props.feature === 'growth' && session.isLearningReady
+  && !session.learningConsentWithdrawn && !session.deletionPending)
+const LocalAiLab = import.meta.env.DEV && import.meta.env.VITE_LOCAL_AI === '1'
+  ? defineAsyncComponent(() => import('../components/LocalAiLab.vue')) : null
+const showLab = computed(() => LocalAiLab && window.location.hostname === '127.0.0.1'
+  && route.query.localAi === '1' && props.feature === 'writing' && session.isLearningReady
+  && !session.learningConsentWithdrawn && !session.deletionPending)
+const LocalPractice = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
+  ? defineAsyncComponent(() => import('../components/LocalPractice.vue')) : null
+const practiceOwner = computed(() => LocalPractice && window.location.hostname === '127.0.0.1'
+  && route.query.localPractice === '1' && ['listening', 'speaking', 'writing'].includes(props.feature)
+  && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending
+  ? session.principal?.subject : null)
 const ui = useLearningUi()
 const t = useExperienceText()
 const copy = computed(() => firstReleaseText(ui.locale.value))
@@ -27,7 +59,13 @@ const ways = computed(() => props.feature === 'growth' ? growth : practice)
 </script>
 
 <template>
-  <section class="v2-page not-open" aria-labelledby="not-open-title" :data-not-open="feature">
+  <LocalStudyRoom v-if="LocalStudyRoom && showRoom" :key="session.authGeneration" />
+  <LocalMembership v-else-if="LocalMembership && showCommerce" :key="session.authGeneration" />
+  <LocalGameLab v-else-if="LocalGameLab && showGames" :key="session.authGeneration" />
+  <LocalAiLab v-else-if="LocalAiLab && showLab" :key="session.authGeneration" />
+  <LocalPractice v-else-if="LocalPractice && practiceOwner" :key="practiceOwner + (repair || '')" :subject="practiceOwner"
+    :section="feature" :repair="repair" />
+  <section v-else class="v2-page not-open" aria-labelledby="not-open-title" :data-not-open="feature">
     <article class="info-card not-open__notice">
       <span class="not-open__icon" aria-hidden="true"><AppIcon :name="icons[feature]" :size="28" /></span>
       <div>

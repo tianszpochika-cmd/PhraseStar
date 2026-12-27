@@ -1,0 +1,65 @@
+[
+  {
+    "level": "A1",
+    "vocabulary": [
+      ["Your class starts at seven. Which word means starts?", "begins", "ends", "moves", "starts 在这里指课程开始，与 begins 同义。", "Starts and begins both mark the beginning of the class."],
+      ["The bag is not heavy. It is ___.", "light", "late", "long", "描述重量时，light 表示轻的，与 heavy 相反。", "Light is the opposite of heavy when we describe weight."],
+      ["Which object can you use to write a note on paper?", "A pencil", "A cup", "A shoe", "pencil 是铅笔，可用来写字。", "A pencil is a tool for writing on paper."]
+    ],
+    "grammar": [
+      ["My phone ___ in my bag.", "is", "am", "are", "my phone 是单数名词，be 用 is。", "My phone is singular, so use is."],
+      ["We ___ coffee after lunch every day.", "drink", "drinks", "drinking", "主语 we 对应动词原形 drink。", "Use the base form after we in the simple present."],
+      ["I have two ___ for the show.", "tickets", "ticket", "ticketing", "two 后接可数名词复数 tickets。", "The number two requires a plural count noun."]
+    ],
+    "reading": [
+      ["The shop opens at ten on Sunday. On Monday it opens at nine. When does it open on Monday?", "At nine", "At ten", "At eight", "题目问星期一，第二句写明九点开门。", "The second sentence gives Monday’s opening time."],
+      ["Mina walks to the market. On the way home, she takes the bus. How does Mina get home?", "By bus", "On foot", "By train", "on the way home 指回程，她坐公交车。", "She walks there but takes the bus back."]
+    ],
+    "listening": [
+      ["Please leave your bag by the door. Take your ticket to the desk.", "What should you take to the desk?", "Your ticket", "Your bag", "Your coat", "第二句要求把票拿到服务台。", "The speaker asks for the ticket at the desk."],
+      ["The small tea is two dollars. The large tea is three dollars.", "How much is the small tea?", "Two dollars", "Three dollars", "Five dollars", "small tea 对应 two dollars。", "The first price is for the small tea."]
+    ]
+  },
+  {
+    "level": "A2",
+    "vocabulary": [
+      ["The soup is too hot. Let it ___ before you eat it.", "cool", "grow", "ring", "cool 作动词表示变凉，符合汤太烫的语境。", "To cool means to become less hot."],
+      ["I can use the camera until Friday, but then I must give it back. What must I do on Friday?", "Return it", "Buy it", "Sell it", "give it back 表示归还。", "Return it means give it back."],
+      ["This desk has no space for another book. It is ___.", "full", "empty", "open", "no space 表示没有剩余空间，故选 full。", "Full means that there is no space left."]
+    ],
+    "grammar": [
+      ["They ___ the hotel yesterday evening.", "left", "leave", "leaving", "yesterday evening 表示过去，leave 的过去式是 left。", "Use left for a finished action yesterday."],
+      ["How ___ water is in the bottle?", "much", "many", "long", "water 是不可数名词，问量用 how much。", "Water is uncountable, so ask how much."],
+      ["This box is ___ than the other one.", "lighter", "lightest", "more lighter", "than 前用比较级 lighter，不重复加 more。", "Lighter already has a comparative ending."]
+    ],
+    "reading": [
+      ["The class is in Room 8 today because Room 3 is being painted. Next week the class will move back. Where should you go today?", "Room 8", "Room 3", "Room 5", "today 限定了临时上课地点 8 号室。", "Room 8 is the temporary classroom for today."],
+      ["Sam has two tickets. His friend is ill, so he asks his sister to join him instead. Who will use the second ticket if she agrees?", "His sister", "His friend", "His teacher", "instead 表示换成妹妹同行。", "Instead shows that his sister can take his friend’s place."]
+    ],
+    "listening": [
+      ["Your train was due at three. It will arrive twenty minutes late. Please wait on platform four.", "When should the train arrive now?", "At three twenty", "At three", "At four", "三点加上晚点的二十分钟是三点二十。", "Add the delay of twenty minutes to three o’clock."],
+      ["We have plenty of bread and milk. Could you pick up some eggs on your way home?", "What does the speaker want you to buy?", "Eggs", "Bread", "Milk", "前两样都够了，pick up some eggs 才是请求。", "Bread and milk are already available. The request is for eggs."]
+    ]
+  },
+  {
+    "level": "B1",
+    "vocabulary": [
+      ["The venue is unavailable on Friday. We will postpone the workshop until Monday. What will happen?", "It will take place later", "It will start earlier", "It will be canceled forever", "postpone 指推迟，活动仍会举行。", "To postpone an event is to move it to a later time."],
+      ["After testing both designs, the team kept the original one. Which design did they keep?", "The first design", "Both designs", "Only the replacement", "在原方案和替代方案的对比中，original 指最初的方案。", "The original design is the one they started with."],
+      ["The instructions were unclear, so I asked the trainer to clarify the final step. What did I need?", "A clearer explanation", "A shorter break", "A new trainer", "clarify 表示把不清楚的部分解释明白。", "To clarify something is to make it easier to understand."]
+    ],
+    "grammar": [
+      ["If the room ___ available, we will book it.", "becomes", "will becomes", "become", "真实条件从句用一般现在时，room 为单数。", "Use the simple present with a singular subject in this if clause."],
+      ["Our team has ___ three workshops since May.", "held", "hold", "holding", "现在完成时中 has 后接过去分词 held。", "Held is the past participle of hold."],
+      ["A new station ___ near our office last year.", "was built", "is building", "has built", "车站是被建造的，last year 要求过去时。", "The station received the action, so use the past passive."]
+    ],
+    "reading": [
+      ["A café offers a discount to customers who bring a cup. On Friday the staff ran out of paper cups, yet sales stayed steady. Most regular customers had brought their own. What best explains the steady sales?", "Customers already had cups", "Prices doubled that day", "The staff gave out more paper cups", "常客自带杯子，纸杯短缺对他们影响较小。", "Regular customers did not need the missing paper cups."],
+      ["Two routes lead to the coast. The shorter road is closed until noon. Dara must arrive by eleven and leaves early enough for either route. Which choice fits her deadline?", "Take the longer road", "Wait for the shorter road", "Leave after noon", "较短的路到中午才开放，已晚于十一点的到达期限。", "The shorter road opens after the deadline."]
+    ],
+    "listening": [
+      ["I booked the hall for thirty people. Only twelve have confirmed, so I am checking whether we can use the smaller room and save some money.", "Why is the speaker considering a different room?", "To lower the cost", "To fit more visitors", "To move the event outside", "save some money 表明换小房间是为了节省费用。", "Fewer people have confirmed, so a smaller room may cost less."],
+      ["The project report is ready, but the figures on page six still need checking. Please send me your comments before I forward it to the client.", "What should happen before the client receives the report?", "The figures should be reviewed", "The project should be canceled", "The report should be translated", "发送报告前还要核对第六页的数据。", "The speaker is waiting for feedback on the figures before forwarding the report."]
+    ]
+  }
+]

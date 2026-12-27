@@ -121,6 +121,21 @@ class ContentRevisionWorkbenchJdbcTest {
         assertEquals("DRAFT", editorDraft.get("status"));
         assertEquals(1, ((Number) editorDraft.get("publishedVersionNumber")).intValue());
         assertEquals("Revised", ((Map<?, ?>) editorDraft.get("payload")).get("summary"));
+        var catalog = repository.catalogCandidates("platform",stored.locale(),stored.targetLevel(),stored.kind().name());
+        assertEquals(1,catalog.size());
+        var live = catalog.getFirst();
+        assertEquals(stored.versions().size(),live.versions().size());
+        assertEquals(1,live.versions().stream().filter(v->"PUBLISHED".equals(v.status().name())).count());
+        assertEquals("DRAFT",live.versions().getLast().status().name());
+        assertEquals("Revised",live.versions().getLast().payload().raw().get("summary"));
+        assertEquals(versionId,live.currentPublishedVersion().orElseThrow().versionId().value());
+        assertEquals("Live",live.currentPublishedVersion().orElseThrow().payload().raw().get("summary"));
+        assertEquals(stored.stateVersion(),live.stateVersion());
+        assertTrue(repository.catalogCandidates("different",null,null,null).isEmpty());
+        assertTrue(repository.catalogCandidates("platform","unlisted",null,null).isEmpty());
+        assertTrue(repository.catalogCandidates("platform",null,"unlisted",null).isEmpty());
+        assertTrue(repository.catalogCandidates("platform",null,null,"unlisted").isEmpty());
+        assertEquals(2,repository.findByCode("pack-rev").orElseThrow().versions().size());
     }
 
     @Test

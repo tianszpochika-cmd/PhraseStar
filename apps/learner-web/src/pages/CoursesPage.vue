@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useSessionStore } from '../stores/session'
 import { useRouter } from 'vue-router'
 import StudyEntry from '../components/StudyEntry.vue'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
@@ -12,6 +13,13 @@ import { continueCheckpoint, isAccessibleContent, shelfSearchState } from '../do
 import { learnerAuthoringActions, shelfNote } from '../domain/content-release'
 const progress=ref<{code:string;version:number;label:string}>()
 const router = useRouter()
+const session = useSessionStore()
+const LocalOutline = import.meta.env.DEV && import.meta.env.VITE_LOCAL_OUTLINE === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalOutline.vue')) : null
+const outlineOwner = computed(() => LocalOutline && router.currentRoute.value.query.localOutline === '1'
+  && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending
+  ? session.principal?.subject : null)
 const store = useLearnerContentStore()
 const t = useExperienceText()
 const query = ref('')
@@ -27,7 +35,9 @@ const shelf = computed(() => shelfSearchState(content.value.length, results.valu
 const activeContinue = computed(() => continueCheckpoint(store.home?.continueContext ?? null))
 const releaseNote = computed(() => shelfNote(content.value))
 void learnerAuthoringActions()
-onMounted(() => { store.restore(); void store.loadHome() })
+function openShelf() { store.restore(); void store.loadHome() }
+onMounted(() => { if (!outlineOwner.value) openShelf() })
+watch(outlineOwner, owner => { if (!owner && session.isLearningReady) openShelf() })
 function retry() { void store.retry('home') }
 function openCourse(contentId: string) { void router.push({ name: 'learn-session', query: { contentId } }) }
 function resumeActive(): void {
@@ -37,7 +47,8 @@ function resumeActive(): void {
 }
 </script>
 <template>
-  <section class="page-stack library-experience v2-page v2-page--courses" aria-labelledby="courses-title">
+  <LocalOutline v-if="LocalOutline && outlineOwner" :key="session.authGeneration" />
+  <section v-else class="page-stack library-experience v2-page v2-page--courses" aria-labelledby="courses-title">
     <ExperienceHeader page="Courses" title-id="courses-title" icon="book" />
     <StudyEntry kind="reading" @progress="progress=$event" />
     <div class="library-toolbar v2-courses-toolbar"><div class="v2-courses-toolbar__copy"><h3>发现适合你的内容</h3><p class="muted">章节、进度和收藏会保存在你的学习档案里。</p></div><div class="filter-pills"><button type="button" :class="{ active: !kind }" :aria-pressed="!kind" @click="kind = ''">{{ t('all') }}</button><button v-for="value in kinds" :key="value" type="button" :class="{ active: kind === value }" :aria-pressed="kind === value" @click="kind = value">{{ kindLabel(value) }}</button></div><label class="search-field"><AppIcon name="search" :size="18" /><input v-model="query" type="search" :aria-label="t('searchCourses')" :placeholder="t('searchCourses')" /></label><button v-if="activeContinue" class="button button--secondary" type="button" @click="resumeActive">继续学习</button></div>

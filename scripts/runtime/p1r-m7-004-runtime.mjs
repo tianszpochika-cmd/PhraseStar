@@ -1,4 +1,4 @@
-// M7-004: durable social slice via local-real (REUSE-VERIFY, no code change).
+// M7-004: static local-real wiring checks. L44 moved transactional focus writes to LocalStudyActivity.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -10,15 +10,19 @@ const record = (name, ok, observed, expected) => checks.push({ name, ok: Boolean
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const C = 'services/social-service/src/main/java/com/englishflow/social/web/SocialLocalRealController.java';
 const c = read(C);
+const activity = read('services/social-service/src/main/java/com/englishflow/social/web/LocalStudyActivity.java');
+const migration = read('services/social-service/src/main/resources/db/migration/V3__focus_elapsed_version.sql');
 const V1 = read('services/social-service/src/main/resources/db/migration/V1__create_social_service_schema.sql');
 record('durable-rooms', V1.includes('soc_study_room') && c.includes('/rooms/{roomId}/join'),
   'rooms + join durable', 'rooms');
 record('lease-versioned', V1.includes('soc_seat_lease') && c.includes('lease_version'),
   'versioned seat leases', 'lease');
-record('focus-server-elapsed', V1.includes('soc_focus_state') && c.includes('server_elapsed_seconds'),
+record('focus-server-elapsed', V1.includes('soc_focus_state') && migration.includes('paused_millis')
+    && c.includes('new LocalStudyActivity(jdbc, principal, roomId).update(body)')
+    && activity.includes('server_elapsed_seconds') && activity.includes('TIMESTAMPDIFF(MICROSECOND'),
   'server-side elapsed', 'focus');
-record('reconnect-path', c.includes('DISCONNECTED') && c.includes('HEARTBEAT'),
-  'disconnect grace + heartbeat', 'reconnect');
+record('reconnect-path', c.includes('DISCONNECTED') && activity.includes('case "HEARTBEAT" -> current.state()'),
+  'disconnect state + heartbeat route', 'reconnect');
 record('preset-only', c.includes('PRESET_ONLY'), 'no free posting/DMs', 'preset interactions');
 record('tenant-owner-scoped', c.includes('tenant_id = ?') && c.includes('subject_id = ?'),
   'tenant + owner scoping', 'PEP scope');
@@ -35,7 +39,7 @@ const evidence = { task: 'P1R-M7-004', capturedAt: new Date().toISOString(),
   result: passed === checks.length ? 'PASS' : 'FAIL', passed, total: checks.length,
   checks: checks.map((x) => ({ check: x.name, status: x.ok ? 'PASS' : 'FAIL', observed: x.observed, expected: x.expected })),
   notVerifiableHere: ['v2-verified reconnect run and in-memory SocialService retirement are follow-ups; memory profile stays smoke-only.'],
-  note: 'Durable local-real slice verified; in-memory remains smoke-profile only.' };
+  note: 'Static owner wiring only. Inspect the live MySQL integration suite for transactional evidence.' };
 if (write) { const dir = path.join(root, 'evidence', 'p1r', 'm7', 'P1R-M7-004'); fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'runtime-2026-09-15.json'), JSON.stringify(evidence, null, 2) + '\n');
   console.log('\nwritten: evidence/p1r/m7/P1R-M7-004/runtime-2026-09-15.json'); }

@@ -1,0 +1,263 @@
+[
+  {
+    "id": "bag", "articleId": 410015, "title": "What Is in the Bag?", "goal": "描述丢失物品的外观和里面的东西。", "scene": "travel",
+    "blocks": [
+      ["I leave a yellow bag on the bus. There is a map on the front of the bag.", "我把一个黄色的包落在了公交车上。包的正面有一幅地图。"],
+      ["Inside, there is an apple and a bottle of water. There is also an old pen.", "里面有一个苹果和一瓶水，还有一支旧钢笔。"],
+      ["I call the bus company. A woman asks for my name and gives me a number.", "我打电话给公交公司。一位女士问了我的姓名，给了我一个号码。"]
+    ],
+    "words": [
+      ["yellow", "ADJ", "黄色的", "a yellow bag", "一个黄包", 1],
+      ["map", "NOUN", "地图", "a city map", "一张城市地图", 1],
+      ["bottle", "NOUN", "瓶子", "a bottle of water", "一瓶水", 2],
+      ["pen", "NOUN", "钢笔", "an old pen", "一支旧钢笔", 2],
+      ["call", "VERB", "打电话", "call the company", "给公司打电话", 3]
+    ],
+    "grammar": {
+      "topic": "不定冠词 a 与 an", "rule": "第一次提到一个可数事物时，辅音音素前用 a，元音音素前用 an。注意紧跟冠词的读音。", "error": "old pen 要看 old 的开头读音。",
+      "examples": [
+        ["I need ___ map of this city.", "a", "an", "two"],
+        ["She has ___ old pen.", "an", "a", "two"],
+        ["There is ___ apple inside.", "an", "a", "many"]
+      ]
+    },
+    "questions": [
+      ["What is on the front of the bag?", "A map", "A bus number", "A name", "on the front of the bag 指包的正面，那里有地图。"],
+      ["What can the owner drink?", "Water", "Apple juice", "Milk", "a bottle of water 指一瓶水，苹果是水果。"],
+      ["What does the woman give the caller?", "A number", "A new bag", "A pen", "gives me a number 表示给来电者一个号码。"]
+    ],
+    "production": "选一个随身包，写出它的颜色、一个外观特征和两件内装物品。"
+  },
+  {
+    "id": "chairs", "articleId": 410016, "title": "A Place for Everyone", "goal": "核对人数并说明还需要多少座位。", "scene": "social",
+    "blocks": [
+      ["Six friends come to my house for dinner. I have four chairs and a long bench.", "六个朋友到我家吃饭。我有四把椅子和一条长凳。"],
+      ["Two people can sit on the bench. We need one more seat for me.", "长凳上能坐两个人。我自己还需要一个座位。"],
+      ["My friend brings a stool from the hall. Now we can all sit together.", "朋友从门厅搬来一个凳子。现在我们都能坐在一起了。"]
+    ],
+    "words": [
+      ["house", "NOUN", "房子", "a small house", "一所小房子", 1],
+      ["bench", "NOUN", "长凳", "a long bench", "一条长凳", 1],
+      ["seat", "NOUN", "座位", "one more seat", "再一个座位", 2],
+      ["stool", "NOUN", "无靠背凳", "a kitchen stool", "厨房用的凳子", 3],
+      ["hall", "NOUN", "门厅", "in the hall", "在门厅里", 3]
+    ],
+    "grammar": {
+      "topic": "可数名词的规则复数", "rule": "表示两个或更多时，一般在可数名词后加 s，以 ch 或 x 结尾的常见词通常加 es。", "error": "bench 的复数是 benches。",
+      "examples": [
+        ["We have four ___ for dinner.", "chairs", "chair", "chaires"],
+        ["The park has two ___.", "benches", "benchs", "bench"],
+        ["I need three ___ for the books.", "boxes", "boxs", "box"]
+      ]
+    },
+    "questions": [
+      ["How many visitors come to dinner?", "Six", "Four", "Seven", "这里问的是来访的朋友，不包括主人。"],
+      ["Who still needs a seat?", "The writer", "Two friends", "All six visitors", "for me 说明缺的是主人自己的座位。"],
+      ["Where was the stool?", "In the hall", "In the garden", "On the bench", "from the hall 说明凳子从门厅搬来。"]
+    ],
+    "production": "数一数房间里的家具，分别用一个单数名词和两个复数名词描述。"
+  },
+  {
+    "id": "call", "articleId": 410017, "title": "A Call from Home", "goal": "在通话时确认对方能否听到声音、看到画面。", "scene": "social",
+    "blocks": [
+      ["My father can see me on his phone. I can see his face, but I cannot hear him.", "父亲能在手机上看到我。我能看到他的脸，却听不见他的声音。"],
+      ["I send him a short text. He finds the sound button at the bottom of the page.", "我给他发了一条短信。他在页面底部找到了声音按钮。"],
+      ["Now I can hear his voice. He shows me our new puppy, too.", "现在我能听见他的声音了。他还让我看了家里的新小狗。"]
+    ],
+    "words": [
+      ["face", "NOUN", "脸", "a familiar face", "一张熟悉的面孔", 1],
+      ["hear", "VERB", "听见", "hear a sound", "听到一个声音", 1],
+      ["button", "NOUN", "按钮", "press a button", "按按钮", 2],
+      ["voice", "NOUN", "嗓音", "a deep voice", "低沉的嗓音", 3],
+      ["puppy", "NOUN", "小狗", "a new puppy", "一只新来的小狗", 3]
+    ],
+    "grammar": {
+      "topic": "can 后的动词形式", "rule": "表示能力时，can 或 cannot 后面直接接动词原形，主语是第三人称单数也不加 s。", "error": "can 后面不需要 to。",
+      "examples": [
+        ["My father can ___ me.", "see", "sees", "to see"],
+        ["I cannot ___ the music.", "hear", "hearing", "to hear"],
+        ["Can she ___ the button?", "find", "finds", "found"]
+      ]
+    },
+    "questions": [
+      ["What is wrong at the start?", "The writer cannot hear Dad", "Dad cannot see the writer", "The phone is broken", "but 之后才是问题，作者听不到父亲的声音。"],
+      ["Where does Dad find the button?", "At the bottom of the page", "On the wall", "At the top of the page", "at the bottom 表示在底部。"],
+      ["What animal does Dad show?", "A young dog", "A cat", "A bird", "puppy 是幼犬，和 young dog 意思相同。"]
+    ],
+    "production": "用 can 问一个问题，再用 can 和 cannot 各回答一句。"
+  },
+  {
+    "id": "tea", "articleId": 410018, "title": "A Different Drink", "goal": "询问同事的饮品偏好，并向店员转达。", "scene": "workplace",
+    "blocks": [
+      ["At the morning break I ask my colleague, ‘Do you want tea?’ She says yes.", "早上休息时，我问同事想不想喝茶。她说想喝。"],
+      ["‘Does Ben want tea, too?’ I ask. Ben wants a glass of cold milk instead.", "我问本是不是也想喝茶。本想要的却是一杯冷牛奶。"],
+      ["I order both drinks at the counter. I take hot water for myself.", "我到柜台点了这两种饮品，自己拿了热水。"]
+    ],
+    "words": [
+      ["break", "NOUN", "休息时间", "a morning break", "上午的休息时间", 1],
+      ["colleague", "NOUN", "同事", "a new colleague", "一位新同事", 1],
+      ["glass", "NOUN", "玻璃杯", "a glass of milk", "一杯牛奶", 2],
+      ["cold", "ADJ", "冷的", "cold milk", "冷牛奶", 2],
+      ["counter", "NOUN", "柜台", "at the counter", "在柜台", 3]
+    ],
+    "grammar": {
+      "topic": "用 do 或 does 提问", "rule": "对一般现在时的实义动词提问时，第三人称单数用 does，其余常见人称用 do，后面的主要动词保持原形。", "error": "Does Ben want 中的 want 不能再加 s。",
+      "examples": [
+        ["___ you want tea?", "Do", "Does", "Are"],
+        ["___ Ben drink milk?", "Does", "Do", "Is"],
+        ["Does she ___ cold water?", "like", "likes", "liking"]
+      ]
+    },
+    "questions": [
+      ["What does the colleague say yes to?", "Tea", "Coffee", "Milk", "第一个问题是要不要茶，她回答 yes。"],
+      ["What does Ben want?", "Cold milk", "Hot tea", "Hot water", "instead 引出本实际想喝的冷牛奶。"],
+      ["Who takes hot water?", "The writer", "Ben", "The colleague", "myself 说明作者给自己拿了热水。"]
+    ],
+    "production": "你负责给两个人买饮料。写一句直接询问，再写一句向他人打听偏好的问题。"
+  },
+  {
+    "id": "post", "articleId": 410019, "title": "A Box for the Post", "goal": "说明包装物品的步骤和摆放位置。", "scene": "workplace",
+    "blocks": [
+      ["I need to send a gift to a friend. I put a scarf in a box.", "我要给朋友寄一件礼物。我把一条围巾放进盒子里。"],
+      ["I put a card on the scarf. A short note is inside the card.", "我把一张卡片放在围巾上。卡片里夹着一张简短的便条。"],
+      ["The tape is under my chair. I close the box and take it to the post office.", "胶带在我的椅子下面。我封好盒子，拿到邮局去。"]
+    ],
+    "words": [
+      ["gift", "NOUN", "礼物", "send a gift", "寄礼物", 1],
+      ["scarf", "NOUN", "围巾", "a wool scarf", "一条羊毛围巾", 1],
+      ["card", "NOUN", "卡片", "a birthday card", "生日卡片", 2],
+      ["note", "NOUN", "便条", "a short note", "简短便条", 2],
+      ["tape", "NOUN", "胶带", "a roll of tape", "一卷胶带", 3]
+    ],
+    "grammar": {
+      "topic": "位置介词 in、on、under", "rule": "in 表示在内部，on 表示接触表面，under 表示在下方。", "error": "根据物品间的位置关系选词，不要只看容器的名字。",
+      "examples": [
+        ["The scarf is ___ the box.（在里面）", "in", "on", "under"],
+        ["The card is ___ the scarf.（在上面）", "on", "in", "under"],
+        ["The tape is ___ the chair.（在下面）", "under", "in", "on"]
+      ]
+    },
+    "questions": [
+      ["What goes into the box first?", "A scarf", "A card", "A chair", "先放围巾，第二段才放卡片。"],
+      ["Where is the note?", "Inside the card", "Under the chair", "On the door", "inside the card 明确说明便条在卡片里。"],
+      ["Where does the writer take the box?", "To the post office", "To the gift shop", "To the park", "take it to the post office，it 指盒子。"]
+    ],
+    "production": "选三件身边的物品，分别用 in、on、under 向搭档说明位置。"
+  },
+  {
+    "id": "desk", "articleId": 410020, "title": "A Desk by the Door", "goal": "说明个人需求和不喜欢的办公环境。", "scene": "workplace",
+    "blocks": [
+      ["I have a desk by the door. I do not like the noise in the morning.", "我的办公桌在门边。我不喜欢早上的嘈杂声。"],
+      ["My partner does not use her desk on Fridays. She works at home that day.", "搭档星期五不用她的办公桌。那天她在家办公。"],
+      ["With her help, I move my laptop to her desk on Fridays. It is a good place to write.", "在她的帮助下，每逢星期五我就把笔记本电脑搬到她的桌上。那里很适合写作。"]
+    ],
+    "words": [
+      ["desk", "NOUN", "办公桌", "a writing desk", "一张写字台", 1],
+      ["noise", "NOUN", "噪声", "street noise", "街头噪声", 1],
+      ["partner", "NOUN", "搭档", "a work partner", "工作搭档", 2],
+      ["move", "VERB", "移动", "move a chair", "搬动椅子", 3],
+      ["laptop", "NOUN", "笔记本电脑", "a new laptop", "一台新笔记本电脑", 3]
+    ],
+    "grammar": {
+      "topic": "用 do not 和 does not 否定", "rule": "一般现在时否定实义动词时，第三人称单数用 does not，其余常见人称用 do not，后接动词原形。", "error": "不要在 does not 之后重复使用第三人称单数词尾。",
+      "examples": [
+        ["I ___ like noise.", "do not", "does not", "am not"],
+        ["She ___ use this desk on Fridays.", "does not", "do not", "is not"],
+        ["My partner does not ___ here today.", "work", "works", "working"]
+      ]
+    },
+    "questions": [
+      ["What bothers the writer?", "Morning noise", "A small laptop", "A broken door", "do not like the noise 指作者不喜欢早上的噪声。"],
+      ["When does the partner work from home?", "On Fridays", "On Tuesdays", "Every morning", "that day 指代前句中的星期五。"],
+      ["What does the writer move?", "A laptop", "The door", "The desk", "move 后的 laptop 是被移动的物品。"]
+    ],
+    "production": "用两个否定句解释你和同事各自不喜欢的办公条件，再给一个建议。"
+  },
+  {
+    "id": "coat", "articleId": 410021, "title": "Which Coat Is Mine?", "goal": "区分身边和远处的衣物。", "scene": "travel",
+    "blocks": [
+      ["After dinner I look for my coat. This black coat in my hand is too small.", "晚饭后我找自己的外套。手上这件黑外套太小了。"],
+      ["A waiter points to a brown coat across the room. That coat has a red star on it.", "一名服务员指向房间另一头的棕色外套。那件外套上有一颗红星。"],
+      ["My coat has a red star, too. I check the name inside and take the brown one.", "我的外套也有一颗红星。我核对里面的名字后，拿走了棕色的那件。"]
+    ],
+    "words": [
+      ["coat", "NOUN", "外套", "a winter coat", "一件冬季外套", 1],
+      ["hand", "NOUN", "手", "in my hand", "在我手中", 1],
+      ["waiter", "NOUN", "服务员", "ask the waiter", "询问服务员", 2],
+      ["star", "NOUN", "星形图案", "a red star", "一颗红星", 2],
+      ["check", "VERB", "核对", "check the name", "核对姓名", 3]
+    ],
+    "grammar": {
+      "topic": "this、that 和它们的复数", "rule": "近处单数用 this，复数用 these。远处单数用 that，复数用 those。", "error": "先区分远近，再检查后面名词的单复数。",
+      "examples": [
+        ["___ coat here in my hand is small.（近处）", "This", "These", "Those"],
+        ["___ bags here beside me are blue.（近处）", "These", "That", "This"],
+        ["___ coats over there are brown.（远处）", "Those", "That", "This"]
+      ]
+    },
+    "questions": [
+      ["What is wrong with the black coat?", "It is too small", "It is too big", "It is wet", "第一段最后一句说黑外套太小。"],
+      ["Where is the brown coat?", "Across the room", "In the writer’s hand", "Outside the door", "across the room 表示在房间另一头。"],
+      ["What does the writer check before leaving?", "The name inside", "The price", "The time", "最后一句说拿走之前核对了内侧的名字。"]
+    ],
+    "production": "写两句失物招领对话，用指示词说明近处的单件衣服和远处的多件物品。"
+  },
+  {
+    "id": "bike", "articleId": 410022, "title": "The Bike Lesson", "goal": "用简短指令引导朋友完成一件事。", "scene": "social",
+    "blocks": [
+      ["My friend wants to ride a bike. We go to an empty square early in the morning.", "朋友想骑自行车。我们一大早来到一座空广场。"],
+      ["‘Put on your helmet first,’ I say. ‘Keep your feet near the ground.’", "我说：“先戴上头盔。双脚靠近地面。”"],
+      ["She makes a slow turn and stops. ‘Let’s try again,’ she says with a smile.", "她慢慢地拐了一个弯，停了下来。“我们再试一次吧。”她笑着说。"]
+    ],
+    "words": [
+      ["ride", "VERB", "骑", "ride a bike", "骑自行车", 1],
+      ["square", "NOUN", "广场", "a town square", "镇上的广场", 1],
+      ["helmet", "NOUN", "头盔", "a bike helmet", "骑行头盔", 2],
+      ["ground", "NOUN", "地面", "near the ground", "靠近地面", 2],
+      ["turn", "NOUN", "转弯", "make a turn", "拐个弯", 3]
+    ],
+    "grammar": {
+      "topic": "祈使句和 let’s", "rule": "直接给出指令时用动词原形开头，否定时用 Don’t 加原形。提出一起做某事可用 Let’s 加原形。", "error": "指令句和 Let’s 后都不使用带 to 的不定式。",
+      "examples": [
+        ["___ on your helmet first.", "Put", "Puts", "Putting"],
+        ["Don’t ___ too fast.", "ride", "rides", "riding"],
+        ["Let’s ___ that turn again.", "try", "tries", "to try"]
+      ]
+    },
+    "questions": [
+      ["Where do the friends practice?", "In a square", "At home", "In a shop", "第一段说两人到了空广场。"],
+      ["What is the first instruction?", "Put on a helmet", "Make a turn", "Go faster", "first 标明先戴头盔。"],
+      ["What does the friend want to do next?", "Try again", "Go home", "Buy a bike", "Let’s try again 表示她想再试一次。"]
+    ],
+    "production": "写三步日常操作指南，含一个指令、一个禁止动作和一个邀请。"
+  },
+  {
+    "id": "radio", "articleId": 410023, "title": "Five Minutes on Air", "goal": "用问题词获取节目的时间、地点与人物信息。", "scene": "presentation",
+    "blocks": [
+      ["My cousin has a short radio show. It starts at five every Friday and lasts five minutes.", "我的表姐有一档短广播节目。每周五五点开始，持续五分钟。"],
+      ["She visits a different store each week. Today she talks to the owner of a flower shop.", "她每周走访一家不同的店。今天她和一家花店的店主交谈。"],
+      ["She asks where the flowers come from. The answer is a farm near the city.", "她问这些花来自哪里。答案是城市附近的一座农场。"]
+    ],
+    "words": [
+      ["cousin", "NOUN", "堂表兄弟姐妹", "my older cousin", "我年长的堂表亲", 1],
+      ["show", "NOUN", "节目", "a radio show", "一档广播节目", 1],
+      ["store", "NOUN", "商店", "a local store", "当地一家商店", 2],
+      ["owner", "NOUN", "店主", "a shop owner", "一位店主", 2],
+      ["farm", "NOUN", "农场", "a flower farm", "一座花卉农场", 3]
+    ],
+    "grammar": {
+      "topic": "用 who、where、when 获取信息", "rule": "who 提问人物，where 提问地点，when 提问时间。可以根据答句确定提问的对象。", "error": "不要把节目时长和开始时间混为一谈。",
+      "examples": [
+        ["___ hosts the show? My cousin.", "Who", "Where", "When"],
+        ["___ do the flowers come from? A farm.", "Where", "When", "Who"],
+        ["___ does the show start? At five.", "When", "Where", "Who"]
+      ]
+    },
+    "questions": [
+      ["How long is the show?", "Five minutes", "Five hours", "One hour", "lasts five minutes 是节目时长，at five 是开始时刻。"],
+      ["Who is interviewed today?", "A flower shop owner", "A farmer", "A bus driver", "today 后面提到今天的采访对象是花店店主。"],
+      ["Where do the flowers grow?", "On a nearby farm", "On a roof", "Inside the radio station", "最后一句给出了花的来源。"]
+    ],
+    "production": "为一次短采访准备三个问题，分别了解人物、地点和时间。"
+  }
+]

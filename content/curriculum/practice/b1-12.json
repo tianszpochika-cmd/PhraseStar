@@ -1,0 +1,359 @@
+[
+  {
+    "number": 34,
+    "title": "A Cup on the Windowsill",
+    "goal": "根据各个观察时间，推断谁在屋里留下了杯子。",
+    "blocks": [
+      [
+        "On my way out this morning I noticed a paper cup on the windowsill of our shared studio. I had cleaned the place at nine the night before, and the windowsill had been empty then. We don't normally allow drinks near the drawings.",
+        "今天早晨出门时，我注意到共用工作室的窗台上有个纸杯。前一晚九点我打扫过工作室，那时窗台还是空的。平时我们不允许把饮料放在画稿旁。"
+      ],
+      [
+        "I sent a photo to our group. Eli said he had been working at home since dinner, and Pat was out of town. Our new member Sue had a key but hadn't seen the message yet.",
+        "我给群里发了张照片。伊莱说晚饭后一直在家工作，帕特出了城。新成员苏有钥匙，但还没看见消息。"
+      ],
+      [
+        "Before Sue replied, I noticed the cup had tiny holes in the bottom. Inside were seeds and dry soil. Our cleaner sometimes leaves plants by the window. I decided to ask her about it first.",
+        "苏回复之前，我注意到纸杯底部有几个小孔。里面装着种子和干土。保洁员有时会把植物放在窗边，我决定先问问她。"
+      ]
+    ],
+    "reading": [
+      [
+        "When was the windowsill definitely empty?",
+        "At nine the previous evening",
+        "When the writer left in the morning",
+        "After Sue answered the message",
+        "前一晚九点打扫时窗台上还没有杯子。"
+      ],
+      [
+        "Which member was away from town?",
+        "Pat",
+        "Sue",
+        "Eli",
+        "第二段明确说 Pat was out of town。"
+      ],
+      [
+        "Which discovery suggested a use for the cup other than drinking?",
+        "Seeds and soil inside it",
+        "A name written on the side",
+        "Tea at the bottom",
+        "杯里的种子和土，再加上底部的小孔，说明杯子可能用来种植物。"
+      ]
+    ],
+    "grammar": [
+      "过去完成进行时说明过去某时之前持续的活动",
+      "had been 加动词的 -ing 形式，用来强调过去一个时间点之前已经持续一段时间的活动。常用它解释当时看到的结果。",
+      "I had been worked 混用了主动进行和被动形式。说自己此前一直工作用 I had been working。",
+      [
+        "动作在过去一件事之前已持续一段时间，注意 had been 后接 -ing。",
+        [
+          "By the time we found a seat, we'd been ___ for almost an hour.",
+          "standing",
+          "stood",
+          "stand"
+        ],
+        [
+          "When the teacher arrived, the class had ___ practicing for twenty minutes.",
+          "been",
+          "being",
+          "be"
+        ],
+        [
+          "How long had they been ___ before the rain started?",
+          "hiking",
+          "hike",
+          "hiked"
+        ]
+      ],
+      [
+        "上下文中的过去结果可以提示此前持续的活动。",
+        [
+          "Max was covered in flour. He ___ bread all morning before I arrived.",
+          "had been making",
+          "will be making",
+          "is making"
+        ],
+        [
+          "“She was out of breath because she'd been running.” Which happened earlier?",
+          "The running",
+          "The decision to buy shoes",
+          "A future race"
+        ],
+        [
+          "Which sentence explains why the ground was wet at dawn?",
+          "It had been raining all night.",
+          "It will rain this evening.",
+          "It has just started to rain now."
+        ]
+      ],
+      [
+        "对比持续过程与截至过去某时已经完成的数量。",
+        [
+          "By Friday we'd delivered all fifty parcels. What receives the most attention?",
+          "The completed number of deliveries",
+          "A delivery still in progress",
+          "A promise for next Friday"
+        ],
+        [
+          "“We’d been painting the room for an hour when you called.” Does this say we had finished it?",
+          "No, it describes the activity leading up to the call.",
+          "Yes, the work was complete.",
+          "Yes, the paint was dry."
+        ],
+        [
+          "Which question asks about the length of an activity before the bus arrived?",
+          "How long had you been waiting?",
+          "What time will the bus arrive?",
+          "How many buses did you count?"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "When the lights came back on, we had been ___ in the dark for ten minutes.",
+      "sitting",
+      "sat",
+      "sit",
+      "过去完成进行时由 had been 和动词的 -ing 形式构成。",
+      "The ten-minute activity leads up to a past event, so use had been sitting."
+    ]
+  },
+  {
+    "number": 35,
+    "title": "The Market Stall That Moved",
+    "goal": "根据说明判断每种摊位会搬到哪里，以及顾客该如何取货。",
+    "blocks": [
+      [
+        "Every December our market moves indoors for four weeks. The fruit sellers get the space nearest the loading door because their boxes are heavy. People who make jewelry usually sell their work upstairs, where the natural light is better.",
+        "每年十二月，集市都会搬到室内四周。水果商的箱子重，所以他们的摊位靠近卸货门。首饰制作者通常在楼上售卖作品，那里自然光更好。"
+      ],
+      [
+        "This year a broken lift has changed the plan. The jewelry stalls will be next to the bakery on the ground floor. Anyone who has already ordered a ring can collect it from a small desk opposite the stairs.",
+        "今年电梯故障，安排因此有所改变。首饰摊将设在一楼面包店旁边。已经订了戒指的顾客可以到楼梯对面的小桌旁取货。"
+      ],
+      [
+        "I sell cards at the market. I was offered a space upstairs but chose to share the desk by the stairs. Customers waiting for their orders often buy a card, especially if the ring is a gift.",
+        "我在集市卖贺卡。主办方提供了楼上的位置，我却选择与楼梯旁的取货点共用桌子。等着取货的顾客常买贺卡，特别是戒指用来送人的时候。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why do fruit sellers usually work by the loading door?",
+        "They carry heavy boxes.",
+        "They need the brightest light.",
+        "They bake bread on site.",
+        "首段给出的原因是水果箱重，卸货门附近搬运方便。"
+      ],
+      [
+        "Where can customers pick up rings they ordered in advance?",
+        "At the desk opposite the stairs",
+        "At the bakery counter",
+        "Upstairs by the lift",
+        "第二段区分了首饰摊和预订单取货点。"
+      ],
+      [
+        "How does the shared desk help the card seller?",
+        "People collecting rings may also want cards.",
+        "It is the only desk with natural light.",
+        "It costs less than any other space.",
+        "取礼物的顾客常顺便买张贺卡。"
+      ]
+    ],
+    "grammar": [
+      "anyone who、those who 与动词的数",
+      "anyone who 表示任何符合条件的人，常配单数动词。those who 指那一类人，后面通常配复数动词。",
+      "Anyone who wants to join 中 wants 要加 s。若改为 Those who want，动词改用复数形式。",
+      [
+        "anyone 本身是单数，不受后面名词数量影响。",
+        [
+          "Anyone who ___ a ticket can enter.",
+          "has",
+          "have",
+          "having"
+        ],
+        [
+          "Anyone who works on Sundays ___ an extra day off.",
+          "gets",
+          "get",
+          "getting"
+        ],
+        [
+          "Which sentence invites every interested person?",
+          "Anyone who is interested can join.",
+          "Only my two friends can join.",
+          "Anyone who joins has to invite a friend."
+        ]
+      ],
+      [
+        "those who 表示一群人，动词形式相当于 they 后面的形式。",
+        [
+          "Those who ___ nearby usually walk here.",
+          "live",
+          "lives",
+          "living"
+        ],
+        [
+          "Those who ordered books ___ asked to wait by the entrance.",
+          "were",
+          "was",
+          "is"
+        ],
+        [
+          "Which expression means “people who travel regularly”?",
+          "those who travel regularly",
+          "those who travels regularly",
+          "those travel who regularly"
+        ]
+      ],
+      [
+        "替换 anyone who 与 those who 时，要检查两个分句中的动词。",
+        [
+          "Change the opening to “Those who” in “Anyone who needs directions is welcome to ask.”",
+          "Those who need directions are welcome to ask.",
+          "Those who needs directions are welcome to ask.",
+          "Those who need directions is welcome to ask."
+        ],
+        [
+          "Which verb fits both gaps? “Anyone who ___ late ___ expected to call.”",
+          "is",
+          "are",
+          "being"
+        ],
+        [
+          "People with a receipt can collect a refund. Which sentence agrees?",
+          "Anyone who has a receipt can get a refund.",
+          "Those who have no receipt get a refund instead.",
+          "Anyone who asks must buy another item."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“Those who placed an order before May can collect it today. All later orders will be ready on Friday.” Who can collect an order today?",
+      "A customer who ordered in April",
+      "A customer who ordered in June",
+      "Someone placing an order now",
+      "四月在五月之前，符合今日取货的条件。",
+      "An April order was placed before May."
+    ]
+  },
+  {
+    "number": 36,
+    "title": "One Day Without a Phone",
+    "goal": "用日记中的具体例子判断作者怎样安排一日出行。",
+    "blocks": [
+      [
+        "My friend challenged me to spend a day in the city without using a phone. The evening before, I wrote the name of our meeting place on a card and checked which streets I needed to follow. I left the phone at home.",
+        "朋友向我发起挑战，让我在城里不用手机过一天。前一天晚上，我把见面地点写在卡片上，查好该走哪些街道，然后把手机留在家里。"
+      ],
+      [
+        "I reached the restaurant early, only to find it closed for repairs. Luckily, my friend and I had agreed on a second meeting place, the clock outside the station. I got there by asking a passing cyclist for directions.",
+        "我提前到了餐厅，却发现它正停业维修。幸好我们事先约了一个备用见面点，就是车站外的大钟。我向一位路过的骑车人问路，找到了那里。"
+      ],
+      [
+        "The hardest part came later. I wanted to take a photo of the sunset. Instead, I borrowed a pencil and drew a few lines on the back of my card. I still have that little picture.",
+        "最困难的时刻在后来。我想拍下日落，只好借了支铅笔，在卡片背面画了几笔。那张小画我至今还留着。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the writer do before the day began?",
+        "Wrote down the planned meeting place",
+        "Borrowed a phone from a friend",
+        "Drew a picture of the station",
+        "第一段说作者提前在卡片上写下了会面地点。"
+      ],
+      [
+        "Why did the writer go to the station clock?",
+        "It was an agreed alternative to the closed restaurant.",
+        "The cyclist had left a bicycle there.",
+        "A train was about to leave.",
+        "餐馆因维修关闭，大钟旁是提前约好的备用地点。"
+      ],
+      [
+        "How did the writer keep a memory of the sunset?",
+        "By making a small drawing",
+        "By taking a photo with a borrowed phone",
+        "By buying a postcard of the city",
+        "作者在卡片背面画了几笔并保留至今。"
+      ]
+    ],
+    "grammar": [
+      "by doing 和 with a tool 表示方法与工具",
+      "by 加动名词说明做事的方法。with 加名词常用来指出实际工具。也可用 without 加动名词说明没做另一动作。",
+      "说用剪刀打开包装可说 open it with scissors。说通过剪断细绳打开可说 open it by cutting the string。",
+      [
+        "by 后接动名词，说明实现某个结果的方式。",
+        [
+          "I found the station by ___ a cyclist.",
+          "asking",
+          "ask",
+          "to ask"
+        ],
+        [
+          "We saved money ___ sharing a room.",
+          "by",
+          "to",
+          "with a"
+        ],
+        [
+          "How did Nina learn the song if she learned it by listening to the radio?",
+          "She heard it on the radio.",
+          "She read the music in a book.",
+          "She took a singing test."
+        ]
+      ],
+      [
+        "with 后接具体工具。注意工具和动作在语法上的差别。",
+        [
+          "I marked the route ___ a red pencil.（用红色铅笔标出路线）",
+          "with",
+          "by drawing",
+          "to"
+        ],
+        [
+          "Which phrase names a tool used for the repair?",
+          "with a small hammer",
+          "by tapping gently",
+          "before closing time"
+        ],
+        [
+          "The desk is dusty. Please wipe it ___ this cloth.",
+          "with",
+          "into",
+          "by wiping"
+        ]
+      ],
+      [
+        "without 后面用动名词，说明伴随动作没有发生。",
+        [
+          "We crossed the city without ___ a taxi.",
+          "taking",
+          "take",
+          "took"
+        ],
+        [
+          "“Jo left without saying goodbye.” Which action did not happen?",
+          "Saying goodbye",
+          "Leaving the place",
+          "Being at the place"
+        ],
+        [
+          "Which sentence means no one helped the speaker finish?",
+          "I finished without getting any help.",
+          "I finished by asking two friends.",
+          "I finished with help from Jo."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "Road workers are making repairs to the bridge. What are they doing?",
+      "Fixing damaged parts",
+      "Counting the people who cross",
+      "Drawing a map of the river",
+      "make repairs 表示修复损坏的部分。",
+      "A repair fixes something that is damaged."
+    ]
+  }
+]

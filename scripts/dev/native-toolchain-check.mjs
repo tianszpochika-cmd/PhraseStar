@@ -25,7 +25,10 @@ if (requested !== 'android') {
   }
 }
 if (requested !== 'ios') {
-  const sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT ?? path.join(os.homedir(), 'Library/Android/sdk');
+  const platformSdk = process.platform === 'win32'
+    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(),'AppData','Local'),'Android','Sdk')
+    : path.join(os.homedir(),process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk');
+  const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || platformSdk;
   const suffix = process.platform === 'win32' ? '.exe' : '';
   probe('Android platform tools', path.join(sdk, `platform-tools/adb${suffix}`), ['version']);
   probe('Android emulator', path.join(sdk, `emulator/emulator${suffix}`), ['-version']);

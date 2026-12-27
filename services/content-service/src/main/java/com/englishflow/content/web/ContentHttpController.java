@@ -56,15 +56,17 @@ public final class ContentHttpController {
     }
 
     @GetMapping("/api/v1/public/content/catalog")
-    public Envelope<Map<String, Object>> publicCatalog(
+    public Map<String,Object> publicCatalog(
             @RequestParam(required = false) String contentType,
             @RequestParam(required = false) String targetLevel,
             @RequestParam(required = false) String contentLocale,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer pageSize,
             @RequestHeader HttpHeaders headers) {
         List<ContentReadService.CatalogEntry> projections = reads.catalogEntries(
                 ContentAudience.PUBLIC, ContentChannel.PUBLIC, null,
                 contentLocale, targetLevel, contentType);
-        return envelope(catalogData(projections), headers, false);
+        return catalogData(projections, "public",contentType,targetLevel,contentLocale,cursor,pageSize,headers);
     }
 
     @GetMapping("/api/v1/public/content/{contentCode}")
@@ -104,7 +106,9 @@ public final class ContentHttpController {
         data.put("generatedAt", generatedAt);
         data.put("projectionVersion", projectionVersion);
         data.put("contentEpoch", contentEpoch);
-        data.put("courses", entries.stream().map(ContentHttpController::card).toList());
+        // The site projection is a bounded showcase. The catalog endpoint
+        // independently exposes the entire collection through its cursor.
+        data.put("courses", entries.stream().limit(100).map(ContentHttpController::card).toList());
         // Pricing remains commerce-owned and is read from the canonical public
         // commerce endpoint by the official-site aggregation boundary. These
         // three platform facets are durable local read projections, never
@@ -121,10 +125,12 @@ public final class ContentHttpController {
     }
 
     @GetMapping("/api/v1/content/learner/catalog")
-    public Envelope<Map<String, Object>> learnerCatalog(
+    public Map<String,Object> learnerCatalog(
             @RequestParam(required = false) String contentType,
             @RequestParam(required = false) String targetLevel,
             @RequestParam(required = false) String contentLocale,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer pageSize,
             Authentication authentication,
             @RequestHeader HttpHeaders headers) {
         ContentHttpPrincipals.requireLearnerRead(authentication);
@@ -132,7 +138,7 @@ public final class ContentHttpController {
         List<ContentReadService.CatalogEntry> projections = reads.catalogEntries(
                 ContentAudience.LEARNER, ContentChannel.LEARNER, actor,
                 contentLocale, targetLevel, contentType);
-        return envelope(catalogData(projections), headers, false);
+        return catalogData(projections,"learner:"+actor.tenantId(),contentType,targetLevel,contentLocale,cursor,pageSize,headers);
     }
 
     /**
@@ -203,32 +209,33 @@ public final class ContentHttpController {
                 contentCode, ContentAudience.LEARNER, ContentChannel.LEARNER,
                 versionPin == null ? null : ContentVersionId.of(versionPin),
                 versionPin != null, actor);
+        return envelope(learnerProjection(read), headers, false);
+    }
+
+    static Map<String,Object> learnerProjection(ContentReadService.ReadResult read) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("content", publicProjection(read));
         data.put("learnerAccess", Map.of(
                 "available", true,
                 "offlineAllowed", false,
                 "reasonCode", "ALLOWED"));
-        data.put("contentEpoch", 1L);
-        return envelope(data, headers, false);
+        data.put("contentEpoch", Math.max(1L, read.contentEpoch()));
+        return data;
     }
 
-    private Map<String, Object> catalogData(List<ContentReadService.CatalogEntry> projections) {
-        long epoch = projections.stream().mapToLong(ContentReadService.CatalogEntry::contentEpoch).max().orElse(1L);
-        long revision = projections.stream().mapToLong(ContentReadService.CatalogEntry::projectionVersion).max().orElse(1L);
+    private Map<String, Object> catalogData(List<ContentReadService.CatalogEntry> projections, String audience,
+            String type,String level,String locale,String cursor,Integer pageSize,HttpHeaders headers) {
         List<Map<String, Object>> items = new ArrayList<>();
         projections.stream().map(ContentHttpController::card).forEach(items::add);
         for (Map<String, Object> extra : releaseStudio.catalogCards()) {
+            if (!ContentCatalogPage.matches(extra,type,level,locale)) continue;
             boolean known = items.stream().anyMatch(item -> extra.get("contentCode").equals(item.get("contentCode")));
             if (!known) {
                 items.add(extra);
             }
         }
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("items", items);
-        data.put("contentEpoch", Math.max(1L, epoch));
-        data.put("projectionVersion", Math.max(1L, revision));
-        return data;
+        items.sort(java.util.Comparator.comparing(item->(String)item.get("contentCode")));
+        return ContentCatalogPage.of(items,audience,type,level,locale,cursor,pageSize,headers);
     }
 
     private static Map<String, Object> card(ContentReadService.CatalogEntry entry) {
@@ -521,7 +528,7 @@ public final class ContentHttpController {
         return result;
     }
 
-    private static List<Map<String, Object>> items(PublicContentProjection projection) {
+    static List<Map<String, Object>> items(PublicContentProjection projection) {
         Object raw = projection.fields().get("items");
         List<Map<String, Object>> result = new ArrayList<>();
         if (raw instanceof List<?> values) {

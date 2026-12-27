@@ -1,0 +1,702 @@
+[
+  {
+    "number": 11,
+    "title": "Salt on the Windows",
+    "goal": "区分指向单个名词的补充说明和评价整件事的从句，判断实验究竟验证了什么。",
+    "blocks": [
+      [
+        "For the first month after we took over the seaside laundromat, the window was my least successful advertisement. Each morning I hung a spotless white sheet behind the glass, and each afternoon a faint tide of gray crept up its lower edge. Our customers, whose shirts invariably came back immaculate, were too polite to mention the discrepancy. My partner wanted to replace the sheet with a photograph.",
+        "接手海滨自助洗衣店后的头一个月，橱窗是我做得最失败的广告。每天早晨我都在玻璃后挂起一条洁白的床单，每天下午下沿都会渐渐泛起一层浅灰。顾客们的衬衫洗出来总是干干净净，他们出于礼貌没有提这反差。合伙人想用照片代替床单。"
+      ],
+      [
+        "Instead we turned the sheet upside down at noon. By closing time the new lower edge looked just as gray as its predecessor, which struck me as a triumph of consistency and very little else. A second sheet hung against the wall at the back of the shop remained perfectly white.",
+        "我们改成正午把床单上下颠倒。打烊时换到下方的那一端也和先前的下沿一样灰了。我觉得这顶多说明我们的表现一如既往地稳定。挂在店后墙上的另一条床单依然雪白。"
+      ],
+      [
+        "The window cleaner solved the puzzle. Salt on the outside of the glass was casting a shadow on the cloth. He demonstrated this by wiping a circle in the deposit. The white disc that appeared on the sheet was exactly the size of his hand. We paid him to clean the windows twice as often.",
+        "擦窗工解开了谜团。玻璃外面的盐渍在布上投下了阴影。他把盐渍擦掉一圈来演示，床单上显出的白色圆斑恰好有他手掌那么大。我们付钱请他把擦窗频率提高了一倍。"
+      ]
+    ],
+    "reading": [
+      [
+        "What change did the partner initially favor?",
+        "Using a picture in the window",
+        "Changing the detergent",
+        "Closing the laundromat earlier",
+        "第一段末说用照片替下床单。"
+      ],
+      [
+        "What happened to the comparison sheet?",
+        "It retained its whiteness.",
+        "Its lower edge appeared gray.",
+        "Only the middle turned gray.",
+        "后墙的床单没有变色。"
+      ],
+      [
+        "How was a bright circle produced?",
+        "By clearing part of the glass",
+        "By cutting a hole in the cloth",
+        "By moving the sheet outdoors",
+        "擦掉一圈盐渍，布上就有了亮斑。"
+      ],
+      [
+        "What made the display particularly embarrassing?",
+        "Its appearance contradicted the actual standard of the work.",
+        "Customers had complained that their shirts were gray.",
+        "The photograph advertised a different business.",
+        "服务质量好，展示效果却给人相反的印象。"
+      ],
+      [
+        "What does the remark about consistency convey?",
+        "A joke about an outcome of little practical value",
+        "A preference for matching gray borders",
+        "A claim that the laundry process had improved",
+        "作者把调换位置后下沿仍显灰色戏称为表现稳定，实际问题依旧。"
+      ],
+      [
+        "What is the strongest implication of the demonstration?",
+        "The apparent discoloration could change without treating the fabric.",
+        "Every sheet required salt to become white.",
+        "The cleaner had identified a defect in the washing machine.",
+        "只清理玻璃就改变了床单的视觉效果。"
+      ]
+    ],
+    "grammar": [
+      "非限定性 which 从句评价前面整件事",
+      "逗号后的 which 可以概括前面整个分句的内容，表示结果或评价。指整件事时往往可改成 and this 加单数谓语。",
+      "不要只按最近名词判断先行内容。检查 which 从句所说的结果由什么引起。",
+      [
+        "补充说明前面发生的整件事时用 which，正式写作中不能用 that 替代。",
+        [
+          "The lifts stopped simultaneously, ___ delayed our departure.",
+          "which",
+          "that",
+          "what"
+        ],
+        [
+          "Both doors opened at once, which startled the guard. What startled the guard?",
+          "The simultaneous opening",
+          "The guard's own name",
+          "The word once"
+        ],
+        [
+          "Which sentence comments on the event as a whole?",
+          "The lights failed, which was unfortunate.",
+          "The lights which failed were old.",
+          "The failed lights were replaced."
+        ]
+      ],
+      [
+        "整件事作意义上的主语时通常使用单数谓语。用 this 验证指代范围。",
+        [
+          "Three trains were canceled, which ___ a record for one morning.（视为一项纪录）",
+          "was",
+          "were",
+          "have been"
+        ],
+        [
+          "“We lost two days, which cost us dearly.” What can replace the comma and which?",
+          "and this",
+          "despite these",
+          "or whose"
+        ],
+        [
+          "Both teams qualified, which pleased the organizers. Which paraphrase fits?",
+          "The organizers welcomed the fact that both qualified.",
+          "Only the organizers qualified.",
+          "The teams disliked qualifying."
+        ]
+      ],
+      [
+        "关系从句也可能修饰单个事物。结合谓语搭配判断，避免机械套用。",
+        [
+          "We replaced the bulbs, which were cracked. What was cracked?",
+          "The bulbs",
+          "The act of replacing them",
+          "The schedule"
+        ],
+        [
+          "The runners arrived together, which nobody had predicted. What prediction was missing?",
+          "Their simultaneous arrival",
+          "The runners' names",
+          "The existence of a finish line"
+        ],
+        [
+          "Choose the version explicitly identifying the whole event as surprising.",
+          "They left early, and this surprised us.",
+          "They left the early train behind.",
+          "The surprised travelers left."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The audience remained silent for a full minute, ___ was unprecedented in that hall.",
+      "which",
+      "that",
+      "what",
+      "空格后的从句评价的是全场沉默一分钟这一事实。",
+      "The relative clause comments on the whole event described before the comma."
+    ]
+  },
+  {
+    "number": 12,
+    "title": "A Prediction in the Past Tense",
+    "goal": "借一份赛前预测和赛后更正辨认叙述视角，区分预料之中与事后得知。",
+    "blocks": [
+      [
+        "As everyone at the rowing club had predicted, the crew from the smallest village won the race. This sentence opened my report in the Monday paper. On Tuesday I received an envelope containing a dozen slips of paper, each bearing the name of a different village and, in the corner, the initials of a member of the club. I had filled in one of the slips myself.",
+        "正如划船俱乐部所有人事先预料的那样，最小村庄的船队赢得了比赛。我给星期一报纸写的报道以这句话开头。星期二，我收到一个信封，里面有十二张纸条，各写着一个不同的村名，角落里还有一名俱乐部会员姓名的首字母。我自己也填过一张。"
+      ],
+      [
+        "The slips came from a competition organized over lunch before the race. A bottle of cider had been promised for the correct forecast. There had been just one winner. I remembered her delight at collecting the bottle and my own relief that the photographer had arrived in time to capture the moment.",
+        "纸条来自比赛前午餐时举行的一场竞猜。猜中的人能得到一瓶苹果酒。只有一个人猜对了。我记得她领奖时很高兴，也记得摄影师及时赶到拍下那一刻让我松了一口气。"
+      ],
+      [
+        "The editor suggested a correction. ‘As one member of the club had predicted’ would do, he said. But the photograph below my report showed the winner holding the bottle and, beside her, a man clapping enthusiastically. One could just make out the name of a losing village on the slip in his hand. The man was me.",
+        "编辑建议更正。他说，改为“正如俱乐部一名会员所预测的”即可。可是报道下的照片里，获胜者拿着酒瓶，旁边一名男子热烈鼓掌，手中纸条上依稀能辨出一个落败村庄的名字。那人就是我。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the writer receive on Tuesday?",
+        "Twelve slips naming different villages",
+        "A second copy of Monday's newspaper",
+        "A bottle from the editor",
+        "第二句后描述了信封内容，各纸条上有不同的村名。"
+      ],
+      [
+        "When was the forecasting contest held?",
+        "At lunch before the race",
+        "After the photographer arrived at the finish",
+        "During Tuesday's editorial meeting",
+        "竞猜发生在赛前午餐时。"
+      ],
+      [
+        "What wording did the editor recommend changing?",
+        "The number of members credited with the forecast",
+        "The identity of the winning crew",
+        "The date of the race",
+        "把所有人改为一名会员，缩小了说法的范围。"
+      ],
+      [
+        "Why is the opening claim immediately suspect?",
+        "The slips record a variety of predictions.",
+        "The smallest village had entered no crew.",
+        "Nobody at the club had submitted a prediction.",
+        "各纸条写着不同村名，和全员一致预测不符。"
+      ],
+      [
+        "What makes the writer's relief about the photographer ironic?",
+        "The image would help expose the reporter's own error.",
+        "The photographer had promised to supply the prize.",
+        "The race could not proceed without a photograph.",
+        "当时庆幸拍下领奖场景，照片后来反而成为反证。"
+      ],
+      [
+        "What does the final identification add?",
+        "The writer supplied personal evidence against the sweeping claim.",
+        "The editor had personally chosen the wrong crew.",
+        "The man in the image won the cider.",
+        "作者自己拿着写有落败村名的竞猜条，更凸显报道的失实。"
+      ]
+    ],
+    "grammar": [
+      "评注性 as 从句说明预期和已知背景",
+      "As was expected、as we later discovered 等可评注整个陈述，既可置于句首，也可插入或置尾。选择时看评注的语义和时间。",
+      "句首评注不能直接套用句尾 which。as 后面也可有明确主语，如 as the report notes。",
+      [
+        "as 在评注从句中可以充当宾语或主语，切勿再重复同一宾语。",
+        [
+          "___ we had feared, the ferry was full.",
+          "As",
+          "Which",
+          "What it"
+        ],
+        [
+          "As the minutes ___, the vote was unanimous.",
+          "show",
+          "show it",
+          "showing"
+        ],
+        [
+          "As ___ predicted, demand fell in January.（一般过去时被动）",
+          "was",
+          "did",
+          "has"
+        ]
+      ],
+      [
+        "表达事先预测与事后发现时，用动词及时间标记区分信息来源。",
+        [
+          "As we later discovered, the watch was slow. When did the discovery occur?",
+          "After the situation being described",
+          "Before the watch was made",
+          "At no identifiable point relative to events"
+        ],
+        [
+          "As we had anticipated, three places remained empty. Which came first?",
+          "The expectation",
+          "The observation of empty places",
+          "The sentence leaves the order reversed"
+        ],
+        [
+          "Which phrase signals information documented by someone else?",
+          "as the register records",
+          "as I secretly hoped",
+          "as we privately suspected"
+        ]
+      ],
+      [
+        "评注可移位，移位后保留信息范围与陈述内容。",
+        [
+          "Recast “The team withdrew, as expected” with the comment first.",
+          "As expected, the team withdrew.",
+          "Which expected, the team withdrew.",
+          "As the team withdrew its expectations."
+        ],
+        [
+          "Which sentence presents the cancellation as surprising?",
+          "Contrary to expectations, the show was canceled.",
+          "As anticipated, the show was canceled.",
+          "The show was canceled as predicted."
+        ],
+        [
+          "Sales, as the figures confirm, recovered. What do the figures confirm?",
+          "The recovery in sales",
+          "The date of the next report",
+          "The identity of the customer"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A report opens, “As one shopkeeper had warned, the new market drew visitors away from the square.” What can be established about the warning?",
+      "It preceded the change described.",
+      "It represented every trader's view.",
+      "It was issued after the market closed permanently.",
+      "had warned 指向较早的预警，one 不代表全体。",
+      "The past perfect places one person's warning before the reported outcome."
+    ]
+  },
+  {
+    "number": 13,
+    "title": "A Path Without a Place Name",
+    "goal": "根据地图符号与口头路线的差异，判断一处地点为何难以用固定坐标来说明。",
+    "blocks": [
+      [
+        "The path whose disappearance brought me back to the valley had never appeared on a map. My aunt called it the way to the pears, a name that made perfect sense until somebody converted the orchard into a campsite. After that we simply called it the short way, though nobody, to my knowledge, ever troubled to measure it.",
+        "听说那条小路消失了，我便回到山谷。那条路从来没上过地图。姨妈叫它“去摘梨的路”，这个名字本来再明白不过，直到有人把果园改成了营地。后来大家只叫它近路，据我所知却没人真正量过。"
+      ],
+      [
+        "A surveyor stood by the gate with a map whose scale allowed individual sheds to be identified. He could find no evidence of a right of way. An elderly camper offered a more practical objection. The field through which the path supposedly ran had been under water since March, and March was when the account of its disappearance had begun to circulate.",
+        "门边站着一位测量员，手中地图的比例尺精细到能分辨一个个棚屋。他找不到通行权的证据。一位年长的露营者提出了更实际的问题。按说小路经过的田地从三月起就被水淹没，而小路消失的说法正是三月传开的。"
+      ],
+      [
+        "In August I returned to find a diagonal line of flattened grass. It ended at a gate whose latch had been polished bright by use. A notice asked walkers to keep dogs on leads. The question of permission may have been unresolved. The question of where to walk had apparently presented little difficulty.",
+        "八月再来时，我看见草地上有一条斜斜的踩踏痕迹。尽头那扇门的门闩因常被使用而磨得锃亮。告示要求步行者牵好狗。通行是否获准或许仍未解决，走哪条路显然没给大家造成多少困难。"
+      ]
+    ],
+    "reading": [
+      [
+        "What had replaced the orchard?",
+        "A campsite",
+        "A survey office",
+        "A dog training ground",
+        "果园改成了营地。"
+      ],
+      [
+        "What detail illustrates the map's scale?",
+        "Separate sheds could be distinguished.",
+        "It marked the location of every pear.",
+        "It listed the name of every walker.",
+        "地图上连单独的棚屋都可辨认。"
+      ],
+      [
+        "What had use done to the latch?",
+        "Polished its surface",
+        "Broken its handle",
+        "Covered it with grass",
+        "末段写门闩被磨得发亮。"
+      ],
+      [
+        "What does the history of the name suggest?",
+        "The labels reflected familiar uses and local assumptions.",
+        "The new name resulted from an official measurement.",
+        "The path had first been created for campers.",
+        "名称随取梨的实际用途而改变，后来叫近路也未经测量。"
+      ],
+      [
+        "Why does the mention of March matter?",
+        "Flooding coincided with reports that the path had disappeared.",
+        "The map was printed before the sheds existed.",
+        "The orchard was sold at the beginning of March.",
+        "传闻出现时田里积水，路径可能只是被水遮住了。"
+      ],
+      [
+        "Why does the narrator distinguish two questions at the end?",
+        "Visible use and documented permission are different kinds of evidence.",
+        "The notice records who legally owns the field.",
+        "Walkers had abandoned the route despite clear signs.",
+        "脚印和门闩说明有人通行，不能据此确定正式许可。"
+      ]
+    ],
+    "grammar": [
+      "无生命先行词后的 whose 与 of which 所属结构",
+      "whose 可以回指物品、地点或抽象概念，并与后面的名词一起在关系从句中充当成分。较正式的替代形式可以是 the 加名词加 of which。",
+      "whose 后面的名词已有所属限定，不能再加 the。关系从句谓语的数还要看从句主语。",
+      [
+        "先识别所述特征属于哪个先行词，选择能限定名词的关系词。",
+        [
+          "We followed a path ___ surface had been washed away.",
+          "whose",
+          "who's",
+          "which it"
+        ],
+        [
+          "The report, ___ title I had forgotten, lay on the desk.",
+          "whose",
+          "which",
+          "of whose"
+        ],
+        [
+          "In “a case whose handle was broken,” what does the broken handle belong to?",
+          "The case",
+          "The owner",
+          "The person carrying it"
+        ]
+      ],
+      [
+        "whose 引出的名词若是关系从句主语，其单复数决定从句谓语。",
+        [
+          "The tower whose windows ___ shattered is empty.",
+          "were",
+          "was",
+          "has"
+        ],
+        [
+          "Two bicycles whose owner ___ abroad were sold.",
+          "lives",
+          "live",
+          "living"
+        ],
+        [
+          "The archive whose only entrance ___ north is open today.",
+          "faces",
+          "face",
+          "have faced"
+        ]
+      ],
+      [
+        "较正式的 of which 结构应保留名词限定词，转换不改变所属关系。",
+        [
+          "Rewrite “a book whose cover is torn” using of which.",
+          "a book the cover of which is torn",
+          "a book whose the cover is torn",
+          "a book the cover which it is torn"
+        ],
+        [
+          "Choose the equivalent of “a scheme the cost of which doubled.”",
+          "a scheme whose cost doubled",
+          "a scheme that cut the original cost in half",
+          "a scheme that doubled the time available"
+        ],
+        [
+          "The road, the name of which escapes me, follows the coast. What has the writer forgotten?",
+          "The road's name",
+          "The road's destination",
+          "The name of the coastline"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The proposals, ___ combined cost exceeded the grant, were returned for revision.",
+      "whose",
+      "which",
+      "of that",
+      "combined cost 是属于若干提案的合计成本，用 whose 限定。",
+      "The possessive relative links the combined cost to the proposals."
+    ]
+  },
+  {
+    "number": 14,
+    "title": "The Last Item on the Menu",
+    "goal": "重建餐馆菜单上一道菜被删去的经过，区分选择人数的分母与菜品实际受欢迎程度。",
+    "blocks": [
+      [
+        "For as long as anyone could remember, the railway dining room had printed its menu on a single sheet. There were twelve dishes, three of which required an order a day in advance. When we reduced the sheet to the size of a postcard, it was these three that I proposed to drop. The cook objected to the loss of one in particular, a pudding served in a copper pan.",
+        "在大家的记忆中，车站餐厅一直用一张纸印菜单。十二道菜里有三道要提前一天订。我们把菜单缩成明信片大小时，我提议删掉的就是这三道。厨师尤其不愿取消其中一道用铜锅盛的布丁。"
+      ],
+      [
+        "In a month we had received a mere eight orders for it. The cook asked me how many diners could have placed one. I produced the monthly total of meals served. He pointed at the little box on the booking form in which passengers could indicate that they intended to return by the same train the following day.",
+        "整个月我们总共才接到八份布丁订单。厨师问我有多少顾客有机会预订。我拿出当月供餐总数。他指了指订座单上的小方格，旅客可以在那儿注明第二天是否还打算乘同一班列车回来。"
+      ],
+      [
+        "Only ten passengers had ticked the box, eight of whom had ordered the pudding. All eight had done so before leaving the restaurant. We retained the dish and printed its name on the back of the postcard, directly above the space for the date of the return journey.",
+        "只有十位乘客勾了那个方格，其中八位点了布丁。八人都是在离开餐厅之前就订好了。我们保留了这道菜，把名字印在明信片背面，正好位于填写返程日期的空格上方。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the three proposed deletions have in common?",
+        "They required advance notice.",
+        "All were desserts.",
+        "They were cooked in copper pans.",
+        "第一段明示三道菜都需提前一天点。"
+      ],
+      [
+        "What figure did the narrator initially supply in response to the cook?",
+        "The total meals served that month",
+        "The number of completed return journeys",
+        "The price of each pudding",
+        "叙述者拿出月度供餐总数。"
+      ],
+      [
+        "Where did the name of the pudding appear on the new menu?",
+        "Above the return date field",
+        "Beside the fare on the ticket",
+        "At the top of the front page",
+        "最后一句定位于背面的返程日期一栏上方。"
+      ],
+      [
+        "What best explains why a change of format triggered the dispute?",
+        "Limited space prompted a decision about which dishes to omit.",
+        "The smaller menu made advance orders impossible.",
+        "The cook disliked the color of the postcard.",
+        "菜单缩小造成篇幅取舍，厨师不认同删去布丁。"
+      ],
+      [
+        "Which assumption did the cook's question challenge?",
+        "That every meal served represented a realistic chance to preorder the pudding",
+        "That an order placed in advance could be canceled",
+        "That the copper pan was suitable for rail travel",
+        "总餐数未必对应能提前安排次日就餐的顾客人数。"
+      ],
+      [
+        "What is the strongest conclusion warranted by the ten passengers who ticked the box?",
+        "The pudding appealed to most of this particular group.",
+        "Precisely eighty percent of all diners would order it.",
+        "No diner could return by any other route.",
+        "十位勾选的人中八人下单，不能把比例推广到所有人。"
+      ]
+    ],
+    "grammar": [
+      "all but 的排除义与近乎义",
+      "all but 加名词、代词或数量可指除某人某数外的全部。all but 放在形容词或实义动词前常修饰程度，表示几乎。判断它在句中修饰什么。",
+      "all but two 表示除两人外的其余人，不能误解为只有两人。all but impossible 则不能按排除两个对象的方式理解。",
+      [
+        "先确认总人数和例外，再回答符合条件的是多少人。",
+        [
+          "All but two of the ten returning diners ordered pudding. How many did so?",
+          "Eight",
+          "Two",
+          "Ten"
+        ],
+        [
+          "All but the conductor had left the hall. Who remained?",
+          "The conductor alone",
+          "Everyone except the conductor",
+          "The entire orchestra"
+        ],
+        [
+          "Which paraphrase matches “They returned all but one item”?",
+          "One item remained outstanding.",
+          "Only one item was returned.",
+          "No item was returned."
+        ]
+      ],
+      [
+        "all but 修饰形容词或动词时，可用 nearly 改述，通常不表示事情百分之百完成。",
+        [
+          "The river was all but dry. What was the river like?",
+          "Almost dry",
+          "Flooded",
+          "Still at its normal depth"
+        ],
+        [
+          "Her final remark was all but inaudible. Which reading fits?",
+          "It could barely be heard.",
+          "Everyone heard it clearly.",
+          "She refused to speak."
+        ],
+        [
+          "The team had all but finished packing. What remains possible?",
+          "A small amount of packing was left.",
+          "Most of the work had not begun.",
+          "The team had definitely left the building."
+        ]
+      ],
+      [
+        "比较 all but 在名词短语内部与谓语内部的位置，保留原句实际断言的范围。",
+        [
+          "Which sentence explicitly identifies one person as the exception?",
+          "All but Mira accepted.",
+          "Mira all but accepted.",
+          "Mira accepted immediately."
+        ],
+        [
+          "Distinguish “All but one script vanished” from “One script all but vanished.” What does the first assert?",
+          "One script escaped the loss.",
+          "Only one script came close to disappearing.",
+          "Exactly one script was lost."
+        ],
+        [
+          "Which wording says the discussion was nearly over?",
+          "The discussion was all but over.",
+          "All but the chair had spoken.",
+          "Everyone but the chair was present."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A report says, “All but three of the twenty applications were complete. The review itself was all but over.” What is established?",
+      "Seventeen applications were complete and the review was nearly finished.",
+      "Three applications were complete and the review had ended.",
+      "Every application was nearly complete.",
+      "前一处排除三份，后一处修饰审查进度，表示接近结束。",
+      "The first expression excludes three applications. The second qualifies how close the review was to completion."
+    ]
+  },
+  {
+    "number": 15,
+    "title": "Corrections in the Weather Column",
+    "goal": "从作者的自我修正中识别观察范围的变化，判断不同版本的社区天气记录能支持哪种结论。",
+    "blocks": [
+      [
+        "Every Friday I used to telephone the editor with the week's rainfall, or rather with the amount of rain that had fallen into a green plastic funnel on my shed. This distinction acquired some importance when a reader sent in a photograph of her garden under water on a Tuesday for which I had reported a perfectly dry afternoon.",
+        "过去每周五我会打电话把一周雨量报给编辑，确切些说，是把落进我家棚顶绿色塑料漏斗里的雨量报给他。有个星期二我报告下午滴雨未下，一位读者却寄来她家花园被淹的照片。前面那个区别这才重要起来。"
+      ],
+      [
+        "We lived at opposite ends of a long valley. Between us stood a ridge high enough to hide the top of the church tower. The editor proposed that we average our readings. The reader pointed out that on the Tuesday in question such an arrangement would have given each of us a shower that neither had experienced.",
+        "我们分别住在一条长山谷的两头，中间的山脊高得连教堂塔顶都挡住了。编辑提议取两地读数的平均值。读者指出，拿那个星期二来说，这样一算，我们两家各自都会被分到一场谁也没经历过的阵雨。"
+      ],
+      [
+        "We now print two columns, headed ‘Above the Mill’ and ‘Below the Mill’. Last week both were blank. Anxious inquiries followed. I was on holiday and my fellow observer had gone to a wedding. We added a key to the foot of the page. It takes three words to explain a blank and just one figure to report no rain.",
+        "如今我们印两栏，分别叫“磨坊上游”和“磨坊下游”。上周两栏都空着，引来一阵焦急的询问。我去度假了，另一位观测员去参加婚礼。我们在页脚添了图例。用三个英文单词就能解释空白的含义，而表示没有下雨只需一个数字。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where was the writer's measuring device?",
+        "On a shed",
+        "Behind the church",
+        "In the newspaper office",
+        "首段把漏斗定位在棚顶。"
+      ],
+      [
+        "What did the editor first propose doing with the two readings?",
+        "Taking their average",
+        "Discarding the smaller one",
+        "Publishing both anonymously",
+        "原建议是计算两地的平均值。"
+      ],
+      [
+        "Why were both columns empty last week?",
+        "Neither observer was available.",
+        "The entire valley was dry.",
+        "The editor had withdrawn the feature.",
+        "两人分别度假和参加婚礼，不能提供读数。"
+      ],
+      [
+        "What does the first self-correction achieve?",
+        "It narrows a broad claim to a single measuring point.",
+        "It replaces a weekly report with a monthly forecast.",
+        "It admits that the photograph was fabricated.",
+        "从笼统的周雨量缩小到一个漏斗收集的雨量，使观察范围明确。"
+      ],
+      [
+        "What was the reader's objection to averaging?",
+        "A single figure could misrepresent both local experiences.",
+        "An average always exceeds both original readings.",
+        "The church tower made arithmetic impossible.",
+        "两地一干一涝，平均结果并不具体代表其中任何一处。"
+      ],
+      [
+        "Which three words would best serve as the new key?",
+        "No observation made",
+        "No rain fell",
+        "Both readings zero",
+        "空白表示未观测，数字零才表示观测到无雨。"
+      ]
+    ],
+    "grammar": [
+      "用 or rather 修正上一项说法的精确范围",
+      "or rather 接在刚说过的内容之后，引出说话者认为更准确的替代表达。可修正单词、短语或整个分句，理解时通常以后项为准。",
+      "它不等同于普通选择问句中的 or，也不同于用 would rather 表示偏好。",
+      [
+        "辨认自我修正后的最终指称，保留修正涉及的范围。",
+        [
+          "We interviewed the whole class, or rather those present on Friday. Who was interviewed?",
+          "The students present on Friday",
+          "Everyone ever enrolled",
+          "Only the teacher"
+        ],
+        [
+          "It was a letter, or rather a note. What description does the speaker settle on?",
+          "A note",
+          "A full-length letter",
+          "An envelope"
+        ],
+        [
+          "The station, or rather its clock, is visible. What is certainly visible?",
+          "The clock",
+          "Every platform",
+          "The entire building"
+        ]
+      ],
+      [
+        "选择标记即时改口的连接表达，区分补充、备选和偏好。",
+        [
+          "I ran, ___ stumbled, to the exit.（改口为踉跄走去）",
+          "or rather",
+          "as well as",
+          "either"
+        ],
+        [
+          "Which phrase revises the date just given?",
+          "Monday, or rather Tuesday",
+          "either Monday or Tuesday",
+          "both Monday and Tuesday"
+        ],
+        [
+          "Which sentence expresses preference rather than correction?",
+          "I would rather wait here.",
+          "I waited, or rather paced.",
+          "I wrote, or rather dictated, the note."
+        ]
+      ],
+      [
+        "校正整句时注意后项是否改变了动作的执行者、证据来源或断言范围。",
+        [
+          "I saw the fox, or rather I saw its tracks. Which claim survives?",
+          "The speaker observed tracks.",
+          "The speaker observed the animal directly.",
+          "The tracks were absent."
+        ],
+        [
+          "We repaired the roof, or rather we paid someone to repair it. Who did the work?",
+          "A hired person",
+          "The speakers personally",
+          "Nobody"
+        ],
+        [
+          "Which paraphrase fits “The hall was empty, or rather the front row was”?",
+          "The speaker limits the claim to one row.",
+          "The speaker confirms every seat was free.",
+          "Two different halls were inspected."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A note says, “We tested the machine, or rather the switch that was giving trouble.” What does the correction restrict?",
+      "The scope of testing",
+      "The identity of the owner",
+      "The date of purchase",
+      "后项把受测对象从整台机器缩小到一个开关。",
+      "The correction limits what the test actually covered."
+    ]
+  }
+]

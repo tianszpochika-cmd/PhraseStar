@@ -76,6 +76,14 @@ public final class ReadingArticleAuthoring {
             }
         }
         Parsed parsed = parse(raw, itemIds);
+        if (questions != null) {
+            for (var question : questions) {
+                if (question.get("evidenceBlockId") instanceof String id
+                        && Integer.parseInt(id.substring("block-".length())) > parsed.blocks().size()) {
+                    throw invalid();
+                }
+            }
+        }
         return freeze(parsed, exactTitle(title), level(cefrLevel));
     }
 

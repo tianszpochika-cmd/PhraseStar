@@ -229,6 +229,27 @@ test('report-share follows a new reference pasted into the same H5 tab', () => {
   assert.equal(listeners.size, 0)
 })
 
+test('cached H5 pages clear the snapshot while hidden and recheck anonymous access on restoration', () => {
+  const listeners = new Map()
+  const browser = {
+    addEventListener(name, listener) { listeners.set(name, listener) },
+    removeEventListener(name, listener) { assert.equal(listeners.get(name), listener); listeners.delete(name) },
+  }
+  const page = loadPage({ browser })
+  try {
+    page.lifecycle.load({ ref: refA })
+    page.respond(0, 200, active())
+    assert.equal(page.requests[0].withCredentials, false)
+    listeners.get('pagehide')()
+    assert.equal(page.fixture.publicShare.value, null)
+    listeners.get('pageshow')({ persisted: true })
+    page.respond(1, 200, { status: 'EXPIRED' })
+    assert.equal(page.fixture.status.value, 'EXPIRED')
+    assert.equal(page.fixture.publicShare.value, null)
+  } finally { page.dispose() }
+  assert.equal(listeners.size, 0)
+})
+
 test('report-share 404 is NOT_FOUND and 5xx/403/unknown are ERROR with retry', () => {
   for (const [code, expected] of [[404, 'NOT_FOUND'], [500, 'ERROR'], [403, 'ERROR']]) {
     const page = loadPage()

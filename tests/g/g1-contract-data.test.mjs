@@ -18,8 +18,11 @@ test('G1 static contract/data Gate passes with canonical/generated parity and re
   assert.equal(result.gate, 'G1')
   assert.equal(result.defaultDecision, 'BLOCKED')
   assert.equal(result.runtimeGate, 'static-only')
-  assert.equal(result.operationCount, manifest.contractSources.openapi.expectedOperationCount)
-  assert.equal(result.schemaCount, manifest.contractSources.openapi.expectedSchemaCount)
+  assert.equal(manifest.contractSources.openapi.expectedOperationCount, 496)
+  assert.equal(manifest.contractSources.openapi.expectedSchemaCount, 871)
+  assert.equal(result.operationCount, manifest.contractSources.openapi.expectedOperationCount + 41)
+  assert.equal(result.catalogSchemaCount, manifest.contractSources.openapi.expectedSchemaCount + 99)
+  assert.equal(result.schemaCount, result.catalogSchemaCount + 3)
   assert.equal(result.eventCount, manifest.contractSources.asyncapi.expectedEventCount)
   assert.equal(result.payloadSchemaCount, manifest.contractSources.asyncapi.expectedPayloadSchemaCount)
   assert.equal(result.dataOwnerCount, 15)
@@ -31,6 +34,27 @@ test('G1 runtime request fails closed when live diff and migration evidence are 
   assert.equal(result.runtimeGate, 'blocked')
   assert.ok(result.errors.some((error) => error.includes('missing environment:')))
   assert.ok(result.errors.some((error) => error.includes('approved external runner')))
+})
+
+test('G1 rejects exact-count changes to new local reads and rejects public disclosure', (t) => {
+  const file = path.resolve(root, manifest.contractSources.openapi.canonicalPath)
+  const read = fs.readFileSync
+  const source = JSON.parse(read(file,'utf8'))
+  let altered
+  t.mock.method(fs,'readFileSync',(name,...args)=>name===file ? JSON.stringify(altered) : read(name,...args))
+  for (const change of [
+    s=>{s.LocalGrowthMissions.properties.weeklyTarget.enum=[2]},
+    s=>{s.LocalOutlineShelf.properties.workbook.properties.primaryQuestions.maxItems=15},
+    s=>{s.M1016SupportTicket.required.push('latestReplyId')},
+    s=>{s.B9LearnerContentProjection.properties.primaryQuestions={type:'array'}},
+    s=>{s.B9PublicContentProjection.properties.workbook=s.LocalOutlineShelf.properties.workbook},
+  ]) {
+    altered=clone(source)
+    change(altered.components.schemas)
+    const result=validateG1ContractData(manifest,{runtimeRequested:false,env:{}})
+    assert.equal(result.result,'FAIL')
+    assert.ok(result.errors.includes('Workbook and ticket read projection drifted'))
+  }
 })
 
 test('G1 source-backed marker tampering fails the static Gate', () => {

@@ -273,7 +273,19 @@ export function isB2OfflineError(error: unknown): boolean {
 }
 
 /** P1R decision 1A: loop pages read owner projections directly (no local math). */
-export interface LoopMistake { interactionId: unknown; resourceKey: string | null; domainCode: string | null; actionCode: string | null; stem: string | null; mistakeStatus: string | null; remediationId: string | null; repairTargetId?: string }
+export interface LoopMistake {
+  interactionId: unknown
+  resourceKey: string | null
+  domainCode: string | null
+  actionCode: string | null
+  stem: string | null
+  mistakeStatus: string | null
+  remediationId: string | null
+  repairTargetId?: string
+  variantStatus?: 'AVAILABLE' | 'NO_VARIANT' | 'PASSED' | 'CHECK_PUBLISHED'
+  scheduledCheck?: string
+  verificationDue?: boolean
+}
 export interface MistakeBook { items: LoopMistake[]; attemptCount: number; mistakeCount: number; emptyStatus: string | null; emptyCopy: string | null; projectionVersion: string }
 export interface LoopMastery { total: number; newCount: number; learningCount: number; reviewCount: number; masteredCount: number }
 export interface LoopPlan { status: string | null; targetMinutes: number | null; planVersion: number | null; updatedAt: string | null }
@@ -283,7 +295,7 @@ export async function fetchMistakesQueue(): Promise<MistakeBook> {
   const payload = unwrap(response)
   const record = isRecord(payload) ? payload : {}
   const list = Array.isArray(payload) ? payload : isRecord(payload) && Array.isArray(payload.items) ? payload.items as unknown[] : []
-  const items = list.filter(isRecord).map((row) => ({
+  const items: LoopMistake[] = list.filter(isRecord).map((row) => ({
     interactionId: row.interaction_id ?? row.interactionId ?? row.mistakeId ?? null,
     resourceKey: stringValue(row.resource_key ?? row.resourceKey),
     domainCode: stringValue(row.domain_code ?? row.domainCode ?? row.itemType),
@@ -294,6 +306,33 @@ export async function fetchMistakesQueue(): Promise<MistakeBook> {
     ...(typeof row.repairTargetId === 'string' && /^[0-9]{1,15}$/.test(row.repairTargetId)
       ? { repairTargetId: row.repairTargetId } : {}),
   }))
+  // Batch the version-aware hints. Opening an assignment to find out if one exists
+  // would create work merely by looking at the list.
+  if (items.some(item => item.repairTargetId && item.mistakeStatus !== 'MASTERED')) {
+    try {
+      const result = unwrap(await apiClient.get<unknown>('/mastery/mistakes?includeRepairAvailability=true'))
+      const hints: unknown[] = isRecord(result) && Array.isArray(result.items) ? result.items : []
+      for (const item of items) {
+        if (!item.repairTargetId || !item.resourceKey || item.mistakeStatus === 'MASTERED') continue
+        const matched = hints.filter(isRecord).filter(row => String(row.mistakeId) === item.repairTargetId
+          && String(row.itemId) === item.resourceKey)
+        const hint = matched.length === 1 ? matched[0].variantStatus : undefined
+        const progress = matched.length === 1 ? matched[0].repairProgress : undefined
+        if (isRecord(progress) && typeof progress.scheduledDueLocalDate === 'string'
+            && /^\d{4}-\d{2}-\d{2}$/.test(progress.scheduledDueLocalDate)
+            && progress.workflowState === item.mistakeStatus) {
+          item.scheduledCheck = progress.scheduledDueLocalDate
+          item.verificationDue = progress.isDue === true && progress.repairAvailability === 'ACTIVE'
+        }
+        item.variantStatus = hint === 'NO_VARIANT' || hint === 'AVAILABLE' || hint === 'PASSED'
+          ? hint : 'CHECK_PUBLISHED'
+      }
+    } catch (error) {
+      const status = (error as { status?: number })?.status
+      if (status === 401 || status === 403) throw error
+      // A failed availability check is not evidence of a missing question.
+    }
+  }
   return {
     items,
     attemptCount: numberValue(record.attemptCount) ?? 0,

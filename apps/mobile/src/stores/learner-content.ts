@@ -364,15 +364,18 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
       lastError.value = mobileLearnerContentError(error).message
     }
   }
-  async function loadPlacement(): Promise<void> {
+  async function loadPlacement(mode?: 'resume'): Promise<void> {
     const owner = scope()
     if (!owner) { reset(); placementStatus.value = 'forbidden'; return }
     restore(); placementStatus.value = 'loading'; lastError.value = null
+    let lookupLatest = false
     try {
       const contentLocale = await ensureContentLocale(owner)
       if (!contentLocale) throw new Error(lastError.value || '学习语言设置暂时无法读取。')
       const storedSessionId = placement.value.sessionId
-      const sessionId = storedSessionId && storedSessionId.startsWith('asess_') ? storedSessionId : null
+      const sessionId = storedSessionId && storedSessionId.startsWith('asess_') ? storedSessionId
+        : mode === 'resume' ? 'latest' : null
+      lookupLatest = sessionId === 'latest'
       let remote: MobilePlacementModel
       if (sessionId) {
         remote = await mobileLearnerContentApi.readPlacement(contentLocale, sessionId)
@@ -392,6 +395,11 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
       persist()
     } catch (error) {
       if (!stillCurrent(owner)) return
+      if (lookupLatest && error instanceof Error && 'status' in error && error.status === 404) {
+        placementStatus.value = 'empty'
+        placement.value = emptyPlacementModel()
+        return
+      }
       placementStatus.value = 'offline'
       lastError.value = mobileLearnerContentError(error).message
       // A failed read must not POST. Drop any answer payload and keep only the
@@ -517,13 +525,16 @@ export const useLearnerContentStore = defineStore('mobile-learner-content', () =
       return homeStatus.value !== 'offline'
     }
     const generation = ++homeGeneration
+    // A return to this tab may still be waiting for the catalog when an
+    // answer settles. The later queue read owns the updated completion count.
+    const priorQueueRead = planReadGeneration
     const current = (): boolean => generation === homeGeneration && stillCurrent(owner)
     try {
       const contentLocale = await ensureContentLocale(owner)
       if (!current()) return true
       if (!contentLocale) return false
       const [remote, queue] = await Promise.all([mobileLearnerContentApi.readHome(contentLocale), readPlanToday()])
-      if (!current()) return true
+      if (!current() || priorQueueRead !== planReadGeneration) return true
       planReadGeneration += 1
       home.value = remote
       homeStatus.value = remote.contentStatus === 'UNAVAILABLE' ? 'unavailable' : remote.tasks.length || remote.content.length ? 'ready' : 'empty'

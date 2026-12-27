@@ -4,6 +4,17 @@ spring:
       on-profile: local
 
 iam:
+  service-clients:
+    workflow-service:
+      secret-digest: ${IAM_SERVICE_CLIENT_LOCAL_AUDIT_SECRET_DIGEST:}
+      permissions:
+        - audit:local:export
+      token-ttl: 5m
+    admin-ops-service:
+      secret-digest: ${IAM_SERVICE_CLIENT_LOCAL_SUPPORT_SECRET_DIGEST:}
+      permissions:
+        - media:support:local
+      token-ttl: 5m
   # Explicit local-only opt-out; production/default configuration remains Secure.
   jwt:
     ephemeral-keys-allowed: true

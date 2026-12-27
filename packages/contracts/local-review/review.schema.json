@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:phrasestar:experiment:local-review:v1",
+  "description": "ADR-0037. Isolated, synthetic due reminder and owner checks. No public routes.",
+  "$defs": {
+    "Payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "principalId",
+        "queueItemId",
+        "queueVersion",
+        "verificationStage",
+        "dueAt",
+        "sourceDigest"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "const": "platform"
+        },
+        "principalId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "queueItemId": {
+          "type": "string",
+          "pattern": "^rq_[a-f0-9]{32}$"
+        },
+        "queueVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "verificationStage": {
+          "type": "string",
+          "enum": [
+            "D1",
+            "D7"
+          ]
+        },
+        "dueAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "Due": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "eventName",
+        "schema",
+        "version",
+        "occurredAt",
+        "aggregateType",
+        "aggregateId",
+        "actorId",
+        "traceId",
+        "requestId",
+        "schemaVersion",
+        "dedupeKey",
+        "payload"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "eventName": {
+          "type": "string",
+          "const": "learning.review.due.v1"
+        },
+        "schema": {
+          "type": "string",
+          "const": "learning.event.v1"
+        },
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "const": "learning_review_queue"
+        },
+        "aggregateId": {
+          "type": "string",
+          "pattern": "^rq_[a-f0-9]{32}$"
+        },
+        "actorId": {
+          "type": "string",
+          "const": "svc.learning-service"
+        },
+        "traceId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^req_[a-f0-9]{32}$"
+        },
+        "schemaVersion": {
+          "type": "string",
+          "const": "learning.event.v1"
+        },
+        "dedupeKey": {
+          "type": "string",
+          "pattern": "^rq_[a-f0-9]{32}:[1-9][0-9]{0,9}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/Payload"
+        }
+      }
+    },
+    "Check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "tenantId",
+        "principalId",
+        "queueItemId",
+        "queueVersion",
+        "sourceDigest",
+        "eventDigest"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "tenantId": {
+          "type": "string",
+          "const": "platform"
+        },
+        "principalId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "queueItemId": {
+          "type": "string",
+          "pattern": "^rq_[a-f0-9]{32}$"
+        },
+        "queueVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "eventDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "Eligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "sourceDigest",
+        "checkedAt",
+        "status"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "NOT_DUE",
+            "STALE",
+            "WITHDRAWN",
+            "REVOKED",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "Consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "sourceDigest",
+        "checkedAt",
+        "status"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "AUTHORIZED",
+            "DECLINED",
+            "QUIET",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "Publish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedConsentVersion"
+      ],
+      "properties": {
+        "expectedConsentVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "Published": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "due"
+      ],
+      "properties": {
+        "due": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Due"
+    },
+    {
+      "$ref": "#/$defs/Check"
+    },
+    {
+      "$ref": "#/$defs/Eligibility"
+    },
+    {
+      "$ref": "#/$defs/Consent"
+    },
+    {
+      "$ref": "#/$defs/Publish"
+    },
+    {
+      "$ref": "#/$defs/Published"
+    }
+  ],
+  "x-internal-operations": [
+    {
+      "method": "POST",
+      "path": "/internal/v1/learning/local-review/recheck",
+      "caller": "svc.notification-service",
+      "request": "Check",
+      "response": "Eligibility"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/v1/notifications/local-review/authorization",
+      "caller": "svc.learning-service",
+      "request": "Check",
+      "response": "Consent"
+    },
+    {
+      "method": "POST",
+      "path": "/internal/v1/learning/local-review/publish",
+      "caller": "svc.notification-service",
+      "request": "Publish",
+      "response": "Published"
+    }
+  ],
+  "x-source-fields": {
+    "queueItemId": "learning_verified_practice.target_id",
+    "queueVersion": "repair_outcome_json.progress.version",
+    "verificationStage": "repair_outcome_json.progress.stage",
+    "dueAt": "repair_outcome_json.progress.due.dueAt",
+    "sourceDigest": [
+      "repair_context_json.sourceQuestionId",
+      "repair_context_json.contentVersionId",
+      "repair_context_json.variantCatalogDigest",
+      "attempt_id",
+      "practice_ref"
+    ],
+    "principalId": "learning_verified_practice.principal_id",
+    "tenantId": "learning_verified_practice.tenant_id"
+  },
+  "x-data-minimization": "For an authenticated local run principalId is an opaque UUID derived from the run and the subject. Do not place the account UUID, title, question, answers, session ID or credentials on Kafka."
+}

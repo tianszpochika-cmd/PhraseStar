@@ -4,13 +4,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import ts from 'typescript'
+import '../../../scripts/dev/register-typescript.mjs'
+const replyHelpers = await import('../../../packages/domain/src/local-ticket-replies.ts')
+const ticketCopy = await import('../../../packages/i18n/src/local-ticket.ts')
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const pagePath = 'src/pages/support/support.vue'
 const req = createRequire(path.join(appRoot, 'package.json'))
 const { parse, compileScript, compileTemplate } = req('@vue/compiler-sfc')
 
-function loadPage({ authenticated = true, allowed = true, desk = null, detail = null, deskStatus = 0, detailStatus = 0, deskLoader = null, detailLoader = null } = {}) {
+function loadPage({ authenticated = true, allowed = true, desk = null, detail = null, deskStatus = 0, detailStatus = 0, deskLoader = null, detailLoader = null,
+  replies = false, reply, hostname = '127.0.0.1' } = {}) {
   const source = fs.readFileSync(path.join(appRoot, pagePath), 'utf8')
   const script = source.match(/<script setup lang="ts">([\s\S]*?)<\/script>/)?.[1]
   assert.ok(script, 'Missing support page script setup')
@@ -49,7 +53,9 @@ function loadPage({ authenticated = true, allowed = true, desk = null, detail = 
       onMounted: (callback) => mounted.push(callback),
       onUnmounted: (callback) => unmounted.push(callback),
     },
-    '@dcloudio/uni-app': { onShow: (callback) => shown.push(callback), onHide: (callback) => hidden.push(callback) },
+    '@dcloudio/uni-app': { onShow: (callback) => shown.push(callback), onHide: (callback) => hidden.push(callback), onLoad: callback => callback({reply}) },
+    '@englishflow/i18n/local-ticket': ticketCopy,
+    '../../../../../packages/domain/src/local-ticket-replies': replyHelpers,
     '@englishflow/i18n': { interpolate: (message, values = {}) => message.replace(/\{(\w+)\}/g, (_m, key) => String(values[key] ?? `{${key}}`)) },
     '../../components/MobilePageHeader.vue': {},
     '../../components/AppIcon.vue': {},
@@ -65,15 +71,16 @@ function loadPage({ authenticated = true, allowed = true, desk = null, detail = 
     '../../platform/uni-runtime': { openUniPage: async (url) => { calls.navigate.push(url) } },
     '../../stores/session': { useSessionStore: () => session },
   }
-  const names = ['loadList', 'loadMore', 'openTicket', 'backToList', 'retry', 'openLogin']
+  const names = ['loadList', 'loadMore', 'openTicket', 'backToList', 'retry', 'openLogin', 'repliesChanged']
   const refs = ['tickets', 'board', 'listState', 'listErrorKind', 'hasMore', 'nextCursor', 'pageSize', 'moreState', 'moreErrorKind', 'moreErrorText', 'detailId', 'detailState', 'detailErrorKind', 'selectedTicket', 'stateName', 'detailOpen', 'detailErrorText', 'resolvedTheme']
   const exported = `${script}\nexport const __test = { ${names.join(', ')} };\nexport const __refs = { ${refs.join(', ')} };\n`
-  const compiled = ts.transpileModule(exported, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  const env = exported.replaceAll('import.meta.env.DEV','true').replaceAll('import.meta.env.VITE_LOCAL_SUPPORT_FILES',replies ? "'1'" : 'undefined')
+  const compiled = ts.transpileModule(env, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }
-  new Function('require', 'module', 'exports', compiled)((name) => {
+  new Function('require', 'module', 'exports', 'window', compiled)((name) => {
     if (!(name in modules)) throw new Error(`Unexpected import ${name} in ${pagePath}`)
     return modules[name]
-  }, module, module.exports)
+  }, module, module.exports, { location:{ hostname } })
   return { source, calls, session, shown, hidden, mounted, unmounted, watchers, themeListeners, themeUnsubscribed: () => themeUnsubscribed, test: module.exports.__test ?? {}, refs: module.exports.__refs ?? {} }
 }
 const ticket = (id = 'ticket-1') => ({ ticketId: id, categoryCode: 'MEDIA_DEVICE', state: 'OPEN', priority: 'NORMAL', stateVersion: 1, createdAt: '2026-11-03T08:30:00Z', queueId: 'queue-1', assigneeRef: null, slaStatus: 'ON_TRACK', resolutionCode: null })
@@ -87,6 +94,41 @@ function deferred() {
   return { promise, resolve, reject }
 }
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+test('L46 authenticated reply links open once and a confirmed receipt updates the current row', async () => {
+  const id='00000001-0002-0003-0004-000000000005'
+  const config={reply:id,replies:true,desk:deskWith([{...ticket(id),unreadReplies:1}])}
+  const page=loadPage(config)
+  await page.shown[0]()
+  assert.equal(page.refs.selectedTicket.value.ticketId,id)
+  assert.equal(page.refs.tickets.value[0].unreadReplies,1)
+  page.test.repliesChanged(0)
+  assert.equal(page.refs.tickets.value[0].unreadReplies,0)
+  page.hidden[0]()
+  await page.shown[0]()
+  assert.deepEqual(page.calls.readDetail,[id])
+  for(const changed of [{allowed:false},{authenticated:false},{reply:id+'?more=1'},{reply:[id]},
+    {replies:false},{hostname:'example.invalid'},{deskStatus:403}]) {
+    const blocked=loadPage({...config,...changed})
+    await blocked.shown[0]()
+    assert.deepEqual(blocked.calls.readDetail,[])
+  }
+})
+
+test('L46 owner changes during list loading cannot carry the old reply into the next session', async () => {
+  const pending=deferred()
+  const id='00000001-0002-0003-0004-000000000005'
+  const page=loadPage({reply:id,replies:true,deskLoader:i=>i===1?pending.promise:deskWith([ticket('fresh')])})
+  const loading=page.shown[0]()
+  await flush()
+  page.session.identityRevision++
+  page.session.verifiedSubject='another'
+  page.watchers[0]()
+  pending.resolve(deskWith([ticket(id)]))
+  await loading
+  assert.deepEqual(page.calls.readDetail,[])
+  assert.equal(page.refs.tickets.value[0].ticketId,'fresh')
+})
 
 test('support page loads formal list and opens/refreshes one read-only detail', async () => {
   const page = loadPage({ desk: { tickets: [ticket('ticket-1'), ticket('ticket-2')], board: null, legacy: false, meta: {} }, detail: ticket('ticket-1') })

@@ -1,5 +1,23 @@
 # commerce-service
 
+## 本地隔离演练 L41–43、L31–32
+
+从仓库根目录使用 Java 25 和 Node 20 执行。服务不用重启，命令不启用支付或修改共享数据库。
+
+```powershell
+node scripts/dev/local-commerce.mjs
+mvn -B -ntp -f services/commerce-service/pom.xml "-Dtest=LocalCommerceLabTest,ActivationCodeEntitlementTest,PaymentCallbackDeduplicationTest,SandboxPaymentProviderTest,CommerceStateMachineTest,PaymentGateAndPropertiesTest,PublicCatalogReleaseTest" test
+node --test scripts/dev/local-commerce-recovery.test.mjs
+node scripts/dev/local-commerce-recovery.mjs
+mvn -B -ntp -f services/admin-ops-service/pom.xml "-Dtest=RiskCaseServiceTest,AdminAuditExportFailClosedTest,It7ClosureStudioTest" test
+mvn -B -ntp -f services/workflow-service/pom.xml "-Dtest=ManualRecoveryRequestTest,ManualRecoveryServiceTest,ManualRecoveryRetryIdempotencyTest,ManualRecoveryExecuteEffectTest" test
+mvn -B -ntp -f services/audit-service/pom.xml "-Dtest=AuditExportUnavailableControllerTest,AuditIngestServiceTest" test
+```
+
+- 第一条在临时目录编译测试源中的 `LocalCommerceLab`。它使用本服务的应用层、内存适配器与 SANDBOX 回调，输出脱敏对账摘要。免费和 VIP 示例课程只验证权益条件。30 天是实验时长，生产订阅期限、续费、内容权利和成人资格均不从本实验推导。
+- Maven 测试包含未支付、验签失败、金额不符、乱序通知、回执丢失恢复、退款失败重试、价格快照、跨账号读取和并发权益查询。模拟激活码批次按每码的稳定键调用现有发放逻辑，领取箱只在单次实验内存中存在，分发后移除。批次摘要、审计与事件不含原码。签发回执会在既有幂等适配器保留，不能从内存演练推导真实数据库的敏感字段存储或多副本并发安全。
+- 两条 recovery 命令验证独立的合成审批策略和脱敏审计导出的单次读取、过期删除及审计链，分别使用内存队列和无网络的临时 Kafka 容器。后者复用本机已下载的项目镜像，不发布宿主端口，不访问现有 broker，结束后移除容器。演练压缩了重试间隔，消费者回执、补偿和导出对象都只保存在进程内存。最后三组测试分别复核风险处置状态机、恢复审批、审计摄入和未开放接口的拒绝路径。正式导出、风险处置和审批执行的开关保持不变。
+
 独立的 Java 25 / Spring Boot 4.1.x 商业域服务，负责 B13-COM-001/002 的 SKU、不可变价格快照、订单、支付尝试、权益、激活码、退款、对账和支付 provider 边界。`core-api` 的 B5 commerce 仅是迁移参考，不是 v2 事实源。
 
 ## 代码边界

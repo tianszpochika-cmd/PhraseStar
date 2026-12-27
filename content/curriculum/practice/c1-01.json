@@ -1,0 +1,177 @@
+[
+  {
+    "number": 1,
+    "title": "A Price in the Window",
+    "goal": "依据印刷痕迹和出版说明区分展示原件与复制品时适用的条件。",
+    "blocks": [
+      ["A sheet of paper in our bookshop window has attracted three offers this week. Two came from collectors who had noticed an error in the price of the atlas advertised on it. The third came from the printer who made the error. He wanted to hang it in his workshop.","这一周，有三个人想买我们书店橱窗里的一张纸。两位是收藏家，他们看出纸上那则地图集广告里的价格印错了。第三位就是出错的印刷工，他想把这张纸挂在工坊里。"],
+      ["The publisher had caught the mistake before the advertisements went out. Under no circumstances were the originals to be distributed. We were asked to keep one for the record and were sent a strip of paper bearing the correct price to paste over each of the others.","广告发出去之前，出版商就发现了错误。原样的广告在任何情况下都不得散发。出版商让我们保留一份存档，又寄来印有正确价格的纸条，让我们贴在其余每一份上，盖住错价。"],
+      ["What the collectors saw was a photograph of our file copy, enlarged until the price occupied most of the window. I offered the printer a print at cost. He declined, then returned with his own camera. It was the reflection of the street in the glass that he wanted to keep.","收藏家看到的是存档那份广告的照片，放大后价格几乎占满了橱窗。我提出按成本价给印刷工印一张。他拒绝了，随后却带着自己的相机回来。他想留住的，是玻璃上映出的街景。"]
+    ],
+    "reading": [
+      ["Who made the third offer?","The person responsible for printing the price","A customer who had ordered an atlas","The author of the atlas","第三位买家就是印错价格的人。"],
+      ["How were the extra advertisements to be corrected?","By covering the figure with a printed strip","By removing the entire advertisement","By crossing out the title by hand","纸条上印着正确的价格，要贴在错价上方。"],
+      ["What did the printer bring when he returned?","A camera","A corrected atlas","A roll of labels","末段写他带着自己的相机返回。"],
+      ["What did the first two potential buyers have in common?","They recognized a detail that made the sheet unusual.","They worked in the same print shop.","They intended to use the atlas for a journey.","两位收藏家都从价格中认出了那处特别的错误。"],
+      ["Why would distributing an unaltered copy be problematic?","The publisher had explicitly ruled it out.","There were no copies left to correct.","The printing error had erased the title.","第二段的绝对禁令只允许保留存档原件，不许原样散发。"],
+      ["Why might a standard print disappoint the printer?","It would lack something visible only in the window setting.","It would inevitably display a corrected price.","It would cost more than an original atlas.","相片不自带橱窗玻璃上映出的街景。"]
+    ],
+    "grammar": [
+      "句首 under no circumstances 的否定范围与部分倒装",
+      "强否定状语 under no circumstances 置于句首时，主句中的情态动词、be 或第一个助动词移到主语前。普通实义动词需借助 do 系列。",
+      "短语已经表达否定。表示严禁带走物品时写 Under no circumstances may it be removed，不再另加 not。",
+      ["句首已有强否定，情态动词置于主语之前，后接动词原形。",["Under no circumstances ___ visitors touch the originals.（不得）","may","may not","are"],["Under no circumstances should the files ___ this room.","leave","leaving","left"],["Move the restriction to the front of “The doors must under no circumstances be blocked.”","Under no circumstances must the doors be blocked.","Under no circumstances the doors must be blocked.","Under no circumstances must be blocked the doors."]],
+      ["一般时态没有其他助动词时用 do、does 或 did，后面的实义动词用原形。",["Under no circumstances ___ this arrangement include free delivery.（一般现在时）","does","is","has"],["Under no circumstances did the clerk ___ a discount.","promise","promised","promising"],["Which fronted version means “We never share the list, whatever happens”?","Under no circumstances do we share the list.","Under no circumstances we share the list.","Under no circumstances do we shared the list."]],
+      ["禁令也适用于例外情形。状语留在句中时主语与助动词仍按陈述语序排列。",["“Under no circumstances may tickets be exchanged.” Does a missed train create an exception in this notice?","No exception is stated.","Only the last train qualifies.","All delayed passengers qualify."],["Which version forbids staff to open a parcel without moving the restriction to the front?","Staff must under no circumstances open the parcel.","Staff under circumstances must open the parcel.","Staff must open the parcel immediately."],["“Under no circumstances are samples to leave the building.” Which action would break the rule?","Taking a sample home overnight","Inspecting a sample indoors","Returning a sample to an indoor cabinet"]]
+    ],
+    "placement": [
+      "READING",
+      "A curator writes, “Under no circumstances may the sketch itself travel. A scan is available on request.” What can a borrower request under these terms?",
+      "A digital reproduction",
+      "The original in a covered frame",
+      "A temporary loan of the original",
+      "限制针对原画，扫描件可以索取。",
+      "The travel restriction applies to the physical sketch. The note offers a scan."
+    ]
+  },
+  {
+    "number": 2,
+    "title": "The Afternoon Shift",
+    "goal": "追踪一份作息调查为何低估了在家工作的时长，辨认时间从句和主句中不同的语序。",
+    "blocks": [
+      ["One question on our annual survey asks where the working day ends. Last year almost every baker in the cooperative wrote down the address of the bakery. The exception was a woman who wrote the name of a park, adding in brackets that on wet days she preferred the station cafe.","我们的年度问卷有一题问，一天的工作在哪里结束。去年合作社里几乎每位面包师都写了面包店地址。只有一名女子写了座公园的名字，还在括号里注明下雨天她更喜欢车站咖啡馆。"],
+      ["Not until I joined her on a bench did I understand her answer. She was sorting orders for the following morning on her phone. Most of her colleagues did much the same thing at home. Asked why they had left this out, several replied that they had understood the question to mean where they took their aprons off.","直到我和她一同坐到长椅上，我才懂了她的答案。她在用手机整理第二天早上的订单。她的大多数同事回家后也会做类似的事。问及为何漏填，几个人说他们以为题目问的是在哪儿脱下围裙。"],
+      ["This year we asked for the last task completed and the time it took. The average working day grew by almost half an hour. Nothing in the order books suggests that we are selling more bread.","今年我们改问最后做完的一项工作及其耗时。统计出来的平均工作日增加了将近半小时。从订单记录里看不出我们的面包销量有所增加。"]
+    ],
+    "reading": [
+      ["Which location did the unusual reply mention for rainy days?","A cafe at the station","A bench outside the bakery","The cooperative's office","括号里的雨天备选地点是车站咖啡馆。"],
+      ["What was the woman doing on the bench?","Organizing the next day's orders","Checking the weather","Writing a survey for her colleagues","她在整理翌日早晨的订单。"],
+      ["What did the revised survey ask workers to record?","Their last task and its duration","Their first delivery and its value","The address of every customer","新题把工作内容和耗时放在一起询问。"],
+      ["Why did a park seem an unlikely answer?","It lay outside the setting most respondents associated with work.","It was closed whenever people baked bread.","The survey excluded work done outdoors.","其余人都写了面包店地址，公园打破了这个常见联想。"],
+      ["What distinction had several workers failed to make?","Leaving the kitchen and finishing every work task","Writing down orders and baking the wrong bread","Taking an evening shift and taking a day off","脱下围裙后仍有整理订单的工作。"],
+      ["What best explains the increase in reported hours?","A change in what the survey captured","More bread sold every morning","A longer commute recorded as overtime","记录下此前漏报的任务就能解释时长上升，订单没有显示产量增加。"]
+    ],
+    "grammar": [
+      "句首 Not until 的时间界限和主句倒装",
+      "Not until 加时间点或从句，强调主句动作直到这个界限才发生。时间从句内部保留陈述语序，主句的助动词放到主语前。",
+      "写 Not until the gate opened did we see it，不能把 did 放到 gate 前却让主句保持原序。",
+      ["置于句首的 Not until 时间短语引发主句部分倒装，时态由助动词承载。",["Not until midnight ___ the boats return.（叙述昨晚的事）","did","had","were"],["Not until the final paragraph did the writer ___ the reason.","reveal","revealed","revealing"],["Which fronted form preserves “We didn't notice the crack until Monday”?","Not until Monday did we notice the crack.","Not until Monday we noticed the crack.","Not until Monday had we notice the crack."]],
+      ["时间从句照常使用主语加谓语，后面的主句才倒装。",["Not until the rain ___ did we leave.（雨停后才离开）","stopped","did stopped","has stop"],["Not until the bell rang ___ the hall silent.","was","it was","the hall was"],["Choose the standard wording with the time clause first.","Not until I reached the bridge did I see the ship.","Not until did I reach the bridge I saw the ship.","Not until I reached the bridge I did see the ship."]],
+      ["判断先发生的界限事件，以及被延迟的主句动作。放在句尾的 until 不要求主句倒装。",["“Not until the manager arrived could we open the case.” What was delayed?","Opening the case","The manager's journey home","Closing the office"],["“Not until the second reading did she object.” Which statement follows?","She first objected at the second reading.","She objected twice before the reading.","She raised no objection at any stage."],["Rewrite “Not until the lights came on did I recognize her” without fronting the time clause.","I didn't recognize her until the lights came on.","I recognized her before the lights came on.","I never recognized her even after the lights came on."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Not until the passenger list was complete ___ the clerk release the remaining seats.（一般过去时）",
+      "did",
+      "the clerk did",
+      "was",
+      "时间从句已经结束，主句在实义动词前使用 did 加主语和原形。",
+      "The fronted negative phrase triggers inversion in the main clause, with did before the subject."
+    ]
+  },
+  {
+    "number": 3,
+    "title": "A Bell in the Water",
+    "goal": "追踪声音、动作和记录各自的先后，区分紧接发生与因果关系。",
+    "blocks": [
+      ["Hardly had the bell sounded when the first seal appeared beside the floating platform. Our new assistant wrote this down as proof that the animals associated the bell with food. The keeper glanced at the sentence and asked her to include the time at which the fish had arrived.","铃刚一响，第一只海豹就出现在浮台旁。新助理把这件事记了下来，认为足以证明海豹将铃声与食物联系起来了。饲养员扫了一眼，要她把鱼送到的时间也记上。"],
+      ["The following morning she followed the cart from the kitchen. Its left wheel struck a raised stone beside the pool with an impressive bang. By the time the keeper reached for the bell, two dark heads were already visible. She crossed out the word proof.","第二天早上，她从厨房起就跟着推车走。左轮撞上池边一块凸起的石头，发出很大的声响。饲养员刚伸手取铃，两颗黑脑袋已经露了出来。她把“证明”这个词划掉了。"],
+      ["On Friday the keeper brought the fish in a bucket. The bell rang, the seals surfaced, and she reached for her pencil. This time she wrote two sentences. One recorded what the seals had done. The other noted that the keeper had worn the same heavy boots all week.","星期五，饲养员提着桶送鱼。铃响了，海豹浮出水面，她伸手去拿铅笔。这回她写了两句话。一句记下海豹的行为，另一句指出饲养员整周穿的都是同一双厚靴子。"]
+    ],
+    "reading": [
+      ["What did the keeper first ask the assistant to add?","When the fish arrived","How many fish were left","Which seal ate first","饲养员请她补记鱼送到的时间。"],
+      ["What made a loud noise on the second morning?","A wheel hitting a stone","The bell falling into the pool","The kitchen door closing","推车的左轮撞到了石头。"],
+      ["What replaced the cart on Friday?","A bucket","A boat","A wooden tray","星期五改用桶送鱼。"],
+      ["What assumption is built into the assistant's first note?","The sequence identifies the bell as a signal.","The seals always refuse food after a sound.","The fish arrived after the animals had eaten.","她从紧接出现的现象推断铃声是食物的信号。"],
+      ["Why cross out a word rather than the entire entry?","The observation could stand although the explanation was uncertain.","The two mornings were identical in every respect.","The keeper wanted the entry erased.","先后次序依然是观察事实，只是证明力度不足。"],
+      ["What does the note about footwear show?","She is considering another cue that has yet to be checked.","She has proved that the seals recognize the boots.","The keeper forgot to bring the bell.","记录靴子提示她开始留意其他可能的信号，尚未证实因果。"]
+    ],
+    "grammar": [
+      "Hardly had 与 when 表示两事紧接发生",
+      "Hardly had 加主语和过去分词，when 分句用一般过去时写紧接发生的事。把 hardly 放回主语后，第一分句恢复陈述语序。",
+      "搭配用 hardly…when 或 hardly…before，不把 no sooner 搭配的 than 搬过来。",
+      ["hardly 位于句首时，前一事件用 had 加主语再加过去分词。",["Hardly ___ we opened the shop when a customer arrived.","had","have","were"],["Hardly had the vote ___ when the power failed.","begun","began","begin"],["Which sentence correctly fronts hardly?","Hardly had she landed when the call came.","Hardly she had landed when the call came.","Hardly did she landed when the call came."]],
+      ["后一件事可由 when 引出。没有前置时，had 位于主语之后。",["Hardly had the ink dried ___ another change was requested.","when","than","that"],["Restore ordinary word order in “Hardly had I sat down when the bell rang.”","I had hardly sat down when the bell rang.","I hardly had sit down than the bell rang.","I had sat down hardly had the bell rung."],["We had hardly entered when the film ___.（回顾当时）","started","starting","starts tomorrow"]],
+      ["紧接发生并不确定原因。hardly ever 则表示频率很低。",["“Hardly had he arrived when the meeting ended.” Which came first?","His arrival","The end of the meeting","His departure"],["“Hardly had the curtain risen when Jo sneezed.” Is the curtain identified as the cause?","No, only the timing is expressed.","Yes, the text proves it.","The sneeze prevented the curtain rising."],["Which sentence describes low frequency?","We hardly ever meet in person.","Hardly had we met when he left.","We had hardly met when the bus came."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Hardly had the rowers reached the shore ___ the fog returned.",
+      "when",
+      "than",
+      "as soon",
+      "这里强调上岸后紧接着起雾，选 when。",
+      "Hardly had introduces the earlier event. When connects the event that followed immediately."
+    ]
+  },
+  {
+    "number": 4,
+    "title": "Three Nights at the Observatory",
+    "goal": "通过观测日志区分次数增加与实际可见度的变化，掌握并列成分的范围。",
+    "blocks": [
+      ["A newspaper reported that the hilltop observatory had doubled its chances of showing visitors the rings of a distant planet. The director was asked to explain the improvement. She sent back a photograph of the telescope, which looked exactly as it had when the newspaper last paid a visit.","报纸说，山顶天文台让游客看到一颗遥远行星光环的机会翻了一番。记者请台长解释进步的原因。她回寄了一张望远镜的照片，和报社上次来访时看起来一模一样。"],
+      ["Not only had the staff extended the season, but they had also begun admitting each ticket holder on three successive nights. A cloudy evening now cost visitors a walk up the hill, whereas it had once cost them their only opportunity to look through the instrument.","工作人员不仅延长了开放季，还开始允许每位持票人连续三个晚上入场。如今，碰上阴天只会让游客白爬一趟山，过去却会让他们失去唯一一次使用望远镜的机会。"],
+      ["The director's records showed no improvement in the proportion of clear evenings. What had doubled was the proportion of families leaving with a sketch of the rings. A drawing lesson, introduced that same summer, received no mention in the article.","台长的记录显示，晴朗夜晚所占比例没有上升。翻了一番的是离开时带着光环素描的家庭所占的比例。同年夏天增开的绘画课，报道却只字未提。"]
+    ],
+    "reading": [
+      ["What did the director send the newspaper?","A photograph of the instrument","A bill for repairs","A forecast for the season","台长回寄了望远镜的照片。"],
+      ["How many consecutive evenings did one ticket cover?","Three","Two","One","three successive nights 表示连续三晚。"],
+      ["Which proportion had doubled in the records?","Families taking a sketch away","Clear evenings","Visitors buying a second ticket","真正翻番的是带着光环素描离开的家庭所占比例。"],
+      ["Why was the appearance of the telescope worth noting?","It offered no visible sign of a technical upgrade.","It proved that the hill had been closed.","The reporters had never seen it before.","与上次所见相同，读者难以从设备外观找到进步的解释。"],
+      ["How did the new arrangement affect the cost of a cloudy evening?","Another viewing opportunity remained after a cloudy first visit.","It reduced the distance up the hill.","It guaranteed that the next night would be clear.","首晚阴天仍可再去，天气和路程本身没有保证。"],
+      ["Why does the final sentence complicate the newspaper's claim?","A new activity might change how often people draw what they see.","The lessons replaced telescope sessions entirely.","Drawing lessons increased cloud cover.","绘画课可能改变带画离开的比例，这项指标不能单独代表可见度。"]
+    ],
+    "grammar": [
+      "Not only 引出完整分句时的倒装与平行关系",
+      "Not only 置于句首并修饰完整分句时，该分句部分倒装。but also 引出的后半句通常使用陈述语序。若短语仅连接主语成分，则不引起这种倒装。",
+      "不要看到 not only 就移动助动词。Not only Jo but also Pat attended 连接的是两个人。",
+      ["句首修饰整个分句时，把第一个助动词放到主语前。",["Not only ___ the bus late, but it was also full.","was","it was","did"],["Not only ___ we miss the train, but we also lost our tickets.（过去时）","did","had","were"],["Not only has the club ___ its fees, but it has also extended its hours.","reduced","reduce","reducing"]],
+      ["后半句不用重复倒装。两项信息应当都成立。",["Not only did it snow, but ___ also froze.","the lake","did the lake","was the lake"],["Choose the standard ending for “Not only can she edit, but ___.”","she can also translate","can she also translate","also translate she can"],["“Not only did they offer a refund, but they also paid for a taxi.” What was offered in addition to money back?","Payment for transport","A second bill","A new route"]],
+      ["连接词组时保留平行结构，主语本身被连接时不套用分句倒装。",["Not only the manager but also the assistant ___ a key.（一般现在时）","has","having","to have"],["Which version links two objects of the same verb?","We bought not only paper but also ink.","Not only did we buy paper, but we also ordered ink.","Not only paper arrived."],["Which sentence adds a second person to the subject?","Not only Ana but also Rui attended.","Ana not only attended but also spoke.","Not only did Ana attend, but she also spoke."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Not only ___ the team finished early, but it has also spent less than planned.",
+      "has",
+      "have been",
+      "does",
+      "后半句使用 it 回指整体，前半句现在完成时把 has 提至主语前。",
+      "The team is treated as a single unit. Fronting not only puts has before that subject."
+    ]
+  },
+  {
+    "number": 5,
+    "title": "The Room on the Landing",
+    "goal": "从空间指示语追踪两幅平面图的方向，用全部倒装描述事物进入视野的方式。",
+    "blocks": [
+      ["Halfway up the stairs of the maritime college hangs a wooden model of the harbor. Across the landing stands a cabinet containing a plan of the same harbor on paper. Ask a first-year student where the customs house stands and the answer will depend, quite reasonably, on which exhibit is nearer.","海事学院的楼梯半道上挂着一个木制港口模型。楼梯平台对面立着一个柜子，里面放着同一港口的纸质平面图。问一年级学生海关大楼在哪里，答案很可能取决于哪件展品离得近，这也合情合理。"],
+      ["The paper plan was drawn for the merchants who watched ships approach from their offices. The model was commissioned by a captain who had spent thirty years coming in from the open sea. Each designer placed the observer's starting point at the bottom. Neither saw any need to supply an arrow pointing north.","纸质平面图是给商人画的，他们从办公室看着船只驶近。木模型则由一位从海上入港达三十年之久的船长定制。两位设计者都把观察者的出发点放在下方，都觉得无须加上指北箭头。"],
+      ["Our first practical examination consists of a single instruction. Draw the harbor from the viewpoint of someone standing inside the customs house. Students who begin by turning the paper usually pause, pencil in hand, to ask which window they are looking out of.","我们的第一次实践考试只有一道指令，要求从站在海关大楼里的人所处的视角画港口。起初动手转动图纸的学生通常会停下来，握着铅笔问自己究竟是从哪扇窗往外看的。"]
+    ],
+    "reading": [
+      ["What is kept inside the cabinet?","A plan on paper","A model ship","A student's drawing of a window","柜子里放的是纸质平面图。"],
+      ["Who ordered the wooden model?","A captain","A merchant","A customs officer","船长委托制作模型。"],
+      ["What information do students tend to request?","Which window frames their view","How old the captain was","Where the model was stored","学生想知道从哪扇窗向外看。"],
+      ["Why might two students offer different answers?","They may have consulted displays presenting different views.","The building physically moves during term.","One model shows an inland town.","两件展品呈现同一地点的不同视角。"],
+      ["What design assumption do both exhibits share?","The intended viewer's starting position belongs at the bottom.","The open sea should always appear at the bottom.","North must be shown at the top.","两位设计者都把使用者的起点置于下方。"],
+      ["What does the final question reveal about the examination?","A place inside a building does not specify the direction of view.","The answer can be copied directly from the model.","Students are expected to calculate the height of the stairs.","所在位置已知，仍须确定朝向。"]
+    ],
+    "grammar": [
+      "地点状语前置的全部倒装与代词主语",
+      "为引入一个场景中的新事物，可把地点放在句首，再用位置或移动动词，最后引入名词主语。人称代词作主语时通常保留主谓顺序。",
+      "Here comes the bus 与 Here it comes 中的主语类型不同。位置倒装不能一律套在代词上。",
+      ["场景描写中，位置动词可放在名词主语之前，动词仍与后面的主语一致。",["At the foot of the stairs ___ two wooden boxes.（现在）","stand","stands","standing"],["Beside the maps ___ a handwritten note.（一般现在时）","lies","lie","lying"],["Which phrase is the subject of “Across the square stood an empty theater”?","An empty theater","Across the square","Stood"]],
+      ["移动方向可以放在开头，引出进入视野的人或物。陈述句不额外加疑问助动词。",["Choose a scene-setting statement with verb before noun subject.","Into the yard ran three dogs.","Into the yard did three dogs ran.","Into the yard running three dogs."],["Out of the tunnel ___ a red train.（过去时）","came","did came","coming"],["“Down the slope rolled a barrel.” What moved?","A barrel","The slope","An observer"]],
+      ["以 here 或方向副词起句并用人称代词指代已知对象时，主语仍放在实义动词之前。",["“The bus is rounding the corner.” Use it in a natural announcement.","Here it comes!","Here comes it!","Here does it comes!"],["Replace “the runners” with they in “Away went the runners.”","Away they went.","Away went they.","Away they did went."],["Complete the ordinary spoken reply. “Where's the caretaker?” “There ___ now.”","she is","is she","does she"]]
+    ],
+    "placement": [
+      "READING",
+      "“Between two warehouses runs a narrow lane. Beyond it stand three cottages.” What lies directly between the warehouses?",
+      "A small road",
+      "All three cottages",
+      "A single house",
+      "首句是全部倒装，主语为 a narrow lane。",
+      "The subject follows runs. The cottages stand beyond the lane."
+    ]
+  }
+]

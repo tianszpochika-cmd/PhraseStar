@@ -38,7 +38,7 @@ const initialized = ref(false)
 const error = ref<string | null>(null)
 const requiredError = ref(false)
 // A missing field is said beside the form. Everything else is about the request, so it goes to the top.
-useNotice(() => !requiredError.value && error.value)
+useNotice(() => !requiredError.value && error.value, 'bad', { clearOnReset: true })
 useNotice(() => deletionNotice.value, 'info')
 const validationAttempted = ref(false)
 const identifierMissing = computed(() => validationAttempted.value && !identifier.value.trim())
@@ -207,7 +207,9 @@ function blurField(kind: Field, event: FieldEvent): void {
 
 function confirmNext(event: FieldEvent): void {
   syncField('identifier', event.detail?.value)
-  void focusField('password')
+  // On H5 the submit button fires on keydown. Its Enter keyup can land on
+  // the field we just focused to explain a missing account.
+  void focusField(requiredError.value && !identifier.value.trim() ? 'identifier' : 'password')
 }
 
 async function confirmSubmit(event: FieldEvent): Promise<void> {

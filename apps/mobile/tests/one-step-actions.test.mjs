@@ -60,6 +60,7 @@ async function openPanel(failure) {
     '../StarArt.vue': {}, '../StarBurst.vue': {},
     '../../platform/touch': { scrollPage: (to) => scrolled.push(to) },
     '../../platform/client-id': { createClientId: (name) => name },
+    '../../platform/account-clock': { localTimerEnabled: false, browserAccountClock() { throw new Error('disabled clock started') } },
     '../../stores/session': { useSessionStore: () => ({ identityRevision: 1 }) },
   }
   const module = { exports: {} }

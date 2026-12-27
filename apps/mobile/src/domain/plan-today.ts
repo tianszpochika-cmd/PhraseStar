@@ -16,6 +16,8 @@ export interface DueArrangement {
   /** Shape check only. The sealed ref is not kept and is not a lesson route. */
   confirmedPracticeRef: boolean
   practiceTaskId?: string
+  repairStage?: 'D1' | 'D7'
+  newStudy?: 'newPractice' | 'newWord' | 'newGrammar' | 'newReading'
 }
 
 export interface ReadableDueItem {
@@ -23,7 +25,9 @@ export interface ReadableDueItem {
   practiceTaskId?: string
 }
 
-export interface PlanTodayQueue {
+import type { DailyBudgetView } from '../../../../packages/domain/src/local-practice/daily-budget'
+
+export interface PlanTodayQueue extends DailyBudgetView {
   planId: string
   status: string
   planVersion: number
@@ -164,7 +168,7 @@ export function readableDueItems(arrangements: readonly Pick<DueArrangement, 'du
 function parseArrangements(value: unknown, targetMinutes: number): DueArrangement[] {
   if (!Array.isArray(value)) return []
   const fallback = arrangeBudget(value.length, targetMinutes)
-  return value.flatMap((item, index) => {
+  return value.flatMap<DueArrangement>((item, index) => {
     if (!record(item)) return []
     const durableItemId = text(item.itemId)
     const itemId = durableItemId ?? String(index + 1)
@@ -172,6 +176,17 @@ function parseArrangements(value: unknown, targetMinutes: number): DueArrangemen
     const serverArrangement = server === 'DUE' || server === 'DEFERRED' ? server : null
     const arrangement = serverArrangement ?? fallback[index] ?? 'DEFERRED'
     const practiceTaskId = text(item.practiceTaskId)
+    const check = item.repairProgress
+    if (serverArrangement === 'DUE' && durableItemId && item.practiceKind === 'repair' && item.taskType === 'DELAY_VERIFICATION_DUE'
+        && typeof item.practiceTargetId === 'string' && /^[1-9][0-9]{0,14}$/.test(item.practiceTargetId)
+        && record(check) && check.isDue === true && check.repairAvailability === 'ACTIVE'
+        && (check.verificationStage === 'D1' || check.verificationStage === 'D7')
+        && check.workflowState === 'DELAY_VERIFY_' + check.verificationStage) {
+      return [{ itemId, arrangement, arrangementCopy: '', durableItemId, serverArrangement, confirmedPracticeRef: true,
+        practiceTaskId: item.practiceTargetId, repairStage: check.verificationStage }]
+    }
+    const newStudy: DueArrangement['newStudy'] = item.taskType === 'VOCABULARY_REVIEW' ? 'newWord'
+      : item.taskType === 'GRAMMAR_PRACTICE' ? 'newGrammar' : item.taskType === 'READING' ? 'newReading' : 'newPractice'
     return [{
       itemId,
       arrangement,
@@ -179,6 +194,7 @@ function parseArrangements(value: unknown, targetMinutes: number): DueArrangemen
       durableItemId,
       serverArrangement,
       confirmedPracticeRef: confirmedPracticeRef(item.practiceRef),
+      ...(item.stage === 'NEW' && serverArrangement === 'DUE' ? { newStudy } : {}),
       ...(practiceTaskId && /^ltask_due_[0-9]{1,15}$/.test(practiceTaskId) ? { practiceTaskId } : {}),
     }]
   })

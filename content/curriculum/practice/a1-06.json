@@ -1,0 +1,359 @@
+[
+  {
+    "number": 16,
+    "title": "A Seat by the Screen",
+    "goal": "从两位观众的对话中找出共同的喜好。",
+    "blocks": [
+      [
+        "“Amal, I can’t read the words on the screen from here,” I say. “I can’t read them either. Let’s move to the front.”",
+        "“阿迈勒，在这里我看不清银幕上的字。”我说。“我也看不清。我们往前挪吧。”"
+      ],
+      [
+        "There are two free seats in the first row. I sit down. Amal sits next to me.",
+        "第一排有两个空位。我坐下了，阿迈勒坐到我旁边。"
+      ],
+      [
+        "We both love the film. I buy the book on the way home. Amal buys a copy too.",
+        "我们都很喜欢这部电影。回家的路上我买了原著，阿迈勒也买了一本。"
+      ]
+    ],
+    "reading": [
+      [
+        "What is difficult for both people at first?",
+        "Reading the words",
+        "Hearing the music",
+        "Finding the cinema",
+        "两人都说看不清银幕上的字。"
+      ],
+      [
+        "Where do the friends sit after they move?",
+        "In the first row",
+        "In different rows",
+        "At the back",
+        "第二段说第一排有两个空位，两人坐在一起。"
+      ],
+      [
+        "What do the friends each buy?",
+        "A book",
+        "A film ticket for next week",
+        "A seat for a friend",
+        "叙述者买了书，阿迈勒也买了一本。"
+      ]
+    ],
+    "grammar": [
+      "句末表示“也”的 too 和 either",
+      "在肯定句末表示同样的情况常用 too，否定句末通常用 either。",
+      "“我也不会”通常说 I can't either，不能把 too 当成否定句末的默认选择。",
+      [
+        "肯定句用 too 补充相同情况。",
+        [
+          "Jo rides a bike to work. I ride one ___.（我也骑车。）",
+          "too",
+          "either",
+          "only"
+        ],
+        [
+          "The store sells maps. It sells postcards ___.（也卖明信片）",
+          "too",
+          "either",
+          "never"
+        ],
+        [
+          "Choose the short reply that agrees with “I like these seats.”",
+          "Me too.",
+          "Not me.",
+          "I don't."
+        ]
+      ],
+      [
+        "否定词和 either 配合，表示同样没有做某事。",
+        [
+          "They don't eat meat. I don't eat meat ___.",
+          "either",
+          "too",
+          "both"
+        ],
+        [
+          "Which reply means that the second speaker also cannot drive? “I can’t drive.”",
+          "I can’t either.",
+          "I can, too.",
+          "I can drive."
+        ],
+        [
+          "“Is the front door open?” “No, and the back door isn't open ___.”",
+          "either",
+          "too",
+          "both"
+        ]
+      ],
+      [
+        "判断两件事是相同的肯定情况，还是相同的否定情况。",
+        [
+          "Which sentence adds a second person who is cold?",
+          "I'm cold too.",
+          "I'm not cold either.",
+          "I'm too cold to swim."
+        ],
+        [
+          "“The tea isn't ready. The coffee isn't ready either.” Which statement is true about the drinks?",
+          "Neither drink is ready.",
+          "Only the tea is ready.",
+          "Only the coffee is ready."
+        ],
+        [
+          "I have a key. Ella has one too. How many of us have a key?",
+          "Both of us",
+          "Just Ella",
+          "Just me"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Ray doesn't need a ticket. I don't need one ___.（我也不需要。）",
+      "either",
+      "too",
+      "then",
+      "两个人都不需要票，第二句是否定句。",
+      "Use either after the second negative statement."
+    ]
+  },
+  {
+    "number": 17,
+    "title": "A Message at the Hotel",
+    "goal": "根据前台留言确定旅客的来处、目的地和行李信息。",
+    "blocks": [
+      [
+        "A woman comes to the hotel desk with a gray bag. “I'm from Peru,” she says in English. “My name is Ana.”",
+        "一位女士提着灰色的包来到酒店前台。她用英语说：“我来自秘鲁。我叫安娜。”"
+      ],
+      [
+        "Ana wants to visit a friend in town. She asks me to keep her bag for an hour. I put a card on the bag.",
+        "安娜要去城里看朋友。她请我替她保管一小时的包。我给包挂了张卡片。"
+      ],
+      [
+        "I write her name on the card. I also write the time. She can get her bag at three.",
+        "我在卡片上写下她的名字和时间。她三点可以来取包。"
+      ]
+    ],
+    "reading": [
+      [
+        "What language does Ana use at the desk?",
+        "English",
+        "Spanish",
+        "French",
+        "前台记录明确写了 in English，不能根据来处猜她使用什么语言。"
+      ],
+      [
+        "Why does Ana leave her bag at the hotel?",
+        "To visit a friend",
+        "To take a train",
+        "To find another bag",
+        "安娜要去城里见朋友，想暂存行李。"
+      ],
+      [
+        "What two things are on the card?",
+        "A name and a time",
+        "A price and a color",
+        "A country and a town",
+        "叙述者写了安娜的名字和取包时间。"
+      ]
+    ],
+    "grammar": [
+      "国家名称、国籍形容词和语言名",
+      "be from 后接地名，描述国籍时可以用形容词。speak 后接语言名。英语中的国名、语言名和国籍形容词首字母都要大写。",
+      "来自日本可说 I'm from Japan 或 I'm Japanese。不要写 I'm from Japanese。",
+      [
+        "from 说明来处，后接国家或地区的名称。",
+        [
+          "Omar is from ___.（埃及）",
+          "Egypt",
+          "Egyptian",
+          "an Egyptian"
+        ],
+        [
+          "Which sentence gives a country as the speaker's home?",
+          "I'm from Italy.",
+          "I'm from Italian.",
+          "I live Italian."
+        ],
+        [
+          "“Where is Léa from?” “She's from ___.”（法国）",
+          "France",
+          "French",
+          "a French"
+        ]
+      ],
+      [
+        "描述人的国籍或事物来自哪个国家，可以用国籍形容词。",
+        [
+          "A song from Brazil is a ___ song.",
+          "Brazilian",
+          "Spanish",
+          "Canadian"
+        ],
+        [
+          "Mark is from Canada. He is ___.",
+          "Canadian",
+          "Canada",
+          "French"
+        ],
+        [
+          "Choose the phrase for 一家西班牙餐馆。",
+          "a Spanish restaurant",
+          "a Spain restaurant",
+          "a restaurant Spanish"
+        ]
+      ],
+      [
+        "国家和语言名的首字母大写。speak 后面的名称表示语言。",
+        [
+          "I can speak ___ and English.（日语）",
+          "Japanese",
+          "Japan",
+          "a Japan"
+        ],
+        [
+          "We study French in Canada. Which two names need capital letters here?",
+          "French and Canada",
+          "study and French",
+          "in and Canada"
+        ],
+        [
+          "Which word names a language in “Lena speaks German at work in Austria”?",
+          "German",
+          "Austria",
+          "work"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "You arrive at a hotel with a suitcase. What do you need to open the door of your room?",
+      "A room key",
+      "A dinner menu",
+      "A city map",
+      "房卡或房间钥匙用来开门。",
+      "A room key opens the door to your room."
+    ]
+  },
+  {
+    "number": 18,
+    "title": "Six Boxes for a Goodbye Lunch",
+    "goal": "读懂午餐布置中每样物品的用途。",
+    "blocks": [
+      [
+        "It is my last day at this office. My friends make lunch in the yard for me. We have a long table but no chairs.",
+        "今天是我在这间办公室工作的最后一天。朋友们在院子里给我准备午餐。我们有一张长桌，但没有椅子。"
+      ],
+      [
+        "“We can use the old boxes,” says Sue. She brings six strong boxes from the storeroom. We sit on them.",
+        "“可以用那些旧箱子。”苏说。她从储物间搬来六个结实的箱子，我们坐在上面。"
+      ],
+      [
+        "After lunch, I thank everyone. I take a box back to my desk. It is just right for my books.",
+        "午饭后我向大家道谢。我拿了一个箱子回到办公桌旁，正好可以装我的书。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why do the friends make a special lunch?",
+        "It is the writer's last day there.",
+        "It is Sue's birthday.",
+        "They have a new table.",
+        "叙述者即将离开这个办公室。"
+      ],
+      [
+        "How does Sue help people sit down?",
+        "She brings strong boxes.",
+        "She finds six chairs.",
+        "She moves the table inside.",
+        "没有椅子，苏找来结实的箱子给大家坐。"
+      ],
+      [
+        "What does the writer want to use the box for after lunch?",
+        "Keeping books",
+        "Carrying Sue's food",
+        "Storing office keys",
+        "最后一句说明箱子很适合用来装书。"
+      ]
+    ],
+    "grammar": [
+      "句首人称代词作主语",
+      "用 I、you、he、she、it、we、they 表示做动作的人或事物。包括说话者的一组人用 we，其他多个人或物用 they。",
+      "My sister and I 可以用 we 代替，不能换成宾格 us。",
+      [
+        "提到自己和另一个人时，说话者也在这组人里面。",
+        [
+          "Fay and I work together. ___ share a desk.",
+          "We",
+          "Us",
+          "Our"
+        ],
+        [
+          "My parents and I have a dog. ___ take turns to feed it.（我们轮流喂它。）",
+          "We",
+          "They",
+          "Me"
+        ],
+        [
+          "Choose the subject in “We eat outside on Fridays.”",
+          "We",
+          "outside",
+          "Fridays"
+        ]
+      ],
+      [
+        "说话者不在所指人群中时用 they；用 it 回指单件物品。",
+        [
+          "My shoes are wet. ___ are by the door.",
+          "They",
+          "It",
+          "Them"
+        ],
+        [
+          "This phone is old, but ___ works well.",
+          "it",
+          "they",
+          "its"
+        ],
+        [
+          "Liam and Eva walk to the market. Which word can replace both names?",
+          "They",
+          "He",
+          "Them"
+        ]
+      ],
+      [
+        "主语用主格，动词和介词后的人称代词通常用宾格。",
+        [
+          "Kate knows me, and ___ know her.",
+          "I",
+          "me",
+          "my"
+        ],
+        [
+          "Who can help us? ___ can.（她）",
+          "She",
+          "Her",
+          "Hers"
+        ],
+        [
+          "I see Paul every day. ___ sits next to me on the train.",
+          "He",
+          "Him",
+          "His"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“Please take one green box for paper. Leave the blue boxes here for glass.” What should you put in the box you take?",
+      "Paper",
+      "Glass",
+      "Food",
+      "拿走的是装纸的绿色箱子，蓝箱子留在原地。",
+      "The instruction asks you to take a green box for paper."
+    ]
+  }
+]

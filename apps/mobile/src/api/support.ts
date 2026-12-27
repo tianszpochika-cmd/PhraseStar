@@ -1,6 +1,7 @@
 import type { M1016SupportTicket, SupportConversation, SupportTextTicketRequest } from '@englishflow/contracts'
 import { createClientId } from '../platform/client-id'
 import { mobileApiClient } from './client'
+import { ticketReplyCount } from '../../../../packages/domain/src/local-ticket-replies'
 import type { ClosureBoard, ClosurePrivacy } from '../domain/it7-closure'
 
 type CategoryCode = M1016SupportTicket['categoryCode']
@@ -15,6 +16,7 @@ const SLA_STATUSES: readonly SlaStatus[] = ['ON_TRACK', 'AT_RISK', 'BREACHED', '
 
 /** Public, read-only projection of the generated M1016SupportTicket. */
 export interface MobileSupportTicket {
+  unreadReplies?: number
   ticketId: string
   categoryCode: string
   state: string
@@ -107,7 +109,7 @@ export function parseLegacySupportTicket(value: unknown): MobileSupportTicket {
   const priority = requiredText(source.priority, 'legacy priority')
   const slaState = optionalText(source.slaState, 'legacy slaState')
   return { ticketId, categoryCode, state, priority, stateVersion: null, createdAt: null, queueId: null, assigneeRef: null, slaStatus: slaState, resolutionCode: null, legacy: true,
-    ...(source.workflowVersion === 'TEXT_V1' ? { text: true as const } : {}) }
+    ...ticketReplyCount(source), ...(source.workflowVersion === 'TEXT_V1' ? { text: true as const } : {}) }
 }
 
 function parsePrivacy(value: unknown): ClosurePrivacy | undefined {

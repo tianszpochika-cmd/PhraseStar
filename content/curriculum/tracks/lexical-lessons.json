@@ -1,0 +1,162 @@
+[
+  {
+    "id":"other-shoe","articleId":430101,"level":"A1","scene":"travel","title":"The Other Shoe",
+    "goal":"讲清出发前做了什么，再按顺序说出旅途中的两件事。",
+    "blocks":[
+      ["My train leaves at eight. My phone is by the door, but I can only find one shoe.","我的火车八点开。手机就在门边，可我只找得到一只鞋。"],
+      ["The other one is under the bed. I still have time to drink some milk.","另一只在床底下。我还有时间喝点牛奶。"],
+      ["On the train, I write a note to my sister. Then I sleep for an hour.","上车后，我给妹妹写了一张便条。然后我睡了一个小时。"]
+    ],
+    "terms":{"shoe":1,"phone":1,"drink":2,"milk":2,"write":3,"sleep":3},
+    "grammar":{
+      "topic":"用 some 和 any 表示不确定的数量",
+      "rule":"普通肯定句中用 some 表示一些。否定句中要表示一点也没有，常用 not ... any。中性的一般疑问句常用 any。",
+      "error":"some 和 any 后都能接复数名词或不可数名词，不能根据有无复数词尾来二选一。",
+      "examples":[
+        ["I have ___ milk in my bag.（一些）","some","many","a"],
+        ["There isn't ___ water left at all.","any","many","an"],
+        ["Are there ___ free seats on this train?","any","a","much"]
+      ]
+    },
+    "questions":[
+      ["What is by the door?","The phone","The bed","The train","第一段的 My phone is by the door 说明了手机的位置。"],
+      ["Where is the second shoe?","Under the bed","Inside a bag","On the train","第二段用 the other one 指代另一只鞋。"],
+      ["Who is the note for?","The writer's sister","A train driver","A shop worker","第三段的 to my sister 说明了便条写给谁。"]
+    ],
+    "more":[
+      ["What is missing at first?","One shoe","Both shoes","The phone","第一段说只找到一只鞋，说明起初还缺一只。"],
+      ["What can the writer still do before leaving?","Have a drink","Buy a new bed","Visit a friend","第二段说还有时间喝牛奶。"],
+      ["What happens first on the train?","The writer writes a note.","The writer sleeps.","The writer gets off.","第三段中的 Then 说明先写便条，后睡觉。"]
+    ],
+    "production":"用三个短句告诉朋友你出门前找不到什么，后来在哪里找到，又做了什么。",
+    "reference":"I can't find my phone. It's under my coat. I call my friend."
+  },
+  {
+    "id":"picnic-basket","articleId":430102,"level":"A2","scene":"social","title":"A Basket for Sunday",
+    "goal":"说明聚餐的准备分工，并约定借来的物品何时归还。",
+    "blocks":[
+      ["We're going to invite our new neighbors to a picnic on Sunday. My little sister is afraid of dogs, so we chose a garden where dogs aren't allowed.","我们打算邀请新邻居周日来野餐。妹妹怕狗，所以我们选了一处不让狗进入的花园。"],
+      ["I'll carry the drinks. Dad will bring sandwiches for anyone who gets hungry before the soup is ready.","我负责提饮料。爸爸会带三明治，谁要是等不到汤做好就饿了，可以先吃一点。"],
+      ["The basket belongs to a friend. As soon as we get home, I'll wash it and return it to her.","篮子是朋友的。我们一到家，我就把篮子洗干净还给她。"]
+    ],
+    "terms":{"invite":1,"afraid":1,"carry":2,"hungry":2,"ready":2,"return":3},
+    "grammar":{
+      "topic":"用 as soon as 约定未来动作的先后",
+      "rule":"as soon as 表示一……就……。说未来的安排时，主句可用 will，时间从句通常用一般现在时。",
+      "error":"不要因为两件事都在将来，就在 as soon as 引导的时间从句中也加 will。",
+      "examples":[
+        ["I'll call you as soon as the bus ___.","arrives","will arrive","arrive"],
+        ["As soon as we ___ home tonight, we'll wash the basket.","get","will get","gets"],
+        ["The cook will ring the bell as soon as the soup ___ ready.","is","will be","are"]
+      ]
+    },
+    "questions":[
+      ["Who will be invited to the picnic?","The new neighbors","The writer's classmates","A cook from a hotel","第一段开头说明要邀请新邻居。"],
+      ["Who is bringing the drinks?","The writer","The writer's father","The writer's sister","第二段的 I'll carry the drinks 指说话人自己负责饮料。"],
+      ["Who owns the basket?","A friend","The writer's father","The gardener","第三段明确说篮子属于一位朋友。"]
+    ],
+    "more":[
+      ["Why does the garden suit the family?","The sister will not have to be near dogs.","It is next to a pet shop.","The family can bring a dog.","妹妹怕狗，花园又禁止狗进入，两者相互照应。"],
+      ["Why is Dad bringing sandwiches?","Someone may want food before the soup is ready.","He has decided not to make soup.","The drinks will arrive late.","第二段提出有人可能等不到汤做好就饿了。"],
+      ["What must happen before the friend gets the basket back?","It must be washed.","It must be filled with fruit.","It must stay in the garden overnight.","第三段的 wash it and return it 表明先清洗，再归还。"]
+    ],
+    "production":"用英语给邻居发一条野餐邀请，说明你负责什么，以及到家后会做什么。",
+    "reference":"Would you like to join us on Sunday? I'll bring the drinks. As soon as I get home, I'll send you the photos."
+  },
+  {
+    "id":"scanner","articleId":430103,"level":"B1","scene":"workplace","title":"The Queue at the Scanner",
+    "goal":"向同事解释排队原因，在两种办法之间作出选择，并说明如何判断是否改善。",
+    "blocks":[
+      ["A line forms at the library scanner every evening. The main reason is that several visitors need help with the controls. Staff often have to explain how to save a file while everyone else waits.","每天傍晚，图书馆的扫描仪前都会排起队。主要原因是有些访客不会操作。工作人员常常要讲解怎样保存文件，其他人只好等着。"],
+      ["We have a choice. We can arrange a short class on Friday, or we can put a simple guide beside the machine. The guide would also help people who cannot attend the class.","我们有两种办法。可以安排周五上一堂短课，也可以在机器旁放一份简明指南。指南还能帮助没法来上课的人。"],
+      ["We decided to try the guide first. To see whether it can reduce waiting times, we'll measure how long people wait this week and next. Even a small improvement would help.","我们决定先试试指南。为了弄清它能否缩短等候时间，我们会分别记录本周和下周大家等了多久。哪怕稍有改善也好。"]
+    ],
+    "terms":{"reason":1,"explain":1,"choice":2,"arrange":2,"reduce":3,"improvement":3},
+    "grammar":{
+      "topic":"用疑问词加不定式说明方法和选择",
+      "rule":"当动作执行人可从上下文判断时，how、where、which 等疑问词或疑问词组后可以接 to 加动词原形。",
+      "error":"疑问词组后接的是不定式，不能直接用动词的过去式或第三人称单数形式。",
+      "examples":[
+        ["Could you show me how ___ this file?","to save","saved","saves"],
+        ["The map tells visitors where ___ their bikes.","to leave","left","leaving"],
+        ["We haven't decided which machine ___ yet.","to buy","bought","buying"]
+      ]
+    },
+    "questions":[
+      ["When does the queue usually form?","In the evening","At opening time","During the lunch break","第一段的 every evening 表明排队通常发生在傍晚。"],
+      ["What could be arranged for Friday?","A short class","A new scanner delivery","A meeting with the manufacturer","第二段提出周五可以安排一次短课。"],
+      ["Which two periods will staff compare?","This week and next week","Last month and this month","Friday morning and Friday evening","第三段明确提出比较本周和下周的等候时间。"]
+    ],
+    "more":[
+      ["Why does one visitor's difficulty affect others?","They wait while a member of staff explains the controls.","The library closes when a file is saved.","Visitors must attend a class before joining the queue.","第一段从 while everyone else waits 可以看出，个别人的操作问题会延长其他人的等待。"],
+      ["What advantage does the guide have over a single Friday class?","It can help visitors who miss the class.","It automatically saves every file.","It guarantees that the queue will disappear.","第二段最后一句说明了不便参加短课的人也能使用指南。"],
+      ["Which claim would go beyond the evidence at this stage?","The guide has already cut waiting times.","The guide is going to be tested first.","Staff plan to compare waiting times.","第三段描述的是试用方案和测量计划，目前尚无结果。"]
+    ],
+    "production":"给图书馆写三句简短英文建议。先说明问题，再提出一项改进，最后指出应该记录什么数据。",
+    "reference":"Visitors often wait while staff explain how to save a file. A short guide beside the scanner might help. We could compare the average wait before and after the guide goes up."
+  },
+  {
+    "id":"quiet-repairs","articleId":430104,"level":"B1","scene":"social","title":"A Quiet Hour for Repairs",
+    "goal":"说明自己偏好的时间，建议怎样避免冲突，并主动承担一项工作。",
+    "blocks":[
+      ["Our repair club meets in a room above a busy shop. Some members prefer working early, before the shop opens. Others come straight from work and can only join us in the evening.","我们的修理社在一家热闹的商店楼上活动。有些成员喜欢趁商店还没开门，一大早就开始干活。另一些人下班后直接过来，只有晚上能参加。"],
+      ["To avoid disturbing the neighbors, we use noisy tools only between ten and four on Saturdays. In the evening, we mend clothes by hand.","为了不打扰邻居，我们只在周六十点到下午四点之间使用噪声大的工具。晚上则用手缝补衣服。"],
+      ["I can offer to teach beginners how to sew on a button. They only need to bring a shirt. We'll supply the thread and needles.","我可以主动教初学者怎么钉纽扣。他们只需带一件衬衫。针线由我们提供。"]
+    ],
+    "terms":{"prefer":1,"avoid":2,"offer":3},
+    "grammar":{
+      "topic":"区分 avoid doing 与 offer to do",
+      "rule":"avoid 后接动名词，表示避免做某事。offer 后接 to 加动词原形，表示主动提出做某事。",
+      "error":"不要把 avoid 和 offer 后面的动词形式互换。注意句子表达的是回避还是主动提议。",
+      "examples":[
+        ["We avoid ___ noisy tools after dark.","using","to use","use"],
+        ["I offered ___ the broken zip for her.","to replace","replacing","replace"],
+        ["They left early to avoid ___ the last train.","missing","to miss","miss"]
+      ]
+    },
+    "questions":[
+      ["Where does the club meet?","Above a shop","Inside a school","Behind a station","首段第一句中的 above 指商店楼上。"],
+      ["When may members use noisy tools?","At noon on Saturday","At eight on Saturday evening","At noon on Sunday","限定时段是周六十点至下午四点。"],
+      ["What should beginners bring?","A shirt","A needle","A ball of thread","第三段说明新手只要带衬衫，针线由社团提供。"]
+    ],
+    "more":[
+      ["Why would an early session alone leave some members out?","Some can only attend after work.","The shop never opens early.","Everyone prefers the evening.","部分成员只能下班后参加，早场无法兼顾。"],
+      ["Why is sewing by hand a good evening activity here?","It lets the group work quietly.","It uses the loudest tools.","It requires the shop to be open.","第二段说明晚间不用噪声大的工具，是为了不扰民。"],
+      ["Which beginner could join without buying supplies?","Someone who has a shirt but no sewing kit","Someone who needs the club to provide a shirt","Someone who wants a lesson in fixing a bicycle","社团能提供针线，但需要学员自带衬衫，课程内容是钉纽扣。"]
+    ],
+    "production":"写两句英文说明如何减少晚间噪声，并主动提出帮忙。",
+    "reference":"We could avoid using power tools in the evening. I'd be happy to show new members how to mend a pocket by hand."
+  },
+  {
+    "id":"noticeboard","articleId":430105,"level":"B2","scene":"workplace","title":"A Notice Worth Checking",
+    "goal":"转述一条紧急消息，说明信息来源，并明确哪些细节尚未核实。",
+    "blocks":[
+      ["An hour before our community newsletter went to print, a reader sent an urgent message about a bridge closure. She had seen barriers going up on her way to work and wanted us to warn drivers that the bridge would close that evening.","社区通讯付印前一小时，一位读者发来一条关于桥梁封闭的紧急消息。她在上班途中看到有人架设路障，希望我们提醒司机，这座桥当晚就会封闭。"],
+      ["The reader had supplied reliable information in the past. Even so, the editor called the maintenance team. They confirmed that one lane would close overnight, while the other would remain open to traffic in both directions, controlled by temporary lights.","这位读者以前提供的消息一直可靠。即便如此，编辑还是给养护队打了电话。对方确认夜间会封闭一条车道，另一条仍允许双向车辆通行，由临时信号灯控制。"],
+      ["We had just enough time to replace the headline. The final notice was accurate about the lane closure but gave no exact time for the work to end. The team could not confirm that detail until they had inspected the road surface.","我们刚好来得及更改标题。最终刊登的通知准确说明了车道封闭情况，但没有写明工程何时结束。养护队必须先检查路面，才能确认这个细节。"]
+    ],
+    "terms":{"urgent":1,"reliable":2,"accurate":3},
+    "grammar":{
+      "topic":"用 would 表达过去视角中的将来",
+      "rule":"转述过去某时对后来事件的预告，且叙述视角保留在过去时，可用 would 加动词原形。它在这里表示时间关系，不表示条件假设。",
+      "error":"would 是情态动词，后面不直接接过去式或第三人称单数形式。",
+      "examples":[
+        ["The editor said the next issue would ___ on Monday.","appear","appeared","appears"],
+        ["We were told that the eastern gate ___ at dusk that evening.","would close","would closed","would closes"],
+        ["At the time, none of us knew which lane would ___ open.","remain","remained","remaining"]
+      ]
+    },
+    "questions":[
+      ["How soon before printing did the reader's message arrive?","An hour before printing","The previous evening","A week in advance","开头的 An hour before ... went to print 表明消息到达时离付印只剩一小时。"],
+      ["How would traffic share the remaining lane?","Temporary lights would control it.","Drivers would use it in one direction only.","The lane would be reserved for maintenance vehicles.","第二段说明另一条车道仍供两方向车辆使用，由临时信号灯控制。"],
+      ["Which detail was omitted from the final notice?","The precise finishing time","The fact that a lane would close","The existence of the bridge","末段明确说没有给出工程结束的确切时间。"]
+    ],
+    "more":[
+      ["Which part of the initial message was a prediction rather than a direct observation?","The bridge would close that evening.","Barriers were being put up.","The reader was travelling to work.","路障是她路上看到的，桥当晚会封闭是她推断的。"],
+      ["What did checking with the maintenance team change?","The expected extent of the closure","The direction from which the reader approached the bridge","The newsletter's printing method","核实后得知封闭的是一条车道，影响范围比读者所想的小。"],
+      ["Why would it have been misleading to name a finishing time?","An inspection needed for that estimate had not yet taken place.","The editor had forgotten how long printing took.","The road had already reopened.","最后一句指出必须先检查路面才知道结束时间。"]
+    ],
+    "production":"用英语拟一则两三句的出行提醒。准确说明受影响的车道，标明信息来源，避免猜测通车时间。",
+    "reference":"The maintenance team has confirmed that one lane of the bridge will close overnight. Temporary lights will control traffic in both directions. The team will advise us of the finishing time after inspecting the road."
+  }
+]

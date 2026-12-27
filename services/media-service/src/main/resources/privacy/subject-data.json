@@ -2,6 +2,7 @@
   "schemaVersion": "subject-data.v1",
   "service": "media-service",
   "tables": [
+    {"table":"media_local_support_object","action":"DELETE","where":"requester_subject = :subject","export":true},
     {"table":"media_asset","action":"PSEUDONYMIZE","columns":["owner_subject"]},
     {"table":"media_idempotency_record","action":"DELETE","where":"subject_id = :subject"},
     {"table":"media_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},

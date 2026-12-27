@@ -4,9 +4,12 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.englishflow.assessment.port.AssessmentStatePort;
+import com.englishflow.assessment.web.AssessmentAdminController;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -14,6 +17,9 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -81,6 +87,7 @@ class AssessmentTenantIsolationTest {
             DriverManagerDataSource guardDataSource = new DriverManagerDataSource(schemaUrl, guardUser,
                     "assessment-guard-test");
             JdbcTemplate guardJdbc = new JdbcTemplate(guardDataSource);
+            verifyPlacementProjection(guardJdbc);
             guardJdbc.update("""
                     INSERT INTO assessment_idempotency
                         (tenant_id, subject_id, operation, idempotency_key, request_digest, response_json, created_at)
@@ -97,6 +104,43 @@ class AssessmentTenantIsolationTest {
                 // the credential may never have been created
             }
         }
+    }
+
+    // Exercise the JSON paths under the same schema-scoped grant as the service.
+    private static void verifyPlacementProjection(JdbcTemplate jdbc) {
+        String learner = "prn_assessment-a-000001";
+        String other = "prn_assessment-b-000001";
+        String insert = """
+                INSERT INTO p1_placement_result
+                (placement_result_id,session_id,report_id,principal_id,tenant_id,result_kind,
+                 result_json,report_json,completed_at)
+                VALUES (?,?,?,?,'platform',?,?,?, '2026-12-01 03:00:00')
+                """;
+        String legacy = "{\"referenceLevel\":\"B1\",\"aggregateScore\":65}";
+        String snapshot = "{\"referenceLevel\":\"A1\",\"aggregateScore\":0,\"outcomes\":[{}]}";
+        jdbc.update(insert,"plr_1","s1","r1",learner,"ASSESSED",legacy,"{}");
+        jdbc.update(insert,"plr_2","s2","r2",learner,"ASSESSED","{\"itemCount\":10}",snapshot);
+        jdbc.update(insert,"plr_3","s3","r3",learner,"SKIPPED","{}",snapshot);
+        jdbc.update(insert,"plr_4","s4","r4",other,"ASSESSED",legacy,"{}");
+        Jwt viewer = Jwt.withTokenValue("synthetic").header("typ","JWT").subject("prn_assessment-staff-000001")
+                .claim("tenant_id","platform").claim("permissions",List.of("admin.assessment.read")).build();
+        var response = new AssessmentAdminController(jdbc).assessments(learner,
+                new JwtAuthenticationToken(viewer,List.of()),new HttpHeaders());
+        var data = (Map<?,?>)response.getBody().get("data");
+        var placements = (List<?>)data.get("placements");
+        assertEquals(3,placements.size());
+        for (Object record : placements) {
+            assertEquals(Set.of("resultKind","referenceLevel","aggregateScore","completedAt"),
+                    ((Map<?,?>)record).keySet());
+        }
+        var skipped = (Map<?,?>)placements.get(0);
+        assertEquals("SKIPPED",skipped.get("resultKind"));
+        assertEquals(null,skipped.get("referenceLevel"));
+        assertEquals(null,skipped.get("aggregateScore"));
+        assertEquals("A1",((Map<?,?>)placements.get(1)).get("referenceLevel"));
+        assertEquals("0",((Map<?,?>)placements.get(1)).get("aggregateScore"));
+        assertEquals("B1",((Map<?,?>)placements.get(2)).get("referenceLevel"));
+        assertEquals("65",((Map<?,?>)placements.get(2)).get("aggregateScore"));
     }
 
     private static String databaseUrl(String adminUrl, String schema) {

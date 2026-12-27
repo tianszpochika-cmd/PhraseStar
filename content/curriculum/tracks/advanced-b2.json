@@ -1,0 +1,75 @@
+[
+  {
+    "id":"kiln", "articleId":420101, "title":"Two Empty Stools", "scene":"workplace",
+    "goal":"根据取消规则解释空位为何没能补上，并提出一个可以验证的改进建议。",
+    "blocks":[
+      ["All twelve places in our Saturday pottery class were booked, yet two stools stood empty. Each student had paid a small deposit. Anyone who cancelled by noon on Friday could get a full refund, so we expected to hear about changes well in advance.", "周六陶艺课的十二个名额全都有人预订，却空着两个凳子。每个学员都交了一小笔订金。只要在周五中午前取消，就能全额退款，所以我们以为会提前很久得知变动。"],
+      ["Both students actually called on Thursday. The trouble was that each cancellation went into the studio's voicemail. Only the manager could check it, and she was away until Saturday. By the time she rang the first person on standby, the class had begun.", "其实两位学员周四就打了电话。问题在于，取消预订的消息都进了工作室的语音信箱。只有经理能查收，她周六才回来。等她打给候补名单上的第一位时，课已经开始了。"],
+      ["If we had checked the messages sooner, we might have filled both places. Next month, anyone on duty will be able to check them. We will also note how quickly each empty place is offered again. Attendance alone cannot tell us whether the new arrangement works.", "如果早点查收留言，我们或许就能把两个空位都补上。下个月起，值班人员都能查收。我们还会记录每个空位过了多久才重新提供给候补者。只看出勤情况，无法判断新办法是否奏效。"]
+    ],
+    "words":[
+      ["deposit","NOUN","订金","pay a deposit","支付订金",1],
+      ["refund","NOUN","退款","a full refund","全额退款",1],
+      ["cancellation","NOUN","取消预订","a late cancellation","临时取消预订",2],
+      ["standby","NOUN","候补状态","on standby","随时等候补位",2],
+      ["attendance","NOUN","出勤情况","track attendance","跟踪出勤情况",3]
+    ],
+    "usage":{
+      "deposit":[["A small deposit secures your place on the course.","交一小笔订金就能为你保留课程名额。"],["The hotel counts the deposit toward the final bill.","酒店会从最终账单中扣除已付的订金。"]],
+      "refund":[["My refund arrived three days after I returned the coat.","我退掉外套三天后收到了退款。"],["You can ask for a refund if the tour is cancelled.","如果游览取消，你可以要求退款。"]],
+      "cancellation":[["A last-minute cancellation left a table free for us.","有人临时取消预订，给我们腾出了一张桌子。"],["Please confirm the cancellation in writing.","请以书面形式确认取消预订。"]],
+      "standby":[["We put two extra drivers on standby for the evening.","我们安排了两名额外的司机，晚上随时待命。"],["The airline offered me a seat from the standby list.","航空公司按候补名单给了我一个座位。"]],
+      "attendance":[["The change of venue had little effect on attendance.","更换场地对出席人数影响不大。"],["The tutor records attendance at the start of each session.","老师每节课开始时都会登记出勤情况。"]]
+    },
+    "lexical":{
+      "deposit":[
+        ["What did the students pay to hold their places?","A deposit","A late fee","A tip","订金用来保留名额，文中没有迟到费或小费。"],
+        ["The studio asks for part of the fee when you book. Which noun names that first payment?","deposit","balance","discount","预订时先付的部分是 deposit，balance 是余款。"],
+        ["A £10 ___ is required now. Pay the remaining £30 on arrival.","deposit","refund","fine","remaining 表明现在先付的是订金。"]
+      ],
+      "refund":[
+        ["If a full refund is approved, how much of the payment is returned?","All of it","Half of it","None of it","full 修饰 refund，表示全额退回。"],
+        ["The seller sent my money back. What appeared on my bank statement?","A refund","A new charge","A loan","货款退回账户，属于 refund。"],
+        ["Which request asks for money back rather than another item?","I'd like a refund.","May I exchange this?","Could you repair it?","exchange 是换货，repair 是维修，只有 refund 要求退款。"]
+      ],
+      "cancellation":[
+        ["Which event would free a place in an otherwise full class?","A cancellation","An extra booking","A change of teacher","取消已有预订才能腾出名额。"],
+        ["A cancellation notice for the whole course means that the course will ___.","not take place","start later","move upstairs","整门课程被取消，表示课程不再举行。"],
+        ["The guest withdrew the booking one hour before dinner. How would the restaurant describe this?","A late cancellation","An early arrival","A confirmed reservation","临近用餐时才撤销预订，属于 late cancellation。"]
+      ],
+      "standby":[
+        ["Who was on standby at the studio?","Someone hoping to take an available place","A student guaranteed a stool","The teacher giving the class","候补者只有在空位出现后才有机会参加。"],
+        ["A reserve actor must be ready to step in. Which wording conveys that duty?","Stay on standby.","Sign off for the week.","Take a permanent role.","on standby 指准备好随时接替。"],
+        ["Which list would you join to take a cancelled seat?","The standby list","The equipment list","The list of past winners","standby list 是等候补位的名单。"]
+      ],
+      "attendance":[
+        ["Which figure measures attendance at Saturday's class?","Ten people present","Twelve places booked","Two calls received","十二人订课，两人未到，实际出席十人。"],
+        ["What would a register of attendance show?","Who came to class","Who paid in cash","Who designed the course","登记出勤时记录的是谁实际到场。"],
+        ["The theatre sold fewer tickets but more people came. What rose?","Attendance","Ticket sales","The number of empty seats in the same room","更多人实际到场，attendance 上升。"]
+      ]
+    },
+    "grammar":{
+      "topic":"回顾未发生的条件与可能结果",
+      "rule":"回顾与过去事实相反的情形，if 从句用 had 加过去分词，主句用 would、could 或 might 加 have 和过去分词。might 表示可能，不能保证结果。",
+      "error":"不要把过去的可能性写成对未来的承诺，也不要在普通 if 条件从句里用 would have。",
+      "examples":[
+        ["If the manager ___ the message on Thursday, she could have called us then.","had heard","has heard","would hear"],
+        ["We might ___ a second class if more people had applied.","have arranged","had arranged","arranged"],
+        ["If I had known the room was upstairs, I would ___ the lift that morning.","have taken","have took","had taken"]
+      ]
+    },
+    "questions":[
+      ["When was the latest stated time to cancel for a full refund?","Noon on Friday","Thursday morning","The start of Saturday's class","第一段的 by noon on Friday 给出了截止时间。"],
+      ["Who was able to check the voicemail under the old arrangement?","The manager alone","All staff on duty","The first student on the list","第二段用 Only 限定了有权限的人。"],
+      ["What new interval will the studio record?","The wait before a place is offered again","The time needed to pay a deposit","The length of the pottery class","第三段说明要记录空位过多久才重新提供给别人。"]
+    ],
+    "inference":[
+      ["Why did the studio expect early notice?","Cancelling in time protected the students' money.","The class was always half empty.","The manager regularly phoned every student.","第一段把退款条件和提前通知的预期联系起来。"],
+      ["Which part of the process failed despite both calls being early?","Getting the messages to someone who could act","Telling students the price of the class","Collecting deposits before Saturday","第二段中电话已打出，却无人及时查收处理。"],
+      ["What does “might have filled” leave open?","The possibility that neither place would have been taken","The certainty of a full class","A guarantee that more classes would run","第三段中的 might 表示补位只是可能，候补者也可能都无法参加。"]
+    ],
+    "production":"给经理写一封简短的英文邮件，区分已知事实和可能结果，再建议一项衡量办法。",
+    "reference":"Both students cancelled on Thursday, but nobody checked the messages in time. If we had contacted the people on standby sooner, we might have filled both places. Could we record the time between a cancellation and the next offer?",
+    "dialogue":[["Tutor","Did the two students forget to call?","那两位学员忘了打电话吗？"],["Manager","No. Their messages reached us on Thursday, but I was the only person with access.","没有。周四我们就收到了他们的留言，但只有我能查看。"],["Tutor","Then let's give the duty team access and track how soon they respond.","那就让值班人员也能查看，再记录一下他们多久能回复。"]]
+  }
+]

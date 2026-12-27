@@ -1,0 +1,422 @@
+[
+  {
+    "number": 10,
+    "title": "The Risk of a Perfect Forecast",
+    "goal": "辨认报告中的预测和事实，判断一个活动为何没有采用原先的选址。",
+    "blocks": [
+      [
+        "The organizing committee for a riverside cinema had two locations in mind. The lower field had a better view of the screen, while a paved yard farther uphill was easier to reach by bus. In previous years, the film had always been shown in the field.",
+        "河畔露天影院的筹备委员会有两处备选场地。低处的草地看银幕视野更好，高处的铺装院子则方便乘公交抵达。往年电影一直在草地放映。"
+      ],
+      [
+        "Five days before the event, a forecast suggested that the weekend would be dry. A committee member pointed out that the rain earlier that week had already left the field too soft for a truck carrying heavy equipment. Even a completely dry weekend might not solve that problem.",
+        "活动前五天，天气预报显示周末可能无雨。一名委员指出，那周早些时候下过雨，草地已经松软得无法让运载重型设备的卡车通过。即使周末完全不下雨，也未必能解决这个问题。"
+      ],
+      [
+        "The committee booked the yard. When the weekend turned out to be sunny, several people questioned the decision. The organizers posted a photograph taken that morning of a boot sinking into the grass beside the access road.",
+        "委员会订下了院子。周末果然阳光明媚，几个人质疑这个选择。组织方随后公布了当天上午的一张照片，照片里一只靴子陷进了进场道路旁的草地里。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was the main visual advantage of the lower field?",
+        "The screen was easier to see.",
+        "There were fewer lights from the town.",
+        "The river was hidden from view.",
+        "第一段说低处草地观看银幕的视野更好。"
+      ],
+      [
+        "Which vehicle was likely to have difficulty on the field?",
+        "The truck bringing equipment",
+        "A bus carrying the audience",
+        "A farmer's empty trailer",
+        "先前的降雨让草地不适合运载重型设备的卡车通行。"
+      ],
+      [
+        "What was the photograph intended to show?",
+        "The condition of the ground on the day",
+        "The size of the audience in the yard",
+        "The route of a newly built road",
+        "照片中靴子陷进草地，反映当时地面仍然松软。"
+      ],
+      [
+        "What gave supporters of the field a reason to favor it before the inspection?",
+        "The site had a history of being used for the event.",
+        "It had been paved the previous year.",
+        "A bus route ended beside the screen.",
+        "往年一直在草地举办，已有使用先例。"
+      ],
+      [
+        "Why was the forecast insufficient for the committee's decision?",
+        "It described the weekend weather but did not address the effects of earlier rain.",
+        "It failed to mention the weekend.",
+        "It predicted that the film would be delayed.",
+        "预报说的是周末会不会下雨，而草地已经受之前降雨影响。"
+      ],
+      [
+        "How does the photograph answer the criticism?",
+        "It suggests that sunshine had not made the original site suitable.",
+        "It proves the weather forecast was inaccurate.",
+        "It shows that the event was canceled.",
+        "即使天气晴朗，靴子仍会下陷，说明改换场地仍有根据。"
+      ]
+    ],
+    "grammar": [
+      "过去视角下的进行安排 was going to 与 was to",
+      "was going to do 叙述过去某个时点已有的打算，was to do 常用于较正式的安排。它们都不能单独保证事情最终发生。",
+      "We were going to use the field, but we changed venues. 不表示实际使用了草地。",
+      [
+        "过去的打算以当时为参照，be 用过去式，going to 后跟原形。",
+        [
+          "The crew ___ going to test the new lights, but the power went out.（把 crew 视为一个整体）",
+          "was",
+          "is",
+          "has"
+        ],
+        [
+          "We were going ___ the chairs outside until the first drops of rain fell.",
+          "to put",
+          "putting",
+          "to putting"
+        ],
+        [
+          "Which sentence describes an intention that was abandoned?",
+          "I was going to drive, but I took a bus instead.",
+          "I drove as planned.",
+          "I'm going to drive tomorrow."
+        ]
+      ],
+      [
+        "was to 或 were to 可以转述过去定下的正式安排。",
+        [
+          "The original contract stated that the band was ___ at eight.（按合同约定登台）",
+          "to perform",
+          "perform",
+          "to performing"
+        ],
+        [
+          "The guests were to arrive through the west gate. What does this report?",
+          "The planned entry route",
+          "A count of people who entered",
+          "The route everyone definitely took"
+        ],
+        [
+          "Which sentence presents an official plan in a past narrative?",
+          "The mayor was to open the exhibition the next day.",
+          "The mayor is opening the exhibition now.",
+          "The mayor opens the building every morning."
+        ]
+      ],
+      [
+        "用后文线索区分当时的预想和后来发生的事实。",
+        [
+          "“The talk was to begin at nine, but the speaker arrived at ten.” Which time was scheduled?",
+          "Nine",
+          "Ten",
+          "Neither time"
+        ],
+        [
+          "The hosts were going to hire a tent. What further information is needed to establish that they did?",
+          "Whether they actually hired it",
+          "The color they preferred",
+          "How many other tents existed"
+        ],
+        [
+          "Which continuation confirms that the speaker made the call? “I was going to call the driver, ___.”",
+          "and I did so before lunch",
+          "but I couldn't find the number",
+          "so I asked someone else to call instead"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“We were going to leave at six. A late delivery kept us at the office until seven.” What is certain?",
+      "The group did not leave at six.",
+      "The group left before the delivery.",
+      "The delivery arrived exactly at seven.",
+      "原本的计划被送货延误打乱，实际离开的时间不能早于七点。",
+      "The stated plan was six, but the group was still in the office after that."
+    ]
+  },
+  {
+    "number": 11,
+    "title": "The Price of a Quiet Room",
+    "goal": "判断试住体验和房价变化各自能说明什么，识别酒店主动公开的限制。",
+    "blocks": [
+      [
+        "A small hotel near the harbor began advertising rooms for people who work at night and sleep during the day. The manager had noticed that guests who asked for a quiet room were often given one facing the courtyard. Unfortunately, this was where the kitchen staff unloaded supplies at seven each morning.",
+        "港口附近一家小酒店开始宣传适合上夜班、白天睡觉的客房。经理发现，要求安静房间的客人往往会被安排到面向院子的房间。偏偏厨房员工每天早晨七点都在那里卸货。"
+      ],
+      [
+        "Three regular customers agreed to test rooms on the street side instead. They reported that passing cars disturbed them less than the sound of metal carts in the courtyard. Two also mentioned that the thicker curtains made a difference.",
+        "三位常客同意改试临街的客房。他们表示，来往车辆的干扰小于院里金属推车的声音。其中两人还提到，厚一点的窗帘也起了作用。"
+      ],
+      [
+        "The hotel now offers a lower daytime rate for those rooms. Its website describes the traffic, the curtains and the delivery schedule separately. Rather than promise silence, the manager invites guests to decide which kind of noise they can live with.",
+        "酒店现在以较低的日间价格提供这些客房。网站把街道车流、窗帘和送货时间分别写明。经理不再承诺绝对安静，而是请客人自己判断能接受哪种声音。"
+      ]
+    ],
+    "reading": [
+      [
+        "What happened in the courtyard at seven in the morning?",
+        "Kitchen supplies were unloaded.",
+        "A guest meeting began.",
+        "Cars were parked for the night.",
+        "院子从早上七点开始卸货。"
+      ],
+      [
+        "How many of the testers mentioned the curtains?",
+        "Two",
+        "Three",
+        "One",
+        "三人参加试住，其中两人提到窗帘。"
+      ],
+      [
+        "What does the website now provide?",
+        "Separate information about several conditions",
+        "A guarantee of silence",
+        "A choice of delivery drivers",
+        "网站分别列出了交通情况、窗帘和送货时间。"
+      ],
+      [
+        "Why might the usual meaning of a quiet hotel room be unhelpful to these guests?",
+        "They sleep when the hotel is carrying out morning work.",
+        "They cannot sleep unless they hear traffic.",
+        "They use the courtyard for their jobs.",
+        "日间睡觉的客人会遇上酒店白天运行时的噪声。"
+      ],
+      [
+        "Why can't the test isolate the effect of moving away from the courtyard?",
+        "The curtains also differed between rooms.",
+        "None of the testers had used the hotel before.",
+        "The cars stopped passing during the test.",
+        "除了房间朝向，窗帘厚度也可能影响睡眠。"
+      ],
+      [
+        "What principle is reflected in the manager's final approach?",
+        "Guests can use specific information to make different choices.",
+        "A lower price removes the need to discuss noise.",
+        "All guests have identical sleeping habits.",
+        "列出不同噪声来源让顾客自行判断，承认个人偏好不同。"
+      ]
+    ],
+    "grammar": [
+      "关系从句中介词前置与句尾保留",
+      "在较自然的日常表达里，关系从句的介词可以留在句尾，作介词宾语的关系代词在限定性从句中常可省略。较正式时可把介词放在 whom 或 which 之前。",
+      "the person to that I spoke 不能用 that 跟在前置介词后。可说 the person I spoke to。",
+      [
+        "先确定动词与介词的固定搭配，再判断关系词可否省略。",
+        [
+          "This is the room I told you ___.（我跟你提过的房间）",
+          "about",
+          "for",
+          "into"
+        ],
+        [
+          "The colleague I share a desk ___ works mornings.",
+          "with",
+          "by",
+          "from"
+        ],
+        [
+          "Which phrase means “the person to whom I wrote”?",
+          "the person I wrote to",
+          "the person I wrote with",
+          "the person who wrote to me"
+        ]
+      ],
+      [
+        "介词前置时，指人用 whom，指物用 which。",
+        [
+          "The supplier from ___ we bought the curtains has retired.（指一位供货人）",
+          "whom",
+          "who",
+          "that"
+        ],
+        [
+          "The conditions under ___ the tests took place were recorded.",
+          "which",
+          "that",
+          "what"
+        ],
+        [
+          "Which sentence has the more formal word order?",
+          "This is the desk at which she worked.",
+          "This is the desk she worked at.",
+          "She worked at this desk."
+        ]
+      ],
+      [
+        "关系词作介词宾语时不再加重复代词或第二个相同介词。",
+        [
+          "Correct “The chair on which he sat on was broken.”",
+          "The chair on which he sat was broken.",
+          "The chair which he sat it was broken.",
+          "The chair on that he sat was broken."
+        ],
+        [
+          "Which sentence correctly identifies the people we traveled with?",
+          "These are the people we traveled with.",
+          "These are the people with that we traveled.",
+          "These are the people we traveled with them."
+        ],
+        [
+          "“That's the hotel I stayed at.” Which phrase is the formal equivalent?",
+          "the hotel at which I stayed",
+          "the hotel at that I stayed",
+          "the hotel at where I stayed"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The architect with ___ we discussed the plans suggested a wider entrance.",
+      "whom",
+      "that",
+      "whose",
+      "指人且介词紧挨在关系词前，使用 whom。",
+      "Whom is the object of the preceding preposition with."
+    ]
+  },
+  {
+    "number": 12,
+    "title": "Keeping a Promise to the Audience",
+    "goal": "比较替补演讲者的决定和观众的实际反应，解释为什么活动没有延期。",
+    "blocks": [
+      [
+        "The speaker at a science festival was unable to attend after her train was canceled. Her assistant had helped design the demonstration but had never spoken to an audience of more than twenty people. Nearly three hundred tickets had already been sold.",
+        "科学节的演讲者因列车取消无法到场。她的助手参与了演示设计，却从没在超过二十人的观众面前演讲。当时已经卖出将近三百张票。"
+      ],
+      [
+        "The organizers offered the assistant the chance to present the demonstration herself. She agreed on condition that a staff member would read the questions aloud. She was confident about the science but found it hard to hear people at the back of such a large hall.",
+        "主办方请助手亲自演示。她同意了，条件是要有工作人员把问题大声读出来。她对科学内容有信心，却很难听清大礼堂后排的人说话。"
+      ],
+      [
+        "The event started ten minutes late and finished on time. In their written comments, several visitors praised the short pauses while each question was repeated. They said the extra time had helped them think of an answer before the assistant explained it.",
+        "活动晚开始十分钟，却准时结束。几位来宾在书面反馈中称赞了复述每个问题时的短暂停顿。他们说，多出来的时间让自己能在助手讲解前先想想答案。"
+      ]
+    ],
+    "reading": [
+      [
+        "What prevented the original speaker from attending?",
+        "Her train was canceled.",
+        "She had lost her notes.",
+        "She was organizing another event.",
+        "第一段把缺席归因于列车取消。"
+      ],
+      [
+        "What condition did the assistant set?",
+        "Someone had to read out the questions.",
+        "The audience had to be limited to twenty.",
+        "The event had to move to a smaller building.",
+        "助手要求有人朗读提问。"
+      ],
+      [
+        "What did visitors say the pauses gave them?",
+        "Time to consider an answer",
+        "Time to leave the hall",
+        "A chance to exchange tickets",
+        "观众可以在听讲解前先想一想答案。"
+      ],
+      [
+        "Which contrast explains why taking over was a challenge for the assistant?",
+        "She knew the demonstration but lacked experience with large audiences.",
+        "She knew the audience but had never seen the demonstration.",
+        "She had sold tickets but had no scientific training.",
+        "设计经验和面对三百人演讲的经验并不相同。"
+      ],
+      [
+        "What problem was the question-reading arrangement primarily intended to solve?",
+        "The difficulty of hearing people at a distance",
+        "The lack of written comments",
+        "A disagreement about the science",
+        "条件源于听不清后排观众，与知识准备无关。"
+      ],
+      [
+        "What was unexpected about the solution?",
+        "An arrangement for the speaker also benefited listeners.",
+        "The extra pauses made the event finish late.",
+        "Visitors insisted on receiving an answer immediately.",
+        "本为方便演讲者听清的安排，也给了听众思考时间。"
+      ]
+    ],
+    "grammar": [
+      "过去完成时的被动结构",
+      "had been 加过去分词表示某事在另一个过去参照点之前已被完成。had 不随单复数变化。",
+      "The tickets had sold by staff 用主动形式却带执行者，应该说 The tickets had been sold by staff。",
+      [
+        "检查完整的 had been 加过去分词结构。",
+        [
+          "By the time the doors opened, every chair had ___ checked.",
+          "been",
+          "being",
+          "be"
+        ],
+        [
+          "The original drawings had been ___ before the fire.",
+          "copied",
+          "copying",
+          "copy"
+        ],
+        [
+          "Both machines ___ been repaired by the time I returned last Friday.",
+          "had",
+          "have",
+          "has"
+        ]
+      ],
+      [
+        "用过去的另一个事件作为时间参照点。",
+        [
+          "“When I arrived, the room had been locked.” Which happened first?",
+          "Someone locked the room.",
+          "I arrived.",
+          "The room was opened for me."
+        ],
+        [
+          "Which sentence places the delivery before the office opened?",
+          "The parcel had been delivered by the time the office opened.",
+          "The parcel was being delivered as the office opened.",
+          "The parcel was delivered after the office opened."
+        ],
+        [
+          "The meeting was canceled because the report had not been completed. What was missing at decision time?",
+          "A finished report",
+          "A reason to cancel",
+          "A scheduled meeting"
+        ]
+      ],
+      [
+        "改写为被动时，过去完成的时间关系必须保留。",
+        [
+          "The team had printed all the tickets by Tuesday. Choose the equivalent.",
+          "All the tickets had been printed by Tuesday.",
+          "All the tickets were being printed on Tuesday.",
+          "The team had been printed by Tuesday."
+        ],
+        [
+          "How can you ask whether the chairs were already in place before lunch?",
+          "Had the chairs been set out by lunchtime?",
+          "Have the chairs been set out tomorrow?",
+          "Did the chairs been set out by lunchtime?"
+        ],
+        [
+          "A driver had taken the equipment away before the rain began. Which sentence keeps the original order?",
+          "The equipment had been removed before it rained.",
+          "It had rained before the equipment was removed.",
+          "The equipment was being removed in the rain."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“When the audience entered, the damaged seats had already been marked. Ushers directed people to other rows.” What had happened before the audience arrived?",
+      "Staff had identified the damaged seats.",
+      "Everyone had chosen a new row.",
+      "The seats had all been repaired.",
+      "过去完成被动式说明座位提前做了标记，不表示修好。",
+      "The seats were marked in advance. The sentence says nothing about completing repairs."
+    ]
+  }
+]

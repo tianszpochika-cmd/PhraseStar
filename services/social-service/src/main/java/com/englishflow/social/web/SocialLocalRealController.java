@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -48,6 +49,7 @@ import tools.jackson.databind.ObjectMapper;
 @RequestMapping({"/api/v1/social", "/internal/v1/social"})
 public class SocialLocalRealController {
 
+    static final String LOCAL_STUDY_ROOM = "local-study-room-v1";
     private static final Duration LEASE = Duration.ofSeconds(90);
     private static final Pattern SAFE_REPORT_ID = Pattern.compile("[A-Za-z0-9._:-]{1,160}");
     private static final Set<String> REPORT_REASON_CODES = Set.of(
@@ -69,10 +71,10 @@ public class SocialLocalRealController {
         int safeLimit = Math.max(1, Math.min(limit, 50));
         List<Map<String, Object>> items = jdbc.query(
                 "SELECT room_id, theme_code, display_name_key, capacity, state, room_version "
-                        + "FROM soc_study_room WHERE tenant_id = ? ORDER BY room_id LIMIT " + safeLimit,
+                        + "FROM soc_study_room WHERE tenant_id = ? AND room_id<>? ORDER BY room_id LIMIT " + safeLimit,
                 (rs, row) -> roomSummary(principal, rs.getString("room_id"), rs.getString("theme_code"),
                         rs.getString("display_name_key"), rs.getInt("capacity"), rs.getString("state"),
-                        rs.getLong("room_version")), principal.tenantId());
+                        rs.getLong("room_version")), principal.tenantId(), LOCAL_STUDY_ROOM);
         return envelope(map("items", items, "limit", safeLimit, "hasMore", false,
                 "serverTime", Instant.now().toString()), request);
     }
@@ -80,39 +82,62 @@ public class SocialLocalRealController {
     @GetMapping("/rooms/{roomId}")
     public Map<String, Object> room(@PathVariable String roomId, HttpServletRequest request) {
         SocialPrincipal principal = require("social.room.member.read");
+        ordinaryRoom(roomId);
         return envelope(map("room", roomSummary(principal, roomId), "member", member(principal, roomId)), request);
     }
 
     @PostMapping("/rooms/{roomId}/join")
+    @Transactional
     public Map<String, Object> join(@PathVariable String roomId,
             @RequestBody(required = false) Map<String, Object> body,
             @RequestHeader(value = "Idempotency-Key", required = false) String key,
             HttpServletRequest request) {
         SocialPrincipal principal = require("social.room.join");
+        int preferred = 0;
+        if (body != null && !body.isEmpty()) {
+            if (!body.keySet().equals(Set.of("preferredSeatIndex")) ||
+                    !(body.get("preferredSeatIndex") instanceof Integer seat) || seat < 1 || seat > 30) {
+                throw SocialException.invalid("REQUEST_INVALID", "preferredSeatIndex must be an integer from 1 to 30");
+            }
+            preferred = seat;
+        }
+        int preference = preferred;
+        return roomCommand(principal, roomId, "join", key, body, request, () -> acquireSeat(principal, roomId, preference));
+    }
+
+    Map<String, Object> acquireSeat(SocialPrincipal principal, String roomId, int preference) {
         Map<String, Object> existing = member(principal, roomId);
         if ("ACTIVE".equals(existing.get("state"))) {
-            return envelope(map("room", roomSummary(principal, roomId), "member", existing, "replayed", true), request);
+            if (existing.get("leaseId") == null) {
+                throw SocialException.conflict("SOCIAL_LEASE_MISSING", "active membership has no seat", false);
+            }
+            return map("room", roomSummary(principal, roomId), "member", existing, "replayed", true);
         }
-        Map<String, Object> room = roomRow(principal, roomId);
         Map<String, Object> seat = jdbc.query("SELECT seat_index, lease_id, lease_version FROM soc_seat_lease "
-                        + "WHERE tenant_id = ? AND room_id = ? AND state = 'AVAILABLE' ORDER BY seat_index LIMIT 1",
+                        + "WHERE tenant_id = ? AND room_id = ? AND state = 'AVAILABLE' "
+                        + "ORDER BY (seat_index = ?) DESC, seat_index LIMIT 1 FOR UPDATE",
                 (rs, row) -> map("seatIndex", rs.getInt("seat_index"), "leaseId", rs.getString("lease_id"),
-                        "leaseVersion", rs.getLong("lease_version")), principal.tenantId(), roomId)
+                        "leaseVersion", rs.getLong("lease_version")), principal.tenantId(), roomId, preference)
                 .stream().findFirst().orElseThrow(() -> SocialException.conflict("SOCIAL_ROOM_FULL",
                         "no available study-room seat", true));
-        String membershipId = "membership-" + UUID.randomUUID();
-        String leaseId = "lease-" + UUID.randomUUID();
+        String membershipId = existing.get("membershipId") == null ? "membership-" + UUID.randomUUID()
+                : String.valueOf(existing.get("membershipId"));
+        String leaseId = "lease_" + UUID.randomUUID();
         long leaseVersion = ((Number) seat.get("leaseVersion")).longValue() + 1;
         Instant expiresAt = Instant.now().plus(LEASE);
-        jdbc.update("UPDATE soc_seat_lease SET subject_id = ?, state = 'OCCUPIED', lease_id = ?, lease_version = ?, "
+        int claimed = jdbc.update("UPDATE soc_seat_lease SET subject_id = ?, state = 'OCCUPIED', lease_id = ?, lease_version = ?, "
+                        + "released_at = NULL, release_reason = NULL, disconnected_at = NULL, "
                         + "lease_expires_at = ?, last_activity_at = ? WHERE tenant_id = ? AND room_id = ? AND seat_index = ? AND state = 'AVAILABLE'",
                 principal.subjectId(), leaseId, leaseVersion, Timestamp.from(expiresAt), Timestamp.from(Instant.now()),
                 principal.tenantId(), roomId, seat.get("seatIndex"));
+        if (claimed != 1) {
+            throw SocialException.conflict("SOCIAL_ROOM_FULL", "study-room seat already occupied", true);
+        }
         // P1-LIVE-015: a LEFT row already exists for a rejoining member (the
         // unique key is per subject, not per visit). Reactivate it instead of
         // inserting a second row, which raised a duplicate-key 500.
         int reactivated = jdbc.update("UPDATE soc_room_member SET state = 'ACTIVE', presence_state = 'ONLINE', "
-                        + "left_at = NULL, last_activity_at = ? WHERE tenant_id = ? AND room_id = ? AND subject_id = ? AND state <> 'ACTIVE'",
+                        + "left_at = NULL, joined_at = UTC_TIMESTAMP(3), last_activity_at = ? WHERE tenant_id = ? AND room_id = ? AND subject_id = ? AND state <> 'ACTIVE'",
                 Timestamp.from(Instant.now()), principal.tenantId(), roomId, principal.subjectId());
         if (reactivated == 0) {
             jdbc.update("INSERT INTO soc_room_member(membership_id, room_id, tenant_id, subject_id, state, presence_state, "
@@ -122,14 +147,32 @@ public class SocialLocalRealController {
         Map<String, Object> member = map("membershipId", membershipId, "roomId", roomId, "subjectId", principal.subjectId(),
                 "state", "ACTIVE", "presence", "ONLINE", "seatIndex", seat.get("seatIndex"), "leaseId", leaseId,
                 "leaseVersion", leaseVersion, "leaseExpiresAt", expiresAt.toString());
-        return envelope(map("room", roomSummary(principal, roomId), "member", member, "replayed", false), request);
+        return map("room", roomSummary(principal, roomId), "member", member, "replayed", false);
     }
 
     @PostMapping("/rooms/{roomId}/leave")
+    @Transactional
     public Map<String, Object> leave(@PathVariable String roomId,
             @RequestBody(required = false) Map<String, Object> body,
             HttpServletRequest request) {
         SocialPrincipal principal = require("social.room.write");
+        return roomCommand(principal, roomId, "leave", request.getHeader("Idempotency-Key"), body, request,
+                () -> releaseSeat(principal, roomId, body));
+    }
+
+    Map<String, Object> releaseSeat(SocialPrincipal principal, String roomId, Map<String, Object> body) {
+        if (body != null && (body.containsKey("leaseId") || body.containsKey("leaseVersion"))) {
+            Map<String, Object> seat = jdbc.queryForList("SELECT lease_id, lease_version FROM soc_seat_lease "
+                            + "WHERE tenant_id = ? AND room_id = ? AND subject_id = ? AND state IN ('OCCUPIED','DISCONNECTED') FOR UPDATE",
+                    principal.tenantId(), roomId, principal.subjectId()).stream().findFirst().orElse(Map.of());
+            if (seat.isEmpty() || (body.containsKey("leaseId") && !seat.get("lease_id").equals(body.get("leaseId")))
+                    || (body.containsKey("leaseVersion") && !seat.get("lease_version").toString().equals(String.valueOf(body.get("leaseVersion"))))) {
+                throw SocialException.conflict("SOCIAL_LEASE_MISMATCH", "seat lease has changed", false);
+            }
+        }
+        jdbc.update("UPDATE soc_focus_state SET state = 'AUTO_RELEASED', ended_at = UTC_TIMESTAMP(3) "
+                        + "WHERE tenant_id = ? AND room_id = ? AND subject_id = ? AND state IN ('RUNNING','PAUSED')",
+                principal.tenantId(), roomId, principal.subjectId());
         jdbc.update("UPDATE soc_room_member SET state = 'LEFT', presence_state = 'OFFLINE', left_at = UTC_TIMESTAMP(3) "
                         + "WHERE tenant_id = ? AND room_id = ? AND subject_id = ? AND state = 'ACTIVE'",
                 principal.tenantId(), roomId, principal.subjectId());
@@ -137,76 +180,79 @@ public class SocialLocalRealController {
                         + "lease_expires_at = NULL, released_at = UTC_TIMESTAMP(3), release_reason = 'USER_LEAVE' "
                         + "WHERE tenant_id = ? AND room_id = ? AND subject_id = ?",
                 principal.tenantId(), roomId, principal.subjectId());
-        return envelope(map("roomId", roomId, "state", "LEFT"), request);
+        return map("roomId", roomId, "state", "LEFT");
     }
 
+    // Always take the tenant-room lock before any snapshot read. A join, a leave, and a
+    // concurrent retry then agree about both membership and seat, even under repeatable read.
+    private Map<String, Object> roomCommand(SocialPrincipal principal, String roomId, String verb,
+            String key, Map<String, Object> body, HttpServletRequest request, Supplier<Map<String, Object>> action) {
+        ordinaryRoom(roomId);
+        if (key == null || key.length() < 8 || key.length() > 192 || key.isBlank() || key.chars().anyMatch(Character::isISOControl)) {
+            throw SocialException.invalid("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key must contain 8 to 192 visible characters");
+        }
+        String state;
+        try {
+            state = jdbc.queryForObject("SELECT state FROM soc_study_room WHERE tenant_id = ? AND room_id = ? FOR UPDATE",
+                    String.class, principal.tenantId(), roomId);
+        } catch (EmptyResultDataAccessException absent) {
+            throw SocialException.notFound("SOCIAL_ROOM_NOT_FOUND", "study room not found");
+        }
+        String scope = "room." + verb;
+        String keyHash = sha256(key);
+        String intent = sha256(roomId + "\n" + reportJson(body == null ? Map.of() : new java.util.TreeMap<>(body)));
+        Map<String, Object> prior = findReportIdempotency(principal, scope, keyHash, false);
+        if (prior != null) {
+            if (!intent.equals(prior.get("requestFingerprint"))) {
+                throw SocialException.conflict("IDEMPOTENCY_KEY_REUSED", "different room request", false);
+            }
+            Map<String, Object> result = reportFromJson(String.valueOf(prior.get("responseJson")));
+            result.put("replayed", true);
+            return envelope(result, request);
+        }
+        if (!"leave".equals(verb) && !Set.of("OPEN", "ACTIVE", "EMPTY").contains(state)) {
+            throw SocialException.conflict("SOCIAL_ROOM_CLOSED", "room is not available", false);
+        }
+        Map<String, Object> result = action.get();
+        try {
+            jdbc.update("INSERT INTO soc_idempotency_record(tenant_id, subject_id, operation_scope, idempotency_key, "
+                            + "request_fingerprint, response_status, response_json, created_at, expires_at) "
+                            + "VALUES (?, ?, ?, ?, ?, 200, ?, UTC_TIMESTAMP(3), DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 1 DAY))",
+                    principal.tenantId(), principal.subjectId(), scope, keyHash, intent, reportJson(result));
+        } catch (DuplicateKeyException race) {
+            // A conflicting room using the same key can race under a different room lock.
+            // Propagate the exception so the transaction rolls back all mutations.
+            throw SocialException.conflict("IDEMPOTENCY_KEY_REUSED", "concurrent room request", true);
+        }
+        return envelope(result, request);
+    }
 
     @PostMapping("/rooms/{roomId}/focus")
+    @Transactional
     public Map<String, Object> startFocus(@PathVariable String roomId,
             @RequestBody Map<String, Object> body, HttpServletRequest request) {
         SocialPrincipal principal = require("social.focus.write");
-        Map<String, Object> member = member(principal, roomId);
-        if (!"ACTIVE".equals(member.get("state"))) {
-            throw SocialException.conflict("SOCIAL_MEMBERSHIP_REQUIRED",
-                    "join the room before starting focus", false);
-        }
-        int duration = ((Number) (body == null ? 25 : body.getOrDefault("durationMinutes", 25))).intValue();
-        if (duration != 25 && duration != 45) throw new IllegalArgumentException("durationMinutes must be 25 or 45");
-        String focusId = "focus-" + UUID.randomUUID();
-        String tag = String.valueOf(body == null ? "VOCABULARY" : body.getOrDefault("focusTagCode", "VOCABULARY"));
-        Instant now = Instant.now();
-        jdbc.update("INSERT INTO soc_focus_state(focus_id, tenant_id, room_id, subject_id, seat_index, lease_id, "
-                        + "duration_minutes, focus_tag_code, state, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'RUNNING', ?)",
-                focusId, principal.tenantId(), roomId, principal.subjectId(), member.get("seatIndex"), member.get("leaseId"),
-                duration, tag, Timestamp.from(now));
-        Map<String, Object> session = focusView(focusId, roomId, duration, tag, "RUNNING", now, 0L);
-        return envelope(map("session", session), request);
+        return roomCommand(principal, roomId, "focus.start", request.getHeader("Idempotency-Key"), body, request,
+                () -> new LocalStudyActivity(jdbc, principal, roomId).start(body));
     }
 
     @PatchMapping("/rooms/{roomId}/focus")
+    @Transactional
     public Map<String, Object> updateFocus(@PathVariable String roomId, @RequestBody Map<String, Object> body,
             HttpServletRequest request) {
         SocialPrincipal principal = require("social.focus.write");
-        String focusId = String.valueOf(body.get("focusId"));
-        String action = String.valueOf(body.getOrDefault("action", "HEARTBEAT"));
-        String next = switch (action) { case "PAUSE" -> "PAUSED"; case "RESUME", "HEARTBEAT" -> "RUNNING"; case "FINISH" -> "COMPLETED"; default -> "AUTO_RELEASED"; };
-        jdbc.update("UPDATE soc_focus_state SET state = ?, ended_at = CASE WHEN ? IN ('COMPLETED','AUTO_RELEASED') THEN UTC_TIMESTAMP(3) ELSE ended_at END, "
-                        + "server_elapsed_seconds = TIMESTAMPDIFF(SECOND, started_at, UTC_TIMESTAMP(3)), qualified_seconds = CASE WHEN ? = 'COMPLETED' THEN LEAST(TIMESTAMPDIFF(SECOND, started_at, UTC_TIMESTAMP(3)), duration_minutes * 60) ELSE qualified_seconds END "
-                        + "WHERE focus_id = ? AND tenant_id = ? AND subject_id = ? AND room_id = ?",
-                next, next, next, focusId, principal.tenantId(), principal.subjectId(), roomId);
-        List<Map<String, Object>> sessions = jdbc.query(
-                "SELECT focus_id, room_id, duration_minutes, focus_tag_code, state, started_at, server_elapsed_seconds "
-                        + "FROM soc_focus_state WHERE focus_id = ? AND tenant_id = ? AND subject_id = ?",
-                (rs, rowNum) -> {
-                    Map<String, Object> session = new LinkedHashMap<>();
-                    session.put("focusId", rs.getString("focus_id"));
-                    session.put("roomId", rs.getString("room_id"));
-                    session.put("durationMinutes", rs.getInt("duration_minutes"));
-                    session.put("focusTagCode", rs.getString("focus_tag_code"));
-                    session.put("state", rs.getString("state"));
-                    session.put("startedAt", rs.getTimestamp("started_at"));
-                    session.put("serverElapsedSeconds", rs.getLong("server_elapsed_seconds"));
-                    return session;
-                }, focusId, principal.tenantId(), principal.subjectId());
-        if (sessions.isEmpty()) {
-            throw SocialException.notFound("SOCIAL_FOCUS_NOT_FOUND",
-                    "focus session is outside the verified tenant and owner scope");
-        }
-        return envelope(map("session", sessions.getFirst()), request);
+        return roomCommand(principal, roomId, "focus.update", request.getHeader("Idempotency-Key"), body, request,
+                () -> new LocalStudyActivity(jdbc, principal, roomId).update(body));
     }
 
     @PostMapping("/rooms/{roomId}/interactions")
+    @Transactional
     public Map<String, Object> interaction(@PathVariable String roomId, @RequestBody Map<String, Object> body,
             HttpServletRequest request) {
         SocialPrincipal principal = require("social.interaction.send");
-        String eventId = "interaction-" + UUID.randomUUID();
-        String code = String.valueOf(body.getOrDefault("presetCode", "CHEER_UP"));
-        jdbc.update("INSERT INTO soc_interaction(event_id, client_event_id, tenant_id, room_id, sender_subject_id, "
-                        + "target_subject_id, target_seat_index, preset_code, state, created_at, delivered_at) "
-                        + "VALUES (?, ?, ?, ?, ?, NULL, ?, ?, 'DELIVERED', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))",
-                eventId, String.valueOf(body.getOrDefault("clientEventId", eventId)), principal.tenantId(), roomId,
-                principal.subjectId(), body.getOrDefault("targetSeatIndex", 0), code);
-        return envelope(map("eventId", eventId, "roomId", roomId, "state", "DELIVERED", "presetCode", code), request);
+        String key = request.getHeader("Idempotency-Key");
+        return roomCommand(principal, roomId, "interact", key, body, request,
+                () -> new LocalStudyActivity(jdbc, principal, roomId).interact(body, key));
     }
 
     @GetMapping("/leaderboards")
@@ -214,6 +260,7 @@ public class SocialLocalRealController {
             @RequestParam(defaultValue = "DAY") String period, @RequestParam(required = false) String roomId,
             HttpServletRequest request) {
         SocialPrincipal principal = require("social.leaderboard.read");
+        if (roomId != null) ordinaryRoom(roomId);
         List<Map<String, Object>> entries = jdbc.query("SELECT subject_id, score, qualified_units FROM soc_leaderboard_projection "
                         + "WHERE tenant_id = ? AND leaderboard_kind = ? AND period_type = ? AND period_start = CURRENT_DATE() "
                         + (roomId == null ? "" : " AND subject_id IN (SELECT subject_id FROM soc_room_member WHERE tenant_id = ? AND room_id = ?)")
@@ -231,9 +278,9 @@ public class SocialLocalRealController {
         SocialPrincipal principal = require("social.visibility.write");
         String mode = String.valueOf(body.getOrDefault("leaderboardVisibility", "NICKNAME"));
         jdbc.update("INSERT INTO soc_room_member(membership_id, room_id, tenant_id, subject_id, state, presence_state, room_visibility, privacy_version) "
-                        + "SELECT CONCAT('visibility-', ?), room_id, tenant_id, ?, 'LEFT', 'OFFLINE', ?, 1 FROM soc_study_room WHERE tenant_id = ? LIMIT 1 "
+                        + "SELECT CONCAT('visibility-', ?), room_id, tenant_id, ?, 'LEFT', 'OFFLINE', ?, 1 FROM soc_study_room WHERE tenant_id = ? AND room_id<>? LIMIT 1 "
                         + "ON DUPLICATE KEY UPDATE room_visibility = VALUES(room_visibility), privacy_version = privacy_version + 1",
-                principal.subjectId(), principal.subjectId(), mode, principal.tenantId());
+                principal.subjectId(), principal.subjectId(), mode, principal.tenantId(), LOCAL_STUDY_ROOM);
         return envelope(map("leaderboardVisibility", mode, "updated", true), request);
     }
 
@@ -256,6 +303,7 @@ public class SocialLocalRealController {
             throw new IllegalArgumentException("unsupported moderation reasonCode");
         }
         String roomId = nullableText(body.get("roomId"));
+        if (roomId != null) ordinaryRoom(roomId);
         Integer targetSeatIndex = null;
         if (roomId != null) {
             List<Integer> seats = jdbc.query(
@@ -323,7 +371,7 @@ public class SocialLocalRealController {
         // IAM grants this scope only after the verified adult and consent gates. Keep this exact
         // learner permission here; the legacy moderation permission must never authorize reports.
         SocialPrincipal principal = require("social.report.create.self");
-        validateRoomId(roomId);
+        ordinaryRoom(roomId);
         ReportCommand command = reportCommand(body, idempotencyKey);
         String operationScope = "social.report:" + roomId;
         String keyHash = sha256(idempotencyKey);
@@ -572,9 +620,12 @@ public class SocialLocalRealController {
         return new ReportCommand(seat, reason, clientEventId);
     }
 
-    private static void validateRoomId(String roomId) {
+    static void ordinaryRoom(String roomId) {
         if (roomId == null || roomId.length() > 64 || !SAFE_REPORT_ID.matcher(roomId).matches()) {
             throw SocialException.invalid("REQUEST_INVALID", "room id is invalid");
+        }
+        if (LOCAL_STUDY_ROOM.equalsIgnoreCase(roomId)) {
+            throw SocialException.notFound("SOCIAL_ROOM_NOT_FOUND", "study room not found");
         }
     }
 
@@ -711,7 +762,7 @@ public class SocialLocalRealController {
         return envelope(map("ticket", "local-real-ws-ticket-" + UUID.randomUUID(), "subjectId", principal.subjectId(), "expiresInSeconds", 60), request);
     }
 
-    private SocialPrincipal require(String permission) {
+    SocialPrincipal require(String permission) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!(authentication instanceof SocialAuthenticationToken token) || !token.isAuthenticated()) {
             throw SocialException.unauthorized();
@@ -775,12 +826,7 @@ public class SocialLocalRealController {
         }
     }
 
-    private Map<String, Object> focusView(String focusId, String roomId, int duration, String tag, String state,
-            Instant startedAt, long elapsed) {
-        return map("sessionId", focusId, "focusId", focusId, "roomId", roomId, "durationMinutes", duration,
-                "focusTagCode", tag, "status", state, "startedAt", startedAt.toString(),
-                "serverDurationSeconds", elapsed, "serverElapsedSeconds", elapsed, "qualifiedSeconds", 0);
-    }
+
 
     private static Map<String, Object> reportRow(java.sql.ResultSet rs) throws java.sql.SQLException {
         Timestamp appealedAt = rs.getTimestamp("appealed_at");

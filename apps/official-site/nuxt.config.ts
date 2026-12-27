@@ -15,6 +15,7 @@ const publicLinkOrigins = (process.env.NUXT_PUBLIC_LINK_ORIGINS || "")
   .filter(Boolean);
 
 export default defineNuxtConfig({
+  vite: { server: { fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.runtime/**"] } } },
   compatibilityDate: "2024-04-03",
   devtools: { enabled: false },
   ssr: true,

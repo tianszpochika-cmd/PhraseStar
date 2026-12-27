@@ -1,0 +1,177 @@
+[
+  {
+    "number": 11,
+    "title": "A Name for the Wind",
+    "goal": "依据调查表的原始用途解释一个极短回答，识别限定焦点所排除的内容。",
+    "blocks": [
+      ["All I wanted was a name for the wind that comes down our valley in September. In a notebook inherited from my father, each September page carried a small drawing of a bent tree. Beside it he had left enough space for a word. I thought I might supply it.","我只想知道九月顺着山谷刮下来的那股风叫什么。父亲留给我的笔记本上，九月的每一页都画有一棵弯腰的小树。旁边空出的位置刚好够写一个词。我想把它填上。"],
+      ["An elderly neighbor recognized the drawing immediately. My father had distributed identical notebooks to a dozen fruit growers. All they had to do was mark the direction in which the first ripe pears fell. The little tree indicated where to begin the observation.","年长的邻居一眼就认出了那棵树。父亲曾给十二位果农分发同样的笔记本。他们只需标出第一批熟梨落下的方向。那棵小树用来标示从哪里开始观察。"],
+      ["The neighbor's copy contained a series of arrows. My father's contained none. His trees, she reminded me, had been cut down the previous winter. What I had taken for a gap in the local vocabulary was a small, practical record of an absent orchard.","邻居的笔记本里画了一连串箭头。父亲的本子里却一个也没有。她提醒我，父亲的树在前一年冬天就砍掉了。我以为当地词汇里缺了个词，其实那片空白如实记录了一座已不存在的果园。"]
+    ],
+    "reading": [
+      ["What did the writer expect to add?","A word naming a wind","A date for planting","The name of a neighbor","开篇写明要找的是风的名称。"],
+      ["What were the growers meant to observe?","Which way ripe pears fell","How high the branches grew","How early the leaves changed color","任务是记录熟梨掉落的方向。"],
+      ["What appears in the neighbor's notebook?","Arrows","Lists of prices","Names of winds","第三段写邻居画了多个箭头。"],
+      ["Which assumption explains the initial search?","The available space was meant for a word.","September had no windy days.","The notebook belonged to an unknown farmer.","作者把空白大小当成了填写文字的线索。"],
+      ["How does the neighbor's explanation change the role of the drawing?","It becomes a reference point for recording observations.","It identifies the owner by name.","It illustrates a local expression for wind.","原先被当成风向提示的树实际起标记观察起点的作用。"],
+      ["What gives the blank pages their significance?","There were no trees left there to observe.","The writer had already erased the arrows.","The survey ended before September.","果树已被砍掉，空白有了具体缘由。"]
+    ],
+    "grammar": [
+      "All 加限定从句和 be 聚焦唯一所需",
+      "All I need is a key 把满足需求的范围缩到后面的焦点。All she did was wait 中前面有 did，后面可以接原形说明实际动作。",
+      "all 在这里表示唯一所需或所做的事，不能自动理解成所有人。",
+      ["说清唯一所需时，all 后的从句保持陈述语序，be 连接焦点。",["The documents are already on file. All I ___ now is a clear answer.","need","am needed","needing"],["Choose the standard version limiting what he asked for.","All he asked for was a map.","All did he ask for was a map.","All he asked was for was a map."],["“All she wanted was a quiet hour.” Which phrase names the focus?","A quiet hour","All she","The word wanted"]],
+      ["用 all 加主语和 did 指出唯一做过的事，was 后可以用动词原形。",["All they did was ___ the chairs closer.","move","moved","moves"],["“All I did was unlock the gate.” What action does the speaker claim?","Unlocking the gate","Walking through the gate","Locking the gate again"],["Which sentence limits her contribution to making a call?","All she did was phone the owner.","She did everything except phone the owner.","She phoned every owner in town."]],
+      ["区分 all 限定需求、覆盖整个集合和表示否定排除的表达。",["“All we need is a signature.” What is presented as sufficient?","One signature","Every available document","An interview without a signature"],["Which sentence refers to every passenger?","All the passengers need tickets.","All I need is a ticket.","All he did was buy a ticket."],["Does “All she did was look” establish that she touched the object?","No, her stated action is limited to looking.","Yes, she also touched it.","Yes, she took it away."]]
+    ],
+    "placement": [
+      "READING",
+      "An auditor writes, “All the certificate establishes is that a sample was received intact. The batch is still under review.” What would exceed the stated finding?",
+      "Claiming that the whole shipment passed inspection",
+      "Reporting that a sample arrived undamaged",
+      "Saying that the batch has yet to receive a verdict",
+      "证书只确认一个样本完好送达，不能据此推定整批验收合格。",
+      "The certificate concerns the condition of a single sample on arrival. It does not establish approval of the shipment."
+    ]
+  },
+  {
+    "number": 12,
+    "title": "Only Half a Map",
+    "goal": "找出人物纠正了哪条指控，理解强调肯定与承认局限可以同时成立。",
+    "blocks": [
+      ["“You never gave us a map,” said a walker at the end of my first season as a guide. I did give the group a map. I remember folding it into quarters and handing it to the tallest member because his jacket had a pocket large enough to take it.","第一季导游工作快结束时，一位徒步者说“你压根没给我们地图。”我的确给这队人发了地图。我记得自己把它对折两次，递给个子最高的队员，因为他的夹克口袋够大。"],
+      ["The walker produced it from her bag. My own pencil line ran from the station to the ruined mill and stopped there. I had assumed that everyone knew the way back. From the road the mill was visible for miles. From the mill the station was hidden behind a stand of trees.","徒步者从包里掏出了地图。我用铅笔画的线从车站延伸到废弃的磨坊，就在那里停了。我以为人人都知道怎么返回。沿公路走，从几英里外就能看见磨坊。从磨坊望过去，车站却被一片树遮住。"],
+      ["I now ask a different person to lead each half of the walk. Before we leave, the person responsible for the return journey has to show me where the line begins. It is surprisingly often a different place from the one I had in mind.","如今我请不同的人分别带领去程和回程。出发前，负责返程的人得指给我看路线从哪里开始。出乎意料的是，这个地方常常和我心里想的不一样。"]
+    ],
+    "reading": [
+      ["Why did the guide select the tallest member?","His pocket could hold the map.","He knew the return route.","He had drawn the line.","选择依据是口袋大小。"],
+      ["What blocked the view of the station?","A group of trees","A parked train","A bend in the river","从磨坊看，树木挡住了车站。"],
+      ["What must the second leader demonstrate before departure?","Where the route starts for them","How to fold the paper","How to repair the mill","返程领队要指出自己理解的起点。"],
+      ["What does the guide emphatically dispute?","That no map was handed out","That the walker joined the group","That the walk lasted a full season","did 强调的是确实交付过地图。"],
+      ["What makes the guide's original assumption questionable?","A visible outward landmark did not guarantee a visible return destination.","The group had never reached the station.","The mill was hidden on the outward journey.","去程显眼的地标不保证反向也好辨认。"],
+      ["Why ask for a demonstration before leaving?","To uncover different interpretations while there is time to discuss them","To ensure that no one sees the whole route","To choose someone with a larger pocket","领队常指出不同位置，提前核对可及时发现分歧。"]
+    ],
+    "grammar": [
+      "肯定陈述中用 do 系列突出纠正或让步",
+      "在一般现在或一般过去时肯定句中，用重读的 do、does、did 加动词原形，可以回应质疑或先承认一项事实再转折。",
+      "He does remember 中 does 承担人称和时态，remember 不再加 s。",
+      ["突出肯定时让 do 与主语和时间一致，后用原形。",["You say she ignores the risk. She ___ understand it, despite what you heard.","does","is","do"],["We did ___ the parcels yesterday, despite the missing receipt.","send","sent","sending"],["Choose the emphatic past statement.","I did see the warning.","I do saw the warning.","I did saw the warning."]],
+      ["先确定被反驳的命题，避免由肯定一个动作推出其他结果。",["“He never called.” “He did call. The line was busy.” What is disputed?","Whether he tried to call","Whether the conversation was long","Whether the number changed"],["“I do enjoy the work, but the hours are difficult.” Which attitude is affirmed?","Enjoyment of the work","Approval of the hours","A wish to leave immediately"],["“She does own a camera.” Which earlier statement does this most directly correct?","She has no camera.","She owns two lenses.","She takes very few photographs."]],
+      ["强调实义动词可用 do 系列。若已有情态动词或进行时助动词，则直接强调原有助动词。",["Which reply emphasizes an existing modal correctly?","I CAN swim.","I do can swim.","I can do swim."],["Choose the standard correction of “He isn't working.”","He IS working.","He does is working.","He does working."],["In “We did do the washing,” which do expresses the action?","The second, in base form","The first, in past form","Neither one"]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“I know you doubt her, but she ___ deliver the order last night.” Choose the emphatic past form.",
+      "did",
+      "does",
+      "had",
+      "last night 要求过去时，did 后保留原形。",
+      "Did carries past tense and emphasizes that the delivery occurred."
+    ]
+  },
+  {
+    "number": 13,
+    "title": "Green Before Noon",
+    "goal": "分清关闭设施的直接原因与外界猜测，辨认 reason 后交代事项和解释原因的不同从句。",
+    "blocks": [
+      ["When the town closed its public greenhouse on the warmest Saturday in May, a rumor went round that the automatic windows had failed. The caretaker had indeed spent the morning under the roof with a long pole. A photograph on the local news site showed him reaching for the highest pane.","五月最暖和的那个星期六，小镇关闭了公共温室，有人传说是自动窗出了故障。管理员那天上午确实拿着长杆在屋顶下面忙碌。本地新闻网站的一张照片上，他正伸手够最高处的窗玻璃。"],
+      ["The reason he needed the pole was that a class of art students had suspended strips of colored paper from the frame. By noon their shadows were supposed to meet on the path below, forming the outline of a leaf. One strip had come loose overnight.","他之所以需要长杆，是因为一班美术学生在窗框上悬挂了彩纸条。按照设计，正午时纸条的影子会在下方小径上汇合，勾勒出一片叶子的轮廓。其中一条夜里松了。"],
+      ["The repair took five minutes. The closure lasted until the afternoon because the students needed to photograph the path without visitors crossing it. The windows opened at noon, precisely as the manufacturer had promised, and the leaf acquired a long green stem.","修补只用了五分钟。温室一直关闭到下午，是因为学生需要拍下一条没有游客经过的小径。正午，窗户如厂家承诺的那样准时打开，叶子也就多了一根长长的绿茎。"]
+    ],
+    "reading": [
+      ["What was the caretaker holding?","A long pole","A camera","A broken window handle","首段提到长杆。"],
+      ["What had come loose?","A strip of paper","An automatic control","A pane of glass","第二段最后说明松的是一条纸带。"],
+      ["What required an empty path?","Taking photographs","Replacing paving stones","Delivering new windows","清场是为了拍摄小径。"],
+      ["Why might the photograph have encouraged the rumor?","The caretaker appeared to be working near the windows.","It included a signed statement from the manufacturer.","It showed visitors trapped inside.","照片所示位置符合修窗者的样子，却不能判定工作内容。"],
+      ["Why was the position of an individual strip important?","Several shadows needed to form one outline.","Every strip held a separate window open.","Visitors used it to find the entrance.","轮廓取决于各条影子的位置。"],
+      ["Which distinction resolves the apparent delay?","A brief repair and a longer need for a clear photograph were separate matters.","The five minutes referred to an afternoon opening ceremony.","The windows remained broken until the following day.","纸条修复和拍照清场对应不同的时间。"]
+    ],
+    "grammar": [
+      "The reason…is that 的信息分工",
+      "The reason 作主语，后面可跟 why 或省去 why 的限定从句，说明要解释哪件事。系动词后的 that 从句给出原因。",
+      "在要求使用这一正式句型时，避免把 why 从句倒装成疑问句，也不要让嵌入从句中的复数名词改变主语的数。",
+      ["谈及某事的原因时，why 从句用陈述语序。它也可以省略 why。",["The reason why ___ early is that the hall is cold.","we leave","do we leave","leave we"],["Which phrase names the reason for a delay without asking a direct question?","the reason the bus was late","the reason was the bus late","the reason why was late the bus"],["Which word can be omitted in “The reason why she stayed was clear” without losing its meaning?","why","reason","she"]],
+      ["系动词的数由 reason 或 reasons 决定，不能跟着较近的名词变化。",["The reason these trains run late ___ that the track needs urgent repairs.","is","are","have"],["The reasons he gave yesterday ___ unconvincing even at the time.","were","was","has been"],["The reason we changed rooms was ___ the ceiling leaked.","that","for","which"]],
+      ["区分待解释的行为与被提出的解释，也要注意否定是否只排除某一个解释。",["“The reason I left was that my ride arrived.” What prompted the departure?","The arrival of transport","The speaker's early departure","A decision to walk"],["“The reason for the closure was not that demand had fallen.” What is rejected?","Falling demand as the explanation","The existence of a closure","Any possibility of a future opening"],["Which statement explains the cancellation by citing the cost?","The reason we canceled was that the fee had doubled.","The reason the fee doubled was that we canceled.","We canceled, but the fee was unchanged."]]
+    ],
+    "placement": [
+      "READING",
+      "“The reason we borrowed a van was that the picture would not fit in our car.” What caused the change of vehicle?",
+      "The size of the picture",
+      "The sale of the car",
+      "A change to the exhibition date",
+      "that 从句说明画放不进车里。",
+      "The picture would not fit, which explains the need for a van."
+    ]
+  },
+  {
+    "number": 14,
+    "title": "What the Host Never Saw",
+    "goal": "区分对行为者的评价和对完成任务所需条件的判断。",
+    "blocks": [
+      ["It was generous of the conference host to offer every visiting speaker a room in her own house. For those of us who had spent a good part of the research budget getting there, the invitation made the difference between attending in person and sending a paper to be read aloud.","会议主办人让每位来访发言者住进自己家，实在慷慨。我们中的一些人光是赶路就花了研究预算的大半。对我们来说，这份邀请决定了是能亲自到场，还是只能寄去论文请人代读。"],
+      ["It was impossible for our host to attend the opening discussion. A timetable change had left three visitors arriving an hour later than expected, with no one at the station to meet them. She drove back to collect them. We spent most of that hour discussing barriers to participation.","主办人却无法参加开场讨论。时刻表有变，三名访客比预计晚到了一小时，车站无人接应。她便开车回去接人。那一小时里，我们大部分时间都在讨论妨碍人们参会的因素。"],
+      ["The published proceedings credit her with providing accommodation. At her request, the timetable for next year includes a volunteer at the station and an empty chair in the front row reserved for her. She has already prepared a question.","出版的会议记录感谢她提供住宿。应她要求，明年的安排里有一名驻站志愿者，前排也预留了一把空椅子给她。她已经准备好了一个问题。"]
+    ],
+    "reading": [
+      ["What alternative to traveling was available?","Sending a paper for someone else to read","Attending a second opening discussion","Hosting the meeting instead","未能出席的人可以寄去论文请人代读。"],
+      ["How many arrivals was the host collecting?","Three","One","Every speaker in the hall","她去接的是三位客人。"],
+      ["What role has been assigned to a volunteer?","Meeting people at the station","Writing the proceedings","Presenting the host's paper","下一届改由志愿者驻站。"],
+      ["Why did free accommodation matter to the speakers?","Travel had already used much of their funding.","They were forbidden to book hotels.","They had all missed the first train.","旅费占了预算的大半，免去住宿费会影响能否亲赴现场。"],
+      ["What is ironic about the topic of the opening hour?","Someone helping others participate was herself unable to attend.","The speakers discussed trains before any rail work began.","Only the host wished to attend.","大家讨论参与障碍，而帮助他们参会的人却被事务挡在会场外。"],
+      ["What does reserving a chair suggest about the host's request?","She hopes to participate once the station duty is shared.","She wants fewer volunteers at the station.","She intends to leave every discussion early.","驻站有人分担差事，她才有机会在前排就座。"]
+    ],
+    "grammar": [
+      "It 加评价形容词后 of 与 for 的选择",
+      "It was kind of you to help 评价做事者的品质。It was difficult for you to help 描述这件事对谁而言困难。两种结构里的代词都用宾格。",
+      "先判断形容词评价人还是描述行动条件。不能只凭后面有 to 就一概选 for。",
+      ["kind、careless、generous 等直接评价人的做法时用 of。",["It was generous ___ Maya to lend us her camera.","of","from","at"],["I owe you an apology. It was careless of ___ to leave the window open.","me","I","my"],["Which construction praises the caller's thoughtfulness?","It was thoughtful of you to call.","It was possible for you to call.","It was unnecessary for you to call."]],
+      ["描述完成任务的难易、可能性或必要性时，用 for 引出不定式的逻辑主语。",["It was difficult ___ both teams to practice indoors.","for","of","about"],["We leave at dawn. It is essential for ___ to receive the schedule today.","us","we","our"],["“It was impossible for me to lift it.” Who would have done the lifting?","The speaker","The object","An unnamed helper"]],
+      ["替换形容词会改变评价对象。困难不等于当事人品质有问题。",["Which sentence calls the delay a problem for Sam without criticizing Sam?","It was inconvenient for Sam to wait.","It was rude of Sam to interrupt.","It was careless of Sam to leave."],["“It was brave of Ana to speak.” Which paraphrase fits?","Ana showed courage by speaking.","It was physically impossible for Ana to speak.","Someone else spoke for Ana."],["Which wording describes opportunity rather than character?","It was possible for me to stay.","It was foolish of me to stay.","It was kind of me to stay."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "It was kind ___ them to wait, although it was difficult ___ them to stay awake.",
+      "of, for",
+      "for, of",
+      "of, of",
+      "kind 评价留下的人，difficult 说明保持清醒的难度。",
+      "The kindness belongs to the people. The difficulty concerns the task of staying awake."
+    ]
+  },
+  {
+    "number": 15,
+    "title": "A Longer Stride",
+    "goal": "比较总客流与独立访客两类数据，识别尚无结论的间接疑问。",
+    "blocks": [
+      ["The new bridge has inspired an extraordinary number of people to begin running, according to the council's first report. The figure quoted most often is twelve thousand. It represents the number of times a shoe struck the counting strip at the north end during the first month. The strip is narrow enough to miss anyone who takes a particularly long stride.","据议会首份报告，新桥带动了许多人开始跑步。最常被引用的是一万两千这个数，指的是首月鞋子踩到北端计数带的次数。计数带很窄，步子特别大的人可能直接跨过去。"],
+      ["Our running club has a different reason for taking an interest. On Wednesday nights we do short intervals on the bridge, returning to the north end after every effort. A dozen members can account for several hundred contacts in an evening.","我们跑步俱乐部关注此事另有原因。每个星期三晚上，我们都在桥上进行短距离间歇训练，每跑一趟就回到北端。十几名成员一个晚上就能贡献好几百次接触记录。"],
+      ["It remains to be seen whether the bridge has encouraged anyone to take up running. Our membership has grown by six, but all six formerly belonged to a club whose track is being rebuilt.","这座桥是否让人开始跑步，仍有待观察。我们的会员多了六个，但他们之前都属于一家跑道正在翻修的俱乐部。"]
+    ],
+    "reading": [
+      ["What event does the strip record?","Contact with a shoe","A registration at a club","A completed round trip","计数带记录脚下的接触。"],
+      ["Where do the runners return after each effort?","The northern end","A second club","The start of a woodland path","每趟训练后队员返回桥北端。"],
+      ["Where had the six newcomers run previously?","With another club","Only inside a gym","Nowhere at all","六人原先都属于另一家俱乐部。"],
+      ["How could an individual crossing go unrecorded?","A long step might clear the strip.","Each runner needs a membership card.","The sensor closes every Wednesday.","第一段说明一步可能跨过计数带。"],
+      ["Why does the example of the club matter?","A small number of people can trigger many counts.","Club members are not allowed to use the bridge.","The figures include cyclists only.","队员重复回到北端，同一个人可多次被计入。"],
+      ["Which conclusion does the writer deliberately leave open?","Whether anyone started running because of the bridge","Whether the club added six members","Whether the new members had belonged to another club","未知的是桥是否吸引新跑者，转会人数已有记录。"]
+    ],
+    "grammar": [
+      "It remains to be seen 引出的待定问题",
+      "It remains to be seen 表示某事还有待观察，后接 whether 或疑问词引导的从句。嵌入的问句用陈述语序。",
+      "这句话既不承诺会成功，也不断言一定失败。要辨认待定的究竟是哪件事。",
+      ["固定结构用 remains 加被动不定式 to be seen。",["It remains to be ___ whether the proposal will pass.","seen","seeing","saw"],["It ___ to be seen how quickly demand will recover.","remains","remain","remaining"],["Which version is complete?","It remains to be seen who will lead.","It remains be seen who will lead.","It remains to been seen who will lead."]],
+      ["whether 提出是非问题，how 等词引出具体范围。不要在嵌入从句中额外使用疑问倒装。",["It remains to be seen whether ___ accept.","they will","will they","do they will"],["It remains to be seen how much the repairs ___.","will cost","will they cost","cost will"],["What information is pending in “It remains to be seen when the gate will open”?","The time of opening","The color of the gate","The cost of a key"]],
+      ["把已经发生的事实和留待判断的影响分开。",["“Bookings have risen. It remains to be seen whether profits will follow.” What is established?","More bookings","Higher profits","Lower expenses"],["Which statement postpones judgment on the outcome?","It remains to be seen whether the plan will work.","The plan has clearly worked.","The plan cannot possibly work."],["In “It remains to be seen how far savings can go,” what is left open?","The extent of possible savings","The name of the accountant","The place where money is stored"]]
+    ],
+    "placement": [
+      "READING",
+      "“The trial has ended. It remains to be seen whether the new method saves time.” Which summary is justified?",
+      "The trial is complete, but its benefit is unsettled.",
+      "The trial has yet to start.",
+      "A time saving has been confirmed.",
+      "试验结束是事实，时间节省效果还无法确认。",
+      "Completion of the trial is explicit. The claimed saving is still open to assessment."
+    ]
+  }
+]

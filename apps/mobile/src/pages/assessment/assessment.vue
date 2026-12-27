@@ -211,13 +211,20 @@ async function readPlacement(request: number, revision: number): Promise<void> {
   if (store.placementStatus === 'empty' && !report.value && !question.value) {
     await new Promise(resolve => setTimeout(resolve, 200))
     if (!current(request, revision)) return
-    await store.loadPlacement()
+    await store.loadPlacement('resume')
   }
   if (!current(request, revision)) return
   if (readingFailed.value && question.value) errorKey.value = 'answerUnconfirmed'
 }
 async function load(): Promise<void> {
   if (!active || busy.value) return
+  if (!store.placement.sessionId?.startsWith('asess_')) {
+    await enterPage()
+    return
+  }
+  await loadKnownOrStart()
+}
+async function loadKnownOrStart(): Promise<void> {
   const request = ++operation, revision = session.identityRevision
   pending.value = 'read'; errorKey.value = ''
   try { await readPlacement(request, revision) }
@@ -227,7 +234,7 @@ async function load(): Promise<void> {
 async function begin(): Promise<void> {
   if (!active || busy.value || startRequested.value) return
   startRequested.value = true; guidePending.value = false
-  await load()
+  await loadKnownOrStart()
 }
 async function submit(): Promise<void> {
   if (!active || busy.value || leaveDestination.value || !selectedKey.value || !question.value || !question.value.options.some(option => option.key === selectedKey.value)) return
@@ -486,10 +493,18 @@ async function enterPage(): Promise<void> {
     if (!current(request, revision)) return
     store.restore()
     guideChecked.value = true
-    if (store.placement.sessionId?.startsWith('asess_') || startRequested.value) {
+    if (store.placement.sessionId?.startsWith('asess_')) {
       guidePending.value = false; pending.value = 'read'
       await readPlacement(request, revision)
-    } else guidePending.value = true
+    } else {
+      // A second device has no local pointer. Only a confirmed absence may offer a new session.
+      pending.value = 'read'
+      await store.loadPlacement('resume')
+      if (!current(request, revision)) return
+      guidePending.value = store.placementStatus === 'empty'
+      if (guidePending.value) startRequested.value = false
+      if (readingFailed.value) errorKey.value = 'readFailed'
+    }
   } catch { if (active && show === showSequence) { guideChecked.value = true; errorKey.value = 'readFailed' } }
   finally {
     if (show === showSequence) {

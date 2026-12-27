@@ -78,6 +78,9 @@ public final class ZeroMistakeProjection {
             result.put("feedbackCode", "RULE_RETRY");
             result.put("message", "服务端规则判定为待复习");
             result.put("sourceAttemptId", sourceAttemptId);
+            if (fact.get("contentVersionId") instanceof Number version && version.longValue() > 0) {
+                result.put("contentVersionId", version.longValue());
+            }
             result.put("itemId", itemId);
             String stem = text(fact.get("stem"));
             if (!stem.isBlank()) result.put("stem", stem);

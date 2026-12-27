@@ -1,0 +1,422 @@
+[
+  {
+    "number": 4,
+    "title": "The Path Drawn in Pencil",
+    "goal": "比较工程图纸、口述回忆和现场痕迹，判断一条小路的真实用途。",
+    "blocks": [
+      [
+        "A pencil line on a plan of the old factory appeared to show a shortcut between the workers' entrance and the river. A local historian assumed that the line marked a public footpath, although there was no reference to a path in the key to the map.",
+        "旧工厂图纸上有条铅笔线，看起来像是工人入口通往河岸的近路。一名本地历史研究者猜测这条线代表公共步道，可地图图例里并没有步道的标记。"
+      ],
+      [
+        "When interviewed, former employees agreed that they would often walk to the river at lunchtime. However, they remembered leaving by the main gate, which was on the opposite side of the building. Only one person recalled seeing anyone near the workers' entrance with a map.",
+        "受访的老员工都说，午饭时常会走到河边去。不过，他们记得从建筑另一侧的正门出去。只有一人记得曾看见有人拿着地图站在工人入口附近。"
+      ],
+      [
+        "A maintenance record provided the missing clue. The factory used to have a pipe carrying water from the river, and its route matched the pencil line exactly. The historian kept the map in the exhibition but changed the caption to explain the earlier mistake.",
+        "一份维修记录提供了关键线索。工厂以前有条从河里引水的管道，走向与铅笔线完全吻合。研究者保留了展出的图纸，却改写说明，解释原先的误判。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the historian initially think the pencil line marked?",
+        "A public walking route",
+        "A factory wall",
+        "A road for delivery vehicles",
+        "研究者最早把它当成公众可以走的小路。"
+      ],
+      [
+        "Which exit did the former workers remember using to reach the river?",
+        "The main gate",
+        "The workers' entrance",
+        "A door beside the pipe",
+        "大家回忆的是建筑另一侧的正门。"
+      ],
+      [
+        "What did the historian change in the exhibition?",
+        "The text accompanying the map",
+        "The position of the factory on the map",
+        "The color of the pencil line",
+        "caption 指展品旁的说明文字，图纸本身没有更换。"
+      ],
+      [
+        "What was missing from the evidence for the original interpretation?",
+        "A matching symbol in the map key",
+        "An indication of where the river flowed",
+        "The outline of the factory",
+        "图例里没有步道标记，铅笔线的含义不能仅凭外观确定。"
+      ],
+      [
+        "How did the interviews affect the shortcut theory?",
+        "They supported the destination but suggested a different route.",
+        "They showed that nobody walked to the river.",
+        "They confirmed that the pencil line was a path.",
+        "工人确实去河边，却是从相反一侧的门离开。"
+      ],
+      [
+        "What is the value of the revised caption?",
+        "It shows how a plausible reading was corrected by another source.",
+        "It hides the fact that the first account was wrong.",
+        "It establishes the exact date the pencil line was drawn.",
+        "保留图纸并交代误判，使参观者可以看到证据如何改变结论。"
+      ]
+    ],
+    "grammar": [
+      "用 would 回忆过去反复发生的动作",
+      "有明确的过去背景时，would 可描述那时反复发生的动作。持续的状态通常用 used to 或一般过去时；单独发生的一次事件用一般过去时。",
+      "描述过去长期拥有某物时，We used to own a shop 比孤立的 We would own a shop 更适合表达旧日状态。",
+      [
+        "先建立过去的时间背景，再使用 would 描述经常发生的动作。",
+        [
+          "When we worked at the harbor, we would ___ our lunch on the steps.",
+          "eat",
+          "ate",
+          "eating"
+        ],
+        [
+          "Which use of would describes a past routine?",
+          "Every Saturday as a child, I would visit my aunt.",
+          "Would you like some tea?",
+          "I would help if I had time."
+        ],
+        [
+          "In “During those summers Dad would fetch water before breakfast,” how often did Dad fetch water?",
+          "As a repeated habit",
+          "Once, on the final morning",
+          "Only if someone asked in the future"
+        ]
+      ],
+      [
+        "持续状态和过去常做的动作不同，说明旧状态可用 used to。",
+        [
+          "Which sentence clearly describes a past state that has ended?",
+          "The mill used to belong to my family.",
+          "The mill belongs to my family now.",
+          "The mill will belong to my family next year."
+        ],
+        [
+          "We ___ have a view of the sea before the new hotel blocked it.（过去一直可以看到）",
+          "used to",
+          "are used to",
+          "would have to"
+        ],
+        [
+          "Which phrase describes a state, rather than a repeated action, in this memory?",
+          "We used to know every neighbor.",
+          "We would open the shop at six.",
+          "We would carry bread to the market."
+        ]
+      ],
+      [
+        "辨别单次事件、过去习惯与有条件的设想。",
+        [
+          "On one particular morning in 2018, the bridge ___ for the first time.",
+          "opened",
+          "used to open",
+          "would always open"
+        ],
+        [
+          "“We would walk home if the buses stopped early.” Which added phrase clearly places this in a past routine?",
+          "Back when we were students",
+          "If we moved there next year",
+          "In our plans for next summer"
+        ],
+        [
+          "Which sentence gives a single event following a repeated habit?",
+          "We would meet every Friday until the café closed for good.",
+          "We will meet as soon as it opens.",
+          "We would meet if we had the chance."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“We used to live above a bakery. Every morning the baker would leave a bag outside our door.” Which event was repeated?",
+      "The delivery of a bag",
+      "The family's move upstairs",
+      "The opening of a new bakery",
+      "every morning 明确标记每天重复的是送袋子。",
+      "The baker's delivery is the habitual action in the memory."
+    ]
+  },
+  {
+    "number": 5,
+    "title": "Who Gets the Last Seat?",
+    "goal": "找出预约制度意外造成的问题，判断抽签方案解决了哪项不公平。",
+    "blocks": [
+      [
+        "The town runs a free bus to the hills on Sundays. Until this year, bookings opened at eight on Monday morning and all thirty places were usually taken within minutes. The system was popular with retired walkers, who could make a call at that hour.",
+        "镇上每周日开一班免费车去山区。今年以前，周一早上八点开放预约，三十个座位往往几分钟就订满了。退休徒步者很喜欢这种安排，因为他们在那个时间方便打电话。"
+      ],
+      [
+        "Workers on early shifts pointed out that they were just as keen to go but couldn't leave their posts to phone. The council considered moving the opening time to noon. That would have helped some workers while creating exactly the same problem for others.",
+        "上早班的人指出，他们也很想去，却不能离岗打电话。镇议会考虑过把开始时间移到正午。这样能帮到一部分人，却会让另一些人遇到同样的问题。"
+      ],
+      [
+        "Instead, applications are now accepted all day Monday. When there are more applicants than seats, names are drawn at random on Tuesday. The council hasn't added a single seat, but the list of passengers now includes people from a wider range of occupations.",
+        "如今周一全天都能申请。申请人数超过座位数时，周二就随机抽签。镇议会没增加一个座位，但乘车人的职业分布比以前更广了。"
+      ]
+    ],
+    "reading": [
+      [
+        "How many passengers could book the Sunday bus under the old system?",
+        "Thirty",
+        "Eight",
+        "Sixty",
+        "三十个名额很快就会用完，八点是预约时间。"
+      ],
+      [
+        "What alternative opening time did the council consider?",
+        "Noon",
+        "Six in the morning",
+        "Tuesday evening",
+        "第二段说议会考虑过正午开始。"
+      ],
+      [
+        "When are names drawn if the bus is oversubscribed?",
+        "On Tuesday",
+        "At eight on Monday",
+        "On the Sunday of the trip",
+        "周一收齐申请，名额不足才在周二抽签。"
+      ],
+      [
+        "What advantage did retired walkers have?",
+        "They were available at the precise moment booking began.",
+        "They could pay a higher fare.",
+        "They received two tickets per call.",
+        "预约几分钟内结束，能在一开放时打电话就是优势。"
+      ],
+      [
+        "Why would simply moving the opening time be an incomplete solution?",
+        "Other people might be working at the new time.",
+        "All workers had asked for the same time.",
+        "The bus could not leave before noon.",
+        "单一时点仍可能让不同班次的人员无法参与。"
+      ],
+      [
+        "What changed after the council adopted the new policy?",
+        "The variety of people traveling increased without extra capacity.",
+        "The number of available seats doubled.",
+        "Every applicant was guaranteed a place.",
+        "座位数不变，乘客职业却更多样了。"
+      ]
+    ],
+    "grammar": [
+      "被动语态与带双宾语的动词",
+      "give、offer、send 等可带人和物两个宾语。改为被动时，人可以作主语，物也可以作主语。物作主语时，接收者前通常保留 to。",
+      "They offered Lee a seat 可以改为 Lee was offered a seat，或 A seat was offered to Lee。",
+      [
+        "人作被动句主语时仍保留被提供的物品或机会。",
+        [
+          "Each applicant was ___ a reference number.",
+          "given",
+          "gave",
+          "giving"
+        ],
+        [
+          "Three walkers ___ offered seats after someone canceled.",
+          "were",
+          "was",
+          "have"
+        ],
+        [
+          "Which sentence puts the recipient first?",
+          "Rae was sent the schedule.",
+          "The schedule was sent to Rae.",
+          "The clerk sent Rae the schedule."
+        ]
+      ],
+      [
+        "物作被动句主语时，用 to 引出接收者。",
+        [
+          "A replacement ticket was sent ___ the customer by a clerk.（寄给顾客）",
+          "to",
+          "by",
+          "at"
+        ],
+        [
+          "The prize was given to Sam by Eva at a ceremony hosted by Mei. Who received the prize?",
+          "Sam",
+          "Eva",
+          "Mei"
+        ],
+        [
+          "Choose the passive sentence that preserves “The firm offered me a job.”",
+          "A job was offered to me by the firm.",
+          "The firm was offered a job by me.",
+          "I offered the firm a job."
+        ]
+      ],
+      [
+        "助动词要和被动句的新主语一致，时间信息应与原句相同。",
+        [
+          "Two extra days ___ given to each team last week.",
+          "were",
+          "was",
+          "are"
+        ],
+        [
+          "Rewrite “Someone has sent us the results” using we as the subject.",
+          "We have been sent the results.",
+          "We have sent the results.",
+          "We were sending the results."
+        ],
+        [
+          "The guests will be shown a short film. Which statement matches?",
+          "Someone will show the guests a film.",
+          "The guests have already made a film.",
+          "The guests will show a film to someone else."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The applicants were offered a later appointment. Which sentence has the same meaning?",
+      "A later appointment was offered to the applicants.",
+      "The applicants offered someone a later appointment.",
+      "The applicants had canceled an earlier appointment.",
+      "改用预约作主语后，以 to 引出获得机会的人。",
+      "The offer was made to the applicants, who were the recipients."
+    ]
+  },
+  {
+    "number": 6,
+    "title": "A Photograph Taken Twice",
+    "goal": "判断哪些拍摄条件保持不变，以及为何一处变化不能由照片单独解释。",
+    "blocks": [
+      [
+        "A museum asked visitors to recreate old photographs of their neighborhoods. My aunt lent me a picture she had taken from a hotel balcony in 1985. It showed a narrow strip of beach and a row of boats pulled up close to the road.",
+        "一家博物馆邀请参观者重拍街区旧照。姑姑借给我一张她在一九八五年从酒店阳台拍的照片。照片上有一道狭窄的沙滩，一排小船一直拉到了靠近马路的地方。"
+      ],
+      [
+        "The hotel still stood, so I booked the same room. I waited for a clear afternoon and used the corner of a roof to line up the two views. In my photograph, the beach appeared almost twice as wide as it had in the original.",
+        "酒店还在，于是我订了同一间房。我等到一个晴朗的下午，利用一处屋角让两张照片的视野对齐。在我的照片里，沙滩看起来几乎有原来两倍宽。"
+      ],
+      [
+        "A visitor to the exhibition noticed something I had missed. The tide was low in my picture, and the time of the older photograph was unknown. We could describe the difference, but we couldn't say how much sand had actually been added over the years.",
+        "一位参观者发现了我忽略的一点。我的照片拍在低潮时，旧照的拍摄时刻却无法确定。我们能描述两幅图的差别，却不能断定这些年究竟增加了多少沙子。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where was the original photograph taken?",
+        "From a hotel balcony",
+        "From a boat on the water",
+        "From the museum roof",
+        "第一段说明原照的视点在酒店阳台。"
+      ],
+      [
+        "What did the photographer use to align the views?",
+        "The corner of a roof",
+        "A mark on the road",
+        "The position of the boats",
+        "第二段说明对齐视角时参考了屋角。"
+      ],
+      [
+        "What information about the first photograph was missing?",
+        "The time it was taken",
+        "The year it was taken",
+        "The photographer's identity",
+        "年份和拍摄者都知道，具体时刻却不明。"
+      ],
+      [
+        "What did the museum's request involve?",
+        "Making a new version of an earlier view",
+        "Repairing damaged camera equipment",
+        "Moving old boats back to the beach",
+        "recreate 意味着利用新照片重现旧景。"
+      ],
+      [
+        "Why did the writer book that particular room?",
+        "To reproduce the earlier viewpoint",
+        "To rent a boat from the hotel",
+        "To photograph a newly built hotel",
+        "相同房间配合屋角定位，意在还原观察位置。"
+      ],
+      [
+        "Which conclusion is supported by the visitor's observation?",
+        "The visible width may depend partly on the tide.",
+        "The beach definitely doubled in size.",
+        "The two pictures must show different beaches.",
+        "潮位不同就会改变可见宽度，不能只凭照片计算沙量的长期变化。"
+      ]
+    ],
+    "grammar": [
+      "过去视角中的比较省略",
+      "比较从句中，如果实义动词和前面相同，可用 do、does 或 did 代替；已有 be、have 或情态动词时，通常保留相应的助动词。时态取决于各自的时间。",
+      "The beach looks wider than it did last year 用 did 代替过去的 looked，不说 than it does last year。",
+      [
+        "一般过去时的实义动词可由 did 替代，避免重复。",
+        [
+          "This street looks busier than it ___ when I was a child.",
+          "did",
+          "does",
+          "is doing"
+        ],
+        [
+          "I took only two photos on that trip. She took many more than I ___.",
+          "did",
+          "am",
+          "will"
+        ],
+        [
+          "In “He earns more now than he did last year,” which verb does did stand in for?",
+          "Earned",
+          "Spent",
+          "Worked"
+        ]
+      ],
+      [
+        "比较从句中的 be 或情态动词不能一律换成 do。",
+        [
+          "The road is safer than it ___ before the repairs.",
+          "was",
+          "did",
+          "does"
+        ],
+        [
+          "I can see much farther now than I ___ when I needed glasses as a child.（比较过去和现在的能力）",
+          "could",
+          "can",
+          "am"
+        ],
+        [
+          "Does “We can print more copies than we could before” compare actual output or capacity?",
+          "Capacity",
+          "The number already printed",
+          "The cost of each copy"
+        ]
+      ],
+      [
+        "比较从句各有自己的时间参照点。",
+        [
+          "The lake is shallower now than it ___ in 2010.",
+          "was",
+          "is",
+          "has"
+        ],
+        [
+          "Which comparison refers to the same activity at two different times?",
+          "I travel less than I did before the move.",
+          "I travel as often as my sister does.",
+          "We both travel by train."
+        ],
+        [
+          "The city attracts more visitors than it did a decade ago. Which period had fewer visitors?",
+          "A decade ago",
+          "The present day",
+          "Both periods had equal numbers"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“The road looks quieter than it did before the holiday, but the traffic count is unchanged.” Which statement is justified?",
+      "The impression has changed but the recorded number has not.",
+      "There are certainly fewer vehicles now.",
+      "No vehicles used the road before the holiday.",
+      "看起来安静与实际车流量并不是一回事。",
+      "The observation concerns appearance. The measured count stayed the same."
+    ]
+  }
+]

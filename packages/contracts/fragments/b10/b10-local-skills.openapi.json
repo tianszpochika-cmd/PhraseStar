@@ -1,0 +1,1044 @@
+{
+  "paths": {
+    "/api/v1/assessment/local-skills": {
+      "get": {
+        "summary": "Read my local skills history and recover my active timed paper",
+        "operationId": "getLocalSkills",
+        "parameters": [
+          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","progress"] } }
+        ],
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Verified local owner response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillState"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit my local training answer or advance a timed original practice paper",
+        "operationId": "applyLocalSkillCommand",
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.write",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "subject-scoped-local-skill-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same subject, key and request digest return the original receipt. All other reuses conflict.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalSkillCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified local owner response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/content/local-skill-materials/{version}": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "operationId": "getLocalSkillMaterials",
+        "summary": "Read one fixed synthetic skills edition with private rules for the assessment workload",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "assessment-service",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false,
+          "readOnly": true,
+          "answerProtection": "Local-real opt-in. Private reference strings never reach an active paper. Not a learner route or a catalog publication."
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "content:answer-rules:read",
+          "workloadClientId": "assessment-service",
+          "tokenType": "service",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "service_id",
+            "token_type",
+            "permission"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "local-skills-v1"
+              ]
+            }
+          },
+          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","repairs"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified local owner response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillMaterials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalSkillQuestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill",
+          "stem",
+          "options"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "grammar",
+              "vocabulary",
+              "reading"
+            ]
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "options": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      },
+      "LocalSkillRule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill",
+          "stem",
+          "options",
+          "reference"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "grammar",
+              "vocabulary",
+              "reading"
+            ]
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "options": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      "LocalSkillMaterials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "scope",
+          "dictation",
+          "writing",
+          "papers"
+        ],
+        "properties": {
+          "phonetics": { "$ref": "#/components/schemas/LocalSkillPhonetics" },
+          "repairs": { "$ref": "#/components/schemas/LocalSkillRepairMaterials" },
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-skills-v1"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SYNTHETIC_ONLY"
+            ]
+          },
+          "dictation": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "writing": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            }
+          },
+          "papers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ],
+            "properties": {
+              "CET4": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/components/schemas/LocalSkillRule"
+                }
+              },
+              "CET6": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/components/schemas/LocalSkillRule"
+                }
+              },
+              "checkpoint": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/components/schemas/LocalSkillRule"
+                }
+              }
+            }
+          }
+        }
+      },
+      "LocalSkillRound": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attemptId",
+          "paper",
+          "status",
+          "remainingMs",
+          "questions",
+          "selections"
+        ],
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "pattern": "^skill_[0-9a-f]{32}$"
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RUNNING",
+              "PAUSED"
+            ]
+          },
+          "remainingMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180000
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/LocalSkillQuestion"
+            }
+          },
+          "selections": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 2
+            }
+          }
+        }
+      },
+      "LocalSkillResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attemptId",
+          "activity",
+          "completedAt",
+          "materialVersion"
+        ],
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "pattern": "^skill_[0-9a-f]{32}$"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "DICTATION",
+              "WRITING",
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ]
+          },
+          "completedAt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "materialVersion": {
+            "type": "string",
+            "enum": [
+              "local-skills-v1"
+            ]
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "reflection": {
+            "type": "string",
+            "enum": [
+              "again",
+              "done"
+            ]
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 4
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "weak": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "grammar",
+                "vocabulary",
+                "reading"
+              ]
+            }
+          },
+          "review": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "skill",
+                "stem",
+                "reference",
+                "correct"
+              ],
+              "properties": {
+                "skill": {
+                  "type": "string",
+                  "enum": [
+                    "grammar",
+                    "vocabulary",
+                    "reading"
+                  ]
+                },
+                "stem": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "reference": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "correct": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "LocalSkillState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "unlocked",
+          "history"
+        ],
+        "properties": {
+          "phonetics": { "$ref": "#/components/schemas/LocalSkillPhonetics" },
+          "progress": { "$ref": "#/components/schemas/LocalSkillProgress" },
+          "speaking": {
+            "type": "array", "maxItems": 20,
+            "items": {
+              "type":"object", "additionalProperties":false,
+              "required":["attemptId","materialVersion","completedAt","activity","exerciseIndex","reflection"],
+              "properties":{
+                "attemptId":{"type":"string","pattern":"^skill_[0-9a-f]{32}$"},
+                "materialVersion":{"type":"string","enum":["local-skills-v1"]},
+                "completedAt":{"type":"integer","minimum":1},
+                "activity":{"type":"string","enum":["REPEAT","SHADOW"]},
+                "exerciseIndex":{"type":"integer","minimum":0,"maximum":2},
+                "reflection":{"type":"string","enum":["again","done"]}
+              }
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unlocked": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/LocalSkillResult"
+            }
+          },
+          "active": {
+            "$ref": "#/components/schemas/LocalSkillRound"
+          }
+        }
+      },
+      "LocalSkillPhonetics": {
+        "type": "object", "additionalProperties": false,
+        "required": ["scope", "setCode", "items", "pairs"],
+        "description": "Local synthetic teaching sample for adults. Independent of the unpublished catalog. Profiles are illustrative 2D controls, not anatomical measurements.",
+        "properties": {
+          "scope": { "type": "string", "enum": ["LOCAL_SYNTHETIC_ONLY"] },
+          "setCode": { "type": "string", "enum": ["LOCAL_EN_48_V1"] },
+          "items": {
+            "type": "array", "minItems": 48, "maxItems": 48,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["phonemeId", "symbol", "exampleWord", "group", "mouthProfile"],
+              "properties": {
+                "phonemeId": { "type": "integer", "minimum": 1 },
+                "symbol": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "exampleWord": { "type": "string", "pattern": "^[A-Za-z]{1,40}$" },
+                "group": { "type": "string", "enum": ["MONOPHTHONG","DIPHTHONG","CONSONANT","TEACHING_VARIANT"] },
+                "mouthProfile": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["jawOpen","tongueHeight","lipRound","voicing"],
+                  "properties": {
+                    "jawOpen": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "tongueHeight": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "lipRound": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "voicing": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "pairs": {
+            "type": "array", "minItems": 1, "maxItems": 48,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["pairId","leftPhonemeId","rightPhonemeId","leftWord","rightWord"],
+              "properties": {
+                "pairId": { "type": "integer", "minimum": 1 },
+                "leftPhonemeId": { "type": "integer", "minimum": 1 },
+                "rightPhonemeId": { "type": "integer", "minimum": 1 },
+                "leftWord": { "type": "string", "pattern": "^[A-Za-z]{1,40}$" },
+                "rightWord": { "type": "string", "pattern": "^[A-Za-z]{1,40}$" }
+              }
+            }
+          }
+        }
+      },
+      "LocalSkillRepairMaterials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "scope",
+          "CET4",
+          "CET6",
+          "checkpoint"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-skills-repairs-v1"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SYNTHETIC_ONLY"
+            ]
+          },
+          "CET4": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/components/schemas/LocalSkillRule"
+              }
+            }
+          },
+          "CET6": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/components/schemas/LocalSkillRule"
+              }
+            }
+          },
+          "checkpoint": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "#/components/schemas/LocalSkillRule"
+              }
+            }
+          }
+        }
+      },
+      "LocalSkillSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paper",
+          "skill",
+          "correct",
+          "total",
+          "unanswered",
+          "unclassified"
+        ],
+        "properties": {
+          "paper": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ]
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "vocabulary",
+              "grammar",
+              "reading"
+            ]
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unanswered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unclassified": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LocalSkillRepair": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paper",
+          "question",
+          "skill",
+          "wrongCount",
+          "state",
+          "due"
+        ],
+        "properties": {
+          "paper": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ]
+          },
+          "question": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "vocabulary",
+              "grammar",
+              "reading"
+            ]
+          },
+          "wrongCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING_RETRY",
+              "DELAY_VERIFY_D1",
+              "DELAY_VERIFY_D7",
+              "MASTERED"
+            ]
+          },
+          "due": {
+            "type": "boolean"
+          },
+          "nextAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "variantRef": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/LocalSkillQuestion"
+          }
+        },
+        "description": "Only when due and no exam is active, a distinct level-bound choice is offered. Repeating the original paper never establishes mastery."
+      },
+      "LocalSkillProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exams",
+          "expired",
+          "dictations",
+          "dictationMatches",
+          "writings",
+          "skills",
+          "mistakes",
+          "repairs",
+          "repairMatches",
+          "serverNow"
+        ],
+        "properties": {
+          "speaking": {
+            "type":"object","additionalProperties":false,
+            "required":["repeat","shadow","again"],
+            "properties":{
+              "repeat":{"type":"integer","minimum":0},
+              "shadow":{"type":"integer","minimum":0},
+              "again":{"type":"integer","minimum":0}
+            }
+          },
+          "exams": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expired": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dictations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dictationMatches": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "writings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skills": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 9,
+            "items": {
+              "$ref": "#/components/schemas/LocalSkillSummary"
+            }
+          },
+          "mistakes": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LocalSkillRepair"
+            }
+          },
+          "repairs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "repairMatches": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "serverNow": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "Authenticated synthetic training only. Expired exams, unattempted questions and legacy unclassified failures are counted separately. No official scores, rewards or mastery projections."
+      },
+      "LocalSkillReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "attemptId"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "attemptId": {
+            "type": "string",
+            "pattern": "^skill_[0-9a-f]{32}$"
+          }
+        }
+      },
+      "LocalSkillCommand": {
+        "type": "object",
+        "x-sensitive-fields": ["text"],
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "expectedRevision"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "DICTATION",
+              "WRITING",
+              "START",
+              "CHOOSE",
+              "PAUSE",
+              "RESUME",
+              "SUBMIT",
+              "REPAIR",
+              "REPEAT",
+              "SHADOW"
+            ]
+          },
+          "variantRef": { "type":"string", "pattern":"^[a-f0-9]{64}$" },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "text": {
+            "type": "string",
+            "description": "仅供服务端即时核对合成练习，禁止在数据库、日志和事件中保存原文。",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "reflection": {
+            "type": "string",
+            "enum": [
+              "again",
+              "done"
+            ]
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "CET4",
+              "CET6",
+              "checkpoint"
+            ]
+          },
+          "attemptId": {
+            "type": "string",
+            "pattern": "^skill_[0-9a-f]{32}$"
+          },
+          "question": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "description": "DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time."
+      }
+    }
+  }
+}

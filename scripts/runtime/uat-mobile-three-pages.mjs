@@ -40,10 +40,12 @@ function track(page) {
     if (!response.url().startsWith(gateway)) return
     const record = { stage, method: response.request().method(), path: publicPath(response.url()), status: response.status() }
     evidence.network.push(record)
-    if (record.path === '/api/v1/content/learner/catalog' && response.status() === 200) void response.json().then(body => {
+    if (record.path === '/api/v1/content/learner/catalog' && response.status() === 200
+        && !new URL(response.url()).searchParams.has('cursor')) void response.json().then(body => {
       let source = body
-      for (let i = 0; i < 3 && !Array.isArray(source?.items); i++) source = source?.data
-      const published = source?.items?.find(item => item?.availability === 'PUBLISHED' && typeof item?.contentCode === 'string')
+      for (let i = 0; i < 3 && !Array.isArray(source) && !Array.isArray(source?.items); i++) source = source?.data
+      const rows = Array.isArray(source) ? source : source?.items
+      const published = rows?.find(item => item?.availability === 'PUBLISHED' && typeof item?.contentCode === 'string')
       if (published) availableCourseCode = published.contentCode
     }).catch(() => {})
     if (response.status() >= 400) void response.json().then(body => {

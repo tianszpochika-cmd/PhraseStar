@@ -275,7 +275,8 @@ export function formatWorldDate(value: string | null, locale: string): string | 
   const date = calendarDate(value)
   if (!date) return null
   try {
-    return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date)
+    // Unsupported locale tags must not silently select the host machine's language.
+    return new Intl.DateTimeFormat([locale, 'en-US'], { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date)
   } catch {
     return null
   }

@@ -12,6 +12,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class ReviewBudgetTest {
     @Test
+    void committedItemsDoNotRefillAfterRefresh() {
+        assertEquals(5, ReviewBudget.remainingMinutes(5, 0));
+        assertEquals(0, ReviewBudget.remainingMinutes(5, 1));
+        assertEquals(5, ReviewBudget.remainingMinutes(15, 2));
+        assertEquals(0, ReviewBudget.remainingMinutes(5, 3));
+        assertEquals(30, ReviewBudget.remainingMinutes(45, 3));
+        assertEquals(0, ReviewBudget.remainingMinutes(45, Integer.MAX_VALUE));
+    }
+
+    @Test
     void overBudgetItemsStayAndAreNotDebt() {
         List<Map<String, Object>> items = new ArrayList<>();
         for (int index = 0; index < 4; index++) {

@@ -1,0 +1,359 @@
+[
+  {
+    "number": 13,
+    "title": "A Scarf in July",
+    "goal": "区分谁在说话和谁拥有一件物品。",
+    "blocks": [
+      [
+        "It is very hot in July. Fran finds a thick scarf under her desk at work. There is a small train on it.",
+        "七月很热。弗兰在公司桌子下面发现一条厚围巾。围巾上有一列小火车图案。"
+      ],
+      [
+        "“Whose scarf is this?” she asks. “It's not mine,” says Pat. “Ask Bob. He loves trains.”",
+        "“这是谁的围巾？”她问。帕特说：“不是我的。问问鲍勃吧。他喜欢火车。”"
+      ],
+      [
+        "Bob looks at it and laughs. “My bus is always cold in the morning. I wear it on the bus!”",
+        "鲍勃看了一眼就笑了。“我早上乘的公交车里总是很冷。我坐车时戴它！”"
+      ]
+    ],
+    "reading": [
+      [
+        "What picture is on the scarf?",
+        "A train",
+        "A bus",
+        "A desk",
+        "第一段说明围巾上有火车图案。"
+      ],
+      [
+        "Why does Pat tell Fran to ask Bob?",
+        "He likes trains.",
+        "He drives a train.",
+        "He works at a bus station.",
+        "帕特知道鲍勃爱火车，把这一点和围巾上的图案联系起来。"
+      ],
+      [
+        "When does Bob need the scarf in July?",
+        "On his morning bus ride",
+        "At his desk after lunch",
+        "On the train home",
+        "鲍勃早上乘的公交车里很冷。"
+      ]
+    ],
+    "grammar": [
+      "区分询问归属的 whose 和询问身份的 who's",
+      "whose 问某物属于谁。who's 可以是 who is 的缩写，用来问某人是谁或在做什么。",
+      "问“这是谁的书”要写 Whose book is this?，而不是 Who's book is this?",
+      [
+        "答句指出物品的主人时，用 whose 询问归属。",
+        [
+          "“___ jacket is on my chair?” “It's Kim's.”",
+          "Whose",
+          "Who's",
+          "Who"
+        ],
+        [
+          "“___ are these sunglasses?” “Mine.”",
+          "Whose",
+          "Where",
+          "When"
+        ],
+        [
+          "Choose the question that asks about the owner of a bike.",
+          "Whose bike is this?",
+          "Who is on the bike?",
+          "Where is the bike?"
+        ]
+      ],
+      [
+        "把 who's 展开成 who is，检查句子是否仍然成立。",
+        [
+          "“___ at the door?” “It's the mail carrier.”",
+          "Who's",
+          "Whose",
+          "Whom"
+        ],
+        [
+          "Who's using the blue pen? What does “Who's” mean here?",
+          "Who is",
+          "Whose pen",
+          "Who was"
+        ],
+        [
+          "Ask for the name of the tall man in the photo.",
+          "Who's the tall man?",
+          "Whose tall man?",
+          "Where's the tall man?"
+        ]
+      ],
+      [
+        "名词紧跟 whose 时，注意用 is 或 are 配合该名词。",
+        [
+          "Whose shoes ___ under the bed?",
+          "are",
+          "is",
+          "am"
+        ],
+        [
+          "Whose phone ___ ringing in the hall?",
+          "is",
+          "are",
+          "do"
+        ],
+        [
+          "Which reply fits “Whose desk is by the window?”",
+          "Marta's.",
+          "She's at her desk.",
+          "It's by the door."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“___ your new neighbor?” “The man in the gray sweater.”",
+      "Who's",
+      "Whose",
+      "Where",
+      "回答指出一个人，因此询问的是身份。",
+      "The reply identifies a person. Who's stands for who is."
+    ]
+  },
+  {
+    "number": 14,
+    "title": "A Map for Grandpa",
+    "goal": "借助礼物和寄送信息，区分寄件人、收件人和物品。",
+    "blocks": [
+      [
+        "Grandpa lives far away. Last week he sent me a box of pencils. He asked for a picture of my new street.",
+        "爷爷住得远。上周他寄给我一盒铅笔。他想要一张我家新街道的画。"
+      ],
+      [
+        "I draw a map for him. It shows the train station, the park and my apartment. I draw a red line from the station to my door.",
+        "我给他画了张地图。上面有火车站、公园和我的公寓。我从车站到家门画了一条红线。"
+      ],
+      [
+        "Today I get a letter from Grandpa. “Thanks for the map. See you on Saturday!”",
+        "今天我收到爷爷的来信。“谢谢你的地图。星期六见！”"
+      ]
+    ],
+    "reading": [
+      [
+        "What did Grandpa send last week?",
+        "Pencils",
+        "A map",
+        "A photo of a street",
+        "上周爷爷寄来的是一盒铅笔。"
+      ],
+      [
+        "Where does the red line start?",
+        "At the train station",
+        "At the park gate",
+        "At the apartment door",
+        "from the station 中 from 引出红线起点。"
+      ],
+      [
+        "What is Grandpa's plan?",
+        "To visit on Saturday",
+        "To send a box on Sunday",
+        "To go to the park on Friday",
+        "信中说周六见，结合画给他的路线可知他要来拜访。"
+      ]
+    ],
+    "grammar": [
+      "give、send 和 show 的两个宾语",
+      "give、send、show 后可先说接收者再说物品，也可先说物品再用 to 引出接收者。",
+      "把礼物送给她可以说 give her a gift 或 give a gift to her，不说 give to her a gift。",
+      [
+        "先说接收者，若用代词表示人，要用宾格。",
+        [
+          "Please show ___ the new menu.（给我们看）",
+          "us",
+          "we",
+          "our"
+        ],
+        [
+          "My uncle sent ___ a photo of his farm.（寄给我）",
+          "me",
+          "my",
+          "I"
+        ],
+        [
+          "The teacher gave ___ a short break.（让他们休息了一会儿）",
+          "them",
+          "they",
+          "their"
+        ]
+      ],
+      [
+        "先说物品时，to 后面是接收者。",
+        [
+          "I gave the ticket ___ Luis at the station.",
+          "to",
+          "on",
+          "at"
+        ],
+        [
+          "Show this message ___ the driver, please.",
+          "to",
+          "of",
+          "by"
+        ],
+        [
+          "Can you send a copy ___ my manager?（寄给经理）",
+          "to",
+          "from",
+          "about"
+        ]
+      ],
+      [
+        "两种顺序都要分清谁给、谁收、给了什么。",
+        [
+          "Rita showed me a card. Which sentence means the same thing?",
+          "Rita showed a card to me.",
+          "I showed Rita a card.",
+          "Rita sent me a card."
+        ],
+        [
+          "I sent my cousins a parcel. Who received it?",
+          "My cousins",
+          "I did",
+          "My neighbors"
+        ],
+        [
+          "Put the words in order to say “请把它给我”。",
+          "Please give it to me.",
+          "Please give me to it.",
+          "Please it give me."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A card says, “Dear Ben, thank you for the lovely flowers. They look great on my desk. Ana.” Who sent the flowers?",
+      "Ben",
+      "Ana",
+      "The writer's boss",
+      "安娜写给本的卡片中感谢他送花。",
+      "Ana thanks Ben for the flowers, so Ben sent them."
+    ]
+  },
+  {
+    "number": 15,
+    "title": "No Room in the Bag",
+    "goal": "找出一家人整理行李时取出和留下的物品。",
+    "blocks": [
+      [
+        "Our train leaves at noon. At eleven there are still three shirts, two towels and a big coat on the bed.",
+        "我们乘的火车中午出发。十一点了，床上还放着三件衬衫、两条毛巾和一件大外套。"
+      ],
+      [
+        "The shirts are light. They go in my bag. The towels are thick. We leave them at home. Our hotel has towels.",
+        "衬衫很轻，放进了我的包里。毛巾很厚，我们把它们留在家里。酒店有毛巾。"
+      ],
+      [
+        "The coat is too big for my bag. I put it on. It's a warm day, but now we can close the bag.",
+        "外套太大，包里装不下。我把它穿上了。天气挺暖和，但我们现在能把包合上了。"
+      ]
+    ],
+    "reading": [
+      [
+        "How much time is left at eleven before the train leaves?",
+        "One hour",
+        "Two hours",
+        "Three hours",
+        "中午十二点发车，十一点还剩一小时。"
+      ],
+      [
+        "Why can the travelers travel without their own towels?",
+        "The hotel has some.",
+        "They buy some at the station.",
+        "They use their shirts instead.",
+        "酒店提供毛巾，所以可以把自己的留在家里。"
+      ],
+      [
+        "How does the writer take the coat along?",
+        "By wearing it",
+        "By putting it under the shirts",
+        "By using a second bag",
+        "外套装不进包，叙述者索性穿上了它。"
+      ]
+    ],
+    "grammar": [
+      "以复数形式出现的衣物和工具名词",
+      "pants、shorts、glasses 和 scissors 表示一件由两部分构成的物品时也通常用复数。说一条或一副可用 a pair of。",
+      "把一把剪刀当作主语，scissors 搭配 are，a pair of scissors 搭配 is。",
+      [
+        "直接以这些复数形式作主语，用 are 或复数代词。",
+        [
+          "These pants ___ too long for me.",
+          "are",
+          "is",
+          "am"
+        ],
+        [
+          "Where are my glasses? I need ___ to read.",
+          "them",
+          "it",
+          "him"
+        ],
+        [
+          "The scissors ___ on the top shelf.（剪刀现在在那儿。）",
+          "are",
+          "is",
+          "has"
+        ]
+      ],
+      [
+        "pair 是可数名词。主语的中心词为单数 pair 时配 is。",
+        [
+          "This pair of shorts ___ only ten dollars.",
+          "is",
+          "are",
+          "have"
+        ],
+        [
+          "I want to buy ___ glasses.（一副眼镜）",
+          "a pair of",
+          "a",
+          "one"
+        ],
+        [
+          "There ___ two pairs of pants in the drawer.",
+          "are",
+          "is",
+          "has"
+        ]
+      ],
+      [
+        "用 this pair 或 these 加物品名称来指眼前的一件物品。",
+        [
+          "Try on ___ blue shorts.",
+          "these",
+          "this",
+          "a"
+        ],
+        [
+          "Can I take ___ pair of scissors?",
+          "this",
+          "these",
+          "those"
+        ],
+        [
+          "Which label means there are four individual socks?",
+          "Two pairs of socks",
+          "Two socks",
+          "A pair of socks"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "At the station you put your suitcase on a scale. It says 18 kg. What does the scale tell you?",
+      "The weight of the suitcase",
+      "The price of the ticket",
+      "The time of the train",
+      "千克是质量单位，行李秤用来称出行李有多重。",
+      "The scale shows how much the suitcase weighs."
+    ]
+  }
+]

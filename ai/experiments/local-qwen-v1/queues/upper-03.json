@@ -1,0 +1,14 @@
+{
+  "queue":"upper-03",
+  "version":1,
+  "language":"en-US",
+  "status":"DRAFT_ONLY",
+  "batches":[
+    [["restore","VERB","修复，使恢复原状","C1","recovering the colour of a faded mural","putting a neglected path back into use"],["relocate","VERB","迁移，搬迁","C1","a market displaced by construction","protecting a vulnerable collection from damp"],["document","VERB","记录，记载","C1","photographing stages of a craft","a daily record of changes to the coastline"]],
+    [["widespread","ADJ","分布广泛的，普遍的","C1","a change in shopping habits across several regions","an opinion shared by many colleagues"],["misleading","ADJ","易使人产生误解的","C1","a cropped picture of a crowd","a label that gives the wrong impression of size"],["plausible","ADJ","貌似合理的，可信的","C1","a possible reason for a missing entry","a convincing account that needs checking"]],
+    [["constraint","NOUN","制约因素","C1","the maximum height of equipment beneath an arch","a project with only one afternoon of studio access"],["incentive","NOUN","激励，诱因","C1","discounts for passengers travelling outside peak hours","offering a reward for returning reusable cups"],["drawback","NOUN","缺点，不利之处","C1","a cheaper flat above a noisy restaurant","a longer walk from the new rehearsal space"]],
+    [["conflate","VERB","混为一谈","C2","two separate editions of a text","distinguishing popularity from artistic merit"],["qualify","VERB","给说法加上限定","C2","narrowing a prediction to a specific region","acknowledging an exception to a general claim"],["substantiate","VERB","用证据证实","C2","supporting a date with a shipping record","backing an advertising claim with test results"]],
+    [["meticulous","ADJ","细致入微的","C2","a conservator checking the placement of mosaic tiles","a record of every change in an orchestral score"],["incidental","ADJ","附带的，次要的","C2","an unintended benefit of sharing a studio","a minor expense incurred during a move"],["incongruous","ADJ","与周围不协调的","C2","a plastic sign in a period drama","a cheerful tune during a sombre ceremony"]],
+    [["discretion","NOUN","酌情决定权","C2","a conductor choosing the final encore","allowing a tutor to extend a submission period"],["discrepancy","NOUN","不一致之处，差异","C2","a mismatch between a receipt and a bank statement","two conflicting counts of the same collection"],["precedent","NOUN","先例","C2","a previous decision to waive an entry fee","an exceptional arrangement for sharing a prize"]]
+  ]
+}

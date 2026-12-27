@@ -105,6 +105,27 @@ class HttpPlacementBankPortTest {
     }
 
     @Test
+    void localDrawUsesOnlyServerTargetAndDigestAndNeverRetriesTheLegacyRoute() {
+        AtomicReference<String> query = new AtomicReference<>();
+        server.createContext("/internal/v1/content/placement-bank/draw", exchange -> {
+            query.set(exchange.getRequestURI().getRawQuery());
+            authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            byte[] body = bankBody.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        HttpPlacementBankPort port = new HttpPlacementBankPort(mapper, baseUrl, baseUrl, Duration.ofSeconds(5), true);
+        String digest = "5".repeat(64);
+        assertEquals(10, port.resolve(principal(), digest).items().size());
+        assertEquals("targetLevel=A1&goalCode=ZERO_BASIS&drawDigest=" + digest, query.get());
+        assertEquals("Bearer test-bearer", authorization.get());
+        server.removeContext("/internal/v1/content/placement-bank/draw");
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows(ResponseStatusException.class,
+                () -> port.resolve(principal(), digest)).getStatusCode());
+    }
+
+    @Test
     void answerMaterialOnTheBankItemFailsClosed() throws Exception {
         Map<String, Object> poisoned = new LinkedHashMap<>(bank());
         @SuppressWarnings("unchecked")

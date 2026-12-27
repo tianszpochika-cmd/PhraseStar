@@ -1,0 +1,422 @@
+[
+  {
+    "number": 13,
+    "title": "Voices in the Wings",
+    "goal": "从后台人员的时间安排判断采访的可行性，区分舞台上的安静与后台的工作状态。",
+    "blocks": [
+      [
+        "A student reporter hoped to interview the crew of a touring opera company during the first performance. The director sent her a copy of the program. She picked the long pause halfway through the second act, when the singers leave the stage and the orchestra falls silent.",
+        "一名学生记者希望在巡演歌剧团首场演出期间采访工作人员。导演发给她一份节目单。她选了第二幕中段的长停顿，那时歌唱演员退场，乐队也停止演奏。"
+      ],
+      [
+        "The stage manager pointed out that the silence lasts just under a minute. During that time, two assistants will be rolling a wooden boat into position behind a curtain. A third will be listening for a bell that tells her when to switch on a row of blue lights.",
+        "舞台监督指出，这段静默不到一分钟。届时，两名助理将在幕后把一艘带轮子的木船推到指定位置。第三名助理则要留心听铃声，以便及时打开一排蓝灯。"
+      ],
+      [
+        "They agreed to record the conversation over breakfast the following morning. The reporter still bought a ticket. She wanted to hear what the audience would hear during the pause before asking the crew how they had managed to move a boat so quietly.",
+        "双方约好次日早餐时录下访谈。记者还是买了票。她想先听听观众在停顿期间能听到什么，再问工作人员是怎么几乎不出声就把船移过去的。"
+      ]
+    ],
+    "reading": [
+      [
+        "At which point did the reporter first hope to conduct the interview?",
+        "During a break in the music in Act Two",
+        "Between the first two acts",
+        "Before the curtain rose on Act One",
+        "她选的是第二幕中段音乐停下来的时间。"
+      ],
+      [
+        "What will tell one assistant to operate the lights?",
+        "A bell",
+        "The sight of the boat",
+        "A signal from a singer",
+        "第三名助理要听铃声开灯。"
+      ],
+      [
+        "When will the reporter record the interview?",
+        "At breakfast after the opening performance",
+        "At the ticket office that evening",
+        "While moving the boat",
+        "第三段说明采访改在次日早餐时录制。"
+      ],
+      [
+        "What did the program help the reporter identify?",
+        "A point when the audience would hear no singing or orchestral music",
+        "A scheduled meal for the assistants",
+        "A gap in the crew's work confirmed by the director",
+        "节目单让她找到了演员和乐队都安静的时段，没有说明后台是否有空。"
+      ],
+      [
+        "Why might an interview be particularly distracting for the third assistant?",
+        "She has to notice a sound at a precise moment.",
+        "She has to remember the words to a song.",
+        "She is responsible for steering the boat.",
+        "她须注意开灯的听觉提示，谈话可能妨碍她听见铃声。"
+      ],
+      [
+        "How might attending the performance improve the interview?",
+        "It lets the reporter frame a question from the audience's experience.",
+        "It allows her to take the stage manager's place.",
+        "It gives her more time to record the crew during the pause.",
+        "她想以观众的身份感受静默，再询问工作人员如何做到。"
+      ]
+    ],
+    "grammar": [
+      "将来进行时与预期进程",
+      "will be doing 表示在未来参照时刻正在进行的动作，也可以用来询问对方已有的日程安排。",
+      "不能把 will be working 写成 will being work，will 后先用 be 原形。",
+      [
+        "将来进行时由 will 加 be 和现在分词构成，主语的数不改变这个结构。",
+        [
+          "At this time tomorrow the cast will ___ across the bay.",
+          "be sailing",
+          "be sail",
+          "being sailed"
+        ],
+        [
+          "For much of next week, I will be ___ the regional offices.",
+          "visiting",
+          "visit",
+          "visited"
+        ],
+        [
+          "Which wording presents the sound check as being in progress at noon tomorrow?",
+          "We'll be testing the microphones at noon.",
+          "We'll have finished the sound check before noon.",
+          "We tested the microphones at noon."
+        ]
+      ],
+      [
+        "参照时刻落在动作持续期间。判断时要比较事件的起点、终点与指定时刻。",
+        [
+          "The tour runs tomorrow from two until five without a break. At four, our guide ___.",
+          "will be leading the tour",
+          "will have finished the tour",
+          "will still be waiting for it to begin"
+        ],
+        [
+          "Which prediction puts the dancers in the middle of rehearsal when the guests arrive?",
+          "The dancers will be rehearsing when the guests arrive.",
+          "The dancers will rehearse after the guests leave.",
+          "The dancers will have finished before the guests arrive."
+        ],
+        [
+          "“I'll be driving from seven to nine tonight.” Which time falls within that activity?",
+          "Eight thirty tonight",
+          "Nine thirty tonight",
+          "Six forty tonight"
+        ]
+      ],
+      [
+        "用 Will you be doing… 可以询问已有安排。疑问句中 will 移到主语前，be 留在主语之后。",
+        [
+          "A colleague wants to know if the projector will be free. Which question asks about an existing plan to use it?",
+          "Will you be using the projector this afternoon?",
+          "Have you repaired the projector yet?",
+          "Would you buy a projector for the team?"
+        ],
+        [
+          "Complete the question about tomorrow's journey. “Which route ___ you be taking?”",
+          "will",
+          "are",
+          "do"
+        ],
+        [
+          "“No, I won't be staying overnight.” Which question most directly prompted this reply?",
+          "Will you be spending the night here?",
+          "Where did you spend last night?",
+          "How often do you travel for work?"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The guide lowered her voice so that a nearby class could concentrate. Which phrase is closest to “lowered her voice”?",
+      "Spoke more quietly",
+      "Used simpler words",
+      "Slowed her pace",
+      "为了减少对附近课堂的干扰，她把音量放低了。",
+      "The guide reduced the volume of her speech to avoid disturbing a class."
+    ]
+  },
+  {
+    "number": 14,
+    "title": "A Garden on Loan",
+    "goal": "根据合同期限和分期投入判断一座临时花园能留下哪些成果。",
+    "blocks": [
+      [
+        "An empty lot beside the bus station has become a community garden under a three-year agreement. The owner intends to build apartments there eventually. Until then, local residents can use the land without paying rent, provided they remove everything they bring onto the site before the agreement ends.",
+        "汽车站旁的一块空地依据一份三年期协议变成了社区花园。业主最终打算在那里盖公寓。在此之前，当地居民可免租使用这块地，条件是在协议期满前搬走他们带来的所有东西。"
+      ],
+      [
+        "The gardeners bought small fruit trees in large tubs. By next spring, they will have collected enough money to buy a trailer for moving them. They turned down a generous offer of free paving stones because installing and lifting them would have taken several weekends.",
+        "园丁们买了栽在大盆里的小果树。到明年春天，他们将攒够钱买一辆搬运果树的拖车。有人慷慨地提出免费赠送铺路石，他们却婉拒了，因为铺上再拆掉要花好几个周末。"
+      ],
+      [
+        "Two schools have agreed to take the trees when the lease expires. One teacher has already brought her class to the garden to measure them. By the time the trees reach the schoolyards, the children will have recorded three growing seasons.",
+        "两所学校同意在租约期满时接收果树。一位老师已经带着学生来花园测量过树木。等果树运到校园时，孩子们就已经记录了三个生长季的变化。"
+      ]
+    ],
+    "reading": [
+      [
+        "What must the residents do before their agreement ends?",
+        "Clear the things they brought onto the lot",
+        "Pay rent for the final year",
+        "Prepare the ground for apartments",
+        "第一段规定须在期满前清走自行带入的物品。"
+      ],
+      [
+        "What are the gardeners saving for?",
+        "A trailer",
+        "A larger plot of land",
+        "A set of paving stones",
+        "第二段交代筹款是为了购买拖车。"
+      ],
+      [
+        "What will be available when the trees arrive at the schools?",
+        "Measurements covering three growing seasons",
+        "A longer lease for the garden",
+        "A set of instructions from the landowner",
+        "第三段说孩子们到那时已经记录了三个生长季的变化。"
+      ],
+      [
+        "Which improvement would fit the owner's condition most easily?",
+        "Seats that can be folded and carried away",
+        "A permanent concrete pond",
+        "A brick wall built into the boundary",
+        "租约要求清场，折叠座椅便于搬走。"
+      ],
+      [
+        "Why did a gift still represent a significant cost for the group?",
+        "Handling it would have consumed a lot of volunteer time.",
+        "The donor asked for a share of the fruit.",
+        "The gardeners would have had to pay import fees.",
+        "石头本身不用付钱，铺设和移除却要占用多个周末。"
+      ],
+      [
+        "What does the teacher's first visit suggest about the educational value of the project?",
+        "The class can study change even before it receives the trees.",
+        "Lessons have to wait until the lease ends.",
+        "Only the school that receives the tallest tree can take part.",
+        "果树尚未移入学校，学生就已开始测量，能持续观察其变化。"
+      ]
+    ],
+    "grammar": [
+      "将来完成时的截止参照",
+      "will have done 从将来的一个时点回看此前已经完成的动作。by 标明最晚界限，具体完成时刻可以更早。",
+      "在 By the time the guests arrive, we will have eaten 中，时间从句用 arrive，主句中的 eaten 是过去分词。",
+      [
+        "will have 不随主语变化，后接过去分词，注意不规则变化。",
+        [
+          "By the last weekend in May, the swallows will have ___ their nests.",
+          "built",
+          "build",
+          "building"
+        ],
+        [
+          "Three months from now our team will ___ five new editions.",
+          "have issued",
+          "has issued",
+          "have issuing"
+        ],
+        [
+          "When the summer course ends, I'll have ___ my first short story in Spanish.",
+          "written",
+          "wrote",
+          "write"
+        ]
+      ],
+      [
+        "by 所指的是截至该时刻的结果。将来完成时没有指明具体在哪一天完成。",
+        [
+          "“We'll have packed all the boxes by noon.” Which outcome fits this promise?",
+          "The last box is packed at eleven forty.",
+          "Packing starts just after noon.",
+          "One box still needs packing at one o'clock."
+        ],
+        [
+          "By the time Nina joins us at six, we'll have eaten. What should Nina expect?",
+          "The meal will already be over.",
+          "We will start eating only after she arrives.",
+          "Dinner will have been canceled."
+        ],
+        [
+          "Which sentence predicts a completed result by a future deadline?",
+          "By July we will have replaced every window.",
+          "In July we will still be choosing the glass.",
+          "We will begin taking measurements in August."
+        ]
+      ],
+      [
+        "表示未来时间的 by the time 从句通常用一般现在时，预测届时已完成的主句可用将来完成时。",
+        [
+          "By the time the morning train ___ tomorrow, the night crew will have gone home.",
+          "arrives",
+          "will arrive",
+          "arriving"
+        ],
+        [
+          "The ship will have left by the time you ___ the harbor tomorrow.",
+          "reach",
+          "will reach",
+          "reaching"
+        ],
+        [
+          "Which version is standard for two future events?",
+          "By the time the gallery opens, we will have hung the paintings.",
+          "By the time the gallery will open, we have hang the paintings.",
+          "By the time the gallery opening, we will hung the paintings."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A gallery promises to return a borrowed camera no later than May 12. The owner receives it on May 11. What can be concluded?",
+      "The gallery met the deadline.",
+      "The return was one day late.",
+      "The camera had to arrive on May 12 itself.",
+      "no later than 包括指定日期和此前的日期，提前一天也符合约定。",
+      "No later than May 12 permits an earlier return."
+    ]
+  },
+  {
+    "number": 15,
+    "title": "Keeping Watch over the Bay",
+    "goal": "比较连续观察和定时取样的区别，识别一份长期记录能支持的结论。",
+    "blocks": [
+      [
+        "Every hour, on the hour, an old camera takes a photograph of a narrow stretch of water between two islands. At midnight on Sunday, it will have been operating for exactly ten years. A local sailing club has offered to pay for a celebration at the harbor.",
+        "一台老相机每逢整点就拍一张两岛之间狭窄水域的照片。到星期日零点，它将正好运转满十年。当地一家帆船俱乐部提出出资在港口办一场庆祝活动。"
+      ],
+      [
+        "For the exhibition, the club wanted to count every boat that had crossed the channel in that time. A student looked at the timetable for the island ferry. On most days, the boat enters the picture at twenty past the hour and leaves it ten minutes later.",
+        "俱乐部想为展览统计这段时间内所有通过海峡的船只。一名学生查了岛上渡轮的时刻表。大多数日子里，渡轮在整点过二十分进入相机视野，十分钟后便驶出。"
+      ],
+      [
+        "The exhibition will feature a different comparison. Visitors will see pairs of pictures taken at noon on the same calendar date several years apart. A rocky bank that once filled the lower corner of the frame is now largely hidden behind a new pier.",
+        "展览将改做另一种对比。参观者会看到一组组相隔数年、在同月同日正午拍摄的照片。曾经占据画面下角的一段石岸如今大部分被一座新码头挡住了。"
+      ]
+    ],
+    "reading": [
+      [
+        "How often does the camera make an exposure?",
+        "Once an hour",
+        "Once a day",
+        "Every ten minutes",
+        "第一段的 on the hour 指每个整点。"
+      ],
+      [
+        "When does the ferry usually leave the camera's field of view?",
+        "At half past the hour",
+        "On the hour",
+        "At twenty past the hour",
+        "整点过二十分进入，十分钟后离开，即半点。"
+      ],
+      [
+        "What will be held constant in each pair of photographs?",
+        "The month, day of the month and time of day",
+        "The number of boats in the water",
+        "The position of the new pier relative to the bank in both years",
+        "配对照片同月、同日、同一时刻，年份不同。"
+      ],
+      [
+        "Why would a photograph from ten past four be unusual in this collection?",
+        "The camera normally takes pictures only at the start of each hour.",
+        "The club has kept only pictures of the harbor at noon.",
+        "The islands disappear from view in the afternoon.",
+        "通常拍摄时刻为整点，四点十分不符合这个规律。"
+      ],
+      [
+        "What problem does the ferry timetable reveal about the proposed count?",
+        "A regular crossing can fall entirely between photographs.",
+        "Every ferry would be counted twice.",
+        "It would be impossible to tell which year a boat crossed.",
+        "渡轮在两次整点拍照之间就已穿过该水域，有漏计风险。"
+      ],
+      [
+        "Which caption would make a claim the paired photographs can support?",
+        "A new structure now blocks the view of part of the shore.",
+        "The islands have grown closer together.",
+        "Traffic through the channel has doubled.",
+        "第三段只提供视野被码头挡住的证据，不能据此推断距离或船流量。"
+      ]
+    ],
+    "grammar": [
+      "将来完成进行时与持续时长",
+      "用 will have been doing 从未来时点回望一直持续到该时点或之前不久的活动，常用 for 引出时长。",
+      "will have been waiting 强调等候的持续过程，不等于 will have waited for three buses 所强调的次数。",
+      [
+        "从 will 经 have been 到现在分词，谓语依次保留完成和进行两个层次。",
+        [
+          "At six, Mara will have been ___ the same stretch of coast for eight hours.",
+          "patrolling",
+          "patrolled",
+          "patrol"
+        ],
+        [
+          "By next autumn, the musicians will ___ touring together for a decade.",
+          "have been",
+          "has been",
+          "have being"
+        ],
+        [
+          "Which sentence stresses a continuing activity up to a future point?",
+          "By June I'll have been training here for a year.",
+          "Last June I trained here for a week.",
+          "In June I'll start my training."
+        ]
+      ],
+      [
+        "根据明确给出的起点与参照点计算已持续时长。整个期间活动都在延续。",
+        [
+          "The relay starts at eight tomorrow. At noon, the team will have been running for ___.",
+          "four hours",
+          "eight hours",
+          "twelve hours"
+        ],
+        [
+          "“A year from now, I'll have been teaching here for five years.” How long have I been teaching here so far?",
+          "Four years",
+          "One year",
+          "Six years"
+        ],
+        [
+          "If we begin at 1 p.m. and work without a break, when will we have been working for two and a half hours?",
+          "At 3:30 p.m.",
+          "At 2:30 p.m.",
+          "At 4:30 p.m."
+        ]
+      ],
+      [
+        "强调过程持续了多久，常用完成进行时。强调届时完成多少个成品，常用完成时。",
+        [
+          "Which prediction emphasizes time spent on an activity without promising a finished product?",
+          "By dusk I'll have been painting for six hours.",
+          "By dusk I'll have finished two portraits.",
+          "By dusk I'll have sold the finished painting."
+        ],
+        [
+          "A manager wants the total number of calls completed by Friday. Which reply gives that figure?",
+          "We'll have handled fifty calls.",
+          "We'll have been taking calls for a week.",
+          "We'll be taking calls until five."
+        ],
+        [
+          "“By May I'll have been translating this novel for a year.” Which detail is left open?",
+          "Whether the translation will be finished by May",
+          "What kind of text I am translating",
+          "How long the work will have lasted by May"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The festival survey overlooked visitors who came on foot because interviewers stayed near the parking lot. What did the survey fail to do?",
+      "Include a group of visitors",
+      "Find a space for every car",
+      "State the cost of parking",
+      "受访者取自停车场附近，步行来的访客被遗漏了。",
+      "Here overlooked means failed to include or notice."
+    ]
+  }
+]

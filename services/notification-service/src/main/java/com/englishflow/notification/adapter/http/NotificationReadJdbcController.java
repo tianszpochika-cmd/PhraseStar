@@ -20,6 +20,12 @@ import java.util.Map;
 @RequestMapping("/internal/v1/notifications")
 @ConditionalOnProperty(prefix = "notification.persistence", name = "mode", havingValue = "jdbc")
 public final class NotificationReadJdbcController {
+    private com.englishflow.notification.localreview.LocalReviewRefreshService reviewRefresh;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void setReviewRefresh(com.englishflow.notification.localreview.LocalReviewRefreshService reviewRefresh) {
+        this.reviewRefresh = reviewRefresh;
+    }
 
     private final JdbcTemplate jdbc;
     private final NotificationPrincipalResolver principals;
@@ -36,6 +42,11 @@ public final class NotificationReadJdbcController {
     public Map<String, Object> read(Authentication authentication, @PathVariable String messageId,
             @RequestHeader("Idempotency-Key") String idempotencyKey) {
         NotificationPrincipalContext context = owner(authentication);
+        if (messageId.startsWith("lr-") && (reviewRefresh == null
+                || !(authentication instanceof org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken user)
+                || !reviewRefresh.visible(context,user,messageId))) {
+            throw new NotificationDomainException(NotificationDomainException.Code.NOT_FOUND,"message unavailable");
+        }
         int updated = jdbc.update("""
                 UPDATE notification_message SET notification_status = 'READ'
                  WHERE notification_id = ? AND tenant_id = ? AND subject_id = ?
@@ -52,7 +63,20 @@ public final class NotificationReadJdbcController {
         int updated = jdbc.update("""
                 UPDATE notification_message SET notification_status = 'READ'
                  WHERE tenant_id = ? AND subject_id = ? AND notification_status <> 'READ'
+                   AND notification_id NOT LIKE 'lr-%'
                 """, context.tenantId(), context.principalId());
+        if (reviewRefresh != null && authentication instanceof org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken user) {
+            var candidates=jdbc.queryForList("""
+                    SELECT notification_id FROM notification_message
+                     WHERE tenant_id=? AND subject_id=? AND notification_status<>'READ' AND notification_id LIKE 'lr-%'
+                    """,String.class,context.tenantId(),context.principalId());
+            for (String id : candidates) if (reviewRefresh.visible(context,user,id)) {
+                updated += jdbc.update("""
+                        UPDATE notification_message SET notification_status='READ'
+                         WHERE tenant_id=? AND subject_id=? AND notification_id=? AND notification_status<>'READ'
+                        """,context.tenantId(),context.principalId(),id);
+            }
+        }
         return result("all", updated);
     }
 

@@ -1,0 +1,177 @@
+[
+  {
+    "number": 21,
+    "title": "Two Letters and a Table",
+    "goal": "复原并列句中省去的谓语，弄清一对通信者各自做了什么。",
+    "blocks": [
+      ["In 1912 two sisters set out to furnish separate apartments on a shared budget. Rose bought a round table for the front room and May, a narrow one for the kitchen. We know the precise dimensions of both because their letters to the furniture dealer survive, together with a rough plan of each apartment.","一九一二年，两姐妹拿着一笔共同预算给各自的公寓添置家具。罗丝给前厅买了张圆桌，梅给厨房买了张窄桌。我们知道两张桌子的精确尺寸，因为她们写给家具商的信和各自公寓的草图都保存了下来。"],
+      ["The dealer sent Rose a photograph and May, an apology. The round table was ready. The narrow one would take another month unless May was prepared to accept an extra three inches across the top. She was, on condition that the dealer supply a saw.","商人寄给罗丝一张照片，给梅一封道歉信。圆桌做好了。窄桌还得等一个月，除非梅愿意接受桌面宽出三英寸的现货。她愿意，条件是商人得给她一把锯子。"],
+      ["For years we assumed that she had cut the table down. Last week a carpenter removed the kitchen door. Beneath several coats of paint, the frame bore the marks of a surprisingly ambitious alteration. The table is still exactly as wide as the dealer promised.","多年来我们一直以为她锯窄了桌子。上周木匠拆下厨房门，在几层油漆下面看到了门框上大动干戈改过的痕迹。桌子的宽度至今与家具商承诺的一样。"]
+    ],
+    "reading": [
+      ["Who ordered the narrow table?","May","Rose","The carpenter","梅买的是厨房用的窄桌。"],
+      ["What did May request with the alternative table?","A saw","A photograph of Rose","A new plan of the apartment","她答应收货的条件是商人附送锯子。"],
+      ["What concealed the marks on the frame?","Several coats of paint","The sisters' letters","A tablecloth","改动痕迹藏在数层油漆下面。"],
+      ["What makes a detailed reconstruction possible?","Written specifications and plans were preserved.","The dealer is available for an interview.","Both apartments remain completely unchanged.","保存的书信和草图提供了具体尺寸与空间信息。"],
+      ["Why consider the wider table?","It was available sooner.","The sisters wanted identical furniture.","The narrow table was more expensive.","坚持原尺寸要多等一个月。"],
+      ["Which interpretation best fits the physical evidence?","The doorway may have been altered to admit the table.","The table was cut into two equal pieces.","May never took delivery.","门框有改动痕迹而桌面未变，支持扩大门口的推断。"]
+    ],
+    "grammar": [
+      "并列分句的谓语空缺与成分对应",
+      "第二分句省去相同谓语时，保留形成对比的主语和其他成分。书面语可用逗号提示省略位置。",
+      "Rose ordered tea and May, coffee 中 May 是另一名点单者，不能和 tea 一起当作 ordered 的宾语。",
+      ["依据并列位置恢复省略动词，保持时态不变。",["“Lee chose red and Bo, green.” Complete the second clause.","Bo chose green.","Bo will choose red.","Green chose Bo."],["“I bought paper and Tom, ink.” Which verb is understood after Tom?","bought","sold","made"],["“The east gate opened at six and the west, at seven.” Which time applies to the west gate?","Seven","Six","Both hours"]],
+      ["辨认省略位置前后的对应成分，不能把第二分句的主语并入第一分句的宾语。",["“Jo signed a letter and Sam, a card.” Who signed the card?","Sam","Jo","The recipient of the letter"],["“The coach taught adults and her assistant, children.” Whom did the assistant teach?","Children","The coach","Adults exclusively"],["Which version explicitly restores the missing action in “Ada painted doors and I, windows”?","Ada painted doors and I painted windows.","Ada painted both me and the windows.","Ada and I painted only doors."]],
+      ["系动词或被动谓语也可省略，还原时要按新主语调整数。",["“Her desk was upstairs and the files, downstairs.” Restore the omitted verb.","were","was","has"],["“One room was painted blue and two others, white.” What is understood before white?","were painted","was painting","had painted themselves"],["“The first bus is full and the others, empty.” Which expanded ending fits?","the others are empty","the others is empty","the others are filled"]]
+    ],
+    "placement": [
+      "READING",
+      "“The sponsor covered the fare and the host, the meals. Lodging remained our responsibility.” What did the host cover?",
+      "Food",
+      "Transportation and lodging",
+      "Lodging alone",
+      "并列句中 host 后省去 covered，剩下的宾语是 meals。",
+      "Restore covered after the host. The host paid for meals."
+    ]
+  },
+  {
+    "number": 22,
+    "title": "A Place in the Index",
+    "goal": "比较编目规则前后的检索结果，辨认复数名词与数量短语的主谓一致。",
+    "blocks": [
+      ["The number of poets represented in our anthology has not changed since the first edition. A number of poets have, however, changed their names. Some married, some adopted pen names, and one finally persuaded us that a printer had reversed the order of her family name and given name.","诗选自第一版以来收录的诗人总数没变。不过，确有一些诗人改了名字。有人结婚，有人改用笔名，还有一位终于说服我们，排字工把她的姓和名弄颠倒了。"],
+      ["For the second edition we indexed every poet under the name currently used. An invitation to a reading brought the flaw in this arrangement to our attention. The guest had been asked to read a poem published forty years earlier. The name on her original copy was nowhere to be found in the new index.","第二版索引只采用每位诗人现在用的名字。一次朗读会邀请暴露了问题。受邀者要读自己四十年前发表的诗，可原版上的署名在新索引里无处可寻。"],
+      ["In the latest edition an earlier name sends the reader to the current one. Several reviewers have congratulated us on discovering so many neglected voices. I should like to think we have at least recovered some readers.","最新版索引在旧名条目下引导读者查找现名。好几位评论家祝贺我们发现了那么多遭忽视的声音。我倒愿意相信，我们至少找回了一些读者。"]
+    ],
+    "reading": [
+      ["What printing mistake did one poet identify?","Her two names had been placed in reverse order.","The title had been omitted.","A poem had appeared twice.","她指出姓与名的印刷顺序颠倒。"],
+      ["Which name could the guest not locate?","The one on her original publication","The editor's current name","The printer's family name","旧版上的署名未列在第二版索引里。"],
+      ["What happens at an earlier name in the latest index?","The reader is directed to the current name.","A previously unpublished poem appears.","The page lists an extra author.","旧名条目转引现名。"],
+      ["How can both opening statements be true?","Changes of name need not change the set of people.","The first edition contained no names.","The poets were counted only after marriage.","名字变化与诗人总人数变化是两件事。"],
+      ["Which search did the second edition fail to support?","Looking up a work using its original signature","Looking up a poet by a current name","Finding the editors of the first edition","只有现名的索引无法支持从旧署名出发的查找。"],
+      ["Where does the narrator differ from the reviewers?","The benefit may be renewed access rather than newly discovered authors.","The narrator objects to anyone reading the old poems.","The reviewers found the index too short.","评论者误把旧名当新人，作者强调找回了读者。"]
+    ],
+    "grammar": [
+      "the number of 与 a number of 的主谓一致",
+      "the number of 加复数名词表示一个总数，作主语时谓语用单数。a number of 加复数名词表示若干人或事物，通常配复数谓语。",
+      "不要只按离动词最近的名词判断。The number of letters has risen 说的是总数。",
+      ["判断主语是否指一个总数，注意中间可能有修饰成分。",["The number of complaints received this month ___ fallen.","has","have","were"],["The number of doors leading outside ___ limited.","is","are","have"],["Which expression refers to a total rather than several individual cases?","the number of cases","a number of cases","several cases"]],
+      ["a number of 表示若干，后面的人或事物分别承担动作。",["A number of guests ___ requested a refund.","have","has","is"],["A small number of rooms ___ still available yesterday.","were","was","has"],["Which paraphrase fits “A number of voters objected”?","Several voters objected.","An exact count objected.","Every voter objected."]],
+      ["同一句内关注对象可以从个体换成数量，省略后仍要区分回指对象。",["“A number of boats have arrived. The number is growing.” What is growing?","The count of boats","The length of each boat","The harbor itself"],["At present, the number of entries ___ low, but a number of judges ___ optimistic.","is, are","are, is","are, are"],["Which sentence reports a change in a total?","The number of suppliers has doubled.","A number of suppliers have new owners.","A number of suppliers sell the same product."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "A number of applications ___ incomplete, although the number of missing pages ___ small. Choose the present forms.",
+      "are, is",
+      "is, are",
+      "is, is",
+      "前者表示若干份申请，后者表示一个页数。",
+      "Applications are plural. The count of missing pages is singular."
+    ]
+  },
+  {
+    "number": 23,
+    "title": "An Hour in Pieces",
+    "goal": "利用排练计划区分一整段时间和分散时段，判断数量短语作整体时的谓语选择。",
+    "blocks": [
+      ["The pianist asked for an hour alone with the instrument. “Sixty minutes is quite sufficient,” she wrote, “provided I can have them together.” I booked the hall from four to five. At ten to four I discovered that the piano was still on the stage next door, where the final lecture had just begun.","钢琴家想单独用琴一小时。“六十分钟完全够了，”她写道，“只要这段时间是连在一起的。”我订了四点到五点的大厅。三点五十分，我发现钢琴还在隔壁舞台上，而那里最后一场讲座才刚刚开始。"],
+      ["The lecturer offered her twenty minutes at the interval and another forty once the audience had gone. She asked him whether he would care to give his lecture with the conclusion first and the introduction after tea. He went away looking mildly offended.","讲师提出中场让她用二十分钟，观众离开后再用四十分钟。她反问讲师愿不愿意先讲结论，等茶歇过后再作开场白。他离开时看上去有点不高兴。"],
+      ["He returned with the smaller piano from the practice room and two students to help move it. This time the pianist objected to the instrument itself. It took me another season to understand why she had written “the instrument” and not “an instrument.”","他把练习室的小钢琴带来了，还找了两名学生帮忙搬。这次钢琴家不满意的是乐器本身。我过了一个演出季才懂得，她为什么写的是“那架琴”，而非“随便一架琴”。"]
+    ],
+    "reading": [
+      ["What condition accompanied the request for an hour?","The minutes had to be consecutive.","The hall had to be small.","The pianist needed an audience.","钢琴家强调时间要连在一起。"],
+      ["What was offered after the audience left?","Forty minutes","Twenty minutes","The entire following day","中场二十分钟，散场后另有四十分钟。"],
+      ["Where did the substitute piano come from?","A practice room","The ticket office","The original lecture stage","替代的小琴来自练习室。"],
+      ["Why did securing the hall not secure a rehearsal?","The desired instrument was elsewhere.","The player arrived a day late.","An hour had not been booked.","厅已订好，钢琴却在另一处。"],
+      ["What is the point of imagining the lecture out of order?","Equal total time does not guarantee a usable sequence.","The lecturer had forgotten his introduction.","The pianist had offered to give the lecture herself.","类比强调连续性不能仅以总时长衡量。"],
+      ["What does the contrast between the two articles reveal?","The request concerned a particular piano.","The player wanted to own a piano.","Any small instrument would be acceptable.","定冠词表明排练对象是指定钢琴。"]
+    ],
+    "grammar": [
+      "时长、距离和金额整体作主语的意义一致",
+      "数量短语表示一笔总额、一段距离或整体时长时，常配单数谓语。若谈多个独立实体或分别发生的变化，则配复数。",
+      "Ten dollars is enough 评价总金额。Ten separate bills were counted one by one 强调逐张清点。",
+      ["在谈总时长、总长度或预算是否足够时，按一个量处理。",["As a single allowance, three hours ___ enough for the task. Choose the singular form.","is","are","have been"],["Twenty miles ___ too far for one morning's walk. Treat the distance as one total.","is","are","were"],["Choose the sentence treating the price as one total.","Fifty dollars is a reasonable fee.","Five ten-dollar bills were counted individually.","Several coins are missing."]],
+      ["表示可分别编号的物品时不能把它们当作一笔金额。",["Five separate coins ___ found under the seat yesterday.","were","was","has been"],["The six individual tickets ___ different seat numbers.","carry","carries","is carrying"],["Which statement reports a finding about individual notes?","Three banknotes were torn.","Thirty pounds is enough.","Ten dollars is the fee."]],
+      ["区分够不够用与已经过了多久、各自有什么特点。",["“Two weeks is too short for the project.” What is being assessed?","The adequacy of the entire period","The number of Fridays","The quality of two reports"],["Two weeks ___ passed since the announcement. Use ordinary plural agreement for elapsed units.","have","has","are"],["“One hundred dollars is the total. Two bills are missing.” What takes plural agreement?","The separate bills","The stated total","The price of one bill"]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "In the statement “Six feet is the required clearance,” why is the singular verb natural?",
+      "The measurement is treated as a single distance.",
+      "Feet is always a singular noun.",
+      "Each foot has a different color.",
+      "强调所需净空总高度。",
+      "The full clearance is evaluated as one measurement."
+    ]
+  },
+  {
+    "number": 24,
+    "title": "The Sound of a Smaller Room",
+    "goal": "找出比较结构中省去的名词，辨别房间尺寸和声音特征的比较对象。",
+    "blocks": [
+      ["The recording engineer wrote that the acoustics of the empty chapel were remarkably similar to those of our rehearsal room. To a committee looking for evidence of the chapel's unique character, this sounded rather disappointing. We had just approved an expensive journey to record a choir there.","录音师写道，空礼拜堂的声学效果和排练室的惊人相似。委员会想找到礼拜堂独特之处的证据，听到这话颇为失望。我们刚批准了一趟费用不菲的行程，要去那里为合唱团录音。"],
+      ["The comparison had been made at floor level. In the chapel a narrow gallery ran the length of the east wall, just wide enough for a single row of singers. Its height was nearly twice that of the platform on which the choir usually stood. The engineer asked for another afternoon.","此前的比较是在地面高度进行的。礼拜堂有一条狭窄的楼廊沿东墙延伸，宽度只够一排歌手站立。它的高度几乎是合唱团平时站的台子的两倍。录音师要求再给一个下午。"],
+      ["The final recording carries the names of two venues on its cover. The first half was made in our rehearsal room. The second required a ladder, considerable patience and, as the engineer delighted in reminding us, no second trip to the chapel for the choir. They were already there.","最终录音的封面上写着两个场地名。前半部录于排练室。后半部需要一架梯子、相当的耐心，而且录音师很乐意提醒我们，无须再买票让全团重返礼拜堂。他们当时已经在那里。"]
+    ],
+    "reading": [
+      ["Which two spaces did the engineer compare?","The chapel and the rehearsal room","The gallery and the ticket office","Two separate chapels","第一段比较的是空礼拜堂与排练室的声学效果。"],
+      ["How many rows of singers would fit in the gallery?","One","Two","Four","楼廊只够一排歌手。"],
+      ["Where was the first half recorded?","In the rehearsal room","In a ticket office","On the chapel gallery","末段给出前半部的地点。"],
+      ["Why did the comparison disappoint the committee?","It seemed to weaken the case for an expensive trip.","It showed that no singers had arrived.","It meant the recording had been lost.","原本期待独特音效，比较却显示相似。"],
+      ["What limitation of the first comparison did the gallery expose?","It had sampled only one height.","It had compared two different choirs.","It had omitted the entire building.","首次比较只涉及地面高度，楼廊提供了另一种位置。"],
+      ["Why could the additional work avoid a further group journey?","The choir was already at the site.","The entire album used only the first room.","The ladder replaced the singers.","歌手已经在当地，可顺势试录。"]
+    ],
+    "grammar": [
+      "比较中用 that of 和 those of 指代同类事物",
+      "that 可替代前面出现的单数或不可数名词，those 替代复数名词，后接 of 等短语明确所属。它们比较同类属性，并非同一件实物。",
+      "The roof of A is higher than that of B 比较屋顶。若省去 that of，表面就变成屋顶与建筑相比。",
+      ["看被替代的中心名词，而非最近的所属者。",["The price of the tickets exceeds ___ of the meal.","that","those","these ones"],["The salaries of our guides are lower than ___ of the drivers.","those","that","it"],["The equipment here is newer than ___ of the neighboring studio.","that","those","them"]],
+      ["恢复省去的同类属性，确保比较对象一致。",["“The length of the pier exceeds that of the bridge.” What is that?","The length","The entire bridge","The pier's material"],["Choose a direct comparison of two regions' climates.","The climate of the valley differs from that of the coast.","The climate of the valley differs from the residents of the coast.","The valley differs from the climate of the coast."],["“Our rooms face east. Those of our neighbors face west.” Which things face west?","Our neighbors' rooms","Our own rooms","The neighbors themselves necessarily"]],
+      ["区别 that 或 those 替代同类对象与 it 或 them 回指同一对象。",["“I measured the screen and photographed it.” What was photographed?","The same screen","Another screen of equal size","A measuring tape"],["“Its wings are broader than those of the smaller bird.” What belongs to the smaller bird?","The wings represented by those","Both sets of wings","The first bird's tail"],["Choose the sentence comparing two quantities of rainfall.","Rainfall here exceeds that of the inland region.","Rainfall here exceeds them of the inland region.","Rainfall here exceeds those of the inland region."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The opening hours of the archive differ from ___ of the library next door.",
+      "those",
+      "that",
+      "it",
+      "opening hours 为复数，those 替代另一处的开放时段。",
+      "The comparison concerns two sets of opening hours. The plural substitute is those."
+    ]
+  },
+  {
+    "number": 25,
+    "title": "The Young at the Desk",
+    "goal": "区分群体描述与个体判断，说明调查标题遗漏的信息。",
+    "blocks": [
+      ["A headline in the village magazine announced that the young were teaching the elderly to use the new online archive. The accompanying photograph showed a student pointing at a laptop while a retired postal worker leaned over her shoulder. Both had indeed spent the afternoon at the same desk.","村里杂志的标题宣称，年轻人正在教老年人使用新的在线档案库。配图上，一名学生指着笔记本电脑，一位退休邮递员从她肩头探身看去。两人确实在同一张桌前待了整整一下午。"],
+      ["The student had volunteered to enter the addresses from a box of envelopes. She knew how to enlarge the scans, but not why a building now occupied by a pharmacy appeared under three street names. Her companion had delivered letters to it under all three.","学生自愿帮忙录入一箱信封上的地址。她会放大扫描件，却不知道如今开着药房的一幢楼为什么出现在三个街名下。她的同伴恰好用这三个地址都给这幢楼送过信。"],
+      ["I asked the pair what they would have put under the picture. The student suggested listing the three addresses. The retired worker preferred a fourth, the address to which anyone with similar knowledge of the neighborhood could send a correction. His proposal appeared in the next issue.","我问这两个人会给照片配什么文字。学生提议列出那三个地址。退休邮递员更喜欢第四个地址，熟悉街区历史的人都可以把勘误寄到那里。下一期刊登了他的提议。"]
+    ],
+    "reading": [
+      ["What was the student doing in the photograph?","Pointing at a laptop","Posting a letter","Holding a printed headline","配图显示她指着电脑。"],
+      ["What occupies the building today?","A pharmacy","A school","A post office","第二段交代了建筑现在的用途。"],
+      ["Which address did the retired worker favor?","One for submitting corrections","The oldest street name","The student's home address","第四个地址是勘误的收件地址。"],
+      ["What could the image alone fail to establish?","Who was teaching whom","That two people shared a desk","That a laptop was present","姿势不足以证明知识传递的方向。"],
+      ["What expertise could the older volunteer contribute?","Knowledge of changes in local addresses","The software's original design","Only the current cost of postage","送信经验使他能对应不同时期的地址。"],
+      ["How would the proposed fourth address change the caption's function?","It would invite readers to contribute local knowledge.","It would confirm the magazine's claim about age.","It would prevent any correction to the record.","勘误地址让读者可以参与完善资料。"]
+    ],
+    "grammar": [
+      "the 加形容词指一类人时的复数一致",
+      "the young、the elderly 等可泛指具有某种特征的人群。谈这一群体时通常用复数谓语。若指其中一人，补出合适的单数名词。",
+      "the unknown 指未知事物时可为抽象单数，不能把所有 the 加形容词都套成复数人群。",
+      ["判断形容词在句中是否指一类人，再选谓语形式。",["In this survey the young ___ more likely to travel by bus.","are","is","has"],["The elderly in the village ___ organized a reading circle.","have","has","is"],["Which expression refers to people who lack employment?","the unemployed","the employment","an unemployment"]],
+      ["指具体个人时，用形容词加表示人的名词。也可用 people 明确指群体。",["Which phrase clearly identifies one person?","an elderly visitor","the elderly","older visitors"],["Choose an explicit plural alternative to “the young.”","young people","a young artist","youthful energy"],["Which sentence refers to one injured person?","An injured passenger spoke.","The injured were interviewed.","Two injured passengers spoke."]],
+      ["留意抽象概念与群体的差别，用上下文和谓语交叉判断。",["“The unknown is part of the attraction.” What does the unknown represent?","What has yet to be discovered","A named group of travelers","Two known discoveries"],["Which subject clearly denotes people as a group?","The unemployed have formed a network.","The unexpected is hard to predict.","The familiar is comforting."],["“The injured were taken inside.” Which pronoun can refer to that group in the next sentence?","They","It","She alone"]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“The injured ___ moved indoors. One injured cyclist ___ still waiting for a ride home.” Choose the ordinary past forms.",
+      "were, was",
+      "was, were",
+      "were, were",
+      "第一处指受伤的一群人，第二处点明一位骑车者。",
+      "The first subject denotes a group. The second specifies a single cyclist."
+    ]
+  }
+]

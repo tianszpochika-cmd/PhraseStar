@@ -1,0 +1,359 @@
+[
+  {
+    "number": 1,
+    "title": "Whose Bag?",
+    "goal": "从车站失物单和对话中找出物品的主人。",
+    "blocks": [
+      [
+        "Two bags are on a seat at the bus station. One is red. The other is blue.",
+        "汽车站的座位上放着两个包。一个红色，一个蓝色。"
+      ],
+      [
+        "“The red bag is mine,” says Ben. “My name is on it. Is the blue one yours, Eva?”",
+        "“红色的包是我的，”本说，“上面有我的名字。蓝色的是你的吗，伊娃？”"
+      ],
+      [
+        "“No. My bag is here on my arm. Let's take the blue bag to the office.”",
+        "“不是。我的包就在我胳膊上。我们把蓝色的包送到办公室去吧。”"
+      ]
+    ],
+    "reading": [
+      [
+        "Where are the two bags?",
+        "On a seat",
+        "On a bus floor",
+        "By the office door",
+        "首段说两个包都在车站座位上。"
+      ],
+      [
+        "How can Ben show that the red bag is his?",
+        "His name is on it.",
+        "He has a photo of it.",
+        "He has its key.",
+        "本说包上写着他的名字。"
+      ],
+      [
+        "What does Eva want to do with the blue bag?",
+        "Take it to the office",
+        "Carry it home",
+        "Put a name on it",
+        "伊娃提议把蓝色的包交到办公室。"
+      ]
+    ],
+    "grammar": [
+      "独立使用的物主代词",
+      "已明确谈论的物品可以用 mine、yours、his、hers、ours、theirs 表示归属，后面不再加名词。",
+      "my keys 可替换成 mine，不能在句末把 my 单独当作 mine。",
+      [
+        "名词已在前文出现，空格后没有名词，选能独立使用的形式。",
+        [
+          "My cup has a bird on it. This cup is ___.",
+          "mine",
+          "my",
+          "me"
+        ],
+        [
+          "I have my ticket. Have you got ___?",
+          "yours",
+          "your",
+          "you"
+        ],
+        [
+          "Nina left a green coat. Is this green one ___?",
+          "hers",
+          "she",
+          "she's"
+        ]
+      ],
+      [
+        "先确定谁是主人，再用相应的独立物主代词。",
+        [
+          "We rent the flat upstairs. That door is ___.（那是我们家的门。）",
+          "ours",
+          "us",
+          "our"
+        ],
+        [
+          "My cousins own the shop. The van outside is ___ too.（车也是他们的。）",
+          "theirs",
+          "them",
+          "their"
+        ],
+        [
+          "Leo needs a pen. Can he borrow ___?（他可以借用你的吗？）",
+          "yours",
+          "you",
+          "your"
+        ]
+      ],
+      [
+        "物主代词可作主语；后面若已有名词则用 my、your、her 等。",
+        [
+          "Our bus is green. ___ is white.（你们的是白色的。）",
+          "Yours",
+          "Your",
+          "You"
+        ],
+        [
+          "Her map is old. ___ is new.（我的是新的。）",
+          "Mine",
+          "Me",
+          "My"
+        ],
+        [
+          "These are their plates. Where are ___ bowls?（我们的碗在哪里？）",
+          "our",
+          "ours",
+          "us"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "You put a letter in an envelope. What do you write on the front so it goes to the right home?",
+      "An address",
+      "A price",
+      "A recipe",
+      "收信地址说明信要投递到哪里。",
+      "An address tells the postal worker where to deliver the letter."
+    ]
+  },
+  {
+    "number": 2,
+    "title": "A Picture for the Café",
+    "goal": "核对画面中的人物、动物和物品数量。",
+    "blocks": [
+      [
+        "I draw a park for our café wall. Two children are in a small boat. A man is on the grass.",
+        "我给我们咖啡馆的墙画了一幅公园图。两个孩子坐在小船上。一名男子在草地上。"
+      ],
+      [
+        "There are three mice in the picture. They sit under the man's hat. You can see six little feet.",
+        "画里有三只老鼠。它们坐在那名男子的帽子下面。你可以看见六只小脚。"
+      ],
+      [
+        "My sister likes the picture. She wants a dog in it, too. I give her the pencil.",
+        "妹妹喜欢这幅画。她还想在画里添条狗。我把铅笔递给了她。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who is in the boat in the café picture?",
+        "Two children",
+        "One man",
+        "The artist's sister",
+        "小船上是两个孩子，男子在草地上。"
+      ],
+      [
+        "What is over the mice?",
+        "A hat",
+        "A pencil",
+        "A boat",
+        "老鼠藏在帽子下面，因此它们上面是帽子。"
+      ],
+      [
+        "What does the artist give the sister?",
+        "A pencil",
+        "A dog",
+        "A picture of a boat",
+        "结尾说画画的人把铅笔交给妹妹。"
+      ]
+    ],
+    "grammar": [
+      "常见不规则复数的词干变化",
+      "child、man、woman、mouse、foot、tooth 有特殊复数形式。两人或两件以上要换用相应复数。",
+      "three childs 应写成 three children。",
+      [
+        "数词大于一，child 变 children，man 和 woman 分别变 men 和 women。",
+        [
+          "Four ___ are at the school gate.（四个孩子）",
+          "children",
+          "childs",
+          "child"
+        ],
+        [
+          "Two ___ are fixing a bike.（两名男子）",
+          "men",
+          "man",
+          "mans"
+        ],
+        [
+          "Six ___ work in the shop.（六名女性）",
+          "women",
+          "woman",
+          "womans"
+        ]
+      ],
+      [
+        "比较单数和复数，注意元音的变化。",
+        [
+          "This baby has one tooth. Her brother has eight ___.",
+          "teeth",
+          "tooths",
+          "tooth"
+        ],
+        [
+          "My left foot is cold. Now both my ___ are cold.",
+          "feet",
+          "foots",
+          "foot"
+        ],
+        [
+          "We saw one mouse on Friday and two ___ on Saturday.",
+          "mice",
+          "mouses",
+          "mouse"
+        ]
+      ],
+      [
+        "没有具体数词时也要看 one、many、both 等数量提示。",
+        [
+          "Many ___ take the early train.（许多男性）",
+          "men",
+          "man",
+          "mans"
+        ],
+        [
+          "There is only one ___ in the class today.（一个孩子）",
+          "child",
+          "children",
+          "childs"
+        ],
+        [
+          "Both ___ have a blue scarf.（两名女性）",
+          "women",
+          "woman",
+          "womens"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "My friend and I ___ in the same class.",
+      "are",
+      "am",
+      "is",
+      "主语是两个人，相当于 we，搭配 are。",
+      "My friend and I means we, so the verb is are."
+    ]
+  },
+  {
+    "number": 3,
+    "title": "A Call from the Bookshop",
+    "goal": "根据电话文字记录算出离关门还有多久，判断何时取书。",
+    "blocks": [
+      [
+        "“Hello, Dan. Your book is here at the bookshop. Can you come today?”",
+        "“你好，丹。你订的书到书店了。你今天能来吗？”"
+      ],
+      [
+        "“I'm at work. What time do you close?” “At six. It's half past five now.”",
+        "“我在上班。你们几点关门？”“六点。现在五点半了。”"
+      ],
+      [
+        "“I need an hour to get there. Can I come tomorrow?” “Yes. Your book is safe here.”",
+        "“我到店里要一个小时。明天能来吗？”“可以。你的书放这里没问题。”"
+      ]
+    ],
+    "reading": [
+      [
+        "Why does the shop call Dan?",
+        "His book is there.",
+        "He left a phone there.",
+        "The shop needs a worker.",
+        "开头就告诉丹，他的书已到店。"
+      ],
+      [
+        "When does the shop close today?",
+        "At six",
+        "At five",
+        "At half past five",
+        "六点是关店时间，五点半是通话时的时间。"
+      ],
+      [
+        "Why does Dan ask to come tomorrow?",
+        "He needs an hour to get there.",
+        "The book is still on a bus.",
+        "He works at the bookshop.",
+        "只剩半小时就关门，而丹到店要一小时。"
+      ]
+    ],
+    "grammar": [
+      "钟点表达里的 past 和 to",
+      "说几点过几分用 past，说差几分到下一小时用 to。a quarter 是十五分钟，half past 表示过了半小时。",
+      "a quarter to nine 是八点四十五，不能看见 nine 就写成九点十五。",
+      [
+        "past 前面是经过的分钟数，后面是刚经过的整点。",
+        [
+          "It's ten past seven. The clock says ___.",
+          "7:10",
+          "7:50",
+          "10:07"
+        ],
+        [
+          "The bus leaves at a quarter past two. Choose the time.",
+          "2:15",
+          "2:45",
+          "1:45"
+        ],
+        [
+          "Lunch is at half past twelve. We eat at ___.",
+          "12:30",
+          "11:30",
+          "12:15"
+        ]
+      ],
+      [
+        "to 后面是将要到达的整点。",
+        [
+          "The film starts at five to eight. Which time is on the ticket?",
+          "7:55",
+          "8:05",
+          "8:55"
+        ],
+        [
+          "At twenty to four I make tea. What time is it?",
+          "3:40",
+          "4:20",
+          "4:40"
+        ],
+        [
+          "It's a quarter to one. What does my watch show?",
+          "12:45",
+          "1:15",
+          "1:45"
+        ]
+      ],
+      [
+        "先读表，再判断所说的分钟数是经过的还是剩下的。",
+        [
+          "My alarm says 6:25. It is twenty-five ___ six.",
+          "past",
+          "to",
+          "at"
+        ],
+        [
+          "The station clock says 9:50. It's ten ___ ten.",
+          "to",
+          "past",
+          "on"
+        ],
+        [
+          "The lesson ends at 11:30. That's ___ past eleven.",
+          "half",
+          "a quarter",
+          "five"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A note says, “The big door is shut. Please use the little door by the garden.” Where should visitors go?",
+      "To the door by the garden",
+      "To the big door",
+      "To a window",
+      "告示要求访客使用花园边的小门。",
+      "The note directs visitors to the little door by the garden."
+    ]
+  }
+]

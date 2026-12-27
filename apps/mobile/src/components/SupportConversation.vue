@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'
 import { useNotice } from '../platform/notice'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import type { SupportConversation } from '@englishflow/contracts'
 import { interpolate } from '@englishflow/i18n'
 import { accountPrivacyDate } from '@englishflow/i18n/account-privacy'
@@ -11,7 +11,12 @@ import { readSupportConversation, sendSupportMessage, supportKey } from '../api/
 import { b10UiLocale as locale } from '../platform/b10-foundation'
 
 const props = defineProps<{ ticketId: string }>()
-const emit = defineEmits<{ state: [state: string, createdAt: string] }>()
+// #ifdef H5
+const LocalTicketFiles = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPPORT_FILES === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('./LocalTicketFiles.vue')) : null
+// #endif
+const emit = defineEmits<{ state: [state: string, createdAt: string], replies: [count: number] }>()
 const copy = computed(() => supportTextCopy(locale.value))
 const conversation = ref<SupportConversation | null>(null)
 const failed = ref(false)
@@ -37,6 +42,12 @@ async function load(): Promise<void> {
     const next = await readSupportConversation(props.ticketId)
     if (current === request) show(next)
   } catch { if (current === request) failed.value = true }
+}
+
+async function refreshConversation(): Promise<void> {
+  if (busy.value) return
+  busy.value = true
+  try { await load() } finally { busy.value = false }
 }
 
 async function send(): Promise<void> {
@@ -87,6 +98,10 @@ onBeforeUnmount(() => { request += 1 })
         <text class="st-body">{{ item.body }}</text>
         <text class="st-text">{{ accountPrivacyDate(item.createdAt, locale) }}</text>
       </view>
+      <!-- #ifdef H5 -->
+      <LocalTicketFiles v-if="LocalTicketFiles" :key="ticketId" :ticket-id="ticketId"
+        :conversation="conversation" :updating="busy" @reload="refreshConversation" @replies="emit('replies',$event)" />
+      <!-- #endif -->
       <template v-if="conversation.canReply">
         <text v-if="conversation.state === 'RESOLVED'" class="st-text">{{ copy.resolvedHint }}</text>
         <text class="st-label">{{ copy.reply }}</text>

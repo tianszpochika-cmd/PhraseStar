@@ -2,6 +2,7 @@
 import { useEditorGuard } from "../platform/editor-guard";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
+import { localDraftPack } from "../platform/local-draft-pack";
 import { computed, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
@@ -38,7 +39,8 @@ const loadingMore = ref(false);
 const q = ref("");
 const cefr = ref("");
 const availability = ref("");
-const packCode = ref(LEXEME_PACK);
+const selectedPack = localDraftPack("lexemes");
+const packCode = ref(selectedPack ?? LEXEME_PACK);
 const language = ref("");
 
 const canRead = computed(() => session.can("admin.content.read"));
@@ -155,6 +157,7 @@ const CEFRS = ["", "A1", "A2", "B1", "B2", "C1", "C2"];
 const STATES = ["", "DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"];
 const LANGUAGES = ["", "en-US", "fr-FR", "de-DE"];
 const PACKS = ["VOCAB-PHASE1", "VOCAB-FR-PHASE1", "VOCAB-DE-PHASE1"];
+if (selectedPack) PACKS.push(selectedPack);
 const POS_OPTIONS = [
   "NOUN",
   "VERB",
@@ -582,6 +585,7 @@ onMounted(() => {
 
 <template>
   <div class="view-stack">
+    <el-tag v-if="selectedPack && packCode === selectedPack && canRead" type="info" data-draft-pack>{{ selectedPack }}</el-tag>
     <AdminPageIntro
       ><el-space>
         <el-button @click="$router.push('/phonetics')">音标库浏览</el-button>

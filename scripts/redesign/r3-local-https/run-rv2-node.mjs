@@ -5,7 +5,7 @@
  * steps.json is the first-run record. A failed suffix is left in place.
  */
 import { spawn, execFileSync } from 'node:child_process';
-import { createHash, createSign, randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { appendFileSync, createWriteStream, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { certificateSpkiHash, prepareIamTls } from './prepare-iam-tls.mjs';
+import { localClientEnvironment, isolateServiceSecrets } from '../../runtime/local-service-clients.mjs';
 
 const root = '/Users/Admin/Desktop/work/cloudstudy';
 const day = 'evidence/redesign/2026-10-11';
@@ -81,20 +82,6 @@ function grantScope(schema, partialRevokes) {
 function jdbc(schema) {
   return `jdbc:mysql://127.0.0.1:13306/${schema}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false`;
 }
-function b64(value) { return Buffer.from(JSON.stringify(value)).toString('base64url'); }
-function serviceToken(privateKeyPem) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = { alg: 'RS256', typ: 'JWT', kid: 'iam-local-2026-08' };
-  const payload = {
-    iss: issuer, sub: 'assessment-service', aud: audience, iat: now, nbf: now - 30, exp: now + 7200,
-    jti: randomUUID(), service_id: 'assessment-service', client_id: 'assessment-service',
-    token_type: 'service', scope: 'content:answer-rules:read', roles: [],
-    permissions: ['content:answer-rules:read'], tenant_id: 'platform',
-  };
-  const input = `${b64(header)}.${b64(payload)}`;
-  const signature = createSign('RSA-SHA256').update(input).end().sign(privateKeyPem).toString('base64url');
-  return `${input}.${signature}`;
-}
 function request(options) {
   const payload = options.body == null ? null : Buffer.from(JSON.stringify(options.body));
   const headers = { accept: options.accept || 'application/json', ...(options.headers || {}) };
@@ -133,8 +120,10 @@ function parsed(response) {
 }
 function startJava(id, args, env) {
   const out = createWriteStream(join(directory, id + '.log'));
+  const inherited = { ...process.env };
+  isolateServiceSecrets(inherited, null);
   const child = spawn(join(javaHome, 'bin', 'java'), args, {
-    cwd: root, detached: true, env: { ...process.env, JAVA_HOME: javaHome, PATH: `${javaHome}/bin:${process.env.PATH}`, ...env },
+    cwd: root, detached: true, env: { ...inherited, JAVA_HOME: javaHome, PATH: `${javaHome}/bin:${process.env.PATH}`, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   child.stdout.pipe(out); child.stderr.pipe(out);
@@ -144,7 +133,9 @@ function startJava(id, args, env) {
 }
 function startNode(id, args, env = {}) {
   const out = createWriteStream(join(directory, id + '.log'));
-  const child = spawn('pnpm', args, { cwd: root, detached: true, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const inherited = { ...process.env };
+  isolateServiceSecrets(inherited, null);
+  const child = spawn('pnpm', args, { cwd: root, detached: true, env: { ...inherited, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.pipe(out); child.stderr.pipe(out);
   child.on('exit', (code) => note(id + '_EXIT ' + code));
   children.push({ id, child });
@@ -487,14 +478,16 @@ async function main() {
     'iam.jwt.issuer=' + issuer, 'iam.jwt.key-id=iam-local-2026-08',
     'iam.consent.policy-source=local-candidate', 'iam.local-adult-gate-enabled=true',
   ].join('\n') + '\n', { mode: 0o600 });
-  const clientSecret = randomBytes(24).toString('hex');
-  const clientDigest = createHash('sha256').update(clientSecret).digest('hex');
+  // Keep the signer inside IAM. Both callers use the same short-lived
+  // workload exchange as the supported local v2 stack, with separate secrets.
+  const clients = localClientEnvironment(
+    ['iam-service','learner-service','assessment-service'].map(id => ({id})), {}, 'https://127.0.0.1:18087');
   const iam = startJava('iam-service', [
     '-Dfile.encoding=UTF-8', '-jar', jar('iam-service'),
     '--spring.profiles.active=local', '--spring.config.import=' + pathToFileURL(iamConfig).href,
     '--iam.jwt.ephemeral-keys-allowed=false',
     '--management.otlp.metrics.export.enabled=false', '--management.opentelemetry.enabled=false',
-  ], { IAM_SERVICE_CLIENT_LEARNER_SECRET_DIGEST: clientDigest });
+  ], clients.get('iam-service'));
   await waitHealth(iam, () => request({ port: ports.iam, path: '/actuator/health', https: true }), 'IAM');
   record('iam-https', 'PASS', { spki: certificateSpkiHash(material.caPem), schema: names.iam[0] });
   const commonSecurity = { IAM_JWT_ISSUER: issuer, IAM_JWT_JWKS_URI: jwks, IAM_JWT_AUDIENCE: audience };
@@ -508,12 +501,11 @@ async function main() {
     LEARNER_SERVICE_PORT: '18088', SERVER_ADDRESS: '127.0.0.1',
     LEARNER_SECURITY_ISSUER_URI: issuer, LEARNER_SECURITY_JWK_SET_URI: jwks, LEARNER_SECURITY_AUDIENCE: audience,
     LEARNER_CONSENT_RECHECK_ENABLED: 'true', LEARNER_CONSENT_RECHECK_IAM_BASE_URL: 'https://127.0.0.1:18087',
-    LEARNER_CONSENT_RECHECK_CLIENT_ID: 'learner-service', LEARNER_CONSENT_RECHECK_CLIENT_SECRET: clientSecret,
+    LEARNER_CONSENT_RECHECK_CLIENT_ID: 'learner-service', ...clients.get('learner-service'),
   });
   await waitHealth(learner, () => request({ port: ports.learner, path: '/actuator/health' }), 'LEARNER');
   const content = startContent();
   await waitHealth(content, () => request({ port: ports.content, path: '/actuator/health' }), 'CONTENT');
-  const signer = readFileSync(material.signerPem, 'utf8');
   const assessment = startJava('assessment-service', [
     ...trustArgs, '-jar', jar('assessment-service'),
   ], {
@@ -525,7 +517,7 @@ async function main() {
     ASSESSMENT_PLACEMENT_BANK_CONTENT_BASE_URL: 'http://127.0.0.1:18089',
     ASSESSMENT_PLACEMENT_BANK_LEARNER_BASE_URL: 'http://127.0.0.1:18088',
     ASSESSMENT_PLACEMENT_SCORE_CONTENT_BASE_URL: 'http://127.0.0.1:18089',
-    ASSESSMENT_PLACEMENT_SCORE_SERVICE_TOKEN: serviceToken(signer),
+    ASSESSMENT_PLACEMENT_SCORE_CLIENT_ID: 'assessment-service', ...clients.get('assessment-service'),
   });
   await waitHealth(assessment, () => request({ port: ports.assessment, path: '/actuator/health' }), 'ASSESSMENT');
   const admin = startJava('admin-ops-service', [

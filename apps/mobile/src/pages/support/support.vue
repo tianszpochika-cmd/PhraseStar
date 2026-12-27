@@ -10,13 +10,15 @@ import { mobileT, useMobileExperience } from '../../platform/experience'
 const { experienceStyle, experienceMotion } = useMobileExperience()
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { onHide, onShow } from '@dcloudio/uni-app'
+import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
+import { localTicketCopy } from '@englishflow/i18n/local-ticket'
+import { replyTicket } from '../../../../../packages/domain/src/local-ticket-replies'
 import { interpolate } from '@englishflow/i18n'
 import { ensureMobilePageAccess } from '../../auth/navigation'
 import { MobileApiError } from '../../api/client'
 import { loadMobileSupportDesk, readMobileSupportTicket, type MobileSupportList, type MobileSupportTicket } from '../../api/support'
 import type { ClosureBoard } from '../../domain/it7-closure'
-import { b10ThemeMode } from '../../platform/b10-foundation'
+import { b10ThemeMode, b10UiLocale } from '../../platform/b10-foundation'
 import { mobileI18n, mobileThemeController } from '../../platform/v2-foundation'
 import { openUniPage } from '../../platform/uni-runtime'
 import { useSessionStore } from '../../stores/session'
@@ -28,6 +30,13 @@ type MoreErrorKind = 'cursor' | 'error'
 
 const SUPPORT_PATH = '/pages/support/support'
 const session = useSessionStore()
+const replyCopy = computed(() => localTicketCopy(b10UiLocale.value))
+let reply: string | undefined
+const repliesEnabled = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPPORT_FILES === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+// #ifdef H5
+onLoad(options => { if (repliesEnabled) reply = replyTicket(options?.reply) })
+// #endif
 const tickets = ref<MobileSupportTicket[]>([])
 const board = ref<ClosureBoard | null>(null)
 const listState = ref<ListState>('loading')
@@ -331,11 +340,22 @@ function fixedPrimaryAction(): void {
   void loadList()
 }
 
+function repliesChanged(count: number) {
+  const row = tickets.value.find(item => selectedTicket.value?.ticketId === item.ticketId)
+  if (row) row.unreadReplies = count
+}
 onShow(async () => {
   if (!await ensureMobilePageAccess(SUPPORT_PATH)) return
+  const target = reply
+  reply = undefined
+  const owner = accountSnapshot()
+  const epoch = pageEpoch + 1
   await loadList()
+  if (target && owner && isCurrent(epoch,owner.subject,owner.revision)
+      && listState.value === 'ready' && !detailOpen.value) await openTicket(target)
 })
 onHide(() => {
+  reply = undefined
   pageEpoch += 1
   listRequest += 1
   clearDetail()
@@ -383,6 +403,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
             <view class="v2-support-row-copy">
               <text class="v2-support-row-title">{{ supportT('ticket', { id: ticket.ticketId.length > 12 ? ticket.ticketId.slice(0, 8) : ticket.ticketId }) }}</text>
               <text class="v2-support-muted">{{ categoryLabel(ticket) }} · {{ stateLabel(ticket) }}</text>
+              <text v-if="repliesEnabled && ticket.unreadReplies" data-ticket-reply-count>{{ replyCopy.unread }} {{ ticket.unreadReplies }}</text>
               <text v-if="ticket.legacy && !ticket.text" class="v2-support-legacy">{{ supportT('legacyTag') }}</text>
             </view>
           </button>
@@ -426,7 +447,7 @@ onUnmounted(() => { unsubscribeTheme?.(); unsubscribeTheme = undefined })
               </view>
             </view>
           </view>
-          <SupportConversation :key="selectedTicket.ticketId" :ticket-id="selectedTicket.ticketId" @state="stateChanged" />
+          <SupportConversation :key="selectedTicket.ticketId" :ticket-id="selectedTicket.ticketId" @state="stateChanged" @replies="repliesChanged" />
         </template>
       </view>
     </view>

@@ -1,0 +1,359 @@
+[
+  {
+    "number": 22,
+    "title": "Trading a Shift",
+    "goal": "用两张值班表的信息，判断哪天谁负责关店。",
+    "blocks": [
+      [
+        "My coworker Jo and I work in a small grocery store. On the original schedule I had to close the store on Friday and Jo had to close it on Saturday. Then my cousin invited me to a Friday evening concert.",
+        "同事乔和我在一家小杂货店上班。按原来的排班，周五由我关店，周六轮到乔。后来表姐邀请我周五晚上去听音乐会。"
+      ],
+      [
+        "Jo agreed to trade shifts with me, but our manager reminded us that both of us had to sign the change form. I signed it during lunch. Jo had gone home early and couldn't sign until the next morning.",
+        "乔同意和我换班，但经理提醒我们，两个人都要在调班单上签名。我午饭时就签了，乔早回家了，要第二天早上才能签。"
+      ],
+      [
+        "I didn't buy the concert tickets until I saw our names on the revised schedule. I got the last two seats, in different rows but close enough to talk during the break.",
+        "我直到在新排班表上看到我俩的名字才买了音乐会的票。我抢到了最后两个座位，虽不在同一排，但距离不远，中场休息还能聊天。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who was originally responsible for closing the store on Friday?",
+        "The writer",
+        "Jo",
+        "The manager",
+        "第一段交代原排班是叙述者周五、乔周六。"
+      ],
+      [
+        "Why did Jo sign the form later?",
+        "Jo had already left work.",
+        "The manager lost the form.",
+        "Jo was waiting for tickets.",
+        "乔提前回家，次日早上才能签字。"
+      ],
+      [
+        "What did the writer wait to see before buying tickets?",
+        "Both names on the new schedule",
+        "The start of the concert",
+        "Two seats in the same row",
+        "第三段说看到新排班表后才买票，并没有等到同排座位。"
+      ]
+    ],
+    "grammar": [
+      "remind、remember 与 forget 的主语和搭配",
+      "remind someone to do 表示提醒别人去做；remember to do 表示自己记得去做；forget to do 表示忘了做。remind 的宾语是被提醒的人。",
+      "Please remind to call me 缺少被提醒的人。请提醒他给我打电话可说 Please remind him to call me。",
+      [
+        "remind 后接表示人的宾语，再接带 to 的不定式。",
+        [
+          "The manager reminded ___ to sign the form.（提醒我们）",
+          "us",
+          "we",
+          "our"
+        ],
+        [
+          "Please remind Anna ___ a copy of her ID.",
+          "to bring",
+          "brings",
+          "bring"
+        ],
+        [
+          "Which sentence asks Tom to give you a reminder?",
+          "Tom, please remind me to call the bank.",
+          "Tom, remember to call the bank.",
+          "I reminded Tom to call the bank."
+        ]
+      ],
+      [
+        "remember 的主语要记住自己的安排，remind 的主语给别人提示。",
+        [
+          "I set an alarm to ___ me to leave at six.",
+          "remind",
+          "remember",
+          "forget"
+        ],
+        [
+          "I must ___ to check the new schedule.（得记得自己查看）",
+          "remember",
+          "remind",
+          "reminds"
+        ],
+        [
+          "“Dad reminded Leo to pay the bill.” Whose job was it to pay?",
+          "Leo's",
+          "Dad's alone",
+          "The person who sent the bill"
+        ]
+      ],
+      [
+        "forget to do 说明应做的事没有做；不要将提醒和实际完成混为一谈。",
+        [
+          "I forgot to lock the gate. What did I fail to do?",
+          "Lock the gate",
+          "Open the gate",
+          "Find the gate"
+        ],
+        [
+          "Nina reminded me to buy bread. Do we know whether I bought it?",
+          "No, we only know about the reminder.",
+          "Yes, she bought it for me.",
+          "Yes, I brought it home."
+        ],
+        [
+          "Which sentence confirms that the speaker actually sent the message?",
+          "I remembered to send it.",
+          "I meant to send it.",
+          "I forgot to send it."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "This bell reminds the staff ___ the front door at closing time.",
+      "to lock",
+      "locking",
+      "locked",
+      "remind 后接人和带 to 的不定式。",
+      "The staff are being prompted to perform the action, so use to lock."
+    ]
+  },
+  {
+    "number": 23,
+    "title": "A Night at the Observatory",
+    "goal": "从参观条件判断取消观星后还可以做哪些事。",
+    "blocks": [
+      [
+        "I signed up for a public evening at the observatory. The weather report wasn't promising, so I asked whether the event would be canceled if it rained. The organizer said only the outdoor part depended on the weather.",
+        "我报名参加了天文台的公众之夜。天气预报不太乐观，我就问下雨时活动会不会取消。组织者说只有户外部分要看天气。"
+      ],
+      [
+        "By eight the clouds had covered the sky. We went into a round room where a teacher showed us how to find north using a model of the night sky. Then we worked in pairs to plan a trip by sea.",
+        "到八点时云层遮住了天空。我们走进一间圆形的屋子，老师用星空模型演示怎样找到北方。接着我们两人一组，规划一次海上旅行。"
+      ],
+      [
+        "At the end everyone received a free pass for another evening. I haven't decided whether to use mine in winter or wait for the warmer nights of spring.",
+        "活动结束时，每个人都获赠一张可供下次入场的免费通行证。我还没决定是冬天去，还是等到春夜暖和一些再用。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which activity could be affected by rain?",
+        "The part held outside",
+        "Every part of the event",
+        "The trip-planning exercise indoors",
+        "首段说明只有户外活动受天气影响。"
+      ],
+      [
+        "What did the teacher use to show people how to find north?",
+        "A model of the sky",
+        "A map of the town",
+        "A large map of the ocean",
+        "第二段明确指出老师用的是星空模型。"
+      ],
+      [
+        "What choice does the writer still have to make?",
+        "When to return to the observatory",
+        "Whether to pay for another ticket",
+        "Whom to invite on a boat",
+        "作者要在冬季和来春之间选择再次参观的时间。"
+      ]
+    ],
+    "grammar": [
+      "whether 引出两种可能和不定式选择",
+      "whether 可以引出间接的是非问题，也可以与 or 搭配列出两种可能。whether 后可以直接接 to do，if 通常不能这样用。",
+      "I can't decide if to go 应改为 I can't decide whether to go。",
+      [
+        "whether 后接完整从句时使用陈述语序。",
+        [
+          "Do you know whether the main gate ___ open tonight?",
+          "will be",
+          "will it be",
+          "be will"
+        ],
+        [
+          "I asked whether ___ a student ticket.",
+          "I could buy",
+          "could I buy",
+          "I buy could"
+        ],
+        [
+          "Which sentence reports “Is the sky clear?”",
+          "He asked whether the sky was clear.",
+          "He asked whether was the sky clear.",
+          "He asked whether the sky clear was."
+        ]
+      ],
+      [
+        "主语相同时，用 whether to do 可以简洁地表达尚未作出的决定。",
+        [
+          "We haven't decided ___ to stay another night.",
+          "whether",
+          "if",
+          "that"
+        ],
+        [
+          "Mona is considering whether ___ a guide.",
+          "to hire",
+          "hire",
+          "hiring"
+        ],
+        [
+          "Which choice means the speaker is undecided?",
+          "I don't know whether to leave now.",
+          "I know when to leave.",
+          "I have already decided to leave."
+        ]
+      ],
+      [
+        "whether…or… 中的选项要保持平行，whether or not 可表示两种情况下都一样。",
+        [
+          "I must choose whether to travel by train ___ by bus.",
+          "or",
+          "and",
+          "but"
+        ],
+        [
+          "We'll hold the lesson indoors whether it rains or not. What will happen on a dry day?",
+          "The lesson will still be indoors.",
+          "The lesson will be canceled.",
+          "The lesson will move outside."
+        ],
+        [
+          "Which sentence asks about two alternative sizes?",
+          "She asked whether I wanted a small cup or a large one.",
+          "She asked why both cups were small.",
+          "She asked how much the cup cost."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A ticket states, “The indoor talk goes ahead whether or not the sky is clear. The telescope is used only on clear nights.” What is certain on a cloudy night?",
+      "The talk will take place.",
+      "The telescope will be used.",
+      "The building will close early.",
+      "讲座不受天气影响，望远镜只在晴夜使用。",
+      "The indoor talk takes place in either type of weather."
+    ]
+  },
+  {
+    "number": 24,
+    "title": "The Clock at the Bakery",
+    "goal": "读懂顾客抱怨的时间差，找出店里保留快钟的原因。",
+    "blocks": [
+      [
+        "The clock above the bakery counter is always ten minutes fast. When I first noticed it, I was waiting for a bus. I ran out of the shop without my bread and reached the stop much too early.",
+        "面包店柜台上方的钟总是快十分钟。我第一次发现这件事时正在等公交车。我没拿面包就跑出店，结果到车站早了好一阵。"
+      ],
+      [
+        "I complained about the clock to the owner. She explained that the bakers relied on it to finish packing the morning orders before the delivery truck arrived. The driver sometimes came early.",
+        "我向店主抱怨那只钟。她解释说，面包师靠它提醒自己在送货车来之前打包好上午的订单，因为司机有时会早到。"
+      ],
+      [
+        "The next morning there was a second clock by the door. It showed the correct time and had a label that read “For customers.” The one above the counter was still fast.",
+        "第二天早上门边多了一只钟。它显示正确时间，旁边的标签写着“顾客用”。柜台上方的钟仍然快十分钟。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the writer leave in the shop when rushing out?",
+        "The bread",
+        "A watch",
+        "A bus pass",
+        "作者没来得及拿走面包就冲出了店。"
+      ],
+      [
+        "What did the bakers want to avoid?",
+        "Not having the orders ready when the driver arrived",
+        "Getting to the bus stop too early",
+        "Leaving the store open at night",
+        "司机可能早到，快钟有助于面包师赶在司机之前打包完。"
+      ],
+      [
+        "How did the owner help customers check the time?",
+        "She added another clock by the door.",
+        "She set the original clock back.",
+        "She wrote the bus timetable on the counter.",
+        "店主保留了快钟，另给顾客放了一只准时的钟。"
+      ]
+    ],
+    "grammar": [
+      "complain、apologize 和 thank 的对象与事由",
+      "complain to someone about something 表示向某人抱怨某事，apologize to someone for something 表示为某事向某人道歉。thank someone for something 的人称宾语前不用 to。",
+      "thank to your neighbor for the help 中的 to 多余。apologize 后面直接说对象时却需要 to。",
+      [
+        "complain to 提出接收投诉的人，about 引出具体问题。",
+        [
+          "I complained ___ the manager about the noise.",
+          "to",
+          "for",
+          "of"
+        ],
+        [
+          "Several passengers complained to the driver ___ the cold air.",
+          "about",
+          "to",
+          "at"
+        ],
+        [
+          "Who heard the complaint in “Ruth complained to Ken about the delay”?",
+          "Ken",
+          "Ruth",
+          "The person who caused the delay"
+        ]
+      ],
+      [
+        "apologize to 引出接受道歉的人，for 引出道歉原因。",
+        [
+          "The company apologized ___ its customers for the error.",
+          "to",
+          "with",
+          "at"
+        ],
+        [
+          "I apologized to my friend ___ forgetting her birthday.",
+          "for",
+          "by",
+          "to"
+        ],
+        [
+          "Which sentence explains the reason for an apology?",
+          "He apologized for being late.",
+          "He apologized to the clerk.",
+          "He apologized quietly."
+        ]
+      ],
+      [
+        "thank 后面直接接人，原因用 for 引出。",
+        [
+          "We thanked ___ for giving us directions.（感谢她）",
+          "her",
+          "to her",
+          "she"
+        ],
+        [
+          "They thanked the guide ___ a wonderful afternoon.",
+          "for",
+          "about",
+          "to"
+        ],
+        [
+          "“Jo thanked Ana for lending her a coat.” Who lent the coat?",
+          "Ana",
+          "Jo",
+          "Neither of them"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "Your watch is five minutes fast. It shows 3:20. What time is it really?",
+      "3:15",
+      "3:25",
+      "3:20",
+      "表比实际时间快五分钟，要减去五分钟。",
+      "A fast watch shows a later time than the actual time."
+    ]
+  }
+]

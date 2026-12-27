@@ -1,0 +1,296 @@
+{
+  "paths": {
+    "/api/v1/learning/stats/daily-archives": {
+      "get": {
+        "tags": [
+          "b10-learning"
+        ],
+        "operationId": "readDailyPracticeArchive",
+        "summary": "Read the latest or a specified version of a daily report",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "authorization": "Only the verified owner with learning.progress.read. Local-real, explicit local study time opt-in.",
+          "policy": "Closed Beijing calendar days only. Append on changed owner evidence, never accept client-supplied metrics."
+        },
+        "responses": {
+          "200": {
+            "description": "Immutable daily report version for the verified owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DailyPracticeArchive"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "operationId": "sealDailyPracticeArchive",
+        "summary": "Seal an elapsed learning day or reconcile newly available evidence",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "authorization": "Only the verified owner with learning.progress.write and learning.progress.read. Local-real, explicit local study time opt-in.",
+          "policy": "Closed Beijing calendar days only. Append on changed owner evidence, never accept client-supplied metrics."
+        },
+        "responses": {
+          "200": {
+            "description": "Immutable daily report version for the verified owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DailyPracticeArchive"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "practice-archive-per-owner",
+          "replayBehavior": "Return the exact first immutable report on replay.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyPracticeArchiveCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DailyPracticeArchiveCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "reason",
+          "expectedVersion"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "SEAL",
+              "CORRECT"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DailyPracticeArchive": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "reason",
+          "reportVersion",
+          "previousVersion",
+          "sealed",
+          "sealedAt",
+          "watermark",
+          "digest",
+          "ruleVersion",
+          "newItems",
+          "reviewItems",
+          "accuracy",
+          "activeMillis",
+          "durationStatus"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "SEAL",
+              "CORRECT"
+            ]
+          },
+          "reportVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "previousVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "sealed": {
+            "type": "boolean"
+          },
+          "sealedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "watermark": {
+            "$ref": "#/components/schemas/B10Sha256"
+          },
+          "digest": {
+            "$ref": "#/components/schemas/B10Sha256"
+          },
+          "ruleVersion": {
+            "type": "string"
+          },
+          "newItems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewItems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accuracy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "nullable": true
+          },
+          "activeMillis": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "durationStatus": {
+            "type": "string",
+            "enum": [
+              "COUNTED",
+              "NOT_RECORDED"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

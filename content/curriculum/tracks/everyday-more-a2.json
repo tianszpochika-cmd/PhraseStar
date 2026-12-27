@@ -1,0 +1,118 @@
+[
+  {
+    "id": "hotel", "articleId": 410024, "title": "An Early Room", "goal": "到店时说明提前到达的情况并提出请求。", "scene": "travel",
+    "blocks": [
+      ["We reached the hotel two hours early. The receptionist said our room was not ready, but we could leave our luggage there.", "我们提前两小时到了酒店。前台接待员说房间还没准备好，但我们可以寄存行李。"],
+      ["‘Could we have a room on a lower floor?’ I asked. My mother does not like to use the lift.", "我问：“能给我们安排一间楼层低一些的房间吗？”我母亲不喜欢坐电梯。"],
+      ["The receptionist found a room on the ground floor. We went for a walk and picked up the key after lunch.", "接待员找到了一间位于底层的客房。我们去散了个步，午饭后领了钥匙。"]
+    ],
+    "words": [
+      ["hotel", "NOUN", "酒店", "reach the hotel", "到达酒店", 1],
+      ["luggage", "NOUN", "行李", "leave your luggage", "寄存行李", 1],
+      ["floor", "NOUN", "楼层", "a lower floor", "较低的楼层", 2],
+      ["lift", "NOUN", "电梯", "use the lift", "乘电梯", 2],
+      ["key", "NOUN", "钥匙", "a room key", "房间钥匙", 3]
+    ],
+    "grammar": {
+      "topic": "用 could 礼貌地提请求", "rule": "Could I 或 Could we 加动词原形用于征求许可。Could you 加动词原形可以礼貌地请对方帮忙。", "error": "疑问句中 could 放在主语前，后面不能接过去式。",
+      "examples": [
+        ["Could we ___ our bags here?", "leave", "left", "leaving"],
+        ["Could you ___ the window?", "open", "opened", "opens"],
+        ["Could I ___ the key now?", "take", "took", "taking"]
+      ]
+    },
+    "questions": [
+      ["Why could the guests not go straight to their room?", "It was not ready", "They lost their bags", "The hotel was closed", "提前到了两小时，房间还没准备好。"],
+      ["Why did the writer ask for a lower floor?", "To avoid the lift", "To see the river", "To be near a restaurant", "母亲不喜欢坐电梯，因此作者希望房间靠近底层。"],
+      ["When did the guests get their key?", "After lunch", "Before breakfast", "At midnight", "picked up the key after lunch 说明午饭后取钥匙。"]
+    ],
+    "production": "写两句给前台的请求，分别说明你想做的事和需要对方帮忙的事。"
+  },
+  {
+    "id": "order", "articleId": 410025, "title": "Someone Else’s Order", "goal": "礼貌地说明订单与实际收到的商品不同。", "scene": "social",
+    "blocks": [
+      ["A parcel arrived this morning. I ordered a blue shirt online, but the box contained a pair of red shoes.", "今天早上到了一个包裹。我在网上订了一件蓝衬衫，盒子里却是一双红鞋。"],
+      ["I did not open the plastic bag around the shoes. I took a photo and wrote to the seller.", "我没有拆开鞋子外面的塑料袋。我拍了张照片，给卖家写了信。"],
+      ["The seller did not ask me to pay for postage. A driver came to collect the parcel in the afternoon.", "卖家没有要求我支付邮费。一名司机下午来收走了包裹。"]
+    ],
+    "words": [
+      ["parcel", "NOUN", "包裹", "a small parcel", "一个小包裹", 1],
+      ["shirt", "NOUN", "衬衫", "a blue shirt", "一件蓝衬衫", 1],
+      ["seller", "NOUN", "卖家", "contact the seller", "联系卖家", 2],
+      ["postage", "NOUN", "邮费", "pay for postage", "支付邮费", 3],
+      ["collect", "VERB", "收取", "collect a parcel", "收取包裹", 3]
+    ],
+    "grammar": {
+      "topic": "过去时中的 did not", "rule": "一般过去时的实义动词否定句使用 did not 加动词原形，过去时信息已由 did 表达。", "error": "不规则动词也要恢复原形，例如 did not take。",
+      "examples": [
+        ["I did not ___ the bag.", "open", "opened", "opening"],
+        ["The seller did not ___ for money.", "ask", "asked", "asks"],
+        ["He did not ___ the box home.", "take", "took", "taken"]
+      ]
+    },
+    "questions": [
+      ["What was actually in the box?", "Red shoes", "A blue shirt", "A red shirt", "but 后的商品是实际收到的，蓝衬衫是原订单。"],
+      ["What did the writer do before contacting the seller?", "Took a photo", "Tried on the shoes", "Paid for postage", "took a photo 在 wrote to the seller 之前。"],
+      ["Who picked up the parcel?", "A driver", "The seller in person", "A neighbor", "collect 和 pick up 在这里都表示来取件。"]
+    ],
+    "production": "写三句售后留言，说明订单、收到的物品以及自己尚未做的事。"
+  },
+  {
+    "id": "backup", "articleId": 410026, "title": "A Second Way In", "goal": "把一组工作流程按先后顺序转述给新同事。", "scene": "workplace",
+    "blocks": [
+      ["Before you join the online meeting, read the agenda. There are only three topics, and we need a decision on each one.", "在加入线上会议前，请阅读议程。只有三个议题，每个都需要作出决定。"],
+      ["After you open the link, type your name in the chat. If the video does not work, use the phone number in my email.", "打开链接之后，在聊天框输入姓名。如果视频无法使用，就拨打我邮件里的电话号码。"],
+      ["When the meeting ends, send a summary to anyone who was absent. Please include the date of our next meeting.", "会议结束时，给缺席的人发一份摘要。请写上下一次会议的日期。"]
+    ],
+    "words": [
+      ["agenda", "NOUN", "议程", "read the agenda", "阅读议程", 1],
+      ["decision", "NOUN", "决定", "make a decision", "作出决定", 1],
+      ["link", "NOUN", "链接", "open a link", "打开链接", 2],
+      ["summary", "NOUN", "摘要", "send a summary", "发送摘要", 3],
+      ["absent", "ADJ", "缺席的", "be absent", "缺席", 3]
+    ],
+    "grammar": {
+      "topic": "before 和 after 的时间顺序", "rule": "before 从句所说的动作发生得较晚，after 从句所说的动作发生得较早。先定顺序，再选连接词。", "error": "句子里先出现的动作未必先发生。",
+      "examples": [
+        ["Read the agenda ___ the meeting starts.（开会前）", "before", "after", "because"],
+        ["Type your name ___ you open the link.（打开后）", "after", "before", "until"],
+        ["Check the date ___ you send the email.（发送前）", "before", "after", "although"]
+      ]
+    },
+    "questions": [
+      ["How many decisions does the team need?", "Three", "One", "Two", "每一个议题都需要决定，一共有三个议题。"],
+      ["What should someone do if the video fails?", "Use the number in the email", "Close the meeting", "Wait for a new agenda", "if 引出视频无法使用时的电话备用方案。"],
+      ["Who needs to receive the summary?", "People who missed the meeting", "Only the meeting host", "Only those in the video", "anyone who was absent 是所有未出席的人。"]
+    ],
+    "production": "用 before、after 和 when 各写一句，教别人完成一个常用的办公流程。"
+  },
+  {
+    "id": "concert", "articleId": 410027, "title": "A Seat for a Friend", "goal": "讨论周末邀约，表达愿望并说明应该提前做什么。", "scene": "social",
+    "blocks": [
+      ["My friend Leo wants to hear a local band on Saturday. The concert is free, but the hall has only sixty seats.", "朋友利奥周六想听一支本地乐队的演出。音乐会免费，但大厅只有六十个座位。"],
+      ["We decide to arrive an hour early. Leo plans to bring a jacket because the wait will be outside.", "我们决定提前一小时到。利奥打算带一件夹克，因为要在室外等候。"],
+      ["I hope to get a seat near the stage. Leo prefers the back because he wants to take photos of the whole band.", "我希望能坐在舞台附近。利奥更喜欢后排，因为他想拍下整支乐队。"]
+    ],
+    "words": [
+      ["band", "NOUN", "乐队", "a local band", "一支本地乐队", 1],
+      ["concert", "NOUN", "音乐会", "a free concert", "免费音乐会", 1],
+      ["jacket", "NOUN", "夹克", "bring a jacket", "带一件夹克", 2],
+      ["hope", "VERB", "希望", "hope to see", "希望看到", 3],
+      ["stage", "NOUN", "舞台", "near the stage", "靠近舞台", 3]
+    ],
+    "grammar": {
+      "topic": "接不定式的常用动词", "rule": "want、decide 和 hope 后面接另一个动作时，常用 to 加动词原形。", "error": "不要把 decide to arrive 写成 decide arrive。",
+      "examples": [
+        ["They want ___ the band.", "to hear", "hear", "heard"],
+        ["We decide ___ early.", "to arrive", "arrive", "arriving"],
+        ["I hope ___ a seat.", "to get", "get", "getting"]
+      ]
+    },
+    "questions": [
+      ["How many seats are available?", "Sixty", "Sixteen", "Six", "sixty 表示六十，注意和 sixteen 区分。"],
+      ["Why will Leo bring a jacket?", "They must wait outdoors", "The band asked him to", "The hall has no lights", "because 后面说明他们要在外面等。"],
+      ["Why does Leo prefer the back?", "To photograph the entire band", "To be close to the stage", "To hear a second concert", "whole 和 entire 都表示整体，利奥想拍全乐队。"]
+    ],
+    "production": "说明你想参加的一项活动、决定提前做的准备和希望得到的体验。"
+  }
+]

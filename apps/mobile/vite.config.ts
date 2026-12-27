@@ -28,8 +28,13 @@ const appRuntimePlugin = {
 }
 
 export default defineConfig({
+  server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.runtime/**'] } },
   optimizeDeps: {
-    exclude: ['@englishflow/design-tokens/mobile', '@englishflow/i18n/mobile-experience'],
+    // This workspace client changes alongside the app. A cached dependency
+    // bundle can outlive a service restart and omit newly added exports.
+    exclude: ['@englishflow/api-client', '@englishflow/design-tokens/mobile', '@englishflow/i18n/mobile-experience',
+      '@englishflow/i18n/local-practice', '@englishflow/i18n/local-game', '@englishflow/i18n/local-ticket',
+      '@englishflow/i18n/local-commerce', '@englishflow/i18n/local-archive', '@englishflow/i18n/local-outline'],
   },
   resolve: {
     alias: {

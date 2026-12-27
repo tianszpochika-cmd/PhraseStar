@@ -233,6 +233,8 @@ export interface B10Mistake {
   remediationId?: number | null
   closureCopy?: string | null
   variantStatus?: string | null
+  scheduledCheck?: string
+  verificationDue?: boolean
 }
 
 export interface B10Verification {

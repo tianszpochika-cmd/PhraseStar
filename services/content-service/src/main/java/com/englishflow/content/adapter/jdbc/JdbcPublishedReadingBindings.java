@@ -571,6 +571,12 @@ public final class JdbcPublishedReadingBindings {
             payload.put("questionId", itemId);
             payload.put("articleId", article.articleId());
             payload.put("stemText", String.valueOf(question.get("stem")));
+            if (question.get("evidenceBlockId") instanceof String id) {
+                if (article.blocks().stream().noneMatch(block -> id.equals(block.get("blockId")))) {
+                    throw Failure.questionsRequired();
+                }
+                payload.put("evidenceBlockId", id);
+            }
             payload.put("options", List.copyOf(options));
             payload.put("contentVersionId", versionId);
             rows.add(new PlannedRow(

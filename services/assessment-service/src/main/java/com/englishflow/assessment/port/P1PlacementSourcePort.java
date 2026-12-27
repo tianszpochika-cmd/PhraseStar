@@ -20,6 +20,11 @@ import java.math.BigDecimal;
 public interface P1PlacementSourcePort {
     Resolved resolve(VerifiedAssessmentPrincipal principal);
 
+    /** Static sources ignore the draw. Dynamic sources must repeat the same draw for a retried command. */
+    default Resolved resolve(VerifiedAssessmentPrincipal principal, String drawDigest) {
+        return resolve(principal);
+    }
+
     record SealedItem(long itemId, P1PlacementScorer.Dimension dimension,
                       Map<String, Object> learnerItem, ContentSnapshot scoringSnapshot) {
         public SealedItem {

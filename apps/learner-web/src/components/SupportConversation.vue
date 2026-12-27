@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import type { SupportConversation } from '@englishflow/contracts'
 import { interpolate } from '@englishflow/i18n'
 import { accountPrivacyDate } from '@englishflow/i18n/account-privacy'
@@ -9,8 +9,11 @@ import { readSupportConversation, sendSupportMessage, supportKey } from '../api/
 import { useLearningUi } from '../platform/learning-ui'
 
 const { locale } = useLearningUi()
+const LocalTicketFiles = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPPORT_FILES === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('./LocalTicketFiles.vue')) : null
 const props = defineProps<{ ticketId: string }>()
-const emit = defineEmits<{ state: [state: string] }>()
+const emit = defineEmits<{ state: [state: string], replies: [count: number] }>()
 const copy = computed(() => supportTextCopy(locale.value))
 const conversation = ref<SupportConversation | null>(null)
 const failed = ref(false)
@@ -34,6 +37,12 @@ async function load(): Promise<void> {
     const next = await readSupportConversation(props.ticketId)
     if (current === request) show(next)
   } catch { if (current === request) failed.value = true }
+}
+
+async function refreshConversation(): Promise<void> {
+  if (busy.value) return
+  busy.value = true
+  try { await load() } finally { busy.value = false }
 }
 
 async function send(): Promise<void> {
@@ -84,6 +93,8 @@ onBeforeUnmount(() => { request += 1 })
           <p class="st-body">{{ item.body }}</p>
         </li>
       </ol>
+      <LocalTicketFiles v-if="LocalTicketFiles" :key="ticketId" :ticket-id="ticketId"
+        :conversation="conversation" :updating="busy" @reload="refreshConversation" @replies="emit('replies',$event)" />
       <form v-if="conversation.canReply" class="st" @submit.prevent="send">
         <p v-if="conversation.state === 'RESOLVED'">{{ copy.resolvedHint }}</p>
         <label>{{ copy.reply }}

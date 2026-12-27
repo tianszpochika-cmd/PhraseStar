@@ -55,6 +55,20 @@ class B9PublishedReadingBindingControllerTest {
     private final VerifiedContentPrincipalFactory principals = new VerifiedContentPrincipalFactory();
 
     @Test
+    void onlyAnExistingEvidenceReferenceProjectsWithoutTheAnswerRule() throws Exception {
+        Database db = database();
+        var withEvidence = new LinkedHashMap<>(question(88011L, "Which sentence?"));
+        withEvidence.put("evidenceBlockId", "block-2");
+        insertPublished(db, new Fixture(articlePayload(article(88001L), List.of(withEvidence))));
+        assertEquals(200, call(db, KEY, request("reading.unit.v1", 1001L, HASH, 4L)).getStatusCode().value());
+        var row = single(db, "SELECT payload_json FROM b3_content_experience WHERE resource_key = '88011'");
+        var projected = jsonMap(text(row.get("payload_json")));
+        assertEquals("block-2", projected.get("evidenceBlockId"));
+        assertFalse(projected.containsKey("answerRule"));
+        assertFalse(projected.toString().contains("correctOption"));
+    }
+
+    @Test
     @DisplayName("verified publisher binds the current version once for learner assessment, sealed, and star rights")
     void verifiedPublisherBindsCurrentVersionOnce() throws Exception {
         Database db = database();

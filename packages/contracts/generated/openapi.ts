@@ -535,7 +535,7 @@ export type B2Report = { reportId: number; reportType: "EXAM_DIAGNOSTIC" | "DAIL
 /**
  * Generated from the contract source.
  */
-export type B2Mistake = { mistakeId: number; itemId: number; questionId?: number; mistakeStatus: "PENDING_RETRY" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED" | "REOPENED"; masteryStatus: "NEW" | "LEARNING" | "MASTERED" | "CONSOLIDATED"; errorCategory: string; reasonTrace?: ReadonlyArray<Record<string, never>>; itemType?: "GRAMMAR" | "VOCAB" | "READING"; stem?: string; };
+export type B2Mistake = { mistakeId: number; itemId: number; questionId?: number; mistakeStatus: "PENDING_RETRY" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED" | "REOPENED"; masteryStatus: "NEW" | "LEARNING" | "MASTERED" | "CONSOLIDATED"; errorCategory: string; reasonTrace?: ReadonlyArray<Record<string, never>>; itemType?: "GRAMMAR" | "VOCAB" | "READING"; variantStatus?: "CHECK_PUBLISHED" | "AVAILABLE" | "NO_VARIANT" | "PASSED"; stem?: string; repairProgress?: B10RepairProgress; };
 
 /**
  * Generated from the contract source.
@@ -1275,7 +1275,7 @@ export type B9ContentItemDefinition = { itemCode: string; itemType: B9ContentIte
 /**
  * Generated from the contract source.
  */
-export type B9ContentDraftInput = { contentType: B9ContentType; title: string; summary?: string; contentLocale: B9Locale; targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; sourceCode: string; licenseCode: string; permittedChannels?: readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; authorizationEvidenceRef?: string; allowsLearning?: boolean; contentHash: string; items: readonly [B9ContentItemDefinition, ...Array<B9ContentItemDefinition>]; gradableQuestions?: readonly [B9GradableQuestionInput, ...Array<B9GradableQuestionInput>]; readingArticle?: B9ReadingArticleAuthoring; };
+export type B9ContentDraftInput = { contentType: B9ContentType; title: string; summary?: string; contentLocale: B9Locale; targetLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; sourceCode: string; licenseCode: string; permittedChannels?: readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; authorizationEvidenceRef?: string; allowsLearning?: boolean; contentHash: string; items: readonly [B9ContentItemDefinition, ...Array<B9ContentItemDefinition>]; preserveSealedMaterial?: boolean; gradableQuestions?: readonly [B9GradableQuestionInput, ...Array<B9GradableQuestionInput>]; readingArticle?: B9ReadingArticleAuthoring; };
 
 /**
  * 命令只表达意图和资源版本；actor、tenant、owner、role、permission、reviewer 和版权事实均由服务端从已验证上下文与内容记录派生。
@@ -3170,12 +3170,12 @@ export type B10SourceWatermark = { owner: "learning-service" | "assessment-servi
 /**
  * A server-planned learning task. Priority, budget, content pin and state version are authoritative projections, not client commands.
  */
-export type B10LearningPlanTask = { taskId: B10TaskId; planId: B10PlanId; planVersion: B10ProjectionVersion; streamRevision: string; planningRuleVersion: "P1_DAILY_PLAN_V1"; completionRuleVersion: B10RuleVersion; candidateId: string; logicalItemId: B10Int64Id; actionAggregateId: string; candidateType: string; candidateSnapshotDigest: B10Sha256; planningInputDigest: B10Sha256; sourceFactRefs: readonly [string, ...Array<string>]; eligibilityDecision: "ELIGIBLE" | "RECOVERY_REFERENCE" | "INELIGIBLE"; sequence: number; taskType: string; priorityClass: "RECOVERY_REQUIRED" | "DELAY_VERIFICATION_DUE" | "SRS_OVERDUE_OR_DUE" | "MISTAKE_REPAIR" | "GOAL_CRITICAL" | "NEW_CORE" | "OPTIONAL"; budgetMinutes: 5 | 15 | 30 | 45; plannedMinutes: number; backlog: "NONE" | "CATCH_UP"; budgetLane: "REVIEW_REPAIR" | "GOAL_NEW" | "SKILL_ROTATION" | "OPTIONAL"; primaryReasonCode: string; secondaryReasonCodes?: ReadonlyArray<string>; reasonTrace?: ReadonlyArray<B10ReasonTrace>; status: B10LearningTaskStatus; contentPin: B10ContentVersionPin; practiceRef?: B10PracticeRef; stateVersion: B10StateVersion; };
+export type B10LearningPlanTask = { taskId: B10TaskId; planId: B10PlanId; planVersion: B10ProjectionVersion; streamRevision: string; planningRuleVersion: "P1_DAILY_PLAN_V1"; completionRuleVersion: B10RuleVersion; candidateId: string; logicalItemId: B10Int64Id; actionAggregateId: string; candidateType: string; candidateSnapshotDigest: B10Sha256; planningInputDigest: B10Sha256; sourceFactRefs: readonly [string, ...Array<string>]; eligibilityDecision: "ELIGIBLE" | "RECOVERY_REFERENCE" | "INELIGIBLE"; sequence: number; taskType: string; priorityClass: "RECOVERY_REQUIRED" | "DELAY_VERIFICATION_DUE" | "SRS_OVERDUE_OR_DUE" | "MISTAKE_REPAIR" | "GOAL_CRITICAL" | "NEW_CORE" | "OPTIONAL"; budgetMinutes: 5 | 15 | 30 | 45; plannedMinutes: number; backlog: "NONE" | "CATCH_UP"; budgetLane: "REVIEW_REPAIR" | "GOAL_NEW" | "SKILL_ROTATION" | "OPTIONAL"; primaryReasonCode: string; secondaryReasonCodes?: ReadonlyArray<string>; reasonTrace?: ReadonlyArray<B10ReasonTrace>; status: B10LearningTaskStatus; contentPin: B10ContentVersionPin; practiceRef?: B10PracticeRef; stateVersion: B10StateVersion; practiceKind?: "repair"; practiceTargetId?: string; repairProgress?: B10RepairProgress; estimatedMinutes?: number; estimateVersion?: string; };
 
 /**
  * The canonical learning-service plan projection. It is derived from owned plan, SRS, repair and mastery facts.
  */
-export type B10LearningPlan = { planId: B10PlanId; planVersion: B10ProjectionVersion; streamRevision: string; planningInputPinId: string; planningInputPinVersion: number; planningInputDigest: B10Sha256; localDate: string; timezone: string; status: B10LearningPlanStatus; algorithmVersion: "P1_DAILY_PLAN_V1"; planningRuleVersion: "P1_DAILY_PLAN_V1"; dailyBudgetMinutes: 5 | 15 | 30 | 45; budgetUsedMinutes?: number; budgetOverflowPercent?: number; contentEpoch: B10ContentEpoch; contentEligibilityDigest: B10Sha256; inputFactWatermark: string; sourceWatermarks: readonly [B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark]; sourceWatermarkDigest: B10Sha256; manualOrderOverlayVersion: number; candidateSnapshotDigest: B10Sha256; stateVersion: B10StateVersion; generatedAt: B10DateTime; completedTodayCount?: number; emptyReason?: "NO_PLAN" | "NO_DUE_REVIEW" | "COMPLETED" | "READY" | "NO_CONTENT"; explanation?: string; firstLearning?: { guideVisible: boolean; reason: "NO_PLAN" | "NO_CONTENT" | "INCOMPLETE" | "COMPLETED"; }; tasks: ReadonlyArray<B10LearningPlanTask>; };
+export type B10LearningPlan = { planId: B10PlanId; planVersion: B10ProjectionVersion; streamRevision: string; planningInputPinId: string; planningInputPinVersion: number; planningInputDigest: B10Sha256; localDate: string; timezone: string; status: B10LearningPlanStatus; algorithmVersion: "P1_DAILY_PLAN_V1"; planningRuleVersion: "P1_DAILY_PLAN_V1"; dailyBudgetMinutes: 5 | 15 | 30 | 45; budgetUsedMinutes?: number; budgetOverflowPercent?: number; contentEpoch: B10ContentEpoch; contentEligibilityDigest: B10Sha256; inputFactWatermark: string; sourceWatermarks: readonly [B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark] | readonly [B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark, B10SourceWatermark]; sourceWatermarkDigest: B10Sha256; manualOrderOverlayVersion: number; candidateSnapshotDigest: B10Sha256; stateVersion: B10StateVersion; generatedAt: B10DateTime; completedTodayCount?: number; emptyReason?: "NO_PLAN" | "NO_DUE_REVIEW" | "COMPLETED" | "READY" | "NO_CONTENT"; explanation?: string; firstLearning?: { guideVisible: boolean; reason: "NO_PLAN" | "NO_CONTENT" | "INCOMPLETE" | "COMPLETED"; }; tasks: ReadonlyArray<B10LearningPlanTask>; dailyBudget?: B10DailyBudget; items?: ReadonlyArray<B10DailyAssignment>; };
 
 /**
  * The current-day view of the canonical learning plan. It carries the same server-owned plan facts and version boundary.
@@ -3665,7 +3665,7 @@ export type M1016SupportRetention = { retentionPolicyRef: string; retentionPolic
 /**
  * Generated from the contract source.
  */
-export type M1016SupportTicket = ({ ticketId: string; tenantId: string; requesterSubjectId: string; categoryCode: "ACCOUNT_SECURITY" | "CONTENT_CORRECTION" | "LEARNING_SYNC" | "MEDIA_DEVICE" | "ENTITLEMENT_ORDER" | "PRIVACY" | "OTHER"; resourceRef: string; priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"; descriptionContentRef: M1016SupportRestrictedContentRef; attachmentRefs?: readonly [] | readonly [M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef]; state: "OPEN" | "ASSIGNED" | "WAITING_USER" | "WAITING_INTERNAL" | "RESOLVED" | "CLOSED" | "REOPENED"; stateVersion: number; assignment: M1016SupportAssignment; sla: M1016SupportSla; retention: M1016SupportRetention; resolution?: M1016SupportResolution; createdAt: string; lastAuditId: string; }) & ({ state: "OPEN"; assignment: M1016SupportAssignment; resolution?: never; } | { state: "ASSIGNED" | "WAITING_USER" | "WAITING_INTERNAL" | "REOPENED"; assignment: { queueId: string; assigneeRef: string; assignmentVersion: number; assignedAt: string; history: ReadonlyArray<M1016SupportAssignmentHistory>; }; resolution?: never; } | { resolution: M1016SupportResolution; state: "RESOLVED" | "CLOSED"; assignment: { queueId: string; assigneeRef: string; assignmentVersion: number; assignedAt: string; history: ReadonlyArray<M1016SupportAssignmentHistory>; }; });
+export type M1016SupportTicket = ({ unreadReplies?: number; latestReplyId?: string; ticketId: string; tenantId: string; requesterSubjectId: string; categoryCode: "ACCOUNT_SECURITY" | "CONTENT_CORRECTION" | "LEARNING_SYNC" | "MEDIA_DEVICE" | "ENTITLEMENT_ORDER" | "PRIVACY" | "OTHER"; resourceRef: string; priority: "LOW" | "NORMAL" | "HIGH" | "URGENT"; descriptionContentRef: M1016SupportRestrictedContentRef; attachmentRefs?: readonly [] | readonly [M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef] | readonly [M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef, M1016SupportAttachmentRef]; state: "OPEN" | "ASSIGNED" | "WAITING_USER" | "WAITING_INTERNAL" | "RESOLVED" | "CLOSED" | "REOPENED"; stateVersion: number; assignment: M1016SupportAssignment; sla: M1016SupportSla; retention: M1016SupportRetention; resolution?: M1016SupportResolution; createdAt: string; lastAuditId: string; }) & ({ state: "OPEN"; assignment: M1016SupportAssignment; resolution?: never; } | { state: "ASSIGNED" | "WAITING_USER" | "WAITING_INTERNAL" | "REOPENED"; assignment: { queueId: string; assigneeRef: string; assignmentVersion: number; assignedAt: string; history: ReadonlyArray<M1016SupportAssignmentHistory>; }; resolution?: never; } | { resolution: M1016SupportResolution; state: "RESOLVED" | "CLOSED"; assignment: { queueId: string; assigneeRef: string; assignmentVersion: number; assignedAt: string; history: ReadonlyArray<M1016SupportAssignmentHistory>; }; });
 
 /**
  * Generated from the contract source.
@@ -4020,12 +4020,12 @@ export type PlacementBankPlanItemsResponse = { data: PlacementBankPlanItems; };
 /**
  * Answer-free plan task seeds. Identifiers and display order only; no stems, options or answer rules.
  */
-export type PlacementBankPlanItems = { bankCode: "P1_PLACEMENT_V1"; contentVersionId: B10Int64Id; contentEpoch: B10ContentEpoch; contentStateVersion: number; items: readonly [PlacementBankPlanSeed, ...Array<PlacementBankPlanSeed>]; };
+export type PlacementBankPlanItems = { bankCode: "P1_PLACEMENT_V1"; contentVersionId: B10Int64Id; contentEpoch: B10ContentEpoch; contentStateVersion: number; items: readonly [PlacementBankPlanSeed, ...Array<PlacementBankPlanSeed>]; curriculumItems?: ReadonlyArray<CurriculumPlanSeed>; };
 
 /**
  * Answer-free plan task seed. practiceRef is an answer-free pointer the client resolves into a B10 session; it carries no stems, options or answer rules.
  */
-export type PlacementBankPlanSeed = { itemId: B10Int64Id; itemCode: string; itemType: "VOCABULARY" | "GRAMMAR" | "READING" | "LISTENING"; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING" | "LISTENING"; displayOrder: number; practiceRef?: B10PracticeRef; };
+export type PlacementBankPlanSeed = { itemId: B10Int64Id; itemCode: string; itemType: "VOCABULARY" | "GRAMMAR" | "READING" | "LISTENING"; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING" | "LISTENING"; displayOrder: number; practiceRef?: B10PracticeRef; hasRepairVariant?: boolean; };
 
 /**
  * Exactly one server-owned source: the assessed report or the explicit SKIPPED session. No client score, level or authority.
@@ -4098,9 +4098,9 @@ export type B10PlanReplanResult = { planId: string; planVersion: number; replaye
 export type B8PublishedConsentDocument = { type: "TERMS" | "PRIVACY" | "ADULT_LEARNING"; purpose: "ACCOUNT_TERMS" | "PRIVACY_NOTICE" | "ADULT_LEARNING_ELIGIBILITY"; documentVersion: string; documentDigest: string; bodyText: string; publishedAt: string; policyVersion: string; policyRef: string; };
 
 /**
- * 管理端草稿中的一道闭集可判分题。只含 itemId、stem、options 与 answerRule。不是 ContentItemUpsertInput 的 qi_ 行，也不替换 B9ContentItemDefinition。
+ * 管理端草稿中的一道闭集可判分题。必填 itemId、stem、options 与 answerRule，阅读题可另选 evidenceBlockId。独立于 ContentItemUpsertInput 的 qi_ 行及 B9ContentItemDefinition。
  */
-export type B9GradableQuestionInput = { itemId: number; stem: string; options: readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput]; answerRule: B9GradableQuestionAnswerRuleInput; };
+export type B9GradableQuestionInput = { itemId: number; stem: string; options: readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput] | readonly [B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput, B9GradableQuestionOptionInput]; answerRule: B9GradableQuestionAnswerRuleInput; evidenceBlockId?: string; };
 
 /**
  * 闭集选项。optionId 是不透明令牌，label 是非空白展示文案。
@@ -4185,12 +4185,12 @@ export type B10AttemptBindingResponse = { data: B10AttemptBinding; };
 /**
  * Generated from the contract source.
  */
-export type B10VerifiedPracticeAssignment = { targetId: string; sessionId: string; stateVersion: B10StateVersion; assessed: boolean; relation?: string; question: { itemId: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; }; completion: B10TaskCompletionRequest; };
+export type B10VerifiedPracticeAssignment = { targetId: string; sessionId: string; stateVersion: B10StateVersion; assessed: boolean; relation?: string; question: { itemId: number; stem: string; options: readonly [{ optionId: string; label: string; }, { optionId: string; label: string; }, ...Array<{ optionId: string; label: string; }>]; }; completion: B10TaskCompletionRequest; repairProgress?: B10RepairProgress; };
 
 /**
  * Generated from the contract source.
  */
-export type B10VerifiedPracticeReceipt = { status: "COMPLETED" | "PASSED" | "RETRY_REQUIRED"; scoreBucket: "FULL" | "ZERO"; sourceAssessmentAttemptId: B10AttemptId; replayed: boolean; completedAt: B10DateTime; itemId?: string; mistakeId?: string; relation?: string; effectiveQuality?: number; stateVersion?: B10StateVersion; stage?: string; algorithmVersion?: string; dueAt?: B10DateTime; };
+export type B10VerifiedPracticeReceipt = { status: "COMPLETED" | "PASSED" | "RETRY_REQUIRED"; scoreBucket: "FULL" | "ZERO"; sourceAssessmentAttemptId: B10AttemptId; replayed: boolean; completedAt: B10DateTime; itemId?: string; mistakeId?: string; relation?: string; effectiveQuality?: number; stateVersion?: B10StateVersion; stage?: string; algorithmVersion?: string; dueAt?: B10DateTime; repairProgress?: B10RepairProgress; };
 
 /**
  * Latest private draft and server-calculated actions. Only for kind=RELEASE. Review progress is distinct from catalogue visibility.
@@ -4210,7 +4210,7 @@ export type B10StudyReceipts = { items: ReadonlyArray<B10StudyReceipt>; };
 /**
  * Generated from the contract source.
  */
-export type B10CurrentPlanSummary = { planId?: string; status: "EMPTY" | "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED"; planVersion: number; targetMinutes: number; dailyBudgetMinutes: number; explanation?: string; planningInputPinVersion?: number; resultKind?: "SKIPPED" | "ASSESSED"; baselineConfidence?: string; updatedAt?: string; tasks: ReadonlyArray<{ itemId: string; arrangement: string; stage?: string; dueAt?: string; practiceTaskId?: string; practiceRef?: Record<string, never>; }>; };
+export type B10CurrentPlanSummary = { planId?: string; status: "EMPTY" | "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED"; planVersion: number; targetMinutes: number; dailyBudgetMinutes: number; explanation?: string; planningInputPinVersion?: number; resultKind?: "SKIPPED" | "ASSESSED"; baselineConfidence?: string; updatedAt?: string; tasks: ReadonlyArray<{ itemId: string; arrangement: string; stage?: string; dueAt?: string; practiceTaskId?: string; practiceRef?: Record<string, never>; taskType?: string; practiceKind?: "repair"; practiceTargetId?: string; repairProgress?: B10RepairProgress; estimatedMinutes?: number; estimateVersion?: string; budgetLane?: "REVIEW_REPAIR" | "GOAL_NEW" | "SKILL_ROTATION"; primaryReasonCode?: string; candidateId?: string; }>; dailyBudget?: B10DailyBudget; };
 
 /**
  * Generated from the contract source.
@@ -4356,6 +4356,516 @@ export type SupportTicketSummary = { ticketId: string; categoryCode: "CONTENT_CO
  * Generated from the contract source.
  */
 export type SupportTicketSummaryEnvelope = ApiSuccessEnvelope & { data: SupportTicketSummary; };
+
+/**
+ * Generated from the contract source.
+ */
+export type CurriculumPlanSeed = { itemId: number; itemCode: string; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING"; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; displayOrder: number; practiceRef: B10PracticeRef; hasRepairVariant: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionGoal = string;
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionStatus = "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN";
+
+/**
+ * Editorial data only. Single choice, exact option ID, FULL/ZERO under P1_PLACEMENT_V1. Text-only listening simulations are not evidence of audio assessment.
+ */
+export type PlacementEditionItem = { code: string; level: PlacementEditionLevel; goalCode?: PlacementEditionGoal; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING" | "LISTENING"; skill: string; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption, ...Array<B10ContentItemOption>]; correctOption: string; explanation: { "zh-CN": string; "en-US": string; }; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionItems = readonly [PlacementEditionItem, ...Array<PlacementEditionItem>];
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionSummary = { version: number; title: string; status: PlacementEditionStatus; itemCount: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionDetail = { version: number; title: string; status: PlacementEditionStatus; itemCount: number; source: "LOCAL_SYNTHETIC"; items: PlacementEditionItems; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionWorkspace = { revision: number; activeVersion: number; editions: ReadonlyArray<PlacementEditionSummary>; selected?: PlacementEditionDetail; };
+
+/**
+ * SAVE appends a new immutable draft from version (zero for a new edition) and requires title, source and all items. Other commands accept only the three required fields and require an existing version. Submission requires at least 3 vocabulary, 3 grammar, 2 reading and 2 listening items.
+ */
+export type PlacementEditionCommand = { action: "SAVE" | "SUBMIT" | "APPROVE" | "REJECT" | "PUBLISH" | "ROLLBACK" | "WITHDRAW"; expectedRevision: number; version: number; title?: string; source?: "LOCAL_SYNTHETIC"; items?: PlacementEditionItems; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PlacementEditionReceipt = { revision: number; version: number; activeVersion: number; status: PlacementEditionStatus; };
+
+/**
+ * Generated from the contract source.
+ */
+export type CurriculumExplanationText = { "zh-CN": string; "en-US": string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type CurriculumExplanationImport = { units: readonly [{ contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }] | readonly [{ contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }] | readonly [{ contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }] | readonly [{ contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }] | readonly [{ contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }, { contentCode: string; contentVersionId: B10Int64Id; items: readonly [{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; stem: string; options: readonly [B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption] | readonly [B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption, B10ContentItemOption]; answerOptionId: string; explanation: CurriculumExplanationText; }>]; }]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type CurriculumReviewRead = { contentCode: string; snapshotId: B10SnapshotId; snapshotHash: B10Sha256; items: readonly [{ itemId: B10Int64Id; ruleDigest: B10Sha256; }, ...Array<{ itemId: B10Int64Id; ruleDigest: B10Sha256; }>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type CurriculumReviewResponse = { contentVersionId: B10Int64Id; snapshotId: B10SnapshotId; snapshotHash: B10Sha256; items: readonly [{ itemId: B10Int64Id; ruleDigest: B10Sha256; answerOptionId: string; explanation: CurriculumExplanationText; }, ...Array<{ itemId: B10Int64Id; ruleDigest: B10Sha256; answerOptionId: string; explanation: CurriculumExplanationText; }>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PracticeActivitySignal = { practiceRef: string; stream: string; sequence: number; kind: "INTERACTION" | "HEARTBEAT" | "BLUR" | "PAUSE" | "OFFLINE" | "STOP"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PracticeActivityReceipt = { policy: "P1_SESSION_V1"; sequence: number; acceptedAt: string; creditedSeconds: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type PracticeStudyTimeMonth = { learning?: { availability: "READY" | "PARTIAL" | "EMPTY" | "NEVER_STUDIED" | "GENERATING"; periodStart: string; periodEndExclusive: string; newItems: number | null; reviewItems: number | null; accuracy: number | null; }; policy: "P1_SESSION_V1"; days: ReadonlyArray<{ date: string; creditedSeconds: number; }>; creditedSeconds: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillQuestion = { skill: "grammar" | "vocabulary" | "reading"; stem: string; options: readonly [string, string, string]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillRule = { skill: "grammar" | "vocabulary" | "reading"; stem: string; options: readonly [string, string, string]; reference: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillMaterials = { phonetics?: LocalSkillPhonetics; repairs?: LocalSkillRepairMaterials; version: "local-skills-v1"; scope: "LOCAL_SYNTHETIC_ONLY"; dictation: readonly [string, string, string]; writing: readonly [readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string]]; papers: { CET4: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; CET6: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; checkpoint: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; }; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillRound = { attemptId: string; paper: "CET4" | "CET6" | "checkpoint"; status: "RUNNING" | "PAUSED"; remainingMs: number; questions: readonly [LocalSkillQuestion, LocalSkillQuestion, LocalSkillQuestion, LocalSkillQuestion]; selections: readonly [number, number, number, number]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillResult = { attemptId: string; activity: "DICTATION" | "WRITING" | "CET4" | "CET6" | "checkpoint"; completedAt: number; materialVersion: "local-skills-v1"; exerciseIndex?: number; matched?: boolean; reflection?: "again" | "done"; correct?: number; total?: number; expired?: boolean; weak?: readonly [] | readonly ["grammar" | "vocabulary" | "reading"] | readonly ["grammar" | "vocabulary" | "reading", "grammar" | "vocabulary" | "reading"] | readonly ["grammar" | "vocabulary" | "reading", "grammar" | "vocabulary" | "reading", "grammar" | "vocabulary" | "reading"]; review?: readonly [{ skill: "grammar" | "vocabulary" | "reading"; stem: string; reference: string; correct: boolean; }, { skill: "grammar" | "vocabulary" | "reading"; stem: string; reference: string; correct: boolean; }, { skill: "grammar" | "vocabulary" | "reading"; stem: string; reference: string; correct: boolean; }, { skill: "grammar" | "vocabulary" | "reading"; stem: string; reference: string; correct: boolean; }]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillState = { phonetics?: LocalSkillPhonetics; progress?: LocalSkillProgress; speaking?: ReadonlyArray<{ attemptId: string; materialVersion: "local-skills-v1"; completedAt: number; activity: "REPEAT" | "SHADOW"; exerciseIndex: number; reflection: "again" | "done"; }>; revision: number; unlocked: boolean; history: ReadonlyArray<LocalSkillResult>; active?: LocalSkillRound; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillReceipt = { revision: number; attemptId: string; };
+
+/**
+ * DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time.
+ */
+export type LocalSkillCommand = { action: "DICTATION" | "WRITING" | "START" | "CHOOSE" | "PAUSE" | "RESUME" | "SUBMIT" | "REPAIR" | "REPEAT" | "SHADOW"; variantRef?: string; expectedRevision: number; exerciseIndex?: number; text?: string; reflection?: "again" | "done"; paper?: "CET4" | "CET6" | "checkpoint"; attemptId?: string; question?: number; option?: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10RepairProgress = { workflowState: "REVIEW_QUEUE" | "LEARNING" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED" | "REOPENED"; verificationStage: "IMMEDIATE_REPAIR" | "D1" | "D7"; repairAvailability: "ACTIVE" | "WAITING_FOR_CONTENT" | "BLOCKED_BY_RIGHTS"; isDue: boolean; nominalDueLocalDate?: string; scheduledDueLocalDate?: string; dueAt?: string; timezoneId: string; weeklyStudyDays: readonly [number] | readonly [number, number] | readonly [number, number, number] | readonly [number, number, number, number] | readonly [number, number, number, number, number] | readonly [number, number, number, number, number, number] | readonly [number, number, number, number, number, number, number]; stateVersion: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10RepairVariant = { contentCode: string; contentVersionId: B10Int64Id; questionItemId: string; relation: string; variantSelectionRuleVersion?: "P1_VARIANT_V1"; variantCatalogDigest?: B10Sha256; relationship?: "LEGAL_VARIANT" | "CONTEXTUAL_EQUIVALENT"; contentVariantRank?: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGameCode = "SENTENCE_TRAIN" | "WORD_MATCH" | "WORD_DEFENSE" | "WORD_PUZZLE";
+
+/**
+ * START takes gameCode only. Other actions require sessionId and expectedSeq. ANSWER also takes the answer as one-based comma-separated positions or a lowercase spelling. Never send a score.
+ */
+export type LocalGameCommand = { action: "START" | "ANSWER" | "NEXT" | "PAUSE" | "RESUME" | "ABANDON"; gameCode?: LocalGameCode; sessionId?: string; expectedSeq?: number; responseToken?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGameView = { state: "EMPTY" | "RUNNING" | "PAUSED" | "FEEDBACK" | "FINISHED" | "ABANDONED"; sessionId?: string; gameCode?: LocalGameCode; seq?: number; correct?: number; total?: number; position?: number; challenge?: { itemCode: string; instruction: string; labels: readonly [string, string, ...Array<string>]; words?: readonly [string, string, ...Array<string>]; remainingMs?: number; }; feedback?: { correct: boolean; late: boolean; correction: string; }; passed?: boolean; xp?: number; };
+
+/**
+ * Local synthetic teaching sample for adults. Independent of the unpublished catalog. Profiles are illustrative 2D controls, not anatomical measurements.
+ */
+export type LocalSkillPhonetics = { scope: "LOCAL_SYNTHETIC_ONLY"; setCode: "LOCAL_EN_48_V1"; items: ReadonlyArray<{ phonemeId: number; symbol: string; exampleWord: string; group: "MONOPHTHONG" | "DIPHTHONG" | "CONSONANT" | "TEACHING_VARIANT"; mouthProfile: { jawOpen: number; tongueHeight: number; lipRound: number; voicing: boolean; }; }>; pairs: readonly [{ pairId: number; leftPhonemeId: number; rightPhonemeId: number; leftWord: string; rightWord: string; }, ...Array<{ pairId: number; leftPhonemeId: number; rightPhonemeId: number; leftWord: string; rightWord: string; }>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthOutfit = "STARTER" | "RANGER" | "PILOT";
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthRoom = "DESK" | "GARDEN" | "ORBIT";
+
+/**
+ * EQUIP and DECORATE require item. REVOKE requires an existing personal awardId. JOIN and LEAVE only need action and revision. No owner, amount or alias is accepted.
+ */
+export type LocalGrowthCommand = { action: "EQUIP" | "DECORATE" | "JOIN" | "LEAVE" | "REVOKE"; expectedRevision: number; item?: "STARTER" | "RANGER" | "PILOT" | "DESK" | "GARDEN" | "ORBIT"; awardId?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthReceipt = { revision: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthAward = { awardId: string; day: string; gameCode: LocalGameCode; xp: number; revoked: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthRank = { alias: string; xp: number; self: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthView = { revision: number; xp: number; level: number; streak: number; best: number; thisWeek: number; weekStart: string; activeDays: number; today: readonly [] | readonly [LocalGameCode] | readonly [LocalGameCode, LocalGameCode] | readonly [LocalGameCode, LocalGameCode, LocalGameCode] | readonly [LocalGameCode, LocalGameCode, LocalGameCode, LocalGameCode]; badges: readonly [] | readonly ["FIRST" | "ALL_FOUR" | "THREE_DAYS"] | readonly ["FIRST" | "ALL_FOUR" | "THREE_DAYS", "FIRST" | "ALL_FOUR" | "THREE_DAYS"] | readonly ["FIRST" | "ALL_FOUR" | "THREE_DAYS", "FIRST" | "ALL_FOUR" | "THREE_DAYS", "FIRST" | "ALL_FOUR" | "THREE_DAYS"]; outfit: LocalGrowthOutfit; room: LocalGrowthRoom; outfits: readonly [] | readonly [{ item: LocalGrowthOutfit; requiredXp: number; }] | readonly [{ item: LocalGrowthOutfit; requiredXp: number; }, { item: LocalGrowthOutfit; requiredXp: number; }] | readonly [{ item: LocalGrowthOutfit; requiredXp: number; }, { item: LocalGrowthOutfit; requiredXp: number; }, { item: LocalGrowthOutfit; requiredXp: number; }]; rooms: readonly [] | readonly [{ item: LocalGrowthRoom; requiredXp: number; }] | readonly [{ item: LocalGrowthRoom; requiredXp: number; }, { item: LocalGrowthRoom; requiredXp: number; }] | readonly [{ item: LocalGrowthRoom; requiredXp: number; }, { item: LocalGrowthRoom; requiredXp: number; }, { item: LocalGrowthRoom; requiredXp: number; }]; awards: ReadonlyArray<LocalGrowthAward>; joined: boolean; ranking: readonly [] | readonly [LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank] | readonly [LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank, LocalGrowthRank]; missions?: LocalGrowthMissions; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalCommerceSku = { skuId: "LAB-VIP-30D"; amountMinor: number; currency: "CNY"; days: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalCommerceOrder = { orderId: string; status: string; amountMinor: number; currency: "CNY"; createdAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalMembershipState = { scope: "LOCAL_SANDBOX_ONLY"; sku?: LocalCommerceSku; orders: ReadonlyArray<LocalCommerceOrder>; vipActive: boolean; entitlements: ReadonlyArray<{ entitlementId: string; status: string; sourceType: "ORDER" | "ACTIVATION_CODE"; expiresAt: string; }>; sampleLesson?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalCommerceWorkspace = { scope: "LOCAL_SANDBOX_ONLY"; sku?: LocalCommerceSku; orders: ReadonlyArray<LocalCommerceOrder>; codes: ReadonlyArray<{ codeRef: string; status: "AVAILABLE" | "REDEEMED" | "REVOKED" | "EXPIRED"; expiresAt: string; }>; };
+
+/**
+ * CREATE takes no additional fields. PAY, CANCEL and REFUND require orderId. REDEEM requires activationCode. User, price and provider are never supplied by the caller.
+ */
+export type LocalMembershipCommand = { action: "CREATE" | "PAY" | "CANCEL" | "REFUND" | "REDEEM"; orderId?: string; activationCode?: string; };
+
+/**
+ * PUBLISH and ISSUE are fixed synthetic operations. REVOKE accepts the masked reference of an unused code. RECONCILE accepts a sandbox order ID.
+ */
+export type LocalCommerceCommand = { action: "PUBLISH" | "ISSUE" | "REVOKE" | "RECONCILE"; codeRef?: string; orderId?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalCommerceReceipt = { action: "CREATE" | "PAY" | "CANCEL" | "REFUND" | "REDEEM" | "PUBLISH" | "ISSUE" | "REVOKE" | "RECONCILE"; ref: string; status: string; replayed: boolean; activationCode?: string; matched?: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type DailyPracticeArchiveCommand = { date: string; reason: "SEAL" | "CORRECT"; expectedVersion: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type DailyPracticeArchive = { date: string; reason: "SEAL" | "CORRECT"; reportVersion: number; previousVersion: number | null; sealed: boolean; sealedAt: string; watermark: B10Sha256; digest: B10Sha256; ruleVersion: string; newItems: number; reviewItems: number; accuracy: number | null; activeMillis: number | null; durationStatus: "COUNTED" | "NOT_RECORDED"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomPreset = "CHEER_UP" | "STUDY_TOGETHER" | "CONGRATS" | "TRY_AGAIN" | "TONIGHT_20_MIN";
+
+/**
+ * INIT takes no parameters. JOIN requires seatIndex and expectedSeatVersion. Every other action requires the current personal leaseId and leaseVersion. START adds minutes. PAUSE, RESUME, FINISH require focusId and expectedFocusVersion. PRESET adds presetCode and optionally a targetSeatIndex/targetSeatVersion pair. No other fields are allowed.
+ */
+export type LocalRoomCommand = { action: "INIT" | "JOIN" | "LEAVE" | "HEARTBEAT" | "START" | "PAUSE" | "RESUME" | "FINISH" | "PRESET"; seatIndex?: number; expectedSeatVersion?: number; leaseId?: string; leaseVersion?: number; minutes?: 25 | 45; focusId?: string; expectedFocusVersion?: number; presetCode?: LocalRoomPreset; targetSeatIndex?: number; targetSeatVersion?: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomReceipt = { accepted: boolean; replayed: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomSeat = { seatIndex: number; version: number; status: "FREE" | "OCCUPIED" | "SELF"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomVisit = { seatIndex: number; leaseId: string; leaseVersion: number; remainingSeconds: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomFocus = { focusId: string; version: number; minutes: 25 | 45; state: "RUNNING" | "PAUSED" | "COMPLETED"; elapsedSeconds: number; qualifiedSeconds: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomSignal = { presetCode: LocalRoomPreset; self: boolean; directed: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRoomView = { open: boolean; seats: ReadonlyArray<LocalRoomSeat>; visit?: LocalRoomVisit; focus?: LocalRoomFocus; signals: readonly [] | readonly [LocalRoomSignal] | readonly [LocalRoomSignal, LocalRoomSignal] | readonly [LocalRoomSignal, LocalRoomSignal, LocalRoomSignal] | readonly [LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal] | readonly [LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal] | readonly [LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal, LocalRoomSignal]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalTicketFile = { attachmentId: string; status: "READY" | "PENDING" | "REVOKING" | "UNAVAILABLE"; sizeBytes: number; mime: "text/plain"; text?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalTicketFiles = { files: readonly [] | readonly [LocalTicketFile] | readonly [LocalTicketFile, LocalTicketFile]; canAttach: boolean; unreadReplies: number; latestReplyId?: string; };
+
+/**
+ * ADD requires only text, mime and synthetic=true. REVOKE requires attachmentId. ACK requires replyId of an actual staff response. Unsupported fields are rejected.
+ */
+export type LocalTicketCommand = { action: "ADD" | "REVOKE" | "ACK"; attachmentId?: string; replyId?: string; text?: string; mime?: "text/plain"; synthetic?: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalTicketReceipt = { action: "ADD" | "REVOKE" | "ACK"; ref: string; status: "READY" | "REVOKED" | "READ"; };
+
+/**
+ * Only CREATE includes a text field. All IDs are derived by the admin-ops ticket owner.
+ */
+export type LocalSupportObjectRequest = { action: "CREATE" | "READ" | "REVOKE"; objectId: string; ticketId: string; requesterRef: string; text?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSupportObject = { objectId: string; status: "READY" | "REVOKED"; text?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReviewConsent = { available: boolean; granted: boolean; version: number; replayed: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReviewConsentCommand = { granted: boolean; expectedVersion: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReviewRefreshCommand = { expectedConsentVersion: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReviewRefresh = { status: "READY" | "NO_DUE" | "DECLINED" | "QUIET"; count: number; replayed: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalActivityCounts = { day: string; active: number; opened: number; completed: number; timed: number; studySeconds: number; returningD1?: number; returningD7?: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalActivitySample = { scope: "LAB_PRACTICE_TODAY"; capturedAt: string; days: ReadonlyArray<LocalActivityCounts>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOperationCase = { caseId: string; eventId: string; traceId: string; state: "OPEN" | "TRIAGED" | "ACTIONED" | "ESCALATED" | "CLOSED"; history: readonly [] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"]; isolated: boolean; openedAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOperationCases = { cases: ReadonlyArray<LocalOperationCase>; };
+
+/**
+ * FILE allocates one synthetic sample. Other commands require only its caseId. All references, isolation receipts and reasons are server-generated.
+ */
+export type LocalOperationCommand = { action: "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"; caseId?: string; };
+
+/**
+ * REQUEST_REPLAY and REQUEST_EXPORT require only caseId. APPLY and COMPENSATE require jobId with the original eventId and traceId. All remaining actions require only jobId. Unknown fields are rejected.
+ */
+export type LocalRecoveryCommand = { action: "REQUEST_REPLAY" | "REQUEST_EXPORT" | "APPROVE" | "REJECT" | "EXECUTE" | "APPLY" | "COMPENSATE" | "DOWNLOAD"; caseId?: string; jobId?: string; eventId?: string; traceId?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRecoveryTask = { jobId: string; caseId: string; eventId: string; traceId: string; kind: "REPLAY" | "EXPORT"; status: "REQUESTED" | "APPROVED" | "REJECTED" | "EXECUTED" | "EXPIRED"; effect: "NONE" | "APPLIED" | "COMPENSATED"; expiresAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalRecoveryTasks = { tasks: ReadonlyArray<LocalRecoveryTask>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOperationReport = { caseDigest: string; traceDigest: string; reviewDigest: string; history: readonly [] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"]; issuedAt: string; expiresAt: string; redacted: boolean; };
+
+/**
+ * Only a verified runner downloading an approved unexpired export receives report data. EXECUTE on REPLAY authorizes an isolated trial. A single effect per original event is recorded on APPLY.
+ */
+export type LocalRecoveryOutcome = { task: LocalRecoveryTask; duplicate: boolean; report?: LocalOperationReport; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalAuditJob = { action: "CREATE" | "READ"; jobId: string; caseId: string; eventId: string; traceId: string; history: readonly [] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"] | readonly ["FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE", "FILE" | "TRIAGE" | "ISOLATE" | "ESCALATE" | "CLOSE"]; reviewDigest: string; expiresAt: string; };
+
+/**
+ * CREATE records the approved snapshot. READ requires the same immutable binding and verifies expiry on every access.
+ */
+export type LocalAuditOutcome = { jobId: string; expiresAt: string; report?: LocalOperationReport; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10DailyBudget = { policyVersion: "P1_DAILY_PLAN_V1"; mode: "NORMAL" | "CATCH_UP"; quotaMinutes: 5 | 15 | 30 | 45; totalCap: number; usedMinutes: number; remainingMinutes: number; plannedMinutes: number; reviewCap: number; goalCap: number; rotationCap: number; debtMinutes: number; catchUpDays: number; backlogRemainingAfterWindow: number; goalLightItemUnavailable: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type B10DailyAssignment = { itemId: string; arrangement: string; stage?: string; dueAt?: string; practiceTaskId?: string; practiceRef?: Record<string, never>; taskType?: string; practiceKind?: "repair"; practiceTargetId?: string; repairProgress?: B10RepairProgress; estimatedMinutes?: number; estimateVersion?: string; budgetLane?: "REVIEW_REPAIR" | "GOAL_NEW" | "SKILL_ROTATION"; primaryReasonCode?: string; candidateId?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineWord = { headword: string; forms: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; derivations: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; collocations: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; synonyms: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; examples: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineSkill = { itemCode: string; dimension: "VOCABULARY" | "BASIC_GRAMMAR" | "READING"; label: string; questionIds: readonly [string, string, string]; evidenceBlocks: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineUnit = { title: string; goal: string; contentCode: string; sourceVersion: string; prerequisites: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string]; sourceDigest: string; words: readonly [LocalOutlineWord, LocalOutlineWord, LocalOutlineWord, LocalOutlineWord, LocalOutlineWord]; skills: readonly [LocalOutlineSkill, LocalOutlineSkill, LocalOutlineSkill, LocalOutlineSkill, LocalOutlineSkill, LocalOutlineSkill, LocalOutlineSkill]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineChapter = { level: "A1" | "A2" | "B1"; label: string; lessons: readonly [LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit, LocalOutlineUnit]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineBook = { title: string; chapters: readonly [LocalOutlineChapter, LocalOutlineChapter, LocalOutlineChapter]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineVersion = { version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; title: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineWorkspace = { revision: number; latest: number; active: number; selected: number; versions: ReadonlyArray<LocalOutlineVersion>; book: LocalOutlineBook; };
+
+/**
+ * SAVE creates a new immutable snapshot based on current latest. RESTORE clones an older snapshot as a new draft. Only SAVE includes a book.
+ */
+export type LocalOutlineCommand = { action: "SAVE" | "RESTORE" | "SUBMIT" | "APPROVE_FIRST" | "APPROVE_FINAL" | "REJECT" | "PUBLISH" | "WITHDRAW" | "ROLLBACK"; version: number; expectedRevision: number; book?: LocalOutlineBook; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalOutlineReceipt = { revision: number; active: number; version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalShelfUnit = { title: string; goal: string; contentCode: string; sourceVersion: string; prerequisites: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalShelfChapter = { level: "A1" | "A2" | "B1"; label: string; lessons: readonly [LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit, LocalShelfUnit]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalShelfLesson = { title: string; goal: string; contentCode: string; sourceVersion: string; prerequisites: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string]; paragraphs: readonly [string, ...Array<string>]; words: readonly [LocalOutlineWord, LocalOutlineWord, LocalOutlineWord, LocalOutlineWord, LocalOutlineWord]; grammar: string; };
+
+/**
+ * Pass both version and contentCode to read one lesson. No question options, private rules or material from unapproved drafts.
+ */
+export type LocalOutlineShelf = { version: number; title: string; chapters: readonly [LocalShelfChapter, LocalShelfChapter, LocalShelfChapter]; workbook?: { lesson: B9LearnerContentProjection; primaryQuestions: readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }] | readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }]; }; lesson?: LocalShelfLesson; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillRepairMaterials = { version: "local-skills-repairs-v1"; scope: "LOCAL_SYNTHETIC_ONLY"; CET4: readonly [readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule]]; CET6: readonly [readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule]]; checkpoint: readonly [readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule], readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule]]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillSummary = { paper: "CET4" | "CET6" | "checkpoint"; skill: "vocabulary" | "grammar" | "reading"; correct: number; total: number; unanswered: number; unclassified: number; };
+
+/**
+ * Only when due and no exam is active, a distinct level-bound choice is offered. Repeating the original paper never establishes mastery.
+ */
+export type LocalSkillRepair = { paper: "CET4" | "CET6" | "checkpoint"; question: number; skill: "vocabulary" | "grammar" | "reading"; wrongCount: number; state: "PENDING_RETRY" | "DELAY_VERIFY_D1" | "DELAY_VERIFY_D7" | "MASTERED"; due: boolean; nextAt?: number; variantRef?: string; exercise?: LocalSkillQuestion; };
+
+/**
+ * Authenticated synthetic training only. Expired exams, unattempted questions and legacy unclassified failures are counted separately. No official scores, rewards or mastery projections.
+ */
+export type LocalSkillProgress = { speaking?: { repeat: number; shadow: number; again: number; }; exams: number; expired: number; dictations: number; dictationMatches: number; writings: number; skills: readonly [] | readonly [LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary] | readonly [LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary, LocalSkillSummary]; mistakes: readonly [] | readonly [LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair] | readonly [LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair, LocalSkillRepair]; repairs: number; repairMatches: number; serverNow: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalMailboxStatus = { status: "NOT_STARTED" | "SENT" | "REJECTED" | "EXPIRED" | "LOCKED" | "VERIFIED" | "RATE_LIMITED" | "ALREADY_USED"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalMailboxCommand = { action: "SEND" | "CONFIRM"; code?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthDailyTask = { gameCode: LocalGameCode; completed: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthMilestone = { code: "FIRST" | "ALL_FOUR" | "THREE_DAYS"; progress: number; target: 1 | 3 | 4; earned: boolean; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrowthMissions = { studyDay: string; policy: "LOCAL_GAME_TASKS_V1"; daily: readonly [LocalGrowthDailyTask, LocalGrowthDailyTask, LocalGrowthDailyTask]; weeklyTarget: 3; achievements: readonly [LocalGrowthMilestone, LocalGrowthMilestone, LocalGrowthMilestone]; };
 
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
@@ -4823,7 +5333,7 @@ export interface ApiOperationRegistry {
   upsertMediaSubtitle: { method: "POST"; path: "/api/v1/media/assets/{assetId}/subtitles"; request: Record<string, never>; response: unknown; idempotent: true };
   mintMediaUploadUrl: { method: "POST"; path: "/api/v1/media/assets/{assetId}/upload-url"; request: never; response: unknown; idempotent: true };
   activateMediaAsset: { method: "PUT"; path: "/api/v1/media/assets/{assetId}/active"; request: { verifiedChecksumSha256: string; verifiedSizeBytes: number; }; response: unknown; idempotent: true };
-  listAssessmentMistakes: { method: "GET"; path: "/api/v1/assessment/mistakes"; request: never; response: ApiCursorPageEnvelope & { data: { items: ReadonlyArray<Record<string, never>>; count: number; }; }; idempotent: false };
+  listAssessmentMistakes: { method: "GET"; path: "/api/v1/assessment/mistakes"; request: never; response: ApiCursorPageEnvelope & { data: { items: ReadonlyArray<{ contentVersionId?: B10Int64Id; [key: string]: unknown; }>; count: number; }; }; idempotent: false };
   verifyAssessmentMistake: { method: "POST"; path: "/api/v1/assessment/mistakes/{mistakeId}/verify"; request: { outcome: "CORRECT" | "WRONG"; }; response: unknown; idempotent: true };
   issueAssessmentVariant: { method: "POST"; path: "/api/v1/assessment/mistakes/{mistakeId}/variant"; request: { variantItemId: number; }; response: unknown; idempotent: true };
   readPrivacyExportStatus: { method: "GET"; path: "/api/v1/privacy/export/{exportId}"; request: never; response: unknown; idempotent: false };
@@ -4872,6 +5382,47 @@ export interface ApiOperationRegistry {
   replyToSupportTicket: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/conversation"; request: SupportTextMessageRequest; response: SupportConversationEnvelope; idempotent: true };
   prepareSupportTicketTransition: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/transitions/prepare"; request: SupportTransitionAction; response: SupportTransitionConfirmationEnvelope; idempotent: true };
   transitionSupportTicket: { method: "POST"; path: "/api/v1/admin/ops/tickets/{ticketId}/transitions"; request: SupportTransitionAction; response: SupportTicketSummaryEnvelope; idempotent: true };
+  getPlacementEditionWorkspace: { method: "GET"; path: "/api/v1/admin/content-commands/placement/editions"; request: never; response: { data: PlacementEditionWorkspace; }; idempotent: false };
+  applyPlacementEditionCommand: { method: "POST"; path: "/api/v1/admin/content-commands/placement/editions"; request: PlacementEditionCommand; response: { data: PlacementEditionReceipt; }; idempotent: true };
+  drawPlacementEditionSnapshot: { method: "GET"; path: "/internal/v1/content/placement-bank/draw"; request: never; response: PlacementBankSealedSnapshotResponse; idempotent: false };
+  importLocalCurriculumExplanations: { method: "POST"; path: "/api/v1/admin/content-commands/curriculum/explanations"; request: CurriculumExplanationImport; response: { data: { units: number; items: number; inserted: number; }; }; idempotent: true };
+  readCompletedCurriculumReview: { method: "POST"; path: "/internal/v1/content/assessment-snapshots/{contentVersionId}/review"; request: CurriculumReviewRead; response: CurriculumReviewResponse; idempotent: true };
+  readPracticeStudyTime: { method: "GET"; path: "/api/v1/learning/stats/study-time"; request: never; response: { data: PracticeStudyTimeMonth; }; idempotent: false };
+  recordPracticeActivity: { method: "POST"; path: "/api/v1/learning/stats/study-time"; request: PracticeActivitySignal; response: { data: PracticeActivityReceipt; }; idempotent: true };
+  getLocalSkills: { method: "GET"; path: "/api/v1/assessment/local-skills"; request: never; response: { data: LocalSkillState; }; idempotent: false };
+  applyLocalSkillCommand: { method: "POST"; path: "/api/v1/assessment/local-skills"; request: LocalSkillCommand; response: { data: LocalSkillReceipt; }; idempotent: true };
+  getLocalSkillMaterials: { method: "GET"; path: "/internal/v1/content/local-skill-materials/{version}"; request: never; response: { data: LocalSkillMaterials; }; idempotent: false };
+  readPublishedRepairVariant: { method: "GET"; path: "/internal/v1/content/placement-bank/repair-variant"; request: never; response: { data: B10RepairVariant; }; idempotent: false };
+  getLocalGameRound: { method: "GET"; path: "/api/v1/games/local/rounds"; request: never; response: { data: LocalGameView; }; idempotent: false };
+  playLocalGameRound: { method: "POST"; path: "/api/v1/games/local/rounds"; request: LocalGameCommand; response: { data: LocalGameView; }; idempotent: true };
+  getLocalGrowth: { method: "GET"; path: "/api/v1/games/local/growth"; request: never; response: { data: LocalGrowthView; }; idempotent: false };
+  updateLocalGrowth: { method: "POST"; path: "/api/v1/games/local/growth"; request: LocalGrowthCommand; response: { data: LocalGrowthReceipt; }; idempotent: true };
+  getLocalMembership: { method: "GET"; path: "/api/v1/commerce/local-sandbox"; request: never; response: { data: LocalMembershipState; }; idempotent: false };
+  applyLocalMembershipCommand: { method: "POST"; path: "/api/v1/commerce/local-sandbox"; request: LocalMembershipCommand; response: { data: LocalCommerceReceipt; }; idempotent: true };
+  getLocalCommerceWorkspace: { method: "GET"; path: "/api/v1/admin/commerce/local-sandbox"; request: never; response: { data: LocalCommerceWorkspace; }; idempotent: false };
+  applyLocalCommerceCommand: { method: "POST"; path: "/api/v1/admin/commerce/local-sandbox"; request: LocalCommerceCommand; response: { data: LocalCommerceReceipt; }; idempotent: true };
+  readDailyPracticeArchive: { method: "GET"; path: "/api/v1/learning/stats/daily-archives"; request: never; response: { data: DailyPracticeArchive; }; idempotent: false };
+  sealDailyPracticeArchive: { method: "POST"; path: "/api/v1/learning/stats/daily-archives"; request: DailyPracticeArchiveCommand; response: { data: DailyPracticeArchive; }; idempotent: true };
+  getLocalRoom: { method: "GET"; path: "/api/v1/social/local/study-room"; request: never; response: { data: LocalRoomView; }; idempotent: false };
+  updateLocalRoom: { method: "POST"; path: "/api/v1/social/local/study-room"; request: LocalRoomCommand; response: { data: LocalRoomReceipt; }; idempotent: true };
+  readLocalTicketFiles: { method: "GET"; path: "/api/v1/support/tickets/{ticketId}/local-files"; request: never; response: { data: LocalTicketFiles; }; idempotent: false };
+  changeLocalTicketFiles: { method: "POST"; path: "/api/v1/support/tickets/{ticketId}/local-files"; request: LocalTicketCommand; response: { data: LocalTicketReceipt; }; idempotent: true };
+  readLocalStaffTicketFiles: { method: "GET"; path: "/api/v1/admin/ops/tickets/{ticketId}/local-files"; request: never; response: { data: LocalTicketFiles; }; idempotent: false };
+  manageLocalSupportObject: { method: "POST"; path: "/internal/v1/media/local-support-objects"; request: LocalSupportObjectRequest; response: { data: LocalSupportObject; }; idempotent: true };
+  getLocalReviewConsent: { method: "GET"; path: "/api/v1/notifications/local-review/consent"; request: never; response: { data: LocalReviewConsent; }; idempotent: false };
+  putLocalReviewConsent: { method: "PUT"; path: "/api/v1/notifications/local-review/consent"; request: LocalReviewConsentCommand; response: { data: LocalReviewConsent; }; idempotent: true };
+  refreshLocalReviewReminders: { method: "POST"; path: "/api/v1/notifications/local-review/refresh"; request: LocalReviewRefreshCommand; response: { data: LocalReviewRefresh; }; idempotent: true };
+  getLocalActivityCounts: { method: "GET"; path: "/internal/v1/learning/admin/local-activity"; request: never; response: LocalActivitySample; idempotent: false };
+  listLocalOperationCases: { method: "GET"; path: "/api/v1/admin/ops/local-lab"; request: never; response: ApiCursorPageEnvelope & { data: LocalOperationCases; }; idempotent: false };
+  advanceLocalOperationCase: { method: "POST"; path: "/api/v1/admin/ops/local-lab"; request: LocalOperationCommand; response: { data: LocalOperationCase; }; idempotent: true };
+  listLocalRecoveryTasks: { method: "GET"; path: "/api/v1/admin/recovery/local-lab"; request: never; response: ApiCursorPageEnvelope & { data: LocalRecoveryTasks; }; idempotent: false };
+  changeLocalRecoveryTask: { method: "POST"; path: "/api/v1/admin/recovery/local-lab"; request: LocalRecoveryCommand; response: { data: LocalRecoveryOutcome; }; idempotent: true };
+  manageLocalAuditJob: { method: "POST"; path: "/internal/v1/audit/local-lab"; request: LocalAuditJob; response: { data: LocalAuditOutcome; }; idempotent: true };
+  readLocalOutlineWorkspace: { method: "GET"; path: "/api/v1/admin/content-commands/curriculum/outline"; request: never; response: { data: LocalOutlineWorkspace; }; idempotent: false };
+  changeLocalOutlineEdition: { method: "POST"; path: "/api/v1/admin/content-commands/curriculum/outline"; request: LocalOutlineCommand; response: { data: LocalOutlineReceipt; }; idempotent: true };
+  readLocalOutlineShelf: { method: "GET"; path: "/api/v1/content/learner/curriculum/outline"; request: never; response: { data: LocalOutlineShelf; }; idempotent: false };
+  readLocalMailboxStatus: { method: "GET"; path: "/api/v1/iam/local-email-confirmation"; request: never; response: ApiSuccessEnvelope & { data: LocalMailboxStatus; }; idempotent: false };
+  changeLocalMailboxStatus: { method: "POST"; path: "/api/v1/iam/local-email-confirmation"; request: LocalMailboxCommand; response: ApiSuccessEnvelope & { data: LocalMailboxStatus; }; idempotent: true };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

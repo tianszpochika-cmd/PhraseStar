@@ -7,6 +7,7 @@
 1. [项目状态](STATUS.md)：唯一的进度页。
 2. [设计定稿基线](06-design/design-baseline-2026-12-24.md)：各端以哪份 Figma 为准。
 3. [AGENTS](../AGENTS.md)：开发规则。
+4. [本地开发计划](06-design/v2-980plus/redesign/local-development-plan.md)列出九批任务、依赖与验收标准。
 
 ## 文档写在哪里
 

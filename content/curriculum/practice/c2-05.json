@@ -1,0 +1,702 @@
+[
+  {
+    "number": 21,
+    "title": "The Appointment Nobody Kept",
+    "goal": "判断拍卖奖品是否兑现，分析园丁接受某个事实后仍坚持的主张。",
+    "blocks": [
+      [
+        "The prize at the bottom of the auction list was an hour of the mayor's time. A retired gardener paid more for it than I had offered for the entire set of silver spoons. Asked how he intended to spend his hour, he said he would like the mayor to sit on a bench outside his house and do absolutely nothing.",
+        "拍卖清单最后一件奖品是市长的一小时。退休园丁为此付出的钱，比我为整套银勺出的价还高。有人问他打算怎样使用那一小时。他说想请市长在他家门外的长凳上坐一坐，什么也不用做。"
+      ],
+      [
+        "His reason was simple. Vehicles passing on their way to the new depot rattled his windows from six in the morning. The mayor's assistant pointed out that the depot was outside the city boundary. ‘Be that as it may,’ said the gardener, ‘my windows happen to be inside it.’ They agreed to meet at six the following Wednesday.",
+        "他的理由很简单。开往新仓库的车辆早晨六点起就震得他家窗户直响。市长助理指出仓库不在市界以内。园丁回答：“即便如此，我家的窗户碰巧还在市里。”双方约定下星期三六点碰面。"
+      ],
+      [
+        "On Tuesday evening the drivers were asked to use another road for a month. The gardener canceled the appointment himself. I have since asked him whether he regrets paying for an hour he never received. He says he has had an extra hour every morning since Wednesday.",
+        "星期二傍晚，司机们接到通知，接下来一个月走另一条路。园丁自己取消了约见。后来我问他，花钱买的一小时没有兑现，是否后悔。他说从星期三起，自己每天早晨都多得了一小时。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the gardener purchase?",
+        "An hour with the mayor",
+        "The complete set of spoons",
+        "A seat outside his house",
+        "首段说明竞拍品是市长的一小时。"
+      ],
+      [
+        "Where was the depot situated?",
+        "Beyond the city boundary",
+        "Inside the gardener's house",
+        "Opposite the auction room",
+        "助理明确说仓库在市界之外。"
+      ],
+      [
+        "For how long were drivers asked to try another road?",
+        "One month",
+        "One morning",
+        "A full year",
+        "最后一段明确期限为一个月。"
+      ],
+      [
+        "Why is the original request unexpected?",
+        "An expensive opportunity is apparently to be spent doing nothing.",
+        "The winner insists on an hour of gardening.",
+        "The mayor has offered to buy the bench.",
+        "花高价买来的时间竟要市长静坐，形成反差。"
+      ],
+      [
+        "What does the gardener's response leave unchallenged?",
+        "The location of the depot",
+        "The claim that the windows are outside the city",
+        "The need for the auction to continue",
+        "让步接受仓库的位置，把重点转回受影响的住宅。"
+      ],
+      [
+        "What is the most likely point of the extra hour?",
+        "The changed route has given him quieter mornings.",
+        "He has been meeting the mayor every day.",
+        "The city has refunded the full purchase price.",
+        "早晨六点的干扰暂时消失，让他获得了自己的安静时间。"
+      ]
+    ],
+    "grammar": [
+      "Be that as it may 让步后保留结论",
+      "Be that as it may 是固定评注，先暂且接受前一项陈述，再提出不因它改变的判断。be 在句首使用原形。",
+      "不要把让步误解为彻底认同前面的推论，也不要将固定结构中的 be 改为 is。",
+      [
+        "识别固定语序和代词位置。",
+        [
+          "___ that as it may, the residents deserve an answer.",
+          "Be",
+          "Being",
+          "Been"
+        ],
+        [
+          "Be that as ___ may, I still need the receipt.",
+          "it",
+          "there",
+          "they were"
+        ],
+        [
+          "Choose the standard concessive formula.",
+          "Be that as it may",
+          "Be as that it may",
+          "Being that as it might"
+        ]
+      ],
+      [
+        "that 回指前文的陈述，后句才是说话人坚持的重点。",
+        [
+          "“The hall is nearby.” “Be that as it may, the stairs are steep.” What concern remains?",
+          "Access by stairs",
+          "The distance alone",
+          "The lack of a hall"
+        ],
+        [
+          "“Repairs are costly. Be that as it may, the leak must be fixed.” What is conceded?",
+          "The expense",
+          "The impossibility of repair",
+          "The absence of a leak"
+        ],
+        [
+          "Which paraphrase preserves the transition in “Be that as it may, I stand by my decision”?",
+          "Even granting that point, my conclusion stands.",
+          "That fact forces me to withdraw everything.",
+          "I deny that the point was ever made."
+        ]
+      ],
+      [
+        "区分让步转折、因果结果与补充说明。",
+        [
+          "Which expression signals that the next statement holds despite the previous one?",
+          "Be that as it may",
+          "As a direct consequence",
+          "For the same reason"
+        ],
+        [
+          "“Our supplier apologized. Be that as it may, we need the parts.” What has the apology failed to resolve?",
+          "The practical need for components",
+          "The supplier's identity",
+          "Whether an apology was offered"
+        ],
+        [
+          "Which reply acknowledges a short journey but maintains an objection?",
+          "Be that as it may, the fare is excessive.",
+          "The fare is reasonable precisely because it is short.",
+          "I deny that it is short."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“The delay was unavoidable. Be that as it may, passengers should have been informed.” Which criticism survives?",
+      "The failure to provide information",
+      "The decision to accept responsibility for the delay",
+      "The claim that the delay could certainly have been prevented",
+      "即便延误不可避免，仍可批评没有通知乘客。",
+      "The concession concerns the cause. The criticism concerns communication."
+    ]
+  },
+  {
+    "number": 22,
+    "title": "The Night We Painted the Floor",
+    "goal": "比较家人和叙述者的解释，判断一次未按时完成的粉刷怎样改变了舞会。",
+    "blocks": [
+      [
+        "According to our children's account of the night we painted the floor, it was sheer incompetence that prevented us from finishing the job before dawn. I should like to put on record that, what with the borrowed brushes shedding their bristles and the dog repeatedly escaping from the kitchen, we were fortunate to finish half of it. The dog, incidentally, belonged to the children.",
+        "孩子们说起我们刷地板的那个晚上，总说天亮前没刷完纯属我们无能。我想郑重说明，借来的刷子不停掉毛，狗又一次次从厨房溜出来，这么多麻烦凑在一起，能刷完一半就不错了。顺便说一句，那只狗是孩子们的。"
+      ],
+      [
+        "The floor belonged to a village hall booked for a dance that evening. By breakfast the dry half was a worn brown and the wet half a magnificent blue. The caretaker laid a rope between them and invited the musicians to set up at one end of the brown strip. We expected complaints about the lack of space.",
+        "地板属于村会堂，当天晚上那里已订出去办舞会。早餐时，干的半边是磨旧的褐色，湿的半边是鲜亮的蓝色。管理员用绳子隔开两边，请乐手在褐色长条场地的一端摆好乐器。我们以为大家会嫌地方小。"
+      ],
+      [
+        "Instead, the dancers formed two lines facing each other and revived a dance nobody had attempted there in years. When we came back with fresh brushes the following Monday, we found a second booking in the diary. Someone had added a request in the margin for exactly the same narrow floor.",
+        "舞者却面对面排成两列，重新跳起当地多年没人试过的一支舞。下个星期一我们带新刷子回来时，预约本里又有了一笔登记。有人在页边特意要求，还要那片同样狭窄的舞池。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which difficulty involved the borrowed equipment?",
+        "Loose bristles",
+        "An empty kitchen",
+        "A missing rope",
+        "刷子不断掉毛。"
+      ],
+      [
+        "Where did the musicians set up?",
+        "At one end of the brown strip",
+        "At the center of the wet area",
+        "In the kitchen",
+        "管理员请乐手在干燥的褐色区域一端就位。"
+      ],
+      [
+        "What was entered in the margin?",
+        "A request for the same narrow space",
+        "A bill for fresh brushes",
+        "The name of the dog's owner",
+        "新的预约特别注明要同样狭窄的场地。"
+      ],
+      [
+        "Why add the detail about ownership of the dog?",
+        "It gently challenges the children's allocation of blame.",
+        "It explains who had chosen the paint.",
+        "It identifies the caretaker as the sole witness.",
+        "孩子们只责备大人，作者顺便指出捣乱的狗属于孩子。"
+      ],
+      [
+        "What was the practical function of the rope?",
+        "To distinguish usable space from wet paint",
+        "To mark the musicians' fees",
+        "To divide performers by age",
+        "两种颜色的地板干湿不同，需要划清可用区域。"
+      ],
+      [
+        "How did the second booking reinterpret the original difficulty?",
+        "A limitation had become a feature worth requesting.",
+        "The narrow floor proved unusable after all.",
+        "People wanted the hall repainted every Monday.",
+        "第二次预约主动要求狭长舞池，原先的不足成了受欢迎的条件。"
+      ]
+    ],
+    "grammar": [
+      "what with 加并列名词或动名词交代多重成因",
+      "口语中的 what with A and B 可把若干原因放在一起说明结果，常带感叹或无奈。with 后可接名词，也可接名词和现在分词构成的短语。",
+      "这里的 what 不引导提问。展开成完整从句时要把各因素和最终结果分开。",
+      [
+        "识别固定引导语和并列成因。",
+        [
+          "___ with the noise and the heat, nobody slept.",
+          "What",
+          "Which",
+          "Whether"
+        ],
+        [
+          "What ___ delays and cancellations, we arrived after dark.",
+          "with",
+          "of",
+          "about"
+        ],
+        [
+          "What with work and family commitments, I rarely travel. How many kinds of pressure are named?",
+          "Two",
+          "One",
+          "None"
+        ]
+      ],
+      [
+        "with 后可以出现带逻辑主语的现在分词短语，不直接接完整独立句作并列成分。",
+        [
+          "What with the phone ___ and the baby crying, I missed the announcement.",
+          "ringing",
+          "it rang",
+          "has rung"
+        ],
+        [
+          "What with trains running late and buses ___ full, we walked.",
+          "being",
+          "they were",
+          "are"
+        ],
+        [
+          "“What with the kettle leaking and the tap dripping, I had a mess to clear up.” Which object was said to leak?",
+          "The kettle",
+          "The sink",
+          "The coffee pot"
+        ]
+      ],
+      [
+        "用更正式的原因表达改写时，保留各项原因及其方向。",
+        [
+          "What with snow and staff shortages, the shop closed. Which statement restates the sentence?",
+          "Two difficulties contributed to the closure.",
+          "The closure caused the snow.",
+          "The shop opened despite both problems."
+        ],
+        [
+          "Which sentence presents accumulated causes rather than a question?",
+          "What with one thing and another, we forgot.",
+          "What did we forget?",
+          "What happened after we left?"
+        ],
+        [
+          "What with extra guests and fewer tables, we had to improvise. What was the outcome?",
+          "An improvised arrangement",
+          "A fall in the number of guests",
+          "An order for extra tables placed beforehand"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "What with visitors arriving early and the caterers ___ late, the host had little time to spare.",
+      "running",
+      "they ran",
+      "had run",
+      "两个分词短语并列，第二个保留现在分词形式。",
+      "Running parallels arriving in the expression introducing the combined pressures."
+    ]
+  },
+  {
+    "number": 23,
+    "title": "A Record of the Missing Buses",
+    "goal": "从支付记录和乘客日记的差异分析哪些行程能够计数，选择与证据范围相称的措辞。",
+    "blocks": [
+      [
+        "A ticket machine can tell you exactly how many people have paid to travel on a particular bus. It is useful, therefore, insofar as your interest lies in journeys that actually took place. Our committee had been asked a slightly different question. How often did residents at the far end of the estate give up waiting for a bus and go home?",
+        "售票机能准确告诉你有多少人付钱乘坐某一班车。因此，就实际发生的出行而言，它很有用。委员会接到的问题却略有不同。住在住宅区远端的人等不到公交车、放弃等候回家的情况有多频繁？"
+      ],
+      [
+        "We enlisted twenty volunteers, each of whom agreed to keep a diary for a fortnight. The first week yielded an implausible result. Among them they had made only two unsuccessful attempts to travel. Then somebody asked whether staying indoors because the timetable offered no suitable service counted as an attempt. We had neglected to say.",
+        "我们招募了二十位志愿者，每人同意记两周日记。第一周的结果令人难以置信，大家加起来只有两次出行未果。有人随后问，如果时刻表上没有合适班次，因此根本没出门，算不算尝试过出行？我们忘了说明。"
+      ],
+      [
+        "In the second week we provided two boxes, one for walks to the stop that ended in disappointment and one for journeys abandoned at the kitchen table. The second box filled rapidly. We reported the two weeks separately and attached a copy of the blank form to each set of figures.",
+        "第二周的表格有两栏，一栏记录走到车站却失望而归的经历，另一栏记录坐在厨房餐桌旁就放弃的行程。后一栏很快填满。我们分别报告了两周的结果，给每组数据都附上了一份相应的空白表格。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which behavior was the committee originally asked about?",
+        "Returning home after waiting in vain",
+        "Using two tickets on the same bus",
+        "Paying a reduced fare at a machine",
+        "第一个问题针对已经等车又放弃回家的人。"
+      ],
+      [
+        "How many unsuccessful attempts were initially recorded?",
+        "Two across all volunteers",
+        "Two per volunteer",
+        "Twenty per day",
+        "among them 表示二十人合计两次。"
+      ],
+      [
+        "What accompanied each set of reported figures?",
+        "A sample of the relevant blank form",
+        "Copies of every ticket sold",
+        "A map of the kitchens",
+        "最后一句说明两周的数据各附相应的空表。"
+      ],
+      [
+        "Why qualify the machine's usefulness?",
+        "It cannot directly count decisions made without boarding.",
+        "It records no payments at all.",
+        "It always exaggerates the fare.",
+        "票据只反映实际付费乘车的情况，不能直接反映未乘车的决定。"
+      ],
+      [
+        "What weakened the first week's evidence?",
+        "Participants had no shared instruction about what counted as an attempt.",
+        "They refused to keep diaries.",
+        "All volunteers lived beside the same stop.",
+        "研究者没有界定未出门就放弃算不算尝试。"
+      ],
+      [
+        "Why would combining the totals conceal an important distinction?",
+        "The second form made a category explicit that the first had left undefined.",
+        "The second week was only half as long.",
+        "Ticket machines had been removed during the second week.",
+        "第二周表格改变了记录范围，直接合计会遮蔽测量口径的变化。"
+      ]
+    ],
+    "grammar": [
+      "insofar as 限定断言成立的范围",
+      "insofar as 可以把主张限定在某种程度或某一方面，常可改写为 to the extent that。注意受限的是哪一项判断。",
+      "不要把有条件的认可扩大成无保留认可，也不要把该短语读作对外部原因的完整解释。",
+      [
+        "复合连词后面接有主语和谓语的分句。",
+        [
+          "The figures help insofar ___ they describe paid journeys.",
+          "as",
+          "than",
+          "to"
+        ],
+        [
+          "___ as the records are complete, the comparison is valid.",
+          "Insofar",
+          "Despite",
+          "Wherever it"
+        ],
+        [
+          "Which phrase conveys the same limitation as insofar as?",
+          "to the extent that",
+          "regardless of whether",
+          "for the sole purpose of"
+        ]
+      ],
+      [
+        "抓住限定范围，区分已支持的结论与更强结论。",
+        [
+          "I endorse the plan insofar as it helps existing tenants. Is every part endorsed?",
+          "No, the stated support is limited.",
+          "Yes, every possible effect is endorsed.",
+          "No part could ever be endorsed."
+        ],
+        [
+          "The analogy works insofar as both groups share a goal. What supports it?",
+          "A common purpose",
+          "Identical membership",
+          "The same budget necessarily"
+        ],
+        [
+          "The model is useful insofar as it predicts average demand. What is left open?",
+          "Its ability to predict each individual purchase",
+          "Whether the speaker sees any use at all",
+          "Whether the model exists"
+        ]
+      ],
+      [
+        "改写时保持程度限定，不把范围偷换成时间、无条件认可或唯一原因。",
+        [
+          "Which sentence limits agreement specifically to the question of timing?",
+          "I agree insofar as the timing is concerned.",
+          "I agree with every conclusion.",
+          "I agreed before the meeting began."
+        ],
+        [
+          "The catalog is reliable only insofar as entries have been checked. May unchecked entries automatically be trusted?",
+          "No",
+          "Yes, without qualification",
+          "Only because they are earlier"
+        ],
+        [
+          "Which alternative keeps “The evidence matters insofar as it bears on intent” closest in meaning?",
+          "Its relevance depends on what it shows about intent.",
+          "It is relevant whatever it concerns.",
+          "Intent is established beyond all doubt."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“The map is accurate insofar as the streets are concerned. Building numbers are another matter.” What is the writer prepared to vouch for?",
+      "The street information",
+      "Every address down to the apartment number",
+      "The absence of all numbering errors",
+      "评价的范围是街道信息，没有给门牌号作同样保证。",
+      "The qualification confines the assurance to the streets."
+    ]
+  },
+  {
+    "number": 24,
+    "title": "The Envelope Under the Saucer",
+    "goal": "区分叙述者观察到的动作和自己补出的意图，分析面包师最后一个动作如何改变故事含义。",
+    "blocks": [
+      [
+        "Every Saturday a man in a gray jacket came into the bakery, ordered a pot of tea and put a cream envelope beneath the empty saucer opposite him. An hour later, without so much as glancing at the door, he would pocket the envelope and leave. I had been serving him for three months before I ventured to ask whether I should bring a second cup.",
+        "每周六，一位穿灰夹克的男士走进面包房，点一壶茶，把一只米色信封放在对面空茶托下面。一小时后，他连门口都不看一眼，就把信封收进口袋离开。我为他服务了三个月，才试探着问要不要再拿一只茶杯。"
+      ],
+      [
+        "He laughed. The envelope contained a sketch of the square as it appeared from that particular table. He was trying to draw the scene again from memory, at home, on Sunday afternoons. On Saturdays he allowed himself an hour to compare the latest attempt with the view. The saucer kept the drawing flat when the windows were open.",
+        "他笑了。信封里装着一张广场速写，画的正是从那张桌子看出去的景色。他试着在星期日下午待在家里，凭记忆再画一遍。星期六，他给自己一小时，把最新的作品与实景比较。开窗时，茶托可以压平画纸。"
+      ],
+      [
+        "When the bakery changed hands, I took him to meet the new owner. She listened to my elaborate explanation, picked up the empty saucer and replaced it with a heavier one. I have never seen a contract renewed with so little paperwork.",
+        "面包房易主时，我带他去见新老板。她听完我那一大通解释，拿起空茶托，换了只更重的。我从没见过续约能用这么少的文书。"
+      ]
+    ],
+    "reading": [
+      [
+        "How long did the narrator wait before asking about another cup?",
+        "Three months",
+        "One weekend",
+        "One year",
+        "第一段末指出等了三个月才开口询问。"
+      ],
+      [
+        "Where was the new drawing made?",
+        "At the man's home",
+        "At a second table in the bakery",
+        "In the middle of the square",
+        "他周日下午在家凭记忆作画。"
+      ],
+      [
+        "What did the new owner exchange?",
+        "One saucer for a heavier one",
+        "A private sketch for a public map",
+        "A teapot for two cups",
+        "新老板更换的是茶托。"
+      ],
+      [
+        "What expectation does the question about a second cup suggest?",
+        "The narrator thought the man might be waiting for company.",
+        "The narrator knew that the man was a sketch artist.",
+        "The man had already ordered tea for two.",
+        "对面摆着空茶托，服务者以为或许还有人要来。"
+      ],
+      [
+        "What made the Saturday comparison meaningful?",
+        "He drew from memory before checking against the scene.",
+        "He copied the scene directly while drawing at home.",
+        "He allowed himself to alter the square each Sunday.",
+        "凭记忆作画和对照实景分别进行，因而能看出记忆差异。"
+      ],
+      [
+        "How should the reference to a renewed contract be understood?",
+        "The owner's gesture tacitly continues an informal arrangement.",
+        "A lawyer supplied a document hidden beneath the saucer.",
+        "The customer purchased the bakery outright.",
+        "换上更重的茶托是在默许顾客今后继续用这张桌子。"
+      ]
+    ],
+    "grammar": [
+      "without so much as 强调连最起码的动作也未发生",
+      "without so much as 后可接名词短语或动名词，突出某个本可期待的最小动作也被省略。not so much as a word 也能强调连一句话都没有。",
+      "不要与 not so much X as Y 比较两个描述的结构混同。这里的焦点是缺席的动作。",
+      [
+        "without 是介词，动作通常用动名词表示。",
+        [
+          "She left without so much as ___ goodbye.",
+          "saying",
+          "say",
+          "to say"
+        ],
+        [
+          "He agreed without so much as ___ the price.",
+          "checking",
+          "checked",
+          "checks"
+        ],
+        [
+          "They passed us without so much ___ a nod.",
+          "as",
+          "than",
+          "like"
+        ]
+      ],
+      [
+        "名词性表达在这里通常代表最小程度的回应。",
+        [
+          "The office closed without so much as a notice. What was missing?",
+          "Even the basic indication of closure",
+          "The office building itself",
+          "A payment for the notice"
+        ],
+        [
+          "Not so much as a whisper came from the audience. How quiet was it?",
+          "Even a whisper was absent.",
+          "Only the back row whispered.",
+          "The audience was talking normally."
+        ],
+        [
+          "What does the speaker stress in “He left without so much as a wave”?",
+          "The absence of even a small farewell",
+          "The unusually slow pace of his walk",
+          "The size of a crowd"
+        ]
+      ],
+      [
+        "改写时保留连最低程度都没有达到的语气。",
+        [
+          "Which wording most closely matches “She didn't even look up”?",
+          "She continued without so much as looking up.",
+          "She looked up briefly.",
+          "She looked up several times."
+        ],
+        [
+          "Which phrase compares two descriptions instead of denying a minimal action?",
+          "not so much a refusal as a delay",
+          "without so much as a pause",
+          "not so much as a sound"
+        ],
+        [
+          "They accepted the work without so much as opening the folder. What cannot be inferred?",
+          "They disliked the work.",
+          "They accepted it.",
+          "They did not open the folder then."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A reviewer writes, “The speaker dismissed the question without so much as asking for clarification.” What is the implication?",
+      "A minimal effort to understand the question was absent.",
+      "The speaker asked too many follow-up questions.",
+      "The reviewer found the answer unusually detailed.",
+      "说话人连追问澄清这一步都没有做。",
+      "The phrase emphasizes the omission of an elementary follow-up."
+    ]
+  },
+  {
+    "number": 25,
+    "title": "What the Auctioneer Didn't Say",
+    "goal": "利用报价、出价者身份和拍卖方式理解最后的反转，辨认作者有意省略的部分。",
+    "blocks": [
+      [
+        "When the village decided to sell the clock above the station, I was sent to bid on behalf of the people who lived opposite it. We had raised a modest sum by passing a hat along our street. Far be it from me to question the generosity of my neighbors, but the auctioneer's estimate exceeded our entire collection before he had even mentioned his fee.",
+        "村里决定出售车站上方的钟，住在钟对面的居民派我代表大家竞拍。我们沿街募捐，筹到了一小笔钱。我无意质疑邻居们是否慷慨，只是拍卖师连自己的佣金都还没提，估价就超过了我们的全部筹款。"
+      ],
+      [
+        "The first bid came from a dealer in old railway equipment. He asked whether the village would pay for the scaffolding needed to take the clock down. On being told that removal was entirely at the buyer's expense, he withdrew the bid. Two other dealers folded their catalogs and left without waiting for the next lot.",
+        "第一个出价的是经营旧铁路设备的商人。他问拆钟所需的脚手架是否由村里出钱。听说拆除费用全部由买方承担，他撤回了出价。另外两个商人合上目录，没等下一件拍品就走了。"
+      ],
+      [
+        "Suffice it to say that I returned with the clock and most of the money. The former, of course, never moved an inch. Every morning at seven we look across the street at our collective purchase. Every morning at seven precisely it assures us that it is twenty past four.",
+        "我只说一点，我带着那座钟和大部分钱回来了。当然，前者一寸也没挪。每天早上七点，我们隔街望着这件合资买下的东西。每天早上七点整，它都煞有介事地告诉我们，现在是四点二十分。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who had appointed the narrator to bid?",
+        "Residents facing the clock",
+        "The railway equipment dealers",
+        "The auctioneer's assistants",
+        "住在钟对面的人委托作者竞拍。"
+      ],
+      [
+        "What expense concerned the first bidder?",
+        "Scaffolding for removal",
+        "Repair of the station roof",
+        "Printing the catalogs",
+        "商人先询问拆钟的脚手架费用。"
+      ],
+      [
+        "What time does the clock indicate at seven in the morning?",
+        "Twenty past four",
+        "Seven precisely",
+        "Twenty to four",
+        "末句给出钟面读数，必须分辨实际时间和钟面时间。"
+      ],
+      [
+        "What does the opening disclaimer soften?",
+        "An observation that the sum raised was inadequate for the estimate",
+        "A request for the auctioneer to raise his fee",
+        "A claim that the neighbors had given nothing",
+        "作者先委婉表示无意指责，再说明筹款低于估价。"
+      ],
+      [
+        "Why might the dealers face a disadvantage that the residents could avoid?",
+        "The dealers would have to cover removal costs if they moved the clock.",
+        "Only residents had access to the sale catalog.",
+        "The dealers could not see the clock face.",
+        "经销商拆卸会产生费用，居民只想保留原址的钟。"
+      ],
+      [
+        "What does the ending suggest about the residents' priorities?",
+        "Keeping a familiar landmark could matter despite its inaccurate display.",
+        "They bought it solely to regulate their watches.",
+        "They arranged immediate removal and repair.",
+        "大家每天照样望向这件报时不准的熟悉物件，保留本身就有价值。"
+      ]
+    ],
+    "grammar": [
+      "固定虚拟语 Far be it from me、Suffice it to say 和 So be it",
+      "这些凝固表达保留动词原形。Far be it from me to do 委婉表示无意做某事，Suffice it to say that 表示细节从略，So be it 表示接受某种局面。",
+      "不能按普通陈述句把 be 和 suffice 改成 is、suffices。三种表达的交际功能不同。",
+      [
+        "辨别固定语序和保留的动词原形。",
+        [
+          "Far ___ it from me to criticize your choice.",
+          "be",
+          "is",
+          "being"
+        ],
+        [
+          "___ it to say that the meeting ended early.",
+          "Suffice",
+          "Suffices",
+          "Sufficing"
+        ],
+        [
+          "If the decision cannot be changed, so ___ it.",
+          "be",
+          "is",
+          "does"
+        ]
+      ],
+      [
+        "根据接下来的句法结构和话语目的选择表达。",
+        [
+          "Which phrase signals that only the essential result will be given?",
+          "Suffice it to say that",
+          "As a complete list of every detail",
+          "For the sole purpose of"
+        ],
+        [
+          "Which expression introduces a polite disclaimer before offering criticism?",
+          "Far be it from me to interfere",
+          "So be it",
+          "To make matters worse"
+        ],
+        [
+          "Which short response accepts an unwelcome but settled outcome?",
+          "So be it.",
+          "Had it been?",
+          "What could it be?"
+        ]
+      ],
+      [
+        "分析语用效果时，不把克制措辞误读成绝对赞同或完全无知。",
+        [
+          "“Far be it from me to object, but the price has doubled.” What follows the disclaimer?",
+          "A reservation about the cost",
+          "An unconditional endorsement",
+          "A refusal to mention the price"
+        ],
+        [
+          "“Suffice it to say that we missed the boat.” What does the speaker leave out?",
+          "The detailed sequence leading to the outcome",
+          "The outcome itself",
+          "All information about the journey"
+        ],
+        [
+          "“If we must start again, so be it.” Does the speaker express delight?",
+          "No, acceptance alone is conveyed.",
+          "Yes, delight is required.",
+          "No, the speaker explicitly refuses."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The negotiations were complicated. ___ it to say that the partners eventually agreed to share the building.",
+      "Suffice",
+      "Suffices",
+      "Sufficed",
+      "固定表达后接 that 从句，引出省略细节后的概括。",
+      "The fixed formula introduces a brief account of the outcome."
+    ]
+  }
+]

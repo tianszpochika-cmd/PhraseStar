@@ -1,0 +1,380 @@
+{
+  "code": "cet-extension-cet6",
+  "exam": "CET6",
+  "level": "C1",
+  "title": "Who gets to define a useful record?",
+  "version": 1,
+  "provenance": {
+    "sourceCode": "LOCAL-EN-EDITORIAL-V1",
+    "licenseCode": "PENDING-REVIEW",
+    "status": "draft",
+    "allowsLearning": false,
+    "review": "PENDING",
+    "origin": "AI_ASSISTED_ORIGINAL",
+    "model": "GPT-6 (Codex)",
+    "prompt_version": "local-cet-extension-1.0.0",
+    "media": [],
+    "reviewer": null
+  },
+  "calibration": "PENDING",
+  "feedback": "SELF_CHECK_NO_SCORE",
+  "listening": [
+    {
+      "title": "The promise of a shorter journey",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Interviewer: The headline in your report says the journey across town is now twelve minutes shorter. I made the trip yesterday and it took me longer than it did last autumn.",
+        "Transport planner: That's quite possible. We timed the journey from the moment a tram left the northern terminal to the moment it reached the university. We've removed three stops and given trams priority at two junctions. If you stay on board for the whole route, the improvement is substantial.",
+        "Interviewer: One of those stops was outside my office. It took me nearly ten minutes to walk to the next one, and I missed a tram by seconds.",
+        "Transport planner: That's why the second stage of the study will start at people's front doors. We'll ask passengers to record a week of journeys, including the ones they abandoned. A list of arrival times would tell us very little about someone who decided halfway to the stop to work from home.",
+        "Interviewer: Will those figures replace the original ones?",
+        "Transport planner: We'll publish both. I still need the first set when I work out how many trams to put into service."
+      ]
+    },
+    {
+      "title": "An unexpected result in the translation booth",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Our first trial of live subtitles for visiting lecturers appeared to vindicate the most expensive software we tested. It correctly transcribed ninety-six words out of every hundred, three more than its nearest rival. Yet students taking notes from its output did surprisingly badly on a short exercise about the argument.",
+        "We went back to the recordings and noticed something odd. The system that won on accuracy had an unfortunate habit of dropping very short words when the speaker lowered her voice. In one sentence it lost the word 'not'. In another it lost 'if'. The other system struggled with the pronunciation of a place name, and the lecturer mentioned that place six times.",
+        "For the next trial we've asked each lecturer to identify, before the talk, the two distinctions they most want the audience to understand. We'll still count errors, but we'll also check whether a student relying on the subtitles could recover those distinctions. A single missing word may deserve more attention than six versions of the same misspelt name."
+      ]
+    },
+    {
+      "title": "The book that came back in pieces",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Presenter: You've just received a donation of what looks like a hundred narrow strips of printed paper. How did you establish that they belonged together?",
+        "Conservator: I wish we had. The donor found them reinforcing the spines of a set of account books. I recognised lines from a travel diary, and several strips fit side by side. But two have the same page number and different spellings of the author's name. We may be looking at more than one edition.",
+        "Presenter: Would joining the matching sections make it easier for visitors to read the text?",
+        "Conservator: Certainly. That's what we've done on a screen. With the originals I would hesitate. On the reverse of almost every strip there's a pattern of glue and thread. A colleague who studies binding methods thinks she can establish which workshop made the account books. Mounting everything on a single sheet would hide the very surface she needs to examine.",
+        "Presenter: So the scraps have acquired a second audience.",
+        "Conservator: In fact, the people interested in that surface have booked the reading room for the whole of next week."
+      ]
+    }
+  ],
+  "article": {
+    "title": "The temperature of a moving town",
+    "blocks": [
+      "When the old weather station at Merton Quay closed, its final observer left a note in the instrument shelter. 'The station has moved three times,' she wrote. 'On two occasions nobody touched it.' Visitors to the new observatory sometimes ask whether the line was a joke. The answer depends on what they think a temperature record is supposed to describe.",
+      "The shelter was installed in a field beyond the last houses in 1912. Photographs taken half a century later show a row of warehouses on the river side of the field and a paved yard on the other. By the time a shopping arcade replaced the warehouses, the shelter stood in a narrow strip of grass beside a loading bay. Its geographical coordinates had barely changed. The materials surrounding it, and the direction in which air could travel past it, had changed considerably.",
+      "The third move involved a lorry. In 2008 the instruments were transferred to a hillside two kilometres away. A technician had the foresight to keep a second set running at the quay for eighteen months. On clear summer nights the quay tended to be warmer than the hill. On windy winter evenings the difference often disappeared. Applying a single correction to every earlier observation would have introduced a pattern that neither set of instruments had recorded.",
+      "At the request of a regional research group, our team constructed a series intended to represent conditions at an open site throughout the century. We compared the quay observations with records from neighbouring stations, paying particular attention to the dates on which their surroundings had altered. A sudden shift confined to one station invited investigation. A shift shared by several stations was harder to attribute to a newly paved yard at Merton. We published our estimates alongside the original readings and documented each adjustment.",
+      "Within a week, a tenants' association wrote to accuse us of removing the town from its own history. Its members had spent two summers collecting accounts of bedrooms that remained uncomfortably warm long after sunset. They had hoped to use our series to establish how long residents had been experiencing such nights. To them, the effect of a paved yard was precisely the sort of change that deserved to appear in the record.",
+      "Our first instinct was to direct them to the unadjusted readings. A walk around the quay made us less certain. The loading bay was deserted at midnight. Most of the flats faced an enclosed courtyard several streets away, and the bedrooms that residents described were often on upper floors. A thermometer beside a delivery entrance was an imperfect witness to what happened inside those rooms, even before anyone began adjusting its readings.",
+      "We proposed a small experiment. For six weeks volunteers placed identical instruments on their bedroom windowsills and recorded when they opened their windows. We also installed one instrument at the former station site and another in the courtyard. The exercise revealed considerable variation between flats on the same night. More useful to the association was a result that initially seemed disappointing to us. A door opening onto a shared stairwell could alter a room's temperature enough to obscure the relationship we were trying to measure. The residents' committee decided to include ventilation in its discussions with the building manager.",
+      "The exercise left the historical question unresolved. We could use the overlap between the hill and the quay to estimate the consequences of moving the station in 2008. We had no comparable observations of the old bedrooms, and today's volunteers lived in buildings that had been repeatedly modified. Extending six weeks of contemporary measurements backwards over a century would have required assumptions about changes in housing that we had no means of testing.",
+      "The association now keeps a copy of our regional series. It uses the estimates to identify periods when an unusually warm summer affected several towns at once. Beside it sits a much shorter file containing room temperatures, sketches of window positions and notes on when people were at home. The two files share a cover sheet. At the top is a space for the question a reader intends to ask. According to the librarian, this is the only part of the collection that she regularly has to photocopy."
+    ]
+  },
+  "groups": {
+    "listening.detail": [
+      [
+        "What interval was used to calculate the twelve-minute saving?",
+        "The time between a tram leaving the terminal and reaching the university.",
+        "The walk from a passenger's office to the nearest remaining stop.",
+        "The wait between two trams arriving at the university.",
+        "计时从列车驶离北端总站开始，到达大学时结束。乘客到站的步行时间没有计算在内。",
+        "The planner defines both endpoints as movements of the tram, excluding access to the stop.",
+        [
+          2
+        ]
+      ],
+      [
+        "Why did the less accurate system make several errors of the same kind?",
+        "The lecturer repeatedly mentioned a place whose name it misheard.",
+        "The speaker deliberately repeated a conditional statement six times.",
+        "Students supplied several conflicting versions of a lecturer's notes.",
+        "同一个地名出现六次，识别问题也随之重复。",
+        "The lecturer used the place name six times, so a single recognition difficulty affected several words.",
+        [
+          2
+        ]
+      ],
+      [
+        "What evidence complicates the suggestion that all the strips came from one edition?",
+        "Two strips agree on the page number but disagree on the spelling of a name.",
+        "The account books were donated on different dates.",
+        "Several strips can be aligned to form lines of a travel diary.",
+        "相同页码处的作者名拼写不同，说明纸条可能来自不同版本。",
+        "The conflicting spellings at the same page number cast doubt on a single edition.",
+        [
+          2
+        ]
+      ]
+    ],
+    "listening.purpose": [
+      [
+        "Why does the planner intend to collect accounts of journeys that never reached the tram?",
+        "Passengers deterred by the walk would be absent from records of completed journeys.",
+        "The team needs to know which junctions are slowing down the trams.",
+        "Cancelled journeys provide exact measurements of on-board travel time.",
+        "有人走到一半便决定在家工作。仅看抵达记录无法发现这种出行受阻的情况。",
+        "A record limited to people who arrived would omit those discouraged from travelling at all.",
+        [
+          4
+        ]
+      ],
+      [
+        "Why will lecturers identify key distinctions before the next trial?",
+        "To assess whether the subtitles preserve the reasoning that matters for learning.",
+        "To supply spellings of difficult names for the software to memorise.",
+        "To prevent lecturers from changing the order of their main examples.",
+        "预先确定重要区分后，测试就能考察学生是否能从字幕恢复原本的论证。",
+        "A preselected distinction gives the team a standard for judging meaning as well as word accuracy.",
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        "Why is the conservator reluctant to mount the fragments on one sheet?",
+        "The reverse sides could reveal how another set of books was made.",
+        "The conservator intends to return the paper to the original printer.",
+        "The travel diary has already been copied in full by visitors.",
+        "纸条背面的胶和线迹可用于研究账簿的装订工艺。粘在纸上会遮住这些证据。",
+        "The fragments also preserve evidence of binding methods, which mounting could conceal.",
+        [
+          4,
+          6
+        ]
+      ]
+    ],
+    "grammar.inversion": [
+      [
+        "Only after the second set of figures had been checked ___ the committee authorise the release of the report.",
+        "did",
+        "had",
+        "would have",
+        "句首 Only after 引导的状语触发主句部分倒装。后面保留动词原形 authorise，故用 did。",
+        "The fronted restriction requires inversion. Did is followed by the subject and the base form authorise."
+      ],
+      [
+        "Under no circumstances ___ the original notebooks be removed without a signed receipt.",
+        "may",
+        "are",
+        "have",
+        "否定状语前置，情态动词 may 提至主语前，后接被动结构 be removed。",
+        "May combines with the passive infinitive be removed. The initial negative expression triggers inversion."
+      ],
+      [
+        "Hardly ___ the witnesses taken their seats when the lights went out.",
+        "had",
+        "did",
+        "were",
+        "hardly 与 when 表示两件事紧接着发生，前一动作取过去完成时并倒装。",
+        "Taken requires had in this sequence. The lights went out almost immediately after the witnesses sat down."
+      ]
+    ],
+    "grammar.perfect-infinitive": [
+      [
+        "The letter is believed ___ by a clerk several years before the collection was sold.",
+        "to have been copied",
+        "to have copied",
+        "to be copying",
+        "信件承受抄写动作。完成被动不定式表示抄写早于现在的推断。",
+        "The clerk did the copying. The letter received the action at an earlier date."
+      ],
+      [
+        "The survey team appears ___ the same household twice during last year's count.",
+        "to have interviewed",
+        "to have been interviewed",
+        "to interviewing",
+        "团队是提问的一方，宾语 household 紧随其后。去年发生的主动动作需要完成不定式。",
+        "The team interviewed the household before the present assessment, so the perfect infinitive is active."
+      ],
+      [
+        "Three pages are thought ___ from the register before it reached the archive.",
+        "to have been removed",
+        "to have removed",
+        "to be removing",
+        "被取走的是书页。before 表明动作在入藏之前就已完成。",
+        "The pages received the completed action of removal, which calls for the perfect passive infinitive."
+      ]
+    ],
+    "correction.parallelism": [
+      [
+        "Choose the replacement that restores parallel structure. The grant covers travel, accommodation and [to hire equipment].",
+        "equipment hire",
+        "equipment was hired",
+        "they hire equipment",
+        "三个并列宾语都应是名词或名词短语，equipment hire 与前两项同层。",
+        "Travel, accommodation and equipment hire are three noun phrases governed by covers."
+      ],
+      [
+        "Repair the final element of the list. The editor insisted on checking dates, tracing quotations and [that every name be verified].",
+        "verifying every name",
+        "to verify every name",
+        "every name was verified",
+        "on 支配三个并列动名词短语，第三项需与 checking 和 tracing 一致。",
+        "Verifying parallels checking and tracing after the single preposition on."
+      ],
+      [
+        "Which edit makes the two questions parallel? We need to establish how often the lift fails and [does the alarm work during a failure].",
+        "whether the alarm works during a failure",
+        "whether does the alarm work during a failure",
+        "if during a failure does the alarm work",
+        "and 后也是间接疑问从句，whether 之后使用陈述语序。",
+        "Both clauses are embedded questions. Whether takes the subject before the finite verb here."
+      ]
+    ],
+    "vocabulary.context": [
+      [
+        "An editor called the omission consequential because it reversed the author's conclusion. What does consequential mean here?",
+        "Having a substantial effect.",
+        "Following the usual sequence.",
+        "Difficult to detect in print.",
+        "遗漏导致作者结论反转，强调的是后果重大。",
+        "Reversing a conclusion is a substantial consequence of the omission."
+      ],
+      [
+        "The new evidence qualifies the original claim without overturning it. What has the evidence done?",
+        "Placed limits on where the claim holds.",
+        "Established the author's professional credentials.",
+        "Reproduced every finding of the earlier study.",
+        "qualify a claim 可表示给论断加上限制条件。文中明确表示论断仍有成立的范围。",
+        "To qualify a claim in this context is to restrict its scope or certainty."
+      ],
+      [
+        "A small rise in demand was offset by a fall in the number of repeat orders. How did the two changes interact?",
+        "The second change counterbalanced the first.",
+        "The second change accelerated the first.",
+        "The first change determined when the second occurred.",
+        "offset 表示一项变化抵消另一项变化的影响，句中没有提供因果时序。",
+        "A fall in repeat orders worked against the increase in demand."
+      ]
+    ],
+    "reading.detail": [
+      [
+        "Which observation cautioned against applying a constant adjustment to the earlier figures?",
+        "The gap between the two sites varied with weather conditions.",
+        "The technician replaced the second set of instruments after a week.",
+        "The hillside had exactly the same surface as the former yard.",
+        "晴朗夏夜与多风冬夜的站点温差不同，统一修正值会扭曲记录。",
+        "The overlap showed a difference on clear summer nights that often disappeared on windy winter evenings.",
+        [
+          3
+        ]
+      ],
+      [
+        "What did the regional group want the reconstructed series to represent?",
+        "Conditions at an open site over the entire century.",
+        "The frequency with which residents left their windows open.",
+        "Temperatures on upper floors before the shopping arcade was built.",
+        "目标是重建一个世纪中开阔场地的状况。室内体验是居民协会提出的另一个问题。",
+        "The regional brief specifies an open site across the century.",
+        [
+          4
+        ]
+      ],
+      [
+        "What information did the experiment ask volunteers to record in addition to temperature?",
+        "When they opened their windows.",
+        "How far their flats were from the hillside.",
+        "The date on which each stairwell had been built.",
+        "志愿者在卧室窗台上放置同类仪器，还要记录开窗时间。",
+        "The volunteers kept track of when their windows were open.",
+        [
+          7
+        ]
+      ]
+    ],
+    "reading.inference": [
+      [
+        "How could two of the station's moves have occurred without anyone touching the instruments?",
+        "Changes around the shelter altered the setting that its readings represented.",
+        "The original observer confused the instruments with those on the hill.",
+        "Changes in the river's course carried the site away from its original coordinates.",
+        "地点坐标基本稳定，周边材料和通风条件却两度发生明显变化。",
+        "The observer uses movement to describe a succession of different surroundings at the same coordinates.",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "Why was a shift recorded at several neighbouring stations less readily explained by the paving at Merton?",
+        "A change confined to one yard was unlikely to account for a simultaneous pattern across sites.",
+        "The paving had been recorded more precisely than the dates of all other changes.",
+        "The other stations had already adopted the correction used at Merton.",
+        "若多地同时发生变化，只涉及默顿一个场地的解释就不够充分。",
+        "A local alteration has limited explanatory power for a change shared across the region.",
+        [
+          4
+        ]
+      ],
+      [
+        "Why did the stairwell observation matter to the residents despite complicating the team's analysis?",
+        "It suggested a feature of the building that residents could raise with management.",
+        "It established that the upper floors had been cool throughout the previous century.",
+        "It allowed every courtyard reading to be converted into a bedroom temperature.",
+        "楼梯间通风虽然干扰统计关系，却为居民与楼宇管理者讨论改善条件提供了切入点。",
+        "The association could act on a possible ventilation issue even though it complicated the measurement problem.",
+        [
+          7
+        ]
+      ]
+    ],
+    "reading.evidence": [
+      [
+        "Which weakness would remain if the association used the original quay readings without any adjustments?",
+        "The instrument's immediate surroundings differed from the rooms residents asked about.",
+        "The regional comparison would have removed every trace of local paving.",
+        "There were no observations at the quay before 2008.",
+        "旧站所在的卸货区与数条街外的高层卧室环境不同。恢复原始数据无法消除这种空间差异。",
+        "The unadjusted thermometer was still located beside a loading bay, away from the bedrooms of interest.",
+        [
+          5,
+          6
+        ]
+      ],
+      [
+        "Why can the two-site overlap help with the station move more directly than the six-week experiment can help with historical bedrooms?",
+        "The overlap recorded both sites contemporaneously, whereas comparable earlier room measurements are missing.",
+        "The overlap lasted exactly a century, whereas the housing study lasted one season.",
+        "The bedroom instruments measured a different physical quantity from the weather instruments.",
+        "迁站时两个站点有同期观测。历史卧室没有同类观测，且住宅格局后来有过变化。",
+        "Simultaneous readings permit a direct comparison of locations. Modern flats cannot supply missing observations of earlier rooms.",
+        [
+          3,
+          8
+        ]
+      ],
+      [
+        "What is implied by the frequently photocopied cover sheet?",
+        "Readers are encouraged to decide which question their choice of data can answer.",
+        "The association has rejected the estimates produced for the regional research group.",
+        "The librarian believes that copying the two files will reconcile their different time spans.",
+        "封面让读者先写下想回答的问题，再根据问题选择区域估算或室内观测。",
+        "The shared cover invites readers to specify their purpose before choosing between records made for different purposes.",
+        [
+          9
+        ]
+      ]
+    ]
+  },
+  "translation": {
+    "prompt": "过去，一些地方图书馆只记录一本书被借走的次数。近年，馆员开始留意那些常在阅览室里被查阅、却很少被借出的工具书。如果只根据外借次数决定哪些书应当保留，读者最常用的一批资料反而可能最先被移走。为此，有的图书馆请读者把用过的书留在桌上，由工作人员记录并归架。",
+    "references": [
+      "Some local libraries used to keep track only of how often each book was borrowed. In recent years, librarians have begun to pay attention to reference works that are frequently consulted in the reading room but rarely taken out. If circulation figures alone determined which books to keep, some of the most heavily used resources might be the first to go. For this reason, some libraries ask readers to leave the books they have used on the tables so that staff can record their use and return them to the shelves.",
+      "In the past, the only measure of use at some local libraries was the number of times a book was checked out. Librarians have recently taken an interest in reference books that readers often use on the premises and seldom borrow. Basing decisions about retention solely on loans could put the very materials readers rely on most at the front of the queue for removal. Some libraries therefore invite readers to leave books on the table after use, allowing staff to log each use before reshelving them."
+    ],
+    "check": [
+      "区分馆内查阅与外借，不把借阅量等同于全部使用量。",
+      "用条件句准确表达单一指标可能造成的反常结果。",
+      "明确工作人员记录的是馆内使用情况，并由他们归架。"
+    ]
+  },
+  "writing": {
+    "prompt": "A university proposes to evaluate all student services by the number of visits per month. Write 150–220 words to the review committee. Assess the proposal, develop a counterexample and recommend a practicable alternative that takes staff workload into account.",
+    "reference": "Monthly visits would be a useful starting point for a review of student services. A sustained increase at the language centre, for instance, might indicate a need for more evening appointments. I would hesitate to use the same figures to rank departments.\n\nConsider a student who visits the housing office four times because each adviser requests a different document. A second student receives a clear checklist in advance and resolves the same problem in one visit. On the proposed measure, the first experience would count for four times as much as the second. A department that improved its advice might consequently appear to have lost its audience.\n\nI suggest keeping the monthly counts and adding a short sample survey twice a term. During one selected week, students could indicate whether their problem was resolved and whether they had sought help with it before. Advisers could record the time spent on a small sample of cases, including enquiries handled by email. The committee could then consider demand, outcomes and staff time together without asking every adviser to keep a continuous diary.",
+    "check": [
+      "指出访问量能回答的问题及其局限。",
+      "通过可比较的两个具体情境说明指标何时会误导。",
+      "提出可执行的抽样方案，并说明如何控制记录负担。"
+    ]
+  }
+}

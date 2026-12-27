@@ -1,0 +1,422 @@
+[
+  {
+    "number": 7,
+    "title": "The Last Box in the Archive",
+    "goal": "根据档案目录和信件内容，辨别推测、直接证据与尚未得到答案的问题。",
+    "blocks": [
+      [
+        "While preparing a display on local transport, a librarian found an envelope marked “Last tram, 1938.” It contained a photograph of a crowded platform. Since the official history gave 1937 as the final year of public service, she wondered whether the town had quietly continued to run trams for another season.",
+        "一位图书管理员筹备本地交通展时，发现一只写着“一九三八年，末班有轨电车”的信封。里面的照片上站台挤满了人。官方史料说公共电车服务在一九三七年结束，她便猜测镇上是否曾悄悄把电车又开了一季。"
+      ],
+      [
+        "A letter in the same box described a private trip arranged for the engineers who had built the line. The writer mentioned a crowd of relatives waving from the platform. A date on the letter matched the year on the envelope.",
+        "同一箱子里的一封信记述了为当年修建线路的工程师安排的一次非公开行程。写信人提到，一群亲人在站台上挥手。信件日期与信封上标注的年份一致。"
+      ],
+      [
+        "The librarian displayed both objects side by side. Her caption said the photograph might have been taken on the engineers' trip. She stopped short of saying that it definitely was, because the photographer had left no written account.",
+        "图书管理员把两件物品并排展出。她在说明中写道，照片可能拍摄于工程师的那次出行。她没有断言必然如此，因为摄影者没有留下文字记录。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which year was written on the envelope?",
+        "1938",
+        "1937",
+        "1936",
+        "信封标记为 1938，1937 是公共服务结束的年份。"
+      ],
+      [
+        "Who was the private tram trip arranged for?",
+        "The engineers who built the line",
+        "Visitors to a transport museum",
+        "All the town's schoolchildren",
+        "第二段直接交代了这次行程的对象。"
+      ],
+      [
+        "Whose written account was missing?",
+        "The photographer's",
+        "The librarian's",
+        "The letter writer's",
+        "没有留下书面说明的是拍照片的人。"
+      ],
+      [
+        "Why did the envelope initially appear to challenge the official history?",
+        "It seemed to place a last journey after the recorded end of public service.",
+        "It identified the official historian as a passenger.",
+        "It contained a ticket valid for two seasons.",
+        "标注年份比公共运营的截止年份晚一年，引发了疑问。"
+      ],
+      [
+        "How could the letter help reconcile the two dates?",
+        "A special private journey could occur after ordinary services ended.",
+        "The letter proved that the railway opened in 1938.",
+        "The relatives had mistaken a bus for a tram.",
+        "私人专程与日常公共交通属于不同安排，时间并不矛盾。"
+      ],
+      [
+        "What does the cautious wording of the caption acknowledge?",
+        "The objects fit one explanation without proving they describe the same occasion.",
+        "The photograph is certainly a modern copy.",
+        "The letter contains no information about a platform.",
+        "信件和照片的线索相符，尚无摄影者的证言把二者确切联系起来。"
+      ]
+    ],
+    "grammar": [
+      "情态动词加完成式推测过去",
+      "must have done 表示有较充分依据的肯定推断，might 或 could have done 表示过去有这种可能，can't have done 表示认为过去不可能发生。",
+      "过去的推断和过去的义务不同。She must have left 是对离开的推测，She had to leave 是说她当时不得不走。",
+      [
+        "情态动词后保留 have，实义动词用过去分词。",
+        [
+          "The rain must have ___ before dawn. The ground was already dry at six.",
+          "stopped",
+          "stop",
+          "stopping"
+        ],
+        [
+          "I may ___ left the folder at the station.",
+          "have",
+          "had",
+          "has"
+        ],
+        [
+          "The parcel can't have ___ sent yesterday. The office was closed.",
+          "been",
+          "being",
+          "be"
+        ]
+      ],
+      [
+        "按证据强弱选择推测语气，不把可能说成确定。",
+        [
+          "We don't know who called. It ___ have been Lee, but there are several possibilities.（只表示可能）",
+          "might",
+          "must",
+          "can't"
+        ],
+        [
+          "The hall was locked and empty throughout the evening. The concert ___ have taken place there that night.",
+          "can't",
+          "must",
+          "ought to"
+        ],
+        [
+          "Which sentence expresses the strongest positive deduction?",
+          "She must have heard the bell.",
+          "She might have heard the bell.",
+          "Perhaps she heard the bell."
+        ]
+      ],
+      [
+        "区分事后推测、当时义务和本应做却没有做的事。",
+        [
+          "The guard had to leave at six under the terms of his contract. What is expressed?",
+          "An obligation",
+          "A guess about the past",
+          "A missed opportunity"
+        ],
+        [
+          "“I should have taken a map.” What is the speaker most likely expressing?",
+          "Regret about an earlier decision",
+          "Certainty that the map was taken",
+          "A rule for every traveler"
+        ],
+        [
+          "Which sentence is a guess about a past mistake?",
+          "We might have read the wrong date.",
+          "We are required to check the date.",
+          "We will read the date tomorrow."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "I can't find my gloves. I may ___ them on the train yesterday.",
+      "have left",
+      "have leave",
+      "left",
+      "may 后用 have 加过去分词，推测昨天可能发生的事。",
+      "May have left expresses an uncertain possibility about yesterday."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "The School of Small Repairs",
+    "goal": "对比报名广告、培训后的实际用途与跟踪结果，找出课程调整的依据。",
+    "blocks": [
+      [
+        "A repair center advertised a weekend class for anyone who wanted to earn money fixing bicycles. Places filled within hours. Yet when the center contacted the participants three months later, only two of the sixteen had been paid to repair bicycles. Neither had found the work through the center.",
+        "一家维修中心宣传周末培训班，招收想靠修自行车赚钱的人。名额几小时内就满了。可三个月后回访时，十六人中只有两人接到过有偿工作，而且都不是中心介绍的。"
+      ],
+      [
+        "The remaining participants had been busy, too. Between them they had repaired more than ninety bicycles for friends, relatives and neighbors. Most explained that they would have preferred a class on organizing a neighborhood repair day to a session on setting prices.",
+        "其余学员也没闲着。他们给亲友和邻居合计修了九十多辆自行车。大多数人表示，比起学习如何定价，他们当时更想上的是如何组织社区维修日的课。"
+      ],
+      [
+        "For the next course the center offered two versions of the final workshop. It collected choices before hiring the instructors. The class on prices attracted enough people to run, but the community workshop needed a larger room.",
+        "筹备下期课程时，中心为最后一节工作坊提供了两个版本，先收集选择再聘请讲师。定价课凑够了开班人数，社区工作坊却需要换个更大的教室。"
+      ]
+    ],
+    "reading": [
+      [
+        "How many of the original participants had done paid work by the follow-up?",
+        "Two",
+        "Fourteen",
+        "Sixteen",
+        "十六人中只有两人做过有偿工作。"
+      ],
+      [
+        "Whose bicycles had the other participants repaired?",
+        "Those of people they knew",
+        "Only the center's rental bikes",
+        "Those sent by local employers",
+        "他们修的是朋友、亲戚和邻居的车。"
+      ],
+      [
+        "When did the center collect preferences for the next course?",
+        "Before hiring the instructors",
+        "After both workshops ended",
+        "At the end of a three-month job placement",
+        "第三段明确写了先调查再聘请讲师。"
+      ],
+      [
+        "Why would it be misleading to credit the center with finding paid work for the two participants?",
+        "They had found the work elsewhere.",
+        "The two participants had not finished the course.",
+        "The survey was conducted before the course.",
+        "接到工作与中心介绍工作是两回事，原文排除了后者。"
+      ],
+      [
+        "What did the follow-up reveal about the advertised goal?",
+        "Many participants valued an unpaid use of the skill.",
+        "Nobody had tried the repairs in practice.",
+        "The course had been designed only for volunteers.",
+        "报名广告强调赚钱，实际使用却以亲友和社区互助为主。"
+      ],
+      [
+        "Why keep the session on prices as an option?",
+        "A smaller group still wanted it.",
+        "Every participant preferred it.",
+        "The community session had been canceled.",
+        "定价班虽然需求较少，仍有足够的学生开课。"
+      ]
+    ],
+    "grammar": [
+      "would have preferred 回顾过去未采用的选择",
+      "would have preferred 后可以接名词，也可接 to do，表示回顾当时更想要却没有得到的选择。比较两个名词时常用 to 连接，比较动作时可用 rather than。",
+      "谈当时的遗憾可以说 I'd have preferred to stay，不要把 'd have 误当成 had have。",
+      [
+        "过去未实现的偏好用 would have 加过去分词 preferred。",
+        [
+          "We traveled at dawn, but I would have ___ an afternoon train.",
+          "preferred",
+          "prefer",
+          "preferring"
+        ],
+        [
+          "“They'd have preferred a smaller room.” What does 'd stand for here?",
+          "would",
+          "had",
+          "did"
+        ],
+        [
+          "She would ___ preferred to speak to the organizer in person.",
+          "have",
+          "has",
+          "had"
+        ]
+      ],
+      [
+        "比较两个名词时用 to，动词搭配注意不定式。",
+        [
+          "I'd have preferred tea ___ coffee that evening.（比起咖啡更想喝茶）",
+          "to",
+          "than",
+          "over to"
+        ],
+        [
+          "Leo would have preferred ___ at home, but he joined us anyway.",
+          "to stay",
+          "stay",
+          "to stayed"
+        ],
+        [
+          "Which sentence compares two past alternatives?",
+          "I would have preferred a call to a letter.",
+          "I got a call and a letter.",
+          "I'd like to call you soon."
+        ]
+      ],
+      [
+        "结合上下文区分现在想做、过去本来更想做及实际做了什么。",
+        [
+          "“I went by boat, but I'd have preferred to fly.” How did the speaker travel?",
+          "By boat",
+          "By plane",
+          "By train"
+        ],
+        [
+          "The host offers a drink now. Which answer expresses a present preference?",
+          "I'd prefer water, thanks.",
+          "I'd have preferred water yesterday.",
+          "I used to prefer water."
+        ],
+        [
+          "Choose the meaning of “We'd have preferred to wait rather than rush.”",
+          "Looking back, waiting was the more attractive option.",
+          "We always enjoy working quickly.",
+          "We have decided to rush next time."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The class was full, but a second session attracted enough people to run. What does run mean in this sentence?",
+      "Take place",
+      "Move quickly on foot",
+      "Operate a machine",
+      "这里的主语是课程，run 指有足够学员得以开办。",
+      "A session runs when it is held as planned."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "The Window Test",
+    "goal": "识别实验中固定的条件、无意改变的条件和复测结果。",
+    "blocks": [
+      [
+        "A neighborhood group wanted to find out whether yellow posters were easier to notice than white ones. They printed the same message in the same size and typeface, then displayed a yellow copy in one shop window and a white copy in another. Each poster invited people to take a free map inside.",
+        "一个社区小组想知道黄色海报是否比白色海报更醒目。他们用相同字号和字体印出同一段话，把黄版贴在一家店的橱窗，白版贴在另一家。两张海报都请路人进店免费领取地图。"
+      ],
+      [
+        "By the end of the first week, the shop with the yellow poster had given out nearly twice as many maps. A student suggested that the difference might have less to do with color than with the fact that the bus stop was outside that shop.",
+        "第一周结束时，贴黄海报的店送出的地图将近另一家的两倍。一名学生提出，差异也许与颜色关系不大，主要是因为公交站就在那家店门口。"
+      ],
+      [
+        "The shopkeepers swapped posters for the second week without changing the number of maps available. The shop by the bus stop still gave out more maps, even though its poster was now white. The group decided to repeat the test at six more locations.",
+        "第二周店主们互换海报，两店的地图供应量不变。公交站旁的店这次海报变成了白色，送出的地图却仍较多。小组于是决定再换六处地点重复试验。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did both posters offer?",
+        "A free map",
+        "Reduced bus fares",
+        "A discount in two shops",
+        "两张海报都邀请路人进店领免费地图。"
+      ],
+      [
+        "Which feature of the first shop did the student point out?",
+        "A bus stop outside it",
+        "Its large display window",
+        "The size of its stockroom",
+        "学生注意到公交站的位置。"
+      ],
+      [
+        "What did the shopkeepers exchange in the second week?",
+        "The posters",
+        "The maps left in storage",
+        "The shop assistants",
+        "第二周两家店互换海报，未改变地图供应量。"
+      ],
+      [
+        "Why use the same typeface on the two posters?",
+        "To keep one possible influence on visibility constant",
+        "To make the posters impossible to distinguish",
+        "To test the price of printing maps",
+        "保持字体相同可以减少除颜色外的另一种差异。"
+      ],
+      [
+        "Which comparison did the student challenge?",
+        "Using the first week's map totals to judge color alone",
+        "Comparing the numbers of maps printed in different years",
+        "Measuring the distance between six bus stops",
+        "两种颜色与两个位置同时发生变化，第一周难以把结果单独归因于颜色。"
+      ],
+      [
+        "What is the strongest conclusion justified so far?",
+        "The first week's advantage did not follow the yellow poster to the other shop.",
+        "Poster color never matters to any customer.",
+        "Every shop should be beside a bus stop.",
+        "交换后仍是公交站旁的店领先，因此优势并未跟随黄海报转移，也不能推出普遍规律。"
+      ]
+    ],
+    "grammar": [
+      "have something to do with 表示关联",
+      "have something to do with 表示与某事有关系，have little 或 nothing to do with 表示关系很小或毫无关系。可用 have more to do with A than with B 比较两种解释的相关程度。",
+      "问原因关联时可说 Does this have anything to do with the weather? 不能把 do with 中的 with 直接换成 about。",
+      [
+        "判断肯定、疑问和否定中关于关联的不同表达。",
+        [
+          "The delay had nothing to do ___ the weather.",
+          "with",
+          "about",
+          "of"
+        ],
+        [
+          "Does the new rule have ___ to do with the complaints we received?（询问是否有关）",
+          "anything",
+          "no",
+          "every"
+        ],
+        [
+          "“The timing has something to do with the tide.” What is being suggested?",
+          "There is a connection.",
+          "The tide has no influence.",
+          "The tide is the only possible cause."
+        ]
+      ],
+      [
+        "比较关联强弱时，把 more 或 less 放在 to do with 之前，than 后引出另一个因素。",
+        [
+          "The shortage has more to do with distribution ___ with production.",
+          "than",
+          "as",
+          "that"
+        ],
+        [
+          "“The rise has less to do with quality than with advertising.” Which factor is presented as more relevant?",
+          "Advertising",
+          "Quality",
+          "Both equally"
+        ],
+        [
+          "Which sentence attributes the result more to timing than to luck?",
+          "It has more to do with timing than with luck.",
+          "It has less to do with timing than with luck.",
+          "It has nothing to do with timing."
+        ]
+      ],
+      [
+        "little 表示关联很小；nothing 则排除关联。表达关联本身并不等于已经证明因果。",
+        [
+          "Which comment rules out any connection with the price?",
+          "It has nothing to do with the price.",
+          "It may have something to do with the price.",
+          "It has a lot to do with the price."
+        ],
+        [
+          "“The outcome had little to do with experience.” How important was experience in this account?",
+          "Of minor importance",
+          "The only factor",
+          "More important than everything else"
+        ],
+        [
+          "Which answer keeps the caution in “It might have something to do with location”?",
+          "Location is one possible factor.",
+          "Location is definitely the whole explanation.",
+          "Location has been ruled out."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“Almost twice as many people booked online as by phone.” If 60 booked by phone, which online total best fits?",
+      "118",
+      "121",
+      "180",
+      "两倍是 120，almost 表示略低于这个数。",
+      "Almost twice sixty is slightly below 120."
+    ]
+  }
+]

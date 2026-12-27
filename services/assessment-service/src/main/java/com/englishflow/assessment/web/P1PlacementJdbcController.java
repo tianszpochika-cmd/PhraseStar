@@ -106,7 +106,7 @@ public class P1PlacementJdbcController {
                 "assessment.placement.session.create");
         requireKey(key);
         if (body != null && !body.isEmpty()) throw invalid("placement start has no client authority fields");
-        Resolved source = resolve(principal);
+        Resolved source = resolve(principal, key);
         if (source.items().size() != 10) {
             throw unavailable("placement bank must expose exactly ten sealed items");
         }
@@ -126,6 +126,16 @@ public class P1PlacementJdbcController {
     public Map<String, Object> read(Authentication authentication, @PathVariable String sessionId) {
         VerifiedAssessmentPrincipal principal = AssessmentHttpPrincipals.require(authentication,
                 "assessment.placement.session.read");
+        if ("latest".equals(sessionId)) {
+            // Select before projecting, including an unfinished retest. Never use this alias on writes.
+            Map<String, Object> row = one("""
+                    SELECT * FROM p1_placement_session
+                    WHERE tenant_id = ? AND principal_id = ?
+                    ORDER BY started_at DESC, session_id DESC LIMIT 1
+                    """, TENANT, principal.subject());
+            if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "placement session not found");
+            return envelope(sessionView(row));
+        }
         return envelope(sessionView(ownerSession(sessionId, principal)));
     }
 
@@ -306,7 +316,7 @@ public class P1PlacementJdbcController {
             }
         }
         Resolved source = null;
-        if (bound == null) source = resolve(principal);
+        if (bound == null) source = resolve(principal, key);
         String requestDigest = bound == null
                 ? SafePayloads.digest(List.of("SKIP", sourceDigest(source), input))
                 : SafePayloads.digest(List.of("SKIP", bound, input));
@@ -424,7 +434,7 @@ public class P1PlacementJdbcController {
         if (body != null && !body.isEmpty()) throw invalid("placement retest has no client authority fields");
         // Reject before the bank read so an unfinished session cannot insert a row.
         requireCompletedReport(sessionId, principal);
-        Resolved source = resolve(principal);
+        Resolved source = resolve(principal, key);
         if (source.items().size() != 10) {
             throw unavailable("placement bank must expose exactly ten sealed items");
         }
@@ -500,9 +510,9 @@ public class P1PlacementJdbcController {
         return null;
     }
 
-    private Resolved resolve(VerifiedAssessmentPrincipal principal) {
+    private Resolved resolve(VerifiedAssessmentPrincipal principal, String key) {
         try {
-            Resolved source = sourcePort.resolve(principal);
+            Resolved source = sourcePort.resolve(principal, SafePayloads.digest(List.of("placement-draw", key)));
             if (source == null) throw unavailable("authorized placement source is unavailable");
             return source;
         } catch (ResponseStatusException expected) {

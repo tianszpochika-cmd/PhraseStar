@@ -107,6 +107,21 @@ test('review button requires the owner readiness decision', async () => {
   assert.match(view, /:disabled="!canSubmitSelected \|\| !!busyAction"/)
 })
 
+test('reading evidence and private rules stay separate from display items', async () => {
+  const { adapter, requests } = await adapterWith(state(false),state(false))
+  const payload = {
+    readingArticle: {articleId:8001,blocks:[{text:'A short paragraph.'}]},
+    gradableQuestions: [{itemId:8002,stem:'Which?',evidenceBlockId:'block-1',
+      options:[{optionId:'a',label:'one'},{optionId:'b',label:'two'}],answerRule:{correctOption:'a'}}],
+  }
+  await adapter.createDraft({ contentCode:'new-reading', contentType:'COURSE_UNIT', title:'Reading',
+    contentHash:'a'.repeat(64),sourceCode:'SRC',licenseCode:'PENDING',payload })
+  const content = requests.findLast(r=>r.method==='POST').body.content
+  assert.deepEqual(content.gradableQuestions,payload.gradableQuestions)
+  assert.deepEqual(content.readingArticle,payload.readingArticle)
+  assert.doesNotMatch(JSON.stringify(content.items),/answerRule|correctOption|readingArticle|evidenceBlockId/)
+})
+
 test('every B9 pack command body follows frozen field policy and oneOf exclusions', async () => {
   const contract = JSON.parse(await readFile(join(appRoot, '..', '..', 'packages/contracts/fragments/b9/b9-content.openapi.json'), 'utf8'))
   const schema = contract.components.schemas.B9ContentCommandRequest

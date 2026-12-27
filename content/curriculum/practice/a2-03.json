@@ -1,0 +1,360 @@
+[
+  {
+    "number": 7,
+    "title": "The Longer Way to Work",
+    "goal": "比较两条通勤路线，找出时间以外影响选择的因素。",
+    "blocks": [
+      [
+        "A new bus route opened near my apartment last month. The number 6 goes straight to my office in twenty minutes. The new number 12 takes half an hour.",
+        "上个月我家附近开了一条新公交线路。六路车直达我的办公室，车程二十分钟。新开的十二路车要开半小时。"
+      ],
+      [
+        "The number 12 costs the same, but it is more comfortable. I can always get a seat. On the number 6, I usually stand the whole way.",
+        "十二路的票价一样，但坐着更舒服。我总能找到座位。坐六路时，我通常得站一路。"
+      ],
+      [
+        "Now I leave home ten minutes earlier to catch the number 12. I read a few pages of my book and arrive at work feeling ready for the day.",
+        "现在我提前十分钟出门坐十二路。路上我读几页书，到公司时就已经准备好开始新的一天了。"
+      ]
+    ],
+    "reading": [
+      [
+        "How long does the new route take?",
+        "Thirty minutes",
+        "Twenty minutes",
+        "Twelve minutes",
+        "第一段说新开的十二路车要开半小时，也就是三十分钟。"
+      ],
+      [
+        "Why is the new bus more comfortable for the writer?",
+        "There is always a seat available.",
+        "The ride is shorter.",
+        "The fare is lower.",
+        "作者在十二路上总有座位，两条线路的票价相同。"
+      ],
+      [
+        "What does the writer now do on the way to work?",
+        "Read a book",
+        "Write a work plan",
+        "Listen to the news",
+        "第三段说作者会在车上读几页书。"
+      ]
+    ],
+    "grammar": [
+      "多音节形容词的比较结构 more … than",
+      "比较两者时，comfortable、expensive 等较长的形容词常用 more 加形容词原形，再用 than 引出比较对象。",
+      "more 和形容词原形一起用，不再给形容词加比较级词尾。最高级 most 表示一组中程度最高，不符合这里的两者比较。",
+      [
+        "用 more 加形容词原形表示程度更高，结合价格、便利性或吸引力判断方向。",
+        [
+          "The train costs $30 and the bus costs $10. The train is ___ expensive than the bus.",
+          "more",
+          "less",
+          "most"
+        ],
+        [
+          "The new seats have extra space. They are ___ than the old ones.（更舒适）",
+          "more comfortable",
+          "most comfortable",
+          "as comfortable"
+        ],
+        [
+          "Which phrase means “更有意思的工作”?",
+          "a more interesting job",
+          "the most interesting job",
+          "a less interesting job"
+        ]
+      ],
+      [
+        "两者比较用 than 引出另一方。then 常用来说事件的先后，as 不能直接替换这里的 than。",
+        [
+          "This museum is more popular ___ the one next door.",
+          "than",
+          "then",
+          "as"
+        ],
+        [
+          "Which question asks whether the new map is more useful?",
+          "Is this map more useful than the old one?",
+          "Is this map as useful as the old one?",
+          "Which map is the most useful?"
+        ],
+        [
+          "Put the comparison in order.（这张票比那张贵。）",
+          "This ticket is more expensive than that one.",
+          "This ticket is expensive more than that one.",
+          "This ticket is most expensive as that one."
+        ]
+      ],
+      [
+        "注意比较的方向。A is more … than B 表示 A 的程度更高，交换比较对象时要对应调整含义。",
+        [
+          "The stairs are more difficult to use than the elevator. Which is easier to use?",
+          "The elevator",
+          "The stairs",
+          "Both are equally easy."
+        ],
+        [
+          "Which means “住在这里比住在镇上方便”?",
+          "Living here is more convenient than living in town.",
+          "Living in town is more convenient than living here.",
+          "Both places are equally convenient."
+        ],
+        [
+          "The green route has more beautiful views than the red route. Which route wins for scenery?",
+          "The green route",
+          "The red route",
+          "Neither route has a view."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A theater sells seats for $18 near the stage and $12 at the back. A visitor wants the cheaper seats. Where should she sit?",
+      "At the back",
+      "Near the stage",
+      "In either area for the same price",
+      "后排票价十二美元，低于前排的十八美元。",
+      "The seats at the back cost six dollars less."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "A Short Class With a Long List",
+    "goal": "读清课程广告里的时长和数量，辨认放在名词前的数字组合。",
+    "blocks": [
+      [
+        "My neighbor runs a two-hour class on fixing bikes. He says beginners need only three things for their first lesson. A bike is not on the list.",
+        "邻居开了一门两小时的自行车维修课。他说初学者第一节课只需要带三样东西，清单上却没有自行车。"
+      ],
+      [
+        "I brought a notebook, a pencil, and an old towel. The shop had six used bikes. We worked in pairs, with one bike for each pair.",
+        "我带了一本笔记本、一支铅笔和一条旧毛巾。店里有六辆旧自行车。我们两人一组，每组一辆车。"
+      ],
+      [
+        "After a ten-minute break, we learned how to put a chain back on. By the end, my towel was black, but my notebook was still empty!",
+        "休息十分钟后，我们学习怎样把车链装回去。下课时，毛巾已经变黑了，我的笔记本却还是空白的！"
+      ]
+    ],
+    "reading": [
+      [
+        "What is missing from the list of things to bring?",
+        "A bicycle",
+        "A notebook",
+        "A towel",
+        "第一段特意指出自行车不在所需物品清单中。"
+      ],
+      [
+        "How many people worked on each bicycle?",
+        "Two",
+        "Three",
+        "Six",
+        "每组两人，共用一辆车。六是店里的自行车数量。"
+      ],
+      [
+        "What did the class learn after the break?",
+        "How to put a chain back on",
+        "How to clean a towel",
+        "How to draw a bicycle",
+        "第三段的休息之后紧接着装回车链这项内容。"
+      ]
+    ],
+    "grammar": [
+      "名词前数字与单位组成的复合修饰语",
+      "数字和时间、长度等单位一起放在名词前作修饰语时，用连字符，单位保留单数形式，如 a ten-minute walk。",
+      "动作持续十分钟说 ten minutes，表示十分钟的休息说 a ten-minute break。不要把两种结构混用。",
+      [
+        "分钟、小时和天数用来修饰后面的名词时，单位不加复数词尾。",
+        [
+          "We took a ten-___ break between meetings.",
+          "minute",
+          "minutes",
+          "minute's"
+        ],
+        [
+          "Which course lasts three hours?",
+          "a three-hour course",
+          "a three-hours course",
+          "an hour-three course"
+        ],
+        [
+          "Choose the label for a trip lasting five days.",
+          "a five-day trip",
+          "a five-days trip",
+          "a five-day's trip"
+        ]
+      ],
+      [
+        "相同规则适用于距离、页数和人数等数量组合。注意被修饰的中心词仍可用复数。",
+        [
+          "Our library printed a twenty-___ guide.",
+          "page",
+          "pages",
+          "page's"
+        ],
+        [
+          "Which describes a race that covers six miles?",
+          "a six-mile race",
+          "a six-miles race",
+          "a six-mile's race"
+        ],
+        [
+          "The company uses two ___ vans.（每辆可乘九人）",
+          "nine-person",
+          "nine-people",
+          "nine-persons"
+        ]
+      ],
+      [
+        "数量短语独立作表语或状语时，超过一的数量通常仍用复数单位。",
+        [
+          "The film began at seven and ended at nine. How long did it last?",
+          "two hours",
+          "an hour and a half",
+          "two minutes"
+        ],
+        [
+          "The road is seven ___ long.",
+          "miles",
+          "mile",
+          "mile's"
+        ],
+        [
+          "Which means the same as “It was a four-week class”?",
+          "The class lasted four weeks.",
+          "The class met four times a week.",
+          "Four classes took place in one week."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Our hotel offers a ___ walk through the old town.（步行游览时长两小时）",
+      "two-hour",
+      "two-hours",
+      "hours-two",
+      "在 walk 前用 two-hour 作复合修饰语，hour 保持单数。",
+      "Before the noun walk, use the singular unit in the compound two-hour."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "A Guest With an Old Photograph",
+    "goal": "从一张老照片和几段交谈中理清人物之间的关系。",
+    "blocks": [
+      [
+        "A friend of mine opened a small cafe last spring. On its first birthday, she invited me to bring in some old pictures of our street.",
+        "我的一位朋友去年春天开了一家小咖啡馆。店里过一周岁生日时，她请我带去一些这条街的老照片。"
+      ],
+      [
+        "A customer stopped at a photo of a shoe store. “That was a shop of my uncle's,” he said. “He had two stores, one on each side of the river.”",
+        "一位顾客在鞋店的照片前停了下来。“那以前是我叔叔的一家店，”他说，“他有两家店，河两岸各有一家。”"
+      ],
+      [
+        "The next morning, a cousin of his brought us a box of old store signs. We put one of the signs beside the photograph.",
+        "第二天早上，他的一位表亲给我们带来一箱老店招牌。我们把其中一块放在了照片旁边。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who opened the cafe?",
+        "A friend of the writer",
+        "The writer's uncle",
+        "A customer from the shoe store",
+        "a friend of mine 在文中指作者的一位朋友。"
+      ],
+      [
+        "How many stores did the customer's uncle have?",
+        "Two",
+        "One",
+        "Three",
+        "顾客说叔叔有两家店，河两岸各一家。"
+      ],
+      [
+        "What went next to the photograph?",
+        "An old store sign",
+        "A pair of shoes",
+        "A box of pictures",
+        "最后一段说他们把一块旧招牌放在照片旁。"
+      ]
+    ],
+    "grammar": [
+      "用 a friend of mine 一类表达表示其中一位",
+      "用 a 加关系名词再接 of 和独立物主代词，可表示某人的一个朋友、同事或亲属。of 后也能接人名的所有格，如 a neighbor of Kim's。",
+      "不要说 a friend of my。my 后需要名词，这种结构末尾要用 mine 或其他能独立使用的所有格形式。",
+      [
+        "表示我或我们认识的人，用 a … of mine 或 a … of ours。",
+        [
+          "A neighbor of ___ grows lemons.（我的一位邻居）",
+          "mine",
+          "my",
+          "I"
+        ],
+        [
+          "We met a friend of ___ at the concert.（我们的一位朋友）",
+          "ours",
+          "our",
+          "we"
+        ],
+        [
+          "Who is “a coworker of mine”?",
+          "Someone I work with",
+          "Someone I live next to",
+          "Someone who teaches me"
+        ]
+      ],
+      [
+        "根据人物关系使用 yours、his、hers 或 theirs，不用宾格代词替代。",
+        [
+          "Is that man a relative of ___?（你的一位亲戚）",
+          "yours",
+          "you",
+          "your"
+        ],
+        [
+          "Ella said that a classmate of ___ lived here.",
+          "hers",
+          "her",
+          "she"
+        ],
+        [
+          "The couple invited two friends of ___.",
+          "theirs",
+          "their",
+          "them"
+        ]
+      ],
+      [
+        "of 后接具体人物时，可以用带所有格标记的人名或关系称呼，表示对方拥有或认识的若干对象之一。",
+        [
+          "Who is “a friend of my father’s”?",
+          "One of my father’s friends",
+          "My friend’s father",
+          "One of my children’s friends"
+        ],
+        [
+          "“An old neighbor of Lee's called.” Who knew the caller as a neighbor?",
+          "Lee",
+          "The person taking the message",
+          "Only the caller's parents"
+        ],
+        [
+          "Which phrase means “玛雅的一个学生”?",
+          "a student of Maya's",
+          "a teacher of Maya's",
+          "a classmate of Maya's"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "Kai and I have desks in the same office and work for the same company. Kai is my ___.",
+      "coworker",
+      "customer",
+      "landlord",
+      "两人在同一家公司工作，关系是同事。",
+      "A coworker is someone who works with you."
+    ]
+  }
+]
+

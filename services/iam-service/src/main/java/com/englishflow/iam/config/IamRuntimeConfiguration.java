@@ -7,6 +7,7 @@ import com.englishflow.iam.domain.AdultGateFactStore;
 import com.englishflow.iam.domain.AdultGateService;
 import com.englishflow.iam.domain.AuditFactPort;
 import com.englishflow.iam.domain.ConsentPolicyPort;
+import com.englishflow.iam.domain.LocalAcceptanceConsentPolicy;
 import com.englishflow.iam.domain.ConsentService;
 import com.englishflow.iam.domain.ConsentStore;
 import com.englishflow.iam.domain.DeviceRegistryPort;
@@ -82,7 +83,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -222,16 +223,20 @@ public class IamRuntimeConfiguration {
         };
     }
 
-    @Bean
+    @Bean(destroyMethod = "close")
     @ConditionalOnProperty(prefix = "iam.persistence", name = "enabled", havingValue = "true")
-    public DataSource iamDataSource(IamServiceProperties properties) {
+    public HikariDataSource iamDataSource(IamServiceProperties properties) {
         IamServiceProperties.PersistenceProperties persistence = properties.getPersistence();
         if (blank(persistence.getJdbcUrl()) || blank(persistence.getUsername()) || persistence.getPassword() == null) {
             throw new IllegalStateException("IAM JDBC is enabled but URL, username or password is missing");
         }
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setPoolName("iam-owner-jdbc");
+        dataSource.setMinimumIdle(1);
+        dataSource.setMaximumPoolSize(8);
+        dataSource.setConnectionTimeout(10_000L);
         dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        dataSource.setUrl(persistence.getJdbcUrl());
+        dataSource.setJdbcUrl(persistence.getJdbcUrl());
         dataSource.setUsername(persistence.getUsername());
         dataSource.setPassword(persistence.getPassword());
         return dataSource;
@@ -324,6 +329,10 @@ public class IamRuntimeConfiguration {
         boolean localOrTest = java.util.Arrays.stream(environment.getActiveProfiles())
                 .anyMatch(profile -> "local".equals(profile) || "test".equals(profile));
         String source = properties.getConsent().getPolicySource();
+        if ("auto".equals(source) && environment.matchesProfiles("local & local-real")
+                && environment.getProperty("iam.local-acceptance-documents", Boolean.class, false)) {
+            return new LocalAcceptanceConsentPolicy();
+        }
         if ("local-candidate".equals(source)) {
             // The startup guard rejects this outside local/test; the branch stays explicit so
             // tests and local onboarding can select the candidate documents directly.
@@ -437,6 +446,10 @@ public class IamRuntimeConfiguration {
 
     @Bean
     public PasswordResetDeliveryPort passwordResetDeliveryPort(Environment environment) {
+        if (environment.matchesProfiles("local & local-real & !prod & !production")
+                && environment.getProperty("iam.local.mailpit.enabled", Boolean.class, false)) {
+            return new com.englishflow.iam.adapter.mail.LocalMailpitDelivery();
+        }
         boolean localOrTest = java.util.Arrays.stream(environment.getActiveProfiles())
                 .anyMatch(profile -> "local".equals(profile) || "test".equals(profile));
         // Phase 1 IAM owns the challenge but not transport: local/test use the explicit

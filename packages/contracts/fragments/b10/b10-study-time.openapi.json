@@ -1,0 +1,319 @@
+{
+  "paths": {
+    "/api/v1/learning/stats/study-time": {
+      "get": {
+        "tags": [
+          "b10-learning"
+        ],
+        "operationId": "readPracticeStudyTime",
+        "summary": "Read verified study time in the Beijing calendar month containing date",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "authorization": "Signed-in eligible adult, learning.progress.read, owner scope only. Explicit local-real opt-in.",
+          "policy": "P1_SESSION_V1; accepted server instants only; Asia/Shanghai. No browser time, activity length, tenant or account id accepted."
+        },
+        "responses": {
+          "200": {
+            "description": "Owner-scoped timing result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PracticeStudyTimeMonth"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include",
+            "required": false,
+            "description": "Include owned, deduplicated practice counts and objective accuracy for the same Beijing month.",
+            "schema": {
+              "type": "string",
+              "enum": ["learning"]
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "b10-learning"
+        ],
+        "operationId": "recordPracticeActivity",
+        "summary": "Record a foreground, pause or interaction signal for an owned practice round",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "authorization": "Signed-in eligible adult, learning.progress.write, owner scope only. Explicit local-real opt-in.",
+          "policy": "P1_SESSION_V1; accepted server instants only; Asia/Shanghai. No browser time, activity length, tenant or account id accepted."
+        },
+        "responses": {
+          "200": {
+            "description": "Owner-scoped timing result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PracticeActivityReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          },
+          {
+            "in": "query",
+            "name": "recover",
+            "required": false,
+            "description": "Reconcile a lost response. An exact replay returns its original receipt. A previously unobserved signal closes the foreground gate and receives zero credit.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "practice-signal-per-owner",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same key, stream and sequence replay the original receipt.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeActivitySignal"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PracticeActivitySignal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "practiceRef",
+          "stream",
+          "sequence",
+          "kind"
+        ],
+        "properties": {
+          "practiceRef": {
+            "type": "string",
+            "pattern": "^fact_[a-f0-9]{32}$"
+          },
+          "stream": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INTERACTION",
+              "HEARTBEAT",
+              "BLUR",
+              "PAUSE",
+              "OFFLINE",
+              "STOP"
+            ]
+          }
+        }
+      },
+      "PracticeActivityReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policy",
+          "sequence",
+          "acceptedAt",
+          "creditedSeconds"
+        ],
+        "properties": {
+          "policy": {
+            "type": "string",
+            "enum": [
+              "P1_SESSION_V1"
+            ]
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creditedSeconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "PracticeStudyTimeMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policy",
+          "days",
+          "creditedSeconds"
+        ],
+        "properties": {
+          "learning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["availability","periodStart","periodEndExclusive","newItems","reviewItems","accuracy"],
+            "properties": {
+              "availability": {"type":"string","enum":["READY","PARTIAL","EMPTY","NEVER_STUDIED","GENERATING"]},
+              "periodStart": {"type":"string","format":"date"},
+              "periodEndExclusive": {"type":"string","format":"date"},
+              "newItems": {"type":"integer","minimum":0,"nullable":true},
+              "reviewItems": {"type":"integer","minimum":0,"nullable":true},
+              "accuracy": {"type":"integer","minimum":0,"maximum":100,"nullable":true}
+            }
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "P1_SESSION_V1"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 31,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "creditedSeconds"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "creditedSeconds": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "creditedSeconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

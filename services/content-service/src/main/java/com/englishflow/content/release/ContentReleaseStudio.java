@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -151,7 +152,15 @@ public class ContentReleaseStudio {
     public List<Map<String, Object>> catalogCards() {
         synchronized (guard) {
             return codes().stream().map(code -> byCatalog(code, "PUBLISHED"))
-                    .filter(java.util.Objects::nonNull).map(version -> card(version, null)).toList();
+                    .filter(java.util.Objects::nonNull)
+                    .filter(version -> !version.force && !version.copyrightExpired
+                            && version.copyrightVersion == version.number && !version.copyrightRef.isBlank())
+                    .map(version -> {
+                        Map<String,Object> row=card(version,null);
+                        row.keySet().retainAll(Set.of("contentCode","contentType","title","summary",
+                                "contentLocale","targetLevel","contentVersionId","availability"));
+                        return row;
+                    }).toList();
         }
     }
 

@@ -56,6 +56,7 @@ class AccountDeletionServiceTest {
                 "CREATE TABLE iam_refresh_token_history (session_id CHAR(36))",
                 "CREATE TABLE iam_device (principal_id CHAR(36))",
                 "CREATE TABLE iam_password_reset_challenge (principal_id CHAR(36))",
+                "CREATE TABLE iam_local_mailbox_confirmation (principal_id CHAR(36))",
                 "CREATE TABLE iam_principal_role (principal_id CHAR(36))",
                 "CREATE TABLE iam_account_legal_hold (hold_id VARCHAR(64) PRIMARY KEY, principal_id CHAR(36), released_at TIMESTAMP(6))",
                 "CREATE TABLE iam_reauthentication (reference_digest CHAR(64) PRIMARY KEY, principal_id CHAR(36), purpose VARCHAR(32), created_at TIMESTAMP(6), expires_at TIMESTAMP(6), consumed_at TIMESTAMP(6))",
@@ -73,6 +74,7 @@ class AccountDeletionServiceTest {
                 + " VALUES (?, 'leaver@example.com', 'hash', 'learner', 'learning.plan.read', 'ACTIVE', 0)", learner.toString());
         jdbc.update("INSERT INTO iam_principal (principal_id, status) VALUES (?, 'ACTIVE')", learner.toString());
         jdbc.update("INSERT INTO iam_device VALUES (?)", learner.toString());
+        jdbc.update("INSERT INTO iam_local_mailbox_confirmation VALUES (?)", learner.toString());
         sessions = new SessionService(sessionStore, audit, clock, properties);
         reauthentication = new ReauthenticationService(
                 new PasswordAccountService(accounts, encoder, audit, clock, properties), jdbc, clock);
@@ -156,6 +158,7 @@ class AccountDeletionServiceTest {
         assertEquals(List.of("learner-service", "learner-service"), calls.stream().filter("learner-service"::equals).toList());
         assertEquals(4, calls.size());
         assertEquals("deleted:" + id, column("identifier"));
+        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM iam_local_mailbox_confirmation",Integer.class));
         assertEquals("deleted", column("password_hash"));
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM iam_device", Integer.class));
         assertEquals(4, ((List<?>) deletions.receipts(id).orElseThrow().get("ownerReceipts")).size());

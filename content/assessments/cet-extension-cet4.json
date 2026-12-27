@@ -1,0 +1,381 @@
+{
+  "code": "cet-extension-cet4",
+  "exam": "CET4",
+  "level": "B2",
+  "title": "Sharing seeds, skills and public spaces",
+  "version": 1,
+  "provenance": {
+    "sourceCode": "LOCAL-EN-EDITORIAL-V1",
+    "licenseCode": "PENDING-REVIEW",
+    "status": "draft",
+    "allowsLearning": false,
+    "review": "PENDING",
+    "origin": "AI_ASSISTED_ORIGINAL",
+    "model": "GPT-6 (Codex)",
+    "prompt_version": "local-cet-extension-1.0.0",
+    "media": [],
+    "reviewer": null
+  },
+  "calibration": "PENDING",
+  "feedback": "SELF_CHECK_NO_SCORE",
+  "listening": [
+    {
+      "title": "An interview in the boat shed",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Producer: Have you found somewhere quiet for the interview with the boat builder?",
+        "Reporter: I thought we could use the room above the café. Then I listened to last year's programme. The best part was when she laid a plank across two benches and showed us how she could tell good wood by the sound it made.",
+        "Producer: So you're going back to the shed. Won't there be machines running?",
+        "Reporter: The neighbours start cutting timber at eight in the morning. She's agreed to meet me at seven, which gives us nearly an hour. I tried the microphone there yesterday. Even the softer knocks came through clearly.",
+        "Producer: Take the spare batteries from my desk. You brought back an empty packet last time."
+      ]
+    },
+    {
+      "title": "The ceramics display",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Welcome to the spring ceramics exhibition. Some of you have asked why the bowls on your right are sitting on a kitchen towel. Our guest artist sent us pictures from three different stages of her work. We had planned to show those pictures here, but the printer broke down on Thursday. We borrowed a few unfinished bowls from her studio instead. She's also given us a lump of the clay she starts with. It's wrapped in the damp towel to keep it soft.",
+        "You can pick up the clay and try shaping it at the table. Please leave the bowls on the towel. They look solid, but until they've been heated in a special oven, the slightest pressure can leave a permanent mark."
+      ]
+    },
+    {
+      "title": "A rehearsal for the campus debate",
+      "status": "UNMEASURED",
+      "audioAssetId": null,
+      "script": [
+        "Speaker: I've got my talk down to four minutes. I cut out the story about my first week at the college.",
+        "Coach: That's a shame. Your point about evening meals made sense to me when I heard that story. I could picture you arriving at the dining hall just as the lights went out.",
+        "Speaker: I still need the figures showing how many students finish work late.",
+        "Coach: Keep the figure for this term. Do we really need the numbers for all six previous terms? Put them on the sheet people can take away.",
+        "Speaker: That would give me thirty seconds. I'll see if I can tell the story in that time."
+      ]
+    }
+  ],
+  "article": {
+    "title": "What came back to the seed library?",
+    "blocks": [
+      "Of all the things people leave on a library desk, a paper bag of dry beans may be the easiest to overlook. I had nearly thrown one away when I noticed a line of neat writing on the back. The beans, it said, came from a plant grown in a cooking pot on a fifth-floor balcony. The writer had picked enough for three dinners and saved the rest for us. It was the first return to our new seed library.",
+      "The idea had come from a gardener who lived near the college. Shops sold seeds in packets large enough for a garden, he told us. Anyone with room for just two tomato plants had to buy enough for fifty. He offered to divide his spare seeds into small envelopes. We put them in a wooden box by the cookery books. Readers could take an envelope for free and, if they grew anything, bring back a few seeds from their own plants in autumn.",
+      "We expected the shelves to fill up again as the weather cooled. Instead, the beans from the balcony sat alone in the box for weeks. By November we had handed out almost two hundred envelopes and received just eleven in return. Our team began looking for easier vegetables to grow. Then a student arrived with a photo of a bowl of red peppers. 'We ate every one,' she said. 'It never occurred to me to save the seeds until I saw your sign this morning.'",
+      "I took a notebook to the college market and spent two afternoons talking to people who had used the service. One man had kept his best tomatoes for seed but had no idea how long the seeds needed to dry. A woman was waiting until she had a full shop-sized packet to bring back. Several visitors told me that they had passed on their extra plants to friends. None of those exchanges appeared in our figures.",
+      "The following spring we put two things in each envelope. One was a drawing that showed how to collect and dry the seeds of that particular plant. The other was a postcard with a picture of an empty plate. On the back we asked what had happened to the crop. We invited people to post the card even if nothing had grown. No name was required. We also put a box for the cards outside, so that anyone passing after work could drop one in.",
+      "By the end of the second season, the library had received thirty-four envelopes of seeds and seventy postcards. Some cards described a meal. Others carried a single sentence about a pot that had stayed empty. A local gardening group used those accounts to plan a session on starting plants indoors. We still had to buy more beans, though, and the cost took a third of our small budget.",
+      "At our next meeting, we agreed to keep two pages in the notebook. On the first we would record how many envelopes of each kind we could offer in the coming year. On the second we would collect stories and questions for the gardening group. I went back to the first page to add the cost of the beans. On the facing page I copied out the instructions for growing them in a cooking pot, sent in by our very first visitor."
+    ]
+  },
+  "groups": {
+    "listening.detail": [
+      [
+        "When will the reporter meet the boat builder?",
+        "At seven in the morning.",
+        "At eight in the morning.",
+        "Just after the café closes.",
+        "邻居八点才开始锯木。受访者约在七点见面，录音可用将近一小时。",
+        "Eight is the start of the cutting work. The interview begins an hour earlier.",
+        [
+          4
+        ]
+      ],
+      [
+        "What are visitors allowed to handle?",
+        "The piece of soft clay.",
+        "The unfinished bowls.",
+        "The artist's photographs.",
+        "讲解员邀请参观者动手给陶泥塑形，并要求他们把碗留在原处。",
+        "Visitors may shape the clay. The bowls must stay on the towel, and the photographs could not be printed.",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "How much speaking time does the student expect to free up?",
+        "Half a minute.",
+        "Four minutes.",
+        "Six minutes.",
+        "四分钟是压缩后的整段发言时长，最后一轮对话明确腾出的时间为三十秒。",
+        "The speaker calculates a saving of thirty seconds by moving figures to a handout.",
+        [
+          1,
+          5
+        ]
+      ]
+    ],
+    "listening.purpose": [
+      [
+        "Why is the reporter willing to record at the shed?",
+        "A demonstration there will give listeners something they can hear for themselves.",
+        "The café's upstairs room has already been booked.",
+        "The boat builder cannot travel before the machines start.",
+        "记者回忆上一期敲木板辨别木材的精彩片段，还测试过麦克风能否录下轻敲声。",
+        "The reporter wants to capture the sound that reveals the quality of the wood.",
+        [
+          2,
+          4
+        ]
+      ],
+      [
+        "What explains the decision to show unfinished bowls?",
+        "They let visitors see stages of the work when the planned pictures could not be printed.",
+        "They can be sold to cover the cost of repairing the printer.",
+        "They are strong enough to be passed around the audience.",
+        "打印机坏了，主办方借来不同制作阶段的实物代替照片。碗本身仍容易留下压痕。",
+        "The bowls replace photographs that were meant to illustrate the making process.",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "Why does the coach suggest moving some figures to a handout?",
+        "To make room for a personal example while keeping the historical evidence available.",
+        "To remove the argument about students who work late.",
+        "To let the student speak for longer than four minutes.",
+        "教练想恢复具体的经历，同时让听众仍可查阅过去六学期的数据。",
+        "The suggestion preserves the figures on paper and frees time for the dining hall story.",
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ]
+    ],
+    "grammar.modal-perfect": [
+      [
+        "The only key was in my pocket all afternoon. Nobody ___ the locked cabinet with that key during that time.",
+        "could have opened",
+        "will open",
+        "has been opening",
+        "情态动词后用 have 加过去分词表示对过去可能性的判断。",
+        "Could have opened places the possibility in the completed afternoon."
+      ],
+      [
+        "You bought a second copy, but you ___ for one because the original was already in the collection tray.",
+        "need not have paid",
+        "need not had paid",
+        "need not have paying",
+        "need not have paid 表示实际付过钱，但原本没有必要。",
+        "After need not have, the verb takes its past participle, paid."
+      ],
+      [
+        "I can see fresh footprints inside the empty hall. Someone ___ through here since the floor was washed.",
+        "must have walked",
+        "will walk",
+        "would be walking",
+        "根据现有脚印推断过去有人走过，用 must have walked。",
+        "The footprints support a deduction about an earlier action. Someone is the person who walked."
+      ]
+    ],
+    "grammar.relative-preposition": [
+      [
+        "The committee selected a workshop in ___ students could practise using the new equipment.",
+        "which",
+        "where",
+        "that",
+        "介词 in 已经给出，指代地点名词时可接 which。",
+        "In which introduces a clause describing what students could do in the workshop."
+      ],
+      [
+        "I recognised the woman to ___ the station manager had handed the missing bag.",
+        "whom",
+        "whose",
+        "which",
+        "to 后指人且作介词宾语，正式语体用 whom。",
+        "The manager handed the bag to the woman. Whom is the object of to."
+      ],
+      [
+        "The tools, most of ___ were donated by graduates, are kept in a locked room.",
+        "which",
+        "them",
+        "that",
+        "非限制性定语从句中，most of 后用 which 回指 tools。",
+        "Most of which links the information about the tools to the main clause. Them would leave two clauses joined only by a comma."
+      ]
+    ],
+    "correction.agreement": [
+      [
+        "Edit only the bracketed verb in this notice. The price of the two evening classes [include] all materials.",
+        "includes",
+        "including",
+        "have included",
+        "主语中心词是单数 price，of 介词短语中的 classes 不决定谓语的数。",
+        "Price is the singular head of the subject. It takes includes."
+      ],
+      [
+        "Repair the bracketed part. One of the spare batteries [are missing] from the kit.",
+        "is missing",
+        "have gone missing",
+        "being missing",
+        "one of 后接复数名词，但整个主语的中心词仍是 one。",
+        "One battery is missing. The plural noun inside the of phrase does not control the verb."
+      ],
+      [
+        "Which revision fixes the agreement error? The photographs on the back wall [shows] the station before the fire.",
+        "show",
+        "has shown",
+        "showing",
+        "主语 photographs 是复数。wall 紧靠谓语，却属于地点状语。",
+        "The photographs do the showing. The singular wall is part of a modifying phrase."
+      ]
+    ],
+    "vocabulary.context": [
+      [
+        "Because no replacement parts had arrived, the engineer had to postpone the repair. What happened to the job?",
+        "It was moved to a later date.",
+        "It was finished ahead of schedule.",
+        "It was cancelled for good.",
+        "postpone 表示推迟。等待零件并不能说明永久取消。",
+        "A postponed job is delayed. The engineer can still do it when the parts arrive."
+      ],
+      [
+        "The school has set aside a room for the rehearsal. Which meaning of set aside fits here?",
+        "Kept it available for a particular use.",
+        "Removed it from the building plan.",
+        "Made it available for every activity at once.",
+        "房间是为排练预留的，因此 set aside 在这里表示留作专用。",
+        "The rehearsal has a room reserved for it."
+      ],
+      [
+        "A map of the route is available on request. How can a visitor get one?",
+        "Ask for it.",
+        "Wait for every visitor to receive one automatically.",
+        "Pay an entrance fee in advance.",
+        "on request 表示经提出要求即可提供，句中没有说明收费。",
+        "The notice tells a visitor to ask for the map. It gives no price or automatic distribution rule."
+      ]
+    ],
+    "reading.detail": [
+      [
+        "What problem did the gardener identify with the seed packets sold in shops?",
+        "They contained far more seeds than some people could use.",
+        "They could only be bought by college students.",
+        "They gave no instructions for growing tomatoes.",
+        "第二段将只能种两株番茄的空间与足够种五十株的包装作对照。",
+        "A small growing space made the large retail packets impractical.",
+        [
+          2
+        ]
+      ],
+      [
+        "What did the drawing in the new envelopes explain?",
+        "How to prepare seeds from that crop for future use.",
+        "How to find the library after it closed.",
+        "How to fit several pots onto a balcony.",
+        "第五段说明插图针对特定植物，展示收种和晾干的方法。",
+        "The drawing showed how to collect and dry the seeds of that plant.",
+        [
+          5
+        ]
+      ],
+      [
+        "What did the gardening group decide to teach?",
+        "How to begin growing plants indoors.",
+        "How to calculate the price of a meal.",
+        "How to print the seed envelopes.",
+        "第六段说园艺小组根据反馈，计划开设室内育苗课程。",
+        "The accounts led to a session on starting plants indoors.",
+        [
+          6
+        ]
+      ]
+    ],
+    "reading.inference": [
+      [
+        "What does the student with the photograph of peppers reveal about the first season?",
+        "A successful crop could leave no trace in the return box.",
+        "The library had distributed the wrong kind of pepper seed.",
+        "The student had taken more envelopes than permitted.",
+        "辣椒长出来并被吃完了，却没有种子归还。归还箱无法记录这次收获。",
+        "The student had harvested peppers and eaten them all. The library received no seeds from that success.",
+        [
+          3
+        ]
+      ],
+      [
+        "What was probably preventing the woman at the market from returning seeds?",
+        "She believed that a small quantity would be insufficient.",
+        "She was unable to identify the plants.",
+        "She thought the library accepted only unopened envelopes.",
+        "她等到凑足商店包装的分量才愿意带来，说明她误以为少量不够。",
+        "Waiting for a shop-sized amount suggests uncertainty about how much the library expected.",
+        [
+          4
+        ]
+      ],
+      [
+        "Why might a postcard about an empty pot be valuable?",
+        "It could point to a difficulty that a future class could address.",
+        "It counted as an envelope of seed for the next season.",
+        "It established the exact reason a plant failed to grow.",
+        "空盆反馈能提示学习需求，但不足以确定种子未发芽的确切原因。",
+        "Reports of failure could guide teaching even when they did not identify a precise cause.",
+        [
+          5,
+          6
+        ]
+      ]
+    ],
+    "reading.evidence": [
+      [
+        "What does the figure of eleven returns tell us with confidence?",
+        "How many seed envelopes the library received by November.",
+        "How many readers had managed to grow vegetables.",
+        "How many readers had shared plants with friends.",
+        "十一是实际归还的信封数。照片和转赠的例子说明它无法代表成功种植人数。",
+        "The count measures envelopes, while some crops were eaten or passed on in other forms.",
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        "Why would it be difficult to tell how much the drawings alone contributed to the increase in returns?",
+        "Several changes were introduced in the same season.",
+        "The drawings gave identical instructions for every plant.",
+        "The library stopped counting seed envelopes in the second year.",
+        "新插图、反馈卡和室外投放箱同时出现，很难单独判断插图的作用。",
+        "The drawings went out with postcards and the library also changed how feedback could be returned.",
+        [
+          5,
+          6
+        ]
+      ],
+      [
+        "What distinction does the final notebook arrangement preserve?",
+        "The supplies available for distribution and what gardeners learnt from using them.",
+        "The work of paid staff and that of student volunteers.",
+        "The vegetables grown indoors and those grown in gardens.",
+        "末段两页分别记录下一年可供分发的种子和可用于教学的经验。",
+        "The first bag brought back both beans and a story. The final two pages preserve both kinds of information.",
+        [
+          1,
+          7
+        ]
+      ]
+    ]
+  },
+  "translation": {
+    "prompt": "校园里有一家由学生经营的旧物商店。每年毕业季，离校的学生可以把不再需要的台灯和书架送到这里。志愿者检查物品，在标签上写明需要修理的地方。新生既能省下一笔钱，也能从标签上了解旧物的实际状况。",
+    "references": [
+      "Students run a second-hand shop on campus. At graduation time each year, those leaving the university can bring in desk lamps and bookshelves they no longer need. Volunteers check the items and note on the labels which parts need repair. New students can save money and find out what condition the goods are in by reading the labels.",
+      "There is a student-run second-hand store on campus. Each year, graduating students can donate unwanted lamps and bookcases. After inspecting each item, volunteers attach a label describing any repairs it needs. The labels help first-year students judge the condition of the goods, while buying second-hand keeps their costs down."
+    ],
+    "check": [
+      "交代物品由谁捐出、谁检查及何时捐出。",
+      "用 need repair 或同义表达准确说明标签用途。",
+      "核对新生能省钱及能了解物品状况两层意思。"
+    ]
+  },
+  "writing": {
+    "prompt": "A student association can offer one practical class in the first week of term. Write a recommendation of 120–180 words. Choose a skill, explain why new students need it and describe an activity that would let them practise it.",
+    "reference": "I would use the first week to show new students how to read a rental agreement. A room that looks affordable in an online advertisement may cost much more once heating and internet access are added. Many of us discovered this only when our first bills arrived.\n\nFor the class, I would give each pair of students two short sample agreements and a fixed monthly budget. One room would have a lower rent but several extra charges. The other would include most bills. Each pair would work out the likely monthly cost and write down one question to ask before signing.\n\nWe could finish by comparing the questions. If two groups reached different totals, the class could look for the words that led them to different answers. Students would leave with a useful list of points to check when they visit a real room.",
+    "check": [
+      "提出具体技能并用新生熟悉的情境说明需求。",
+      "说明同伴做什么、用何材料、如何核验结果。",
+      "检查条件句、连贯性与篇幅，参考范文不限制立场。"
+    ]
+  }
+}

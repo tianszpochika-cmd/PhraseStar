@@ -207,6 +207,20 @@ class ContentReleaseStudioTest {
     }
 
     @Test
+    void catalogCardsFollowTheRightsOfTheCurrentVersionAndStayWithinThePublicSchema() {
+        String code="it6-card-rights";
+        prepare(code);
+        publish(code,editor(),"card-publish");
+        studio.handle(editor(),"RELEASE_SYNC",code,Map.of("idempotencyKey","card-sync"));
+        assertEquals(java.util.Set.of("contentCode","contentType","title","summary","contentLocale",
+                "targetLevel","contentVersionId","availability"),studio.catalogCards().getFirst().keySet());
+        studio.handle(editor(),"RELEASE_BIND_RIGHTS",code,Map.of("copyrightRef","test-expired",
+                "versionNumber",1,"expired",true,"idempotencyKey","card-revoke"));
+        assertTrue(studio.catalogCards().isEmpty());
+        assertThrows(ContentOperationException.class,()->studio.readFor("reader",code,null));
+    }
+
+    @Test
     void retiringAnUpdatedCatalogDoesNotResurrectV1OrGrantPinsToStrangers() {
         String code = "it6-two";
         prepare(code);

@@ -1,0 +1,360 @@
+[
+  {
+    "number": 25,
+    "title": "A Window on the Night Bus",
+    "goal": "根据两位乘客的对话理解委婉请求，分清谁希望对方做什么。",
+    "blocks": [
+      [
+        "I was on the night bus to Denver. A man across the aisle was reading a newspaper. The light above his seat was pointing straight at my face.",
+        "我正坐夜班车去丹佛。过道对面的一名男子在读报，他座位上方的灯正对着我的脸。"
+      ],
+      [
+        "“Would you mind moving the light a little?” I asked. “Not at all,” he said. He turned it toward the window, but now he couldn't see his paper.",
+        "“您介意把灯转一点吗？”我问。“当然不介意。”他说。他把灯转向窗户，可这下他看不清报纸了。"
+      ],
+      [
+        "I offered him my small book light. He put it on the edge of his newspaper. I fell asleep, and he kept reading until our next stop.",
+        "我把自己的小阅读灯借给他。他把灯夹在报纸边上。我睡着了，他一直读到下一站。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was pointing at the writer's face?",
+        "The light above a passenger's seat",
+        "A light from the street",
+        "The driver's mirror",
+        "第一段说明问题来自过道对面乘客座位上方的灯。"
+      ],
+      [
+        "What happened when the man turned the light?",
+        "He could no longer see his newspaper clearly.",
+        "The writer asked him to change seats.",
+        "The window opened.",
+        "第二段指出灯转向窗户之后，男子自己看不清报纸了。"
+      ],
+      [
+        "How did the writer help the other passenger?",
+        "By lending him a small light",
+        "By reading the news to him",
+        "By closing the window",
+        "最后一段说作者借给他一盏小阅读灯。"
+      ]
+    ],
+    "grammar": [
+      "用 Would you mind doing 礼貌请求对方行动",
+      "Would you mind 后接动词的 -ing 形式，可以礼貌地请求对方做某事。问的是对方是否介意，所以 Not at all 表示不介意。",
+      "不要在 mind 后直接接 to 加动词。理解回答时看清肯定或否定的是“介意”这件事。",
+      [
+        "请对方帮忙时，mind 后面用动词的 -ing 形式。",
+        [
+          "Would you mind ___ the door for a moment?",
+          "holding",
+          "to hold",
+          "hold"
+        ],
+        [
+          "Which question politely asks someone to move a bag?",
+          "Would you mind moving your bag?",
+          "Would you mind to move your bag?",
+          "Would you mind move your bag?"
+        ],
+        [
+          "Would you mind ___ your name again? I missed it.",
+          "saying",
+          "said",
+          "to say"
+        ]
+      ],
+      [
+        "用 Would you mind not doing 请求对方不要做某事，not 放在 -ing 形式前。",
+        [
+          "“请不要在这里拍照。” Would you mind ___ pictures here?",
+          "not taking",
+          "not to take",
+          "taking not"
+        ],
+        [
+          "“Would you mind not using your phone here?” What is the request?",
+          "Stop using the phone here.",
+          "Make a call here.",
+          "Show someone a phone."
+        ],
+        [
+          "Which request asks a guest to leave the box closed?",
+          "Would you mind not opening the box?",
+          "Would you mind opening the box?",
+          "Would you like a larger box?"
+        ]
+      ],
+      [
+        "Not at all 或 No, of course not 表示不介意。遇到拒绝时，后面的解释也能帮助判断。",
+        [
+          "“Would you mind closing the window?” “Not at all.” What will the listener probably do?",
+          "Close the window",
+          "Ask for a fan",
+          "Open the window wider"
+        ],
+        [
+          "Which reply accepts a request to switch seats?",
+          "No, of course not. You can sit here.",
+          "Sorry, I need this seat.",
+          "I'd rather stay here."
+        ],
+        [
+          "“Would you mind waiting?” “I'm sorry, I have to leave now.” Will the speaker wait?",
+          "No, the speaker has to go.",
+          "Yes, until tomorrow.",
+          "Yes, for a few minutes."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "A caller wants you to spell a name. “Would you mind ___ that for me?”",
+      "spelling",
+      "spell",
+      "to spell",
+      "在 Would you mind 后使用动词的 -ing 形式，选 spelling。",
+      "Use the -ing form after would you mind when asking for a favor."
+    ]
+  },
+  {
+    "number": 26,
+    "title": "The Plant on the Blue Cart",
+    "goal": "读清搬家指令，区分让别人做某事和要求别人不做某事。",
+    "blocks": [
+      [
+        "On moving day, I asked two friends to help with my boxes. I put a red sticker on each box for the kitchen and a yellow one on each box for the bedroom.",
+        "搬家那天，我请两位朋友帮我搬箱子。去厨房的箱子都贴了红贴纸，去卧室的都贴了黄贴纸。"
+      ],
+      [
+        "There was also a tall plant on a blue cart. I told my friends not to put it in the truck. The new owner of the apartment wanted to keep it.",
+        "蓝色小推车上还有一株高大的植物。我告诉朋友别把它搬上卡车，因为公寓的新主人想留下它。"
+      ],
+      [
+        "Just before we left, I heard a knock. The new owner asked us to leave the cart as well. She wanted to move the plant closer to the window.",
+        "就在我们要走时，我听到有人敲门。新主人请我们也把小推车留下。她想把植物移到更靠近窗户的位置。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which boxes had yellow stickers?",
+        "The boxes for the bedroom",
+        "The boxes for the kitchen",
+        "The boxes for the new owner",
+        "第一段说卧室用黄贴纸，厨房用红贴纸。"
+      ],
+      [
+        "Why was the plant staying behind?",
+        "The new owner wanted it.",
+        "It was too tall for the truck.",
+        "The friends had forgotten it.",
+        "第二段说明植物留下是新主人的意思。"
+      ],
+      [
+        "What else did the new owner ask for?",
+        "The cart",
+        "The truck",
+        "The window stickers",
+        "第三段的 as well 表明新主人还想留下小推车。"
+      ]
+    ],
+    "grammar": [
+      "用 ask 或 tell 加人和不定式转达要求",
+      "ask someone to do 表示请某人做事，tell someone to do 表示交代某人做事。要求对方不做某事时，常把 not 放在 to 前。",
+      "转述“别进去”可以说 She told me not to go in。to 后用动词原形，me 说明谁需要遵守这项要求。",
+      [
+        "在 ask 或 tell 后面用宾格说明接受请求的人，再接 to 加动词原形。",
+        [
+          "The host asked ___ to bring a chair.（我们）",
+          "us",
+          "we",
+          "ours"
+        ],
+        [
+          "I told Ben ___ the side entrance.",
+          "to use",
+          "using",
+          "uses"
+        ],
+        [
+          "“Please wait here,” Jo said to me. Which sentence reports the request?",
+          "Jo asked me to wait there.",
+          "I asked Jo to wait there.",
+          "Jo asked me where I had waited."
+        ]
+      ],
+      [
+        "转述禁止做某事的指令，常用 tell 加人再接 not to do。",
+        [
+          "“Don't touch the paint.” The worker told me ___ it.",
+          "not to touch",
+          "to touch",
+          "not touching"
+        ],
+        [
+          "The nurse asked us not to talk. What did she want?",
+          "For us to stay quiet",
+          "For us to speak louder",
+          "For us to call someone"
+        ],
+        [
+          "Which sentence asks a driver to leave the gate clear?",
+          "I asked him not to park by the gate.",
+          "I asked him to park by the gate.",
+          "I told him where the gate was."
+        ]
+      ],
+      [
+        "看清是谁提出请求，谁执行动作。ask 或 tell 后面的人通常是不定式动作的执行者。",
+        [
+          "“Rae told Kim to pick up the order.” Who should collect it?",
+          "Kim",
+          "Rae",
+          "The store owner"
+        ],
+        [
+          "A guest said to the driver, “Please stop at the bank.” What happened?",
+          "The guest asked the driver to stop.",
+          "The driver asked the guest to stop.",
+          "The guest told the driver not to stop."
+        ],
+        [
+          "“Mom asked me not to wake Dad.” Who should keep sleeping?",
+          "Dad",
+          "Mom",
+          "The speaker"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "The hotel sent this message, “Please ask the driver not to wait outside the main door. Meet at the east gate.” Where should the driver meet you?",
+      "At the east gate",
+      "At the main door",
+      "At the front desk",
+      "消息要求司机不要在正门外等，约定的地点是东门。",
+      "The message gives the east gate as the meeting place."
+    ]
+  },
+  {
+    "number": 27,
+    "title": "Breakfast Before the First Train",
+    "goal": "从一名早班员工的日记中找出改变习惯的原因和结果。",
+    "blocks": [
+      [
+        "I start work at a hotel at seven. Catching the first train is easy, but finding breakfast near the station is not. Most stores there open after eight.",
+        "我早上七点开始在酒店上班。赶上第一班火车很容易，在车站附近找早餐却不容易。那里大多数商店八点以后才开门。"
+      ],
+      [
+        "My coworker showed me a simple idea. At night I put fruit and yogurt in a jar. Making breakfast this way takes less than five minutes.",
+        "同事教了我一个简单的办法。晚上我把水果和酸奶放进罐子里。这样准备早餐不到五分钟。"
+      ],
+      [
+        "Taking my own food to work saves money, too. Last month I used the money I saved to buy a small red bag for my breakfast jar.",
+        "自己带吃的上班还能省钱。上个月，我用省下来的钱买了一个红色小包来装早餐罐。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why is it hard to buy breakfast at the station before work?",
+        "Most stores open too late.",
+        "The train never stops there.",
+        "The hotel starts serving food at eight.",
+        "作者七点上班，车站附近大多数商店八点后才营业。"
+      ],
+      [
+        "What does the writer prepare at night?",
+        "Fruit and yogurt in a jar",
+        "A hot meal for the train",
+        "A bag of bread from the store",
+        "第二段说作者晚上就把水果和酸奶装进罐子。"
+      ],
+      [
+        "What did the writer buy with the savings?",
+        "A small bag",
+        "A larger jar",
+        "A monthly train pass",
+        "最后一段说作者用省下的钱买了一个装早餐罐的红色小包。"
+      ]
+    ],
+    "grammar": [
+      "用一个动名词短语作句子主语",
+      "把一件事当作话题时，可以用动词的 -ing 形式和它带的成分作主语。一个这样的活动通常搭配单数谓语。",
+      "判断单复数时找出整个主语。Reading books is fun 中，主语是读书这件事，不是紧挨动词的 books。",
+      [
+        "活动作主语时，可以把动作变成 -ing 形式，放到句首。",
+        [
+          "___ new people is part of my job.",
+          "Meeting",
+          "Meet",
+          "Met"
+        ],
+        [
+          "Which words name the activity in “Cooking at home costs less”?",
+          "Cooking at home",
+          "Costs less",
+          "At home costs"
+        ],
+        [
+          "___ across town by bike takes half an hour.",
+          "Traveling",
+          "Travels",
+          "Traveled"
+        ]
+      ],
+      [
+        "活动里即使有复数名词，整个动名词短语仍表示一件事，谓语采用单数。",
+        [
+          "Taking photos of birds ___ patience.",
+          "takes",
+          "take",
+          "taking"
+        ],
+        [
+          "Reading these instructions ___ the first step.",
+          "is",
+          "are",
+          "were"
+        ],
+        [
+          "Which sentence treats the whole activity as one thing?",
+          "Washing dishes takes time.",
+          "Washing dishes take time.",
+          "The dishes are clean."
+        ]
+      ],
+      [
+        "分清作主语的活动与正在做事的人。前者常用一个 -ing 短语，后者可用人称代词加 be 和动词的 -ing 形式。",
+        [
+          "“Walking to work saves money.” What saves money?",
+          "The activity of walking to work",
+          "The cost of a ticket",
+          "The office building"
+        ],
+        [
+          "Which sentence describes an activity in general, rather than an action happening now?",
+          "Swimming in the sea is fun.",
+          "I am swimming in the sea now.",
+          "Rosa is swimming beside me."
+        ],
+        [
+          "“Keeping old letters helps me remember my friends.” What is the complete subject?",
+          "Keeping old letters",
+          "Old letters",
+          "My friends"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A guest says, “My room rate includes breakfast.” What is already part of the price?",
+      "The morning meal",
+      "The evening meal",
+      "An afternoon snack",
+      "breakfast 是早餐，所以房费已含早上的那顿饭。",
+      "Breakfast is the meal served in the morning."
+    ]
+  }
+]
+

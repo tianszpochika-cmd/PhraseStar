@@ -9,7 +9,7 @@ import {
 import { useEditorGuard } from "../platform/editor-guard";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   listItems,
@@ -22,13 +22,24 @@ import {
   type ContentItemRow,
   type ItemKind,
 } from "../api/content-items";
-import { LEXEME_PACK } from "../api/lexeme";
+import { LEXEME_PACK as DEFAULT_PACK } from "../api/lexeme";
+import { localDraftPack } from "../platform/local-draft-pack";
+import { parseItemBatch, batchFileLimit, canApplyItems } from "../platform/item-import";
 import { useAdminStore } from "../stores/admin";
 import SchedulePanel from "../components/SchedulePanel.vue";
 
 type ViewState = "loading" | "ready" | "empty" | "permission" | "error";
 
 const session = useAdminStore();
+const selectedPack = localDraftPack("items");
+const LEXEME_PACK = selectedPack ?? DEFAULT_PACK;
+const localWorkbook = import.meta.env.DEV && import.meta.env.VITE_LOCAL_OUTLINE === "1"
+  && typeof window !== "undefined" && window.location.origin === "http://127.0.0.1:18181";
+const LocalCourseItemExport = import.meta.env.DEV && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalCourseItemExport.vue")) : null;
+const PlacementBank = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PLACEMENT === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/PlacementBank.vue")) : null;
 const rows = ref<ContentItemRow[]>([]);
 const state = ref<ViewState>("loading");
 const lastError = ref<string | null>(null);
@@ -62,6 +73,9 @@ const batchResult = ref<Record<string, unknown> | null>(null);
 /** Precheck receipt; apply is only offered after a precheck of exactly these entries. */
 const batchCheck = ref<Record<string, unknown> | null>(null);
 const batchCheckedText = ref("");
+const batchFileError = ref("");
+const batchFile = ref<HTMLInputElement | null>(null);
+const batchFileRows = ref(0);
 const batchRows = computed(() => {
   const source = batchResult.value ?? batchCheck.value;
   const rows = source && Array.isArray(source.items) ? (source.items as Record<string, unknown>[]) : [];
@@ -69,9 +83,7 @@ const batchRows = computed(() => {
 });
 const canApplyBatch = computed(
   () =>
-    !!batchCheck.value &&
-    batchCheckedText.value === batchText.value &&
-    Number(batchCheck.value.ready ?? 0) > 0,
+    !batchBusy.value && canApplyItems(batchCheck.value, batchCheckedText.value, batchText.value),
 );
 function batchStatusLabel(status: unknown): string {
   return (
@@ -113,6 +125,7 @@ async function load(reset = true): Promise<void> {
   lastError.value = null;
   try {
     const page = await listItems({
+      packCode: selectedPack,
       kind: kind.value || undefined,
       q: q.value,
       availability: availability.value || undefined,
@@ -340,67 +353,52 @@ function batchTemplate(): string {
     .join("\n");
 }
 
-function parseBatch(): BatchEntry[] {
-  const raw = batchText.value.trim();
-  if (!raw) throw new Error("请粘贴批量内容。");
-  const lines = raw
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  return lines.map((line, index) => {
-    let entry: unknown;
-    try {
-      entry = JSON.parse(line) as unknown;
-    } catch {
-      throw new Error(`第 ${index + 1} 行不是合法 JSON。`);
+async function readBatchFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || batchBusy.value || !canWrite.value) return;
+  batchBusy.value = true;
+  batchCheck.value = batchResult.value = null;
+  batchFileError.value = "";
+  batchFileRows.value = 0;
+  const authGeneration = session.authGeneration;
+  try {
+    const workbook = localWorkbook && /\.xlsx$/i.test(file.name);
+    if (!file.size || file.size > batchFileLimit || (!workbook && !/\.(csv|json|jsonl)$/i.test(file.name)))
+      throw new Error(ui(workbook ? "itemImport.workbookSize" : "itemImport.size"));
+    let data: ArrayBuffer;
+    if (workbook) {
+      const response = await fetch("/__local_item_workbook", {
+        method: "POST", body: file, credentials: "omit", redirect: "error", mode: "same-origin",
+        headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
+        signal: AbortSignal.timeout(20000),
+      }).catch(() => null);
+      if (!response?.ok || !response.headers.get("content-type")?.startsWith("application/x-ndjson"))
+        throw new Error(ui(response?.status === 422 ? "itemImport.workbookInvalid" : "itemImport.workbookUnavailable"));
+      data = await response.arrayBuffer();
+    } else {
+      data = await file.arrayBuffer();
     }
-    if (typeof entry !== "object" || entry === null || Array.isArray(entry))
-      throw new Error(`第 ${index + 1} 行必须是对象。`);
-    const row = entry as Record<string, unknown>;
-    const kind =
-      typeof row.kind === "string" ? row.kind.trim().toUpperCase() : "";
-    if (
-      ![
-        "QUESTION",
-        "EXAMPLE",
-        "GRAMMAR_POINT",
-        "PASSAGE",
-        "EXERCISE",
-        "DICTATION",
-        "SHADOWING",
-      ].includes(kind)
-    ) {
-      throw new Error(`第 ${index + 1} 行 kind 非法。`);
-    }
-    if (
-      !row.fields ||
-      typeof row.fields !== "object" ||
-      Array.isArray(row.fields)
-    )
-      throw new Error(`第 ${index + 1} 行 fields 必须是对象。`);
-    if (typeof row.stem !== "string" || !row.stem.trim())
-      throw new Error(`第 ${index + 1} 行缺少题干。`);
-    return {
-      contentCode: LEXEME_PACK,
-      item: {
-        kind,
-        stem: typeof row.stem === "string" ? row.stem : "",
-        fields: (row.fields ?? {}) as Record<string, unknown>,
-      },
-    };
-  });
+    const source = new TextDecoder("utf-8", { fatal: true }).decode(data);
+    const fileEntries = parseItemBatch(source, LEXEME_PACK, ui);
+    if (!canWrite.value || authGeneration !== session.authGeneration) return;
+    batchText.value = source;
+    batchFileRows.value = fileEntries.length;
+  } catch (error) {
+    batchFileError.value = error instanceof TypeError ? ui("itemImport.size") :
+      error instanceof Error ? error.message : ui("itemImport.row", {row: 1});
+  } finally {
+    batchBusy.value = false;
+  }
 }
 
 function readBatchEntries(): BatchEntry[] | null {
   let entries: BatchEntry[];
   try {
-    entries = parseBatch();
+    entries = parseItemBatch(batchText.value, LEXEME_PACK, ui);
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "批量解析失败。");
-    return null;
-  }
-  if (!entries.length || entries.length > 100) {
-    ElMessage.error("每次 1-100 行。");
     return null;
   }
   return entries;
@@ -414,8 +412,9 @@ async function checkBatch(): Promise<void> {
   if (!entries) return;
   batchBusy.value = true;
   try {
+    const submitted = batchText.value;
     batchCheck.value = await importBatch(entries, { dryRun: true });
-    batchCheckedText.value = batchText.value;
+    batchCheckedText.value = submitted;
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : "预检失败。");
   } finally {
@@ -447,11 +446,18 @@ onMounted(() => {
 <template>
   <div class="view-stack">
     <div class="questions-page">
+    <el-tag v-if="selectedPack && canRead" type="info" data-draft-pack>{{ selectedPack }}</el-tag>
     <AdminPageIntro
-      ><el-space>
+      ><el-space wrap>
+        <PlacementBank v-if="PlacementBank && session.isAuthenticated && canRead && (canWrite || canPublish || session.can('content:review:final'))"
+          :key="session.authGeneration" :edit="canWrite" :publish="canPublish"
+          :review="(canWrite && canPublish) || session.can('content:review:final')" />
         <el-button @click="batchVisible = true" :disabled="!canWrite"
           >批量导入</el-button
         >
+        <LocalCourseItemExport
+          v-if="LocalCourseItemExport && session.isAuthenticated && canRead && canWrite && state === 'ready'"
+          :key="session.authGeneration" :rows="rows" :pack="LEXEME_PACK" />
         <el-button type="primary" :disabled="!canWrite" @click="openCreate()"
           >新建条目</el-button
         >
@@ -742,21 +748,33 @@ onMounted(() => {
 
     <el-dialog
       v-model="batchVisible"
-      title="批量导入（JSONL，每行一个条目）"
-      width="680px"
+      :title="ui('itemImport.title')"
+      top="5vh"
+      width="min(680px, 94vw)"
     >
       <el-alert
-        title="每行一条 JSON，最多 100 条。先预检，确认错误清单后再导入；同一批次重复提交不会产生重复内容，已存在的相同条目会被跳过。"
+        :title="ui(localWorkbook ? 'itemImport.workbookHint' : 'itemImport.hint')"
         type="info"
         :closable="false"
         show-icon
       />
+      <el-space wrap class="batch-file">
+        <el-button :disabled="batchBusy" @click="batchFile?.click()">{{ ui("itemImport.file") }}</el-button>
+        <input type="file" hidden ref="batchFile" data-batch-file :accept="localWorkbook ? '.csv,.json,.jsonl,.xlsx' : '.csv,.json,.jsonl'"
+          :disabled="batchBusy" @change="readBatchFile" />
+        <span role="status" v-if="batchFileRows">{{ ui("itemImport.fileRead", { count: batchFileRows }) }}</span>
+      </el-space>
+      <el-alert v-if="batchFileError" data-batch-error :title="batchFileError" type="error" show-icon
+        @close="batchFileError = ''" />
       <el-button
+        :disabled="batchBusy"
         class="batch-example-button"
-        @click="batchText = batchTemplate()"
+        @click="batchText = batchTemplate(); batchFileRows = 0; batchFileError = ''"
         >填入格式示例</el-button
       ><el-input
         v-model="batchText"
+        @input="batchFileRows = 0; batchFileError = ''"
+        :disabled="batchBusy"
         type="textarea"
         :rows="10"
         :placeholder="batchTemplate()"
@@ -797,3 +815,9 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.batch-file { display: flex; margin-block: var(--el-dialog-padding-primary); }
+.questions-page :deep(.view-intro__actions) { min-width:0; max-width:100%; flex-shrink:1; }
+.questions-page :deep(.view-intro__actions .el-space) { max-width:100%; flex-wrap:wrap; }
+</style>

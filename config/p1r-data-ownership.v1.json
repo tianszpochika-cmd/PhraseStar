@@ -770,7 +770,7 @@
       {
         "service": "iam-service",
         "path": "services/iam-service/src/main/resources/db/migration",
-        "fileCount": 19
+        "fileCount": 20
       },
       {
         "service": "learner-service",
@@ -780,22 +780,22 @@
       {
         "service": "content-service",
         "path": "services/content-service/src/main/resources/db/migration",
-        "fileCount": 35
+        "fileCount": 38
       },
       {
         "service": "learning-service",
         "path": "services/learning-service/src/main/resources/db/migration",
-        "fileCount": 18
+        "fileCount": 26
       },
       {
         "service": "assessment-service",
         "path": "services/assessment-service/src/main/resources/db/migration",
-        "fileCount": 14
+        "fileCount": 15
       },
       {
         "service": "media-service",
         "path": "services/media-service/src/main/resources/db/migration",
-        "fileCount": 7
+        "fileCount": 8
       },
       {
         "service": "gamification-service",
@@ -805,17 +805,17 @@
       {
         "service": "social-service",
         "path": "services/social-service/src/main/resources/db/migration",
-        "fileCount": 2
+        "fileCount": 3
       },
       {
         "service": "commerce-service",
         "path": "services/commerce-service/src/main/resources/db/migration",
-        "fileCount": 2
+        "fileCount": 3
       },
       {
         "service": "notification-service",
         "path": "services/notification-service/src/main/resources/db/migration",
-        "fileCount": 8
+        "fileCount": 11
       },
       {
         "service": "analytics-service",
@@ -825,12 +825,12 @@
       {
         "service": "admin-ops-service",
         "path": "services/admin-ops-service/src/main/resources/db/migration",
-        "fileCount": 8
+        "fileCount": 10
       },
       {
         "service": "audit-service",
         "path": "services/audit-service/src/main/resources/db/migration",
-        "fileCount": 2
+        "fileCount": 3
       }
     ],
     "plannedCollections": [

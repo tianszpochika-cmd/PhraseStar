@@ -48,7 +48,7 @@ class LearningJdbcPermissionBoundaryTest {
     @Test
     void firstDayAndTodayProjectionsCannotUseAnUnrelatedPermission() {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
-        V2LearningController controller = new V2LearningController(jdbc);
+        V2LearningController controller = new V2LearningController(jdbc, mock(CurriculumPractice.class));
 
         assertForbidden(() -> controller.firstDay(learner("learning.review.read")));
         assertForbidden(() -> controller.today(learner("learning.plan.read")));

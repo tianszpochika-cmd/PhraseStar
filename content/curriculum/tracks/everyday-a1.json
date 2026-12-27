@@ -1,0 +1,147 @@
+[
+  {
+    "id": "gate", "articleId": 410001, "title": "The Blue Gate", "goal": "告诉第一次来访的同事去哪里报到。", "scene": "workplace",
+    "blocks": [
+      ["I work in a small office above a shop. The office door is blue.", "我在一家商店楼上的小办公室工作。办公室的门是蓝色的。"],
+      ["Our new team member is at the front gate. I meet her there at nine.", "新同事在前门。我九点去那里接她。"],
+      ["I give her a visitor badge. Her desk is next to mine.", "我给她一张访客证。她的办公桌就在我的旁边。"]
+    ],
+    "words": [
+      ["office", "NOUN", "办公室", "a small office", "一间小办公室", 1],
+      ["above", "PREP", "在……上方", "above a shop", "在商店楼上", 1],
+      ["team", "NOUN", "团队", "a new team member", "一位新团队成员", 2],
+      ["gate", "NOUN", "大门", "the front gate", "前门", 2],
+      ["badge", "NOUN", "证章", "a visitor badge", "访客证", 3]
+    ],
+    "grammar": {
+      "topic": "单数主语与 is", "rule": "一般现在时中，单数名词或 he、she、it 作主语时，be 用 is。", "error": "不要因地点附近出现了复数名词就改用 are。",
+      "examples": [
+        ["The office ___ above two shops.", "is", "are", "am"],
+        ["My desk ___ near the door.", "is", "are", "am"],
+        ["She ___ on the first floor.", "is", "am", "are"]
+      ]
+    },
+    "questions": [
+      ["Where is the office?", "Above a shop", "Inside a station", "Below a shop", "above 说明办公室位于商店上方。"],
+      ["Where do the two people meet?", "At the front gate", "At a desk", "In the shop", "there 指代上句中的前门。"],
+      ["What does the new team member get?", "A badge", "A bag", "A key", "give her a visitor badge 表明她收到访客证。"]
+    ],
+    "production": "写三句给访客的留言，分别说明地址、见面时间和要领取的物品。"
+  },
+  {
+    "id": "cafe", "articleId": 410002, "title": "Two Cups, One Tray", "goal": "在咖啡店说明两个人的点单需求。", "scene": "social",
+    "blocks": [
+      ["There is a quiet café near the park. I sit by the window with my friend.", "公园附近有一家安静的咖啡店。我和朋友坐在窗边。"],
+      ["There are two cups on our tray. My friend has tea and I have coffee.", "我们的托盘里有两只杯子。朋友喝茶，我喝咖啡。"],
+      ["We share a warm roll. We leave the empty cups on the table.", "我们分吃一个热面包卷，把空杯子留在桌上。"]
+    ],
+    "words": [
+      ["quiet", "ADJ", "安静的", "a quiet café", "一家安静的咖啡店", 1],
+      ["window", "NOUN", "窗户", "by the window", "靠窗", 1],
+      ["tray", "NOUN", "托盘", "on a tray", "在托盘上", 2],
+      ["share", "VERB", "分享", "share a meal", "一起吃一顿饭", 3],
+      ["empty", "ADJ", "空的", "an empty cup", "一只空杯子", 3]
+    ],
+    "grammar": {
+      "topic": "there is 与 there are", "rule": "描述某处有某物时，紧跟 be 的名词为复数用 are，单数可数名词或不可数名词用 is。", "error": "先看 be 后的中心名词，再看地点。",
+      "examples": [
+        ["There ___ two cups on the tray.", "are", "is", "am"],
+        ["There ___ some tea in the cup.", "is", "are", "am"],
+        ["There ___ a table by the windows.", "is", "are", "am"]
+      ]
+    },
+    "questions": [
+      ["Where do the friends sit?", "By the window", "At the door", "In the park", "by the window 是座位的位置，near the park 是店的位置。"],
+      ["Who has tea?", "The writer’s friend", "The writer", "Both people", "my friend has tea 和 I have coffee 对照了两人的饮品。"],
+      ["What do the friends eat together?", "A roll", "A sandwich", "A salad", "share a warm roll 表示两人分吃一个热面包卷。"]
+    ],
+    "production": "描述一张早餐桌，用两句 there be 分别介绍一种饮料和两件餐具。"
+  },
+  {
+    "id": "bus", "articleId": 410003, "title": "A Shorter Ride", "goal": "说明通勤路线和发车时间。", "scene": "travel",
+    "blocks": [
+      ["My bus leaves the station at eight. I buy a ticket before I get on.", "我的公共汽车八点离站。我在上车前买票。"],
+      ["The driver takes a new route today. We cross the river on a red bridge.", "司机今天走了新路线。我们从一座红桥上过河。"],
+      ["I arrive at work at eight thirty. The trip usually takes forty minutes.", "我八点半到单位。平常这段路要走四十分钟。"]
+    ],
+    "words": [
+      ["station", "NOUN", "车站", "the bus station", "汽车站", 1],
+      ["ticket", "NOUN", "车票", "buy a ticket", "买票", 1],
+      ["route", "NOUN", "路线", "take a new route", "走一条新路线", 2],
+      ["bridge", "NOUN", "桥", "a red bridge", "一座红桥", 2],
+      ["arrive", "VERB", "到达", "arrive at work", "到达工作地点", 3]
+    ],
+    "grammar": {
+      "topic": "时间介词 at、on、in", "rule": "具体时刻前用 at，星期几前用 on，月份前用 in。", "error": "八点是时刻，不能用表示较长时段的 in。",
+      "examples": [
+        ["The bus leaves ___ eight.", "at", "in", "on"],
+        ["We start the new route ___ Monday.", "on", "at", "in"],
+        ["My trip starts ___ July.", "in", "on", "at"]
+      ]
+    },
+    "questions": [
+      ["When does the bus leave?", "At eight", "At eight thirty", "At nine", "leaves the station 后接发车时间八点。"],
+      ["What color is the bridge?", "Red", "Blue", "Green", "red 修饰 bridge，表示桥是红色的。"],
+      ["How long does the trip usually take?", "Forty minutes", "Thirty minutes", "Twenty minutes", "usually 问的是通常耗时，今天的半小时只是特例。"]
+    ],
+    "production": "给新同事写出一条通勤路线，注明出发点、时间和途中地标。"
+  },
+  {
+    "id": "lunch", "articleId": 410004, "title": "Lunch at Noon", "goal": "说清楚餐厅的营业习惯和午餐选择。", "scene": "workplace",
+    "blocks": [
+      ["Our cook opens the kitchen at noon. A fresh menu goes up every morning.", "厨师中午开放厨房。每天早晨都会张贴新菜单。"],
+      ["My manager likes soup. She brings a spoon from home every day.", "我的经理喜欢喝汤。她每天从家里带一把勺子来。"],
+      ["I choose rice and beans. We eat outside when the weather is good.", "我选了米饭和豆子。天气好的时候我们在室外吃饭。"]
+    ],
+    "words": [
+      ["kitchen", "NOUN", "厨房", "open the kitchen", "开放厨房", 1],
+      ["menu", "NOUN", "菜单", "a lunch menu", "一份午餐菜单", 1],
+      ["soup", "NOUN", "汤", "a bowl of soup", "一碗汤", 2],
+      ["spoon", "NOUN", "勺子", "a small spoon", "一把小勺", 2],
+      ["choose", "VERB", "选择", "choose a dish", "选一道菜", 3]
+    ],
+    "grammar": {
+      "topic": "一般现在时的第三人称单数", "rule": "日常习惯用一般现在时。主语为第三人称单数，肯定句中的实义动词通常加 s。", "error": "主语为 I 或复数时不要加第三人称单数词尾。",
+      "examples": [
+        ["Our cook ___ the kitchen every day.", "opens", "open", "opening"],
+        ["She ___ lunch at noon.", "eats", "eat", "eating"],
+        ["I ___ tea with lunch every day.", "drink", "drinks", "drinking"]
+      ]
+    },
+    "questions": [
+      ["When does the kitchen open?", "At noon", "At sunrise", "At midnight", "中午开放厨房，早上张贴菜单。"],
+      ["What does the manager bring?", "A spoon", "A menu", "A bowl", "brings 后的 a spoon 是她带的物品。"],
+      ["Where do they eat in good weather?", "Outside", "At home", "In the kitchen", "when 引出天气好的条件，outside 说明就餐位置。"]
+    ],
+    "production": "分别用 I 和第三人称单数介绍自己与同事的午餐习惯，检查动词形式。"
+  },
+  {
+    "id": "key", "articleId": 410005, "title": "The Spare Key", "goal": "说明物品的归属和存放位置。", "scene": "travel",
+    "blocks": [
+      ["My sister and I rent a flat. We keep our spare key in a small box.", "我和姐姐租了一套公寓。我们把备用钥匙放在一个小盒子里。"],
+      ["The box is on a shelf near the door. There is a label on the lid.", "盒子放在门边的架子上，盖子上贴着一张标签。"],
+      ["Our guest knows where to look. He puts his bag down and opens the box.", "我们的客人知道去哪里找。他放下包，打开盒子。"]
+    ],
+    "words": [
+      ["rent", "VERB", "租用", "rent a flat", "租一套公寓", 1],
+      ["spare", "ADJ", "备用的", "a spare key", "一把备用钥匙", 1],
+      ["shelf", "NOUN", "架子", "on a shelf", "在架子上", 2],
+      ["label", "NOUN", "标签", "a name label", "一张姓名标签", 2],
+      ["guest", "NOUN", "客人", "a hotel guest", "一位酒店住客", 3]
+    ],
+    "grammar": {
+      "topic": "形容词性物主代词", "rule": "名词之前用 my、our、his 等表示归属。we 对应 our，he 对应 his，I 对应 my。", "error": "ours 和 mine 能单独代指物品，不直接修饰名词。",
+      "examples": [
+        ["We keep ___ key in a box.", "our", "ours", "we"],
+        ["He puts ___ bag down.", "his", "him", "he"],
+        ["I cannot find ___ umbrella.", "my", "mine", "me"]
+      ]
+    },
+    "questions": [
+      ["What is in the box?", "A spare key", "A small bag", "A door handle", "keep our spare key in a small box 说明盒里存放的是钥匙。"],
+      ["Where is the label?", "On the lid", "On the door", "On the wall", "on the lid 指盒盖上。"],
+      ["What does the guest do first?", "Puts down his bag", "Opens the box", "Closes the door", "puts his bag down 出现在 opens the box 之前。"]
+    ],
+    "production": "替换物品、主人和位置，给来访者写一张三句的取物提示。"
+  }
+]

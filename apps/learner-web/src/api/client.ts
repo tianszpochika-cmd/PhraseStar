@@ -238,6 +238,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
 
 import { getGatewayBaseUrl } from '../platform/gateway'
 import { getInMemoryAccessToken, getInMemoryAuthSnapshot } from '../auth/access-token'
+export { getInMemoryAuthSnapshot }
 
 export const apiClient = createApiClient({
   baseUrl: getGatewayBaseUrl(),

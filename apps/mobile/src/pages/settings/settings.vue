@@ -2,6 +2,11 @@
 import AppIcon from '../../components/AppIcon.vue'
 import { useNotice } from '../../platform/notice'
 import AccountPrivacy from '../../components/AccountPrivacy.vue'
+// #ifdef H5
+import LocalReviewReminders from '../../components/LocalReviewReminders.vue'
+import LocalTicketReplies from '../../components/LocalTicketReplies.vue'
+import LocalMailboxEntry from '../../components/LocalMailboxEntry.vue'
+// #endif
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import { mobileThemeController, mobileI18n } from '../../platform/v2-foundation'
 import { b10ContentLocale, b10UiLocale } from '../../platform/b10-foundation'
@@ -27,6 +32,11 @@ const withdrawConfirming = ref(false)
 const withdrawing = ref(false)
 const withdrawNotice = ref('')
 const session = useSessionStore()
+// #ifdef H5
+// While the route is hidden or the access gate is pending, neither the
+// verification panel nor account deletion/export requests should mount.
+const mailboxVisible=ref<boolean|null>(null)
+// #endif
 function preferenceSyncStorage() { try { return getUniRuntime() } catch { return null } }
 let preferenceSubject: string | null = null
 let settingsVisible = false
@@ -350,6 +360,10 @@ function restoreDisplayDefaults(): void {
 onShow(async () => {
   if (!await ensureMobilePageAccess('/pages/settings/settings')) { settingsVisible = false; return }
   settingsVisible = true
+  // #ifdef H5
+  mailboxVisible.value=typeof window!=='undefined' && window.location?.hostname==='127.0.0.1'
+    && new URLSearchParams(window.location.hash.split('?')[1]).get('localMailbox')==='1'
+  // #endif
   attachSettingsFocus()
   syncPreferenceSubject(session.verifiedSubject)
   void loadNotificationSettings()
@@ -389,6 +403,9 @@ async function confirmWithdrawLearningConsent(): Promise<void> {
 }
 
 onHide(() => {
+  // #ifdef H5
+  mailboxVisible.value=null
+  // #endif
   detachSettingsFocus()
   settingsVisible = false
   withdrawFocusGeneration += 1
@@ -778,6 +795,10 @@ async function selectContentLocale(index: number): Promise<void> {
 
         <view class="sp-card">
           <view class="sp-head"><view class="ios-tile ios-tile--pink" aria-hidden="true"><AppIcon name="bell" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('notifications.title') }}</text></view>
+          <!-- #ifdef H5 -->
+          <LocalReviewReminders />
+          <LocalTicketReplies v-if="mailboxVisible!==null" />
+          <!-- #endif -->
 
           <view v-if="notificationStatus === 'loading'" class="sp-inline-status" role="status" aria-live="polite">
             <text class="sp-status-title">{{ settingsT('notifications.loading') }}</text>
@@ -833,7 +854,14 @@ async function selectContentLocale(index: number): Promise<void> {
         <view class="sp-card">
           <view class="sp-head"><view class="ios-tile ios-tile--green" aria-hidden="true"><AppIcon name="shield" :size="19" /></view><text class="sp-title" role="heading" aria-level="2">{{ settingsT('privacy.title') }}</text></view>
           <!-- H5 keeps old pages alive, so another sign-in must start from a fresh panel. -->
+          <!-- #ifdef H5 -->
+          <LocalMailboxEntry v-if="mailboxVisible!==null" :requested="mailboxVisible===true && !!session.verifiedSubject && !session.deletionPending"
+            :return-label="settingsT('privacy.title')" :key="session.identityRevision" @close="mailboxVisible=false">
+          <!-- #endif -->
           <AccountPrivacy v-if="session.verifiedSubject" :key="session.identityRevision" />
+          <!-- #ifdef H5 -->
+          </LocalMailboxEntry>
+          <!-- #endif -->
           <template v-if="!session.deletionPending">
           <view class="sp-divider"></view>
           <text class="sp-label">{{ settingsT('privacy.consentTitle') }}</text>

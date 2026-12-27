@@ -1,5 +1,5 @@
 import type { B9StudyPinRequest } from '@englishflow/contracts'
-import { mobileApiClient, MobileApiError } from './client'
+import { mobileApiClient, MobileApiError, getInMemoryAuthRequestSnapshot } from './client'
 import type { B8AdultGateResponse, B8PublishedConsentDocument } from '@englishflow/contracts'
 import type { MobileContentCard, MobileContentDetail, MobileFirstDayModel, MobileGoalOption, MobileHomeModel, MobileLearnerAccount, MobileMotionMode, MobileOnboardingModel, MobilePlacementModel, MobilePlacementQuestion, MobilePlacementReport, MobileTask, MobileThemeMode } from '../domain/learner-content'
 
@@ -380,6 +380,16 @@ function parseHome(learnerValue: unknown, contentValue: unknown): MobileHomeMode
 
 function requireSameIdentity(isCurrent?: () => boolean): void {
   if (isCurrent && !isCurrent()) throw new Error('账号已变化，请重新打开页面后操作。')
+}
+
+async function readLearnerCatalog(contentLocale:string) {
+  const {identity,revision}=getInMemoryAuthRequestSnapshot()
+  const {readCatalogPages}=await import('@englishflow/api-client')
+  return readCatalogPages(query('/content/learner/catalog',{contentLocale,pageSize:'100'}),
+    path=>mobileApiClient.request<unknown>(path),()=>{
+      const now=getInMemoryAuthRequestSnapshot()
+      return now.revision===revision && now.identity?.subject===identity?.subject
+    })
 }
 
 let cachedActiveConsentVersion: string | null = null
@@ -1082,7 +1092,7 @@ export const mobileLearnerContentApi = {
   async readHome(contentLocale = 'en-US'): Promise<MobileHomeModel> {
     const [learner, content] = await Promise.all([
       mobileApiClient.request<unknown>(query('/learner/home', contentLocale)),
-      mobileApiClient.request<unknown>(query('/content/learner/catalog', contentLocale)),
+      readLearnerCatalog(contentLocale),
     ])
     return parseHome(learner, content)
   },

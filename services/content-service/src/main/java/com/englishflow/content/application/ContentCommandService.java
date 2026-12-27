@@ -368,8 +368,17 @@ public final class ContentCommandService {
                 // unpublish and rollback). The event type is part of the durable dedupe scope;
                 // otherwise a legitimate state transition reuses the draft key and is rejected
                 // as a cross-event collision by the outbox adapter.
-                aggregateType + ":" + aggregateId + ":" + eventType + ":" + operationKey,
+                dedupeKey(aggregateType, aggregateId, eventType, operationKey),
                 payload, context, clock.instant()));
+    }
+
+    // Preserve keys already accepted by the outbox. A valid content code can itself
+    // be 128 characters, so an unbounded concatenation can abort publication.
+    static String dedupeKey(String type, String id, String event, String operation) {
+        String legacy = type + ":" + id + ":" + event + ":" + operation;
+        if (legacy.length() <= 128) return legacy;
+        return "content.v1:" + ContentPayloadHash.sha256(Map.of(
+                "type", type, "id", id, "event", event, "operation", operation));
     }
 
     private ContentDefinition ownedContent(ContentId contentId, ContentActor actor) {

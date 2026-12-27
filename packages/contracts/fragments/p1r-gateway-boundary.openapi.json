@@ -328,6 +328,23 @@
         "compatibilityMode": "NONE"
       },
       {
+        "ruleId": "admin-local-commerce",
+        "priority": 800,
+        "match": {
+          "type": "EXACT",
+          "path": "/api/v1/admin/commerce/local-sandbox",
+          "methods": [
+            "GET",
+            "POST"
+          ]
+        },
+        "upstreamOwner": "commerce-service",
+        "internalTargetClass": "INTERNAL_V1",
+        "visibility": "AUTHENTICATED",
+        "authClass": "HIGH_RISK_ADMIN",
+        "compatibilityMode": "NONE"
+      },
+      {
         "ruleId": "admin-content",
         "priority": 800,
         "match": {
@@ -1129,6 +1146,22 @@
         "compatibilityMode": "NONE"
       },
       {
+        "ruleId": "local-notification-refresh",
+        "priority": 800,
+        "match": {
+          "type": "EXACT",
+          "path": "/api/v1/notifications/local-review/refresh",
+          "methods": [
+            "POST"
+          ]
+        },
+        "upstreamOwner": "notification-service",
+        "internalTargetClass": "INTERNAL_V1",
+        "visibility": "AUTHENTICATED",
+        "authClass": "AUTHENTICATED_WRITE",
+        "compatibilityMode": "NONE"
+      },
+      {
         "ruleId": "notifications-domain",
         "priority": 100,
         "match": {
@@ -1692,10 +1725,53 @@
         "projections": []
       },
       {
+        "ruleId": "admin-local-commerce",
+        "defaultStatus": "UNAVAILABLE",
+        "defaultReason": "no_exact_canonical_execution_target",
+        "projections": [
+          {
+            "projectionId": "admin-local-commerce.workspace",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/commerce/local-sandbox",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "commerce-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.commerce",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/commerce/admin/local-sandbox",
+            "controllerEvidence": {
+              "sourcePath": "services/commerce-service/src/main/java/com/englishflow/commerce/adapter/http/LocalCommerceAdminController.java",
+              "requestMapping": "/internal/v1/commerce/admin/local-sandbox"
+            }
+          }
+        ]
+      },
+      {
         "ruleId": "admin-content",
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "admin-content.local-outline",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/outline",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/outline",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalOutlineAdminController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum/outline"
+            }
+          },
           {
             "projectionId": "admin-content.commands",
             "status": "AVAILABLE",
@@ -1729,6 +1805,41 @@
             "controllerEvidence": {
               "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/B9ContentAdminController.java",
               "requestMapping": "/internal/v1/content/admin-commands"
+            }
+          },
+          {
+            "projectionId": "admin-content.placement-editions",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/placement/editions",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/placement/editions",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/PlacementEditionAdminController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/placement/editions"
+            }
+          },
+          {
+            "projectionId": "admin-content.curriculum-explanations",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/explanations",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/explanations",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/CurriculumExplanationAdminController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum/explanations"
             }
           },
           {
@@ -1795,6 +1906,24 @@
         "ruleId": "admin-recovery",
         "defaultStatus": "UNAVAILABLE",
         "projections": [
+          {
+            "projectionId": "admin-recovery.local-lab",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/recovery/local-lab",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "workflow-service",
+            "targetUriConfig": "gateway.workflow.workflow-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/workflow/local-lab",
+            "controllerEvidence": {
+              "sourcePath": "services/workflow-service/src/main/java/com/englishflow/workflow/localoperations/LocalRecoveryController.java",
+              "requestMapping": "/internal/v1/workflow/local-lab"
+            }
+          },
           {
             "projectionId": "admin-recovery.recent",
             "status": "AVAILABLE",
@@ -2303,6 +2432,24 @@
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "iam-domain.local-mailbox",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/iam/local-email-confirmation",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "iam-service",
+            "targetUriConfig": "gateway.identity.iam-base-url",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/iam/local-email-confirmation",
+            "controllerEvidence": {
+              "sourcePath": "services/iam-service/src/main/java/com/englishflow/iam/web/IamProviderBoundaryController.java",
+              "requestMapping": "/api/v1"
+            }
+          },
           {
             "projectionId": "iam-domain.principal",
             "status": "AVAILABLE",
@@ -2947,6 +3094,23 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "content-domain.local-outline",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/content/learner/curriculum/outline",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/learner/curriculum/outline",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalOutlineLearnerController.java",
+              "requestMapping": "/internal/v1/content/learner/curriculum/outline"
+            }
+          },
+          {
             "projectionId": "content-domain.learner-catalog",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/content/learner/catalog",
@@ -3525,6 +3689,42 @@
             }
           },
           {
+            "projectionId": "learning-domain.daily-archives",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/stats/daily-archives",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/stats/daily-archives",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/DailyArchiveController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
+            "projectionId": "learning-domain.study-time",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/stats/study-time",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "PRESERVE_PUBLIC_PATH",
+            "targetPathTemplate": "/api/v1/learning/stats/study-time",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/StudyTimeController.java",
+              "requestMapping": "/api/v1/learning"
+            }
+          },
+          {
             "projectionId": "learning-domain.practice-open",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/learning/practice/{kind}/{targetId}/open",
@@ -3728,6 +3928,24 @@
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "assessment-domain.local-skills",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/local-skills",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/local-skills",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/LocalSkillsController.java",
+              "requestMapping": "/internal/v1/assessment/local-skills"
+            }
+          },
           {
             "projectionId": "assessment-domain.p1-placement-session-create",
             "status": "AVAILABLE",
@@ -4597,6 +4815,42 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "games-domain.local-rounds",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/games/local/rounds",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "gamification-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.gamification",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/gamification/games/local/rounds",
+            "controllerEvidence": {
+              "sourcePath": "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/LocalGameRoundController.java",
+              "requestMapping": "/internal/v1/gamification/games/local/rounds"
+            }
+          },
+          {
+            "projectionId": "games-domain.local-growth",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/games/local/growth",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "gamification-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.gamification",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/gamification/games/local/growth",
+            "controllerEvidence": {
+              "sourcePath": "services/gamification-service/src/main/java/com/englishflow/gamification/adapter/http/LocalGrowthController.java",
+              "requestMapping": "/internal/v1/gamification/games/local/growth"
+            }
+          },
+          {
             "projectionId": "games-domain.catalog",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/games/catalog",
@@ -4851,6 +5105,24 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "social-domain.local-study-room",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/social/local/study-room",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "social-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.social",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/social/local/study-room",
+            "controllerEvidence": {
+              "sourcePath": "services/social-service/src/main/java/com/englishflow/social/web/LocalStudyRoomController.java",
+              "requestMapping": "/internal/v1/social/local/study-room"
+            }
+          },
+          {
             "projectionId": "social-domain.rooms",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/social/rooms",
@@ -5080,6 +5352,24 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "commerce-domain.local-sandbox",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/commerce/local-sandbox",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "commerce-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.commerce",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/commerce/local-sandbox",
+            "controllerEvidence": {
+              "sourcePath": "services/commerce-service/src/main/java/com/englishflow/commerce/adapter/http/LocalMembershipController.java",
+              "requestMapping": "/internal/v1/commerce/local-sandbox"
+            }
+          },
+          {
             "projectionId": "commerce-domain.skus",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/commerce/skus",
@@ -5219,10 +5509,52 @@
         ]
       },
       {
+        "ruleId": "local-notification-refresh",
+        "defaultStatus": "UNAVAILABLE",
+        "defaultReason": "no_exact_canonical_execution_target",
+        "projections": [
+          {
+            "projectionId": "local-notification-refresh.refresh",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/notifications/local-review/refresh",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "notification-service",
+            "targetUriConfig": "gateway.b12.notification-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/notifications/local-review/refresh",
+            "controllerEvidence": {
+              "sourcePath": "services/notification-service/src/main/java/com/englishflow/notification/localreview/LocalReviewConsentController.java",
+              "requestMapping": "/internal/v1/notifications/local-review"
+            }
+          }
+        ]
+      },
+      {
         "ruleId": "notifications-domain",
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "notifications-domain.local-review-consent",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/notifications/local-review/consent",
+            "methods": [
+              "GET",
+              "PUT"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "notification-service",
+            "targetUriConfig": "gateway.b12.notification-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/notifications/local-review/consent",
+            "controllerEvidence": {
+              "sourcePath": "services/notification-service/src/main/java/com/englishflow/notification/localreview/LocalReviewConsentController.java",
+              "requestMapping": "/internal/v1/notifications/local-review"
+            }
+          },
           {
             "projectionId": "notifications-domain.preferences",
             "status": "AVAILABLE",
@@ -5346,6 +5678,24 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "support-domain.local-ticket-files",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/support/tickets/{ticketId}/local-files",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/support/tickets/{ticketId}/local-files",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/LocalTicketFilesController.java",
+              "requestMapping": "/internal/v1/admin-ops/support/tickets/{ticketId}/local-files"
+            }
+          },
+          {
             "projectionId": "support-domain.tickets",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/support/tickets",
@@ -5422,6 +5772,41 @@
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "admin-domain.local-lab",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/ops/local-lab",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/local-lab",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/localoperations/LocalOperationsController.java",
+              "requestMapping": "/internal/v1/admin-ops/local-lab"
+            }
+          },
+          {
+            "projectionId": "admin-domain.local-ticket-files",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/ops/tickets/{ticketId}/local-files",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "admin-ops-service",
+            "targetUriConfig": "gateway.b13.admin-ops-base-url",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/admin-ops/tickets/{ticketId}/local-files",
+            "controllerEvidence": {
+              "sourcePath": "services/admin-ops-service/src/main/java/com/englishflow/adminops/web/LocalStaffTicketFilesController.java",
+              "requestMapping": "/internal/v1/admin-ops/tickets/{ticketId}/local-files"
+            }
+          },
           {
             "projectionId": "admin-domain.commerce-orders",
             "status": "AVAILABLE",

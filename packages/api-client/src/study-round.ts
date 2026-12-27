@@ -216,10 +216,52 @@ export function restoreStudy(state: StudyState, material: StudyMaterial) {
 }
 
 export interface Phrase { phrase:string; meaning:string }
+/** B9 list responses use data[] and meta, while older projections returned
+ * data.items. Collect a single authorized snapshot or discard it on failure. */
+export async function readCatalogPages(path:string,read:(path:string)=>Promise<unknown>,
+    active:()=>boolean):Promise<unknown> {
+  const cursors=new Set<string>()
+  const codes=new Set<string>()
+  const items:Row[]=[]
+  let next=path
+  for (;;) {
+    if(!active())throw new Error('CATALOG_ACCOUNT_CHANGED')
+    const raw=await read(next)
+    if(!active())throw new Error('CATALOG_ACCOUNT_CHANGED')
+    const page=record(raw)
+    if(!Array.isArray(page.data)){
+      const prior=record(page.data??page.result??page)
+      const metadata=record(page.meta)
+      if(!cursors.size&&!metadata.hasMore&&metadata.nextCursor==null&&!prior.hasMore&&prior.nextCursor==null
+          &&!page.error&&[prior.items,prior.content,prior.cards].some(Array.isArray))return raw
+      throw new Error('CATALOG_INVALID_PAGE')
+    }
+    const meta=record(page.meta)
+    const count=typeof meta.pageSize==='number'?positive(meta.pageSize):0
+    const cursor=meta.nextCursor
+    if(count<1||count>100||page.data.length>count||typeof meta.hasMore!=='boolean'
+        ||(meta.hasMore?(page.data.length!==count||typeof cursor!=='string'||!/^[A-Za-z0-9._:-]{8,512}$/.test(cursor))
+          :cursor!=null))throw new Error('CATALOG_INVALID_PAGE')
+    for (const value of page.data) {
+      const card=record(value)
+      const code=str(card.contentCode)
+      if(!code||codes.has(code)||!str(card.title)||!str(card.contentType)||!str(card.contentLocale)
+          ||!str(card.targetLevel)||card.availability!=='PUBLISHED'||!positive(card.contentVersionId))
+        throw new Error('CATALOG_INVALID_CARD')
+      codes.add(code)
+      items.push(card)
+    }
+    if(!meta.hasMore)return {items}
+    if(typeof cursor!=='string'||cursors.has(cursor)||cursors.size>=100)throw new Error('CATALOG_INVALID_CURSOR')
+    cursors.add(cursor)
+    next=path+(path.includes('?')?'&':'?')+'cursor='+encodeURIComponent(cursor)+
+      (/[?&]pageSize=/.test(path)?'':'&pageSize=100')
+  }
+}
 /** Companion vocabulary is supplied by Content. Never guess a translation from a question. */
 export async function getStudyPhrases(io: StudyTransport, text: StudyText):Promise<Phrase[]> {
   const code=text.code+'.phrases'
-  const catalog=body(await io.read('/content/learner/catalog'))
+  const catalog=body(await readCatalogPages('/content/learner/catalog',path=>io.read(path),()=>io.active()))
   if (!io.active() || !rows(catalog.items).some(item=>item.contentCode===code)) return []
   const detail=body(await io.read('/content/learner/'+encodeURIComponent(code)))
   const content=record(detail.content)

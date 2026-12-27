@@ -403,6 +403,17 @@ function seedCheckpoint(localStorage) {
   }))
 }
 
+test('new browser reads the authenticated latest checkpoint without creating a session', async () => {
+  const calls = []
+  placementPort.readPlacementImpl = async input => { calls.push(input.sessionId); return readModel(4) }
+  placementPort.startPlacementImpl = async () => { calls.push('POST'); throw Error('unexpected create') }
+  const { store } = bootWebStore()
+  await store.loadAssessment('resume')
+  assert.deepEqual(calls, ['latest'])
+  assert.equal(store.assessment.currentQuestion.stepIndex, 4)
+  assert.equal(store.assessment.sessionId, 'asess_resume')
+})
+
 test('web re-entry GETs the stored asess_ session and does not keep the local choice', async () => {
   const calls = []
   placementPort.readPlacementImpl = async (input) => {

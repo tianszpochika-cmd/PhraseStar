@@ -1,0 +1,92 @@
+{
+  "restore":[
+    "restore a mural","修复壁画",
+    [["A photograph taken before the flood helped us restore the original colours of the mural.","一张洪水来临前拍摄的照片帮助我们恢复了壁画原来的色彩。"],["The council plans to restore the coastal path, which has been closed for a decade.","地方议会计划修复那条已经封闭了十年的海滨步道。"]],
+    ["The owners intend to restore the ballroom. Which proposal best fits that brief?","Repair the surviving floor and replace damaged panels to match the originals.","Strip out the old fittings to create a modern gym.","Move the furniture to another building and leave the room untouched.","restore 强调修复并尽可能恢复原貌，修好旧地板并配回相符的嵌板符合这个目标。"]
+  ],
+  "relocate":[
+    "relocate a service","迁移一项服务的提供地点",
+    [["The traders agreed to relocate the market for as long as the square remained a building site.","商户们同意在广场施工期间把集市挪到别处。"],["Persistent damp in the basement forced the museum to relocate its collection of paper models.","地下室一直很潮湿，博物馆只好把收藏的纸模型转移到别处。"]],
+    ["A notice says the information desk has been relocated within the station. What should a visitor expect?","The desk is in another part of the same station.","The desk has been replaced by a telephone line.","The desk has changed its opening hours but kept its position.","relocate 指换到别处，within the station 限定新位置仍在车站内。"]
+  ],
+  "document":[
+    "document the process","记录过程",
+    [["Could you document each stage of the weaving process without interrupting the person at the loom?","你能在不干扰织工的情况下记录编织的每个阶段吗？"],["Every morning the same camera takes a photograph to document the retreat of the shoreline.","每天早晨，同一台相机都会拍一张照片，记录海岸线的后退。"]],
+    ["When a researcher is asked to document a change in pronunciation, what is the essential task?","Create a record that shows how speech has changed.","Persuade speakers to adopt a new pronunciation.","Decide which pronunciation ought to be taught.","这里的 document 是动词，要求留下可供查证的变化记录。"]
+  ],
+  "widespread":[
+    "widespread concern","普遍的担忧",
+    [["What began as a local preference for loose vegetables soon became widespread across the region.","最初只有当地人偏爱散装蔬菜，很快这种偏好就遍及整个地区。"],["There was widespread agreement among staff that the weekly meeting could be considerably shorter.","员工普遍认为每周的例会可以大幅缩短。"]],
+    ["A report describes demand as widespread but uneven. What does this allow for?","Many districts show demand, though its strength varies.","Only one district shows demand, and it is steady.","The same number of orders comes from every district.","widespread 说的是分布范围，uneven 则提示各地的需求强度不同。"]
+  ],
+  "misleading":[
+    "a misleading impression","容易引起误解的印象",
+    [["Cropping out the empty seats gave a misleading impression of the size of the audience.","把空座位裁出画面，让人误以为现场观众比实际更多。"],["Without a ruler for comparison, the enlarged photograph on the packet can be misleading.","包装上的照片经过放大，没有尺子做参照，容易让人误判大小。"]],
+    ["Which use of an accurate figure could nevertheless be misleading?","Quoting a weekend peak as though it were a typical weekday total","Presenting a daily total alongside the date it covers","Labelling a record attendance as the highest recorded figure","数字本身可以准确，但把周末峰值当作普通工作日水平会造成误导。"]
+  ],
+  "plausible":[
+    "a plausible explanation","听起来合理的解释",
+    [["A torn page would explain the missing entry, but another possibility seems equally plausible.","缺失的条目可能是书页被撕掉所致，不过另一种解释听起来也同样合理。"],["Her account sounded plausible until we compared the journey times with the winter timetable.","她的叙述原本听起来可信，直到我们拿行程时间和冬季时刻表作了对照。"]],
+    ["Describing an explanation as plausible usually commits the speaker to which judgement?","It could reasonably be true.","It has been established beyond doubt.","It conflicts with every known fact.","plausible 表示有可信之处，仍给进一步核实留有余地。"]
+  ],
+  "constraint":[
+    "a physical constraint","物理条件的限制",
+    [["The height of the arch is the main constraint on the type of vehicle we can use.","拱门的高度是限制我们选用车辆类型的主要因素。"],["With only one afternoon in the studio, time was a tighter constraint than money.","录音棚只供我们使用一个下午，时间比经费更为紧张。"]],
+    ["A rehearsal schedule faces a constraint. Which detail most clearly imposes one?","The hall is inaccessible after six.","Several musicians prefer a room with a view.","The conductor remembers rehearsing here years ago.","constraint 会限制可行的安排，六点后不能进入直接划定了时间界限。"]
+  ],
+  "incentive":[
+    "an incentive to participate","参与的动力",
+    [["Lower fares give commuters an incentive to travel outside the busiest part of the morning.","较低的票价能鼓励通勤者避开早晨最拥挤的时段出行。"],["The café offers a small discount as an incentive to bring reusable cups back.","咖啡馆提供小额折扣，鼓励顾客把可重复使用的杯子带回来。"]],
+    ["Which change creates a financial incentive to book early?","An advance ticket costs less than one bought on the day.","An advance ticket has the booking date printed on it.","A new website displays seat numbers before payment.","提前买票可以省钱，差价就是促使人们提早行动的经济诱因。"]
+  ],
+  "drawback":[
+    "a major drawback","一个主要缺点",
+    [["The flat is affordable, but the noise from the restaurant downstairs is a serious drawback.","这套公寓租金不高，可楼下餐馆的噪声是个很大的问题。"],["The only drawback of the new rehearsal room is the long walk from the station.","新排练室唯一的缺点是离车站太远，要走很长一段路。"]],
+    ["A critic finds one drawback in an otherwise excellent translation. Which remark would express it?","The footnotes occasionally interrupt the flow of the narrative.","The dialogue captures the wit of the original.","The translator has preserved the changes of tone.","drawback 指不利之处，脚注有时打断叙事节奏才是这段评论中的保留意见。"]
+  ],
+  "conflate":[
+    "conflate two accounts","把两种叙述混为一谈",
+    [["It is easy to conflate the two editions, since neither bears a publication date on the title page.","两个版本的扉页上都没有出版日期，很容易把它们混为一谈。"],["To conflate commercial success with artistic merit is to overlook the many reasons people buy a novel.","把商业成功与艺术价值混为一谈，就忽视了人们购买小说的多种原因。"]],
+    ["Which argument conflates two distinct measures of a library's reach?","Every loan represents a different reader, so the loan total is the readership.","Loans per reader can vary, so we need both figures.","The visitor count excludes people who borrow entirely online.","一次借阅不一定对应一位新读者，直接把借阅次数当成人数混淆了两个量。"]
+  ],
+  "qualify":[
+    "qualify a claim","给一项主张加上限定",
+    [["I should qualify my forecast by pointing out that it applies only to the northern districts.","我的预测需要加一条限定，说明它只适用于北部各区。"],["One striking exception led the historian to qualify her assertion that the custom had disappeared entirely.","一个显著的例外使历史学家对习俗已彻底消失的说法加了限定。"]],
+    ["How does a writer qualify the claim that all workshops are free?","By adding that materials for two sessions must be paid for separately","By repeating the claim in larger type","By removing every reference to workshops","此处 qualify 表示指出限制条件，补充两节课另收材料费会缩小原说法的适用范围。"]
+  ],
+  "substantiate":[
+    "substantiate an allegation","提供证据证实一项指控",
+    [["The curator hoped that a dated shipping receipt would substantiate her account of when the piano arrived.","馆员希望一张注明日期的货运收据能为她关于钢琴到达时间的说法提供佐证。"],["The manufacturer released the full test results to substantiate its claim that the fabric resisted fading.","制造商公布了完整的测试结果，以证实这种面料不易褪色的说法。"]],
+    ["Which finding would directly substantiate a claim that the same play toured twice in one year?","Dated programmes from two distinct tours of that play in that year","A playwright's letter expressing a wish to tour again","A review predicting that another tour would sell out","两次实际巡演的节目单能为主张提供直接证据，愿望和预测只能说明可能性。"]
+  ],
+  "meticulous":[
+    "meticulous attention to detail","对细节一丝不苟的关注",
+    [["The conservator was meticulous about recording the position of each tile before lifting it from the floor.","修复师取下地砖前，会一丝不苟地记录每一块的位置。"],["A meticulous comparison of the two scores revealed a pencil mark that altered the entire final passage.","对两份乐谱逐处细细比照后，人们发现了一处改变整个末段的铅笔标记。"]],
+    ["What would justify describing an editor's work as meticulous?","Checking even the punctuation of every quotation against the source","Choosing to finish well before the deadline","Offering several bold alternatives to the original title","meticulous 强调做事仔细周到，连每段引文的标点都逐一核对最能说明这一点。"]
+  ],
+  "incidental":[
+    "an incidental benefit","附带的好处",
+    [["Sharing the studio cut our rent and had the incidental benefit of bringing two illustrators together.","合用工作室节省了租金，还意外促成了两名插画师的结识。"],["We had allowed for the van hire but underestimated the incidental costs of packing and storage.","我们算进了租车费用，却低估了打包和存放物品等附带开支。"]],
+    ["A reviewer says a romance is incidental to the plot. Which interpretation is closest?","The romance is a secondary element in the story.","The romance provides the central motive for every action.","The author omitted the romance from the final version.","incidental to 表示处于次要地位，可以出现而不构成主线。"]
+  ],
+  "incongruous":[
+    "an incongruous detail","一个不合情境的细节",
+    [["A plastic exit sign looked distinctly incongruous above the doorway in an otherwise convincing medieval street scene.","这幕中世纪街景原本颇逼真，门口上方的塑料出口标志却格外突兀。"],["The cheerful tune seemed so incongruous at the solemn ceremony that several guests turned towards the musicians.","庄严的典礼上，这支欢快的曲子显得如此不合场合，几名来宾都转头望向乐手。"]],
+    ["Which element would be incongruous in a reconstruction of an eighteenth-century study?","A digital display glowing beside the inkstand","A handwritten letter resting on the desk","A quill lying beside a sheet of paper","incongruous 形容某物与所处情境格格不入。电子显示屏与复原的十八世纪书房年代不符。"]
+  ],
+  "discretion":[
+    "at the conductor's discretion","由指挥酌情决定",
+    [["Whether the orchestra plays a second encore is left entirely to the conductor's discretion.","乐团是否再加演一曲，完全由指挥酌情决定。"],["The policy gives tutors limited discretion to extend a deadline when a student encounters exceptional difficulties.","根据这项规定，学生遇到特殊困难时，导师可在有限范围内酌情延长期限。"]],
+    ["A curator has discretion over which objects to display. What follows from that wording alone?","The curator may exercise judgement when selecting objects.","The curator must keep every selection secret.","The curator is obliged to show every object.","在选择展品的语境里，discretion 指酌情决定权，不是保密义务。"]
+  ],
+  "discrepancy":[
+    "a discrepancy between two records","两份记录之间的不一致",
+    [["A discrepancy between the amount on the receipt and the figure on my statement prompted me to check the currency.","收据金额和账单上的数字对不上，我便核对了币种。"],["Recounting the photographs resolved a discrepancy that had puzzled the archivists since the collection changed hands.","重新清点照片后，档案员终于弄清了自这批藏品易手以来一直困扰他们的数量差异。"]],
+    ["What would constitute a discrepancy in the records for a single performance?","The ticket ledger lists 98 admissions while the turnstile record lists 103.","The cast list contains fewer names than the audience list.","The evening show lasts longer than a different play performed that morning.","discrepancy 指本应相符的信息出现出入，两个记录对同场入场人数的统计不同。"]
+  ],
+  "precedent":[
+    "set a precedent","开创先例",
+    [["The committee feared that waiving the entry fee on this occasion might set a precedent for future applicants.","委员会担心，这次免收入场费会给今后的申请者开一个先例。"],["There was no precedent in the history of the competition for dividing the prize between three ensembles.","这项比赛过去从未出现过三支乐团平分奖项的先例。"]],
+    ["Why might a panel cite a precedent when deciding whether to divide an award?","An earlier comparable decision may guide the present one.","A future rule has already been proposed.","The panel wishes to avoid mentioning any previous case.","precedent 是可供后来类似情况参考的既往事例。"]
+  ]
+}

@@ -33,9 +33,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public final class JdbcCommerceStore implements CommerceStore {
     private final JdbcTemplate jdbc;
+    private final String callbackPartition;
 
     public JdbcCommerceStore(JdbcTemplate jdbc) {
+        this(jdbc,null);
+    }
+
+    /** Local provider callbacks are constrained to the same server-derived test partition. */
+    public JdbcCommerceStore(JdbcTemplate jdbc, String callbackPartition) {
         this.jdbc = jdbc;
+        this.callbackPartition = callbackPartition;
     }
 
     @Override
@@ -68,6 +75,7 @@ public final class JdbcCommerceStore implements CommerceStore {
 
     @Override
     public Optional<Order> findOrderById(String orderId) {
+        if (callbackPartition != null) return findOrder(callbackPartition,orderId);
         return one(orderSql("order_id = ?"), this::order, orderId);
     }
 
@@ -166,6 +174,7 @@ public final class JdbcCommerceStore implements CommerceStore {
 
     @Override
     public Optional<Refund> findRefundById(String refundId) {
+        if (callbackPartition != null) return findRefund(callbackPartition,refundId);
         return one(refundSql("refund_id = ?"), this::refund, refundId);
     }
 

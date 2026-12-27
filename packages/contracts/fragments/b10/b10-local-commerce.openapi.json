@@ -1,0 +1,694 @@
+{
+  "paths": {
+    "/api/v1/commerce/local-sandbox": {
+      "get": {
+        "summary": "Read my local trial plan, orders and entitlements",
+        "operationId": "getLocalMembership",
+        "tags": [
+          "b13-commerce"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "commerce-service",
+          "access": "Local-real and opt-in only. Verified synthetic participants only. Isolated internal sandbox partition with no real providers and no external invoices.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "commerce:local:practice",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Local synthetic sandbox only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalMembershipState"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Make a local trial purchase, simulate its settlement, cancel, redeem or refund",
+        "operationId": "applyLocalMembershipCommand",
+        "tags": [
+          "b13-commerce"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "commerce-service",
+          "access": "Local-real and opt-in only. Verified synthetic participants only. Isolated internal sandbox partition with no real providers and no external invoices.",
+          "consumer": "learner-web/mobile",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "commerce:local:practice",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "transactional-subject-sandbox-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Return original masked receipt on replay. An issued raw activation code is not persisted or replayed.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalMembershipCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Local synthetic sandbox only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalCommerceReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/commerce/local-sandbox": {
+      "get": {
+        "summary": "List local trial orders and masked code references",
+        "operationId": "getLocalCommerceWorkspace",
+        "tags": [
+          "b13-commerce"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "commerce-service",
+          "access": "Local-real and opt-in only. Verified synthetic participants only. Isolated internal sandbox partition with no real providers and no external invoices.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "commerce:local:manage",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Local synthetic sandbox only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalCommerceWorkspace"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Manage only the isolated sandbox catalog, codes and reconciliation",
+        "operationId": "applyLocalCommerceCommand",
+        "tags": [
+          "b13-commerce"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "commerce-service",
+          "access": "Local-real and opt-in only. Verified synthetic participants only. Isolated internal sandbox partition with no real providers and no external invoices.",
+          "consumer": "admin-web",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "commerce:local:manage",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "transactional-subject-sandbox-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Return original masked receipt on replay. An issued raw activation code is not persisted or replayed.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalCommerceCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Local synthetic sandbox only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalCommerceReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalCommerceSku": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skuId",
+          "amountMinor",
+          "currency",
+          "days"
+        ],
+        "properties": {
+          "skuId": {
+            "type": "string",
+            "enum": [
+              "LAB-VIP-30D"
+            ]
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CNY"
+            ]
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 30
+          }
+        }
+      },
+      "LocalCommerceOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orderId",
+          "status",
+          "amountMinor",
+          "currency",
+          "createdAt"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,100}$"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "CNY"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalMembershipState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "orders",
+          "vipActive",
+          "entitlements"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SANDBOX_ONLY"
+            ]
+          },
+          "sku": {
+            "$ref": "#/components/schemas/LocalCommerceSku"
+          },
+          "orders": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalCommerceOrder"
+            }
+          },
+          "vipActive": {
+            "type": "boolean"
+          },
+          "entitlements": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entitlementId",
+                "status",
+                "sourceType",
+                "expiresAt"
+              ],
+              "properties": {
+                "entitlementId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "sourceType": {
+                  "type": "string",
+                  "enum": [
+                    "ORDER",
+                    "ACTIVATION_CODE"
+                  ]
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "sampleLesson": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      },
+      "LocalCommerceWorkspace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "orders",
+          "codes"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SANDBOX_ONLY"
+            ]
+          },
+          "sku": {
+            "$ref": "#/components/schemas/LocalCommerceSku"
+          },
+          "orders": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalCommerceOrder"
+            }
+          },
+          "codes": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "codeRef",
+                "status",
+                "expiresAt"
+              ],
+              "properties": {
+                "codeRef": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{12}$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "AVAILABLE",
+                    "REDEEMED",
+                    "REVOKED",
+                    "EXPIRED"
+                  ]
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "LocalMembershipCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "PAY",
+              "CANCEL",
+              "REFUND",
+              "REDEEM"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,100}$"
+          },
+          "activationCode": {
+            "type": "string",
+            "pattern": "^EF-[A-F0-9]{36}$",
+            "description": "敏感明码仅签发时返回一次，禁止写入数据库、日志、事件及可回放回执。"
+          }
+        },
+        "x-sensitive-fields": [
+          "activationCode"
+        ],
+        "description": "CREATE takes no additional fields. PAY, CANCEL and REFUND require orderId. REDEEM requires activationCode. User, price and provider are never supplied by the caller."
+      },
+      "LocalCommerceCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "PUBLISH",
+              "ISSUE",
+              "REVOKE",
+              "RECONCILE"
+            ]
+          },
+          "codeRef": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$"
+          },
+          "orderId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,100}$"
+          }
+        },
+        "description": "PUBLISH and ISSUE are fixed synthetic operations. REVOKE accepts the masked reference of an unused code. RECONCILE accepts a sandbox order ID."
+      },
+      "LocalCommerceReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "ref",
+          "status",
+          "replayed"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "PAY",
+              "CANCEL",
+              "REFUND",
+              "REDEEM",
+              "PUBLISH",
+              "ISSUE",
+              "REVOKE",
+              "RECONCILE"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "activationCode": {
+            "type": "string",
+            "pattern": "^EF-[A-F0-9]{36}$",
+            "description": "敏感明码仅签发时返回一次，禁止写入数据库、日志、事件及可回放回执。"
+          },
+          "matched": {
+            "type": "boolean"
+          }
+        },
+        "x-sensitive-fields": [
+          "activationCode"
+        ]
+      }
+    }
+  }
+}

@@ -1,54 +1,107 @@
 <script setup lang="ts">
 import PublicReportSummary from '../components/PublicReportSummary.vue'
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getGatewayBaseUrl } from '../platform/gateway'
+import { useLearningUi } from '../platform/learning-ui'
+import { reportSharePageCopy } from '../../../../packages/i18n/src/mobile-resources/report-share-page'
 
 const route = useRoute()
-const status = ref('LOADING')
-const copy = ref('')
-const publicReport=ref<unknown>(null)
+const { locale } = useLearningUi()
+const t = computed(() => reportSharePageCopy(locale.value === 'en-US'))
+const status = ref<'LOADING' | 'ACTIVE' | 'REVOKED' | 'EXPIRED' | 'NOT_FOUND' | 'ERROR'>('LOADING')
+const copy = computed(() => ({
+  LOADING: t.value.loading,
+  REVOKED: t.value.revokedTitle,
+  EXPIRED: t.value.expiredTitle,
+  NOT_FOUND: t.value.notFoundTitle,
+  ERROR: t.value.errorTitle,
+  ACTIVE: '',
+})[status.value])
+const publicReport = ref<Record<string, unknown> | null>(null)
+const detail = computed(() => {
+  if (status.value === 'REVOKED') return t.value.revokedBody
+  if (status.value === 'EXPIRED') return t.value.expiredBody
+  if (publicReport.value?.availability === 'PARTIAL') return t.value.partialNote
+  return t.value.loadingTip2Body
+})
+let pending: AbortController | undefined
 
-onMounted(async () => {
-  const refValue = String(route.params.ref ?? '')
-  if (!/^[0-9a-f]{32}$/.test(refValue)) {
+function clearReport(): void {
+  pending?.abort()
+  pending = undefined
+  publicReport.value = null
+  status.value = 'LOADING'
+}
+
+async function loadShare(): Promise<void> {
+  clearReport()
+  const refValue = route.params.ref
+  if (typeof refValue !== 'string' || !/^[0-9a-f]{32}$/.test(refValue)) {
     status.value = 'NOT_FOUND'
-    copy.value = '没有找到这份分享。'
     return
   }
+  if (document.hidden) return
+  const request = new AbortController()
+  pending = request
   try {
-    const response = await fetch(`${getGatewayBaseUrl()}/public/learning/report-shares/${refValue}`, { credentials: 'omit' })
+    const response = await fetch(`${getGatewayBaseUrl()}/public/learning/report-shares/${refValue}`, {
+      credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: request.signal,
+    })
+    if (pending !== request) return
     if (response.status === 404) {
       status.value = 'NOT_FOUND'
-      copy.value = '没有找到这份分享。'
       return
     }
+    if (!response.ok) { status.value = 'ERROR'; return }
     const payload = await response.json() as Record<string, unknown>
+    if (pending !== request) return
     const body = payload && typeof payload.data === 'object' && payload.data !== null ? payload.data as Record<string, unknown> : payload
-    status.value = typeof body.status === 'string' ? body.status : 'NOT_FOUND'
-    if (status.value === 'REVOKED') copy.value = '这份分享已经撤销。'
-    else if (status.value === 'EXPIRED') copy.value = '这份分享已经过期。'
-    else if (status.value !== 'ACTIVE') copy.value = '没有找到这份分享。'
-    else {
-      publicReport.value=body
+    if (body.status === 'REVOKED' || body.status === 'EXPIRED') status.value = body.status
+    else if (body.status === 'ACTIVE') {
+      publicReport.value = body
+      status.value = 'ACTIVE'
+    } else {
+      status.value = 'ERROR'
     }
   } catch {
-    status.value = 'NOT_FOUND'
-    copy.value = '没有找到这份分享。'
+    if (pending === request) status.value = 'ERROR'
+  } finally {
+    if (pending === request) pending = undefined
   }
+}
+function visibilityChanged(): void {
+  if (document.hidden) clearReport()
+  else if (!pending) void loadShare()
+}
+function restored(event: PageTransitionEvent): void {
+  if (event.persisted && !pending) void loadShare()
+}
+watch(() => route.params.ref, loadShare, { immediate: true })
+onMounted(() => {
+  document.addEventListener('visibilitychange', visibilityChanged)
+  window.addEventListener('pagehide', clearReport)
+  window.addEventListener('pageshow', restored)
+})
+onBeforeUnmount(() => {
+  clearReport()
+  document.removeEventListener('visibilitychange', visibilityChanged)
+  window.removeEventListener('pagehide', clearReport)
+  window.removeEventListener('pageshow', restored)
 })
 </script>
 
 <template>
   <main class="share v2-page v2-page--reportshare" :data-share-status="status">
-    <h1 class="v2-reportshare-title">分享的学习报告</h1>
+    <h1 class="v2-reportshare-title">{{ t.title }}</h1>
     <div class="v2-reportshare-body"><div class="v2-reportshare-main">
     <div class="v2-reportshare-card">
     <PublicReportSummary v-if="status==='ACTIVE'" :report="publicReport" />
-    <p v-else data-period-copy class="v2-reportshare-copy">{{ copy }}</p>
-    <p class="v2-reportshare-note">这是只读分享，不包含登录信息。</p>
+    <p v-else data-period-copy class="v2-reportshare-copy" role="status">{{ copy }}</p>
+    <button v-if="status === 'ERROR'" class="button button--secondary" type="button" data-share-retry @click="loadShare">{{ t.retry }}</button>
+    <p class="v2-reportshare-note">{{ t.subtitle }}</p>
     </div>
-    </div><aside class="v2-reportshare-rail" aria-label="分享说明"><h2>分享说明</h2><ol><li>只读查看，不包含登录信息。</li><li>撤销或过期的分享会说明原因。</li><li>有效分享显示统计区间、学习数量与建议。</li></ol></aside></div>
+    </div><aside class="v2-reportshare-rail" :aria-label="t.readOnly"><h2>{{ t.readOnly }}</h2><p>{{ detail }}</p></aside></div>
   </main>
 </template>
 

@@ -1,0 +1,647 @@
+{
+  "paths": {
+    "/api/v1/support/tickets/{ticketId}/local-files": {
+      "get": {
+        "summary": "Read my private support samples and reply reminder",
+        "operationId": "readLocalTicketFiles",
+        "tags": [
+          "b13-support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "admin-ops-service",
+          "access": "Local-real only, separate from ADR-0034 text. Never use unsupported M1-016 file grants.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "support.ticket.create",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private ticket sample response. Never cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalTicketFiles"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add or revoke one small text sample, or acknowledge a support reply",
+        "operationId": "changeLocalTicketFiles",
+        "tags": [
+          "b13-support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "admin-ops-service",
+          "access": "Local-real only, separate from ADR-0034 text. Never use unsupported M1-016 file grants.",
+          "consumer": "learner-web/mobile",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "support.ticket.create",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "subject-ticket-local-attachment",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Replays return the same reference, with no text or signed URL. A changed request conflicts.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalTicketCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private ticket sample response. Never cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalTicketReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ops/tickets/{ticketId}/local-files": {
+      "get": {
+        "summary": "View private plain-text support samples as a same-tenant agent",
+        "operationId": "readLocalStaffTicketFiles",
+        "tags": [
+          "b13-support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "admin-ops-service",
+          "access": "Local-real only, separate from ADR-0034 text. Never use unsupported M1-016 file grants.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "support.ticket.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "resourceOwner",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private ticket sample response. Never cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalTicketFiles"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/media/local-support-objects": {
+      "post": {
+        "tags": [
+          "b11-media"
+        ],
+        "operationId": "manageLocalSupportObject",
+        "summary": "Manage a private synthetic text object for one ticket via a bound service identity",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "media-service",
+          "consumer": "admin-ops-service",
+          "access": "Verified workload only. A revoke tombstone supersedes delayed uploads. No delivery URL, external transport or public object.",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false
+        },
+        "x-authorization": {
+          "requiredPermission": "media:support:local",
+          "workloadClientId": "admin-ops-service",
+          "tokenType": "service",
+          "trustedFacts": [
+            "service_id",
+            "token_type",
+            "permission",
+            "tenant"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "immutable-local-object-and-revocation-tombstone",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Object identity, principal and ticket are stable. Revocation prevents recreation by a delayed retry. Every read rechecks availability.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalSupportObjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private ticket sample response. Never cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSupportObject"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalTicketFile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attachmentId",
+          "status",
+          "sizeBytes",
+          "mime"
+        ],
+        "properties": {
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "PENDING",
+              "REVOKING",
+              "UNAVAILABLE"
+            ]
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "text/plain"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "仅本机合成 UTF-8 纯文本附件。限制 1024 字节，禁止将原文写入日志、消息、审计和幂等记录。"
+          }
+        },
+        "x-sensitive-fields": [
+          "text"
+        ]
+      },
+      "LocalTicketFiles": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files",
+          "canAttach",
+          "unreadReplies"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/LocalTicketFile"
+            }
+          },
+          "canAttach": {
+            "type": "boolean"
+          },
+          "unreadReplies": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "latestReplyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "LocalTicketCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ADD",
+              "REVOKE",
+              "ACK"
+            ]
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "replyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "仅本机合成 UTF-8 纯文本附件。限制 1024 字节，禁止将原文写入日志、消息、审计和幂等记录。"
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "text/plain"
+            ]
+          },
+          "synthetic": {
+            "type": "boolean"
+          }
+        },
+        "x-sensitive-fields": [
+          "text"
+        ],
+        "description": "ADD requires only text, mime and synthetic=true. REVOKE requires attachmentId. ACK requires replyId of an actual staff response. Unsupported fields are rejected."
+      },
+      "LocalTicketReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "ref",
+          "status"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "ADD",
+              "REVOKE",
+              "ACK"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "REVOKED",
+              "READ"
+            ]
+          }
+        }
+      },
+      "LocalSupportObjectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "objectId",
+          "ticketId",
+          "requesterRef"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "READ",
+              "REVOKE"
+            ]
+          },
+          "objectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requesterRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "仅本机合成 UTF-8 纯文本附件。限制 1024 字节，禁止将原文写入日志、消息、审计和幂等记录。"
+          }
+        },
+        "x-sensitive-fields": [
+          "text"
+        ],
+        "description": "Only CREATE includes a text field. All IDs are derived by the admin-ops ticket owner."
+      },
+      "LocalSupportObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectId",
+          "status"
+        ],
+        "properties": {
+          "objectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "REVOKED"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "仅本机合成 UTF-8 纯文本附件。限制 1024 字节，禁止将原文写入日志、消息、审计和幂等记录。"
+          }
+        },
+        "x-sensitive-fields": [
+          "text"
+        ]
+      }
+    }
+  }
+}

@@ -21,6 +21,12 @@ public interface ContentRepository {
 
     List<ContentDefinition> findAll();
 
+    /** Candidate aggregates for the catalog. Rights and visibility are always
+     * rechecked by the owner read service before a card can be returned. */
+    default List<ContentDefinition> catalogCandidates(String tenant, String locale, String level, String type) {
+        return findAll();
+    }
+
     /**
      * Allocates the next service-owned version identifier without rehydrating every aggregate.
      * Implementations must keep this operation independent from unrelated corrupt/read-only

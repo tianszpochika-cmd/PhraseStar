@@ -1,0 +1,65 @@
+[
+  {
+    "level":"B2",
+    "vocabulary":[
+      ["The ferry runs at regular intervals. What does this tell passengers?","There is a predictable gap between departures.","Every trip is free.","The crossing takes exactly one hour.","interval 指两次发车之间的时间间隔，并不表示票价或航程。","An interval is the time between events. Regular intervals make the gaps predictable."],
+      ["The store agreed to waive the delivery charge. What did the customer pay for delivery?","Nothing","Half the normal fee","An additional handling fee","waive a charge 是免收该项费用。","To waive a charge is to decide not to collect it."],
+      ["Please keep a copy of the receipt in case the original goes missing. Why keep it?","As a precaution","As proof that the original is already lost","To increase the purchase price","in case 指为可能发生的情况预作准备，对应 precaution。","The copy protects against a possible future problem, so it is a precaution."]
+    ],
+    "grammar":[
+      ["The hall, ___ roof was damaged last month, will reopen in June.","whose","which","that","roof 与 hall 有所属关系，需用 whose 修饰 roof。","Whose introduces the noun roof and links it to the hall."],
+      ["We missed the train. If we had left earlier, we ___ it.","could have caught","could have catch","could caught","反事实条件指过去，could have 后需用过去分词 caught。","A missed opportunity in the past takes could have plus the past participle caught."],
+      ["By the time this course ends next Friday, we ___ all six units.","will have completed","will have complete","will having completed","以未来某个时间为参照，will have 加过去分词说明届时已完成。","Use the future perfect for work completed by a future deadline."]
+    ],
+    "reading":[
+      ["A gallery ticket includes the permanent collection. Visitors to the temporary show must book a time, even if they already hold a ticket. What must a ticket holder do to see the temporary show?","Reserve a time","Buy another permanent collection ticket","Visit without a booking","even if 表明已有门票也不能免除预约时段的要求。","Even ticket holders must reserve a time for the temporary show."],
+      ["Applications received by Friday will be considered this month. Later applications remain valid but move to the next meeting. What happens to an application received on Saturday?","It is considered later.","It is automatically rejected.","It takes priority this month.","remain valid 说明申请仍有效，处理时间顺延。","The application stays valid and is carried forward to the next meeting."]
+    ],
+    "listening":[
+      ["You can leave your bag at reception, but please keep the numbered tag. You'll need it when you collect your bag.","What must the visitor keep?","The numbered tag","The bag itself","A room key","领取包时必须出示号码牌。","The visitor needs the tag to reclaim the bag."],
+      ["I booked the large room for Tuesday. Since only four people can come, I've moved us to the small room on the same day.","What has changed?","The room","The day","The number of meetings","on the same day 说明日期不变，换的是房间。","The meeting is still on Tuesday but in a smaller room."]
+    ]
+  },
+  {
+    "level":"C1",
+    "vocabulary":[
+      ["A new footbridge would offset some of the inconvenience caused by the road closure. What would it do?","Partly compensate for the disruption","Eliminate every delay","Make the closure permanent","offset 表示抵消影响，some 限定了程度。","Offset means counterbalance. Some limits how much inconvenience the bridge would relieve."],
+      ["The reviewer called the evidence compelling but stopped short of calling it conclusive. Which judgment fits?","Persuasive without settling the matter","Irrelevant to the argument","Sufficient to exclude every alternative","compelling 强调说服力，stopped short of 表明评论者未下定论。","Compelling evidence can persuade even when it does not conclusively settle a question."],
+      ["The committee deferred a decision pending an independent review. Which action did it take?","It postponed its decision.","It delegated the final decision to the reviewer.","It overturned the original decision.","defer 指推迟，pending 表示在等待复核期间。","To defer is to put off. The committee is waiting for the review."]
+    ],
+    "grammar":[
+      ["Not until both teams had signed the agreement ___ the schedule.","did the office release","the office released","did the office released","否定状语前置后，主句用 did 提前，谓语用原形。","An initial negative time phrase triggers inversion in the main clause. Did takes the base form release."],
+      ["The board recommended that each proposal ___ by two independent readers before any vote.","be assessed","be assessing","assess","此处建议提案接受评估，使用被动的原形虚拟式 be assessed。","The proposal receives the assessment. A mandative clause can use the passive subjunctive be assessed."],
+      ["Had the hall been available, the organisers ___ the event there last week.","would have held","will have held","would have hold","Had the hall been 相当于 If the hall had been，主句表示过去的反事实结果。","The inverted past condition points to a hypothetical past result, would have held."]
+    ],
+    "reading":[
+      ["The town counted more cyclists after the new lane opened. The same month, however, a rail strike began. The report declines to attribute the increase solely to the lane. Why?","Another change could also have influenced travel.","The town counted only railway passengers.","Cycling fell after the lane opened.","铁路罢工与新车道同时出现，也可能改变出行方式。","The strike offers another possible explanation for the increase in cycling."],
+      ["A journal publishes the grounds for rejecting an article only with the author's permission. No explanation appeared for a recent rejection. Which conclusion is warranted?","The public record alone does not reveal the grounds.","The editor supplied no reasons to the author.","The author must have withdrawn the article.","未公开理由并不表示作者没有收到理由，也不能推出撤稿。","The publication rule concerns public explanations. It tells us nothing definite about private correspondence."]
+    ],
+    "listening":[
+      ["Our pilot met the target for evening bookings, although largely at the expense of afternoon visits. Before we extend the hours permanently, I'd like to know whether total visits actually rose.","Which figure does the speaker still need?","The change in overall visits","The price of an evening ticket","The number of rooms available","说话者担心晚间增长只是分流午后访客，想核对总量变化。","The speaker wants to distinguish extra visits from a shift in visiting times."],
+      ["I can live with the shorter report, provided the tables remain available separately. Without them, readers can't check our calculations.","On what condition will the speaker accept the shorter report?","Readers can still obtain the tables.","The calculations are removed.","Every table is read aloud at the meeting.","provided 引出条件，即读者可以另行取得表格。","Separate access to the tables is the condition for accepting the shorter report."]
+    ]
+  },
+  {
+    "level":"C2",
+    "vocabulary":[
+      ["The critic's apparent concession was immediately hedged with qualifications. What happened to it?","Its scope was narrowed by reservations.","It was repeated without alteration.","It was converted into an unconditional endorsement.","hedge with qualifications 指用限定语保留余地，削弱让步的范围。","Qualifications restrict what the concession actually grants."],
+      ["The chapter's title is a misnomer. It promises a history of translation but records only publishers' accounts. What is wrong with the title?","It gives a misleading description of the contents.","It contains an unfamiliar but accurate technical term.","It identifies the publishers incorrectly by name.","misnomer 是不恰当或具有误导性的名称，题干具体说明了题文不符。","The label promises a different subject from the one the chapter covers."],
+      ["The apology was so perfunctory that the audience doubted the speaker's remorse. How did it strike them?","As a formality performed with little care","As an unusually searching self-criticism","As a spontaneous expression of deep regret","perfunctory 意为敷衍了事，与听众怀疑悔意相符。","A perfunctory apology goes through the motions without conveying much engagement."]
+    ],
+    "grammar":[
+      ["The wording is alleged ___ without the translator's knowledge before publication.","to have been altered","to have altering","to be alter","措辞是被改动的对象，动作早于当前转述，故用完成被动不定式。","The wording received the action before the present allegation, requiring the perfect passive infinitive."],
+      ["Plausible ___ that account may sound, the dates make it untenable.","as","despite","however","形容词前置的让步从句可用 plausible as ...；however 应置于形容词之前。","Adjective plus as introduces a concession. However would have to precede plausible."],
+      ["No sooner had the archive announced the discovery ___ two older copies came to light.","than","when","as","no sooner 与 than 搭配，和 hardly ... when 的结构不同。","No sooner pairs with than to express near-immediate succession."]
+    ],
+    "reading":[
+      ["The reviewer thanks the novelist for appending a family tree, observing that it is the only place in the book where the characters' relationships are allowed to develop. What is the force of the thanks?","It disguises criticism of the novel's characterisation.","It praises the subtle evolution of the plot.","It questions the accuracy of the genealogy itself.","only place 将关系的发展限定在附录，表面的感谢暗含对人物塑造的批评。","The restriction to the family tree turns the ostensible compliment into a criticism of the novel."],
+      ["An unsigned draft predates the celebrated speech. It contains the same unusual metaphor, a coincidence the biographer calls suggestive rather than dispositive. What does the biographer allow?","The parallel merits attention but cannot by itself settle authorship.","The metaphor establishes that the speaker wrote the draft.","The draft must have been copied from the later speech.","suggestive 认可线索价值，rather than dispositive 否认它能单独决定归属。","The biographer acknowledges the clue without treating it as decisive proof of authorship."]
+    ],
+    "listening":[
+      ["I wouldn't go so far as to say the exhibition rewrites the history of the movement. It does, though, make the old habit of treating those painters as an afterthought rather harder to defend.","What does the speaker credit the exhibition with doing?","Challenging the marginal status assigned to some painters","Disproving every earlier account of the movement","Showing that those painters had no influence","说话者拒绝改写整段历史的强说法，却认可展览动摇了轻视部分画家的旧看法。","The speaker questions the old marginalisation without claiming a wholesale revision of history."],
+      ["Had the figures been as unambiguous as the headline suggests, we could have dispensed with half the footnotes. As it was, the qualifications took longer to write than the report itself.","What is implied about the headline?","It understates the uncertainty in the figures.","It exaggerates the number of footnotes.","It accurately reflects all the qualifications.","虚拟条件与实际大量注释形成反差，暗示标题把数字说得过于确定。","The counterfactual opening implies that the headline made the figures appear clearer than they were."]
+    ]
+  }
+]

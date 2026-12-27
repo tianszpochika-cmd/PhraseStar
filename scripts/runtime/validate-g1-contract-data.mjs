@@ -2,6 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { beforeCurriculum, CURRICULUM_SHA256 } from '../contracts/local-curriculum-projection.mjs'
+import { beforeCatalogErrors, CATALOG_PAGE_SHA256 } from '../contracts/catalog-page-projection.mjs'
+import { beforeGrowthTasks, GROWTH_TASKS_SHA256 } from '../contracts/local-growth-projection.mjs'
+import { beforeLearnerRead, LEARNER_READ_SHA256 } from '../contracts/local-learner-read-projection.mjs'
+import { beforeSpeaking, SPEAKING_SHA256 } from '../contracts/local-speaking-projection.mjs'
+import { LOCAL_LEARNING_OPENAPI_SHA256 } from '../contracts/local-learning-projection.mjs'
+import { stableGovernanceSha256 } from '../contracts/compatibility-diff.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const manifestRelativePath = 'config/g1-contract-data.json'
@@ -122,14 +129,43 @@ function validateOpenApi(contract, sourceConfig, errors) {
   requireCondition(isRecord(contract) && /^3\./.test(contract?.openapi ?? ''), 'OpenAPI canonical source must be OpenAPI 3.x', errors)
   requireString(contract?.info?.version, 'OpenAPI info.version', errors)
   const operations = flattenOpenApiOperations(contract)
-  requireCondition(operations.length === sourceConfig?.expectedOperationCount, `OpenAPI operation count mismatch: expected ${sourceConfig?.expectedOperationCount}, got ${operations.length}`, errors)
+  // Validate both the original G1 source and the exact additive operations. The
+  // full registry, not the reconstructed base, is compared to generated clients.
+  const reads = beforeSpeaking(contract)
+  const growth = reads && beforeLearnerRead(reads)
+  const catalog = growth && beforeGrowthTasks(growth)
+  const integrated = catalog && beforeCatalogErrors(catalog)
+  const original = integrated && beforeCurriculum(integrated)
+  requireCondition(!!original && stableGovernanceSha256(original) === LOCAL_LEARNING_OPENAPI_SHA256,
+    'G1 source before local integration cannot be reconstructed', errors)
+  requireCondition(!!integrated && stableGovernanceSha256(integrated) === CURRICULUM_SHA256,
+    'G1 local integration projection drifted', errors)
+  requireCondition(!!catalog && stableGovernanceSha256(catalog) === CATALOG_PAGE_SHA256,
+    'B9 catalog page error projection drifted', errors)
+  requireCondition(!!growth && stableGovernanceSha256(growth) === GROWTH_TASKS_SHA256,
+    'Local growth missions projection drifted', errors)
+  requireCondition(!!reads && stableGovernanceSha256(reads) === LEARNER_READ_SHA256,
+    'Workbook and ticket read projection drifted', errors)
+  requireCondition(!!contract && stableGovernanceSha256(contract) === SPEAKING_SHA256,
+    'Speaking reflection projection drifted', errors)
+  const baselineOperations = flattenOpenApiOperations(original ?? {})
+  requireCondition(baselineOperations.length === sourceConfig?.expectedOperationCount,
+    `OpenAPI operation count mismatch: expected ${sourceConfig?.expectedOperationCount}, got ${baselineOperations.length}`, errors)
+  requireCondition(operations.length === baselineOperations.length + 41, 'OpenAPI integration operation inventory drifted', errors)
   const operationIds = operations.map((operation) => operation.operationId)
   unique(operationIds, 'OpenAPI operationIds', errors)
   for (const operation of operations) requireCondition(typeof operation.operationId === 'string' && new RegExp(sourceConfig?.operationIdPattern ?? '^[A-Za-z][A-Za-z0-9]+$').test(operation.operationId), `invalid operationId ${operation.operationId}`, errors)
-  requireCondition(Object.keys(contract?.components?.schemas ?? {}).length === sourceConfig?.expectedSchemaCount, `OpenAPI schema count mismatch: expected ${sourceConfig?.expectedSchemaCount}`, errors)
+  const originalSchemas = Object.keys(original?.components?.schemas ?? {}).length
+  requireCondition(originalSchemas === sourceConfig?.expectedSchemaCount, `OpenAPI schema count mismatch: expected ${sourceConfig?.expectedSchemaCount}`, errors)
+  const catalogSchemaCount = Object.keys(catalog?.components?.schemas ?? {}).length
+  requireCondition(catalogSchemaCount === originalSchemas + 99,
+    'OpenAPI integration schema inventory drifted', errors)
+  requireCondition(Object.keys(growth?.components?.schemas ?? {}).length === catalogSchemaCount + 3
+      && Object.keys(contract?.components?.schemas ?? {}).length === catalogSchemaCount + 3,
+    'OpenAPI growth or learner read schema inventory drifted', errors)
   const canonicalIds = contract?.['x-canonical-id-fields']
   requireCondition(isRecord(canonicalIds), 'OpenAPI canonical ID registry is missing', errors)
-  return { operations, operationIds }
+  return { operations, operationIds, catalogSchemaCount }
 }
 
 function validateGeneratedOpenApi(sourceConfig, operationIds, errors) {
@@ -375,6 +411,7 @@ export function validateG1ContractData(manifest, { runtimeRequested = runtimeReq
     defaultDecision: manifest.defaultDecision,
     runtimeGate: runtimeRequested ? 'blocked' : 'static-only',
     operationCount: openApiResult.operations.length,
+    catalogSchemaCount: openApiResult.catalogSchemaCount,
     schemaCount: Object.keys(openapi?.components?.schemas ?? {}).length,
     eventCount: eventResult.events.length,
     payloadSchemaCount: Object.keys(events?.payloadSchemas ?? {}).length,

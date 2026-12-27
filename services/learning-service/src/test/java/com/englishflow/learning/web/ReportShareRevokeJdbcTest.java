@@ -377,6 +377,7 @@ class ReportShareRevokeJdbcTest {
                     """, Timestamp.class, ref);
             assertEquals(revokedAt.toInstant().toString(), revoked.get("revokedAt"));
             assertEquals(4, rowCount(jdbc));
+            ReportShareWindowTest.probe(jdbc, authentication(owner), PREVIEW);
         } finally {
             pool.shutdownNow();
             try {

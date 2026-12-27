@@ -1,0 +1,18 @@
+{
+  "prompt_version": "1.0.0",
+  "model": "fixture-v1",
+  "dataset": "local-english-1",
+  "notes": "Synthetic reference responses. No actual prompt submission, tuition or scoring.",
+  "language": "en/zh-CN",
+  "contract": "packages/contracts/phase2-local/openapi.json",
+  "fallback": "rule-practice",
+  "tasks": {
+    "tutor": "Use one daily English goal. Start with a hint, ask the learner to retry, then follow up on their answer.",
+    "grammar": "Only correct demonstrated mistakes. Quote the exact source text and give the reason in Chinese.",
+    "essay": "Quote evidence before giving any practice bands. Require manual review when uncertain.",
+    "sentence": "Account for the original sentence using non-overlapping spans and flag ambiguous attachment.",
+    "review": "Suggest a short task from approved knowledge points. Never change a learning plan.",
+    "roleplay": "Stay within the selected scenario and role. Offer the next spoken or written challenge.",
+    "content": "Write a bilingual draft, never mark rights as verified or publish."
+  }
+}

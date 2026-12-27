@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { learnerI18n } from '../platform/v2-foundation'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useSessionStore } from '../stores/session'
+import { localTicketCopy } from '@englishflow/i18n/local-ticket'
+import { replyTicket } from '../../../../packages/domain/src/local-ticket-replies'
 import { supportTextCopy } from '@englishflow/i18n/support-text'
 import { useLearningUi } from '../platform/learning-ui'
 import {
@@ -19,6 +23,12 @@ import { userFacingError } from '../platform/user-facing-error'
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'recovery' | 'error'
 
 const ui = useLearningUi()
+const route = useRoute()
+const session = useSessionStore()
+const replyCopy = computed(() => localTicketCopy(ui.locale.value))
+const repliesEnabled = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPPORT_FILES === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+const detailCard = ref<HTMLElement | null>(null)
 const supportCopy = computed(() => supportTextCopy(ui.locale.value))
 const state = ref<ViewState>('loading')
 const lastError = ref<string | null>(null)
@@ -48,10 +58,12 @@ function stateFrom(error: unknown): ViewState {
 
 const next = ref<string | null>(null)
 let listVersion = 0
+let detailVersion = 0
 async function load(more = false): Promise<void> {
   const cursor = more === true ? next.value : null
   const version = ++listVersion
   if (!cursor) {
+    detailVersion++
     tickets.value = []
     selected.value = null
     next.value = null
@@ -75,10 +87,17 @@ async function load(more = false): Promise<void> {
 }
 
 async function open(ticketId: string): Promise<void> {
+  const version = ++detailVersion
+  const list = listVersion
   lastError.value = null
   try {
-    selected.value = await getSupportTicket(ticketId)
+    const ticket = await getSupportTicket(ticketId)
+    if (version !== detailVersion || list !== listVersion) return
+    if (ticket?.ticketId !== ticketId) throw new Error('SUPPORT_DETAIL_MISMATCH')
+    selected.value = ticket
   } catch (error) {
+    if (version !== detailVersion || list !== listVersion) return
+    selected.value = null
     state.value = stateFrom(error)
     lastError.value = error instanceof Error ? error.message : '工单读取未完成。'
   }
@@ -97,9 +116,28 @@ function stateChanged(next: string): void {
   if (row) row.state = selected.value.state
 }
 
-onMounted(() => {
-  void load()
-  void readClosureBoard().then((board) => { closure.value = board }).catch(() => { closure.value = null })
+function repliesChanged(count: number) {
+  const row = tickets.value.find(item => selected.value?.ticketId === item.ticketId)
+  if (row) row.unreadReplies = count
+}
+watch(() => session.authGeneration, () => {
+  listVersion++
+  detailVersion++
+  selected.value = closure.value = next.value = null
+  tickets.value = []
+  if (session.isAuthenticated) void load()
+}, { flush:'sync' })
+onMounted(async () => {
+  const generation = session.authGeneration
+  const reply = repliesEnabled ? replyTicket(route.query.reply) : undefined
+  void readClosureBoard().then((board) => { if (generation === session.authGeneration) closure.value = board }).catch(() => {})
+  const initial = detailVersion + 1
+  await load()
+  if (reply && generation === session.authGeneration && state.value === 'ready' && detailVersion === initial) {
+    await open(reply)
+    await nextTick()
+    if (selected.value?.ticketId === reply) detailCard.value?.scrollIntoView({ block:'center' })
+  }
 })
 </script>
 
@@ -130,6 +168,7 @@ onMounted(() => {
               <strong>工单 {{ ticket.ticketId }}</strong>
               <span class="yx-pill" :class="ticket.state === 'OPEN' ? 'yx-pill--warning' : ticket.state === 'CLOSED' ? 'yx-pill--muted' : ''">{{ stateNames[ticket.state] ?? '处理中' }}</span>
               <small>{{ categoryNames[ticket.categoryCode] ?? '历史分类' }}</small>
+              <small v-if="repliesEnabled && ticket.unreadReplies" data-ticket-reply-count>{{ replyCopy.unread }} {{ ticket.unreadReplies }}</small>
             </button>
           </li>
         </ul>
@@ -137,7 +176,7 @@ onMounted(() => {
           {{ learnerI18n.t('experience.ticketMore') }}
         </button>
       </section>
-      <section v-if="selected" class="info-card v2-support-card" aria-label="工单详情">
+      <section v-if="selected" ref="detailCard" class="info-card v2-support-card" aria-label="工单详情">
         <div class="yx-section-heading"><div><h3>工单详情</h3></div></div>
         <dl class="yx-stats yx-stats--kv">
           <div><dt>引用</dt><dd>{{ selected.ticketId }}</dd></div>
@@ -145,7 +184,7 @@ onMounted(() => {
           <div><dt>状态</dt><dd>{{ stateNames[selected.state] ?? '处理中' }}</dd></div>
           <div><dt>预计处理时间</dt><dd>{{ dueDate(selected.slaDueAt) }}</dd></div>
         </dl>
-        <SupportConversation :ticket-id="selected.ticketId" @state="stateChanged" />
+        <SupportConversation :ticket-id="selected.ticketId" @state="stateChanged" @replies="repliesChanged" />
       </section>
       <div class="actions v2-support-actions">
         <button class="button" type="button" @click="load()">刷新</button>

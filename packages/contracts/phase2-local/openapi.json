@@ -1,0 +1,2463 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PhraseStar isolated Phase 2 synthetic lab",
+    "description": "Loopback only. Explicit fixture or local Qwen mode. Synthetic inputs only. No IAM, external models or business writes.",
+    "version": "1.4.1"
+  },
+  "paths": {
+    "/internal/v1/local-ai/turns": {
+      "post": {
+        "operationId": "submit",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Turn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AccountReview"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BenchmarkReview"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/turns/{request_id}": {
+      "get": {
+        "operationId": "inspectTurn",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelTurn",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/turns/{request_id}/events": {
+      "get": {
+        "operationId": "streamTurn",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE state (Receipt), progress (Progress, fragment counts only), delta (validated JSON chunks) and final (Record). No raw inference text before full validation.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/turns/{request_id}/suggestion": {
+      "delete": {
+        "operationId": "withdrawReview",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/consent": {
+      "delete": {
+        "operationId": "revokeConsent",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/audit": {
+      "get": {
+        "operationId": "readAudit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Audit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Audit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/history": {
+      "get": {
+        "operationId": "readHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "History",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearHistory",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cleared all session records and in-flight requests; consent remains unchanged."
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/knowledge": {
+      "get": {
+        "operationId": "readKnowledge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Knowledge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Knowledge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/courses": {
+      "get": {
+        "operationId": "readLocalCourses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current public synthetic course cards. A new detail and version check is required before use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Courses"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/local-ai/history/{conversation_id}": {
+      "delete": {
+        "operationId": "forgetConversation",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erased this conversation including every branch. No other history changed."
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "LocalFixture": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "LocalFixture": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Local-Session",
+        "description": "Ephemeral fixture-only capability. Not a platform token."
+      }
+    },
+    "schemas": {
+      "Turn": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "text"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "tutor",
+              "grammar",
+              "essay",
+              "sentence",
+              "review",
+              "roleplay",
+              "content"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "\\S"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "past-events",
+              "everyday"
+            ]
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "shopping",
+              "travel",
+              "interview",
+              "business"
+            ]
+          },
+          "previous_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshot": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "point",
+                "misses",
+                "due"
+              ],
+              "properties": {
+                "point": {
+                  "type": "string",
+                  "enum": [
+                    "past-simple",
+                    "subject-agreement",
+                    "article"
+                  ]
+                },
+                "misses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "due": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              15,
+              30,
+              45
+            ]
+          },
+          "course": {
+            "$ref": "#/components/schemas/CourseRef"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "course"
+              ]
+            },
+            "then": {
+              "properties": {
+                "task": {
+                  "const": "tutor"
+                }
+              },
+              "required": [
+                "level"
+              ]
+            },
+            "else": {
+              "properties": {
+                "level": {
+                  "enum": [
+                    "A1",
+                    "A2",
+                    "B1"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Tutor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "course",
+          "goal",
+          "turn",
+          "message",
+          "retry"
+        ],
+        "properties": {
+          "course": {
+            "const": "daily-english"
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "past-events",
+              "everyday"
+            ]
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "retry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "Grammar": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "corrected",
+          "issues",
+          "retry"
+        ],
+        "properties": {
+          "corrected": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quote",
+                "start",
+                "end",
+                "replacement",
+                "point",
+                "reason"
+              ],
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 400
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "replacement": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "point": {
+                  "type": "string",
+                  "enum": [
+                    "past-simple",
+                    "subject-agreement",
+                    "article"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "retry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "Essay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scores",
+          "evidence",
+          "needs_review",
+          "rewrite",
+          "next_step"
+        ],
+        "properties": {
+          "scores": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "structure",
+                  "language"
+                ],
+                "properties": {
+                  "structure": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "language": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "needs_review": {
+            "type": "boolean"
+          },
+          "rewrite": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "next_step": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "Sentence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parts",
+          "translation",
+          "ambiguous"
+        ],
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quote",
+                "role",
+                "parent"
+              ],
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "main",
+                    "reason",
+                    "time",
+                    "modifier"
+                  ]
+                },
+                "parent": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 400
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "translation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "ambiguous": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidates",
+          "can_withdraw"
+        ],
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "point",
+                "reason",
+                "minutes"
+              ],
+              "properties": {
+                "point": {
+                  "type": "string",
+                  "enum": [
+                    "past-simple",
+                    "subject-agreement",
+                    "article",
+                    "grammar",
+                    "reading",
+                    "vocabulary"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 45
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "can_withdraw": {
+            "const": true
+          }
+        }
+      },
+      "Roleplay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene",
+          "role",
+          "turn",
+          "reply",
+          "challenge"
+        ],
+        "properties": {
+          "scene": {
+            "type": "string",
+            "enum": [
+              "shopping",
+              "travel",
+              "interview",
+              "business"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "reply": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "challenge": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "Content": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_version",
+          "model",
+          "source",
+          "status",
+          "level",
+          "words",
+          "reading",
+          "questions"
+        ],
+        "properties": {
+          "prompt_version": {
+            "const": "1.0.0"
+          },
+          "model": {
+            "const": "fixture-v1"
+          },
+          "source": {
+            "const": "MOCK"
+          },
+          "status": {
+            "const": "draft"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1"
+            ]
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "headword",
+                "meaningCn",
+                "example"
+              ],
+              "properties": {
+                "headword": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "meaningCn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "example": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "en",
+                    "cn"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "cn": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    }
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "reading": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "blocks"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "translation"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "translation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 10
+              }
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stem",
+                "options",
+                "answerIndex",
+                "explanation",
+                "evidenceBlockId"
+              ],
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "uniqueItems": true
+                },
+                "answerIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "evidenceBlockId": {
+                  "type": "string",
+                  "pattern": "^block-[1-9][0-9]*$"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "state",
+          "synthetic"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PRECHECKED",
+              "RUNNING",
+              "POSTCHECK",
+              "PERSISTED",
+              "DELIVERED",
+              "CANCELLED",
+              "DEGRADED",
+              "WITHDRAWN"
+            ]
+          },
+          "synthetic": {
+            "const": true
+          }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "task",
+          "synthetic",
+          "state",
+          "provider",
+          "prompt_version",
+          "result",
+          "fallback",
+          "reason",
+          "source_ids"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "tutor",
+              "grammar",
+              "essay",
+              "sentence",
+              "review",
+              "roleplay",
+              "content"
+            ]
+          },
+          "synthetic": {
+            "const": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "PRECHECKED",
+              "RUNNING",
+              "POSTCHECK",
+              "PERSISTED",
+              "DELIVERED",
+              "CANCELLED",
+              "DEGRADED",
+              "WITHDRAWN"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "fixture-v1",
+              "qwen4-35b-a3b-local"
+            ]
+          },
+          "prompt_version": {
+            "type": "string",
+            "enum": [
+              "1.0.0",
+              "1.1.0",
+              "1.2.0",
+              "1.3.0",
+              "1.3.1",
+              "1.3.2",
+              "1.3.3",
+              "1.3.4",
+              "1.3.5",
+              "1.3.6",
+              "1.3.7",
+              "1.4.0",
+              "1.4.1"
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Tutor"
+              },
+              {
+                "$ref": "#/components/schemas/Grammar"
+              },
+              {
+                "$ref": "#/components/schemas/Essay"
+              },
+              {
+                "$ref": "#/components/schemas/Sentence"
+              },
+              {
+                "$ref": "#/components/schemas/Review"
+              },
+              {
+                "$ref": "#/components/schemas/Roleplay"
+              },
+              {
+                "$ref": "#/components/schemas/Content"
+              },
+              {
+                "$ref": "#/components/schemas/LocalDraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "const": "rule-practice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "input_blocked",
+                  "output_blocked",
+                  "invalid_output",
+                  "not_in_fixture",
+                  "timeout",
+                  "provider_error",
+                  "voice_unavailable",
+                  "budget",
+                  "cancelled",
+                  "withdrawn",
+                  "storage_error",
+                  "course_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:synthetic-[a-z0-9-]{1,48}|course-[a-f0-9]{64}|grammar-[a-z0-9-]{2,42}:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[a-f0-9]{64})$"
+            },
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "course": {
+            "$ref": "#/components/schemas/CourseSource"
+          },
+          "validation_failures": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "enum": [
+                "model_payload",
+                "schema",
+                "explanation_boundary",
+                "explanation_language",
+                "example_boundary",
+                "example_language",
+                "retry_boundary",
+                "retry_language",
+                "question_mark",
+                "task_constraints",
+                "quote_mismatch",
+                "modal_contradiction",
+                "modal_comparison",
+                "missing_explanation",
+                "question_form",
+                "question_subject",
+                "advice_language"
+              ]
+            }
+          },
+          "teaching_reference": {
+            "$ref": "#/components/schemas/GrammarReference"
+          },
+          "review_evidence": {
+            "$ref": "#/components/schemas/ReviewEvidence"
+          },
+          "benchmark_input_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "provider": {
+                "const": "fixture-v1"
+              },
+              "prompt_version": {
+                "const": "1.0.0"
+              },
+              "result": {
+                "not": {
+                  "$ref": "#/components/schemas/LocalDraft"
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "provider": {
+                "const": "qwen4-35b-a3b-local"
+              },
+              "prompt_version": {
+                "type": "string",
+                "enum": [
+                  "1.1.0",
+                  "1.2.0",
+                  "1.3.0",
+                  "1.3.1",
+                  "1.3.2",
+                  "1.3.3",
+                  "1.3.4",
+                  "1.3.5",
+                  "1.3.6",
+                  "1.3.7",
+                  "1.4.0",
+                  "1.4.1"
+                ]
+              },
+              "result": {
+                "not": {
+                  "$ref": "#/components/schemas/Content"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Audit": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request_id",
+            "task",
+            "history",
+            "attempts",
+            "units",
+            "provider",
+            "prompt_version",
+            "latency_ms"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "task": {
+              "type": "string",
+              "enum": [
+                "tutor",
+                "grammar",
+                "essay",
+                "sentence",
+                "review",
+                "roleplay",
+                "content"
+              ]
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CREATED",
+                  "PRECHECKED",
+                  "RUNNING",
+                  "POSTCHECK",
+                  "PERSISTED",
+                  "DELIVERED",
+                  "CANCELLED",
+                  "DEGRADED",
+                  "WITHDRAWN"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "units": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2048
+            },
+            "provider": {
+              "type": "string",
+              "enum": [
+                "fixture-v1",
+                "qwen4-35b-a3b-local"
+              ]
+            },
+            "prompt_version": {
+              "type": "string",
+              "enum": [
+                "1.0.0",
+                "1.1.0",
+                "1.2.0",
+                "1.3.0",
+                "1.3.1",
+                "1.3.2",
+                "1.3.3",
+                "1.3.4",
+                "1.3.5",
+                "1.3.6",
+                "1.3.7",
+                "1.4.0",
+                "1.4.1"
+              ]
+            },
+            "latency_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "validation_failures": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "model_payload",
+                  "schema",
+                  "explanation_boundary",
+                  "explanation_language",
+                  "example_boundary",
+                  "example_language",
+                  "retry_boundary",
+                  "retry_language",
+                  "question_mark",
+                  "task_constraints",
+                  "quote_mismatch",
+                  "modal_contradiction",
+                  "modal_comparison",
+                  "missing_explanation",
+                  "question_form",
+                  "question_subject",
+                  "advice_language"
+                ]
+              }
+            },
+            "review_evidence": {
+              "$ref": "#/components/schemas/ReviewEvidence"
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "provider": {
+                  "const": "fixture-v1"
+                },
+                "prompt_version": {
+                  "const": "1.0.0"
+                }
+              }
+            },
+            {
+              "properties": {
+                "provider": {
+                  "const": "qwen4-35b-a3b-local"
+                },
+                "prompt_version": {
+                  "type": "string",
+                  "enum": [
+                    "1.1.0",
+                    "1.2.0",
+                    "1.3.0",
+                    "1.3.1",
+                    "1.3.2",
+                    "1.3.3",
+                    "1.3.4",
+                    "1.3.5",
+                    "1.3.6",
+                    "1.3.7",
+                    "1.4.0",
+                    "1.4.1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "minItems": 0,
+        "maxItems": 1000
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "Progress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fragments"
+        ],
+        "properties": {
+          "fragments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          }
+        }
+      },
+      "LocalDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_version",
+          "model",
+          "source",
+          "status",
+          "level",
+          "words",
+          "reading",
+          "questions"
+        ],
+        "properties": {
+          "prompt_version": {
+            "type": "string",
+            "enum": [
+              "1.1.0",
+              "1.2.0",
+              "1.3.0",
+              "1.3.1",
+              "1.3.2",
+              "1.3.3",
+              "1.3.4",
+              "1.3.5",
+              "1.3.6",
+              "1.3.7",
+              "1.4.0",
+              "1.4.1"
+            ]
+          },
+          "model": {
+            "const": "qwen4-35b-a3b-local"
+          },
+          "source": {
+            "const": "LOCAL_QWEN"
+          },
+          "status": {
+            "const": "draft"
+          },
+          "level": {
+            "$ref": "#/components/schemas/Content/properties/level"
+          },
+          "words": {
+            "$ref": "#/components/schemas/Content/properties/words"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/Content/properties/reading"
+          },
+          "questions": {
+            "$ref": "#/components/schemas/Content/properties/questions"
+          }
+        }
+      },
+      "BlindAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selection",
+          "level",
+          "valid"
+        ],
+        "properties": {
+          "selection": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DraftCheckpoint": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fingerprint",
+          "status",
+          "allowsLearning",
+          "modelReview",
+          "draft"
+        ],
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "const": "PENDING_REVIEW"
+          },
+          "allowsLearning": {
+            "const": false
+          },
+          "modelReview": {
+            "$ref": "#/components/schemas/BlindAnswer"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/LocalDraft"
+          }
+        }
+      },
+      "History": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request_id",
+            "task",
+            "text",
+            "reply",
+            "level",
+            "goal",
+            "scene",
+            "turn",
+            "source_ids",
+            "conversation_id",
+            "available"
+          ],
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "task": {
+              "type": "string",
+              "enum": [
+                "tutor",
+                "roleplay"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 320
+            },
+            "reply": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 400
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "B1",
+                "B2",
+                "C1",
+                "C2"
+              ]
+            },
+            "goal": {
+              "type": "string",
+              "enum": [
+                "past-events",
+                "everyday"
+              ]
+            },
+            "scene": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "shopping",
+                    "travel",
+                    "interview",
+                    "business"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "turn": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(?:synthetic-[a-z0-9-]{1,48}|course-[a-f0-9]{64}|grammar-[a-z0-9-]{2,42}:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[a-f0-9]{64})$"
+              },
+              "minItems": 0,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "conversation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "course": {
+              "$ref": "#/components/schemas/CourseRef"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "available": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "course"
+                  ]
+                },
+                "properties": {
+                  "text": {
+                    "const": ""
+                  },
+                  "reply": {
+                    "const": ""
+                  },
+                  "source_ids": {
+                    "maxItems": 0
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "text": {
+                    "minLength": 1
+                  },
+                  "reply": {
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "minItems": 0,
+        "maxItems": 1000
+      },
+      "Knowledge": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "level",
+            "title",
+            "note"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^synthetic-[a-z0-9-]{1,48}$"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "B1"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        },
+        "minItems": 0,
+        "maxItems": 64
+      },
+      "StoredConversation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "model",
+          "prompt_version",
+          "request",
+          "answer",
+          "sources",
+          "number"
+        ],
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "model": {
+            "const": "qwen4-35b-a3b-local"
+          },
+          "prompt_version": {
+            "type": "string",
+            "enum": [
+              "1.1.0",
+              "1.2.0",
+              "1.3.0",
+              "1.3.1",
+              "1.3.2",
+              "1.3.3",
+              "1.3.4",
+              "1.3.5",
+              "1.3.6",
+              "1.3.7",
+              "1.4.0",
+              "1.4.1"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/Turn"
+          },
+          "answer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Tutor"
+              },
+              {
+                "$ref": "#/components/schemas/Roleplay"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:synthetic-[a-z0-9-]{1,48}|course-[a-f0-9]{64}|grammar-[a-z0-9-]{2,42}:[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:[a-f0-9]{64})$"
+            },
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        }
+      },
+      "LexicalBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "headword",
+                "phrase",
+                "phraseCn",
+                "examples"
+              ],
+              "properties": {
+                "headword": {
+                  "type": "string",
+                  "pattern": "^[a-z]{2,24}$"
+                },
+                "phrase": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "phraseCn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "en",
+                      "cn"
+                    ],
+                    "properties": {
+                      "en": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      },
+                      "cn": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 180
+                      }
+                    }
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "LexicalBlind": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "choice",
+                "natural",
+                "level"
+              ],
+              "properties": {
+                "choice": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "natural": {
+                  "type": "boolean"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "A1",
+                    "A2",
+                    "B1",
+                    "B2",
+                    "C1",
+                    "C2"
+                  ]
+                }
+              }
+            },
+            "minItems": 6,
+            "maxItems": 6
+          }
+        }
+      },
+      "CourseRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "version"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.](?:[a-z][a-z0-9_-]{0,47}|workbook[.][abc][12][.][1-9][0-9]?)$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "Courses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "version",
+            "title",
+            "level"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.](?:[a-z][a-z0-9_-]{0,47}|workbook[.][abc][12][.][1-9][0-9]?)$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "B1",
+                "B2",
+                "C1",
+                "C2"
+              ]
+            }
+          }
+        },
+        "maxItems": 300
+      },
+      "CourseSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "version",
+          "title",
+          "level",
+          "note"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.](?:[a-z][a-z0-9_-]{0,47}|workbook[.][abc][12][.][1-9][0-9]?)$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "TutorReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim",
+          "usage",
+          "grounding",
+          "evidence"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string",
+            "enum": [
+              "affirms",
+              "corrects",
+              "qualifies",
+              "unclear",
+              "no_claim"
+            ]
+          },
+          "usage": {
+            "type": "string",
+            "enum": [
+              "accurate",
+              "incorrect",
+              "insufficient"
+            ]
+          },
+          "grounding": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "conflicts",
+              "insufficient"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 180
+          }
+        }
+      },
+      "TutorParts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "explanation",
+          "example",
+          "retry"
+        ],
+        "properties": {
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "retry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "^(What|Why|Where|When|Which|Who|Whom|Whose|How|Can|Could|Is|Are|Am|Was|Were|Will|Would|Do|Does|Did|Has|Have|Had|Shall|Should|May|Might|Must) [^?]+[?]$"
+          }
+        }
+      },
+      "GrammarReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "version",
+          "id",
+          "title",
+          "note"
+        ],
+        "properties": {
+          "source": {
+            "const": "LOCAL_SYNTHETIC_GRAMMAR"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^grammar-[a-z0-9-]{2,42}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 320
+          }
+        }
+      },
+      "GrammarIndex": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "version",
+          "scope",
+          "entries"
+        ],
+        "properties": {
+          "source": {
+            "const": "LOCAL_SYNTHETIC_GRAMMAR"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}$"
+          },
+          "scope": {
+            "const": "LOCAL_LAB_ONLY"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "topics",
+                "levels",
+                "title",
+                "note"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^grammar-[a-z0-9-]{2,42}$"
+                },
+                "topics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "uniqueItems": true
+                },
+                "levels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "A1",
+                      "A2",
+                      "B1",
+                      "B2",
+                      "C1",
+                      "C2"
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "uniqueItems": true
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 320
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 300,
+            "uniqueItems": true
+          }
+        }
+      },
+      "AccountSkill": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "point",
+          "misses",
+          "due",
+          "pending",
+          "due_count"
+        ],
+        "properties": {
+          "point": {
+            "type": "string",
+            "enum": [
+              "grammar",
+              "reading",
+              "vocabulary"
+            ]
+          },
+          "misses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "due": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "due_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        }
+      },
+      "ReviewConfirmation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "confirmed",
+          "revision"
+        ],
+        "properties": {
+          "source": {
+            "const": "local-skills-v1"
+          },
+          "confirmed": {
+            "const": true
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "AccountReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "minutes",
+          "confirmation",
+          "snapshot"
+        ],
+        "properties": {
+          "task": {
+            "const": "review"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              15,
+              30,
+              45
+            ]
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/ReviewConfirmation"
+          },
+          "snapshot": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/AccountSkill"
+            }
+          }
+        }
+      },
+      "ReviewEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "confirmed",
+          "minutes",
+          "snapshot"
+        ],
+        "properties": {
+          "source": {
+            "const": "local-skills-v1"
+          },
+          "confirmed": {
+            "const": true
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              15,
+              30,
+              45
+            ]
+          },
+          "snapshot": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/AccountSkill"
+            }
+          }
+        }
+      },
+      "BenchmarkReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "benchmark"
+        ],
+        "properties": {
+          "task": {
+            "const": "review"
+          },
+          "benchmark": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "counterexample",
+              "blocked"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

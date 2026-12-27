@@ -56,7 +56,8 @@ test('both orchestrators call every owner, and the nine copies stay the same', (
   assert.ok(learner.includes('iam-service:'))
   const copies = owners.map((service) => {
     const root = join(services, service, 'src/main/java/com/englishflow')
-    const file = readdirSync(root, { recursive: true }).find((name) => name.endsWith('privacy/SubjectDataConfiguration.java'))
+    const file = readdirSync(root, { recursive: true }).find((name) => name.endsWith(join('privacy', 'SubjectDataConfiguration.java')))
+    assert.ok(file, `missing SubjectDataConfiguration.java for ${service}`)
     return readFileSync(join(root, file), 'utf8').split('\n').filter((line) => !/^package |^import com\.englishflow\./.test(line)).join('\n')
   })
   assert.equal(new Set(copies).size, 1)

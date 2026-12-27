@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { RouterLink } from "vue-router";
 import { getDashboardMetrics } from "../api/b5";
 import { isRecord, unwrap } from "../domain/b5";
@@ -12,6 +13,22 @@ import ReleaseSchedule from "../components/ReleaseSchedule.vue";
 import AdminReleasePanel from "../components/AdminReleasePanel.vue";
 import AdminIcon from "../components/AdminIcon.vue";
 const session = useAdminStore();
+const route = useRoute();
+const LocalOutline = import.meta.env.DEV && import.meta.env.VITE_LOCAL_OUTLINE === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalOutline.vue")) : null;
+const canReadOutline = computed(() => session.isAuthenticated && [
+  "content:write", "content:review:first", "content:review:final", "content:publish",
+].some(permission => session.can(permission)));
+const LocalOperations = import.meta.env.DEV && import.meta.env.VITE_LOCAL_OPERATIONS === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalOperations.vue")) : null;
+const LocalMetrics = import.meta.env.DEV && import.meta.env.VITE_LOCAL_METRICS === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalMetrics.vue")) : null;
+const LocalAiLab = import.meta.env.DEV && import.meta.env.VITE_LOCAL_AI === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalAiLab.vue")) : null;
 const canReadMetrics = computed(() => session.can("analytics.read"));
 const showAll = ref(false);
 const loading = ref(true);
@@ -56,7 +73,15 @@ onMounted(() => {
 });
 </script>
 <template>
-  <div class="view-stack">
+  <LocalAiLab v-if="LocalAiLab && route.query.localAi === '1' && session.isAuthenticated && session.can('admin.content.write')"
+    :key="session.authGeneration" />
+  <LocalOutline v-else-if="LocalOutline && route.query.localOutline === '1' && canReadOutline"
+    :key="session.authGeneration" />
+  <LocalMetrics v-else-if="LocalMetrics && route.query.localMetrics === '1' && session.isAuthenticated && canReadMetrics"
+    :key="session.authGeneration" />
+  <LocalOperations v-else-if="LocalOperations && route.query.localOperations === '1' && session.isAuthenticated && session.can('ops.local.read')"
+    :key="session.authGeneration" />
+  <div v-else class="view-stack">
     <section class="dashboard-hero">
       <div>
         <small>{{ ui("workspace") }}</small>

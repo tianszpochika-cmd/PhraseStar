@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { loadIamTls } from '../redesign/r3-local-https/prepare-iam-tls.mjs';
+import { localClientEnvironment, isolateServiceSecrets } from './local-service-clients.mjs';
 
 const root = process.cwd();
 const manifest = JSON.parse(readFileSync(path.join(root, 'config', 'v2-runtime-services.json'), 'utf8'));
@@ -65,10 +66,12 @@ const selected = selectAll
   ? manifest.services.filter(service => includeLegacy || service.profile !== 'legacy-compatibility')
   : requested.map((id) => byId.get(id));
 const iamTls = loadIamTls();
+const clientEnv = localClientEnvironment(selected, process.env,
+  (iamTls ? 'https' : 'http') + '://' + manifest.host + ':' + ports.services['iam-service'].port);
 if (iamTls) {
   console.log(`[services:run] iam tls https://127.0.0.1:18087 spki=${iamTls.spki}`);
 } else {
-  console.log('[services:run] no .runtime/r3-iam-tls material; iam stays on HTTP');
+  console.log('[services:run] no local IAM TLS material; iam stays on HTTP');
 }
 
 function assertJava25() {
@@ -187,6 +190,8 @@ function runtimeEnvironment(service, port) {
     }
     if (iamTls) {
       environment.SERVER_SSL_ENABLED = 'true';
+      // These synthetic bodies are only selected by IAM's local + local-real, auto policy.
+      environment.IAM_LOCAL_ACCEPTANCE_DOCUMENTS = process.env.IAM_LOCAL_ACCEPTANCE_DOCUMENTS ?? 'true';
       environment.SERVER_SSL_KEY_STORE_TYPE = 'PKCS12';
       environment.SERVER_SSL_KEY_ALIAS = iamTls.keyAlias;
       environment.SERVER_SSL_KEY_STORE = iamTls.keyStore;
@@ -400,7 +405,11 @@ function runtimeEnvironment(service, port) {
       }
     }
   }
-  return environment;
+  if (service.id === 'analytics-service' && environment.LOCAL_ACTIVITY_METRICS_ENABLED === 'true') {
+    environment.ANALYTICS_LOCAL_LEARNING_ORIGIN = 'http://127.0.0.1:' + ports.services['learning-service'].port;
+  }
+  isolateServiceSecrets(environment, service.id);
+  return Object.assign(environment, clientEnv.get(service.id));
 }
 
 function httpsStatus(port, requestPath, caPem) {

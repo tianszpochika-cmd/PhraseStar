@@ -1,5 +1,7 @@
 package com.englishflow.content.web;
 
+import com.englishflow.content.adapter.jdbc.JdbcPlacementEditions;
+import com.englishflow.content.domain.PlacementEdition;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -63,10 +65,31 @@ public final class PlacementBankSealedController {
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
+    private JdbcPlacementEditions editions;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPlacementEditions(JdbcPlacementEditions editions) {
+        this.editions = editions;
+    }
+
+    long placementEditionEpoch(long placementVersionId) {
+        if (editions == null) throw notFound("local placement editions are disabled");
+        return editions.forContent(placementVersionId).version();
+    }
 
     public PlacementBankSealedController(JdbcTemplate jdbc, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
+    }
+
+    @GetMapping("/draw")
+    public Map<String, Object> draw(Authentication authentication, @RequestParam String targetLevel,
+            @RequestParam String goalCode, @RequestParam String drawDigest) {
+        var principal = ContentHttpPrincipals.requireLearnerRead(authentication);
+        if (editions == null) throw notFound("local placement editions are disabled");
+        return editions.active().map(edition -> Map.<String, Object>of("data",
+                        edition.draw(targetLevel, goalCode, principal.subject(), drawDigest)))
+                .orElseGet(() -> sealed(authentication));
     }
 
     @GetMapping("/sealed")
@@ -92,12 +115,26 @@ public final class PlacementBankSealedController {
 
     /**
      * Answer-free plan task seeds for learning-service plan assembly. Only
-     * identifiers, display order and the practice pointer cross this boundary:
+     * identifiers, display order, the practice pointer and optional availability cross this boundary:
      * no stems, options or answer rules. The bank shape validation is shared
      * with the sealed endpoint, so a drifted bank fails closed here as well.
      */
+    private PublishedCurriculum curriculum;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCurriculum(PublishedCurriculum curriculum) {
+        this.curriculum = curriculum;
+    }
+
+    Map<String, Object> planItems(Authentication authentication, boolean includeRepairAvailability) {
+        return planItems(authentication, includeRepairAvailability, false, null);
+    }
+
     @GetMapping("/plan-items")
-    public Map<String, Object> planItems(Authentication authentication) {
+    public Map<String, Object> planItems(Authentication authentication,
+            @RequestParam(defaultValue = "false") boolean includeRepairAvailability,
+            @RequestParam(defaultValue = "false") boolean includeCurriculum,
+            @RequestParam(required = false) Long placementVersionId) {
         ContentHttpPrincipals.requireLearnerRead(authentication);
         List<Map<String, Object>> rows = bankRows();
         List<Map<String, Object>> items = sealedItems(rows);
@@ -111,6 +148,10 @@ public final class PlacementBankSealedController {
             seed.put("itemType", item.get("itemType"));
             seed.put("dimension", item.get("dimension"));
             seed.put("displayOrder", item.get("displayOrder"));
+            if (includeRepairAvailability) {
+                long variant = relatedItem(number(item.get("itemId"), -1), contentVersionId);
+                seed.put("hasRepairVariant", variant > 0 && published(items, variant));
+            }
             seed.put("practiceRef", Map.of(
                     "contentCode", B10_CONTENT_CODE,
                     "contentVersionId", contentVersionId,
@@ -123,30 +164,54 @@ public final class PlacementBankSealedController {
         data.put("contentEpoch", contentEpoch);
         data.put("contentStateVersion", contentStateVersion(contentVersionId));
         data.put("items", List.copyOf(seeds));
+        if (placementVersionId != null && placementVersionId != contentVersionId) {
+            long epoch = placementEditionEpoch(placementVersionId);
+            data.put("contentVersionId", placementVersionId);
+            data.put("contentEpoch", epoch);
+            data.put("contentStateVersion", epoch);
+        }
+        if (includeCurriculum && curriculum != null) {
+            data.put("curriculumItems", curriculum.seeds());
+        }
         return Map.of("data", data);
     }
 
     /** Editorial relation between two distinct published questions on present-tense agreement. */
+    private static long relatedItem(long original, long version) {
+        if (version != 266100L) return 0L;
+        if (original == 266004L) return 266005L;
+        if (original == 266005L) return 266004L;
+        return 0L;
+    }
+
+    private static boolean published(List<Map<String, Object>> items, long itemId) {
+        return items.stream().anyMatch(item -> Long.valueOf(itemId).equals(item.get("itemId")));
+    }
+
+    public Map<String, Object> repairVariant(Authentication authentication, long originalItemId, long contentVersionId) {
+        return repairVariant(authentication, originalItemId, contentVersionId, null);
+    }
+
     @GetMapping("/repair-variant")
     public Map<String, Object> repairVariant(Authentication authentication,
-            @RequestParam long originalItemId, @RequestParam long contentVersionId) {
+            @RequestParam long originalItemId, @RequestParam long contentVersionId,
+            @RequestParam(required = false) String verificationStage) {
         ContentHttpPrincipals.requireLearnerRead(authentication);
-        long variant = switch ((int) originalItemId) {
-            case 266004 -> 266005L;
-            case 266005 -> 266004L;
-            default -> 0L;
-        };
-        if (originalItemId != 266004L && originalItemId != 266005L || contentVersionId != 266100L) {
-            throw notFound("no published related variant");
+        if (verificationStage != null && !Set.of("IMMEDIATE_REPAIR", "D1", "D7").contains(verificationStage)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unsupported repair stage");
         }
+        if (curriculum != null && contentVersionId != 266100L) {
+            return Map.of("data", curriculum.variant(originalItemId, contentVersionId, verificationStage));
+        }
+        long variant = relatedItem(originalItemId, contentVersionId);
+        if (variant == 0L) throw notFound("no published related variant");
         List<Map<String, Object>> rows = bankRows();
         List<Map<String, Object>> items = sealedItems(rows);
-        if (contentVersion(rows) != contentVersionId
-                || items.stream().noneMatch(row -> Long.valueOf(variant).equals(row.get("itemId")))) {
+        if (contentVersion(rows) != contentVersionId || !published(items, originalItemId) || !published(items, variant)) {
             throw notFound("no published related variant");
         }
-        return Map.of("data", Map.of("contentCode", B10_CONTENT_CODE, "contentVersionId", contentVersionId,
-                "questionItemId", Long.toString(variant), "relation", "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1"));
+        return Map.of("data", PublishedCurriculum.selectVariant(B10_CONTENT_CODE, contentVersionId,
+                "PRESENT_TENSE_SUBJECT_VERB_AGREEMENT_V1", List.of(originalItemId, variant), originalItemId, verificationStage));
     }
 
     /**
@@ -164,6 +229,9 @@ public final class PlacementBankSealedController {
             throw unprocessable("placement score option is invalid");
         }
         long itemId = requireItemId(body.get("itemId"));
+        if (editions != null && PlacementEdition.versionFor(itemId) > 0) {
+            return scoreResult(itemId, editions.forItem(itemId).score(itemId, selected));
+        }
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT options_json, answer_rule_json
                   FROM content_placement_item
@@ -177,7 +245,10 @@ public final class PlacementBankSealedController {
         List<Map<String, Object>> choices = options(rows.getFirst().get("options_json"));
         String correct = answerRule(rows.getFirst().get("answer_rule_json"), choices);
         // Exact option-key equality. Do not trim, case-fold or fuzzy-match.
-        boolean full = selected.equals(correct);
+        return scoreResult(itemId, selected.equals(correct));
+    }
+
+    private Map<String, Object> scoreResult(long itemId, boolean full) {
         String explanation = full ? FULL_EXPLANATION : ZERO_EXPLANATION;
         if (explanation.contains("correctOption")) {
             throw unavailable("placement score explanation leaked answer material");
@@ -196,6 +267,9 @@ public final class PlacementBankSealedController {
     @GetMapping("/review")
     public Map<String, Object> review(Authentication authentication, @RequestParam long contentVersionId) {
         ContentHttpPrincipals.requirePlacementScore(authentication);
+        if (editions != null && contentVersionId != 266100L) {
+            return Map.of("data", editions.forContent(contentVersionId).review());
+        }
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT placement_item_id, options_json, answer_rule_json, explanation_json
                   FROM content_placement_item

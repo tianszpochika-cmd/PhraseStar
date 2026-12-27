@@ -1,0 +1,29 @@
+name: phrasestar-synthetic-mail
+services:
+  mailpit:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_HOST_PORT:-18027}:1025"
+      - "127.0.0.1:${MAILPIT_UI_HOST_PORT:-18026}:8025"
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_MAX_MESSAGES: "30"
+      MP_MAX_AGE: "1h"
+      MP_MAX_MESSAGE_SIZE: "1"
+      MP_SMTP_MAX_RECIPIENTS: "1"
+      MP_SMTP_ALLOWED_RECIPIENTS: '^lab-[a-z0-9-]{1,24}-[a-f0-9]{10}@local[.]invalid$$'
+      MP_DATABASE: "/tmp/lab-mail.db"
+      MP_QUIET: "true"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    networks: [mailbox]
+networks:
+  mailbox:
+    driver: bridge

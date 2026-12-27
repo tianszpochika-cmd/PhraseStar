@@ -1,0 +1,360 @@
+[
+  {
+    "number": 16,
+    "title": "Who Brought the Orange Box?",
+    "goal": "区分谁发出动作和谁接受动作，找出办公楼里一个包裹的来历。",
+    "blocks": [
+      [
+        "When I arrived at work on Monday, I found an orange box on my chair. There was no name on it. “Who brought this box?” I asked the team.",
+        "星期一上班时，我发现椅子上有个橙色盒子，上面没有名字。我问同事：“谁把这个盒子拿来的？”"
+      ],
+      [
+        "Sam pointed to the front desk. “The driver left it with me at eight. I gave it to Tina because she usually takes care of deliveries.”",
+        "萨姆指着前台说：“司机八点把盒子交给了我。我又给了蒂娜，因为平时都是她负责收快递。”"
+      ],
+      [
+        "Tina came in with a cake. “I put the box on your chair. Open it!” Inside were six cups for the new coffee machine.",
+        "蒂娜端着一个蛋糕走进来说：“我把盒子放在你椅子上的。打开看看！”里面有六只给新咖啡机配的杯子。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where did the writer find the orange box?",
+        "On the writer's chair",
+        "Under the front desk",
+        "Beside a coffee machine",
+        "第一段描述作者发现盒子时它就在椅子上。"
+      ],
+      [
+        "Who first received the box from the driver?",
+        "Sam",
+        "Tina",
+        "The writer",
+        "萨姆说司机八点把盒子交给了自己。"
+      ],
+      [
+        "What was inside the box?",
+        "Six cups",
+        "A cake",
+        "A coffee machine",
+        "蒂娜拿着的是蛋糕，盒子里装的是六只杯子。"
+      ]
+    ],
+    "grammar": [
+      "用 who 和 what 直接询问动作的发出者",
+      "当 who 或 what 本身就是主语时，普通肯定形式的提问不另加 do、does 或 did。询问宾语时，句中还有另一个主语。",
+      "要问谁打来的，通常说 Who called? 要问你给谁打了电话，则说 Who did you call?",
+      [
+        "先判断谁做了动作。主语未知时用 who 替代它，动词仍保留原来的时态。",
+        [
+          "“Jill sent the letter.” Which question asks for Jill's name?",
+          "Who sent the letter?",
+          "Who did Jill send the letter to?",
+          "What did Jill send?"
+        ],
+        [
+          "“___ left the lights on?” “The cleaner did.”",
+          "Who",
+          "Whose",
+          "Who were"
+        ],
+        [
+          "Ask who made the soup in the past.",
+          "Who made the soup?",
+          "Who does the soup make?",
+          "Who did the soup make?"
+        ]
+      ],
+      [
+        "主语也可以是物品或事情。what 作主语时直接接动词。",
+        [
+          "“___ happened after the lights went out?” “The music stopped.”",
+          "What",
+          "What did",
+          "What was"
+        ],
+        [
+          "“The wind broke the window.” Which question has the answer “The wind”?",
+          "What broke the window?",
+          "What did the wind break?",
+          "Which window broke?"
+        ],
+        [
+          "“___ makes that sound every hour?” “The old clock.”",
+          "What",
+          "When",
+          "What do"
+        ]
+      ],
+      [
+        "比较 who 作主语和作宾语。看动作的方向，不能只看句首的疑问词。",
+        [
+          "“Rina helped Luis.” Who did Rina help?",
+          "Luis",
+          "Rina",
+          "Both of them"
+        ],
+        [
+          "“Max called Ana.” Which question has the answer “Max”?",
+          "Who called Ana?",
+          "Who did Max call?",
+          "What did Max say?"
+        ],
+        [
+          "A caller asked for Nora. Which question asks for the caller's name?",
+          "Who asked for Nora?",
+          "Who did the caller ask for?",
+          "What did Nora ask?"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“A loud bell woke the guests.” Which question asks about the cause?",
+      "What woke the guests?",
+      "Who did the bell wake?",
+      "What did the guests hear later?",
+      "询问谁或什么叫醒了客人，要用 what 作主语，后面接过去式 woke。",
+      "What is the subject of woke. The answer is a loud bell."
+    ]
+  },
+  {
+    "number": 17,
+    "title": "Will the Table Fit?",
+    "goal": "从家具标签和门框尺寸判断一件物品能否搬进房间。",
+    "blocks": [
+      [
+        "We found a round table for our meeting room at a used furniture store. The label said it was 72 centimeters tall and 95 centimeters wide.",
+        "我们在一家二手家具店为会议室找到一张圆桌。标签上写着桌子高七十二厘米，宽九十五厘米。"
+      ],
+      [
+        "Before we paid, my coworker called the office. “How wide is the door?” she asked. “Only 80 centimeters,” said Jack. “Can you take the legs off?”",
+        "付款前，同事给办公室打电话问：“门有多宽？”杰克说：“只有八十厘米。你们能把桌腿拆下来吗？”"
+      ],
+      [
+        "The owner showed us how to remove the legs. We carried the top through the door on its side. Jack put the legs back on in the meeting room.",
+        "店主给我们演示如何拆掉桌腿。我们把桌面侧过来搬进门。杰克在会议室里把桌腿装了回去。"
+      ]
+    ],
+    "reading": [
+      [
+        "How tall was the table?",
+        "72 centimeters",
+        "80 centimeters",
+        "95 centimeters",
+        "标签上的 tall 表示高度，桌高七十二厘米。"
+      ],
+      [
+        "What did Jack say about the door?",
+        "It was 80 centimeters wide.",
+        "It was 95 centimeters wide.",
+        "It had two handles.",
+        "同事问门的宽度，杰克回答只有八十厘米。"
+      ],
+      [
+        "Who put the legs back on the table?",
+        "Jack",
+        "The store owner",
+        "The writer's coworker",
+        "第三段说明杰克在会议室里装回桌腿。"
+      ]
+    ],
+    "grammar": [
+      "用 how 加形容词询问尺寸和重量",
+      "测量问题常用 How 加形容词再接 be 动词和主语。tall 询问人的身高或立起来的物体高度，wide 问宽度，deep 问深度，heavy 问重量。",
+      "不要混淆形容词和名词。问行李箱有多重，用 How heavy is it? 或 What is its weight?",
+      [
+        "测量方向不同，选择的形容词也不同。两侧之间是宽度，水面到底部是深度。",
+        [
+          "The shelf must fit between two walls. Ask about its width.",
+          "How wide is the shelf?",
+          "How deep is the shelf?",
+          "How heavy is the shelf?"
+        ],
+        [
+          "“___ is the pool at this end?” “Two meters from the surface to the bottom.”",
+          "How deep",
+          "How wide",
+          "How warm"
+        ],
+        [
+          "Which question asks a person's height?",
+          "How tall are you?",
+          "How old are you?",
+          "How far are you from here?"
+        ]
+      ],
+      [
+        "重量通常用千克或磅表示。问重量可以用 heavy，也可以用动词 weigh。",
+        [
+          "“___ is this bag?” “About eight pounds.”",
+          "How heavy",
+          "How wide",
+          "How deep"
+        ],
+        [
+          "Which answer fits “How heavy is the package?”",
+          "Just under two kilograms.",
+          "Almost two meters.",
+          "About two days."
+        ],
+        [
+          "Which question means “How much does the suitcase weigh?”",
+          "How heavy is the suitcase?",
+          "How big is the suitcase?",
+          "How high is the suitcase?"
+        ]
+      ],
+      [
+        "how 加形容词后接 be 动词，单复数随主语变化。区分物体自身高度与离地高度。",
+        [
+          "How wide ___ the two doors together?",
+          "are",
+          "is",
+          "does"
+        ],
+        [
+          "Which question asks about the distance from the ground to a shelf?",
+          "How high is the shelf above the floor?",
+          "How heavy is the shelf?",
+          "How wide is the shelf?"
+        ],
+        [
+          "Put the words in question order.（这口井有多深？）",
+          "How deep is this well?",
+          "How deep this well is?",
+          "How is deep this well?"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A locker is 45 centimeters wide. Bags must be narrower than the opening. Which bag can go in without turning it?",
+      "A 40-centimeter-wide bag",
+      "A 48-centimeter-wide bag",
+      "A 50-centimeter-wide bag",
+      "三件行李中只有四十厘米宽的那件比柜口窄。",
+      "Only the 40-centimeter bag is narrower than the opening."
+    ]
+  },
+  {
+    "number": 18,
+    "title": "Meeting a New Guide",
+    "goal": "区分一个人的外貌、性格和喜好，找到初次见面的向导。",
+    "blocks": [
+      [
+        "I am meeting our new guide, Eva, at the station. I've only spoken to her on the phone, so I ask my coworker, “What does she look like?”",
+        "我要去车站接新向导伊娃。我只和她通过电话，便问同事：“她长什么样？”"
+      ],
+      [
+        "“She has short curly hair and wears round glasses,” he says. “She's very friendly, too. She always remembers everyone's name after just one meeting.”",
+        "他说：“她留着一头短卷发，戴着圆眼镜。她人也很友好，只见一面就能记住每个人的名字。”"
+      ],
+      [
+        "I want to get her something to drink. My coworker says she likes hot chocolate better than coffee, so I buy two cups before her train arrives.",
+        "我想给她买点喝的。同事说，比起咖啡，她更喜欢热巧克力，于是我在火车到站前买了两杯。"
+      ]
+    ],
+    "reading": [
+      [
+        "How has the writer spoken to Eva before?",
+        "By phone",
+        "At the station",
+        "At a meeting",
+        "第一段说明作者此前只和伊娃通过电话。"
+      ],
+      [
+        "Which glasses does Eva wear?",
+        "Round ones",
+        "Square ones",
+        "Dark sunglasses",
+        "第二段中 round glasses 指圆眼镜。"
+      ],
+      [
+        "Which drink does the writer choose?",
+        "Hot chocolate",
+        "Coffee",
+        "Tea",
+        "第三段先说伊娃更喜欢热巧克力，作者随后买了两杯。"
+      ]
+    ],
+    "grammar": [
+      "区分询问特点、外貌和喜好的三种 like 问句",
+      "What is she like? 请对方描述她这个人。What does she look like? 专门问外貌。What does she like? 问的是喜好。",
+      "问某人喜欢什么时，like 是实义动词。问长相时，look like 两个词都要保留。",
+      [
+        "be 动词加 like 可以询问整体特点。用性格、气氛或特点回答，不要把它误当成询问爱好。",
+        [
+          "“What is your new boss like?” Choose a description of his character.",
+          "He's patient and fair.",
+          "He likes baseball.",
+          "He starts work at nine."
+        ],
+        [
+          "Which question asks someone to describe a neighborhood in general?",
+          "What is the neighborhood like?",
+          "Who likes the neighborhood?",
+          "Where is the neighborhood?"
+        ],
+        [
+          "“What's the new cafe like?” Which reply describes its atmosphere?",
+          "It's quiet and bright.",
+          "I like tea.",
+          "I go there at noon."
+        ]
+      ],
+      [
+        "look like 是询问外貌的表达，常用头发、身材、颜色和形状作答。",
+        [
+          "What does your brother ___ like?（问长相）",
+          "look",
+          "looks",
+          "looking"
+        ],
+        [
+          "Choose the question that specifically asks about appearance.",
+          "What does Lee look like?",
+          "What does Lee like?",
+          "Who does Lee like?"
+        ],
+        [
+          "“What do the new uniforms look like?” Choose a useful reply.",
+          "They are blue with white buttons.",
+          "We like wearing them.",
+          "They cost forty dollars."
+        ]
+      ],
+      [
+        "问人喜欢什么时，like 表示喜欢。一般现在时问句借助 do 或 does。",
+        [
+          "“Which snacks does Ava like?” Choose the answer about her taste.",
+          "She loves nuts and fruit.",
+          "She looks like her aunt.",
+          "She is very patient."
+        ],
+        [
+          "What ___ your friends like to do on weekends?",
+          "do",
+          "are",
+          "is"
+        ],
+        [
+          "Which question asks about Max's favorite food?",
+          "What does Max like to eat?",
+          "What does Max look like?",
+          "What is Max like at dinner?"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A customer asks for a plain gray scarf. Which scarf should the salesperson bring?",
+      "A gray one with no pattern",
+      "A gray one with yellow stripes",
+      "A green one with dots",
+      "plain 在服饰语境中表示素色、没有图案的。",
+      "Plain describes material without a pattern or decoration."
+    ]
+  }
+]
+

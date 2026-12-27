@@ -1,0 +1,422 @@
+[
+  {
+    "number": 1,
+    "title": "The Cost of a Missing Label",
+    "goal": "区分库存差异和登记差异，判断修正记录后还需要解决什么问题。",
+    "blocks": [
+      [
+        "At the end of each month, a furniture workshop compares the tools on its shelves with the list held in the office. In April the list suggested that fourteen drills had disappeared. The manager had placed an order for replacements, although none of the workers had complained about a shortage.",
+        "家具工坊每到月末就把架子上的工具与办公室保存的清单核对。四月份的清单显示少了十四把电钻。尽管工人中没人抱怨电钻不够用，经理已经下单补购。"
+      ],
+      [
+        "A trainee noticed that the drills were being counted only if their labels could be read by a scanner. On a shelf by the window, months of direct sunlight had faded the labels on an entire row. The trainee copied the metal serial numbers into a notebook instead.",
+        "一名学徒发现，只有标签能被扫描仪读出的电钻才计入盘点。窗边的架子长时间受阳光直射，整排工具的标签都褪色了。学徒转而把金属机身上的序列号抄进笔记本。"
+      ],
+      [
+        "Thirteen of the missing drills were identified that afternoon. The fourteenth was still on loan to another workshop, as a separate delivery record confirmed. The manager canceled the order and moved the shelf away from the window.",
+        "当天下午，十三把“失踪”的电钻都有了下落。另一份交接记录证实，第十四把仍借给别的工坊。经理取消了采购单，把架子移离窗边。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which record first suggested that drills were missing?",
+        "The monthly tool list",
+        "A written complaint from the workers",
+        "A delivery receipt for new drills",
+        "最初的短缺数字来自四月的盘点清单。"
+      ],
+      [
+        "What did the trainee copy by hand?",
+        "Numbers on the tools themselves",
+        "The prices of replacement labels",
+        "The names of workers using the drills",
+        "标签褪色后，学徒改抄机身上的序列号。"
+      ],
+      [
+        "Where was the last drill?",
+        "At another workshop",
+        "On the shelf in the sunlight",
+        "At a repair shop",
+        "交接记录说明最后一把借给了别的工坊。"
+      ],
+      [
+        "Which observation made a large physical loss seem less likely?",
+        "No worker had reported having too few drills.",
+        "The check happened at the end of a month.",
+        "The list was kept in an office.",
+        "若确实少了许多常用工具，员工有可能先感觉到短缺；没有抱怨是值得追查的反常线索。"
+      ],
+      [
+        "Why did several labels fail together?",
+        "They had been exposed to the same conditions.",
+        "Their serial numbers were identical.",
+        "The trainee had removed them that morning.",
+        "同一排工具受到相同日晒，标签成批褪色并非几个互不相关的问题。"
+      ],
+      [
+        "What did moving the shelf achieve that correcting the list alone could not?",
+        "It reduced the chance of the same problem returning.",
+        "It changed the official length of the loan.",
+        "It provided money to buy more drills.",
+        "改清单只纠正当次记录，移动架子则减少日后标签继续褪色的风险。"
+      ]
+    ],
+    "grammar": [
+      "过去进行时的被动语态",
+      "was 或 were 加 being 和过去分词，表示在过去某个时段，某人或某物正在接受某种处理。它不保证该处理当时已经完成。",
+      "The drills were being count 缺少过去分词。The drills were counted 本身没有突出当时正在进行。",
+      [
+        "先由主语决定 was 或 were，再用 being 和过去分词。",
+        [
+          "The stage ___ being rebuilt when the tour was announced.",
+          "was",
+          "were",
+          "had"
+        ],
+        [
+          "At midnight, hundreds of boxes were being ___ onto the trucks.",
+          "loaded",
+          "loading",
+          "load"
+        ],
+        [
+          "Which sentence uses the documents as subject and shows an ongoing inspection?",
+          "The documents were being checked.",
+          "The staff were checking the documents.",
+          "The documents had been checked a week earlier."
+        ]
+      ],
+      [
+        "过去正在进行和过去已经完成的被动形式提供不同的时间信息。",
+        [
+          "The seats were still being installed at noon. Could the writer be sure all seats were ready then?",
+          "No, installation was in progress.",
+          "Yes, all work had finished.",
+          "Yes, the seats had already been sold."
+        ],
+        [
+          "Which version places the cleaning before the guests entered?",
+          "The room had been cleaned before the guests entered.",
+          "The room was being cleaned as the guests entered.",
+          "The guests entered before the cleaning began."
+        ],
+        [
+          "A photographer took a picture while workers were lifting the bridge. At that moment the bridge ___.",
+          "was being lifted",
+          "had already been lowered",
+          "would be lifted the next day"
+        ]
+      ],
+      [
+        "转换为被动后保留原来的时间和动作对象。",
+        [
+          "Rewrite “They were testing the alarms at six” with the alarms as subject.",
+          "The alarms were being tested at six.",
+          "The alarms were testing at six.",
+          "The alarms had tested them at six."
+        ],
+        [
+          "Which question checks what was happening to the samples when the power failed?",
+          "Were the samples being heated?",
+          "Have the samples been heated since then?",
+          "Will the samples be heated?"
+        ],
+        [
+          "Ben watched as one machine was being repaired by Jo. Who carried out the repair?",
+          "Jo",
+          "Ben",
+          "Both Ben and Jo"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A warehouse report says, “Seven lamps failed the barcode check. A manual inspection found six on the shelf and one in the display window.” How many lamps remain unaccounted for?",
+      "None",
+      "One",
+      "Six",
+      "七盏扫描失败的灯分别在架子和橱窗里找齐了。",
+      "The six shelf lamps and the one display lamp account for all seven."
+    ]
+  },
+  {
+    "number": 2,
+    "title": "A Concert Without a Front Row",
+    "goal": "根据临时测试和正式演出的差异，评价一项座位安排是否适用于所有观众。",
+    "blocks": [
+      [
+        "For a series of afternoon concerts, a community orchestra arranged the chairs in a circle around the musicians. The director hoped that people who had never attended a concert would feel less distant from the performers. A trial with twenty invited guests produced enthusiastic comments.",
+        "为了举办一系列午后音乐会，一支社区管弦乐团把座椅围着乐手摆成一圈。指挥希望初次来听音乐会的人能感觉与演奏者更亲近。二十位受邀来宾参加试演，反响热烈。"
+      ],
+      [
+        "At the first public performance, however, the circle extended almost to the walls. Several listeners at the back could see the players nearest to them but not the conductor. A few asked for seats to be moved during the interval.",
+        "到了首次公开演出，圆形座区却几乎延伸到墙边。后排有几位听众能看见离自己最近的乐手，却看不到指挥。中场休息时，有几个人提出调整座位。"
+      ],
+      [
+        "The orchestra kept the circular arrangement but reduced the number of tickets for each concert. To avoid turning people away, it added a second performance on the same day. Both shows sold out, although the longer working day raised costs.",
+        "乐团保留了环形布局，但减少了每场的售票数量。为了让想来的观众都能入场，乐团又在同一天加演一场。两场票都卖完了，工作时间延长也增加了费用。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was the original aim of the seating plan?",
+        "To help newcomers feel closer to the performers",
+        "To put the conductor near a wall",
+        "To reduce the number of musicians",
+        "设计初衷是缩短新听众感受到的距离。"
+      ],
+      [
+        "Whom did some people have trouble seeing?",
+        "The conductor",
+        "The players nearest to them",
+        "The staff at the ticket office",
+        "第二段把能看清附近乐手和看不见指挥作了对比。"
+      ],
+      [
+        "What did the orchestra do about demand for tickets?",
+        "It played twice in one day.",
+        "It charged for standing room.",
+        "It sold tickets only to invited guests.",
+        "每场减少名额后，通过同日加演来满足需求。"
+      ],
+      [
+        "Which feature of the trial limited what could be learned from it?",
+        "It involved just twenty invited listeners.",
+        "The director had no musical training.",
+        "The guests refused to comment.",
+        "小规模受邀试演没有检验满场时座区的可见性。"
+      ],
+      [
+        "Why were the seats near the walls a concern?",
+        "A longer distance could limit the view of the center.",
+        "People could hear nothing at all.",
+        "There was no interval in which to move.",
+        "座区扩展后部分后排听众看不见指挥，问题涉及视线。"
+      ],
+      [
+        "What trade-off did the orchestra make?",
+        "It accepted higher costs to keep concerts smaller.",
+        "It gave up public shows to simplify testing.",
+        "It reduced working hours by selling fewer tickets.",
+        "单场人数减少、场次增加，带来的代价是工作时间和成本上升。"
+      ]
+    ],
+    "grammar": [
+      "despite the fact that 与 although 的结构选择",
+      "although 可直接引导让步从句。despite 后通常接名词或动名词，若需完整从句可用 despite the fact that。",
+      "despite the room was full 把介词直接接到完整从句上，应改为 although the room was full 或 despite the fact that the room was full。",
+      [
+        "判断空格后面是名词短语还是带主语和谓语的从句。",
+        [
+          "___ the seats were expensive, the show sold out.",
+          "Although",
+          "Despite",
+          "In spite of"
+        ],
+        [
+          "The show continued ___ the noise outside.",
+          "despite",
+          "although",
+          "even though"
+        ],
+        [
+          "___ the fact that it was snowing, the hall was full.",
+          "Despite",
+          "Although",
+          "Nevertheless"
+        ]
+      ],
+      [
+        "保持让步含义，将名词结构与从句互换。",
+        [
+          "Choose the equivalent of “Despite his lack of experience, he played well.”",
+          "Although he lacked experience, he played well.",
+          "Because he was experienced, he played well.",
+          "He played well until he lost experience."
+        ],
+        [
+          "Although we arrived early, all the seats were taken. Complete the rewrite: Despite ___ early, we found no seats.",
+          "arriving",
+          "we arrived",
+          "arrive"
+        ],
+        [
+          "Which expression can begin this sentence? “___ the lights had failed, the pianist continued.”",
+          "Despite the fact that",
+          "In spite of",
+          "Despite"
+        ]
+      ],
+      [
+        "让步表示出乎意料的对照。避免在 although 从句之后再接一个并列的 but。",
+        [
+          "Choose the standard sentence.",
+          "Although it was late, we stayed.",
+          "Although it was late, but we stayed.",
+          "Despite it was late, we stayed."
+        ],
+        [
+          "“The concert went ahead despite the rain.” What might a reader have expected?",
+          "The rain might prevent the concert.",
+          "The rain was required for the concert.",
+          "The concert caused the rain."
+        ],
+        [
+          "Which rewrite preserves both the outcome and the contrast in “Although the queue was long, Sal waited”?",
+          "Despite the long queue, Sal waited.",
+          "Because the queue was short, Sal waited.",
+          "Sal waited until the queue became long."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The match was played ___ the fact that several players were absent.",
+      "despite",
+      "although",
+      "even though",
+      "the fact that 引出的整体可以作介词 despite 的宾语。",
+      "Despite can take the noun phrase beginning with the fact that."
+    ]
+  },
+  {
+    "number": 3,
+    "title": "A Grade for the Garden",
+    "goal": "将统计口径和花园的实际用途联系起来，判断评分变化是否等于环境改善。",
+    "blocks": [
+      [
+        "Residents of an apartment block were puzzled when the annual report gave their shared garden a lower score than the previous year. They had planted several fruit trees, repaired the paths and created a sheltered place to sit. More residents were using the garden than ever before.",
+        "一栋公寓楼的居民发现，共享花园在年度报告中的评分比上年低，感到很困惑。他们种了几棵果树，修了小路，还建了一个有遮挡的休息处。使用花园的人比以往任何时候都多。"
+      ],
+      [
+        "The person who wrote the report had counted only the area covered by grass. The new paths had reduced that area by eight percent. The score would have been even lower if residents had built the wider paths originally suggested.",
+        "报告撰写者只统计了草地面积。新修的小路让这部分面积减少了百分之八。若居民当初按建议修更宽的小路，得分还会更低。"
+      ],
+      [
+        "At a meeting, residents asked for two figures in future reports. One would show how much green space remained. The other would record how often people used the garden. Neither figure alone, they argued, would tell the whole story.",
+        "会上，居民要求日后的报告提供两项数据。一项说明剩余绿地有多大，另一项记录大家使用花园的频率。他们认为，单凭任何一项都讲不清完整情况。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which improvement provided a place for people to rest?",
+        "A sheltered seating area",
+        "An indoor sports room",
+        "A larger lawn",
+        "第一段说居民修建了有遮挡的休息处。"
+      ],
+      [
+        "What did the original score measure?",
+        "The area of grass",
+        "The number of new trees",
+        "How often the paths needed repairs",
+        "撰写报告的人只计算草地覆盖的面积。"
+      ],
+      [
+        "What would the second figure requested by residents show?",
+        "Frequency of garden use",
+        "The cost of new paths",
+        "The age of the fruit trees",
+        "第二项数据要回答居民多久使用一次花园。"
+      ],
+      [
+        "Why did the score surprise the residents?",
+        "They had made improvements and seen more visitors.",
+        "They had paid to remove the trees.",
+        "The garden had been closed all year.",
+        "公共设施和实际使用都改善了，居民没想到评分会下降。"
+      ],
+      [
+        "Which choice helped prevent a still lower score?",
+        "Building narrower paths than originally proposed",
+        "Replacing all grass with paving",
+        "Closing the garden to visitors",
+        "更宽的小路会占用更多草地，实际较窄的方案避免了进一步减分。"
+      ],
+      [
+        "What view of evidence do the residents express at the meeting?",
+        "Two measures can reveal different features of the same place.",
+        "An area measurement is always wrong.",
+        "User counts should replace every other figure.",
+        "居民同时要求面积和使用频率，说明他们重视两项指标的互补性。"
+      ]
+    ],
+    "grammar": [
+      "比较结构中的倍数与比例",
+      "表达甲是乙的几倍可用倍数加 as 加形容词或副词加 as。比较不可数总量用 as much，比较可数数量用 as many。",
+      "twice as wide as 是两倍宽，不能写 twice wider as。注意不要把增加的比例当成最终倍数。",
+      [
+        "用 as…as 构成倍数比较，倍数放在第一个 as 之前。",
+        [
+          "The new path is twice ___ wide as the old one.",
+          "as",
+          "more",
+          "than"
+        ],
+        [
+          "The hall is three times as long ___ the studio.",
+          "as",
+          "than",
+          "like"
+        ],
+        [
+          "Which describes an eight-meter wall compared with a four-meter wall?",
+          "Twice as long",
+          "Half as long",
+          "Four times as long"
+        ]
+      ],
+      [
+        "在倍数表达中，区分整体数量和可数个体。",
+        [
+          "We collected twice as ___ bottles this week as last week.",
+          "many",
+          "much",
+          "more"
+        ],
+        [
+          "The large tank holds three times as ___ water as the small one.",
+          "much",
+          "many",
+          "most"
+        ],
+        [
+          "The east garden has half as many benches as the west garden. There are twelve in the west. How many are in the east?",
+          "Six",
+          "Eighteen",
+          "Twenty-four"
+        ]
+      ],
+      [
+        "把倍数换回具体数据，检查是否混淆增加量和总量。",
+        [
+          "A ticket rises from $10 to $15. How does the new price compare with the old one?",
+          "It is one and a half times as high.",
+          "It is twice as high.",
+          "It is half as high."
+        ],
+        [
+          "Attendance doubled from 80. How many extra visitors does that mean?",
+          "80",
+          "160",
+          "40"
+        ],
+        [
+          "Which change makes the final area three times as large as the original?",
+          "From 20 to 60 square meters",
+          "From 20 to 40 square meters",
+          "From 20 to 80 square meters"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A new hall has twice as many seats as a studio with 90 seats, but only half the hall's seats are in use. How many people are seated in the hall?",
+      "90",
+      "45",
+      "180",
+      "大厅有一百八十个座位，坐了一半即九十人。",
+      "The hall holds 180 people. Half of its seats means 90 are occupied."
+    ]
+  }
+]

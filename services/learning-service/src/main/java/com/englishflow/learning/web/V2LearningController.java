@@ -1,6 +1,8 @@
 package com.englishflow.learning.web;
 
+import com.englishflow.learning.adapter.http.BearerTokens;
 import com.englishflow.learning.application.PlanDayFacts;
+import com.englishflow.learning.domain.CurriculumSchedule.Day;
 import com.englishflow.learning.domain.ReviewBudget;
 import com.englishflow.learning.domain.Sm2Scheduler;
 import com.englishflow.learning.domain.LearningPeriodReport;
@@ -39,8 +41,11 @@ public class V2LearningController {
 
     private final JdbcTemplate jdbc;
 
-    public V2LearningController(JdbcTemplate jdbc) {
+    private final CurriculumPractice curriculum;
+
+    public V2LearningController(JdbcTemplate jdbc, CurriculumPractice curriculum) {
         this.jdbc = jdbc;
+        this.curriculum = curriculum;
     }
 
     /**
@@ -51,13 +56,11 @@ public class V2LearningController {
     public Map<String, Object> firstDay(Authentication authentication) {
         String subject = LearningHttpPrincipals.require(authentication, "learning.plan.read").subject();
         Map<String, Object> plan = currentPlanRow(subject);
-        List<Map<String, Object>> due = todayItems(subject);
-        List<Map<String, Object>> today = mutableSlice(due, 20);
-        int deferred = ReviewBudget.arrange(today, count(plan.get("targetMinutes")));
+        Queue queue = queue(authentication, subject, plan, 20);
         Map<String, Object> todayView = new LinkedHashMap<>();
-        todayView.put("count", due.size());
-        todayView.put("items", today);
-        todayView.put("deferredCount", deferred);
+        todayView.put("count", queue.count());
+        todayView.put("items", queue.items());
+        todayView.put("deferredCount", queue.deferred());
         todayView.put("algorithmVersion", Sm2Scheduler.ALGORITHM_VERSION);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("principalId", subject);
@@ -76,7 +79,7 @@ public class V2LearningController {
                 "targetMinutes", plan.get("targetMinutes"),
                 "generatedAt", Instant.now().toString(),
                 "source", "learning-service:owner-db"));
-        data.put("firstLearning", firstLearning(subject, plan));
+        data.put("firstLearning", firstLearning(subject, plan, queue.day()));
         return Map.of("data", data);
     }
 
@@ -87,11 +90,13 @@ public class V2LearningController {
     public Map<String, Object> currentPlan(Authentication authentication) {
         String subject = LearningHttpPrincipals.require(authentication, "learning.plan.read").subject();
         Map<String, Object> plan = currentPlanRow(subject);
-        List<Map<String, Object>> items = mutableSlice(todayItems(subject), 50);
-        ReviewBudget.arrange(items, count(plan.get("targetMinutes")));
+        Queue queue = queue(authentication, subject, plan, 50);
         Map<String, Object> result = new LinkedHashMap<>(plan);
         result.put("dailyBudgetMinutes", plan.get("targetMinutes"));
-        result.put("tasks", items);
+        result.put("tasks", queue.items());
+        if (queue.day() != null && queue.day().budget() != null) {
+            result.put("dailyBudget", queue.day().budget().view());
+        }
         if (!"EMPTY".equals(plan.get("status"))) {
             var snapshots = jdbc.queryForList("""
                     SELECT pin_version, explanation_text,
@@ -116,41 +121,71 @@ public class V2LearningController {
     @GetMapping("/today")
     public Map<String, Object> today(Authentication authentication) {
         String subject = LearningHttpPrincipals.require(authentication, "learning.review.read").subject();
-        List<Map<String, Object>> due = todayItems(subject);
         Map<String, Object> plan = currentPlanRow(subject);
-        List<Map<String, Object>> items = mutableSlice(due, 50);
-        int deferred = ReviewBudget.arrange(items, count(plan.get("targetMinutes")));
+        Queue queue = queue(authentication, subject, plan, 50);
+        int completed = queue.completed();
+        int remaining = ReviewBudget.remainingMinutes(count(plan.get("targetMinutes")), completed);
         QueueFacts facts = queueFacts(subject);
         boolean hasPlan = !"EMPTY".equals(plan.get("status"));
-        int completed = completedToday(subject);
-        String emptyReason = PlanDayFacts.emptyReason(hasPlan, facts.openDue(), facts.total(), facts.unfinished(), completed);
+        String emptyReason = hasPlan && completed > 0 && remaining < ReviewBudget.MINUTES_PER_ITEM
+                ? "COMPLETED"
+                : PlanDayFacts.emptyReason(hasPlan, facts.openDue(), facts.total(), facts.unfinished(), completed);
+        if (queue.day() != null) {
+            Day day = queue.day();
+            emptyReason = PlanDayFacts.emptyReason(true, day.availableCount(), day.hasContent() ? 1 : 0,
+                    day.availableCount(), completed);
+        }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("principalId", subject);
         data.put("planId", plan.get("planId"));
         data.put("status", plan.get("status"));
         data.put("planVersion", plan.get("planVersion"));
         data.put("targetMinutes", plan.get("targetMinutes"));
-        data.put("count", due.size());
-        data.put("items", items);
+        data.put("count", queue.count());
+        data.put("items", queue.items());
         data.put("completedTodayCount", completed);
-        data.put("deferredCount", deferred);
+        if (queue.day()!=null && queue.day().budget()!=null) {
+            data.put("dailyBudget",queue.day().budget().view());
+        }
+        data.put("deferredCount", queue.deferred());
         data.put("algorithmVersion", Sm2Scheduler.ALGORITHM_VERSION);
         data.put("emptyReason", emptyReason);
-        data.put("firstLearning", firstLearning(subject, plan));
+        data.put("firstLearning", firstLearning(subject, plan, queue.day()));
         if (!facts.explanation().isBlank()) {
             data.put("explanation", facts.explanation());
             data.put("explanationPinVersion", facts.explanationPinVersion());
         }
-        data.put("generatedAt", Instant.now().toString());
+        data.put("generatedAt", curriculum.now(subject).toString());
         return Map.of("data", data);
     }
 
-    private int completedToday(String subject) {
+    private record Queue(List<Map<String, Object>> items, int count, int deferred, int completed, Day day) {}
+
+    private Queue queue(Authentication auth, String subject, Map<String, Object> plan, int limit) {
+        if (curriculum.enabled() && "ACTIVE".equals(plan.get("status"))) {
+            Day day = curriculum.read(subject, BearerTokens.current(auth), String.valueOf(plan.get("planId")));
+            return new Queue(CurriculumPractice.items(day, limit), day.availableCount() + day.deferredCount(),
+                    day.deferredCount(), day.completed(), day);
+        }
+        var due = todayItems(subject);
+        var items = mutableSlice(due, limit);
+        int completed = completedToday(jdbc, subject);
+        int remaining = ReviewBudget.remainingMinutes(count(plan.get("targetMinutes")), completed);
+        return new Queue(items, due.size(), ReviewBudget.arrange(items, remaining), completed, null);
+    }
+
+    static int completedToday(JdbcTemplate jdbc, String subject) {
+        return completedToday(jdbc, subject, Instant.now());
+    }
+
+    static int completedToday(JdbcTemplate jdbc, String subject, Instant now) {
         var zone = LearningPeriodReport.LEARNING_DAY;
-        LocalDate today = LocalDate.now(zone);
+        LocalDate today = now.atZone(zone).toLocalDate();
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM learning_verified_practice
-                 WHERE principal_id = ? AND tenant_id = ? AND practice_kind = 'TODAY'
+                 WHERE principal_id = ? AND tenant_id = ?
+                   AND (practice_kind = 'TODAY' OR (practice_kind = 'VOCABULARY' AND curriculum_dimension IS NOT NULL)
+                       OR (practice_kind = 'REPAIR' AND repair_context_json->>'$.progress.stage' IN ('D1','D7')))
                    AND settled_at >= ? AND settled_at < ?
                 """, Integer.class, subject, TENANT, Timestamp.from(today.atStartOfDay(zone).toInstant()),
                 Timestamp.from(today.plusDays(1).atStartOfDay(zone).toInstant()));
@@ -190,6 +225,7 @@ public class V2LearningController {
                 SELECT item_id, stage, due_at, practice_ref_json
                   FROM b25_learning_srs_state
                  WHERE principal_id = ? AND tenant_id = ? AND due_at <= CURRENT_TIMESTAMP(6)
+                   AND JSON_EXTRACT(practice_ref_json, '$.curriculum') IS NULL
                  ORDER BY due_at, item_id
                  LIMIT 100
                 """, subject, TENANT).stream().map(row -> {
@@ -238,8 +274,13 @@ public class V2LearningController {
                 count(counts.get("total_rows")), text, pinVersion);
     }
 
-    private Map<String, Object> firstLearning(String subject, Map<String, Object> plan) {
+    private Map<String, Object> firstLearning(String subject, Map<String, Object> plan, Day day) {
         boolean hasPlan = !"EMPTY".equals(plan.get("status"));
+        if (day != null) {
+            String reason = PlanDayFacts.firstLearningReason(hasPlan, day.everCompleted() || day.availableCount() > 0,
+                    !day.everCompleted());
+            return Map.of("guideVisible", PlanDayFacts.firstLearningGuideVisible(reason), "reason", reason);
+        }
         List<Map<String, Object>> first = jdbc.queryForList("""
                 SELECT stage, review_count FROM b25_learning_srs_state
                  WHERE principal_id = ? AND tenant_id = ?

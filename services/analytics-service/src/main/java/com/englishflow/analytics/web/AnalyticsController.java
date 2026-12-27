@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,6 +48,8 @@ public final class AnalyticsController {
     private final AnalyticsQueryPort queryService;
     private final AnalyticsReplayPort replayService;
     private final AnalyticsPrincipalResolver principals;
+    @Autowired(required = false)
+    private LocalActivityReader localActivity;
 
     public AnalyticsController(AnalyticsWorkerService worker, AnalyticsQueryPort queryService,
             AnalyticsReplayPort replayService, AnalyticsPrincipalResolver principals) {
@@ -74,6 +78,12 @@ public final class AnalyticsController {
             @RequestParam(required = false) String to,
             HttpServletRequest request) {
         AnalyticsCaller caller = principals.requireQueryCaller(authentication);
+        if (localActivity != null && LocalActivityReader.VERSION.equals(metricVersion)) {
+            LocalDate until = parseDate(to, LocalDate.now(com.englishflow.analytics.domain.StudyIntervals.BEIJING));
+            LocalDate since = parseDate(from, until.minusDays(13));
+            List<String> ids = metricId == null || metricId.isBlank() ? List.of() : splitMetricIds(metricId);
+            return envelope(localActivity.query((JwtAuthenticationToken) authentication, since, until, ids), request);
+        }
         LocalDate end = parseDate(to, LocalDate.now(ZoneOffset.UTC));
         LocalDate start = parseDate(from, end.minusDays(30));
         List<String> metricIds = metricId == null || metricId.isBlank()

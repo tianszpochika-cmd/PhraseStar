@@ -1,5 +1,5 @@
 import type { B9StudyPinRequest } from '@englishflow/contracts'
-import { ApiError, apiClient, type ApiRequestOptions } from './client'
+import { ApiError, apiClient, getInMemoryAuthSnapshot, type ApiRequestOptions } from './client'
 import {
   assessmentQuestions,
   createDefaultAssessment,
@@ -507,6 +507,15 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
   }
 }
 
+async function readLearnerCatalog(contentLocale:string) {
+  const {subject,generation}=getInMemoryAuthSnapshot()
+  const {readCatalogPages}=await import('@englishflow/api-client')
+  return readCatalogPages(query(READ_MODEL_PATHS.contentCatalog,contentLocale,{pageSize:'100'}), path=>request<unknown>(path),()=>{
+    const now=getInMemoryAuthSnapshot()
+    return now.subject===subject && now.generation===generation
+  })
+}
+
 async function requestOptional<T>(path: string, options: ApiRequestOptions = {}): Promise<T | null> {
   try {
     return await request<T>(path, options)
@@ -969,12 +978,12 @@ export const learnerContentPort: LearnerContentPort = {
   async readHome(contentLocale) {
     const [learnerResult, contentResult] = await Promise.allSettled([
       request(query(READ_MODEL_PATHS.home, contentLocale)),
-      request(query(READ_MODEL_PATHS.contentCatalog, contentLocale)),
+      readLearnerCatalog(contentLocale),
     ])
     if (learnerResult.status === 'rejected') throw toReadModelError(learnerResult.reason)
     if (contentResult.status === 'rejected') {
       const error = toReadModelError(contentResult.reason)
-      if (error.code === 'FORBIDDEN') throw error
+      if (error.code === 'FORBIDDEN' || error.status === 401) throw error
       return {
         ...parseHomeModel(learnerResult.value, {}, contentLocale),
         content: [],
@@ -987,12 +996,12 @@ export const learnerContentPort: LearnerContentPort = {
   async readToday(contentLocale) {
     const [learnerResult, contentResult] = await Promise.allSettled([
       request(query(READ_MODEL_PATHS.home, contentLocale)),
-      request(query(READ_MODEL_PATHS.contentCatalog, contentLocale)),
+      readLearnerCatalog(contentLocale),
     ])
     if (learnerResult.status === 'rejected') throw toReadModelError(learnerResult.reason)
     if (contentResult.status === 'rejected') {
       const error = toReadModelError(contentResult.reason)
-      if (error.code === 'FORBIDDEN') throw error
+      if (error.code === 'FORBIDDEN' || error.status === 401) throw error
       return { ...parseHomeModel(learnerResult.value, {}, contentLocale), content: [], contentStatus: 'UNAVAILABLE' }
     }
     return parseHomeModel(learnerResult.value, contentResult.value, contentLocale)

@@ -1,8 +1,8 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { extendedPortsSha256, localPortInventory } from './local-port-projection.mjs';
 
 const root = process.cwd();
 const staticOnly = process.argv.includes('--static-only');
@@ -102,8 +102,11 @@ const lockVersion = lockText.match(/^lockfileVersion:\s*['"]?([^'"\r\n]+)['"]?/m
 check('pnpm lockfile version', lockVersion, baseline.pnpm.lockfileVersion, lockVersion === baseline.pnpm.lockfileVersion);
 
 const portsPath = path.join(root, baseline.policy.portsSource);
-const portsHash = crypto.createHash('sha256').update(JSON.stringify(ports)).digest('hex');
+const inventory = localPortInventory(ports);
+const portsHash = inventory.frozen;
 check('fixed-port canonical hash', portsHash, baseline.policy.portsCanonicalSha256, portsHash === baseline.policy.portsCanonicalSha256);
+check('complete fixed-port registry including local inference', inventory.full, extendedPortsSha256, inventory.full === extendedPortsSha256);
+check('local inference is Phase 2 only', inventory.localOnly, true, inventory.localOnly);
 check('fixed-port auto-increment', ports.policy?.autoIncrement, false, ports.policy?.autoIncrement === false);
 check('fixed-port host', ports.host, '127.0.0.1', ports.host === '127.0.0.1');
 const assignedPorts = Object.values(ports.services ?? {}).map((entry) => entry.port);

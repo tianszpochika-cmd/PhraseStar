@@ -1,0 +1,359 @@
+[
+  {
+    "number": 1,
+    "title": "The Spare Desk on the Ferry",
+    "goal": "比较通勤方式改变前后，判断主人公已经适应和仍不习惯的事。",
+    "blocks": [
+      [
+        "When I moved to the island, I expected to miss my short walk to work. Instead of crossing two streets, I now spend forty minutes on a ferry each morning. A monthly ticket costs less than parking a car in town.",
+        "搬到岛上时，我以为自己会怀念以前那段短短的上班路。过去只要过两条街，现在我每天早上得坐四十分钟渡轮。月票比在城里停车便宜。"
+      ],
+      [
+        "At first I tried to read on board, but the sound of the engine made it hard to follow a story. A regular passenger showed me a small desk behind the stairs. It's much quieter there.",
+        "起初我试着在船上看书，但发动机的声音让我读不进故事。一位常坐这班船的乘客指给我看楼梯后的一张小桌子。那里安静多了。"
+      ],
+      [
+        "I'm used to working at that desk now. In fact, I often finish my emails before we reach town. The only thing I still find difficult is getting up before sunrise.",
+        "如今我已习惯在那张桌子旁工作。事实上，我们到城里前我常常就能处理完邮件。唯一依然让我为难的，是得在日出前起床。"
+      ]
+    ],
+    "reading": [
+      [
+        "How did the writer usually travel to work before moving?",
+        "On foot",
+        "By car",
+        "By boat",
+        "开头的 short walk 和 crossing two streets 说明以前步行上班。"
+      ],
+      [
+        "What helped the writer find a quieter place on the boat?",
+        "A tip from another passenger",
+        "A sign by the engine",
+        "An email from the ferry company",
+        "第二段说一位常坐这班船的乘客指明了楼梯后的位置。"
+      ],
+      [
+        "Which part of the island routine is still a problem?",
+        "Waking up very early",
+        "Writing emails on the ferry",
+        "Paying for a monthly ticket",
+        "第三段把适应了的办公方式和仍不适应的早起分开说明。"
+      ]
+    ],
+    "grammar": [
+      "be used to 与 get used to 的状态和变化",
+      "be used to 表示已习惯，get used to 强调变得习惯。两者中的 to 都是介词，后接名词、代词或动名词。",
+      "I am used to get up early 应改为 I am used to getting up early。",
+      [
+        "be used to 后的活动用动名词表示。",
+        [
+          "I grew up above a café, so I'm used to ___ people talking downstairs.",
+          "hearing",
+          "hear",
+          "heard"
+        ],
+        [
+          "Our guide is used to ___ long distances in hot weather.",
+          "walking",
+          "walk",
+          "walked"
+        ],
+        [
+          "We aren't used to ___ our desks with other teams.",
+          "sharing",
+          "share",
+          "shared"
+        ]
+      ],
+      [
+        "get used to 可以描述正在进行、已经完成或将来的适应过程。",
+        [
+          "The first week was hard, but I soon ___ used to the night shift.",
+          "got",
+          "am getting",
+          "will get"
+        ],
+        [
+          "Which sentence says the change is still in progress?",
+          "I'm getting used to my new glasses.",
+          "I used to wear glasses.",
+          "I'm already used to my new glasses."
+        ],
+        [
+          "It may take a month to get used to ___.（适应这份新工作）",
+          "the new job",
+          "do the new job",
+          "worked here"
+        ]
+      ],
+      [
+        "used to 加原形说过去的习惯，be used to 加名词或动名词说明现在已经适应。",
+        [
+          "I ___ live in a small town, but now I live in Chicago.",
+          "used to",
+          "am used to",
+          "get used to"
+        ],
+        [
+          "What does “I'm used to traffic noise” mean?",
+          "Traffic noise is familiar to me.",
+          "There was traffic here years ago.",
+          "I make a lot of noise in traffic."
+        ],
+        [
+          "Marta has worked from home for a year. Which sentence says she is comfortable with it now?",
+          "She's used to working from home.",
+          "She used to work from home.",
+          "She will start working from home."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "It took me several weeks to get used to ___ on the left.",
+      "driving",
+      "drive",
+      "drove",
+      "get used to 中的 to 是介词，后接动名词。",
+      "The expression get used to takes a noun or a gerund after to."
+    ]
+  },
+  {
+    "number": 2,
+    "title": "One Jacket, Two Repairs",
+    "goal": "区分已完成的修补和仍在进行的工作，理解人物为什么拒绝当天取衣。",
+    "blocks": [
+      [
+        "My aunt runs a repair shop near the station. When I took her my old jacket last Friday, I only wanted a new button. She turned the jacket inside out and found a long tear in the lining.",
+        "姑姑在车站附近开了一家修补店。上周五我把旧外套拿去，本来只想换颗纽扣。她把外套翻了过来，发现里衬上有一道长口子。"
+      ],
+      [
+        "I went back yesterday. My aunt had already put on the button, but she was still looking for cloth in the right color. I said that a different color would be fine because nobody could see the inside.",
+        "昨天我又去了。姑姑已经把纽扣缝好，但还在找颜色合适的布。我说换种颜色也行，反正没人能看见里面。"
+      ],
+      [
+        "“Then you can take it this evening,” she said. I asked her to keep it until Monday. I've been carrying boxes all week, and I don't want to tear the jacket again before the move is over.",
+        "“那你今晚就能拿走。”她说。我请她把衣服留到周一。这周我一直在搬箱子，不想在搬完家之前又把外套划破。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which problem did the aunt discover herself?",
+        "Damage inside the jacket",
+        "A missing pocket",
+        "A broken zipper",
+        "送修的人只提出换纽扣，姑姑检查时才发现里衬撕裂。"
+      ],
+      [
+        "What made the repair easier to finish that evening?",
+        "The customer accepted another color.",
+        "A supplier sent matching cloth.",
+        "The aunt found a spare coat.",
+        "第二段中顾客放宽了配色要求，姑姑于是不用再寻找同色布。"
+      ],
+      [
+        "Why does the writer decide to collect the jacket on Monday?",
+        "To avoid damaging it during the move",
+        "To wait for a matching button",
+        "To pay after the weekend",
+        "最后一段解释了搬箱子期间再次损坏外套的顾虑。"
+      ]
+    ],
+    "grammar": [
+      "现在完成进行时描述持续的活动",
+      "用 have 或 has 加 been 和动词的 -ing 形式，说明从过去持续到现在的活动，也可强调最近活动留下的痕迹。",
+      "She has been wait 应改为 She has been waiting。明确统计已完成数量时通常用现在完成时。",
+      [
+        "现在完成进行时的三个部分都要保留。",
+        [
+          "We've been ___ the windows since nine.",
+          "cleaning",
+          "clean",
+          "cleaned"
+        ],
+        [
+          "How long ___ the neighbors been building that wall?",
+          "have",
+          "are",
+          "did"
+        ],
+        [
+          "My brother has ___ studying Italian for six months.",
+          "been",
+          "being",
+          "be"
+        ]
+      ],
+      [
+        "现在能观察到的结果可以指向最近一直在做的事情。",
+        [
+          "Why are your boots muddy? — I ___ in the garden all morning.",
+          "have been digging",
+          "am going to dig",
+          "will be digging"
+        ],
+        [
+          "“The room smells of paint. Has someone been painting?” What prompted the question?",
+          "A smell in the room",
+          "A plan to buy paint",
+          "The price of a brush"
+        ],
+        [
+          "Your eyes look tired. Which question asks about a recent activity?",
+          "Have you been reading in the dark?",
+          "Will you read after dinner?",
+          "Do you own a lamp?"
+        ]
+      ],
+      [
+        "比较未完成的过程与可数的完成结果。",
+        [
+          "Which reply gives an exact number of letters already mailed?",
+          "I've sent three letters.",
+          "I've been writing letters all day.",
+          "I'm going to mail three letters."
+        ],
+        [
+          "Which sentence explicitly says the work is unfinished?",
+          "I've been fixing the gate, but it still won't close.",
+          "I've fixed the gate and tested it.",
+          "The gate is ready for use."
+        ],
+        [
+          "“She's been training for the race since May.” What does since May identify?",
+          "The start of the training period",
+          "The exact date of the race",
+          "The number of training sessions"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The tailor asked whether the coat's lining needed replacing. Which part did she mean?",
+      "The layer of cloth inside",
+      "The row of buttons outside",
+      "The label showing the price",
+      "lining 指衣服内部的里衬。",
+      "The lining is the fabric on the inside of a garment."
+    ]
+  },
+  {
+    "number": 3,
+    "title": "A Recipe from the Radio",
+    "goal": "追踪一句口头说明如何在几次转述后被修正。",
+    "blocks": [
+      [
+        "While I was driving home, a chef on the radio described a quick summer soup. I remembered the vegetables but missed the name of the herb that gave the soup its fresh taste.",
+        "开车回家时，我听到广播里一位厨师介绍一道简单的夏日汤。我记住了蔬菜，却漏听了让汤味清新的那种香草的名字。"
+      ],
+      [
+        "A friend who had heard the program thought it was basil. The recipe I found on the station's website listed mint instead. Under the recipe was a short message from the chef.",
+        "一位也听过节目的朋友以为那是罗勒。我在电台网站上找到的食谱列的却是薄荷。食谱下面还有厨师的一条简短留言。"
+      ],
+      [
+        "It explained that the soup on the show was a new version of an older dish. The chef had used basil in the past. I tried the new version, and my friend brought the bread.",
+        "留言解释说，节目里的汤是由一道老菜改出来的新版。厨师以前确实用过罗勒。我尝试做了新版，朋友带来了面包。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which detail did the driver miss during the broadcast?",
+        "The name of an herb",
+        "The list of vegetables",
+        "The type of dish",
+        "第一段区分记住的蔬菜与漏听的香草名。"
+      ],
+      [
+        "Where did the writer find mint on the list of ingredients?",
+        "On the radio station's website",
+        "In a friend's handwritten notes",
+        "On a packet of bread",
+        "电台网页上的食谱用薄荷，朋友猜的是罗勒。"
+      ],
+      [
+        "Why do the friend and the website name different herbs?",
+        "The chef had changed an earlier recipe.",
+        "The soup needed both herbs at once.",
+        "The chef had never made the soup before.",
+        "留言说明旧版用过罗勒，新版改用另一种香草。"
+      ]
+    ],
+    "grammar": [
+      "限定性关系从句中宾语关系词的省略",
+      "在没有逗号的限定性关系从句里，作宾语的关系代词往往可以省略。作从句主语的关系代词通常不能省略。",
+      "the recipe I found 中 I 是从句主语。the chef cooked it 不能单靠省略 who 来表达“做这道菜的厨师”。",
+      [
+        "关系词后已有能执行动作的主语时，检查关系词是否充当宾语。",
+        [
+          "Choose the shorter form of “the book that I borrowed”.",
+          "the book I borrowed",
+          "the book borrowed I",
+          "the book I borrowed it"
+        ],
+        [
+          "Which sentence correctly describes the driver we met?",
+          "The driver we met was friendly.",
+          "The driver we met him was friendly.",
+          "The driver met we was friendly."
+        ],
+        [
+          "The photos ___ took last night are online now.（我们拍的照片）",
+          "we",
+          "us",
+          "our"
+        ]
+      ],
+      [
+        "从句中没有其他主语时，不能省去承担主语作用的关系词。",
+        [
+          "The woman ___ runs the bakery is my cousin.",
+          "who",
+          "whom",
+          "whose"
+        ],
+        [
+          "We need a lamp ___ fits on this shelf.",
+          "that",
+          "what",
+          "who"
+        ],
+        [
+          "Which sentence needs a word in the gap?",
+          "The man ___ called you is here.",
+          "The man ___ I called was busy.",
+          "The man ___ we thanked smiled."
+        ]
+      ],
+      [
+        "省略宾语关系词后，不能再用 it、him 或 them 重复指代先行词。",
+        [
+          "Which sentence is correct?",
+          "The key I lost was in my shoe.",
+          "The key I lost it was in my shoe.",
+          "The key lost I was in my shoe."
+        ],
+        [
+          "Choose the correct ending. “These are the people ___.”（我们邀请的人）",
+          "we invited",
+          "we invited them",
+          "we have invite"
+        ],
+        [
+          "I enjoyed the song you played. What did you play?",
+          "The song",
+          "A game about music",
+          "An interview"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“The vegetables we sell on Friday are picked on Thursday evening.” When are the vegetables picked?",
+      "The evening before the sale",
+      "The morning after the sale",
+      "On Friday evening",
+      "采摘时间是周四晚，即周五售卖前一晚。",
+      "The vegetables are picked on Thursday evening and sold the next day."
+    ]
+  }
+]

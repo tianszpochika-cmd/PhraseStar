@@ -33,11 +33,18 @@ public final class ContentReadService {
     private final ContentRepository repository;
     private final PublicProjectionStore projectionStore;
     private final Clock clock;
+    private final boolean localCurriculum;
 
     public ContentReadService(
             ContentRepository repository,
             PublicProjectionStore projectionStore,
             Clock clock) {
+        this(repository, projectionStore, clock, false);
+    }
+
+    public ContentReadService(ContentRepository repository, PublicProjectionStore projectionStore,
+                              Clock clock, boolean localCurriculum) {
+        this.localCurriculum = localCurriculum;
         this.repository = Objects.requireNonNull(repository, "repository is required");
         this.projectionStore = Objects.requireNonNull(projectionStore, "projection store is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
@@ -112,7 +119,7 @@ public final class ContentReadService {
             ContentVersionId pinnedVersionId,
             boolean allowPreviouslyPublishedPin,
             ContentActor actor) {
-        ContentDefinition content = repository.findByCode(contentCode).orElseThrow(() ->
+        ContentDefinition content = repository.findByCode(contentCode).filter(this::visible).orElseThrow(() ->
                 ContentOperationException.notFound("CONTENT_NOT_FOUND", "content does not exist"));
         if (audience == ContentAudience.LEARNER && actor == null) {
             throw ContentOperationException.forbidden(
@@ -156,8 +163,10 @@ public final class ContentReadService {
             throw ContentOperationException.forbidden(
                     "CONTENT_PRINCIPAL_REQUIRED", "learner catalog requires a verified principal");
         }
-        return repository.findAll().stream()
-                .filter(content -> actor == null || actor.tenantId().equals(content.tenantId()))
+        String tenant = actor == null ? "platform" : actor.tenantId();
+        return repository.catalogCandidates(tenant,locale,targetLevel,contentType).stream()
+                .filter(this::visible)
+                .filter(content -> tenant.equals(content.tenantId()))
                 .filter(content -> locale == null || locale.isBlank() || content.locale().equals(locale))
                 .filter(content -> targetLevel == null || targetLevel.isBlank()
                         || content.targetLevel().equals(targetLevel))
@@ -182,8 +191,12 @@ public final class ContentReadService {
                 .toList();
     }
 
+    private boolean visible(ContentDefinition content) {
+        return localCurriculum || !content.contentCode().startsWith("lab.practice.");
+    }
+
     private ContentDefinition findContent(ContentId contentId) {
-        return repository.find(contentId).orElseThrow(() ->
+        return repository.find(contentId).filter(this::visible).orElseThrow(() ->
                 ContentOperationException.notFound("CONTENT_NOT_FOUND", "content does not exist"));
     }
 

@@ -110,7 +110,11 @@ final class ContentEventPayloads {
     }
 
     static String projectionKey(ContentDefinition content) {
-        return content.contentCode() + ":public";
+        String code = content.contentCode();
+        // Only codes that could never fit the outbox aggregate ID use the bounded form.
+        if (code.length() <= 121) return code + ":public";
+        return "projection.v1:" + com.englishflow.content.domain.ContentPayloadHash.sha256(
+                java.util.Map.of("contentCode", code, "channel", "public"));
     }
 
     private static String object(String... fields) {

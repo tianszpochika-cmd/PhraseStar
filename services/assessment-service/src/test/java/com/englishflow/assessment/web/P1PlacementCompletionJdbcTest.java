@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Real-SQL completion run: create + ten responses through JDBC against H2 in
@@ -96,6 +98,7 @@ class P1PlacementCompletionJdbcTest {
             if (sequence < 10) current = (Map<String, Object>) receipt.get("nextItem");
         }
         assertEquals("COMPLETED", receipt.get("status"));
+        assertEquals(controller.read(learner, sessionId).get("data"), controller.read(learner, "latest").get("data"));
         Map<String, Object> result = (Map<String, Object>) receipt.get("finalResult");
         assertEquals("ASSESSED", result.get("resultKind"));
         assertEquals(100, ((Number) result.get("aggregateScore")).intValue());
@@ -106,6 +109,26 @@ class P1PlacementCompletionJdbcTest {
         assertEquals("assessment.placement.completed.v1", outboxRows.getFirst().get("event_name"));
         assertEquals("RECORDED", outboxRows.getFirst().get("status"));
         assertEquals(1, jdbc.queryForList("SELECT * FROM p1_placement_result").size());
+    }
+
+    @Test
+    void latestIsScopedToAuthenticatedLearnerAndTenantAndCreatesNothing() {
+        var principal = learner();
+        var absent = assertThrows(ResponseStatusException.class, () -> controller.read(principal, "latest"));
+        assertEquals(404, absent.getStatusCode().value());
+        controller.create(principal, Map.of(), "p1-h2-latest-0001");
+        var first = controller.read(principal, "latest").get("data");
+        jdbc.update("UPDATE p1_placement_session SET started_at = TIMESTAMP '2025-01-01 00:00:00'");
+        var expected = controller.read(principal, "latest").get("data");
+        controller.create(principal, Map.of(), "p1-h2-latest-0002");
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM p1_placement_session", Integer.class));
+        var newer = (Map<?, ?>) controller.read(principal, "latest").get("data");
+        org.junit.jupiter.api.Assertions.assertNotEquals(((Map<?, ?>) first).get("sessionId"), newer.get("sessionId"));
+        jdbc.update("UPDATE p1_placement_session SET principal_id = 'other' WHERE session_id = ?", newer.get("sessionId"));
+        assertEquals(expected, controller.read(principal, "latest").get("data"));
+        jdbc.update("UPDATE p1_placement_session SET tenant_id = 'other'");
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> controller.read(principal, "latest")).getStatusCode().value());
     }
 
     private static JwtAuthenticationToken learner() {

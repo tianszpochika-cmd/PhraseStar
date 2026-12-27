@@ -1,0 +1,23 @@
+{
+  "queue":"frequent-02",
+  "version":1,
+  "language":"en-US",
+  "status":"DRAFT_ONLY",
+  "batches":[
+    [["eat","VERB","吃","A1","a quick breakfast before work","fruit after a swim"],["wash","VERB","清洗","A1","a muddy bicycle","dirty hands before lunch"],["open","VERB","打开","A1","a window on a hot afternoon","a birthday present"]],
+    [["chair","NOUN","椅子","A1","a seat for an extra guest","a coat left on the back"],["door","NOUN","门","A1","a knock during dinner","a key that will not turn"],["bed","NOUN","床","A1","a cat sleeping in the bedroom","a tired traveler going to bed early"]],
+    [["apple","NOUN","苹果","A1","half a piece of fruit in a lunch box","a red fruit on a tree"],["rice","NOUN","米饭","A1","a small portion with fish","leftovers from last night"],["coffee","NOUN","咖啡","A1","a morning drink without sugar","meeting a friend at a café"]],
+    [["read","VERB","阅读","A1","a sign across the street","a story before bedtime"],["cook","VERB","做饭，烹调","A1","making fish for dinner","sharing kitchen duties"],["listen","VERB","听","A1","the sound of rain","a favorite radio show"]],
+    [["pay","VERB","支付","A2","a café that only accepts cash","two friends splitting a bill"],["send","VERB","寄出，发送","A2","a parcel for a birthday","a photo of the new apartment"],["meet","VERB","会面","A2","a meeting point near the elevator","a visitor arriving by coach"]],
+    [["sell","VERB","出售","A2","a second-hand bike","fresh bread at the weekend market"],["close","VERB","关上","A2","a noisy hallway outside","zipping a full suitcase"],["wear","VERB","穿戴","A2","comfortable shoes for a tour","a badge at work"]],
+    [["busy","ADJ","忙碌的","A2","a full morning of appointments","answering a call while cooking"],["careful","ADJ","小心的","A2","a slippery path in winter","a box holding glass cups"],["different","ADJ","不同的","A2","a parcel arriving in another colour","identical twins with separate hobbies"]],
+    [["straight","ADV","笔直地","A2","following the road past a bank","a path through the park"],["often","ADV","经常","A2","regular visits to a library","how frequently a bus runs"],["slowly","ADV","缓慢地","A2","helping a beginner hear instructions","an old lift moving between floors"]],
+    [["provide","VERB","提供","B1","a course that includes materials","a campsite with drinking water"],["improve","VERB","改善","B1","making directions easier to follow","getting better at public speaking"],["consider","VERB","考虑","B1","a longer route with fewer transfers","several candidates for a volunteer role"]],
+    [["useful","ADJ","有用的","B1","a shortcut for arranging files","a phrase worth learning before a trip"],["available","ADJ","可用的，有空的","B1","a rental van on moving day","asking when a colleague is free"],["usual","ADJ","惯常的","B1","a morning bus running behind schedule","returning to regular shop hours"]],
+    [["support","VERB","支持","B1","a proposal for later opening hours","helping a friend through a change of job"],["manage","VERB","设法做到","B1","catching a bus despite a late start","finishing a project with a small team"],["prepare","VERB","准备","B1","a list of questions before an interview","making lunch for a walking group"]],
+    [["cost","NOUN","费用","B1","comparing a rental with a purchase","sharing the price of a van"],["detail","NOUN","细节","B1","a tiny error in a printed programme","a useful memory of a missing bag"],["purpose","NOUN","目的","B1","explaining why a meeting was called","the intended use of a new building"]],
+    [["flexible","ADJ","灵活的","B2","moving appointments as demand changes","a course suited to people working shifts"],["reasonable","ADJ","合理的","B2","setting a fair deadline","judging the price of a repair"],["efficient","ADJ","高效的","B2","delivering more orders with the same staff","organising a busy kitchen"]],
+    [["suitable","ADJ","合适的","B2","selecting a venue for a quiet workshop","choosing clothes for a long walk"],["effective","ADJ","有效的","B2","measuring the result of a new training method","getting useful feedback from customers"],["complex","ADJ","复杂的","B2","a timetable with conflicting requirements","breaking a project into smaller steps"]],
+    [["clarify","VERB","澄清","C1","resolving the scope of a work request","distinguishing two similar survey questions"],["allocate","VERB","分配","C1","dividing rehearsal time fairly","distributing space in a shared building"],["justify","VERB","为……提供理由","C1","showing why replacement is worth the expense","defending a change to a submission deadline"]]
+  ]
+}

@@ -1,0 +1,950 @@
+{
+  "paths": {
+    "/api/v1/admin/content-commands/curriculum/outline": {
+      "get": {
+        "summary": "Read a pinned local course edition with editorial references",
+        "operationId": "readLocalOutlineWorkspace",
+        "tags": [
+          "local-outline"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Explicit local-real synthetic outline only. Live publication, channel and license checks precede every data read. No learning schedule changes.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "anyOfPermissions": [
+            "content:write",
+            "content:review:first",
+            "content:review:final",
+            "content:publish"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local course outline response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalOutlineWorkspace"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save or review a separate local course edition",
+        "operationId": "changeLocalOutlineEdition",
+        "tags": [
+          "local-outline"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Explicit local-real synthetic outline only. Live publication, channel and license checks precede every data read. No learning schedule changes.",
+          "consumer": "admin-web",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "anyOfPermissions": [
+            "content:write",
+            "content:review:first",
+            "content:review:final",
+            "content:publish"
+          ],
+          "actionPermissions": {
+            "SAVE,RESTORE,SUBMIT": "content:write",
+            "APPROVE_FIRST": "content:review:first",
+            "APPROVE_FINAL": "content:review:final",
+            "REJECT": "stage reviewer",
+            "PUBLISH,WITHDRAW,ROLLBACK": "content:publish"
+          }
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "subject-synthetic-outline-version",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same key and request returns a metadata-only receipt. Conflicting payloads and stale revisions fail.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalOutlineCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Local course outline response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalOutlineReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/content/learner/curriculum/outline": {
+      "get": {
+        "summary": "Read the published local course sequence or one bound lesson",
+        "operationId": "readLocalOutlineShelf",
+        "tags": [
+          "local-outline"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Explicit local-real synthetic outline only. Live publication, channel and license checks precede every data read. No learning schedule changes.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "content.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "name": "contentCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local course outline response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalOutlineShelf"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalOutlineWord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "headword",
+          "forms",
+          "derivations",
+          "collocations",
+          "synonyms",
+          "examples"
+        ],
+        "properties": {
+          "headword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "forms": {
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          },
+          "derivations": {
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          },
+          "collocations": {
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          },
+          "synonyms": {
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            }
+          },
+          "examples": {
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 350
+            }
+          }
+        }
+      },
+      "LocalOutlineSkill": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemCode",
+          "dimension",
+          "label",
+          "questionIds",
+          "evidenceBlocks"
+        ],
+        "properties": {
+          "itemCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "VOCABULARY",
+              "BASIC_GRAMMAR",
+              "READING"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "questionIds": {
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "items": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,14}$"
+            }
+          },
+          "evidenceBlocks": {
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "LocalOutlineUnit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "goal",
+          "contentCode",
+          "sourceVersion",
+          "prerequisites",
+          "sourceDigest",
+          "words",
+          "skills"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360
+          },
+          "contentCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "prerequisites": {
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+            }
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "words": {
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineWord"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 7,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineSkill"
+            }
+          }
+        }
+      },
+      "LocalOutlineChapter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "label",
+          "lessons"
+        ],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "lessons": {
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineUnit"
+            }
+          }
+        }
+      },
+      "LocalOutlineBook": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "chapters"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "chapters": {
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineChapter"
+            }
+          }
+        }
+      },
+      "LocalOutlineVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "status",
+          "digest",
+          "title"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "FIRST_APPROVED",
+              "FINAL_APPROVED",
+              "REJECTED",
+              "PUBLISHED",
+              "ARCHIVED",
+              "WITHDRAWN"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "LocalOutlineWorkspace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "latest",
+          "active",
+          "selected",
+          "versions",
+          "book"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "selected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "versions": {
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 0,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineVersion"
+            }
+          },
+          "book": {
+            "$ref": "#/components/schemas/LocalOutlineBook"
+          }
+        }
+      },
+      "LocalOutlineCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "version",
+          "expectedRevision"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SAVE",
+              "RESTORE",
+              "SUBMIT",
+              "APPROVE_FIRST",
+              "APPROVE_FINAL",
+              "REJECT",
+              "PUBLISH",
+              "WITHDRAW",
+              "ROLLBACK"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "book": {
+            "$ref": "#/components/schemas/LocalOutlineBook"
+          }
+        },
+        "description": "SAVE creates a new immutable snapshot based on current latest. RESTORE clones an older snapshot as a new draft. Only SAVE includes a book."
+      },
+      "LocalOutlineReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "active",
+          "version",
+          "status",
+          "digest"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "FIRST_APPROVED",
+              "FINAL_APPROVED",
+              "REJECTED",
+              "PUBLISHED",
+              "ARCHIVED",
+              "WITHDRAWN"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "LocalShelfUnit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "goal",
+          "contentCode",
+          "sourceVersion",
+          "prerequisites"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360
+          },
+          "contentCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "prerequisites": {
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+            }
+          }
+        }
+      },
+      "LocalShelfChapter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "label",
+          "lessons"
+        ],
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "lessons": {
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/LocalShelfUnit"
+            }
+          }
+        }
+      },
+      "LocalShelfLesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "goal",
+          "contentCode",
+          "sourceVersion",
+          "prerequisites",
+          "paragraphs",
+          "words",
+          "grammar"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 360
+          },
+          "contentCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "prerequisites": {
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 0,
+            "items": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+            }
+          },
+          "paragraphs": {
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            }
+          },
+          "words": {
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/LocalOutlineWord"
+            }
+          },
+          "grammar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "LocalOutlineShelf": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "title",
+          "chapters"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "chapters": {
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/LocalShelfChapter"
+            }
+          },
+          "workbook": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lesson",
+              "primaryQuestions"
+            ],
+            "properties": {
+              "lesson": {
+                "$ref": "#/components/schemas/B9LearnerContentProjection"
+              },
+              "primaryQuestions": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 5,
+                "uniqueItems": true,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "itemCode",
+                    "questionItemId"
+                  ],
+                  "properties": {
+                    "itemCode": {
+                      "type": "string",
+                      "pattern": "^lab[.]practice[.]workbook[.][a-z0-9._-]+[.]skill[.][1-5]$",
+                      "maxLength": 128
+                    },
+                    "questionItemId": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,14}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/LocalShelfLesson"
+          }
+        },
+        "description": "Pass both version and contentCode to read one lesson. No question options, private rules or material from unapproved drafts."
+      }
+    }
+  }
+}

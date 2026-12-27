@@ -1,0 +1,182 @@
+[
+  {
+    "id":"swimmers-wall","articleId":432501,"level":"C1","scene":"community","title":"The Swimmers on the Wall",
+    "goal":"比较原址修复和异地安置两项建议，判断发言人如何利用假设指出方案的代价。",
+    "blocks":[
+      ["On the outside wall of our swimming baths, a procession of blue ceramic swimmers stretches all the way from the bus stop to the ticket office. When several tiles came loose last winter, the council put up a fence. The money to restore the mural is now available. What nobody anticipated was a dispute over where the swimmers should end up.","我们这座游泳馆的外墙上，一排用蓝色瓷砖拼成的游泳者从公交站一直延伸到售票处。去年冬天有几块砖松动，地方议会便竖起了围栏。如今修复壁画的经费有了，却没人料到大家会为这些游泳者最后该安置在哪里争执起来。"],
+      ["An architect proposed that we relocate the tiles to the warmth of the entrance hall. At the public meeting, a woman who runs the newspaper stall asked to borrow his drawing. She traced a line across it with her finger. ‘Were you to put them here,’ she said, ‘how many people waiting for a bus would ever see them again?’","一名建筑师建议把瓷砖移到暖和的门厅。公开会议上，报摊老板娘借来他的图纸，用手指在上面划了一条线。她说，要是把它们放在这里，以后等公交车的人还有几个能看见呢？"],
+      ["The architect folded up his drawing and went outside. He came back with a suggestion that pleased neither side entirely. Before any tiles were lifted, we should document who stopped to look at them over the course of a week. The first volunteer handed in her notes yesterday. She had spent most of her shift at the bus stop.","建筑师收起图纸走了出去。回来后他提了个让双方都不太满意的建议。在取下任何瓷砖之前，先用一周时间记录哪些人会停下来看。第一位志愿者昨天交了观察笔记。她值班时，大部分时间都待在公交站。"]
+    ],
+    "terms":{"restore":1,"relocate":2,"document":3},
+    "grammar":{"topic":"用 Were 加主语和不定式提出较远的将来假设","rule":"较正式的假设中，If the council were to move it 可以省去 if，将 were 提到主语前。主句常用 would、might 或 could 加动词原形。若主语后面是形容词等表语，可以直接说 Were it possible。","error":"倒装形式已经代替了 if。不定式前保留 to，表语前不直接加 to。","examples":[
+      ["Were the council ___ the tiles indoors, fewer people would see them.","to move","move","moved"],
+      ["___ the grant to be withdrawn, the project would have to wait.","Were","Would","Did"],
+      ["Were the entrance wider, the entire group ___ fit inside.","could","can have","had"],
+      ["If the office were to close, who would keep the keys? 改为倒装。___ to close, who would keep the keys?","Were the office","Were to the office","If were the office"],
+      ["Were it ___ to keep the mural outdoors, would you support the proposal?","possible","to possible","possibly"],
+      ["The audience might object were the final scene ___ without warning.","to be cut","be cutting","to have cutting"]
+    ]},
+    "questions":[
+      ["What prompted the council to fence off the mural?","Some of its tiles had worked loose.","The ticket office was being moved.","The restoration grant had been withdrawn.","第一段把竖起围栏与几块瓷砖松动联系起来。"],
+      ["What position did the architect initially favour?","Inside the entrance hall","On the side of the newspaper stall","Above the existing bus shelter","建筑师最初想把瓷砖移进门厅。"],
+      ["When was the proposed observation supposed to take place?","Before removal of any tiles","Immediately after the indoor display opened","Once a new bus timetable came into effect","末段明确说必须先做观察，再考虑动瓷砖。"]
+    ],
+    "more":[
+      ["Which issue does the writer explicitly describe as settled?","Whether funds are available for the repair","Whether the mural will remain visible from the street","Whether the swimmers can be removed intact","经费已经落实，安置地点仍有争议，能否无损拆下也没有结论。"],
+      ["What did the stallholder's question add to the discussion?","The interests of viewers who might never enter the baths","The cost of heating a large entrance hall","A proposal to change the route of the bus","她特意问等车的人是否还能看见，指出路人也是作品的观众。"],
+      ["What does the final sentence establish on its own?","Where one observer spent much of her shift","That more passengers than swimmers admired the mural","That the council decided against moving the tiles","结尾只说明观察员在哪里值班，没有报告观众数量或最终决定。"]
+    ],
+    "production":"给会议写一段英文意见，用倒装假设说明迁移对路人的影响，并提出一项值得补充的观察。",
+    "reference":"Were the swimmers to move indoors, people who see them only on their way to work might lose sight of them entirely. I would record where viewers arrive from as well as where they stop, before deciding whether the entrance hall would serve the same audience."
+  },
+  {
+    "id":"garden-notebook","articleId":432502,"level":"C1","scene":"community","title":"The Blank Pages of April",
+    "goal":"从一份自然观察记录中识别缺测，区分未发现和未观察，并找出作者修正结论的依据。",
+    "blocks":[
+      ["Each spring our neighbourhood paper prints a chart of the birds seen in local gardens. Last April, reports of blackbirds fell so sharply that the editor asked whether we were witnessing a widespread decline. I had collected the notebooks myself, and the neat downward line on the chart seemed to leave little room for argument.","每年春天，社区报都会刊登一张图表，展示大家在附近花园里看到的鸟。去年四月，乌鸫的目击记录锐减，编辑问我们是否正目睹这种鸟普遍减少。记录本是我亲自收上来的，图表上那条整齐的下行线似乎让人无可争辩。"],
+      ["It was a note in the margin that first made me suspicious. ‘Back on the twenty-third,’ someone had written alongside three empty weeks. What made the chart misleading was the way I had treated those empty pages. I had given them the same value as an entry that read ‘Watched for an hour. No blackbirds.’","最先让我起疑的是页边的一条便笺。有人在连续三周的空白旁写着“二十三日回来”。图表之所以会误导人，是因为我处理空白页的方式。我给这些空白页记的数值，与“观察一小时，没见到乌鸫”这样的记录完全相同。"],
+      ["A quiet month for the birds was still a plausible explanation. To find out how quiet, we would need to know how much time people had spent looking. This April the notebooks have an extra column. My own first entry in it is ten minutes, the length of time it took my tea to go cold.","那个月鸟类活动确实较少，这仍然是个合理的解释。不过要弄清楚究竟少到什么程度，我们就得知道大家花了多少时间观察。今年四月，记录本多了一栏。我在这一栏写下的第一笔是十分钟，正好是我的茶变凉所花的时间。"]
+    ],
+    "terms":{"widespread":1,"misleading":2,"plausible":3},
+    "grammar":{"topic":"用强调句和 what 分裂句突出发现的关键","rule":"It was X that... 可以强调人、物或时间。What made the chart misleading was X 把需要解释的内容放在前半句，后半句给出焦点。what 从句内使用陈述语序。","error":"避免在 what 从句中照搬直接疑问句的助动词倒装。强调时间时仍可用 that 引出剩余部分。","examples":[
+      ["It was a pencilled remark ___ first caught my attention.","that","what","where"],
+      ["What puzzled the editor ___ the sudden drop in reports.","was","were","has"],
+      ["It was in April ___ the gap first appeared.","that","which","what"],
+      ["What ___ was a record of observation time.","we needed","did we need","needed we did"],
+      ["It was the length of the visit that ___ most to the observer last night.","mattered","matter","mattering"],
+      ["___ the chart fails to show is how many people took part.","What","That","Which"]
+    ]},
+    "questions":[
+      ["What had fallen sharply the previous April?","The number of reported blackbird sightings","The circulation of the neighbourhood paper","The number of gardens in the district","图上下降的是上报的乌鸫目击记录数。"],
+      ["What did the writer notice beside the blank pages?","A note about a return date","A sketch of an unfamiliar bird","An instruction to omit April from the chart","页边写着二十三日回来，旁边是整整三周的空白。"],
+      ["What does the new column record?","Duration of observation","Distance from the nearest nest","Time of the first sighting","第三段提出需要记录观察时长，作者第一笔填了十分钟。"]
+    ],
+    "more":[
+      ["How does the writer initially present the downward line?","As evidence that seemed hard to dispute","As a deliberate attempt to conceal the figures","As a technical fault noticed by the editor","seemed to leave little room for argument 体现作者最初很相信这条曲线。"],
+      ["Which distinction had the original chart erased?","No observation recorded versus an observation yielding no sightings","A brief sighting versus a bird seen at close range","A dated entry versus an entry written in pencil","空白页并不证明进行过观察，和看了一小时却没看见有本质区别。"],
+      ["What can be inferred about the writer's revised view?","A genuine change in bird activity remains possible.","The blank pages fully account for last year's decline.","Ten minutes has been adopted as a compulsory survey period.","仍称鸟类活动减少有可能成立，说明没有排除真实变化，也没有把个人观察时长定为统一标准。"]
+    ],
+    "production":"用英语给编辑写一则更正说明。用强调结构解释旧图表的误导之处，说明新记录能补上什么信息。",
+    "reference":"What our chart failed to distinguish was an empty notebook from an hour spent looking without seeing a blackbird. A real decline remains possible. Recording the time spent watching will allow us to compare reports in relation to the effort behind them."
+  },
+  {
+    "id":"alterations-evening","articleId":432503,"level":"C1","scene":"workplace","title":"Six Machines and a Kettle",
+    "goal":"分析共享缝纫室的预约与排队规则，找出激励措施解决的问题及新出现的负担。",
+    "blocks":[
+      ["When our alterations workshop began renting out sewing machines by the hour, I assumed that six machines would be our principal constraint. Within a month we had a waiting list for Thursday evenings. Yet on two consecutive Thursdays I found myself making tea for just three customers, with the other machines standing idle.","改衣工作室开始按小时出租缝纫机时，我以为只有六台机器会是最大的限制。不到一个月，周四晚上的预约就排起了候补名单。可连续两个周四，我都只给三位顾客泡了茶，其余机器一直闲着。"],
+      ["People who booked a slot and then changed their minds had little incentive to let us know. We began offering a discount on a future visit to anyone who gave us a day's notice of cancellation. With several slots released early each week, I could finally offer the people on the waiting list something more useful than an apology.","预约后改变主意的人没什么动力来通知我们。于是，凡是提前一天通知取消的人，下次来都能享受折扣。每周有几个时段提前空出来后，我终于能给候补的顾客提供一些比道歉更有用的东西。"],
+      ["There was one unexpected drawback. Some regulars began booking evenings they were unlikely to use, then cancelling in time to secure the discount. With the kettle boiling and six people waiting at the counter last night, I put a question to them. Would a credit towards a booking deposit work any better?","这办法有个意外的弊端。一些常客开始预订自己多半用不上的晚间时段，然后及时取消以拿到折扣。昨晚，水壶里的水正烧开，六个人在柜台前等着，我便问他们，改成抵扣预约订金会不会好一些？"]
+    ],
+    "terms":{"constraint":1,"incentive":2,"drawback":3},
+    "grammar":{"topic":"用 with 加名词和分词补充同时发生的背景","rule":"with 后可接名词或代词再加分词。名词主动执行动作时用现在分词，如 with people waiting。名词承受动作或处于完成后的状态时用过去分词，如 with the door locked。","error":"先判断 with 后的名词和动作之间是主动还是被动关系。此结构内部一般不使用独立的限定动词作谓语。","examples":[
+      ["With three customers ___ outside, I opened the door early.","waiting","waited","were waiting"],
+      ["With every machine ___ by a different customer, we had no spare capacity.","reserved","reserving","was reserved"],
+      ["We could barely hear each other with the kettle ___ beside us.","whistling","was whistling","whistles"],
+      ["With the last order ___ by courier, the assistant went home.","dispatched","dispatching","had dispatched"],
+      ["With ___ explaining the new rule, I was free to help at the counter.（她在解释）","her","she","hers"],
+      ["With the queue ___ longer by the minute, I called a colleague for help.","growing","grew","was growing"]
+    ]},
+    "questions":[
+      ["What did the writer see on two successive Thursdays?","Three machines in use and three idle","Six customers unable to use a machine","No customers at all despite a full list","共有六台，连续两个周四只有三名顾客，其余机器闲置。"],
+      ["What originally qualified a customer for a discount?","Cancelling a day in advance","Booking every Thursday for a month","Taking a place on the waiting list","第二段规定提前一天通知取消才能获得折扣。"],
+      ["What alternative did the writer put to the customers?","Credit towards a deposit","A longer minimum booking","An extra charge for using the kettle","最后一句提议把优惠改为抵扣预约订金。"]
+    ],
+    "more":[
+      ["Why was the waiting list a poor guide to actual use?","Demand on paper coexisted with idle machines.","Only the staff were allowed to add names to it.","The workshop had stopped opening on Thursdays.","候补名单和多台机器闲置同时出现，预约需求不能直接代表实际使用。"],
+      ["How did advance notice help people who were still waiting?","It made it possible to offer them a vacated slot.","It entitled them to use two machines at once.","It guaranteed a discount on every evening visit.","提前释放的时段可以再分给候补顾客。"],
+      ["What change in behaviour complicated the scheme?","Some people made bookings partly to earn a benefit by cancelling.","Regular customers refused to accept any future discounts.","Customers insisted on paying deposits before seeing the new terms.","有些人故意订了不大可能使用的时段，再按时取消以获取优惠。"]
+    ],
+    "production":"写一段英文内部备忘，说明为什么有候补名单仍会出现空机，怎样判断新方案是否更好。",
+    "reference":"With several machines standing idle on fully booked evenings, we had a good reason to encourage advance cancellations. The discount also rewarded speculative bookings. Before changing the scheme again, I would compare hours actually used and the number of customers admitted from the waiting list."
+  },
+  {
+    "id":"translator-margin","articleId":432601,"level":"C2","scene":"workplace","title":"A Hand in the Margin",
+    "goal":"逐层评估署名、笔迹和修改痕迹能支持的结论，用准确的限定语重写书目说明。",
+    "blocks":[
+      ["The catalogue credited a single translator with both editions of a slender book of fables. That attribution had survived a century of scholarship, largely, I suspect, because the same initials appeared beneath both prefaces. It took a bookseller with an eye for punctuation to point out how readily a reader might conflate the person who introduced a translation with the person who undertook it.","目录把一本薄薄的寓言集的两个译本都归到了同一位译者名下。这个归属说法沿用上百年，我猜很大程度上是因为两篇序言末尾都有相同的姓名首字母。一位对标点很敏锐的书商指出，读者很容易把为译本作介绍的人和实际翻译的人混为一谈。"],
+      ["In the earlier preface, the writer spoke of ‘my translation’. The later one reads, ‘I offer this translation to the public, with some misgivings.’ Above the comma someone had added ‘on behalf of a learned friend’. I must qualify that description. The comma appears in every copy I have examined. The handwritten words occur only in the copy the bookseller sent me.","较早的序言中，作者写的是“我的翻译”。后一篇序言写道：“我把这部译作献给公众，心中尚有些忐忑。”逗号上方有人添了一句“代一位博学的朋友”。这里我得加个限定。我查过的每一本都有那个逗号，手写的几个词却只出现在书商寄给我的那一本里。"],
+      ["An invoice bearing the initials would scarcely substantiate a claim to authorship unless it specified what the payment was for. The marginal addition presents much the same difficulty. My objection to the catalogue entry is not so much that it names the wrong translator as that it leaves the reader unaware that there is a question to be asked.","一张带有这些首字母的账单，如果没写清款项用途，几乎无法证实作者身份。那处手写的增补也有类似的难题。我对目录条目的异议，与其说在于它写错了译者，不如说在于它让读者根本意识不到这里有个值得追问的问题。"]
+    ],
+    "terms":{"conflate":1,"qualify":2,"substantiate":3},
+    "grammar":{"topic":"用 not so much X as Y 修正对重点的理解","rule":"not so much X as Y 将重心从第一种描述移到第二种，两边尽量保持同样的语法结构。可以比较名词、形容词、介词短语或由 that 引导的从句。","error":"注意两端表达的层次，第二项才是说话人着重强调的判断。比较两个 that 从句时，不要把第二项误接成原因状语。","examples":[
+      ["The difficulty lies not so much in finding the invoice ___ in interpreting it.","as","so","like"],
+      ["Her objection was not so much that the book was expensive as ___ it was incomplete.","that","what","whether"],
+      ["The letter offers not so much an explanation as ___.（与前面的名词短语并列）","an excuse","to excuse","excusing it"],
+      ["The amendment was ___ a reversal as a slight shift in emphasis.","not so much","so much not","not as many"],
+      ["用两个介词短语形成平行结构。We argued not so much about who wrote it as ___.","about who paid for it","whoever paid for it","to pay for it"],
+      ["‘The note is not so much obscure as deliberately evasive.’ The writer is primarily concerned with ___.","its deliberate avoidance of a clear answer","the writer's inability to read the handwriting","the complete absence of an argument"]
+    ]},
+    "questions":[
+      ["What, in the writer's view, most likely sustained the traditional attribution?","The recurrence of the same initials beneath the prefaces","An uninterrupted series of signed translations","A payment record covering both editions","作者用 I suspect 表明推测，依据是两篇序言下方相同的首字母。"],
+      ["Which feature was present in every copy examined of the later preface?","The comma in print","The entire handwritten addition","A line identifying the translator in full","作者限定了观察范围，逗号普遍存在，手写词语只见于书商寄来的那本。"],
+      ["What would the hypothetical invoice need to specify to strengthen the attribution?","The service for which payment was made","The retail price of the later edition","The name of the bookseller who supplied the copy","除首字母外，账单还要说明付的是哪项工作的费用。"]
+    ],
+    "more":[
+      ["What is the logical weakness in relying on a signature beneath a preface?","Writing an introduction and translating the text are separable roles.","An unsigned preface must have been added by a bookseller.","Two prefaces with similar wording necessarily have different authors.","为译本作序和翻译正文可以由不同的人完成。"],
+      ["Why does the writer interrupt the description to qualify it?","A feature of one physical copy might otherwise be mistaken for a feature of the edition.","The bookseller had withdrawn permission to quote the printed preface.","The writer has discovered that the comma was also handwritten.","限定手写增补的范围，是为了避免将单册特征推广到整个版本。"],
+      ["Which revision best reflects the writer's final position?","Retain the conventional attribution but mark the later translation as uncertain.","Credit the unnamed friend as the established translator of both editions.","Suppress the earlier edition until the invoice is located.","作者关心的是读者应了解归属存疑，并未给出足以确定另一位译者的证据。"]
+    ],
+    "production":"为目录写一条限定性说明，明确区分两个版本的证据和一个单册的特征，避免把假设写成新发现。",
+    "reference":"The earlier preface explicitly claims the translation. The later edition has traditionally been attributed to the same person on the strength of the initials, although the translator's identity remains uncertain. One copy bears a handwritten addition whose origin has yet to be established."
+  },
+  {
+    "id":"miniature-street","articleId":432602,"level":"C2","scene":"community","title":"A Patch of Orange",
+    "goal":"分析细节怎样改变模型所表达的时间，解释作者从质疑到保留意见的转变。",
+    "blocks":[
+      ["My aunt spent the last eight years of her life building a model of the street in which she had grown up. So meticulous was her reconstruction that the number of panes in the grocer's window could be checked against a photograph taken on the day the shop opened. She even left a gap in the row of railings where, according to family tradition, a horse had once backed into them.","姨妈用生命中最后八年制作了一条街道的模型，那条街是她长大的地方。她还原得细致入微，连杂货店橱窗的玻璃格数都能拿开业当天的照片来核对。家里人说，过去有匹马倒退时撞坏过一段栏杆，她甚至照此在栏杆上留了个缺口。"],
+      ["On the roof of the grocer's, barely visible from the pavement, sat an orange plastic chair. I took it for an incidental detail, perhaps a leftover from some other project. A cousin, who remembered the street before the shop acquired a flat roof, thought it so incongruous that he offered to prise it off before we lent the model to the museum.","杂货店屋顶上搁着一把橙色塑料椅，从人行道上几乎看不到。我原以为那只是个无关紧要的小物件，也许是做别的模型时剩下的。一位表亲还记得店铺改成平屋顶之前的样子。他觉得那把椅子太突兀，提出在我们把模型借给博物馆前把它撬下来。"],
+      ["Inside a drawer in her worktable we found a photograph of my aunt, already grey-haired, reading on that very roof. Behind her was the chair. We left it where it was. I am less certain now what year the little street is meant to represent, and considerably more reluctant to supply one for the label.","我们在姨妈工作台的抽屉里发现了一张照片。照片里，她已满头灰发，正在那片屋顶上看书，身后就是那把椅子。我们让椅子留在了原处。如今我更拿不准这条小街究竟代表哪一年，也更不愿意给展签填上具体年份了。"]
+    ],
+    "terms":{"meticulous":1,"incidental":2,"incongruous":2},
+    "grammar":{"topic":"用句首 so 加形容词或副词引出结果倒装","rule":"强调程度时可将 so 加形容词或副词前置，随后把 be 或助动词移到主语前，结果从句仍用陈述语序。一般过去时的实义动词需要 did 加动词原形。","error":"普通语序中 so 位于句中时无需倒装。前置结构若已有 did，主要动词不再用过去式。","examples":[
+      ["So convincing ___ the illusion that visitors tried to peer through the windows.","was","did","had"],
+      ["So quietly ___ work that the baby slept through the entire rehearsal.（她工作时，用 so 前置倒装）","did she","she did","was she"],
+      ["So carefully did the builder ___ the wood that the joint was invisible.","cut","cutting","cuts"],
+      ["So small were the letters that ___ to read them.","we needed a lens","did we need a lens","a lens needed we"],
+      ["So thoroughly ___ the building been altered that we scarcely recognised it.","had","was","did"],
+      ["The details were so lifelike that ___ a passing bus.","I almost expected to see","did I almost expect to see","almost expected I to see"]
+    ]},
+    "questions":[
+      ["What could the photograph of the shop on opening day be used to verify?","The number of panes in its window","The cause of the gap in the railings","The year the model was begun","第一段明确说明开业照片能核对玻璃格数。"],
+      ["What did the cousin offer to do?","Remove the miniature chair before the loan","Replace the roof with one made of glass","Ask the museum to date the photograph","第二段里 prise it off 指将小椅子撬下来。"],
+      ["What was visible behind the aunt in the later photograph?","The orange chair","A row of broken railings","The shopkeeper opening the door","末段用 Behind her was the chair 点出关键发现。"]
+    ],
+    "more":[
+      ["What distinction is implied by the two sources cited in the opening paragraph?","Some details can be checked against a photograph, while others rely on family recollection.","The photograph contradicts the family's account of a horse.","The aunt refused to include anything she could not verify in writing.","橱窗有照片可核对，关于栏杆缺口的说法则来自家族口述。"],
+      ["Why does the cousin's recollection matter to his judgement of the chair?","He measures the model against a version of the street from a different period.","He remembers the aunt painting the chair on the pavement.","He had helped the museum acquire the original roof.","表亲记得的是还没有平屋顶的年代，他以那时的街道为参照。"],
+      ["What is the most defensible reason for the narrator's hesitation over the label?","The model may bring together details from more than one period.","The later photograph proves the model was assembled in a single year.","The museum has insisted on using the date the shop opened.","模型可能把不同年代的细节放在一起，指定某一年会掩盖这种时间层次。"]
+    ],
+    "production":"写一则不依赖单一年份的英文展签，说明模型中两处细节各由什么材料支持，并保留可能的解释。",
+    "reference":"So closely does this miniature follow surviving photographs that even the window panes can be counted. The chair on the roof, however, appears in a much later family photograph. The street may bring several moments in its maker's life into a single view."
+  },
+  {
+    "id":"midnight-prize","articleId":432603,"level":"C2","scene":"workplace","title":"The Minute Before Midnight",
+    "goal":"辨析程序裁量、记录差异和先例的关系，判断一项裁决能否直接推广到其他案件。",
+    "blocks":[
+      ["Our annual competition for short radio plays closes at midnight. The rules give the panel discretion to admit a late entry where a delay is attributable to the organisers. An hour before judging was due to begin, a producer drew our attention to a play listed as having arrived two minutes late. Her receipt, issued automatically, bore the time 23:59.","我们的年度广播短剧比赛在午夜截稿。规则规定，若延误由主办方造成，评审组可以酌情接受迟交作品。距离评审开始还有一个小时时，一位制作人提醒我们，她的短剧被登记为晚到两分钟。可她收到的自动回执上印着二十三点五十九分。"],
+      ["Troubling though the discrepancy was, neither clock was at fault. The receipt recorded the moment a file reached our office. The list used the time at which a member of staff had finished checking that the recording would play. We had allowed entrants to submit work until midnight but had never told them that the length of a queue inside our own office might count against them.","记录之间的出入虽令人不安，两只钟却都没有错。回执记的是文件到达办公室的时刻，清单采用的是工作人员确认录音能正常播放的时刻。我们允许参赛者在午夜前提交作品，却从没告诉他们，办公室内部排队等候的时间也可能让他们吃亏。"],
+      ["The play was admitted. A colleague asked whether we had set a precedent for accepting work after midnight. I said I hoped we had done something more awkward. We had committed ourselves to examining the receipts for every entry we had excluded on the strength of that list. By lunchtime there were four more plays on the table.","这部短剧获准参评。一名同事问，我们是否为接受午夜以后提交的作品开了先例。我说，我希望我们做的是件更麻烦的事。我们已经有责任逐一查看那些仅凭清单就被排除的作品的回执。到午饭时，桌上又多了四部短剧。"]
+    ],
+    "terms":{"discretion":1,"discrepancy":2,"precedent":3},
+    "grammar":{"topic":"用前置形容词和 though 或 as 表达让步","rule":"正式语体可把表语提前，用形容词加 though 或 as，再接主语和系动词，承认一个事实后引出与预期不同的主句。副词也可提前，如 Carefully though we checked。","error":"形容词已经提前，从句仍须保留主语和系动词。这里的 though 和 as 都可以引导让步，必须根据整句选择完整结构。","examples":[
+      ["Unusual though the request ___, the chair agreed to hear it.","was","did","had"],
+      ["Persuasive as ___, the argument overlooked a crucial detail.","it sounded","did it sound","it sounding"],
+      ["___ though the clerk checked each file, a few errors escaped notice.（修饰核查动作）","Carefully","Careful","Carefulness"],
+      ["Inconvenient ___ it was, the delay gave us time to reconsider.","though","despite","however"],
+      ["Much as I ___ the producer's frustration, the rules still apply.","understand","understanding","understands"],
+      ["保留 ‘Brief though the delay was, it mattered’ 的让步关系。___, it mattered.","Although the delay was brief","Because the delay was brief","Only if the delay was brief"]
+    ]},
+    "questions":[
+      ["When may the panel exercise its stated discretion?","When the organisers are responsible for a delay","Whenever an entrant asks for extra time","Only after judging has been completed","首段说可酌情接纳因主办方原因而迟交的作品。"],
+      ["Which event supplied the time used on the list?","Completion of a playback check","The file's arrival at the office","The producer's first attempt to upload the recording","第二段区分了文件抵达和工作人员完成播放检查，清单记的是后者。"],
+      ["What additional task did the narrator say the panel had taken on?","Reviewing receipts for entries excluded on the basis of the list","Rewriting all previous competition results","Inviting new submissions after the deadline","末段明确说要复核所有依据该清单排除的作品的回执。"]
+    ],
+    "more":[
+      ["What does the receipt put in doubt before the explanation is known?","Whether the submission itself was late","Whether the recording was a radio play","Whether the competition had a published deadline","清单记为迟到两分钟，回执却在午夜前一分钟，实际提交是否迟到尚待查清。"],
+      ["Why would synchronising the two clocks fail to solve this problem?","The records refer to distinct events separated by processing time.","The playback check always takes exactly three minutes.","The entrants had deliberately altered their receipts.","两只钟本来就没有错，它们记录了两个不同环节。"],
+      ["What is the point of calling the outcome ‘more awkward’?","Consistency required revisiting earlier exclusions, beyond settling one complaint.","The panel now had no authority to reject any late submission.","The producer had persuaded the panel to move the deadline permanently.","纠正一个案例意味着还要复核同类案例，增加的是这份责任。"]
+    ],
+    "production":"以评委身份用英语回应关于先例的疑问，说明证据为何足以复核其他记录，又为何不能据此推定所有迟交作品均可接受。",
+    "reference":"Inconvenient though the review may be, the receipt shows that this recording reached us before midnight. The list records a later event. We should examine every exclusion based on that list, while assessing genuinely late arrivals under the existing rule."
+  }
+]

@@ -33,6 +33,23 @@ function gestures(refresh) {
   return { hooks, calls }
 }
 
+test('SlideFx respects the latest directions without shadowing its can prop on H5', () => {
+  const source = read('src/components/SlideFx.vue').match(/<script module="slide" lang="renderjs">([\s\S]+?)<\/script>/)[1]
+  const render = new Function(source.replace('export default', 'return'))()
+  const distances = []
+  const state = { ...render.data(), ...render.methods, put: x => distances.push(x) }
+  assert.equal(Object.hasOwn(state, 'can'), false)
+  const moveLeft = () => {
+    state.from = { x: 120, y: 60 }
+    state.move({ touches: [{ clientX: 80, clientY: 60 }] })
+  }
+  state.allow('right')
+  moveLeft()
+  state.allow('left edge')
+  moveLeft()
+  assert.deepEqual(distances, [-40])
+})
+
 test('a pull reads once at a time and always puts the spinner away', async () => {
   let reads = 0
   const { hooks, calls } = gestures(async () => { reads += 1 })

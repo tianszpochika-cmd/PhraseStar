@@ -1,0 +1,359 @@
+[
+  {
+    "number": 10,
+    "title": "The Day We Lived on the Ground Floor",
+    "goal": "对照邻居们的实际行动和楼内的规定，找出临时搬家的原因。",
+    "blocks": [
+      [
+        "Our apartment building has eight floors and only one elevator. On Monday the manager put up a notice saying that the elevator would be out of service all day on Friday. People could still use the stairs.",
+        "我们这栋公寓楼有八层，只有一部电梯。周一管理员贴出通知，说周五电梯要停用一天。大家仍可走楼梯。"
+      ],
+      [
+        "My father can climb a few steps, but eight floors are too much for him. A neighbor on the ground floor offered us her guest room. She even brought a small radio in so Dad wouldn't miss his favorite program.",
+        "爸爸爬几级台阶没问题，八层楼他可吃不消。一楼的邻居把客房借给我们，还搬来一台小收音机，好让爸爸听到最喜欢的节目。"
+      ],
+      [
+        "We didn't have to stay the night. At five the manager came down to tell us that the work was finished. We went home after tea.",
+        "我们不必留宿。五点时管理员下楼告诉我们维修结束了。喝过茶，我们便回家了。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which part of the building was closed for repairs on Friday?",
+        "The elevator",
+        "The stairs",
+        "The entrance",
+        "通知说周五电梯停用，楼梯照常开放。"
+      ],
+      [
+        "Why did the neighbor bring a radio into the guest room?",
+        "So the father could listen to his show",
+        "So she could hear the manager",
+        "So the family could call upstairs",
+        "第二段说明父亲不想错过喜爱的广播节目。"
+      ],
+      [
+        "How did the family learn that the elevator was working again?",
+        "The manager came to tell them.",
+        "The news came on the radio.",
+        "The neighbor tested the stairs.",
+        "管理员亲自来告知维修已完成。"
+      ]
+    ],
+    "grammar": [
+      "区分不必做和禁止做",
+      "don't have to 或 needn't 表示没有必要做，mustn't 或 can't 在规定中可表示禁止做。",
+      "You don't have to go 允许去也允许不去。You mustn't go 不允许去。",
+      [
+        "先区分是否有选择，再看动词形式。",
+        [
+          "The tour is optional. You ___ join it if you prefer a free afternoon.",
+          "don't have to",
+          "mustn't",
+          "aren't allowed to"
+        ],
+        [
+          "Visitors ___ touch the paintings. Even clean hands can damage them.",
+          "mustn't",
+          "needn't",
+          "don't have to"
+        ],
+        [
+          "Which notice lets you bring a notebook if you wish?",
+          "You don't have to bring a notebook.",
+          "You mustn't bring a notebook.",
+          "Notebooks are not allowed."
+        ]
+      ],
+      [
+        "主语是第三人称单数时，用 doesn't have to。needn't 后面直接接动词原形。",
+        [
+          "The room is free for members, so Ava ___ pay.",
+          "doesn't have to",
+          "don't have to",
+          "doesn't has to"
+        ],
+        [
+          "We needn't ___ our own chairs. There are plenty here.",
+          "bring",
+          "to bring",
+          "bringing"
+        ],
+        [
+          "Does the cook ___ wear a hat here?",
+          "have to",
+          "has to",
+          "having to"
+        ]
+      ],
+      [
+        "根据场景理解否定情态表达，不能把免除义务理解成禁止。",
+        [
+          "“Staff needn't wear a tie on Friday.” Can Omar wear one if he wants to?",
+          "Yes, it is his choice.",
+          "No, ties are banned.",
+          "Yes, everyone must wear one."
+        ],
+        [
+          "The path is closed to all walkers. Which warning matches?",
+          "You mustn't use this path.",
+          "You needn't use this path.",
+          "You may use the path after asking."
+        ],
+        [
+          "The office says printing a ticket is unnecessary. What can you tell a friend?",
+          "You don't have to print it.",
+          "You must never print it.",
+          "You have to print two copies."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "An invitation says, “You needn't bring a present. Please do bring your ticket.” Which item is required?",
+      "A ticket",
+      "A present",
+      "Both items",
+      "礼物可不带，do 用于强调要带票。",
+      "The present is optional, but the ticket is required."
+    ]
+  },
+  {
+    "number": 11,
+    "title": "A Painting in Pieces",
+    "goal": "根据工具和分工推断一幅画是怎样从工作室运到展馆的。",
+    "blocks": [
+      [
+        "A painter in our town finished a picture of the harbor last winter. It covered an entire wall of her studio. A local hotel wanted to show it in the dining room, but the painting was wider than any of the doors.",
+        "镇上一位画家去年冬天完成了一幅港口画，占满了工作室的一整面墙。当地一家酒店想把它挂在餐厅里，但画比所有门都宽。"
+      ],
+      [
+        "The painter had made the picture on twelve separate pieces of wood. Before the move, she had each piece numbered by an assistant. The numbers went on the back, where visitors wouldn't see them.",
+        "画家把画分画在十二块木板上。搬运前，她让助手给每块木板编号。编号写在背面，参观者看不到。"
+      ],
+      [
+        "Two hotel workers carried the pieces upstairs one at a time. They followed a small drawing that showed where each number belonged. The whole harbor was back together before the lunch guests arrived.",
+        "两名酒店员工一次一块把木板搬上楼。他们对照一张小图，把每个编号放到相应位置。午餐客人到来前，整幅港口图就重新拼好了。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why was it impossible to carry the complete painting through a door?",
+        "The painting was too wide.",
+        "The hotel door was locked.",
+        "The paint was still wet.",
+        "第一段将画的宽度与所有门的宽度作了比较。"
+      ],
+      [
+        "Who put the numbers on the wooden pieces?",
+        "An assistant",
+        "A hotel guest",
+        "A cook",
+        "由 had each piece numbered by an assistant 可知编号者是助手。"
+      ],
+      [
+        "What did the hotel workers use to put the painting together?",
+        "A drawing of the numbered positions",
+        "A photograph from a dining guest",
+        "A list of colors on the front",
+        "第三段中小图显示每个编号对应的位置。"
+      ]
+    ],
+    "grammar": [
+      "have 加物品和过去分词表示请人服务",
+      "have something done 表示安排别人对某物做某事。have 的时态跟语境变化，宾语后用过去分词。",
+      "I cut my hair 常表示我自己剪发，I had my hair cut 表示请别人剪发。",
+      [
+        "动作由服务人员完成，物品后用过去分词。",
+        [
+          "I had my glasses ___ at the shop yesterday.",
+          "repaired",
+          "repair",
+          "repairing"
+        ],
+        [
+          "We need to have the bedroom walls ___ before we move in.",
+          "painted",
+          "paint",
+          "painting"
+        ],
+        [
+          "Where do you have your photos ___?",
+          "printed",
+          "print",
+          "to print"
+        ]
+      ],
+      [
+        "根据上下文选 have 的时态，再保留宾语和过去分词的顺序。",
+        [
+          "Last June, we ___ our roof checked by a builder.",
+          "had",
+          "have",
+          "will have"
+        ],
+        [
+          "I'm going to ___ my eyes tested next week.",
+          "have",
+          "had",
+          "having"
+        ],
+        [
+          "Did the school ___ the windows cleaned during the break?",
+          "have",
+          "had",
+          "has"
+        ]
+      ],
+      [
+        "区分自己动手与安排他人完成，留意谁真正执行动作。",
+        [
+          "A mechanic washed my car for me. Which sentence describes the service?",
+          "I had my car washed.",
+          "I washed the mechanic's car.",
+          "I washed my car myself."
+        ],
+        [
+          "Nora had her kitchen floor replaced. What did Nora arrange?",
+          "Someone put in a new floor.",
+          "She bought a different house.",
+          "She taught someone to clean a floor."
+        ],
+        [
+          "Which sentence clearly says the speaker personally carried out the work?",
+          "I fixed the lamp myself.",
+          "I had the lamp fixed.",
+          "I got the lamp fixed at a shop."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The print shop made our posters yesterday. We had our posters ___ there.",
+      "made",
+      "make",
+      "making",
+      "海报是被制作的，宾语之后用过去分词 made。",
+      "Use the past participle made for the service performed on the posters."
+    ]
+  },
+  {
+    "number": 12,
+    "title": "An Address Without a Number",
+    "goal": "从送货留言中筛选有效线索，判断电话为何没有接通。",
+    "blocks": [
+      [
+        "When I started delivering vegetables, my first order went to a house called Pine Tree Cottage. There was no street number, and the road was almost three miles long. I tried calling the customer, but my phone had no signal.",
+        "我刚开始送蔬菜时，第一份订单要送到一所名叫松树小屋的房子。地址没有门牌号，那条路却有将近三英里长。我试着给顾客打电话，可手机没信号。"
+      ],
+      [
+        "I stopped to ask a woman who was painting a gate. She laughed when I mentioned pine trees. “There isn't one left on this road,” she said. “Look for the only house with a round window.”",
+        "我停下来，向一位正在刷大门的女士问路。我提到松树时她笑了。“这条路上一棵松树也不剩了，”她说，“找唯一那栋有圆窗的房子。”"
+      ],
+      [
+        "The window was easy to spot. The customer met me outside with an empty basket and a note for the next driver. On it was a little drawing of the window.",
+        "圆窗很容易认。顾客提着空篮子在门口等我，还准备了一张给下位司机的便条。便条上画了那扇窗户。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why couldn't the driver speak to the customer by phone?",
+        "There was no signal.",
+        "The customer was asleep.",
+        "The driver had the wrong number.",
+        "第一段说明司机的手机没有信号。"
+      ],
+      [
+        "What was unusual about the house the driver needed?",
+        "It had a round window.",
+        "It had a newly painted gate.",
+        "It had the last pine tree on the road.",
+        "女士指出这条路上只有这家有圆窗。"
+      ],
+      [
+        "How did the customer plan to help the next driver?",
+        "With a sketch of the window",
+        "With a basket of vegetables",
+        "By planting a tree",
+        "给下一位司机的便条上画着圆窗。"
+      ]
+    ],
+    "grammar": [
+      "stop doing 与 stop to do 的不同动作关系",
+      "stop doing 表示停止正在做的事，stop to do 表示先停下原来的活动，再去做另一件事。",
+      "途中停下拍照用 We stopped to take a photo，We stopped taking photos 表示不再拍照。",
+      [
+        "stop 后的动名词表示被中止的活动。",
+        [
+          "It was getting dark, so the players stopped ___ and went home.",
+          "playing",
+          "to play",
+          "played"
+        ],
+        [
+          "Please stop ___ on the door. I can hear you.",
+          "knocking",
+          "to knock",
+          "knocked"
+        ],
+        [
+          "“Sam stopped buying juice.” What did Sam give up?",
+          "Buying juice",
+          "Shopping for all food",
+          "Making juice at home"
+        ]
+      ],
+      [
+        "不定式表示停下来的目的。前后两件事要分清。",
+        [
+          "On our way to work we stopped ___ a newspaper.（停下来买报纸）",
+          "to buy",
+          "buying",
+          "bought"
+        ],
+        [
+          "The runner stopped to tie a shoe. What did the runner pause?",
+          "Running",
+          "Tying the shoe",
+          "Buying shoes"
+        ],
+        [
+          "A cyclist saw a friend and stopped ___ hello.（停下打招呼）",
+          "to say",
+          "saying",
+          "said"
+        ]
+      ],
+      [
+        "结合动作先后关系，区分结束一件事与停下来做另一件事。",
+        [
+          "“Pat stopped to drink water.” Why did Pat stop?",
+          "To drink some water",
+          "To give up drinking water",
+          "To keep walking without a break"
+        ],
+        [
+          "How can a teacher ask a noisy class to become quiet?",
+          "Please stop talking.",
+          "Please stop to talk.",
+          "Please start talking."
+        ],
+        [
+          "We stopped to look at the stars. Which sentence gives the same order of events?",
+          "We paused and then looked up.",
+          "We finished looking and left.",
+          "We watched the stars without stopping."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A driver says, “I spotted the red gate from the main road.” What did the driver do?",
+      "Noticed the gate",
+      "Painted the gate",
+      "Closed the gate",
+      "spot 在这里是动词，表示看见、注意到。",
+      "The driver noticed the gate while on the main road."
+    ]
+  }
+]

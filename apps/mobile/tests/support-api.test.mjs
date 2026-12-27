@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import '../../../scripts/dev/register-typescript.mjs'
+const replySummary = await import('../../../packages/domain/src/local-ticket-replies.ts')
 
 const appRoot = path.resolve(import.meta.dirname, '..')
 const apiPath = 'src/api/support.ts'
@@ -13,6 +15,7 @@ function loadApi(request = async () => { throw new Error('network is not used by
   const module = { exports: {} }
   new Function('require', 'module', 'exports', compiled)((name) => {
     if (name === '@englishflow/contracts') return {}
+    if (name === '../../../../packages/domain/src/local-ticket-replies') return replySummary
     if (name === '../platform/client-id') return { createClientId: (prefix) => `${prefix}-1` }
     if (name === './client') return { mobileApiClient: { request }, MobileApiError: class extends Error { constructor(status) { super(String(status)); this.status = status } } }
     if (name === '../domain/it7-closure') return {}

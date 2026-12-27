@@ -22,6 +22,11 @@ public final class CompletionRuleCatalog {
             Map.entry("grammar.practice.completed.v1", new CompletionRule("grammar.practice.completed.v1", 30, 3, 20, "ASSESSMENT_REWARD_BOX")),
             Map.entry("writing.evaluation.completed.v1", new CompletionRule("writing.evaluation.completed.v1", 25, 2, 12, "LEARNING_REWARD_BOX")));
 
+    /** Same practice amount, credited only to the isolated practice journal. */
+    public int localPracticeXp() {
+        return Math.toIntExact(rules.get("assessment.practice.completed.v1").xpDelta());
+    }
+
     public CompletionRule forEvent(TrustedCompletionEvent event) {
         CompletionRule rule = rules.get(event.eventType());
         if (rule == null) {

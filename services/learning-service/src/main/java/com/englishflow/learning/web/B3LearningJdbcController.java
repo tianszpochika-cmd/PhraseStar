@@ -27,8 +27,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.englishflow.learning.adapter.http.AssessmentMistakeQueueProjector;
 import com.englishflow.learning.adapter.http.BearerTokens;
+import com.englishflow.learning.adapter.http.VerifiedPracticeUpstreams;
 import com.englishflow.learning.domain.EmptyBook;
 import com.englishflow.learning.domain.MasteryWrite;
+import com.englishflow.learning.domain.RepairAvailability;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -45,19 +47,32 @@ public class B3LearningJdbcController {
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
     private final AssessmentMistakeQueueProjector mistakeQueue;
+    private final VerifiedPracticeUpstreams upstreams;
+    private final CurriculumPractice curriculum;
 
     public B3LearningJdbcController(JdbcTemplate jdbc, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
         this.mistakeQueue = AssessmentMistakeQueueProjector.disabled();
+        this.upstreams = null;
+        this.curriculum = null;
+    }
+
+    public B3LearningJdbcController(JdbcTemplate jdbc, ObjectMapper objectMapper,
+            org.springframework.beans.factory.ObjectProvider<AssessmentMistakeQueueProjector> projectors,
+            VerifiedPracticeUpstreams upstreams) {
+        this(jdbc, objectMapper, projectors, upstreams, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public B3LearningJdbcController(JdbcTemplate jdbc, ObjectMapper objectMapper,
-            org.springframework.beans.factory.ObjectProvider<AssessmentMistakeQueueProjector> projectors) {
+            org.springframework.beans.factory.ObjectProvider<AssessmentMistakeQueueProjector> projectors,
+            VerifiedPracticeUpstreams upstreams, CurriculumPractice curriculum) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
         this.mistakeQueue = projectors.getIfAvailable(AssessmentMistakeQueueProjector::disabled);
+        this.upstreams = upstreams;
+        this.curriculum = curriculum;
     }
 
     @PostMapping("/grammar/attempts")
@@ -409,9 +424,13 @@ public class B3LearningJdbcController {
 
     /** B10 mobile mistake projection backed by the learner-owned interaction trail. */
     @GetMapping("/mastery/mistakes")
-    public Map<String, Object> mistakes(Authentication authentication) {
+    public Map<String, Object> mistakes(Authentication authentication,
+            @RequestParam(defaultValue = "false") boolean includeRepairAvailability) {
         Principal principal = principal(authentication, "learning.mastery.read");
-        mistakeQueue.project(jdbc, principal.subject(), BearerTokens.current(authentication));
+        String bearer = BearerTokens.current(authentication);
+        List<Map<String, Object>> facts = mistakeQueue.project(jdbc, principal.subject(), bearer);
+        RepairAvailability.Lookup availability = includeRepairAvailability
+                ? repairAvailability(facts, bearer) : RepairAvailability.UNKNOWN;
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT resource_key, domain_code, payload_json, result_json, created_at
                   FROM b3_learning_interaction
@@ -423,28 +442,34 @@ public class B3LearningJdbcController {
                  ORDER BY created_at DESC
                 """, TENANT, principal.subject());
         java.util.Set<String> repaired = LearningPracticeController.passedRepairs(jdbc, principal.subject());
+        var book = curriculum == null ? RepairLedger.Book.EMPTY : curriculum.repairs(principal.subject(), bearer);
         List<Map<String, Object>> items = rows.stream()
                 .map(row -> {
                     Map<String, Object> result = parseResult(row.get("result_json"));
                     if (Boolean.TRUE.equals(result.get("correct"))) return null;
+                    if (result.get("sourceAttemptId") instanceof String source && book.repairAttempts().contains(source)) {
+                        return null; // A failed variant reopens its source, never a second repair.
+                    }
                     String resourceKey = String.valueOf(row.get("resource_key"));
                     long mistakeId = mistakeId(principal.subject(), resourceKey);
                     long remediationId = EmptyBook.remediationId(principal.subject(), String.valueOf(mistakeId));
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("mistakeId", mistakeId);
                     item.put("itemId", integerOrString(resourceKey));
-                    item.put("errorCategory", "GRAMMAR_RULE");
+                    item.put("errorCategory", result.getOrDefault("errorCategory", "GRAMMAR_RULE"));
                     boolean passed = repaired.contains(Long.toString(mistakeId));
-                    item.put("mistakeStatus", passed ? "MASTERED" : "OPEN");
-                    item.put("masteryStatus", "REVIEW");
+                    boolean historical = passed && curriculum != null && curriculum.repairEnabled();
+                    item.put("mistakeStatus", historical ? "PENDING_RETRY" : passed ? "MASTERED" : "OPEN");
+                    item.put("masteryStatus", historical ? "LEARNING" : "REVIEW");
                     if (passed) item.put("variantStatus", "PASSED");
                     else if (result.get("sourceAttemptId") instanceof String attempt && !attempt.isBlank()) {
-                        item.put("variantStatus", "CHECK_PUBLISHED");
+                        item.put("variantStatus", availability.status(resourceKey, attempt));
                     }
                     item.put("reasonTrace", List.of(Map.of("code", "RULE_RETRY", "label", "服务端规则判定为待复习")));
                     item.put("itemType", row.get("domain_code"));
                     if (result.get("stem") instanceof String stem && !stem.isBlank()) item.put("stem", stem);
-                    item.put("contentVersionId", 301);
+                    item.put("contentVersionId", result.getOrDefault("contentVersionId", 301));
+                    book.project(String.valueOf(mistakeId), item);
                     item.put("verificationId", mistakeId);
                     item.put("remediationId", remediationId);
                     item.put("projectionVersion", EmptyBook.PROJECTION);
@@ -458,6 +483,19 @@ public class B3LearningJdbcController {
         body.put("source", "mysql");
         body.putAll(EmptyBook.projection(rows.size(), items.size()));
         return body;
+    }
+
+    private RepairAvailability.Lookup repairAvailability(List<Map<String, Object>> facts, String bearer) {
+        RepairAvailability sources = RepairAvailability.fromAssessment(facts);
+        if (!sources.hasSources()) return RepairAvailability.UNKNOWN;
+        try {
+            return sources.match(upstreams.repairAvailability(bearer));
+        } catch (ResponseStatusException failure) {
+            int status = failure.getStatusCode().value();
+            if (status == 401 || status == 403) throw failure;
+            // The book remains readable on an older or unavailable content deployment.
+            return RepairAvailability.UNKNOWN;
+        }
     }
 
     /** Aggregate learner-owned review and interaction facts for the B2 mastery page. */

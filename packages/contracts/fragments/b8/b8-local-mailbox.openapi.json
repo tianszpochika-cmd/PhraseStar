@@ -1,0 +1,221 @@
+{
+  "paths": {
+    "/api/v1/iam/local-email-confirmation": {
+      "get": {
+        "operationId": "readLocalMailboxStatus",
+        "summary": "Read local email confirmation state",
+        "tags": [
+          "IAM"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "iam-service",
+          "authorization": "Live owner session, active synthetic account only. Both local profiles and a provisioned loopback mailbox are required.",
+          "policy": "Verifying a local mailbox never signs the caller in, changes account permissions, or authorizes a password reset."
+        },
+        "responses": {
+          "200": {
+            "description": "Non-secret confirmation status for the authenticated synthetic owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalMailboxStatus"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "changeLocalMailboxStatus",
+        "summary": "Request or confirm a single-use local mailbox code",
+        "tags": [
+          "IAM"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "iam-service",
+          "authorization": "Live owner session, active synthetic account only. Both local profiles and a provisioned loopback mailbox are required.",
+          "policy": "Verifying a local mailbox never signs the caller in, changes account permissions, or authorizes a password reset."
+        },
+        "responses": {
+          "200": {
+            "description": "Non-secret confirmation status for the authenticated synthetic owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiSuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalMailboxStatus"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "iam-authenticated-mailbox",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "The same key and command return current owner state without sending or consuming a second code.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalMailboxCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalMailboxStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "SENT",
+              "REJECTED",
+              "EXPIRED",
+              "LOCKED",
+              "VERIFIED",
+              "RATE_LIMITED",
+              "ALREADY_USED"
+            ]
+          }
+        }
+      },
+      "LocalMailboxCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "SEND",
+              "CONFIRM"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$",
+            "writeOnly": true
+          }
+        }
+      }
+    }
+  }
+}

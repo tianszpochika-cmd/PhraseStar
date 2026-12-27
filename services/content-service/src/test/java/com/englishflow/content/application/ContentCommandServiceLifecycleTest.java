@@ -105,8 +105,12 @@ class ContentCommandServiceLifecycleTest {
     }
 
     private void createContentAndVersion() {
+        createContentAndVersion("vocab-cmd-1");
+    }
+
+    private void createContentAndVersion(String code) {
         commands.createContent(new ContentCommandService.CreateContent(
-                contentId, "vocab-cmd-1", ContentKind.VOCABULARY, "Title", "en-US", "A1", "ONB"),
+                contentId, code, ContentKind.VOCABULARY, "Title", "en-US", "A1", "ONB"),
                 editor(), key("create"), REQUEST);
         commands.createVersion(new ContentCommandService.CreateVersion(
                 contentId, new ContentVersionId(1001L), Map.of("term", "cat", "definition", "猫"),
@@ -117,6 +121,29 @@ class ContentCommandServiceLifecycleTest {
     @DisplayName("full lifecycle publishes and emits exactly one published event")
     void fullLifecyclePublishesOnce() {
         createContentAndVersion();
+        publishAndRetry();
+    }
+
+    @Test
+    void projectionKeysStayStableForLongAndShortIdentifiers() {
+        String type = "content_public_projection";
+        String event = "content.public_projection.invalidated.v1";
+        String operation = "266204:projection-invalidated:1";
+        String id = "lab.practice.portfolio:public";
+        String expected = type + ":" + id + ":" + event + ":" + operation;
+        assertEquals(128, expected.length());
+        assertEquals(expected, ContentCommandService.dedupeKey(type, id, event, operation));
+        String longer = "lab.practice.ticketline:public";
+        String key = ContentCommandService.dedupeKey(type, longer, event, operation);
+        assertEquals(key, ContentCommandService.dedupeKey(type, longer, event, operation));
+        org.junit.jupiter.api.Assertions.assertTrue(key.length() <= 128);
+        org.junit.jupiter.api.Assertions.assertNotEquals(key,
+                ContentCommandService.dedupeKey(type, longer, event, operation + "2"));
+        createContentAndVersion("x".repeat(128));
+        publishAndRetry();
+    }
+
+    private void publishAndRetry() {
         ContentVersionId versionId = new ContentVersionId(1001L);
         commands.submitForReview(new ContentCommandService.VersionCommand(contentId, versionId), editor(), key("submit"), REQUEST);
         commands.review(new ContentCommandService.ReviewCommand(

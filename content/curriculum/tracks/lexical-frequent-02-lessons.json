@@ -1,0 +1,444 @@
+[
+  {
+    "id":"yard-lunch","articleId":431101,"level":"A1","scene":"social","title":"Lunch in the Yard",
+    "goal":"用简单的指令请同伴一起布置午餐。",
+    "blocks":[
+      ["We eat lunch in the yard on Fridays. Today it's my turn to help.","我们周五在院子里吃午饭。今天轮到我帮忙。"],
+      ["I wash six cups. My friend puts them on the table.","我洗了六只杯子。朋友把它们摆到桌上。"],
+      ["The gate is heavy. Can you open it for me? My hands are full.","大门很重。你能帮我打开吗？我两只手都拿着东西。"]
+    ],
+    "terms":{"eat":1,"wash":2,"open":3},
+    "grammar":{
+      "topic":"用 it 和 them 回指前文的物品",
+      "rule":"用 it 回指一件物品，用 them 回指多件物品。动词或介词后用宾格形式。",
+      "error":"不要把复数主格 they 放在及物动词后作宾语。",
+      "examples":[
+        ["Here are the cups. Please wash ___.","them","they","it"],
+        ["The gate is closed. Can you open ___?","it","them","they"],
+        ["These forks are clean. Put ___ on the table.","them","they","it"]
+      ]
+    },
+    "questions":[
+      ["Where is Friday lunch?","In the yard","In a classroom","At a café","第一段的 in the yard 说明了用餐地点。"],
+      ["How many cups does the writer wash?","Six","Four","Two","第二段直接给出 six cups。"],
+      ["What does the writer want someone to open?","The gate","A bottle","A box","第三段中的 it 回指前一句的 gate。"]
+    ],
+    "more":[
+      ["Whose turn is it to help today?","The writer's","The teacher's","The driver's","my turn 指轮到说话人。"],
+      ["What goes on the table after washing?","The cups","The chairs","The forks","第二段的 them 回指六只杯子。"],
+      ["Why does the writer need help at the gate?","Both hands are full.","The gate is missing.","The key is at home.","My hands are full 表示手上拿满东西，腾不出手。"]
+    ],
+    "production":"挑一件或几件餐具，请朋友帮你把它们放到桌上。",
+    "reference":"Here are the plates. Please put them on the table."
+  },
+  {
+    "id":"blue-room","articleId":431102,"level":"A1","scene":"travel","title":"The Blue Room",
+    "goal":"向来访的朋友说明小房间里的家具摆放。",
+    "blocks":[
+      ["The blue room is small. There is a chair by the window.","蓝色的房间很小。窗边有一把椅子。"],
+      ["The door opens into the room. Please keep this space clear.","门朝房间里开。请把这块地方空出来。"],
+      ["Your bed is next to the window. You can put your bag under it.","你的床就在窗户旁边。包可以放在床下。"]
+    ],
+    "terms":{"chair":1,"door":2,"bed":3},
+    "grammar":{
+      "topic":"用 next to 和 by 说明相邻位置",
+      "rule":"next to 后接相邻的物品，by 在表示地点时也可以指在某物旁边。",
+      "error":"表示紧挨着时 next 后面的 to 不能省略。",
+      "examples":[
+        ["The bed is next ___ the window.","to","of","at"],
+        ["Our seats are ___ the door.（在门旁边）","by","during","from"],
+        ["Please sit ___ to me.","next","in","by"]
+      ]
+    },
+    "questions":[
+      ["What is by the window in the first paragraph?","A chair","A lamp","A clock","第一段提到窗边有一把椅子。"],
+      ["Which way does the door open?","Into the room","Out into the hall","Up toward the ceiling","opens into the room 指向室内打开。"],
+      ["Where can the visitor put a bag?","Under the bed","Outside the house","On the windowsill","第三段用 under it 指床下。"]
+    ],
+    "more":[
+      ["Which word describes the size of the room?","Small","Blue","Clear","small 说的是面积大小，blue 说的是颜色。"],
+      ["Why should the space near the door stay clear?","The door needs room to open.","The space is for a table.","The room has no door.","门朝里开，门边要留出活动空间。"],
+      ["What is next to the bed?","The window","The kitchen sink","The front gate","第三段说床在窗边，反过来窗户也在床边。"]
+    ],
+    "production":"用两句话说明房间里椅子和床的位置。",
+    "reference":"The bed is by the wall. The chair is next to the bed."
+  },
+  {
+    "id":"lunch-box","articleId":431103,"level":"A1","scene":"workplace","title":"A Lunch Box for Two",
+    "goal":"说出一顿简单午饭里每样食物的数量。",
+    "blocks":[
+      ["I cut an apple in half. One half is for my friend.","我把一个苹果切成两半，其中一半给朋友。"],
+      ["We share a bowl of rice and some fish. We sit under a tree near work.","我们分着吃一碗米饭和一些鱼。我们坐在上班地点附近的一棵树下。"],
+      ["My friend buys a cup of coffee. I have water.","朋友买了一杯咖啡。我喝水。"]
+    ],
+    "terms":{"apple":1,"rice":2,"coffee":3},
+    "grammar":{
+      "topic":"用量词短语计数食物和饮料",
+      "rule":"用 a cup of、a bowl of 等短语计量食物。数量大于一时，把容器名词改成复数，of 后的不可数名词不随之变化。",
+      "error":"两碗米饭是 two bowls of rice，复数落在 bowls 上。",
+      "examples":[
+        ["We order two ___ of coffee.","cups","cup","cup's"],
+        ["Can I have a bowl ___ rice?","of","on","at"],
+        ["There are three glasses of ___ on the table.（水）","water","a water","water's"]
+      ]
+    },
+    "questions":[
+      ["How much of the apple is for the friend?","Half","All of it","None of it","第一段的 One half 表示一半。"],
+      ["What do the two people share with the rice?","Fish","Eggs","Cheese","第二段的 a bowl of rice and some fish 指米饭和鱼。"],
+      ["Who buys coffee?","The friend","The writer","Both people","最后一段中买咖啡的是朋友。"]
+    ],
+    "more":[
+      ["How many pieces are there after the apple is cut?","Two","Three","Four","cut ... in half 指把东西切成两半。"],
+      ["Are the two people eating indoors?","No, they are under a tree.","Yes, they are in a kitchen.","Yes, they are at a desk.","树下表明用餐地点在室外。"],
+      ["Do the two people have the same drink?","No, one has coffee and the other has water.","Yes, they both have coffee.","Yes, they both have water.","最后两句分别写出两人喝的饮料。"]
+    ],
+    "production":"说一说你和朋友午餐吃了什么，用一个带 of 的量词短语。",
+    "reference":"We share a bowl of soup. I have a glass of water."
+  },
+  {
+    "id":"radio-supper","articleId":431104,"level":"A1","scene":"social","title":"The Radio in Our Kitchen",
+    "goal":"用简单英语说说晚饭前家里人分别做什么。",
+    "blocks":[
+      ["I read the recipe to my dad. He has flour on his hands.","我把食谱念给爸爸听。他手上沾满了面粉。"],
+      ["We cook together on Saturdays. Today we make a pizza.","我们每周六一起做饭。今天我们做比萨。"],
+      ["We listen to music in the kitchen. Our old radio is on the shelf.","我们在厨房里听音乐。旧收音机就在架子上。"]
+    ],
+    "terms":{"read":1,"cook":2,"listen":3},
+    "grammar":{
+      "topic":"区分 listen to 与直接接宾语的 hear",
+      "rule":"listen 表示主动听，接所听内容时要加 to。hear 表示听见，后面可以直接跟声音或说话人。",
+      "error":"不要把 listen to 的 to 搬到 hear 和宾语之间。",
+      "examples":[
+        ["We listen ___ music after dinner.","to","at","from"],
+        ["Can you ___ the bell?（听见）","hear","listen","hear to"],
+        ["Please ___ to this song.","listen","hear","listens"]
+      ]
+    },
+    "questions":[
+      ["Who reads the recipe aloud?","The writer","The father","A radio host","第一段以 I 作主语，说明是叙述者在念食谱。"],
+      ["What is on the menu today?","Pizza","Soup","Salad","第二段直接说今天做比萨。"],
+      ["Where is the radio?","On the shelf","At the front door","Under the table","末段的 on the shelf 表示在架子上。"]
+    ],
+    "more":[
+      ["Why might Dad want someone else to hold the recipe?","His hands are covered in flour.","He cannot find the kitchen.","The radio is too loud.","手上有面粉，拿着食谱不方便。"],
+      ["Do they cook together only once a year?","No, they do it on Saturdays.","Yes, only on a birthday.","Yes, only in the summer.","on Saturdays 表示每周六。"],
+      ["What are they listening to?","Music","A weather report","A sports game","末段第一句写明他们听的是音乐。"]
+    ],
+    "production":"向家人提出一起做饭的建议，再说你想听什么。",
+    "reference":"Let's cook together tonight. I want to listen to some music."
+  },
+  {
+    "id":"concert-pickup","articleId":431201,"level":"A2","scene":"social","title":"One Concert, Two Arrivals",
+    "goal":"给晚到的朋友说明取票、付款和会面安排。",
+    "blocks":[
+      ["We're going to a concert on Friday. I can pay for both tickets online, and my friend can give me her half later.","我们周五去听音乐会。我可以先在网上付两张票的钱，朋友之后再把她那一半给我。"],
+      ["Her train arrives just before the concert. I'll send her a picture of her ticket so she can go straight in.","她的火车在演出前不久才到。我会把她的票拍下来发给她，这样她就能直接入场。"],
+      ["We plan to meet inside the hall. Our seats are in the same row, next to the side door.","我们打算在大厅里碰面。座位在同一排，就在侧门旁边。"]
+    ],
+    "terms":{"pay":1,"send":2,"meet":3},
+    "grammar":{
+      "topic":"用现在进行时表达已安排的将来活动",
+      "rule":"表示有具体安排的将来活动时，可以用 am、is、are 加动词的现在分词，并用时间词表明是将来。",
+      "error":"进行时要保留与主语匹配的 be，不能只用动词的 ing 形式作谓语。",
+      "examples":[
+        ["We're ___ our tickets tomorrow morning.","collecting","collect","collected"],
+        ["My friend ___ taking the six o'clock train on Friday.","is","are","am"],
+        ["I ___ meeting the band after tonight's concert.","am","is","be"]
+      ]
+    },
+    "questions":[
+      ["When is the concert?","On Friday","On Saturday","On Monday","第一段开头说明音乐会在周五。"],
+      ["What will the writer send to the friend?","A picture of her ticket","A map of the town","A photo of the band","第二段说要发一张票的照片。"],
+      ["Which door is near their seats?","The side door","The front door","The stage door","最后一句中的 next to the side door 表示座位就在侧门旁。"]
+    ],
+    "more":[
+      ["Who offers to pay for both tickets online?","The writer","The friend","A member of the band","I can pay 表示叙述者提出可以先垫付两张票的钱。"],
+      ["Why would a picture of the ticket help?","The friend can enter without waiting outside.","It lets the friend take an earlier train.","It changes the concert's starting time.","朋友到得晚，有票的照片就能直接进去。"],
+      ["Will the friends have to sit in different rows?","No, their seats are in the same row.","Yes, one of them must stand.","Yes, their seats are on different floors.","最后一段明确了两人座位的相对位置。"]
+    ],
+    "production":"给晚到的朋友写一条消息，说明你已买好票和你们见面的地点。",
+    "reference":"I have both tickets. I'm sending yours now. Let's meet inside by the side door."
+  },
+  {
+    "id":"yard-sale","articleId":431202,"level":"A2","scene":"workplace","title":"The Last Table at the Sale",
+    "goal":"向一起摆摊的同伴说明着装要求、售卖内容和收摊时间。",
+    "blocks":[
+      ["Our club is holding a sale to buy new footballs. My brother and I will sell books at the last table by the wall.","我们俱乐部办义卖给大家买新足球。我和哥哥会在靠墙的最后一张桌子旁卖书。"],
+      ["The organizer wants us to wear green shirts. Visitors will know who can answer questions about prices.","组织者希望我们穿绿色上衣。这样一来，访客就知道价格问题该问谁。"],
+      ["We close at four, but our work doesn't end then. We have to put the books back into boxes and sweep the floor.","我们四点收摊，但活儿还没干完。我们还得把书装回箱子里，再把地扫干净。"]
+    ],
+    "terms":{"sell":1,"wear":2,"close":3},
+    "grammar":{
+      "topic":"用 want someone to do 表达对他人的期待",
+      "rule":"want 后可以用宾语加带 to 的不定式，说明希望谁做什么。宾语是代词时，用 me、us、them 等宾格。",
+      "error":"want 的宾语后要保留 to，不要把宾格 us 写成主格 we。",
+      "examples":[
+        ["Our coach wants us ___ early for the sale.","to arrive","arrive","to arrived"],
+        ["The visitors want ___ to check the price.（我们）","us","we","our"],
+        ["Do you want me ___ the chairs inside?","to bring","bring","brought"]
+      ]
+    },
+    "questions":[
+      ["What is the club raising money for?","New footballs","New tables","New bookshelves","第一句说明义卖的目的是买新足球。"],
+      ["What color shirts should the helpers wear?","Green","Blue","White","第二段说明要穿绿色上衣。"],
+      ["At what time does the sale close?","Four o'clock","Three o'clock","Five o'clock","末段的 We close at four 说明了收摊时间。"]
+    ],
+    "more":[
+      ["Where should someone looking for books go?","To the last table by the wall","To the entrance to the football field","To a table in the middle of the room","第一段把卖书的摊位与靠墙的最后一张桌子联系起来。"],
+      ["Why do the helpers dress alike?","So visitors can identify them","So they can sell the shirts","So they can play a football match","第二段最后一句解释了统一着装方便大家找到可以答疑的人。"],
+      ["Why will the helpers stay after four?","They still have to tidy the room.","The sale starts again at five.","They are waiting for another delivery.","四点以后还要装书和打扫。"]
+    ],
+    "production":"请同伴帮你整理摊位。用 want someone to do 说明组织者的要求。",
+    "reference":"The organizer wants us to wear green shirts. Could you help me pack the books after four?"
+  },
+  {
+    "id":"glass-cups","articleId":431203,"level":"A2","scene":"workplace","title":"Two Boxes at the Shop",
+    "goal":"根据包装标记区分物品，并提醒同事轻拿轻放。",
+    "blocks":[
+      ["Saturday mornings are always busy at our shop. Yesterday two boxes arrived while I was helping a customer choose a lamp.","我们店里每周六上午总是很忙。昨天我正在帮一位顾客挑灯，就送来了两个箱子。"],
+      ["Both boxes were brown, but the labels were different. One showed a cup and the other showed a towel.","两个箱子都是棕色的，但标签不同。一个画着杯子，另一个画着毛巾。"],
+      ["I asked my colleague to be careful with the box of glass cups. We carried it together and put it on a low shelf.","我请同事搬那箱玻璃杯时小心一点。我们一起把箱子搬到一个低架子上。"]
+    ],
+    "terms":{"busy":1,"different":2,"careful":3},
+    "grammar":{
+      "topic":"描述两个对象时使用 one 和 the other",
+      "rule":"已知只有两个对象时，先用 one 说其中一个，再用 the other 指剩下的那个。",
+      "error":"the others 是复数，不能用来指两件东西中剩下的一件。",
+      "examples":[
+        ["There are two labels. One is red and ___ is blue.","the other","the others","others"],
+        ["I have two bags. ___ is full and the other is empty.","One","Both","Two"],
+        ["Only two cups broke. One was mine. The other ___ yours.","was","were","are"]
+      ]
+    },
+    "questions":[
+      ["What was the customer choosing?","A lamp","A cup","A towel","第一段说顾客在挑灯。"],
+      ["What color were both boxes?","Brown","Red","Green","第二段开头说两个箱子都是棕色的。"],
+      ["Where did the two workers put the box of cups?","On a low shelf","Behind the door","Under a table","最后一句写明他们把箱子放上了低架子。"]
+    ],
+    "more":[
+      ["What happened while the writer was with the customer?","Two boxes arrived.","A lamp broke.","The shop closed.","第一段用 while 表明到货和接待顾客发生在同一时段。"],
+      ["How could the workers tell the boxes apart?","By looking at the pictures on the labels","By comparing the color of the boxes","By counting the customers","箱子颜色相同，标签图案不同，因此可以看图案区分。"],
+      ["Why did the writer ask the colleague to take care?","The cups were made of glass.","The towels were still wet.","The shelf was too high to reach.","玻璃杯容易打碎，因而需要小心搬运。"]
+    ],
+    "production":"描述两个外观相似的箱子，并告诉同事哪一个需要小心搬运。",
+    "reference":"One box has a picture of a cup. The other has a towel on the label. Please be careful with the cups."
+  },
+  {
+    "id":"airport-stop","articleId":431204,"level":"A2","scene":"travel","title":"Finding the Airport Bus",
+    "goal":"向人问路，确认发车频率，并请求对方放慢语速。",
+    "blocks":[
+      ["A visitor asked me the way to the airport bus stop. I told her to walk straight past the hotel and turn right at the bank.","一位游客向我打听机场巴士站怎么走。我告诉她一直走过酒店，到银行右转。"],
+      ["She wanted to know how often the bus came. I checked the sign. There was a bus every twenty minutes until six.","她想知道巴士多久一班。我看了看标牌，六点以前每二十分钟有一班。"],
+      ["I was speaking too fast, so she asked me to repeat the directions slowly. This time she drew a little map.","我说得太快了，她请我慢慢地把路线再说一遍。这一次她画了一张小地图。"]
+    ],
+    "terms":{"straight":1,"often":2,"slowly":3},
+    "grammar":{
+      "topic":"用 how often 询问发生频率",
+      "rule":"how often 问一件事多久发生一次，可用 every 加时间间隔或次数加 a week 等表达作答。how long 问时长，how far 问距离。",
+      "error":"回答多久一次时需要给出频率，不能只说持续了多长时间。",
+      "examples":[
+        ["How ___ does this train run? Every hour.","often","long","far"],
+        ["How often ___ the museum offer free tours?","does","do","is"],
+        ["We visit the market twice ___ week.","a","at","on"]
+      ]
+    },
+    "questions":[
+      ["At which building should the visitor turn right?","The bank","The hotel","The airport","第一段说在银行处右转。"],
+      ["How often did the bus run before six?","Every twenty minutes","Every six minutes","Twice a day","第二段标牌上的间隔是二十分钟。"],
+      ["What did the visitor draw?","A small map","A bus ticket","A picture of the hotel","最后一句说游客画了一张小地图。"]
+    ],
+    "more":[
+      ["Which landmark comes first on the walk?","The hotel","The bank","The airport terminal","按第一段的先后顺序，先走过酒店，再到银行。"],
+      ["What can the sign tell us about buses after six?","The text gives no information about them.","They come every ten minutes.","There are exactly two more buses.","文章只交代六点以前的频率，不能推定之后的安排。"],
+      ["Why did the visitor ask for the directions again?","The writer had spoken too quickly.","The bus had changed its route.","The visitor had lost the map.","最后一段用 so 连接语速太快和请求重说。"]
+    ],
+    "production":"用英语询问巴士站怎么走、多久一班，并请对方慢一点说。",
+    "reference":"Where is the airport bus stop? How often does the bus run? Could you say that again more slowly?"
+  },
+  {
+    "id":"tool-shed","articleId":431301,"level":"B1","scene":"community","title":"The Key to the Tool Shed",
+    "goal":"读懂社区通知，区分已经提供的服务和仍在考虑的改动。",
+    "blocks":[
+      ["Our garden club can provide tools for anyone who wants to grow vegetables. Until recently, though, the only key to the shed was kept at the office across town.","园艺社可以向任何想种菜的人提供工具。可直到不久前，工具棚唯一的钥匙都放在镇子另一头的办公室里。"],
+      ["To improve access, we left a spare key at the café next door. It can be borrowed from the person at the counter until five every afternoon.","为方便借用，我们在隔壁咖啡馆留了一把备用钥匙。每天下午五点之前都可以向柜台工作人员借。"],
+      ["Two members finish work at six. At our next meeting we'll consider leaving a third key at the cinema, which stays open much later.","有两名社员六点才下班。下次开会时，我们会考虑在电影院再放一把钥匙，那里营业到很晚。"]
+    ],
+    "terms":{"provide":1,"improve":2,"consider":3},
+    "grammar":{"topic":"用情态动词的被动式说明物品的使用规定","rule":"句子的主语承受动作时，情态动词后用 be 加过去分词。can be borrowed 表示可以借到，must be returned 表示必须归还。","error":"钥匙是被借用的物品，在 can 后直接加 borrow 会把它当作动作的执行者。",
+      "examples":[["The spare key can ___ at the counter.","be collected","be collecting","collected"],["All tools must be ___ before dark.","returned","return","returning"],["This gate should ___ at night.","be locked","locked","be locking"]]},
+    "questions":[
+      ["Where was the only key originally kept?","At an office across town","In the café next door","At the cinema","起初钥匙放在镇子另一头的办公室。"],
+      ["Who can lend a gardener the spare key?","The person at the café counter","The cinema manager","The club's oldest member","第二段指明可向咖啡馆柜台的工作人员借。"],
+      ["When will the club discuss the third key?","At the next meeting","At six tonight","After the cinema closes","第三段说明此事留待下次开会讨论。"]
+    ],
+    "more":[
+      ["What made it inconvenient to use the tools at first?","The key was a long way from the garden.","The club had no tools to lend.","Only office workers could join.","工具本来就有，困难在于要到很远的办公室取钥匙。"],
+      ["What can a member count on doing at four in the afternoon?","Asking for the key next door","Borrowing a key from the cinema","Taking the café key home forever","四点早于借钥匙的截止时间，电影院的方案尚未确定。"],
+      ["Why might the cinema help the two members?","It would allow them to collect a key after work.","It could sell them cheaper vegetables.","It would let them leave work earlier.","两人下班时已经过了五点，电影院营业时间更晚。"]
+    ],
+    "production":"给新社员写一条英文留言，说明目前怎样借钥匙，以及哪个办法还没有确定。",
+    "reference":"The key can be borrowed from the café counter until five. We may leave another key at the cinema, but we haven't decided yet."
+  },
+  {
+    "id":"museum-bench","articleId":431302,"level":"B1","scene":"travel","title":"A Bench with a View",
+    "goal":"从游记里找出休息地点、设施及改变游览安排的原因。",
+    "blocks":[
+      ["I found something useful at the museum yesterday. The free map showed every bench in the building, including one beside a window on the top floor.","昨天我在博物馆发现了一样实用的东西。免费地图标出了楼里的每一张长椅，其中一张就在顶楼窗边。"],
+      ["When I got upstairs, the only seat available was on that bench. I sat down and watched a painter working on a wall across the street.","到了楼上，唯一的空位就在那张长椅上。我坐下来，看街对面的一位画家在墙上作画。"],
+      ["On my usual visits I spend an hour looking at paintings. This time I stayed for two hours, and for half of that time I was looking out of the window.","我平常来参观时会花一小时看画。这回我待了两小时，其中一半的时间都在看窗外。"]
+    ],
+    "terms":{"useful":1,"available":2,"usual":3},
+    "grammar":{"topic":"用后置形容词限定 something 和 anywhere 等不定代词或副词","rule":"用形容词描述 something、nothing、anyone 等不定代词时，把形容词放在它们后面。表示地点的 somewhere 和 anywhere 也可以这样修饰。","error":"不要照搬普通名词前的形容词语序。应说 something useful。","examples":[
+      ["I bought ___ for the journey.","something useful","useful something","something usefully"],
+      ["Is there ___ to sit near the station?","anywhere quiet","quiet anywhere","anywhere quietly"],
+      ["There was ___ about the room itself.","nothing unusual","unusual nothing","nothing unusually"]
+    ]},
+    "questions":[
+      ["Which detail did the map show throughout the building?","The location of each bench","The names of all the painters","The price of every picture","免费地图标出了馆内每张长椅的位置。"],
+      ["Where was the painter working?","Across the street","On the museum stairs","Beside the bench","画家正在街对面的一面墙上作画。"],
+      ["How long did the visit last this time?","Two hours","One hour","Half an hour","最后一段直接说这次待了两小时。"]
+    ],
+    "more":[
+      ["What could a visitor use the map to plan?","Where to rest during a visit","When to buy a cheaper ticket","How to meet a particular artist","地图标注长椅位置，有助于安排休息地点。"],
+      ["How much choice did the writer have when looking for a seat upstairs?","There was just one empty place.","Several benches were completely empty.","Every place had been taken.","only seat available 指只有一个空位。"],
+      ["How much of this visit did the writer spend watching the scene outside?","About an hour","About two hours","About fifteen minutes","总时长为两小时，其中一半约为一小时。"]
+    ],
+    "production":"用三句英语描述一次意外发现，提到有用的东西、当时能坐在哪里、行程发生了什么变化。",
+    "reference":"I found something useful on the museum map. A seat was available by the window. I stayed an hour longer than usual to watch a painter at work."
+  },
+  {
+    "id":"curtain-call","articleId":431303,"level":"B1","scene":"community","title":"Behind the Curtain",
+    "goal":"从志愿者的回忆中分清尝试、完成和为下次演出做的准备。",
+    "blocks":[
+      ["I wanted to support the local theatre, but I didn't want to act. A friend suggested helping backstage, so I joined the team that moved the furniture.","我想支持本地剧院，却不想上台表演。朋友建议我去后台帮忙，于是我加入了搬道具家具的小组。"],
+      ["During the first show we had ninety seconds to change a kitchen into a bedroom. Did we manage to finish in time? Yes, with just three seconds to spare.","首场演出时，我们有九十秒钟把厨房布景换成卧室布景。我们赶在规定时间内做完了吗？做完了，只剩下三秒钟。"],
+      ["To prepare for the next show, we marked the floor with tape. Nobody had to stop and ask where the bed went, and the change took only a minute.","为了给下一场演出做准备，我们用胶带在地板上做了标记。再也没人需要停下来问床该放在哪儿，换景只花了一分钟。"]
+    ],
+    "terms":{"support":1,"manage":2,"prepare":3},
+    "grammar":{"topic":"用 manage to do 表明克服困难后做成了某事","rule":"manage 后接表示成功完成的动作时用 to 加动词原形。一般过去时肯定句 managed to do 表示做成了，否定用 didn't manage to do。","error":"疑问句中已有 did 时要用 manage 原形，后面仍用 to 加动词原形。","examples":[
+      ["The team managed ___ the sofa through a narrow door.","to get","get","to getting"],
+      ["Did you ___ to finish before the bell?","manage","managed","managing"],
+      ["We didn't manage ___ both chairs in the car.","to fit","fitted","to fitting"]
+    ]},
+    "questions":[
+      ["What job did the writer take at the theatre?","Moving furniture","Playing a character","Selling tickets","第一段说作者加入了搬家具的小组。"],
+      ["How much time was left after the first change?","Three seconds","A minute","Ninety seconds","with just three seconds to spare 表示还剩三秒。"],
+      ["What did the team put on the floor?","Tape","Paint","A list of actors","第三段写明用胶带做了标记。"]
+    ],
+    "more":[
+      ["Why did the backstage job suit the writer?","It offered a way to help without acting.","It required no contact with other people.","It was the best route to a leading role.","作者想帮忙但不想上台，后台工作恰好符合。"],
+      ["How long did the first change actually take?","Eighty-seven seconds","Ninety-three seconds","Eighty seconds","九十秒的时限还剩三秒，实际用了八十七秒。"],
+      ["What problem did the marks solve?","Uncertainty about where furniture belonged","A shortage of people to move the bed","A lack of space on the stage","有了标记就不用再停下询问摆放位置。"]
+    ],
+    "production":"以后台志愿者的口吻向朋友报告首场结果，并说明你们怎样准备下一场。",
+    "reference":"We managed to change the set in time, but only just. To prepare for the next show, we marked the positions of the furniture with tape."
+  },
+  {
+    "id":"return-envelopes","articleId":431304,"level":"B1","scene":"workplace","title":"The Missing Stamp",
+    "goal":"核对活动预算和邮寄安排，说明预付回邮费用的目的。",
+    "blocks":[
+      ["We wanted former members of our choir to send us memories for an anniversary book. I worked out the cost of printing a letter and posting it to each person.","我们想请合唱团的老团员寄来回忆，用于编写周年纪念册。我算出了印制信件并寄给每个人的费用。"],
+      ["A colleague noticed one small detail I had missed. We had included a return envelope with our address on it, but there was no stamp on that envelope.","同事发现了我漏掉的一个小细节。我们附上了写好回信地址的信封，却没给那个信封贴邮票。"],
+      ["The whole purpose of the envelope was to make replying easy. We bought extra stamps so that nobody would have to visit a post office to get one.","附回邮信封就是为了让大家方便回信。我们又买了些邮票，这样就不用谁特意跑去邮局买了。"]
+    ],
+    "terms":{"cost":1,"detail":2,"purpose":3},
+    "grammar":{"topic":"用 so that 和情态动词说明为他人创造的条件","rule":"so that 加主语和谓语可以说明做事的目的。前面讲过去的安排时，后面常用 could 或 would 加动词原形。","error":"so that 后若有明确的动作主体，需要补足主语，不能只写 so that could reply。","examples":[
+      ["I sent a map so that visitors could ___ the hall.","find","found","finding"],
+      ["We printed larger labels so that ___ could read them easily.","everyone","everyone's","for everyone"],
+      ["I paid in advance so ___ my guests wouldn't need cash.","that","to","for"]
+    ]},
+    "questions":[
+      ["What were the former singers asked to contribute?","Memories for a book","Money for a concert","New songs for the choir","第一段向老团员征集的是回忆。"],
+      ["What was already on each return envelope?","The choir's address","A stamp","A concert date","第二段说明信封上写好了回信地址，但没有邮票。"],
+      ["What did the team buy after the mistake was noticed?","More stamps","More envelopes","A new printer","最后一段交代团队补买了邮票。"]
+    ],
+    "more":[
+      ["Which expense was part of the original calculation?","Sending letters to former members","Binding the finished books","Hiring a hall for the anniversary","起初核算的是印信和寄信的费用。"],
+      ["Whose extra effort would the missing stamp have caused?","A member sending a reply","A printer making copies of the letter","A musician rehearsing a song","没有贴邮票的是回邮信封，回复者原本要自己解决邮资问题。"],
+      ["What would show that the envelope served its intended purpose?","A singer could post a reply without buying postage.","The choir could stop asking for memories.","The book could be printed without paper.","预先贴好邮票的目的是方便团员回信。"]
+    ],
+    "production":"写一封英文短邮件提醒同事遗漏了什么，解释补救措施及其目的。",
+    "reference":"We've left the stamps off the return envelopes. Let's add them now so that our former members can reply without buying stamps themselves."
+  },
+  {
+    "id":"bakery-window","articleId":431401,"level":"B2","scene":"workplace","title":"Bread Before the Bell",
+    "goal":"比较送货时段对顾客和司机的不同影响，解释平均效率为何掩盖了个别延误。",
+    "blocks":[
+      ["When our bakery started delivering to offices, we offered a flexible service. Customers could choose any time between seven and ten, right down to the minute. The more precise their requests became, the more often our van crossed the same bridge.","面包店刚开始给写字楼送货时，我们提供了灵活的服务。顾客可以在七点到十点之间任选送达时间，甚至能精确到分钟。要求越精确，货车来回过同一座桥的次数就越多。"],
+      ["A half-hour window seemed a reasonable compromise. We could group orders by street, and most offices had someone at reception throughout the morning. One customer objected. A language school sold our rolls during a ten-minute break, after which its counter closed.","留出半小时的送达时段似乎是合理的折中办法。我们可以按街道集中配送，而多数写字楼整个上午都有人值守前台。有一家顾客提出了异议。那是一所语言学校，只在十分钟的课间卖我们的面包卷，课间一过就关柜台。"],
+      ["On paper the new route was far more efficient. The driver finished twenty minutes earlier. At the school, however, our first delivery under the new arrangement arrived just as the bell rang for lessons to resume. We now give that stop a fixed time.","从数据上看，新路线高效得多。司机提前了二十分钟送完货。可是实行新安排后，第一次给学校送货时恰好赶上课间结束的上课铃。我们现在给这一站定了固定时间。"]
+    ],
+    "terms":{"flexible":1,"reasonable":2,"efficient":3},
+    "grammar":{"topic":"用 the 加比较级的两段结构说明联动变化","rule":"两段都用 the 加比较级时，可以说明一个量随着另一个量变化。形容词常配主语和系动词，副词用于修饰动作。变化的方向可以相反。","error":"第二段也要有 the。修饰完整动作时应看是否需要副词，如 the more often the driver stops。","examples":[
+      ["The narrower the delivery window, ___ it is to combine orders.","the harder","the hardest","hardest"],
+      ["The ___ we cross the bridge, the less fuel we use.","less often","least often","less frequent"],
+      ["The longer the queue gets, ___ customers walk away.","the more","the most","the much"]
+    ]},
+    "questions":[
+      ["How exact could an office's original request be?","It could name a particular minute.","It could specify a half-hour period only.","It could select a morning but no time.","第一段的 right down to the minute 表示精确到分钟。"],
+      ["What made the school different from most of the offices?","It had a short period in which to sell the rolls.","Its reception desk accepted orders all morning.","It operated on two sides of the bridge.","第二段把十分钟的售卖时段与写字楼整上午有人值守作对比。"],
+      ["Which change did the bakery make after the first delivery on the revised route?","It assigned the school a fixed time.","It promised exact times to every office again.","It asked the school to extend its break.","末句的 that stop 指语言学校，现在单独定了时间。"]
+    ],
+    "more":[
+      ["What did the repeated bridge crossings suggest about the original service?","Delivery times often took priority over distance.","The driver could choose the shortest route each day.","All customers on one bank wanted the same time.","随时间要求越来越精细，货车更常折返，说明路线受约定时间制约。"],
+      ["What assumption made a wider delivery window seem acceptable for most customers?","Someone could receive the order at various times.","Most customers could collect their own orders.","The offices would all sell the rolls at ten.","前台整上午都有人，说明接货时刻可以有一定弹性。"],
+      ["Which result would the driver's finishing time alone have hidden?","The school lost a chance to sell that delivery during the break.","The driver spent longer on the complete route.","The school had asked for fewer rolls.","司机更早完成全程，但面包送到学校时课间已经结束。"]
+    ],
+    "production":"用英语向经理解释为什么保留新路线，同时给学校单独安排配送时间。至少说明一个数据和一项顾客需求。",
+    "reference":"The revised route saves the driver twenty minutes, but the school can sell rolls for only ten minutes. The later we arrive during that break, the fewer rolls it can sell. Let's keep the route and fix the school's delivery time."
+  },
+  {
+    "id":"sound-walk","articleId":431402,"level":"B2","scene":"community","title":"A Walk with No Pictures",
+    "goal":"比较语音导览两次试走的结果，辨别叙述吸引力与路线可用性的区别。",
+    "blocks":[
+      ["For a neighbourhood sound walk, we recorded shopkeepers describing places that had disappeared. A former cinema seemed a suitable starting point. The projectionist's daughter could still imitate the clatter of the machine, and everyone who heard the recording wanted to hear it again.","为了做一条街区声音漫步路线，我们录下了店主们回忆已消失地点的讲述。以前的一家电影院似乎很适合做起点。放映员的女儿至今还能模仿放映机咔嗒作响的声音，听过录音的人都想再听一遍。"],
+      ["As a direction, though, the opening line was much less effective. Asked to stand outside the old entrance, our first group split in two. Half stopped at a restaurant with a painted film reel above its door. The rest carried on to a car park.","然而，作为指路的话，开场白就没那么有效了。听到指示要站到旧入口外，第一组人分成了两拨。一半停在门上画着电影胶片卷的餐馆前，另一半继续走到了停车场。"],
+      ["The history of the site was too complex to explain in a few words, so we saved it for later. On the second walk, guided by a reference to a blue postbox, everyone reached the car park together. Only then did we play the sound of the projector.","这片地方的历史太复杂，几句话讲不清，我们就把它留到后面。第二次试走时，大家听到蓝色邮筒这一地标的提示，一起走到了停车场。这时我们才播放放映机的声音。"]
+    ],
+    "terms":{"suitable":1,"effective":2,"complex":3},
+    "grammar":{"topic":"用过去分词短语交代主语所接受的指引","rule":"句首过去分词短语可以概括被动背景。Asked to wait, the visitors stopped 中，接受请求的人必须也是主句主语。","error":"分词短语没有单独的主语时，要检查主句主语能否承受这个动作。若是人发出指示，描述这个人时不能把主动行为写成被动。","examples":[
+      ["___ by a volunteer, the group found the hidden staircase.","Guided","Guiding","To guide"],
+      ["Asked to name a local landmark, ___ mentioned the clock tower.","both interviewees","the sound equipment","the printed timetable"],
+      ["___ a choice of two routes by the guide, we picked the shorter one.","Offered","Offering","To offer"]
+    ]},
+    "questions":[
+      ["Who recreated the sound of the cinema equipment?","The projectionist's daughter","A restaurant owner","A member of the first group","第一段点明模仿放映机声音的是放映员的女儿。"],
+      ["What feature drew some walkers to the restaurant?","A painted film reel","A recording playing above the door","A sign pointing to a car park","门上方画的电影胶片卷与电影院的主题相呼应。"],
+      ["What landmark did the revised directions mention?","A blue postbox","The former ticket office","A restaurant sign","第三段说新提示使用了蓝色邮筒。"]
+    ],
+    "more":[
+      ["What did the listeners' response to the recording establish?","The imitation held listeners' interest.","Listeners could identify the exact starting place.","The cinema entrance had survived unchanged.","听众想再听一遍能说明录音有吸引力，不能据此判断他们认得原址。"],
+      ["What was the practical weakness of the first instruction?","It relied on walkers recognising a place from the past.","It named both possible stopping points.","It told walkers to follow the sound of traffic.","第一组分头走，说明仅提昔日入口无法让大家辨认同一个地点。"],
+      ["How did the revised walk separate navigation from storytelling?","It used a present-day marker before introducing the past.","It replaced all personal memories with street names.","It gave a full site history before anyone moved.","先用现存邮筒定位，抵达后才播放放映机声音并展开历史。"]
+    ],
+    "production":"为一条历史漫步路线写两条英文建议。说明导览先用什么定位，再如何介绍已经消失的建筑。",
+    "reference":"Start with a landmark that visitors can see today. Guided to the right spot by a clear description, they can then listen to memories of the building that once stood there."
+  },
+  {
+    "id":"archive-silence","articleId":431501,"level":"C1","scene":"workplace","title":"A Catalogue of Silences",
+    "goal":"评估档案使用记录中的选择偏差，并用有限试行方案回应经费分配争议。",
+    "blocks":[
+      ["At a meeting about the future of a small sound archive, the treasurer asked me to clarify what I meant by an overlooked recording. Did I mean one that nobody had requested, or one that a visitor, however persistent, would struggle to find? Until then I had treated the two descriptions as interchangeable.","在一次讨论小型声音档案馆前景的会议上，财务主管请我说清楚什么是被忽略的录音。是从来无人申请调阅的录音，还是访客再执着也难找到的录音？在那之前，我一直把两种说法当成同一个意思。"],
+      ["We had intended to allocate our modest cataloguing budget in proportion to the number of requests each collection attracted. Yet a box of interviews listed simply as ‘Miscellaneous’ had generated a dozen requests in the week after a volunteer added the names of the ferry crews featured on the tapes. In the previous year it had attracted none.","我们原打算按各馆藏收到的调阅申请数分配有限的编目预算。然而，有一箱访谈原来只标了“杂项”，志愿者补上录音里受访渡船船员的名字后，一周内就有了十二次调阅申请。此前一年里一次都没有。"],
+      ["One box could hardly justify rewriting the budget outright. I recommended that a sample of neglected collections be described in greater detail and that a comparable group retain its existing entries for a term. The treasurer agreed, on condition that we record the hours spent cataloguing as carefully as we counted requests.","仅凭一箱录音，尚不足以支持彻底改写预算。我建议抽取部分长期无人问津的馆藏，补充更详细的说明，同时让一组情况相近的馆藏在一个学期内保留原有条目。财务主管表示赞同，条件是我们要像统计调阅次数那样认真记录编目工时。"]
+    ],
+    "terms":{"clarify":1,"allocate":2,"justify":3},
+    "grammar":{"topic":"用建议类动词后的虚拟语气表达正式提案","rule":"正式英语中，recommend、propose、request 等后接 that 从句表示建议或要求时，可用动词原形。主语即使是单数也不加 s，被动式用 be 加过去分词。","error":"先分清从句是在报告既成事实还是提出要求。表达要求时，原形虚拟语气中的 be 不随人称和时态变化。","examples":[
+      ["The board recommended that each entry ___ a brief description.（用原形虚拟语气）","include","includes","included"],
+      ["The curator requested that the tapes ___ in their original order.（用原形虚拟语气）","be kept","were kept","are kept"],
+      ["We proposed that the sample ___ both large and small collections.（用原形虚拟语气）","cover","covered","is covering"]
+    ]},
+    "questions":[
+      ["What distinction did the treasurer ask the writer to draw?","Absence of requests versus difficulty of discovery","A visitor's persistence versus a curator's patience","Uncatalogued recordings versus damaged ones","财务主管区分了没有申请记录和资料难以被找到。"],
+      ["What information had the volunteer supplied?","The names of the crew members featured in the interviews","The weekly total of ferry passengers","The dates on which the tapes were requested","第二段说补充的是访谈录音中涉及的渡船船员姓名。"],
+      ["What additional evidence was required as a condition of agreement?","The time devoted to cataloguing","A complete revision of the budget","An account of each visitor's research aims","财务主管要求同样仔细地记录编目工时。"]
+    ],
+    "more":[
+      ["What assumption does the writer acknowledge having made?","A lack of requests could stand in for a lack of visibility.","Persistent visitors could locate every item without a catalogue.","An overlooked recording was necessarily of poor quality.","把两个描述当作同义，意味着曾以无人调阅代指不易发现。"],
+      ["How could the proposed allocation rule have reinforced existing disparities?","Poor descriptions could depress requests and so attract less cataloguing work.","Ferry interviews would automatically receive the entire budget.","Each collection would get the same sum regardless of interest.","描述太少会使资料难被找到，申请减少又将使它分到更少的编目经费。"],
+      ["What would retaining some existing entries help the archive assess?","Whether requests changed differently where descriptions were expanded","Whether every past request had been counted accurately","Whether a detailed catalogue could eliminate all staff costs","相近的馆藏暂不改动，可作为参照，帮助判断细化条目后调阅量的变化是否不同。"]
+    ],
+    "production":"用英语起草一段给档案馆理事会的建议，指出按申请量分配预算的局限，提出一个可比较的试行办法，并交代成本指标。",
+    "reference":"A thin catalogue entry can make an item hard to discover and depress the very figure used to allocate funds. I recommend that descriptions be expanded for a sample of collections. Compare changes in requests with those for similar untouched collections, and record the staff hours required."
+  }
+]

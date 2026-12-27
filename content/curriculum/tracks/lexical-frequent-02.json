@@ -1,0 +1,227 @@
+{
+  "eat":[
+    "eat breakfast","吃早饭",
+    [["We eat breakfast before work.","我们上班前吃早饭。"],["Can I eat this apple now?","我现在能吃这个苹果吗？"]],
+    ["The soup is too hot. What should you wait to do?","Eat it","Read the menu","Sit down","汤太烫，应该等它凉一点再吃。"]
+  ],
+  "wash":[
+    "wash your hands","洗手",
+    [["Please wash your hands before lunch.","午饭前请洗手。"],["I wash my bike on Sundays.","我每周日洗自行车。"]],
+    ["Your shirt is dirty. What will make it clean?","Wash it","Wear it","Fold it","wash 指清洗。把衣服穿上或叠好都不能洗掉污渍。"]
+  ],
+  "open":[
+    "open a window","打开一扇窗",
+    [["It's hot. Let's open the window.","好热。我们把窗户打开吧。"],["When can I open my present?","我什么时候可以拆礼物？"]],
+    ["A box has a lid. How can you see inside?","Open it","Paint it","Count the boxes","要看盒子里面的东西，得把盖子打开。"]
+  ],
+  "chair":[
+    "an empty chair","一把空椅子",
+    [["We need one more chair for dinner.","吃晚饭还需要一把椅子。"],["Your coat is on my chair.","你的外套在我的椅子上。"]],
+    ["Which piece of furniture do you normally sit on at a desk?","A chair","A wardrobe","A lamp","书桌前供人坐的家具是椅子。"]
+  ],
+  "door":[
+    "the front door","前门",
+    [["Someone is at the front door.","有人在前门口。"],["This key doesn't fit the door.","这把钥匙开不了这扇门。"]],
+    ["You hear a knock. What do you open to let a visitor in?","The door","A drawer","Your suitcase","客人敲门时，开门让对方进来。"]
+  ],
+  "bed":[
+    "go to bed","上床睡觉",
+    [["Our cat is asleep on the bed.","我家的猫躺在床上睡着了。"],["I'm tired. I'll go to bed early.","我累了，今晚要早点睡。"]],
+    ["A guest wants to lie down for the night. What does the guest need?","A bed","A desk","A dining table","lie down for the night 指躺下过夜，通常要准备床。"]
+  ],
+  "apple":[
+    "half an apple","半个苹果",
+    [["There's half an apple in my lunch box.","我的午餐盒里有半个苹果。"],["Can you see the red apple on that tree?","你能看到那棵树上的红苹果吗？"]],
+    ["Which fruit can you cut into slices?","An apple","A loaf of bread","A carrot","三样东西都能切片，但只有苹果是水果。"]
+  ],
+  "rice":[
+    "a bowl of rice","一碗米饭",
+    [["I'd like some rice with my fish.","我想配着鱼吃点米饭。"],["We have some rice from last night.","我们还有些昨晚剩下的米饭。"]],
+    ["Which side dish is made from a grain?","Steamed rice","Grilled fish","Fried eggs","rice 是谷物，steamed rice 指蒸熟的米饭。"]
+  ],
+  "coffee":[
+    "black coffee","不加奶的咖啡",
+    [["I like my coffee without sugar.","我喝咖啡不加糖。"],["Let's meet for coffee after work.","我们下班后一起去喝咖啡吧。"]],
+    ["At a café, which order asks for a drink made from roasted beans?","A cup of coffee","A plate of toast","A glass of orange juice","咖啡用烘焙过的咖啡豆冲制。"]
+  ],
+  "read":[
+    "read a sign","看懂标牌",
+    [["Can you read that sign from here?","你从这里看得清那块标牌上的字吗？"],["I read a story every night.","我每晚都读一个故事。"]],
+    ["How do you find the price on a printed menu?","Read the menu","Close the menu","Wash the plate","印好的菜单上有价格，需要阅读相关文字和数字。"]
+  ],
+  "cook":[
+    "cook dinner","做晚饭",
+    [["How do you cook this fish?","这条鱼你是怎么做的？"],["We take turns to cook dinner.","我们轮流做晚饭。"]],
+    ["The potatoes are raw. What can you do to make them ready to eat?","Cook them","Count them","Draw them","raw 指生的，cook 指加热烹调。"]
+  ],
+  "listen":[
+    "listen to the radio","听广播",
+    [["I like to listen to the rain.","我喜欢听雨声。"],["We listen to the radio at breakfast.","我们吃早饭时听广播。"]],
+    ["A teacher says “Listen to the question.” What should you use?","Your ears","A pencil sharpener","A ruler","listen to 表示集中注意力听，要用耳朵。"]
+  ],
+  "pay":[
+    "pay in cash","用现金支付",
+    [["You can only pay in cash at this café.","这家咖啡馆只收现金。"],["Shall we each pay half of the bill?","我们一人付一半账单，好吗？"]],
+    ["The cashier asks how you would like to pay. Which reply fits?","By card, please.","At the corner table.","Just after nine.","问题问的是付款方式，by card 表示刷卡支付。"]
+  ],
+  "send":[
+    "send a parcel","寄一个包裹",
+    [["I'd like to send this parcel to my parents.","我想把这个包裹寄给父母。"],["Could you send me a photo of your new apartment?","你能发张新公寓的照片给我吗？"]],
+    ["Which action delivers a written update to a colleague's inbox?","Send an email","Save a draft","Delete an old message","只有发送邮件才能把这条消息送达对方的收件箱。"]
+  ],
+  "meet":[
+    "meet at the entrance","在入口处碰面",
+    [["Let's meet by the elevator at ten.","我们十点在电梯旁见吧。"],["I'll meet you when your coach arrives.","你的长途汽车到站时，我会去接你。"]],
+    ["A friend asks where to meet. Which answer gives a meeting point?","By the ticket office","At half past six","For about an hour","where 问地点，售票处旁边是具体的碰面地点。"]
+  ],
+  "sell":[
+    "sell a used bike","卖一辆二手自行车",
+    [["I want to sell my old bike this weekend.","这周末我想把旧自行车卖掉。"],["Do they sell fresh bread at the market?","市场上有新鲜面包卖吗？"]],
+    ["You own a table and want money for it. What do you plan to do?","Sell it","Borrow it","Give it away for free","把自有物品卖出可以换取钱款。"]
+  ],
+  "close":[
+    "close the door","关门",
+    [["Please close the door. It's noisy outside.","请把门关上。外面很吵。"],["My suitcase is too full to close.","我的行李箱塞得太满，合不上了。"]],
+    ["A cold wind is coming through an open window. Which request would stop it?","Could you close the window?","Could you open it wider?","Could you clean the glass?","close 在这里表示把原来打开的窗户关上。"]
+  ],
+  "wear":[
+    "wear a badge","佩戴证章",
+    [["Wear comfortable shoes for the walking tour.","参加徒步游览时要穿舒适的鞋。"],["Do I need to wear this badge all day?","我需要整天戴着这枚证章吗？"]],
+    ["Which sentence tells you what someone has on?","I wear a blue shirt at work.","I own three shirts.","I bought a new shirt.","wear 描述穿着状态。拥有或购买一件衣服并不说明它穿在身上。"]
+  ],
+  "busy":[
+    "a busy morning","忙碌的上午",
+    [["I'm busy until noon. Can we talk later?","我得忙到中午，我们晚点聊好吗？"],["It was a busy morning with six appointments.","上午排了六次会面，忙得很。"]],
+    ["What does “I'm too busy to help today” mean?","I have too much to do.","I have nothing to do.","I have finished everything.","too busy to help 表示事情太多，抽不出空帮忙。"]
+  ],
+  "careful":[
+    "be careful with glass","小心拿放玻璃制品",
+    [["Be careful on the path after it rains.","下雨后走这条小路要小心。"],["Please be careful with that box of cups.","那箱杯子请轻拿轻放。"]],
+    ["Which action shows that someone is careful?","Checking the address before posting a parcel","Dropping the parcel on the floor","Sending it without a label","寄件前核对地址体现了细心和谨慎。"]
+  ],
+  "different":[
+    "a different color","另一种颜色",
+    [["The jacket came in a different color.","寄来的夹克颜色不一样。"],["The twins look alike but have different hobbies.","这对双胞胎长得像，爱好却不同。"]],
+    ["The two bags are different in size. Which statement fits?","One is larger than the other.","Both are exactly the same size.","Both weigh one kilo, so their size must be identical.","different in size 表明大小不同，重量不能决定大小。"]
+  ],
+  "straight":[
+    "go straight ahead","一直往前走",
+    [["Go straight past the bank and then turn left.","一直往前走，经过银行后再左转。"],["This path goes straight through the park.","这条小路笔直地穿过公园。"]],
+    ["Which direction means you should not turn yet?","Go straight ahead.","Take the first left.","Turn back here.","go straight ahead 表示沿当前方向向前走。"]
+  ],
+  "often":[
+    "how often","多长时间一次",
+    [["We often visit the library after dinner.","我们经常在晚饭后去图书馆。"],["How often does the airport bus run?","机场巴士多久一班？"]],
+    ["Which reply answers “How often do you swim?”","Twice a week.","For twenty minutes.","At the sports center.","how often 问频率，twice a week 表示每周两次。"]
+  ],
+  "slowly":[
+    "speak slowly","慢点说",
+    [["Please speak slowly so I can follow you.","请说慢一点，这样我就能听懂。"],["The old elevator moves slowly between floors.","这台旧电梯在楼层之间移动得很慢。"]],
+    ["Someone asks you to walk more slowly. What should you change?","Your speed","Your destination","The color of your shoes","slowly 修饰行走的速度。"]
+  ],
+  "provide":[
+    "provide training","提供培训",
+    [["Does the course fee cover all the materials you provide?","课程费用包含你们提供的所有材料吗？"],["The campsite will provide drinking water, but bring your own cup.","营地会提供饮用水，但请自带杯子。"]],
+    ["A host promises to provide bed linen. What will the guest find in the room?","Sheets and pillowcases","A printed city map","A train ticket","provide 表示提供，bed linen 指床单、枕套等床上用品。"]
+  ],
+  "improve":[
+    "improve the instructions","改进说明",
+    [["A diagram would improve these directions for first-time visitors.","配一张示意图，初次来访的人会更容易看懂这些指引。"],["Recording my talks helped me improve my public speaking.","把自己的演讲录下来，有助于我提高公众演讲能力。"]],
+    ["You hope to improve your writing. Which result shows progress?","Readers find your ideas clearer.","You lose your notes more often.","Your sentences become harder to follow.","improve 表示变得更好，读者更容易理解是写作进步的迹象。"]
+  ],
+  "consider":[
+    "consider another option","考虑另一种选择",
+    [["Would you consider a longer route with fewer changes?","你会考虑走一条更远但换乘次数更少的路线吗？"],["We need to consider all the applications before choosing a volunteer.","我们得先考虑所有申请，再选出一名志愿者。"]],
+    ["A colleague says she will consider your suggestion. What has she promised?","To think about it","To accept it immediately","To reject it without discussion","consider 只表示会考虑，并不代表已经决定采纳。"]
+  ],
+  "useful":[
+    "a useful shortcut","一个实用的快捷操作",
+    [["I found a useful shortcut for sorting files by date.","我发现了一个按日期整理文件的实用快捷操作。"],["Which phrases did you find most useful on your first trip abroad?","你第一次出国旅行时觉得哪些表达最实用？"]],
+    ["What makes a checklist useful before a trip?","It helps you remember what to pack.","It matches the color of your bag.","It costs more than a notebook.","useful 指在实际任务中能派上用场。"]
+  ],
+  "available":[
+    "a room available tonight","今晚可预订的房间",
+    [["Is there a van available on the day we move?","我们搬家那天还有面包车可以租吗？"],["I'm available after three if you need a second opinion.","如果你想再听听别人的意见，我三点以后有空。"]],
+    ["What does “No rooms are available tonight” tell a caller?","There is no room to book for tonight.","All the rooms are free of charge.","Tonight's rooms are larger than usual.","这里的 available 表示可以预订的，与费用和大小无关。"]
+  ],
+  "usual":[
+    "earlier than usual","比平常早",
+    [["My usual bus was late, so I walked to work.","我平时坐的那班车晚点了，所以我走路去上班。"],["The shop will return to its usual opening hours on Monday.","这家商店周一将恢复平常的营业时间。"]],
+    ["You arrive earlier than usual. What are you comparing today with?","Your normal arrival time","The price of the journey","A stranger's departure time","usual 指平常的情况，比较的是自己通常到达的时间。"]
+  ],
+  "support":[
+    "support a proposal","支持一项提议",
+    [["Do local residents support the plan to keep the library open later?","当地居民支持延长图书馆开放时间的计划吗？"],["My friends offered to support me while I looked for a new job.","我找新工作期间，朋友们主动提出要支持我。"]],
+    ["A committee member supports a proposal. Which statement would express that view?","I'm in favor of it.","I strongly oppose it.","I have no opinion either way.","in favor of 表示赞成，与 support 的含义相符。"]
+  ],
+  "manage":[
+    "manage to finish","设法完成",
+    [["How did you manage to catch the bus after leaving so late?","你出门那么晚，是怎么赶上公交车的？"],["Even with only three volunteers, we should manage to move everything by noon.","即使只有三名志愿者，我们也应该能在中午前把东西都搬完。"]],
+    ["If you managed to fix a broken lamp, what happened?","You succeeded in fixing it.","You tried but gave up.","You never attempted the repair.","manage to do 表示克服困难并做成了这件事。"]
+  ],
+  "prepare":[
+    "prepare for an interview","为面试做准备",
+    [["I prepare for interviews by writing down questions about the team.","我会写下几个关于团队的问题来准备面试。"],["We can prepare lunch tonight and pack it in the morning.","我们可以今晚做好午饭，明早再打包。"]],
+    ["Which action helps you prepare for a presentation?","Practicing the opening aloud beforehand","Collecting feedback a month later","Putting the slides away after the talk","prepare 强调事先做准备，提前练开场白符合这一点。"]
+  ],
+  "cost":[
+    "the cost of repairs","维修费用",
+    [["We compared the cost of renting a tent with the price of buying one.","我们比较了租帐篷和买帐篷的费用。"],["Four of us shared the cost of hiring a van.","我们四个人分摊了租面包车的费用。"]],
+    ["Which question asks about the cost of a course?","How much do I have to pay?","How long will the course last?","How many people can attend?","cost 在这里指费用，how much 问所需金额。"]
+  ],
+  "detail":[
+    "a small detail","一个小细节",
+    [["One small detail was wrong in the printed program.","印好的节目单上有个小细节出错了。"],["I remembered one detail about the missing bag. It had a broken zip.","我记得丢失的包有个特点，拉链坏了。"]],
+    ["Which detail would help staff identify a lost suitcase?","A red strap around the handle","The fact that many people travel","The station's opening hours","提手上绕着红带子，是可用来辨认箱子的具体特征。"]
+  ],
+  "purpose":[
+    "the purpose of a meeting","会议的目的",
+    [["The purpose of today's meeting is to choose a date for the sale.","今天开会是要确定义卖日期。"],["What purpose will the old station serve after the renovation?","老车站翻修后将作何用途？"]],
+    ["A visitor asks the purpose of a survey. What information do they want?","Why the survey is being done","Who printed the forms","How many pens are on the desk","purpose 指目的，问的是为什么开展这项调查。"]
+  ],
+  "flexible":[
+    "flexible working hours","弹性工作时间",
+    [["A flexible booking system lets customers change appointments without paying a fee.","灵活的预约系统允许顾客免费改约。"],["The course runs on a flexible schedule to accommodate students who work shifts.","课程安排灵活，方便需要轮班的学员参加。"]],
+    ["Which arrangement is the most flexible?","Students choose a different session each week.","Everyone must attend at exactly noon.","No changes are allowed after registration.","flexible 指能根据情况调整。每周自主选择时段留出了调整空间。"]
+  ],
+  "reasonable":[
+    "a reasonable request","合理的请求",
+    [["Allowing a week for comments seemed reasonable until we noticed the public holiday.","起初我们觉得留一周征求意见很合理，后来才注意到其中有个公共假日。"],["Is that a reasonable price for replacing a single pane of glass?","只换一块窗玻璃，这个价格合理吗？"]],
+    ["What does a reasonable deadline allow for?","The amount of work and the time actually available","Only the earliest date anyone suggests","A date chosen without consulting the schedule","reasonable 表示合乎情理，应兼顾工作量和可用时间。"]
+  ],
+  "efficient":[
+    "an efficient use of space","高效利用空间",
+    [["Grouping nearby deliveries has made the route more efficient without adding another driver.","把相邻地点的配送任务合并后，路线效率提高了，也不需要增加司机。"],["The kitchen is tiny, but its layout makes efficient use of every corner.","厨房很小，布局却让每个角落都得到了高效利用。"]],
+    ["Which change suggests a more efficient process?","The same team finishes the same work in less time.","A larger team takes longer to finish the same work.","The team spends more time repeating work.","高效意味着用更少的时间或资源完成同等任务。"]
+  ],
+  "suitable":[
+    "suitable for beginners","适合初学者",
+    [["The hall is spacious, but the echo makes it hard to record there. Is there a suitable alternative?","大厅很宽敞，但回声让录音变得困难。还有别的合适场地吗？"],["Choose footwear suitable for a long walk over uneven ground.","请选择适合在不平路面上长时间行走的鞋。"]],
+    ["A film is described as suitable for beginners learning English. Which feature supports this claim?","Clear speech with familiar vocabulary","Dense technical slang throughout","Several speakers interrupting one another constantly","初学者较容易听懂发音清晰、用词熟悉的对白。"]
+  ],
+  "effective":[
+    "an effective method","有效的方法",
+    [["To find out whether the training was effective, we checked how many errors occurred afterward.","为了了解培训是否有效，我们统计了培训后出现的错误数量。"],["Asking one precise question proved more effective than handing out a long survey.","事实证明，问一个具体的问题比发一份长问卷更有效。"]],
+    ["A reminder is effective if its aim is to prevent missed visits and ___.","fewer people miss their appointments","more people forget their appointments","nobody receives it","effective 表示达成预期目的。减少爽约说明提醒起了作用。"]
+  ],
+  "complex":[
+    "a complex problem","一个复杂的问题",
+    [["The timetable became more complex once three departments began sharing the same rooms.","三个部门开始合用这些房间后，排课表就变得更复杂了。"],["Dividing a complex project into stages makes it easier to spot delays.","把复杂的项目分成几个阶段，更容易发现进度延误。"]],
+    ["Which feature makes a schedule complex?","Several deadlines that depend on one another","A single appointment with no restrictions","One fixed starting time for everyone","多个相互依赖的期限增加了安排的复杂程度。"]
+  ],
+  "clarify":[
+    "clarify the scope of a task","澄清任务范围",
+    [["Before we commit to a deadline, could you clarify which sections require a complete rewrite?","在我们承诺交付日期前，你能先说明哪些部分需要全部重写吗？"],["The interviewer used a concrete example to clarify the distinction between the two survey questions.","访谈者用一个具体例子说明了两道调查问题之间的区别。"]],
+    ["A request to clarify a proposal calls for which response?","Explain what the ambiguous wording was intended to mean.","Repeat the same ambiguous wording verbatim.","Withdraw every part of the proposal.","clarify 的目的在于消除含糊之处，而非照抄原话或撤回方案。"]
+  ],
+  "allocate":[
+    "allocate resources","分配资源",
+    [["The director chose to allocate extra rehearsal time to the scenes involving the entire cast.","导演决定给全体演员都要参加的场景分配更多排练时间。"],["How should we allocate the available space among teams whose needs change throughout the year?","各团队的需求全年都在变化，我们该如何在它们之间分配现有空间？"]],
+    ["Which decision allocates a resource?","Reserving two of the six rooms for visiting instructors","Counting the number of rooms in the building","Noticing that several rooms are empty","allocate 要决定资源的用途或归属，预留两间给来访教师即属分配。"]
+  ],
+  "justify":[
+    "justify the expense","说明这笔开支的合理性",
+    [["The projected savings were too modest to justify replacing equipment that still worked well.","预计能节省的钱太少，不足以证明更换仍然好用的设备是合理的。"],["To justify extending the deadline, the committee documented the delays caused by the closure.","为说明延长期限的合理性，委员会记录了关闭期间造成的延误。"]],
+    ["What would best justify the decision to extend a deadline?","Evidence that a closure prevented timely submissions","A reminder that the deadline was extended","A list of people who read the notice","justify 要求提供支持决定的理由，重复决定本身不能说明其合理性。"]
+  ]
+}

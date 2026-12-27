@@ -1,0 +1,231 @@
+{
+  "paths": {
+    "/internal/v1/content/placement-bank/repair-variant": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "operationId": "readPublishedRepairVariant",
+        "summary": "Read a distinct published variant for an owner-verified mistake and review stage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "learning-service",
+          "access": "forwarded eligible learner JWT; internal only, never projected by Gateway",
+          "answerProtection": "Opaque practice reference only. No options, answers or explanations."
+        },
+        "parameters": [
+          {
+            "name": "originalItemId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/B10Int64Id"
+            }
+          },
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/B10Int64Id"
+            }
+          },
+          {
+            "name": "verificationStage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IMMEDIATE_REPAIR",
+                "D1",
+                "D7"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rank and catalog digest are returned only when verificationStage is supplied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/B10RepairVariant"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "B10RepairProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workflowState",
+          "verificationStage",
+          "repairAvailability",
+          "isDue",
+          "timezoneId",
+          "weeklyStudyDays",
+          "stateVersion"
+        ],
+        "properties": {
+          "workflowState": {
+            "type": "string",
+            "enum": [
+              "REVIEW_QUEUE",
+              "LEARNING",
+              "DELAY_VERIFY_D1",
+              "DELAY_VERIFY_D7",
+              "MASTERED",
+              "REOPENED"
+            ]
+          },
+          "verificationStage": {
+            "type": "string",
+            "enum": [
+              "IMMEDIATE_REPAIR",
+              "D1",
+              "D7"
+            ]
+          },
+          "repairAvailability": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "WAITING_FOR_CONTENT",
+              "BLOCKED_BY_RIGHTS"
+            ]
+          },
+          "isDue": {
+            "type": "boolean"
+          },
+          "nominalDueLocalDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "scheduledDueLocalDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezoneId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "weeklyStudyDays": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 7,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "B10RepairVariant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "contentVersionId",
+          "questionItemId",
+          "relation"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "contentVersionId": {
+            "$ref": "#/components/schemas/B10Int64Id"
+          },
+          "questionItemId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,14}$"
+          },
+          "relation": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "variantSelectionRuleVersion": {
+            "type": "string",
+            "enum": [
+              "P1_VARIANT_V1"
+            ]
+          },
+          "variantCatalogDigest": {
+            "$ref": "#/components/schemas/B10Sha256"
+          },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "LEGAL_VARIANT",
+              "CONTEXTUAL_EQUIVALENT"
+            ]
+          },
+          "contentVariantRank": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

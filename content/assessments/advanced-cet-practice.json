@@ -1,0 +1,28 @@
+[
+  {
+    "code":"cet4-workshops", "exam":"CET4", "focus":"语境选词与应用文", "level":"B2",
+    "brief":"A student society is turning an empty room into a repair workshop. Read the notices and choose the word that makes the sentence precise.",
+    "variants":[
+      ["Only twelve visitors can enter at once. Please ___ a place online before bringing your bike.","reserve","remove","release","空间有限，来之前要预留名额。release a place 是把已占用的名额让出来。"],
+      ["The organisers will ___ the cost of spare parts, so students need not pay for them.","cover","raise","estimate","so 后说明学生无须付费，cover the cost 表示承担费用。"],
+      ["A volunteer checks each tool before it goes back on the shelf. This helps us ___ damage early.","detect","cause","ignore","检查是为了及早发现损坏，detect 表示察觉。"]
+    ],
+    "translation":["修理活动每月举办一次。学生可以带一件坏掉的物品来，跟着志愿者学习如何修理。","The repair event takes place once a month. Students can bring a broken item and learn how to fix it with the help of a volunteer."],
+    "writing":"Write a short proposal to the student society explaining how a repair workshop could benefit students and how you would organise the first session.",
+    "reference":"I suggest opening a repair workshop in the unused room beside the library. Many students replace a lamp or a bag as soon as a small part breaks. With a little guidance, they could save money and gain a skill they can use again. For the first session, I would invite two volunteers who know how to mend clothes. Students could bring a shirt with a missing button or a loose seam. We could lend them needles and thread and show them how to work in pairs. Since space is limited, visitors should reserve a place in advance. At the end, we could ask what they repaired and which skills they would like to learn next month.",
+    "check":["用具体例子解释一项收益。","写明首次活动的材料、人员和安排。","检查建议与理由是否连贯，保留自己的表达。"]
+  },
+  {
+    "code":"cet6-notes", "exam":"CET6", "focus":"逻辑衔接与论证", "level":"C1",
+    "brief":"A university is considering a shared bank of lecture notes. Choose the link that preserves the argument in each independent extract.",
+    "variants":[
+      ["A common set of notes can help students catch up after an absence. ___, it cannot replace the decisions involved in taking notes for oneself.","Nevertheless","Consequently","For instance","后句限制了前句所述益处，属于转折，既非直接结果也非举例。"],
+      ["Readers should be able to distinguish the lecturer's claims from a student's interpretation. ___, contributors must label their own comments clearly.","For that reason","By contrast","Even so","明确标注的要求由前面的区分需求推出，关系是因果。"],
+      ["A shared document may look authoritative even when it contains mistakes. ___, an incorrect date can survive several rounds of copying because each reader assumes it has already been checked.","For example","In contrast","On the contrary","日期错误在复制中延续，是前一句所说现象的具体例子。"]
+    ],
+    "translation":["整理笔记并不是简单地缩短原文。决定保留哪些例子时，学生也在判断论证的哪些环节最需要解释。","Organising notes involves more than simply shortening the original text. In deciding which examples to retain, students also judge which steps in the argument most need explaining."],
+    "writing":"Should a university make shared lecture notes available to everyone on a course? Discuss one serious objection and propose a way to address it.",
+    "reference":"A university should make shared lecture notes available, provided that it also makes their limitations visible. A student returning after an absence may need to know which problem the class discussed and why an apparently simple solution failed. A classmate's account can supply that context more quickly than a list of slides. The strongest objection is that an accessible summary may discourage students from deciding for themselves what matters. A polished document can make even a disputed interpretation look settled. One way to reduce that risk is to publish notes in two columns. The first would record the examples and claims presented in class. The second would invite contributors to explain where they disagreed or remained uncertain. Students could compare one disputed point with their own notes before the next seminar. In this form, the shared document would give students a reason to revisit the argument while leaving room for independent judgment.",
+    "check":["明确主张的适用条件。","用具体反例或机制说明异议。","解释提出的办法如何回应异议，不用字面匹配判分。"]
+  }
+]

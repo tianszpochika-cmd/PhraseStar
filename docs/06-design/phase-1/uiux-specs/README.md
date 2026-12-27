@@ -64,24 +64,24 @@ Web / iPad 使用左侧导航 + 顶部状态区；核心信息架构保持一致
 
 | 文件 | 模块 | 优先级 |
 |---|---|---|
-| `01_设计系统_配色_字体_间距.md` | 全局设计系统 | P0 |
-| `02_信息架构_导航_页面框架.md` | IA / 导航 / 页面容器 | P0 |
-| `03_AdaptiveHome_学习地图_ContinueLearning.md` | 首屏与学习地图 | P0 |
-| `04_Onboarding_水平测评_StudyPlan.md` | 新手引导/测评/计划 | P0 |
-| `05_词汇_短语_SRS_表达库.md` | Vocabulary / Phrase / Sentence Mining | P0 |
-| `06_语法_长难句_写作.md` | Grammar / Sentence / Writing | P0 |
-| `07_听力_阅读_LanguageClips_口语.md` | Listening / Reading / Speaking | P0/P1 |
-| `08_PracticeHub_Checkpoint_CET_学习报告.md` | 练习/修复/考试/报告 | P0 |
-| `09_游戏化_XP_Streak_任务_成就.md` | Gamification | P0 |
-| `10_3D人物_衣柜_学习空间_奖励箱.md` | Avatar / Wardrobe / Reward | P0/P1 |
-| `11_StudyRoom_排行榜_成员展示.md` | 轻社交/学习室 | P1 |
-| `12_个人中心_设置_消息通知.md` | 第四层基础设施 | P0 |
-| `13_VIP_Household_订单_权益.md` | 商业化 | P0 |
+| [`01_设计系统_配色_字体_间距.md`](01_设计系统_配色_字体_间距.md) | 全局设计系统 | P0 |
+| [`02_信息架构_导航_页面框架.md`](02_信息架构_导航_页面框架.md) | IA / 导航 / 页面容器 | P0 |
+| [`03_AdaptiveHome_学习地图_ContinueLearning.md`](03_AdaptiveHome_学习地图_ContinueLearning.md) | 首屏与学习地图 | P0 |
+| [`04_Onboarding_水平测评_StudyPlan.md`](04_Onboarding_水平测评_StudyPlan.md) | 新手引导/测评/计划 | P0 |
+| [`05_词汇_短语_SRS_表达库.md`](05_词汇_短语_SRS_表达库.md) | Vocabulary / Phrase / Sentence Mining | P0 |
+| [`06_语法_长难句_写作.md`](06_语法_长难句_写作.md) | Grammar / Sentence / Writing | P0 |
+| [`07_听力_阅读_LanguageClips_口语.md`](07_听力_阅读_LanguageClips_口语.md) | Listening / Reading / Speaking | P0/P1 |
+| [`08_PracticeHub_Checkpoint_CET_学习报告.md`](08_PracticeHub_Checkpoint_CET_学习报告.md) | 练习/修复/考试/报告 | P0 |
+| [`09_游戏化_XP_Streak_任务_成就.md`](09_游戏化_XP_Streak_任务_成就.md) | Gamification | P0 |
+| [`10_3D人物_衣柜_学习空间_奖励箱.md`](10_3D人物_衣柜_学习空间_奖励箱.md) | Avatar / Wardrobe / Reward | P0/P1 |
+| [`11_StudyRoom_排行榜_成员展示.md`](11_StudyRoom_排行榜_成员展示.md) | 轻社交/学习室 | P1 |
+| [`12_个人中心_设置_消息通知.md`](12_个人中心_设置_消息通知.md) | 第四层基础设施 | P0 |
+| [`13_VIP_Household_订单_权益.md`](13_VIP_Household_订单_权益.md) | 商业化 | P0 |
 | `14_客服_隐私_下载_同步_异常恢复.md` | 客服/隐私/同步/异常 | P0 |
 | `15_Admin_教研_运营后台.md` | Admin | P0 |
-| `16_组件库_按钮_表单_状态规范.md` | UI组件规范 | P0 |
-| `17_动效_声音_触觉_无障碍.md` | Motion / Audio / Accessibility | P0/P1 |
-| `18_设计验收清单.md` | QA / Design Review | P0 |
+| [`16_组件库_按钮_表单_状态规范.md`](16_组件库_按钮_表单_状态规范.md) | UI组件规范 | P0 |
+| [`17_动效_声音_触觉_无障碍.md`](17_动效_声音_触觉_无障碍.md) | Motion / Audio / Accessibility | P0/P1 |
+| [`18_设计验收清单.md`](18_设计验收清单.md) | QA / Design Review | P0 |
 
 ---
 
@@ -131,3 +131,12 @@ Deep Link：
 - 复杂玻璃拟态导致可读性下降
 - “AI老师”“名师”“高考提分”等越界文字
 
+## 历史资料索引
+
+仅供追溯。当前开发范围和进度见[项目状态](../../../STATUS.md)。
+
+- [19｜并行设计评审：练习中心与反馈闭环](19_并行设计评审_练习中心与反馈闭环.md)
+- [20｜三套 UI 视觉方向与跨端展示稿](20_三套视觉方向评审稿.md)
+- [21｜极光星图浅色版与三端设备细节](21_极光星图浅色版_三端设备细节.md)
+- [22｜移动端核心学习闭环与页面状态](22_移动端核心学习闭环与页面状态.md)
+- [SOURCE（历史 v1 设计包）](source.md)

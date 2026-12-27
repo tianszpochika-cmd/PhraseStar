@@ -249,15 +249,18 @@ function itemType(value: string): string {
   return ['VOCABULARY', 'PHRASE', 'GRAMMAR', 'SENTENCE', 'QUESTION'].includes(candidate) ? candidate : 'PHRASE'
 }
 
-function draftInput(command: ContentDraftCommand): RecordValue {
+function draftInput(command: ContentDraftCommand, preserve = false): RecordValue {
   const payload = isRecord(command.payload) ? command.payload : {}
   const rawItems = list(payload.items).filter(isRecord)
+  // Only top-level authoring keys enter the sealed part of a version. Never copy
+  // questions, answers or paragraph hints to the public item definition.
+  const { readingArticle, gradableQuestions, readingRuleSeal: _seal, preserveSealedMaterial: _preserve, ...publicPayload } = payload
   const items = rawItems.length ? rawItems : [{
     itemCode: `${command.contentCode}:item-1`,
     itemType: itemType(command.contentType),
     displayOrder: 0,
     stimulusRef: `content:${command.contentCode}:item-1`,
-    definition: payload,
+    definition: publicPayload,
   }]
   return {
     contentType: contentType(command.contentType),
@@ -271,6 +274,9 @@ function draftInput(command: ContentDraftCommand): RecordValue {
     authorizationEvidenceRef: typeof command.authorizationEvidenceRef === 'string' && command.authorizationEvidenceRef.trim() ? command.authorizationEvidenceRef.trim() : undefined,
     allowsLearning: command.allowsLearning === true ? true : undefined,
     contentHash: requireSha256(command.contentHash),
+    ...(readingArticle !== undefined ? { readingArticle } : {}),
+    ...(gradableQuestions !== undefined ? { gradableQuestions } : {}),
+    ...(preserve && readingArticle === undefined && gradableQuestions === undefined ? { preserveSealedMaterial: true } : {}),
     items,
   }
 }
@@ -349,7 +355,7 @@ export function createContentServiceCommandAdapter(options: { readonly client: A
         contentCode: contentId,
         expectedStateVersion: expectedStateVersion(input.baseStateVersion, integer(state.stateVersion, 1)),
         targetVersionNumber: integer(latest.versionNumber, 1),
-        content: draftInput({ ...input, contentCode: contentId, contentType: text(state.contentType, 'COURSE_UNIT'), sourceCode, licenseCode }),
+        content: draftInput({ ...input, contentCode: contentId, contentType: text(state.contentType, 'COURSE_UNIT'), sourceCode, licenseCode }, true),
       }, `content-save-${contentId}`)
     },
     async validateDraft(contentId) {

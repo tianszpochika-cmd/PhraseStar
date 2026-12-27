@@ -1,0 +1,34 @@
+{
+  "version": "local-skills-v1",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "dictation": [
+    "Could we move our meeting to Friday?",
+    "The library is quieter in the morning.",
+    "I will bring the report and a map of the campus."
+  ],
+  "writing": [
+    ["Could we change the meeting time?", "Can we reschedule the meeting?"],
+    ["The park is quieter in the evening.", "The library is busier in the afternoon."],
+    ["She goes to the library every day."]
+  ],
+  "papers": {
+    "CET4": [
+      {"skill":"reading","stem":"The campus shop is closed for repairs this week. Orders placed online by noon can still be collected at the library after four. Leo ordered a notebook at 11 a.m. Where can he pick it up today?","options":["At the shop","At the library","At the repair desk"],"reference":"At the library"},
+      {"skill":"grammar","stem":"Since moving to the coast last April, Marta ___ a bicycle to work every day.","options":["has ridden","rides tomorrow","had rode"],"reference":"has ridden"},
+      {"skill":"vocabulary","stem":"The two classes overlap by twenty minutes. What problem does this create?","options":["Their teachers share a textbook.","They meet in different buildings.","Part of each class takes place at the same time."],"reference":"Part of each class takes place at the same time."},
+      {"skill":"grammar","stem":"The room ___ we recorded the interview had thick curtains and a heavy door.","options":["which","where","whose"],"reference":"where"}
+    ],
+    "CET6": [
+      {"skill":"vocabulary","stem":"The survey findings are tentative, pending a larger study. How should the findings be described?","options":["Deliberately misleading","Open to revision","Widely replicated"],"reference":"Open to revision"},
+      {"skill":"reading","stem":"A retailer reports that orders rose after it redesigned its website. In the same week, it offered free delivery for the first time. What makes it difficult to isolate the effect of the redesign?","options":["Another change might have affected demand.","The retailer reports online orders.","The new website could be viewed by everyone."],"reference":"Another change might have affected demand."},
+      {"skill":"grammar","stem":"Rarely ___ such a sharp decline in groundwater levels before the monitoring programme began.","options":["the researchers had documented","did the researchers documented","had the researchers documented"],"reference":"had the researchers documented"},
+      {"skill":"reading","stem":"A city extended night bus hours to help shift workers. Total ridership barely changed, yet hospital staff reported shorter commutes. Which conclusion best fits both observations?","options":["The extension eliminated late shifts.","A subgroup benefited despite little overall change.","The survey measured total ridership incorrectly."],"reference":"A subgroup benefited despite little overall change."}
+    ],
+    "checkpoint": [
+      {"skill":"grammar","stem":"If the rain stops before lunch, we ___ the tables outside.","options":["will move","moved yesterday","would have moved"],"reference":"will move"},
+      {"skill":"reading","stem":"Please return borrowed tools to the cabinet. Leave damaged tools with the supervisor instead. What should I do with a broken drill?","options":["Put it in the cabinet","Take it home","Give it to the supervisor"],"reference":"Give it to the supervisor"},
+      {"skill":"vocabulary","stem":"The museum waived the entrance fee for students. What did students have to pay to enter?","options":["Half the usual fee","Nothing","A higher fee"],"reference":"Nothing"},
+      {"skill":"grammar","stem":"The keys on the wooden shelf ___ to the night guard.","options":["belongs","belong","is belonging"],"reference":"belong"}
+    ]
+  }
+}

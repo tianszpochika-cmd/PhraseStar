@@ -175,6 +175,33 @@ class Sm2SchedulerTest {
     }
 
     @Test
+    void decimalIntervalsRoundAHalfUpEvenWhenBinaryMultiplicationFallsJustShort() {
+        var state = new SrsState(3001, SCOPE, LearningItemType.VOCAB, 9001, 70001, 8001,
+                SrsStage.CONSOLIDATED, 1.95, 6, 90, 1, "UTC", NOW, null, 7);
+        var result = Sm2Scheduler.review(state, 3, ReviewConfidence.CERTAIN, NOW);
+        assertThat(result.easinessFactor()).isEqualTo(2.05);
+        assertThat(result.intervalDays()).isEqualTo(185);
+        assertThat(result.audit(state)).containsEntry("roundingMode", "ROUND_HALF_UP")
+                .containsEntry("algorithmVersion", "SM2_Q03_V1");
+    }
+
+    @Test
+    void springGapUsesFirstLegalMinuteAndAutumnOverlapUsesEarlierOffset() {
+        Instant spring = Instant.parse("2026-03-07T07:30:00Z");
+        var first = SrsState.newState(9901, SCOPE, LearningItemType.VOCAB, 9001, 70099, 8001,
+                "America/New_York", spring);
+        var shifted = Sm2Scheduler.review(first, 3, ReviewConfidence.CERTAIN, spring);
+        assertThat(shifted.dueAt()).isEqualTo(Instant.parse("2026-03-08T07:00:00Z"));
+        assertThat(shifted.audit(first)).containsEntry("reviewedLocalDate", "2026-03-07")
+                .containsEntry("dueLocalDate", "2026-03-08").containsEntry("scheduleTimezoneId", "America/New_York");
+        Instant fall = Instant.parse("2026-10-31T05:30:00Z");
+        var second = SrsState.newState(9902, SCOPE, LearningItemType.VOCAB, 9001, 70100, 8001,
+                "America/New_York", fall);
+        assertThat(Sm2Scheduler.review(second, 3, ReviewConfidence.CERTAIN, fall).dueAt())
+                .isEqualTo(Instant.parse("2026-11-01T05:30:00Z"));
+    }
+
+    @Test
     void algorithmVersionIsPinned() {
         assertThat(Sm2Scheduler.ALGORITHM_VERSION).isEqualTo("SM2_Q03_V1");
     }

@@ -220,6 +220,18 @@ public final class LearningPeriodReport {
         }
     }
 
+    /** A timing signal is never itself a submitted exercise. Update the digest before
+     * calculating the preview validator so previously previewed reports become stale. */
+    public static Map<String, Object> withStudyTime(Map<String, Object> report, long seconds) {
+        if (seconds <= 0 || !java.util.Set.of("READY", "PARTIAL").contains(report.get("availability"))) return report;
+        var measured = new LinkedHashMap<>(report);
+        measured.put("durationStatus", "COUNTED");
+        measured.put("durationCopy", DURATION_COUNTED);
+        measured.put("activeMillis", Math.multiplyExact(seconds, 1000L));
+        measured.put("digest", digest(measured));
+        return measured;
+    }
+
     public static Map<String, Object> publicFields(Map<String, Object> report) {
         Map<String, Object> fields = new LinkedHashMap<>();
         for (String key : List.of("availability", "copy", "periodStart", "periodEndExclusive", "newItems",

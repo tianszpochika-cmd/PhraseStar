@@ -1,8 +1,14 @@
 # 本地 IAM HTTPS（r3）
 
-学习端把密码只提交到 `https://127.0.0.1:18087`。`pnpm services:run` 在发现 `.runtime/r3-iam-tls/` 时把 IAM 开成 HTTPS，并把各 JVM 的信任库指到同一份测试 CA。没有这份材料时，IAM 仍按原来的 HTTP 本地配置启动。
+学习端把密码只提交到 `https://127.0.0.1:18087`。`pnpm services:run` 发现本地证书时把 IAM 开成 HTTPS，并把各 JVM 的信任库指到同一份测试 CA。没有这份材料时不要向 HTTP 入口提交密码。
 
-证书只给回环地址 `127.0.0.1` / `localhost`，有效期两天。私钥、PKCS12 和口令写在仓库忽略目录 `.runtime/r3-iam-tls/`，不进 Git，也不写入 macOS 钥匙串。
+证书只给回环地址 `127.0.0.1` / `localhost`，有效期两天。Windows 使用 `pnpm local:windows start --with-ai` 或 `--experience` 管理此工作区的用户专属目录和续期。首次启动自动迁移旧件。解析当前目录可在仓库根目录执行以下只读命令。
+
+```powershell
+node --input-type=module -e "import {currentMaterialDir} from './scripts/redesign/r3-local-https/material-location.mjs'; console.log(currentMaterialDir())"
+```
+
+旧证书存放在同级 `r3-iam-tls.previous-<编号>` 目录。保管要求与当前材料相同。若检测到并存身份、残缺目录或续期中断，先停栈核实完整的原始七件材料及其所属工作区。其他系统继续使用仓库忽略目录 `.runtime/r3-iam-tls/`。所有材料均不进 Git 或系统信任库。
 
 ## 生成
 
@@ -10,7 +16,7 @@
 node scripts/redesign/r3-local-https/prepare-iam-tls.mjs
 ```
 
-已有完整材料时不会覆盖。目录不完整时脚本拒绝继续，需要先删掉该目录再生成。标准输出只有目录、SPKI 和监听地址，没有口令。
+已有完整材料时不会覆盖。目录不完整时保留原件并核对备份。标准输出只有目录、SPKI 和监听地址，没有口令。
 
 ## 启动
 

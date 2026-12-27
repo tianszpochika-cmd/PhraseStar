@@ -1,0 +1,423 @@
+[
+  {
+    "number": 28,
+    "title": "The Kitchen With Two Lines",
+    "goal": "从餐厅试验中区分付出努力和试验办法，判断一项调整解决了哪个问题。",
+    "blocks": [
+      [
+        "At a lunch counter near the station, the cooks tried to serve every customer within five minutes. They could usually meet that target before noon. At twelve thirty, however, even customers who wanted only a bowl of soup sometimes waited fifteen minutes.",
+        "车站附近一家快餐店的厨师们努力让每位顾客在五分钟内拿到餐。中午以前他们通常能做到。到了十二点半，即使只想买一碗汤的顾客，有时也要等十五分钟。"
+      ],
+      [
+        "A cook suggested trying a second line for soup. For one week the team tried placing a second register near the entrance. People ordered sooner, but both lines still depended on the same person to fill the bowls. The soup was no hotter when it reached the table.",
+        "一位厨师建议试设一条专门买汤的队伍。团队用一周时间试着在入口附近加了一台收银机。点单快了些，但两条队伍的汤仍由同一个人来盛。汤送到桌上时也没有比原来更热。"
+      ],
+      [
+        "On the next Monday they returned the extra register and asked another cook to help at the soup pot during the lunch rush. By Friday the average wait for soup was six minutes. The manager kept the five-minute target on the wall.",
+        "下周一，他们退还了多出来的收银机，请另一位厨师在午餐高峰帮忙盛汤。到星期五，买汤平均只需等六分钟。经理还把五分钟的目标贴在墙上。"
+      ]
+    ],
+    "reading": [
+      [
+        "When could the cooks usually meet their original target?",
+        "Before noon",
+        "At twelve thirty",
+        "Only at closing time",
+        "第一段指出午前通常能达到五分钟的目标。"
+      ],
+      [
+        "Which task still depended on a single worker during the trial?",
+        "Filling soup bowls",
+        "Taking every order",
+        "Carrying all the meals to tables",
+        "增加收银机后，盛汤依旧由一人完成。"
+      ],
+      [
+        "What happened to the extra register on Monday?",
+        "It was returned.",
+        "It was moved to the soup pot.",
+        "It became the only register in use.",
+        "第三段说团队在周一退还了多余的收银机。"
+      ],
+      [
+        "Why does the writer mention customers ordering just soup?",
+        "To show that even simple orders were delayed at peak time",
+        "To show that soup was the most expensive item",
+        "To explain why the kitchen opened earlier",
+        "即使只买一碗汤也可能久等，这个例子强调高峰期延误并不限于复杂订单。"
+      ],
+      [
+        "What does the first trial suggest about the source of the wait?",
+        "Speeding up orders alone did not speed up serving the soup.",
+        "The entrance was too narrow for customers to wait.",
+        "The price of soup had discouraged customers.",
+        "点单速度提高了，盛汤却仍受限于同一名员工，因此只加快点单还不能解决问题。"
+      ],
+      [
+        "Why is the sign on the wall still relevant after the second change?",
+        "The average wait remains above the goal.",
+        "The staff have decided to aim for fifteen minutes.",
+        "Every soup order now takes exactly five minutes.",
+        "六分钟的平均等待时间仍比目标多一分钟，不能说已经达标。"
+      ]
+    ],
+    "grammar": [
+      "用 try doing 试验办法，用 try to do 描述努力",
+      "try doing 常把某个动作当作解决问题的一种办法。try to do 更侧重努力实现某个目标。语境不同，两种形式有时都能成立，表达重心不同。",
+      "不要见到 tried to 就判定尝试失败，也不要把 tried doing 理解成已经证明这个办法有效。结果要靠上下文判断。",
+      [
+        "想提出供试验的办法时，可用 try 加动名词。区分建议试一种做法和直接报告结果。",
+        [
+          "“My desk gets too much sun.” Which reply offers moving the desk as an experiment?",
+          "Try moving it away from the window.",
+          "You moved it away from the window.",
+          "You have to replace the window."
+        ],
+        [
+          "Choose the -ing form to present a possible remedy. “If the room echoes, try ___ a rug on the floor.”",
+          "putting",
+          "put",
+          "to putting"
+        ],
+        [
+          "“We tried serving lunch outside.” What is presented as the method under review?",
+          "Serving lunch outdoors",
+          "Reducing the cost of ingredients",
+          "Removing lunch from the menu"
+        ]
+      ],
+      [
+        "突出努力实现某个目标时可用 try 加不定式。即使后面明确写出成功，这个结构仍然成立。",
+        [
+          "Choose the infinitive pattern for an effort. “We tried ___ the last ferry despite the traffic.”",
+          "to catch",
+          "to catching",
+          "catch"
+        ],
+        [
+          "“I tried to lift the box, and on my second attempt I managed it.” Which claim is supported?",
+          "An effort eventually succeeded.",
+          "The box was never moved.",
+          "No one tried more than once."
+        ],
+        [
+          "What is the stated goal in “The staff tried to shorten the line by opening another gate”?",
+          "Shortening the line",
+          "Measuring the gate",
+          "Closing the waiting area"
+        ]
+      ],
+      [
+        "同一段话可以先提出目标，再说明作为试验采用的办法。判断成效还要找结果证据。",
+        [
+          "“We tried to reduce waste. First we tried printing on both sides.” Which action was the experiment?",
+          "Printing on both sides",
+          "Measuring the paper supply",
+          "Ordering more paper"
+        ],
+        [
+          "“They tried opening earlier, but sales stayed flat.” What did the new hours achieve according to the speaker?",
+          "No increase in sales",
+          "A clear rise in sales",
+          "A shorter opening day"
+        ],
+        [
+          "Which sentence describes an effort without telling us whether it succeeded?",
+          "I tried to call the office.",
+          "I tried to call the office but got no answer.",
+          "I finally reached the office by phone."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A studio tried adding a morning class to reach more commuters. The class filled up, but all the participants were already taking evening classes there. Which goal remains unproven?",
+      "Reaching additional commuters",
+      "Filling the morning class",
+      "Offering a class earlier in the day",
+      "早课已经满员，但参加者都是原有学员，这不能证明触达了更多通勤者。",
+      "A full class shows demand for the time slot. Existing participants alone do not establish that the studio reached additional commuters."
+    ]
+  },
+  {
+    "number": 29,
+    "title": "A Tour That Changed Direction",
+    "goal": "根据讲解对象和活动的变化，辨认讲解员何时继续原来的工作，何时转入下一项任务。",
+    "blocks": [
+      [
+        "On the last Friday of each month, a former mail carrier leads a walking tour of our town. At the old post office, she usually spends ten minutes describing how letters were sorted by hand. Last week, a visitor recognized his grandmother in a photograph and asked about her work.",
+        "每个月的最后一个星期五，一位退休邮递员带大家步行游览小镇。到了老邮局，她通常会用十分钟介绍过去人工分拣信件的方法。上周，一位游客在照片里认出了自己的祖母，便问起她当年的工作。"
+      ],
+      [
+        "The guide went on describing the sorting room, this time pointing to the desk where the woman had worked. The group stayed there for nearly half an hour. No one seemed to mind, but the last bus to the next stop on the tour was due in five minutes.",
+        "讲解员继续介绍分拣室，这一次指着那位女士当年工作的桌子。一行人在那里待了将近半小时。大家似乎并不介意，可是去往下一处参观点的末班公交车五分钟后就要开了。"
+      ],
+      [
+        "Instead of rushing to the bus, the guide led us across the street. There she went on to demonstrate how a carrier packed a bag for the day's route. We missed the visit to the station, but we each got a chance to pack the bag ourselves.",
+        "讲解员没有带我们匆忙赶车，而是领我们走到街对面。在那里，她接着演示邮递员如何根据当天的路线装邮包。我们没能参观车站，但每个人都有机会亲手试着装一次邮包。"
+      ]
+    ],
+    "reading": [
+      [
+        "What prompted the visitor's question?",
+        "Recognizing his grandmother in a picture",
+        "Discovering a letter inside a desk",
+        "Seeing his own name on a route list",
+        "首段说明游客在照片里认出了祖母。"
+      ],
+      [
+        "How long did the group spend in the sorting room?",
+        "Almost thirty minutes",
+        "Exactly ten minutes",
+        "Less than five minutes",
+        "第二段的 nearly half an hour 是实际停留时间。"
+      ],
+      [
+        "Which activity did the group miss?",
+        "Visiting the station",
+        "Crossing the street",
+        "Packing a mailbag",
+        "最后一段明确写到未能参观车站，其余两项都做了。"
+      ],
+      [
+        "Why might a personal question change the usual tour routine?",
+        "It connected a visitor's family history with the guide's topic.",
+        "It showed the guide had misidentified the building.",
+        "It revealed that the visitor was leading another tour.",
+        "游客的祖母从事过相关工作，个人经历与人工分拣的话题连在了一起。"
+      ],
+      [
+        "Why did staying longer in the room put the original plan at risk?",
+        "The group had very little time left to catch the last bus.",
+        "The guide had forgotten where the bus stopped.",
+        "The sorting room was about to close for repairs.",
+        "多停留了近二十分钟，赶往下一站的末班车却只剩五分钟就要开走。"
+      ],
+      [
+        "What trade-off did the group make by skipping the station?",
+        "It covered fewer places but gained hands-on experience.",
+        "It saved money by ending the tour immediately.",
+        "It gained more travel time but lost the practical exercise.",
+        "虽然少看一处，大家却得到了自己装邮包的实际体验。"
+      ]
+    ],
+    "grammar": [
+      "区分 go on doing 延续原活动与 go on to do 转入下一步",
+      "go on doing 强调同一件事继续进行。go on to do 表示完成或离开一件事后，开始另一件事。go 的时态可随叙述时间变化。",
+      "不要把 went on to do 一律译成“继续做原来的事”。先比较它前后的动作和话题。",
+      [
+        "同一动作在打断、劝阻或环境变化后仍继续，可以用 go on 加动名词。",
+        [
+          "The rain got heavier, but we went on walking. What continued?",
+          "The walk",
+          "The wait for a taxi",
+          "An indoor meeting"
+        ],
+        [
+          "Which sentence best says the speaker continued the very same story after a pause?",
+          "She went on telling the story.",
+          "She went on to introduce another speaker.",
+          "She ended the story and took questions."
+        ],
+        [
+          "Use the pattern for continuing the same activity. “We went on ___ the boxes until every label was clear.”",
+          "checking",
+          "check",
+          "to checking"
+        ]
+      ],
+      [
+        "讲完某件事后转入另一项任务，用 go on to 加动词原形。注意新任务与前一步的先后。",
+        [
+          "“After explaining the price, he went on to discuss delivery.” What came second?",
+          "A discussion of delivery",
+          "An explanation of the price",
+          "A request for payment"
+        ],
+        [
+          "Complete the infinitive pattern for a new stage. “After a short welcome, the host went on ___ the guests.”",
+          "to introduce",
+          "introduce",
+          "to introducing"
+        ],
+        [
+          "Which report describes a change of task after the photos were taken?",
+          "We went on to write the captions.",
+          "We went on taking pictures.",
+          "We kept the camera ready for more photos."
+        ]
+      ],
+      [
+        "比较前后两个动作。强调不停做原来的事用 -ing，强调从一件事转向另一件事用不定式。",
+        [
+          "“The players went on practicing after sunset. They went on to win the final.” Which action had already begun before sunset?",
+          "Practicing",
+          "Winning the final",
+          "Celebrating the result"
+        ],
+        [
+          "“The teacher went on explaining the example.” Which detail is supported?",
+          "The explanation was already in progress.",
+          "A new topic was introduced instead.",
+          "The class had ended before the explanation began."
+        ],
+        [
+          "Which version matches “Jo finished the introductions and then presented the budget”?",
+          "Jo went on to present the budget after the introductions.",
+          "Jo went on introducing the budget speakers.",
+          "Jo presented the budget before introducing the speakers."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "After completing a course in drawing, Mara began a new course in design. Which report preserves that sequence?",
+      "Mara went on to study design after completing the drawing course.",
+      "Mara went on studying drawing instead of starting design.",
+      "Mara studied design before enrolling in drawing.",
+      "设计是原有课程结束后的新阶段，所以可用 went on to study。",
+      "Going on to study design marks a new stage after the drawing course."
+    ]
+  },
+  {
+    "number": 30,
+    "title": "The Last Bus That Waited",
+    "goal": "区分请人办事、对方实际执行与长期安排，分析一项临时交通办法为何可能成为常规服务。",
+    "blocks": [
+      [
+        "For three weeks, a small theater had been receiving complaints from people who needed to leave before the final scene. The last bus departed two minutes after the curtain came down, and the stop was a ten-minute walk from the main entrance. The company could not shorten the play.",
+        "三个星期来，一家小剧院不断收到观众的投诉，说他们得在最后一幕前离场。末班车在落幕两分钟后就开，而从正门走到车站需要十分钟。剧团无法缩短演出。"
+      ],
+      [
+        "The theater manager got the bus operator to delay the last departure by fifteen minutes on Fridays for a month. In return, the theater agreed to count the passengers who used the later service. A volunteer waited at the stop with a clipboard after each Friday performance.",
+        "剧院经理说服公交运营方试行一个月，每周五把末班车推迟十五分钟发车。作为交换，剧院答应统计搭乘这班延时公交车的乘客人数。每周五演出结束后，一位志愿者就拿着记录板到车站等候。"
+      ],
+      [
+        "The first count was disappointing. The manager then got the ticket office to print the new time on every Friday ticket. Passenger numbers rose over the remaining weeks. The operator agreed to extend the trial but asked to see figures from the quieter winter season before making a permanent change.",
+        "第一次统计的结果并不理想。经理随后请售票处把新时刻印在每张星期五的票上。接下来几周乘客人数增加了。运营方同意延长试行期，但希望在永久调整之前先看看冬季淡季的数据。"
+      ]
+    ],
+    "reading": [
+      [
+        "How far was the stop from the theater entrance on foot?",
+        "About ten minutes",
+        "About two minutes",
+        "About fifteen minutes",
+        "第一段给出从正门步行到车站需要十分钟。"
+      ],
+      [
+        "What did the theater promise to do for the operator?",
+        "Count the passengers on the later service",
+        "Pay for every empty seat",
+        "Shorten each Friday performance",
+        "作为延迟发车的交换条件，剧院同意统计乘车人数。"
+      ],
+      [
+        "Where did the manager arrange to display the new departure time?",
+        "On Friday tickets",
+        "On the stage curtain",
+        "On all theater doors",
+        "第三段写明新时刻印在星期五的票上。"
+      ],
+      [
+        "Why would a passenger walking at the usual pace have to leave before the ending?",
+        "The walk took longer than the time between the ending and departure.",
+        "The bus stop closed whenever the curtain came down.",
+        "The theater barred passengers from leaving by the main entrance.",
+        "落幕后两分钟车就开，正常步行需要十分钟，时间不够。"
+      ],
+      [
+        "What role would the volunteer’s clipboard most likely play in the agreement?",
+        "It would provide evidence about demand for the later bus.",
+        "It would let the volunteer change the bus route.",
+        "It would show whether the actors had shortened the play.",
+        "剧院承诺统计乘客，志愿者在站点记录可以为判断延时班次的需求提供证据。"
+      ],
+      [
+        "Why would winter figures matter to the operator?",
+        "A service popular during the trial may attract fewer people in a quiet season.",
+        "The ticket office planned to stop printing all tickets in winter.",
+        "The operator had decided to end the trial immediately.",
+        "运营方希望判断当前客流能否持续，淡季数据有助于决定是否长期调整。"
+      ]
+    ],
+    "grammar": [
+      "用 get 加人和不定式表示促成他人行动",
+      "get someone to do 常表示通过劝说或安排促使某人做事。get 的宾语也是后面不定式动作的执行者。过去式 got 可以说明已促成的行动。",
+      "不要写成 got him check。比较 got him to check 和 asked him to check。后者只报告提出了请求，未说明对方答应或行动。",
+      [
+        "get 加具体的人后用 to 加动词原形。get 的时态改变时，不定式形式不变。",
+        [
+          "We got the building manager ___ a second entrance.",
+          "to open",
+          "open",
+          "opened"
+        ],
+        [
+          "How can I get the team ___ the revised schedule?",
+          "to review",
+          "reviewed",
+          "review"
+        ],
+        [
+          "Which sentence describes persuading an editor to check a date?",
+          "Lena got the editor to check the date.",
+          "Lena got the editor check the date.",
+          "Lena got the editor checked the date."
+        ]
+      ],
+      [
+        "get 的宾语接下来执行动作。找出谁促成了事情，谁实际去做，不要交换两人的角色。",
+        [
+          "“Rosa got the driver to wait.” Who waited?",
+          "The driver",
+          "Rosa",
+          "The person reading the message"
+        ],
+        [
+          "Which account says the teacher persuaded a student to introduce the guest?",
+          "The teacher got the student to introduce the guest.",
+          "The student got the teacher to introduce the guest.",
+          "The guest got the teacher to introduce the student."
+        ],
+        [
+          "“The chef got us to try the new dish.” Who encouraged the tasting?",
+          "The chef",
+          "The people tasting the dish",
+          "Another customer"
+        ]
+      ],
+      [
+        "区分已促成、仅仅尝试和提出请求。try to get 并不保证成功，asked 也不保证已经办到。",
+        [
+          "Which report tells us that the organizers succeeded in arranging a later start?",
+          "They got the speaker to start later.",
+          "They asked the speaker to start later.",
+          "They tried to get the speaker to start later."
+        ],
+        [
+          "“I tried to get the shop to extend the deadline.” What is still unknown?",
+          "Whether the shop agreed",
+          "Whether the speaker wanted more time",
+          "Who was asked to change the deadline"
+        ],
+        [
+          "Which sentence is consistent with a request that was refused?",
+          "I asked Kim to help, but she declined.",
+          "I got Kim to help, and she finished the job.",
+          "Kim helped before I could ask."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A club asked a printer to use recycled paper. The printer declined, so the club got another supplier to do the job. Who actually used recycled paper for the club?",
+      "The second supplier",
+      "The first printer",
+      "Both businesses",
+      "第一家拒绝了，俱乐部又请另一家完成了这件事。",
+      "The first printer declined. Got another supplier to do the job tells us the club succeeded with a different supplier."
+    ]
+  }
+]
+

@@ -50,6 +50,20 @@ test('availability is mapped only from exact public facts and unknown stays unkn
   for (const value of ['PARTIALISH', 'ready', '', null, undefined, 'OPEN']) assert.equal(mapper.availabilityKind(value), 'UNKNOWN')
 })
 
+test('repair hints distinguish a confirmed variant from an unconfirmed lookup and do not retry passed mistakes', () => {
+  const action = (variantStatus, missing = false, mistakeStatus = 'PENDING_RETRY') =>
+    mapper.mistakeRepairAction({ mistakeStatus, variantStatus }, missing)
+  assert.equal(action('AVAILABLE'), 'open')
+  assert.equal(action('CHECK_PUBLISHED'), 'check')
+  assert.equal(action('NO_VARIANT'), 'empty')
+  assert.equal(action('AVAILABLE', true), 'empty')
+  assert.equal(action('CHECK_PUBLISHED', true), 'empty')
+  assert.equal(action('PASSED'), 'none')
+  assert.equal(action('AVAILABLE', false, 'MASTERED'), 'none')
+  assert.equal(action('UNRECOGNIZED'), 'none')
+  assert.equal(action(null), 'legacy')
+})
+
 test('mistake book titles distinguish unstarted practice, all correct, and an unspecified empty result', () => {
   const unstarted = mapper.mistakeBookEmptyTitle('NOT_PRACTICED')
   const allCorrect = mapper.mistakeBookEmptyTitle('ALL_CORRECT')

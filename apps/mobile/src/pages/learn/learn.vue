@@ -12,7 +12,7 @@ import StarRow from '../../components/StarRow.vue'
 import StarSky from '../../components/StarSky.vue'
 import { courseSubject, subjectsIn, type CourseSubject } from '../../domain/course-subject'
 import { SPOTS } from '../../theme/spots'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import { mobileLearnerContentApi } from '../../api/learner-content'
@@ -50,6 +50,23 @@ import { useB18LearningStore } from '../../stores/b18-learning'
 
 
 const session = useSessionStore()
+// #ifdef H5
+const outlineRequested = ref(false)
+const LocalOutline = import.meta.env.DEV && import.meta.env.VITE_LOCAL_OUTLINE === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalOutline.vue')) : null
+const outlineOwner = computed(() => LocalOutline && outlineRequested.value && gateReady.value
+  && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending
+  ? session.verifiedSubject : null)
+// #endif
+const showOutline = computed(() => {
+  // #ifdef H5
+  return Boolean(outlineOwner.value)
+  // #endif
+  // #ifndef H5
+  return false
+  // #endif
+})
 const store = useLearnerContentStore()
 const learning = useB18LearningStore()
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
@@ -362,6 +379,9 @@ async function syncPage(): Promise<void> {
   }
   if (!currentOwner()) return
   gateReady.value = true
+  // #ifdef H5
+  if (outlineOwner.value) return
+  // #endif
   await loadShelf()
   if (!pageVisible.value || attempt !== activeSync || epoch !== pageEpoch || !onLearnRoute()) return
   const intent = takeIntent()
@@ -386,6 +406,9 @@ function invalidateOwner(): void {
   courseQuery.value = ''
 }
 onLoad((options) => {
+  // #ifdef H5
+  outlineRequested.value = options?.localOutline === '1' || hashQueryValue('localOutline') === '1'
+  // #endif
   if (initialConsumed) return
   const optionCode = typeof options?.contentCode === 'string' ? options.contentCode.trim() : ''
   if (optionCode) {
@@ -446,8 +469,11 @@ watch(() => session.identityRevision, () => {
     :data-learn-surface="surface"
     :data-shelf-state="surface === 'shelf' ? shelfKind : undefined"
   >
-    <PageGestures :refresh="pullPage" />
-    <view class="learn-canvas">
+    <!-- #ifdef H5 -->
+    <LocalOutline v-if="outlineOwner" :key="session.identityRevision" />
+    <!-- #endif -->
+    <PageGestures v-if="!showOutline" :refresh="pullPage" />
+    <view v-if="!showOutline" class="learn-canvas">
       <MobilePageHeader v-if="surface === 'detail'" page="learn-detail" :title="learnT('title')" :show-settings="false" :on-back="leaveDetail" />
       <MobilePageHeader v-else page="learn" :title="learnT('title')" :show-settings="false" />
 

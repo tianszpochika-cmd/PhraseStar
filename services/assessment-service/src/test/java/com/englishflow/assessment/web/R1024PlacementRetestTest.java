@@ -153,6 +153,28 @@ class R1024PlacementRetestTest {
     }
 
     @Test
+    void aNewBankConflictsWithBothOldKeysButLatestIsStillRecoverable() {
+        var learner=learner(SUBJECT);
+        String key="placement-r1024-draw-0001";
+        var first=data(controller.create(learner,Map.of(),key).getBody());
+        assertEquals(first.get("sessionId"),data(controller.create(learner,Map.of(),key).getBody()).get("sessionId"));
+        var prior=finish(SUBJECT);
+        var retry=data(controller.retest(learner,prior.sessionId(),Map.of(),RETEST_KEY).getBody());
+        snapshotId="snap_retest0003";
+        snapshotHash="f".repeat(64);
+        stemPrefix="Altered ";
+        assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,
+                ()->controller.create(learner,Map.of(),key)).getStatusCode());
+        assertEquals(HttpStatus.CONFLICT,assertThrows(ResponseStatusException.class,
+                ()->controller.retest(learner,prior.sessionId(),Map.of(),RETEST_KEY)).getStatusCode());
+        assertEquals(3,count("SELECT COUNT(*) FROM p1_placement_session WHERE principal_id = ?",SUBJECT));
+        var latest=data(controller.read(learner,"latest"));
+        assertEquals(retry.get("sessionId"),latest.get("sessionId"));
+        assertEquals(retry.get("contentPin"),latest.get("contentPin"));
+        assertEquals(prior.digest(),data(controller.report(learner,prior.reportId())).get("digest"));
+    }
+
+    @Test
     void incompleteSessionDoesNotOpenARetest() {
         ResponseStatusException missing = assertThrows(ResponseStatusException.class,
                 () -> controller.retest(learner(SUBJECT), "asess_missing0000001", Map.of(), RETEST_KEY));

@@ -510,6 +510,37 @@
         ],
         "summary": "Read answer-free plan task seeds for the placement bank",
         "operationId": "getPlacementBankPlanItems",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "includeRepairAvailability",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include whether each item has a distinct published related question at this version. No variant ids or answers are exposed."
+          },
+          {
+            "in": "query",
+            "name": "includeCurriculum",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include the current authorized practice pool when enabled. Empty means no eligible items. Omission preserves legacy scheduling."
+          },
+          {
+            "in": "query",
+            "name": "placementVersionId",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/B10Int64Id"
+            },
+            "description": "Verified report pin. Independent from the version of each practice reference."
+          }
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -520,7 +551,7 @@
           "consumer": "learning-service",
           "access": "forwarded verified learner JWT only; never projected by the Gateway",
           "transportInterim": "learning-service forwards the incoming verified learner JWT until validated workload identity lands; the route stays internal-only (127.0.0.1, Gateway DENY)",
-          "answerProtection": "task seeds carry identifiers and display order only; stems, options and answer rules never cross this boundary",
+          "answerProtection": "task seeds carry identifiers, display order and optional repair availability only; stems, options and answer rules never cross this boundary",
           "bankRule": "P1_PLACEMENT_V1",
           "runtimeStatus": "NOT_RUNTIME_VERIFIED"
         },
@@ -3243,7 +3274,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Cursor page of owner-scoped mistake facts",
+            "description": "Cursor page of owner-scoped mistake facts. A question from the learner's assessed session can include the source content version used to verify a published repair.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3269,7 +3300,13 @@
                             "items": {
                               "type": "array",
                               "items": {
-                                "type": "object"
+                                "type": "object",
+                                "additionalProperties": true,
+                                "properties": {
+                                  "contentVersionId": {
+                                    "$ref": "#/components/schemas/B10Int64Id"
+                                  }
+                                }
                               },
                               "maxItems": 100
                             },
@@ -5261,6 +5298,66 @@
             "items": {
               "$ref": "#/components/schemas/PlacementBankPlanSeed"
             }
+          },
+          "curriculumItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurriculumPlanSeed"
+            }
+          }
+        }
+      },
+      "CurriculumPlanSeed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "itemCode",
+          "dimension",
+          "level",
+          "displayOrder",
+          "practiceRef",
+          "hasRepairVariant"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999999999
+          },
+          "itemCode": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 2
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "VOCABULARY",
+              "BASIC_GRAMMAR",
+              "READING"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "displayOrder": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "practiceRef": {
+            "$ref": "#/components/schemas/B10PracticeRef"
+          },
+          "hasRepairVariant": {
+            "type": "boolean"
           }
         }
       },
@@ -5308,6 +5405,10 @@
           },
           "practiceRef": {
             "$ref": "#/components/schemas/B10PracticeRef"
+          },
+          "hasRepairVariant": {
+            "type": "boolean",
+            "description": "Only returned when requested. True when a distinct, related question is published for the same content version. Omission is unknown."
           }
         }
       },
@@ -7076,6 +7177,28 @@
           },
           "stateVersion": {
             "$ref": "#/components/schemas/B10StateVersion"
+          },
+          "practiceKind": {
+            "type": "string",
+            "enum": [
+              "repair"
+            ]
+          },
+          "practiceTargetId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "repairProgress": {
+            "$ref": "#/components/schemas/B10RepairProgress"
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 45
+          },
+          "estimateVersion": {
+            "type": "string",
+            "maxLength": 64
           }
         }
       },
@@ -7265,6 +7388,15 @@
               "$ref": "#/components/schemas/B10LearningPlanTask"
             },
             "maxItems": 100
+          },
+          "dailyBudget": {
+            "$ref": "#/components/schemas/B10DailyBudget"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/B10DailyAssignment"
+            }
           }
         }
       },
@@ -7430,6 +7562,9 @@
           },
           "completion": {
             "$ref": "#/components/schemas/B10TaskCompletionRequest"
+          },
+          "repairProgress": {
+            "$ref": "#/components/schemas/B10RepairProgress"
           }
         }
       },
@@ -7492,6 +7627,9 @@
           },
           "dueAt": {
             "$ref": "#/components/schemas/B10DateTime"
+          },
+          "repairProgress": {
+            "$ref": "#/components/schemas/B10RepairProgress"
           }
         }
       },
@@ -8941,9 +9079,54 @@
                 },
                 "practiceRef": {
                   "type": "object"
+                },
+                "taskType": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9._:-]{1,63}$"
+                },
+                "practiceKind": {
+                  "type": "string",
+                  "enum": [
+                    "repair"
+                  ]
+                },
+                "practiceTargetId": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "repairProgress": {
+                  "$ref": "#/components/schemas/B10RepairProgress"
+                },
+                "estimatedMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 45
+                },
+                "estimateVersion": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "budgetLane": {
+                  "type": "string",
+                  "enum": [
+                    "REVIEW_REPAIR",
+                    "GOAL_NEW",
+                    "SKILL_ROTATION"
+                  ]
+                },
+                "primaryReasonCode": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{1,95}$"
+                },
+                "candidateId": {
+                  "type": "string",
+                  "maxLength": 96
                 }
               }
             }
+          },
+          "dailyBudget": {
+            "$ref": "#/components/schemas/B10DailyBudget"
           }
         }
       },
@@ -9046,6 +9229,165 @@
               "minLength": 1,
               "maxLength": 1000
             }
+          }
+        }
+      },
+      "B10DailyBudget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policyVersion",
+          "mode",
+          "quotaMinutes",
+          "totalCap",
+          "usedMinutes",
+          "remainingMinutes",
+          "plannedMinutes",
+          "reviewCap",
+          "goalCap",
+          "rotationCap",
+          "debtMinutes",
+          "catchUpDays",
+          "backlogRemainingAfterWindow",
+          "goalLightItemUnavailable"
+        ],
+        "properties": {
+          "policyVersion": {
+            "type": "string",
+            "enum": [
+              "P1_DAILY_PLAN_V1"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "CATCH_UP"
+            ]
+          },
+          "quotaMinutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              15,
+              30,
+              45
+            ]
+          },
+          "totalCap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "usedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Sum of estimated minutes of today's completed items. Never measured study time."
+          },
+          "remainingMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Estimated budget left including the 10 percent total cap."
+          },
+          "plannedMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Completed plus actionable estimates; not activity duration."
+          },
+          "reviewCap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "goalCap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rotationCap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "debtMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "catchUpDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "backlogRemainingAfterWindow": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "goalLightItemUnavailable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "B10DailyAssignment": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "arrangement"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "arrangement": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string"
+          },
+          "practiceTaskId": {
+            "type": "string"
+          },
+          "practiceRef": {
+            "type": "object"
+          },
+          "taskType": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9._:-]{1,63}$"
+          },
+          "practiceKind": {
+            "type": "string",
+            "enum": [
+              "repair"
+            ]
+          },
+          "practiceTargetId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "repairProgress": {
+            "$ref": "#/components/schemas/B10RepairProgress"
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 45
+          },
+          "estimateVersion": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "budgetLane": {
+            "type": "string",
+            "enum": [
+              "REVIEW_REPAIR",
+              "GOAL_NEW",
+              "SKILL_ROTATION"
+            ]
+          },
+          "primaryReasonCode": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,95}$"
+          },
+          "candidateId": {
+            "type": "string",
+            "maxLength": 96
           }
         }
       }

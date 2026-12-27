@@ -1,0 +1,359 @@
+[
+  {
+    "number": 7,
+    "title": "Secondhand Seeds",
+    "goal": "找出园艺俱乐部更换交换规则的原因，辨认哪些种子可以带走。",
+    "blocks": [
+      [
+        "There is a wooden box in the entrance to our community garden. Last year anyone could take seeds from it, but by the end of April very few packets were left. Some members had taken enough for a whole field.",
+        "社区花园入口处有个木箱。去年任何人都能从里面取种子，可四月底时几乎没剩几包。有的会员拿走的种子足够种一整片地。"
+      ],
+      [
+        "This spring a new sign appeared. Each person can take up to three packets a month. Nobody has to leave seeds in return, although the club welcomes gifts.",
+        "今年春天出现了一块新牌子。每人每月最多拿三包。大家不用拿种子来交换，不过俱乐部欢迎捐赠。"
+      ],
+      [
+        "I brought sunflower seeds from the flower bed outside the school where I teach. Before putting the seeds in the box, I wrote the name of the flower and the month to sow the seeds on the packet.",
+        "我从任教学校外的花坛里采来向日葵种子。把种子放进木箱前，我在袋子上写了花名和适合播种的月份。"
+      ]
+    ],
+    "reading": [
+      [
+        "What happened near the end of last April?",
+        "There were hardly any packets in the box.",
+        "The garden closed to members.",
+        "Most of the seeds had failed to grow.",
+        "very few packets were left 表示剩下的种子包已经很少。"
+      ],
+      [
+        "What does the new sign allow?",
+        "Taking three packets without giving any back",
+        "Taking as many packets as you like",
+        "Taking seeds only after making a donation",
+        "每月限三包，捐赠出于自愿。"
+      ],
+      [
+        "What planting advice was included on the sunflower packet?",
+        "When to sow the seeds",
+        "How much water to use",
+        "Where to buy a balcony planter",
+        "末段提到在袋子上写了播种月份。"
+      ]
+    ],
+    "grammar": [
+      "few 与 a few、little 与 a little 的语气",
+      "few 与 little 表示少到几乎没有，a few 与 a little 表示虽少但有一些。前一组数量词按可数或不可数搭配。",
+      "还有一点牛奶可以泡茶，通常说 We have a little milk left。说 little milk 会强调不够。",
+      [
+        "可数名词前的 a few 突出有几个，few 突出很少。",
+        [
+          "There are ___ tickets left, so the three of us can still go.（还有几张）",
+          "a few",
+          "a little",
+          "little"
+        ],
+        [
+          "Very ___ people knew about the sale, so the shop stayed empty.",
+          "few",
+          "a few",
+          "little"
+        ],
+        [
+          "Which speaker is pleased that some guests came after all?",
+          "I'm glad a few guests did come!",
+          "No guests came at all.",
+          "We expected a big crowd, but very few came."
+        ]
+      ],
+      [
+        "不可数名词用 little 或 a little。注意是否还有可用的量。",
+        [
+          "There's very ___ space left in the car. We can't fit another bag.",
+          "little",
+          "few",
+          "a little"
+        ],
+        [
+          "Add ___ salt and taste the soup again.（加一点）",
+          "a little",
+          "a few",
+          "few"
+        ],
+        [
+          "Which sentence suggests the speaker still has enough time for a short chat?",
+          "I have a little time before lunch.",
+          "I have very little time and must run.",
+          "I'm already late."
+        ]
+      ],
+      [
+        "根据数量表达和后文的逻辑选择搭配。",
+        [
+          "We had ___ problems, but we solved all three before noon.",
+          "a few",
+          "a little",
+          "little"
+        ],
+        [
+          "The shelf gets very little light. Why might we move the plant?",
+          "It needs a brighter place.",
+          "It has grown too tall.",
+          "It gets too much sun."
+        ],
+        [
+          "What does “Few readers finished the book” suggest?",
+          "Almost none finished it.",
+          "Most readers finished it.",
+          "Nobody started it."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The club welcomes donations. Which action is a donation?",
+      "Giving the club spare tools for free",
+      "Renting tools from the club",
+      "Selling tools to a member",
+      "捐赠是无偿提供物品或钱款。",
+      "A donation is something given without asking for payment."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "Before the Curtain Goes Up",
+    "goal": "根据排练日志，判断舞台团队还须完成哪些工作。",
+    "blocks": [
+      [
+        "At the start of the month, the town theater had three problems. The stage floor was uneven, the curtains were dusty, and nobody knew where the old ticket machine was. We decided to open the theater again in June.",
+        "月初，镇剧院有三个问题。舞台地板不平，幕布落满灰尘，没人知道旧售票机在哪儿。我们决定六月重新开放剧院。"
+      ],
+      [
+        "Since then, the floor has been repaired by a local builder. The curtains have been cleaned and are hanging outside to dry. We still haven't found the ticket machine.",
+        "在那之后，当地一名工人修好了地板。幕布也洗干净了，正挂在外面晾晒。我们还没找到售票机。"
+      ],
+      [
+        "Yesterday the manager ordered a new machine. It will arrive a week after our first show. Until then, we'll use paper tickets and check the numbers by hand.",
+        "昨天经理订了一台新机器。它会在第一场演出一周后送到。在此之前，我们会用纸质票，手工核对号码。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was wrong with the stage at the start of the month?",
+        "The floor wasn't level.",
+        "The lights were too dim.",
+        "A large curtain blocked the door.",
+        "uneven 表示地面不平整。"
+      ],
+      [
+        "What is happening to the curtains now?",
+        "They are drying outside.",
+        "They are being replaced.",
+        "They are still waiting to be washed.",
+        "幕布已经洗好，目前正在室外晾干。"
+      ],
+      [
+        "Why will staff check paper tickets at the first show?",
+        "The new machine will arrive later.",
+        "Paper tickets are cheaper to print.",
+        "The manager canceled the order.",
+        "新机器要等首演一周后才到。"
+      ]
+    ],
+    "grammar": [
+      "现在完成时的被动语态",
+      "用 has 或 have 加 been 和过去分词描述已经完成并影响现在的被动动作。has 或 have 与被影响的主语一致。",
+      "The keys have found 会把钥匙当成动作发出者。表达已经找到钥匙用 The keys have been found。",
+      [
+        "句首是接受动作的人或物，助动词随主语变化。",
+        [
+          "The main door ___ been painted blue since your last visit.",
+          "has",
+          "have",
+          "is"
+        ],
+        [
+          "All the invitations ___ been sent, so we can put the stamps away.",
+          "have",
+          "has",
+          "are"
+        ],
+        [
+          "One of the windows ___ been replaced this week.",
+          "has",
+          "have",
+          "was"
+        ]
+      ],
+      [
+        "been 后面选择动词过去分词。",
+        [
+          "Our missing bags have been ___ at another hotel.",
+          "found",
+          "find",
+          "finding"
+        ],
+        [
+          "The final date has been ___ on the board.",
+          "written",
+          "wrote",
+          "write"
+        ],
+        [
+          "The damaged table has already been ___ away.",
+          "taken",
+          "took",
+          "taking"
+        ]
+      ],
+      [
+        "主语是执行者还是接受者，决定是否使用被动结构。",
+        [
+          "The staff have cleaned the hall. Which sentence keeps the same meaning?",
+          "The hall has been cleaned by the staff.",
+          "The staff have been cleaned by the hall.",
+          "The hall is going to be cleaned tomorrow."
+        ],
+        [
+          "Ask whether the results are out yet.",
+          "Have the results been published yet?",
+          "Have the results published yet?",
+          "Did the results been published yet?"
+        ],
+        [
+          "The lights haven't been fixed yet. What is still necessary?",
+          "Someone needs to repair the lights.",
+          "Someone must order more tickets.",
+          "Someone needs to repaint the wall."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "All the seats for Saturday's show ___ been sold.",
+      "have",
+      "has",
+      "were",
+      "主语 seats 是复数，现在完成时的被动结构为 have been sold。",
+      "The plural subject seats takes have in the present perfect passive."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "Not Quite the Same Route",
+    "goal": "根据路线说明和实际步行体验，比较两条路的难度与便利性。",
+    "blocks": [
+      [
+        "There are two ways to walk from the station to our training center. The main road is a little shorter than the riverside path, but it has four busy crossings. At lunchtime I often wait several minutes at each one.",
+        "从车站步行到培训中心有两条路线。大路比河边小道短一点，但有四个繁忙的交叉路口。午饭时间，我常常在每个路口都要等好几分钟。"
+      ],
+      [
+        "The path by the river is much quieter. It goes under two bridges, so I never have to cross a road. On dry days I get to class about five minutes earlier this way.",
+        "河边的小道安静得多。它从两座桥下穿过，所以不用横穿马路。天气干燥时，我走这条路上课会早到五分钟左右。"
+      ],
+      [
+        "After heavy rain, however, the last part of the path is sometimes under water. Then I take the main road, even if it means leaving home earlier.",
+        "不过下过大雨以后，小道最后一段有时会被水淹。遇到这种情况，即使需要更早出门，我也会走大路。"
+      ]
+    ],
+    "reading": [
+      [
+        "What slows the writer down on the main road?",
+        "Waiting at busy crossings",
+        "A steep hill",
+        "A long stop for lunch",
+        "第一段说明在繁忙路口往往要等几分钟。"
+      ],
+      [
+        "How does the river path avoid road crossings?",
+        "It passes under bridges.",
+        "It follows a road with traffic lights.",
+        "It ends before the station.",
+        "小道从桥下通过，无须横穿马路。"
+      ],
+      [
+        "When does the writer choose the main road despite the delays?",
+        "When part of the path is flooded",
+        "When a class starts later",
+        "When the river path is dry",
+        "最后一段说积水会让作者改走大路。"
+      ]
+    ],
+    "grammar": [
+      "比较级前的程度修饰语",
+      "用 much、far、a lot 表示差距大，用 a little、a bit、slightly 表示差距小。修饰比较级时通常不用 very。",
+      "very better 常应改为 much better，表示好得多。",
+      [
+        "选择可以直接放在比较级前的程度词。",
+        [
+          "The second bus is ___ faster than the first.（快得多）",
+          "much",
+          "very",
+          "many"
+        ],
+        [
+          "The new handle makes this door ___ easier to open.（容易了一点）",
+          "a bit",
+          "a few",
+          "very"
+        ],
+        [
+          "Our last apartment was ___ more expensive than this one.（贵得多）",
+          "far",
+          "many",
+          "very"
+        ]
+      ],
+      [
+        "根据语境判断差距大小。",
+        [
+          "The old journey took 90 minutes. Now it takes 25. Which description fits best?",
+          "It's much shorter now.",
+          "It's slightly longer now.",
+          "The times are almost identical."
+        ],
+        [
+          "A bag weighs 2.01 kg and another weighs 2 kg. The first bag is ___.",
+          "slightly heavier",
+          "far lighter",
+          "twice as heavy"
+        ],
+        [
+          "What does “a bit cooler” suggest about the change in temperature?",
+          "A small drop",
+          "A sharp rise",
+          "No change at all"
+        ]
+      ],
+      [
+        "注意程度词与比较级的先后顺序。",
+        [
+          "Choose the natural way to say “这道题简单多了”。",
+          "This question is a lot easier.",
+          "This question is easier a lot.",
+          "This question is very easier."
+        ],
+        [
+          "Put “slightly” in the right place.",
+          "The lake is slightly deeper here.",
+          "The lake is deep slightly here.",
+          "The lake slightly is deeper here."
+        ],
+        [
+          "How can you correct “The view is very better upstairs”?",
+          "Change very to much.",
+          "Change better to best and keep very.",
+          "Add more before better."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A review says, “The new room is a little brighter but much smaller.” Which difference is greater according to the reviewer?",
+      "The change in size",
+      "The change in brightness",
+      "The changes are equal",
+      "a little 表示光线差别小，much 强调面积差别大。",
+      "Much signals a larger difference than a little."
+    ]
+  }
+]

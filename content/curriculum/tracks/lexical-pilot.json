@@ -1,0 +1,122 @@
+{
+  "milk":[
+    "a glass of milk","一杯牛奶",
+    [["I drink a glass of milk every morning.","我每天早上喝一杯牛奶。"],["We need milk for the cake.","我们做蛋糕需要牛奶。"]],
+    ["You want a white drink with breakfast. Which would you order?","Milk","Apple juice","Black tea","牛奶是白色的饮品。black tea 指红茶。"]
+  ],
+  "shoe":[
+    "a wet shoe","一只湿鞋",
+    [["My shoe got wet in the rain.","下雨时我的一只鞋湿了。"],["I found one shoe under the bed.","我在床下找到了一只鞋。"]],
+    ["One foot is cold. What could you put on over your sock?","A shoe","A glove","A hat","鞋穿在袜子外面。手套戴在手上，帽子戴在头上。"]
+  ],
+  "phone":[
+    "answer the phone","接电话",
+    [["My phone is at five percent.","我的手机只剩百分之五的电了。"],["Can you answer the phone for me?","你能帮我接一下电话吗？"]],
+    ["Which object can ring when someone calls you?","A phone","A notebook","A wallet","有人来电时，电话会响。"]
+  ],
+  "sleep":[
+    "sleep well","睡得好",
+    [["I sleep well in a quiet room.","房间安静时，我睡得很好。"],["Can you sleep on a train?","你在火车上睡得着吗？"]],
+    ["The music kept me awake all night. What couldn't I do?","Sleep","Hear the music","Stay awake","kept me awake 表明整晚没能睡着。"]
+  ],
+  "drink":[
+    "drink water","喝水",
+    [["Let's stop and drink some water.","我们停下来喝点水吧。"],["Do you drink tea at breakfast?","你早饭时喝茶吗？"]],
+    ["The coffee is hot. What does “Let it cool before you drink it” ask you to do?","Wait before taking a sip","Buy another cup","Put more coffee in the cup","先等咖啡凉一点，再喝一口。"]
+  ],
+  "write":[
+    "write a note","写便条",
+    [["Please write a short note.","请写一张简短的便条。"],["Write the address on the box.","把地址写在箱子上。"]],
+    ["You have a pen and a blank card. How can you leave a message?","Write it on the card","Read it aloud","Put the pen away","leave a message 在这里指用笔把留言写下来。"]
+  ],
+  "carry":[
+    "carry a heavy bag","提一个很重的包",
+    [["Can you help me carry these bags upstairs?","你能帮我把这些包提上楼吗？"],["I carry my guitar on my back when I cycle.","骑车时，我把吉他背在背上。"]],
+    ["Which offer would help someone with a heavy suitcase?","I'll carry it for you.","I'll check the price.","I'll write down the time.","carry 可以表示帮人提行李，其他两项与搬运行李无关。"]
+  ],
+  "return":[
+    "return a library book","归还一本图书馆的书",
+    [["Please return the keys before Friday.","请在周五之前归还钥匙。"],["I have to return this book to the library today.","我今天得把这本书还给图书馆。"]],
+    ["If I ask you to return my umbrella, what do I want?","My umbrella back","A bigger umbrella","The price of the umbrella","return 加物品在这里表示把借来的东西还给原主。"]
+  ],
+  "invite":[
+    "invite someone to dinner","请某人吃晚饭",
+    [["Let's invite our new neighbors to dinner.","我们请新邻居来吃晚饭吧。"],["Who shall we invite to speak at the meeting?","我们请谁在会上发言呢？"]],
+    ["Which sentence invites a friend to a picnic?","Would you like to join us on Saturday?","Did you enjoy the picnic?","Where did you put the basket?","第一句询问对方是否愿意加入，构成邀请。"]
+  ],
+  "ready":[
+    "get ready for a trip","为出行做准备",
+    [["My bags are packed and I'm ready to go.","行李收好了，我可以出发了。"],["Dinner is almost ready. Could you set the table?","晚饭快好了。你能摆一下餐具吗？"]],
+    ["A driver says the bus is ready to leave. What can it do now?","Start the trip","Wait for its engine to be repaired","Begin a week of repairs","ready to leave 表示已经具备出发条件。"]
+  ],
+  "hungry":[
+    "feel hungry","觉得饿",
+    [["After that long swim, I was really hungry.","游了那么久之后，我真的饿了。"],["I missed lunch, so I'm hungry now.","我没吃午饭，所以现在饿了。"]],
+    ["A guest is hungry. Which question directly offers help?","Would you like a sandwich?","Do you need a map?","Is the room too warm?","hungry 指需要吃东西，三明治可以充饥。"]
+  ],
+  "afraid":[
+    "be afraid of spiders","怕蜘蛛",
+    [["I was afraid of deep water as a child.","我小时候害怕深水。"],["She's afraid to open the box because there's a spider inside.","盒子里有只蜘蛛，她不敢打开盒子。"]],
+    ["Someone is afraid of heights. Which activity might worry them most?","Crossing a high footbridge","Reading by a window at ground level","Watching ducks on a pond","be afraid of heights 指恐高，高处的人行桥最符合这一语境。"]
+  ],
+  "arrange":[
+    "arrange a visit","安排一次拜访",
+    [["I'll arrange for a plumber to come on Friday.","我会安排水管工周五上门。"],["Could we arrange a shift swap for next weekend?","我们能不能安排一下，下周末换个班？"]],
+    ["Which task involves arranging a workshop?","Booking a room and agreeing on a date","Attending as a visitor","Writing a review after it ends","arrange 在此指筹办活动，包括订场地、定日期。"]
+  ],
+  "explain":[
+    "explain a rule","解释一条规则",
+    [["Could you explain the last charge on this bill?","你能解释一下账单上的最后一笔费用吗？"],["Let me explain how to win before we start playing.","开始玩之前，我先说说怎样才算赢。"]],
+    ["A visitor is confused by a sign. What would it mean to explain it?","Make its meaning clear","Take it down","Change its colour","explain 指使含义清楚，不涉及拆除或改色。"]
+  ],
+  "reduce":[
+    "reduce kitchen waste","减少厨房垃圾",
+    [["Planning meals helps us reduce the amount of food we throw away.","提前规划三餐有助于我们减少丢弃的食物。"],["We moved the microphone closer to reduce background noise.","我们把麦克风移近了一些，以减少背景噪声。"]],
+    ["A team wants to reduce waiting times. Which change meets its goal?","From ten minutes to six","From six minutes to ten","From ten minutes to ten","reduce 指减少，十分钟缩短至六分钟符合目标。"]
+  ],
+  "reason":[
+    "the reason for a delay","延误的原因",
+    [["Heavy rain was the main reason for the delay.","大雨是延误的主要原因。"],["What's your reason for taking the bus instead of driving?","你选择坐公交而不开车，原因是什么？"]],
+    ["A manager asks for the reason a delivery failed. Which reply answers the question?","The address was wrong.","It was our third delivery.","The box was brown.","只有地址错误能直接解释为何未能送达。"]
+  ],
+  "choice":[
+    "a difficult choice","一个艰难的选择",
+    [["I have a choice between two evening classes.","我有两门夜课可以选。"],["After the last train left, we had no choice but to walk home.","末班车开走后，我们只好走路回家。"]],
+    ["The notice offers a choice of dates. What can you do?","Pick a date from the list","Attend only on a single fixed date","Cancel the entire programme","a choice of dates 表明列出的日期可以挑选。"]
+  ],
+  "improvement":[
+    "a noticeable improvement","明显的进步",
+    [["The new map is a big improvement on the old one.","和旧地图相比，新地图好用了很多。"],["Her singing showed a noticeable improvement after six weeks of practice.","练习六周后，她的歌唱水平明显提高了。"]],
+    ["Which result shows an improvement in accuracy?","Fewer errors in the same test","More errors in the same test","Exactly the same number of errors in the same test","在同一测试中，错误更少才说明准确率提高。"]
+  ],
+  "prefer":[
+    "prefer a window seat","更喜欢靠窗的座位",
+    [["I prefer a window seat because I enjoy the view.","我更喜欢靠窗的座位，因为我喜欢看风景。"],["Do you prefer sending a text to making a call?","比起打电话，你更喜欢发短信吗？"]],
+    ["A customer prefers the smaller table. Which table would they rather have?","The smaller one","The larger one","Either one equally","prefer 表示比较后更中意其中一个。"]
+  ],
+  "avoid":[
+    "avoid the traffic","避开车流",
+    [["We left before dawn to avoid the traffic on the ring road.","为了避开环路上的车流，我们天亮前就出发了。"],["Let's split the list to avoid doing the same work twice.","把清单分一下吧，这样就不用重复劳动了。"]],
+    ["A colleague suggests avoiding lunchtime calls. When would they rather you called?","Outside the lunch break","In the middle of lunch","Just as lunch starts","avoid 表示有意避开，因而要选午休以外的时间。"]
+  ],
+  "offer":[
+    "offer free repairs","提供免费维修",
+    [["Does the shop offer free repairs for the first year?","这家店第一年提供免费维修吗？"],["I could offer to teach my neighbor how to use her sewing machine.","我可以主动提出教邻居使用她的缝纫机。"]],
+    ["Which sentence is an offer of help?","Shall I carry that for you?","Who carried it yesterday?","Could you carry this for me?","第一句主动提出帮忙，最后一句是请别人帮忙。"]
+  ],
+  "reliable":[
+    "a reliable source","可靠的消息来源",
+    [["Since the weekly paper closed, the library has been a reliable source of local news.","自从周报停刊后，图书馆一直是可靠的本地消息来源。"],["We need reliable transport home in case the last bus is cancelled after a late shift.","万一晚班结束后末班车取消了，我们得有个靠得住的办法回家。"]],
+    ["A courier makes every delivery on the date promised. What quality does this demonstrate?","Reliability","Flexibility about prices","An ability to sell more products","始终按承诺的日期送达，体现了可靠性。"]
+  ],
+  "urgent":[
+    "an urgent repair","紧急维修",
+    [["Water was pouring through the ceiling, so the landlord arranged an urgent repair.","水正从天花板涌下来，于是房东安排了紧急维修。"],["The printer needs our approval by noon, which makes this request particularly urgent.","印刷商中午前就得拿到我们的确认，因此这项请求格外紧急。"]],
+    ["Which instruction best conveys that a message is urgent?","Please deal with this immediately.","File it for next year's review.","Read it whenever you have time.","urgent 强调需要立即处理，与 immediately 相符。"]
+  ],
+  "accurate":[
+    "an accurate reading","准确的读数",
+    [["We checked the scale with a standard weight to see whether it gave an accurate reading.","我们用标准砝码检查这台秤，看读数是否准确。"],["Her notes were so accurate that nobody disputed a single detail of the meeting.","她的会议记录十分准确，没人对其中任何一个细节提出异议。"]],
+    ["A clock matches the official time every time it is checked. Which adjective describes its reading?","Accurate","Approximate","Misleading","每次核对都与标准时间一致，说明这只钟显示的时间准确。"]
+  ]
+}

@@ -37,3 +37,9 @@
 - [analytics-ingress.md](analytics-ingress.md)：分析数据入口说明。
 - [b30-b36-evidence-index.md](b30-b36-evidence-index.md)：B30–B36 证据索引。
 - [p1r-m1-017-audit-export.md](p1r-m1-017-audit-export.md)：P1R M1-017 审计导出记录。
+
+## 历史资料索引
+
+仅供追溯。当前开发范围和进度见[项目状态](../STATUS.md)。
+
+- [Test 交互/业务链设计债（2026-09-28 clyunedev 实测）](test-ux-debt-2026-09-28.md)

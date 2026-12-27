@@ -1,0 +1,423 @@
+[
+  {
+    "number": 31,
+    "title": "A Name Missing From the Poster",
+    "goal": "区分活动宣传中各人承认和否认的行为，判断证据能支持哪些结论。",
+    "blocks": [
+      [
+        "On Friday, the jazz club displayed its new concert poster. The guest pianist's name was missing, although her picture was still there. Before ordering a second printing, the manager asked everyone involved to bring the version they had actually worked on.",
+        "星期五，爵士乐俱乐部贴出了新版音乐会海报。客座钢琴家的照片还在，名字却不见了。经理没有马上安排重印，而是先让参与制作的人带来自己实际处理过的版本。"
+      ],
+      [
+        "The designer admitted moving the photograph to make room for the date but denied removing any names. Her file showed a complete list. The printer then opened the copy he had received, which already lacked the final line.",
+        "设计师承认为了给日期腾地方移动过照片，但否认删过任何名字。她的文件上名单完整。随后印刷人员打开了自己收到的副本，上面已经少了最后一行。"
+      ],
+      [
+        "The club secretary finally admitted sending an earlier draft by mistake. She offered to pay for a new print run, but the pianist suggested adding her name on a bright strip of paper instead. The club sold tickets that evening as planned.",
+        "俱乐部秘书最后承认自己误发了早先的草稿。她愿意承担重印费用，钢琴家却提议用一条鲜亮的纸贴上自己的名字。当天晚上，俱乐部照原计划卖票。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was missing from the poster?",
+        "The guest pianist's name",
+        "The concert date",
+        "The pianist's photograph",
+        "首段明确说照片还在，缺少的是钢琴家的名字。"
+      ],
+      [
+        "What change did the designer acknowledge making?",
+        "Moving a photograph",
+        "Cutting the last line",
+        "Replacing the concert date",
+        "第二段里 admitted moving the photograph 说明设计师承认改过照片的位置。"
+      ],
+      [
+        "Who proposed using a strip of paper?",
+        "The pianist",
+        "The club secretary",
+        "The printer",
+        "第三段提出纸条方案的是钢琴家，愿意付钱重印的才是秘书。"
+      ],
+      [
+        "Why would the manager want to see the files used at each stage?",
+        "To locate where the omission first appeared",
+        "To select a different guest performer",
+        "To choose a new photo for the poster",
+        "经理在重印前索取各阶段使用过的版本，可以借此追查遗漏发生在哪一步。"
+      ],
+      [
+        "Which conclusion does the printer's copy support?",
+        "The name was missing before printing began.",
+        "The designer intentionally deleted a name.",
+        "The machine failed to print the bottom line.",
+        "印刷人员收到的文件本身已经缺行，不能把缺行归咎于机器，也不足以证明有人故意删除。"
+      ],
+      [
+        "What did the pianist's proposal make it possible to avoid?",
+        "Printing a whole new set of posters",
+        "Contacting the club secretary",
+        "Displaying any printed information",
+        "用纸条补上名字可以继续用原海报，省去整批重印的麻烦。"
+      ]
+    ],
+    "grammar": [
+      "以 admit 和 deny 加动名词转述承认与否认",
+      "admit doing 表示承认做过，deny doing 表示否认做过。结构中没有另一个动作主语时，做出陈述的人也是所述行为的执行者。",
+      "不要把 deny doing 写成 deny to do，也不要用 deny not doing 来转述“我没做”。这会多出一层否定。",
+      [
+        "直接把动作接在 admit 或 deny 后时，动词通常用 -ing 形式。也可以用完整的 that 从句交代事实。",
+        [
+          "The director admitted ___ the wrong address on the invitation.",
+          "printing",
+          "to print",
+          "print"
+        ],
+        [
+          "The driver denied ___ the parcel outside the gate.",
+          "leaving",
+          "to leave",
+          "left"
+        ],
+        [
+          "Which version correctly reports an admission?",
+          "She admitted using an old list.",
+          "She admitted use an old list.",
+          "She admitted to use an old list."
+        ]
+      ],
+      [
+        "admit 认可事实，deny 否认事实。转述时保留原话中的立场，不能仅凭某个动作被提到就说对方承认了。",
+        [
+          "“I never approved that change,” the editor said. What did she deny?",
+          "Approving the change",
+          "Hearing about the change",
+          "Rejecting a different change"
+        ],
+        [
+          "“It's true that I read the note.” Which report is accurate?",
+          "He admitted reading the note.",
+          "He denied reading the note.",
+          "He refused to read the note."
+        ],
+        [
+          "The coach denied canceling the match. What is the coach's position?",
+          "The coach says, “I didn't cancel it.”",
+          "The coach accepts responsibility for the cancellation.",
+          "The coach promises to cancel it later."
+        ]
+      ],
+      [
+        "一个句子里可能同时出现承认和否认。分别核对两个动名词的内容以及是谁说的话。",
+        [
+          "“Pat admitted borrowing my bike but denied selling it.” What does Pat acknowledge?",
+          "Taking the bike on loan",
+          "Selling the bike",
+          "Owning the bike"
+        ],
+        [
+          "Leila denied writing the complaint but admitted signing it. Which is her account?",
+          "She signed a complaint she did not write.",
+          "She wrote the complaint but left it unsigned.",
+          "She neither wrote nor signed it."
+        ],
+        [
+          "The cashier said, “I counted the coins, but I did not take any.” Which report fits?",
+          "The cashier admitted counting the coins and denied taking any.",
+          "The cashier denied counting the coins but admitted taking some.",
+          "The cashier admitted taking the coins without counting them."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“I didn't move the meeting to Tuesday,” the assistant said. The assistant denied ___ the meeting to Tuesday.",
+      "moving",
+      "to move",
+      "move",
+      "deny 后直接接动作时用动名词。原话中的否认已经由 denied 表达。",
+      "Deny takes an -ing complement here. The verb denied already conveys the negative claim."
+    ]
+  },
+  {
+    "number": 32,
+    "title": "A Reminder That Arrived Too Soon",
+    "goal": "读懂预约通知中的时间差异，区分说明情况与向某人作出保证。",
+    "blocks": [
+      [
+        "A dental clinic sent appointment reminders on Thursday instead of Monday. Half an hour later, the receptionist received six calls from people asking whether they were expected to come in over the weekend. The reminders said “in two days” rather than giving a date.",
+        "一家牙科诊所把原定星期一发送的预约提醒提前到了星期四。半小时后，前台接到六通电话，来电者都问自己是不是要在周末来诊所。提醒中只写着“两天后”，没有给出日期。"
+      ],
+      [
+        "The office manager explained to the callers that the messages had gone out ahead of schedule. She assured them that every appointment was still on Wednesday. Then she asked a colleague to send a correction with the date and time printed at the top.",
+        "办公室主管向来电者解释，提醒发早了。她向大家保证，所有预约仍然都在星期三。随后，她请同事发出更正通知，把日期和时间放在最上面。"
+      ],
+      [
+        "The following month, a snowstorm delayed several reminders. This time the clinic received no calls about dates. A patient did call to say that a bus route listed at the bottom was no longer running.",
+        "下个月，一场暴风雪让好几份提醒晚发了。这回诊所没有接到询问日期的电话。倒是有一位就诊者打来电话，提醒他们通知末尾列出的一条公交线路已停运。"
+      ]
+    ],
+    "reading": [
+      [
+        "When were the first reminders actually sent?",
+        "Thursday",
+        "Monday",
+        "Wednesday",
+        "首段的 on Thursday instead of Monday 指出实际发送日和原计划发送日。"
+      ],
+      [
+        "What did the manager confirm about the appointments?",
+        "They were still on Wednesday.",
+        "They were moved to Saturday.",
+        "They would have to be booked again.",
+        "主管明确保证，原定的星期三预约不变。"
+      ],
+      [
+        "What did the later caller point out?",
+        "An outdated bus route",
+        "An incorrect appointment date",
+        "A missing phone number",
+        "最后一段只提到一条已经停运的线路。"
+      ],
+      [
+        "Why was a weekend visit a reasonable concern?",
+        "Two days after the actual message date fell on Saturday.",
+        "The callers had requested weekend appointments.",
+        "The office had announced a change in opening hours.",
+        "从周四这一天往后数两天就是周六。只有相对时间的提醒让人误以为周末要去。"
+      ],
+      [
+        "Which part of the correction would remain useful even if a message arrived late?",
+        "The calendar date and clock time",
+        "The time it took to produce the message",
+        "The job title of the sender",
+        "明确的日期和时间可以独立于消息的送达日来理解。"
+      ],
+      [
+        "What is the most balanced conclusion about the revised reminder?",
+        "The timing seems clearer, but other details still need checking.",
+        "No one read the notice beyond the appointment date.",
+        "The snowstorm forced the clinic to cancel all appointments.",
+        "没有日期咨询，却有人指出路线过期，说明日期更清楚了，其他信息仍要维护。"
+      ]
+    ],
+    "grammar": [
+      "用 assure 和 explain 转述时安排听话人的位置",
+      "用 assure someone that 向某人保证某事。用 explain to someone that 向某人解释情况。explain 后如果先说内容，也可以再加 to 引出听话人。",
+      "不要把 I assured them 和 I explained to them 的形式混用。explain them 在 them 指听话人时不合适。",
+      [
+        "assure 直接接听话人，不在听话人前加 to。后面的 that 从句给出保证的内容。",
+        [
+          "The owner assured ___ that the apartment was available.",
+          "us",
+          "to us",
+          "our"
+        ],
+        [
+          "Which sentence promises the guests that their rooms are ready?",
+          "I assure the guests that their rooms are ready.",
+          "I assure to the guests that their rooms are ready.",
+          "I assure that the guests their rooms are ready."
+        ],
+        [
+          "“The fee will not change,” I told Lou. Complete the assurance. I ___ Lou that the fee would stay the same.",
+          "assured",
+          "explained",
+          "suggested"
+        ]
+      ],
+      [
+        "explain 后接收听者时要用 to。先给出说明内容时，把 to someone 放在内容后面。",
+        [
+          "The clerk explained ___ the visitors that the desk had moved.",
+          "to",
+          "at",
+          "about"
+        ],
+        [
+          "Which sentence says that Priya received an explanation?",
+          "The mechanic explained the noise to Priya.",
+          "Priya explained the noise to the mechanic.",
+          "The mechanic listened to Priya's explanation."
+        ],
+        [
+          "Select the standard wording of the guide's explanation.",
+          "The guide explained to me that the building was closed.",
+          "The guide explained me that the building was closed.",
+          "The guide explained for me the building was closed."
+        ]
+      ],
+      [
+        "先看动词后的对象，再区分话语功能。保证旨在让人放心，解释则交代原因或情况。",
+        [
+          "“Don't worry, your seat is safe.” Which report keeps that reassuring purpose?",
+          "She assured me that I still had a seat.",
+          "She asked me if I wanted a seat.",
+          "She explained how the seats were built."
+        ],
+        [
+          "Which sentence gives the reason for a delay to the people waiting?",
+          "He explained to them that a train had broken down.",
+          "He assured them that they could stay.",
+          "He asked them to explain the delay."
+        ],
+        [
+          "“The teacher assured Pat that the file was safe.” Who received the assurance?",
+          "Pat",
+          "The teacher",
+          "The person who created the file"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A workshop is scheduled to finish at 3 p.m. At noon the organizer says it is running ahead of schedule. What does this phrase suggest about progress?",
+      "More has been done than planned by this time.",
+      "Work is falling behind the plan.",
+      "The plan has been canceled entirely.",
+      "ahead of schedule 表示进展快于计划，同一时点完成的工作比预期多。",
+      "Ahead of schedule means that progress is faster than planned."
+    ]
+  },
+  {
+    "number": 33,
+    "title": "Passing On a Message From the Pier",
+    "goal": "追踪转述者所在的时间和地点，确定留言中的人称和相对时间究竟指什么。",
+    "blocks": [
+      [
+        "At noon on Monday I met Mina on the west pier. She handed me two tickets and said, “I'm bringing my parents here tomorrow. Will you give these to your brother?” My brother Dan was organizing a boat tour for local families.",
+        "周一中午，我在西码头见到了米娜。她递给我两张票，说：“我明天要带父母来这里。你能把这两张票交给你哥哥吗？”我哥哥丹正在为当地家庭组织一次游船活动。"
+      ],
+      [
+        "By the time I got home, Dan had left for work. I recorded a message for him, starting with Mina's exact words. When I played it back, I realized it sounded as though our parents were the ones planning a visit.",
+        "等我回到家，丹已经去上班了。我给他录了一条语音留言，开头原样重复了米娜的话。我回放时才意识到，听上去像是我们自己的父母打算来参观。"
+      ],
+      [
+        "I recorded it again, this time naming Mina, her parents, the pier, and the day of the visit. Dan listened on Tuesday morning. He met the right family at the right pier and had both tickets ready for them.",
+        "我重新录了一遍，明确说了米娜的名字、她的父母、码头和来访日期。丹周二早上听了留言。他在正确的码头接到了那家人，并为他们准备好了两张票。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where did the first conversation take place?",
+        "On the west pier",
+        "At Dan's place of work",
+        "At the writer's home",
+        "第一段开头说明地点是西码头。"
+      ],
+      [
+        "What did the writer do before deciding to record the message again?",
+        "Listened to the first recording",
+        "Called Mina's parents",
+        "Showed Dan the tickets",
+        "第二段中，作者回放留言时注意到了问题。"
+      ],
+      [
+        "When did Dan hear the second message?",
+        "Tuesday morning",
+        "Monday at noon",
+        "Monday evening",
+        "第三段直接说明丹在周二早上听了留言。"
+      ],
+      [
+        "Whose parents were expected to take part in the outing?",
+        "Mina's parents",
+        "Dan's parents",
+        "Both sets of parents",
+        "原话由米娜说出，因此 my parents 是米娜的父母。"
+      ],
+      [
+        "What made repeating the exact words risky in the recording?",
+        "The new speaker could make the listener identify the wrong family.",
+        "Dan knew nothing about the planned boat tour.",
+        "The writer had forgotten the original words.",
+        "语音中换了说话人，原话里的第一人称容易被听成作者本人。"
+      ],
+      [
+        "Why was naming the day preferable to repeating “tomorrow”?",
+        "Dan heard the message on the day of the visit.",
+        "The trip had been moved to another week.",
+        "Mina had not chosen a day yet.",
+        "丹直到来访当天才听到留言，若从收听时刻理解 tomorrow，就会多算一天。"
+      ]
+    ],
+    "grammar": [
+      "转述中的人称、地点和时间参照",
+      "转述时先确定原话是谁对谁、在何时何地说的，再根据新的说话位置选择代词和时间地点词。说话时刻或地点不变时，不必机械改词。",
+      "昨天听到的 tomorrow 指今天。若转述时照搬 tomorrow，就可能把原意往后移一天。",
+      [
+        "转述中的代词必须继续指向原话里的同一批人。要区分说话人、听话人和被谈及的人。",
+        [
+          "Mia said to me, “Your bag is in my car.” I told a friend that ___ bag was in Mia's car.",
+          "my",
+          "Mia's",
+          "the friend's"
+        ],
+        [
+          "“We need your address,” two hosts told Ben. How should Ben report this to his sister?",
+          "They need my address.",
+          "They need your address.",
+          "We need their address."
+        ],
+        [
+          "Lily told her father, “My keys are in your coat.” Which report keeps the owners clear?",
+          "Lily's keys were in her father's coat.",
+          "Her father's keys were in Lily's coat.",
+          "Lily had both the keys and the coat."
+        ]
+      ],
+      [
+        "从新的地点转述原话时，地点必须跟原话一致。若 here 所指不再清楚，就直接说出地点。",
+        [
+          "In the lobby, Ben said, “Leave the flowers here.” Later, in the kitchen, which instruction preserves his meaning?",
+          "Leave them in the lobby.",
+          "Leave them here in the kitchen.",
+          "Take them to Ben's house."
+        ],
+        [
+          "A guide in Denver said, “It often snows here.” I am now in Miami. Which report avoids confusion?",
+          "The guide said it often snowed in Denver.",
+          "The guide said it often snowed here in Miami.",
+          "The guide said it was snowing in both cities."
+        ],
+        [
+          "At a theater, Jo said, “The tickets are here.” We are still at the same theater. Which report points to this location?",
+          "Jo says the tickets are here.",
+          "Jo says the tickets are at home.",
+          "Jo says the tickets are on the train."
+        ]
+      ],
+      [
+        "把 today、tomorrow、yesterday 先还原为具体日期，然后按转述时刻重新表达。",
+        [
+          "On Friday Tom said, “I'll arrive tomorrow.” On Saturday I tell my neighbor that Tom expects to arrive ___.",
+          "today",
+          "tomorrow",
+          "yesterday"
+        ],
+        [
+          "It is Monday. On Saturday Jia said, “I sent the form yesterday.” When did she send it?",
+          "Friday",
+          "Saturday",
+          "Sunday"
+        ],
+        [
+          "On April 8 the manager said, “The rooms will be ready in two days.” Which date should a later notice give?",
+          "April 10",
+          "April 9",
+          "April 12"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "At a cafe on June 2, Noor told Eli, “Meet my brother here tomorrow.” On June 3 Eli tells a coworker at the office about the plan. Which account is accurate?",
+      "I'm meeting Noor's brother at the cafe today.",
+      "I'm meeting my brother at the office today.",
+      "I'm meeting Noor's brother at the cafe tomorrow.",
+      "原话中的 my 指努尔，here 指咖啡馆，tomorrow 指六月三日，即转述当天。",
+      "Noor's brother and the cafe remain the same. June 3 is now today."
+    ]
+  }
+]
+

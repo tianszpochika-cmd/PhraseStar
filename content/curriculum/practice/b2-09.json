@@ -1,0 +1,423 @@
+[
+  {
+    "number": 25,
+    "title": "The Half Hour Before Opening",
+    "goal": "辨认礼貌表达中真正需要采取行动的人，区分个人偏好和双方最终达成的安排。",
+    "blocks": [
+      [
+        "A neighborhood bakery shares its courtyard with a small recording studio. Until recently, delivery drivers arrived between six and seven each morning. When the studio began recording a daily news program at six thirty, the sound of metal carts became a regular part of the broadcast.",
+        "一家社区面包店和一间小录音棚共用一个院子。直到不久前，送货司机每天早晨都在六点到七点之间到达。自从录音棚开始在六点半录制每日新闻，金属推车的声音就经常出现在节目里。"
+      ],
+      [
+        "The producer told the baker, “I'd rather your drivers came after seven.” The baker replied, “I'd rather we found a solution that didn't leave my staff waiting for flour.” Most of the bread had to be in the oven by seven.",
+        "制片人对面包师说：“我希望你们的司机七点以后再来。”面包师回答：“我更希望我们能找到一种办法，不用让店员等面粉。”大部分面包七点前就得送进烤箱。"
+      ],
+      [
+        "A driver suggested leaving the carts at the street entrance and carrying the last few bags by hand. The bakery agreed to accept its largest delivery the night before. During the next broadcast, the only sound from the courtyard was a bird singing.",
+        "一位司机提议把推车停在临街入口，最后几袋货用手提进去。面包店同意把最大的一批货改在前一晚接收。下回录制节目时，院子里传来的只有鸟鸣声。"
+      ]
+    ],
+    "reading": [
+      [
+        "When did the studio start recording the daily news?",
+        "At six thirty",
+        "At six",
+        "At seven",
+        "第一段说每日新闻节目的录制从六点半开始。"
+      ],
+      [
+        "What did the producer initially want the drivers to do?",
+        "Arrive after seven",
+        "Deliver flour to a different address",
+        "Wait in the courtyard until the broadcast ended",
+        "制片人用 would rather 表达希望司机七点后再来的意愿。"
+      ],
+      [
+        "Which delivery did the bakery agree to receive the previous evening?",
+        "The largest one",
+        "Every delivery that used a cart",
+        "Only the final two bags",
+        "最后一段说明面包店把最大的一批货提前到前一晚接收。"
+      ],
+      [
+        "Why had a familiar delivery routine become a problem?",
+        "A new activity now took place during the usual delivery period.",
+        "The bakery had recently replaced quiet carts with metal ones.",
+        "Drivers had started making their rounds much later.",
+        "原来的送货时段没有改变，六点半开始的新闻录制却与之重叠。"
+      ],
+      [
+        "What was the baker signaling by mentioning the staff's wait for flour?",
+        "A later delivery could prevent the bakery from meeting a deadline.",
+        "The bakery wanted the recording to last longer.",
+        "The bakery no longer needed early morning deliveries.",
+        "大部分面包七点就要进炉。面粉更晚才送来会影响生产进度。"
+      ],
+      [
+        "Why would moving the largest shipment to the evening help the driver's proposal work?",
+        "It reduced the amount that had to be carried by hand in the morning.",
+        "It meant the studio would have to record in the evening.",
+        "It removed the need for any driver to use the street entrance.",
+        "大宗货物提前收好，早晨剩余的货物较少，更适合手提通过院子。"
+      ]
+    ],
+    "grammar": [
+      "用 would rather 加新主语和过去式表达当下或未来的偏好",
+      "说话人希望另一个人采取某项行动时，可以用 would rather 加一个带主语的从句，用过去式表达现在或将来的偏好。过去式在这里表示语气上的距离。",
+      "I'd rather walk 说的是我本人想走路。I'd rather you walked 表示我希望你走路。不要只凭 walked 就认定动作已经发生。",
+      [
+        "从句中的主语决定谁来执行动作。比较说话者本人更愿意做什么和希望他人做什么。",
+        [
+          "“I'd rather Leo picked up the keys.” Who does the speaker want to collect them?",
+          "Leo",
+          "The speaker",
+          "The person who owns the keys"
+        ],
+        [
+          "Which request makes the listener responsible for sending the message?",
+          "I'd rather you sent it.",
+          "I'd rather send it myself.",
+          "I'd rather they sent it."
+        ],
+        [
+          "“Sam would rather Jo drove.” Which statement keeps the roles unchanged?",
+          "Sam wants Jo to drive.",
+          "Jo wants Sam to drive.",
+          "Sam prefers to drive alone."
+        ]
+      ],
+      [
+        "过去式可以指将来希望发生的动作。根据 tomorrow 或 next week 判断时间，不要把意愿当成已发生的事实。",
+        [
+          "“I'd rather you called tomorrow.” What does the speaker express?",
+          "A preference about a future call",
+          "A complaint about yesterday's call",
+          "A report that a call has already been made"
+        ],
+        [
+          "Use the past-form pattern for a future preference. “We'd rather the meeting ___ at nine next Friday.”",
+          "started",
+          "had started",
+          "to start"
+        ],
+        [
+          "Which detail is still uncertain after “I'd rather my neighbors parked their cars on the next street tonight”?",
+          "Whether the neighbors will do so",
+          "Where the speaker wants the cars parked",
+          "Whose cars are being discussed"
+        ]
+      ],
+      [
+        "要委婉表示不希望他人做某事，可在从句中用 didn't 加原形。区分拒绝自己做和请对方不要做。",
+        [
+          "“May I share this photo?” “I'd rather you ___.”",
+          "didn't",
+          "hadn't",
+          "weren't"
+        ],
+        [
+          "Which response asks Kai not to open the window?",
+          "Kai, I'd rather you didn't open it.",
+          "Kai, I'd rather not open it myself.",
+          "Kai, I'd rather you opened it now."
+        ],
+        [
+          "“I'd rather the guests didn't bring gifts.” What does the host prefer?",
+          "Guests should come without presents.",
+          "The host should buy gifts for everyone.",
+          "Guests should bring their gifts later."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "An author writes to an editor, “I'd rather you checked the figures before I send the article to the printer.” Who is expected to do what first?",
+      "The editor should check the figures.",
+      "The author should send the article.",
+      "The printer should check the figures.",
+      "you 指收信的编辑，before 表明数字核对在送印前进行。",
+      "The editor is the intended checker. The author wants that check to happen before printing."
+    ]
+  },
+  {
+    "number": 26,
+    "title": "A Meeting About Meetings",
+    "goal": "从议程、用词和试行安排判断一场迟迟没有发生的改变，区分表示“该做了”的过去式与过去的事实。",
+    "blocks": [
+      [
+        "Every second Thursday, our design team held a ninety-minute meeting to read through a spreadsheet of completed tasks. Most entries were already familiar because we updated the same document each afternoon. Still, everyone attended, including two colleagues who had to leave a client site early.",
+        "每隔一周的星期四，我们设计组都要开九十分钟的会，逐条读完电子表格中的已完成任务。由于每天下午都要更新这份表格，大部分条目大家早已熟悉。尽管如此，所有人都要出席，包括两位不得不提前离开客户现场的同事。"
+      ],
+      [
+        "Last week, a new employee pointed out that only the final ten minutes had been spent on a decision. “It's time we changed the agenda,” she said. No one suggested dropping the meeting altogether. The disagreement was over what should count as a reason to meet.",
+        "上周，一位新员工指出，整场会议只有最后十分钟用来作决定。“我们该改改议程了。”她说。没有人提议彻底取消会议。大家的分歧在于，什么样的事情才值得开会讨论。"
+      ],
+      [
+        "For the next three meetings, anyone requesting a discussion must state which decision the group needs to make. Progress updates will stay in the spreadsheet. After the trial, the team will compare the number of decisions made with the time people spent away from clients.",
+        "接下来三次开会时，任何要求讨论的人都必须说清楚需要团队作什么决定。进度更新仍然留在电子表格里。试行结束后，团队会对照作出的决定数量和大家离开客户现场的时长。"
+      ]
+    ],
+    "reading": [
+      [
+        "How often did the team update the spreadsheet?",
+        "Every afternoon",
+        "Every other Thursday",
+        "Only at the end of each project",
+        "第一段说表格每天下午更新一次，隔周周四是开会时间。"
+      ],
+      [
+        "How much of the last meeting went toward a decision?",
+        "Ten minutes",
+        "Half an hour",
+        "The full ninety minutes",
+        "第二段把最后十分钟与其余时间作了区分。"
+      ],
+      [
+        "What must a person requesting discussion now identify?",
+        "A decision for the group to make",
+        "A spreadsheet entry to read aloud",
+        "The client who requested an update",
+        "第三段明确要求说明团队需要作哪项决定。"
+      ],
+      [
+        "Why might the original meeting have been especially costly for the two colleagues mentioned?",
+        "It took them away from clients to hear information they mostly knew.",
+        "It required them to prepare two separate spreadsheets.",
+        "It forced them to travel to a new client each Thursday.",
+        "两人要提前离开客户现场，而会议主要重复已经熟悉的内容。"
+      ],
+      [
+        "What did the new employee imply by saying “It's time we changed the agenda”?",
+        "The current format needed attention now.",
+        "The agenda had already been replaced.",
+        "A decision had been made to cancel every meeting.",
+        "过去式 changed 表达当前应该采取行动，并不表示已经改过议程。"
+      ],
+      [
+        "Which result would most clearly support keeping the trial arrangement?",
+        "The group makes as many decisions in less time away from clients.",
+        "People read more entries aloud but leave clients earlier.",
+        "The spreadsheet grows longer and fewer decisions are made.",
+        "团队比较决定数量和占用的时间，在决定数量不减时降低时间成本是直接的改进证据。"
+      ]
+    ],
+    "grammar": [
+      "用 It's time 加主语和过去式表达现在该做的事",
+      "It's time we left 表示我们现在该走了。这个从句中的过去式用于表达当下应该采取的行动。It's high time 可加强拖延已久的语气。",
+      "不要从 It's time we left 推断我们已离开。比较 We left at six，这里才是陈述过去确实发生的动作。",
+      [
+        "先分清从句表示的时间。说话人是在提出当前的需要，还是回顾已经发生的事情？",
+        [
+          "“The taxi is outside. It's time we left.” What does the speaker want?",
+          "To leave now",
+          "To report an earlier departure",
+          "To postpone the trip"
+        ],
+        [
+          "Which sentence reports a completed event?",
+          "We replaced the sign yesterday.",
+          "It's time we replaced the sign.",
+          "It's time to replace the sign."
+        ],
+        [
+          "“The room is getting dark. It's time we turned on a light.” What remains uncertain?",
+          "Whether anyone has acted on the suggestion",
+          "Whether the speaker wants more light",
+          "Whether the room is getting dark"
+        ]
+      ],
+      [
+        "用指定的过去式结构时，主语后直接接过去式。注意 choose、take、speak 等动词有不规则过去式。",
+        [
+          "Choose the past-form construction. “It's time the committee ___ a date.”",
+          "chose",
+          "choosing",
+          "to choose"
+        ],
+        [
+          "Complete the same pattern as “It's time we left.” “It's time you ___ a break.”",
+          "took",
+          "taking",
+          "to take"
+        ],
+        [
+          "Which sentence uses a subject followed by a past form to recommend action now?",
+          "It's time we spoke to the owner.",
+          "It's time to speak to the owner.",
+          "We spoke to the owner on Monday."
+        ]
+      ],
+      [
+        "It's high time 常带有早该如此的意思。It's time for 加人再接不定式也可指出执行者，表达方式不同。",
+        [
+          "“It's high time they fixed the leak.” What attitude is most likely?",
+          "The repair is overdue.",
+          "The repair was finished too early.",
+          "There is no need to act yet."
+        ],
+        [
+          "“It's time for the guests to leave.” Which alternative keeps the same intended action?",
+          "It's time the guests left.",
+          "It's time the host left.",
+          "The guests left on time."
+        ],
+        [
+          "Which report turns a call for action into an unsupported claim of completion?",
+          "“It's time we paid” means the bill has been paid.",
+          "“It's time we paid” means we should pay now.",
+          "“It's time we paid” can be a reminder to pay."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "A shop still uses a paper calendar. The owner says, “It's high time we switched to a shared calendar.” What is the owner communicating?",
+      "A change is overdue.",
+      "The change has already taken place.",
+      "The idea should be reconsidered next year.",
+      "It's high time 强调现在早该行动。switched 的形式不证明店里已经换了日历。",
+      "High time indicates that the change should already be happening. Switched does not report a completed event."
+    ]
+  },
+  {
+    "number": 27,
+    "title": "A Letter Without a Logo",
+    "goal": "从信件设计和投递记录推断寄信人的意图，辨别为了避免某种结果而有意采取的做法。",
+    "blocks": [
+      [
+        "A theater asked former subscribers why they had not renewed their tickets. On the advice of a volunteer, it mailed the questionnaire in a plain envelope so as not to give the impression that another advertising offer was inside. The theater's name appeared on the letter itself.",
+        "一家剧院向以前的套票订户询问他们为何不再续订。听取一位志愿者的建议后，剧院用素色信封寄出问卷，免得人们以为里面又是一份促销广告。信纸上则印着剧院的名称。"
+      ],
+      [
+        "In order not to influence the answers, the team left a proposed discount out of the first question. Instead, subscribers were invited to describe the main reason for their decision in their own words. The final section asked what might encourage them to return.",
+        "为了不影响回答，团队没有在第一道题中提到拟议的折扣。剧院请订户用自己的话说出不再续订的主要原因，最后一部分才问怎样才能促使他们回来。"
+      ],
+      [
+        "Nearly half of the replies mentioned the difficulty of getting home after an evening show. The theater began negotiating with a bus company. It also kept a record of returned envelopes, since the people who had moved away might have quite different reasons for not renewing.",
+        "将近一半的回信都提到晚场演出结束后回家不方便。剧院开始和一家公交公司协商，同时也记录退回的信件，因为已搬走的人不再续订的原因可能很不一样。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where did the theater print its name?",
+        "On the letter inside",
+        "On the front of the envelope",
+        "On a separate advertising card",
+        "第一段最后一句说明剧院名称印在信纸上。"
+      ],
+      [
+        "What did the first question leave out?",
+        "A possible price reduction",
+        "A request for a reason",
+        "An invitation to answer in the subscriber's own words",
+        "第二段解释团队刻意没有在第一题提起折扣。"
+      ],
+      [
+        "What problem appeared in nearly half the replies?",
+        "Travel home after late performances",
+        "Finding seats together",
+        "Remembering the renewal deadline",
+        "回信常提到晚间散场后的返程问题。"
+      ],
+      [
+        "What risk was the plain envelope designed to reduce?",
+        "Recipients might dismiss the letter as another promotion.",
+        "The theater might receive more replies than it could read.",
+        "The letter might be delivered to two addresses.",
+        "素色信封减少广告印象，目的是让收件人别一看像促销就忽略来信。"
+      ],
+      [
+        "How might mentioning a discount at the beginning have affected the survey?",
+        "It could have directed attention toward price before other concerns were raised.",
+        "It could have prevented customers from reading the theater's name.",
+        "It would have guaranteed that every subscriber returned.",
+        "折扣会让人先想到价格。开放式首题让其他原因也有机会自然出现。"
+      ],
+      [
+        "Why is the record of undelivered questionnaires useful when interpreting the replies?",
+        "It signals that the people reached may differ from those who moved.",
+        "It identifies every subscriber who would take the bus.",
+        "It proves that all former subscribers still live nearby.",
+        "退回的信件提示一部分人可能根本没收到问卷，不能直接把回信情况推广给这部分人。"
+      ]
+    ],
+    "grammar": [
+      "用 in order not to 和 so as not to 表示避免某种结果",
+      "为了避免某个结果，可以用 in order not to 或 so as not to 加动词原形。主句说明实际采取的行动，目的短语说明希望避免的结果。",
+      "I left early so as not to miss the train 表示确实早走了。不要把 not 挪到主句动词前，否则会改变实际采取的行动。",
+      [
+        "先确定完成了哪项动作，再选出说明其否定目的的短语。说话人希望某个结果不要发生。",
+        [
+          "She wanted the recording to run without any noise from calls. She turned off her phone ___ interrupt the recording.",
+          "so as not to",
+          "in order to",
+          "because she did"
+        ],
+        [
+          "Which wording explains why the writer used a pencil to avoid leaving permanent marks?",
+          "I used a pencil in order not to leave permanent marks.",
+          "I did not use a pencil because I wanted permanent marks.",
+          "I used a pencil in order to leave permanent marks."
+        ],
+        [
+          "“He whispered so as not to wake the baby.” What was his aim?",
+          "To avoid waking the baby",
+          "To make the baby listen",
+          "To stop himself from falling asleep"
+        ]
+      ],
+      [
+        "在这两种固定表达中，not 放在 to 之前，to 后接动词原形。不要把 to 当作介词接动名词。",
+        [
+          "They walked around the garden in order not to ___ the new grass.",
+          "damage",
+          "damaging",
+          "damaged"
+        ],
+        [
+          "The guide kept her distance so as not ___ the birds.",
+          "to disturb",
+          "disturbing",
+          "to disturbing"
+        ],
+        [
+          "Choose the standard negative purpose phrase in “He took notes ___ any details.”",
+          "in order not to forget",
+          "in order not forgetting",
+          "so as not forgetting"
+        ]
+      ],
+      [
+        "表示避免的目的没有说明结果是否实现。根据主句判断行动，根据后文证据判断实际结果。",
+        [
+          "“We arrived early so as not to miss the opening.” What is certain?",
+          "We arrived early.",
+          "The opening began late.",
+          "We saw the entire opening."
+        ],
+        [
+          "“Lena put the vase in a box in order not to damage it, but it cracked on the journey.” What happened?",
+          "The precaution failed.",
+          "The vase was never packed.",
+          "The box prevented any damage."
+        ],
+        [
+          "Which sentence says that a message was sent to prevent confusion?",
+          "I sent a reminder so as not to confuse anyone about the date.",
+          "I didn't send the reminder because the date was confusing.",
+          "I sent a reminder after everyone had confused the dates."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A customer returned a jacket because a seam had split. The store offered to replace it rather than repair it. What is the store offering?",
+      "A different jacket in place of the damaged one",
+      "A new seam on the original jacket",
+      "A refund with no replacement",
+      "replace 强调换另一件，repair 则指修好原来那件。",
+      "To replace the jacket is to provide another one. Repairing it would mean fixing the same jacket."
+    ]
+  }
+]
+

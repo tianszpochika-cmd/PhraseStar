@@ -1,5 +1,6 @@
 package com.englishflow.assessment.adapter.content;
 
+import com.englishflow.assessment.port.PlacementReviewPort.ItemReview;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -110,6 +111,7 @@ public final class HttpProtectedContentSnapshotTransport {
     private final String origin;
     private final Supplier<String> serviceToken;
     private final Duration timeout;
+    private final boolean localCurriculum;
 
     public HttpProtectedContentSnapshotTransport(ObjectMapper mapper, String contentBaseUrl, String serviceToken,
                                                  Duration timeout) {
@@ -122,6 +124,12 @@ public final class HttpProtectedContentSnapshotTransport {
         this(mapper, contentBaseUrl, serviceToken, timeout, defaultClient());
     }
 
+    public HttpProtectedContentSnapshotTransport(ObjectMapper mapper, String contentBaseUrl,
+                                                 Supplier<String> serviceToken, Duration timeout,
+                                                 boolean localCurriculum) {
+        this(mapper, contentBaseUrl, serviceToken, timeout, defaultClient(), localCurriculum);
+    }
+
     /**
      * Injected client for the in-process test double. Production uses a client with a 2s connect
      * timeout and redirects disabled. The per-request timeout is at most 5s.
@@ -129,10 +137,17 @@ public final class HttpProtectedContentSnapshotTransport {
     public HttpProtectedContentSnapshotTransport(ObjectMapper mapper, String contentBaseUrl,
                                                  Supplier<String> serviceToken, Duration timeout,
                                                  HttpClient http) {
+        this(mapper, contentBaseUrl, serviceToken, timeout, http, false);
+    }
+
+    private HttpProtectedContentSnapshotTransport(ObjectMapper mapper, String contentBaseUrl,
+                                                  Supplier<String> serviceToken, Duration timeout,
+                                                  HttpClient http, boolean localCurriculum) {
         if (mapper == null || http == null) {
             throw new IllegalArgumentException("protected content transport is incomplete");
         }
         this.mapper = mapper;
+        this.localCurriculum = localCurriculum;
         this.http = http;
         this.origin = trustedOrigin(contentBaseUrl);
         this.serviceToken = serviceToken == null ? () -> "" : serviceToken;
@@ -146,6 +161,10 @@ public final class HttpProtectedContentSnapshotTransport {
         if (contentVersionId < 1 || expectedContentCode == null
                 || !CONTENT_CODE.matcher(expectedContentCode).matches()) {
             throw invalidRequest();
+        }
+        boolean trial = expectedContentCode.startsWith("lab.practice.");
+        if (trial && (!localCurriculum || !expectedContentCode.matches("lab[.]practice[.][a-z0-9._-]{1,100}"))) {
+            throw denied();
         }
         String token = workloadToken();
         HttpResponse<byte[]> response = exchange(request(endpoint(contentVersionId, false), token, null));
@@ -168,7 +187,7 @@ public final class HttpProtectedContentSnapshotTransport {
         rangedLong(data.get("snapshotVersion"), 1, Long.MAX_VALUE);
         text(data.get("answerRuleSetVersion"), RULE_VERSION);
         timestamp(data.get("generatedAt"));
-        List<Item> items = items(asList(data.get("items")));
+        List<Item> items = items(asList(data.get("items")), trial);
         return new Snapshot(new Pin(version, contentCode, contentEpoch, snapshotId, snapshotHash, publishedAt), items);
     }
 
@@ -200,6 +219,45 @@ public final class HttpProtectedContentSnapshotTransport {
             default -> throw invalidPayload();
         };
         return new Decision(item.itemId(), snapshot.pin().snapshotId(), item.ruleDigest(), outcome);
+    }
+
+    /** Only called after the assessment owner has verified the final report and every recorded selection. */
+    public Map<Long, ItemReview> completedReview(long version, String code, String snapshotId, String hash,
+                                                Map<Long, String> digests) {
+        if (!localCurriculum || !code.matches("lab[.]practice[.][a-z0-9._-]{1,100}")) throw denied();
+        if (version < 1 || !SNAPSHOT_ID.matcher(snapshotId).matches() || !SHA256.matcher(hash).matches()
+                || digests.isEmpty() || digests.size() > 100) throw invalidRequest();
+        List<Map<String, Object>> requested = new ArrayList<>();
+        for (var entry : digests.entrySet()) {
+            long id = entry.getKey();
+            if (id < 1 || id > MAX_ITEM_ID || !SHA256.matcher(entry.getValue()).matches()) throw invalidRequest();
+            requested.add(Map.of("itemId", id, "ruleDigest", entry.getValue()));
+        }
+        String json = mapper.writeValueAsString(Map.of("contentCode", code, "snapshotId", snapshotId,
+                "snapshotHash", hash, "items", requested));
+        URI review = URI.create(endpoint(version, false).toString() + "/review");
+        Map<String, Object> response = jsonObject(exchange(request(review, workloadToken(), json)));
+        exactKeys(response, Set.of("contentVersionId", "snapshotId", "snapshotHash", "items"));
+        if (rangedLong(response.get("contentVersionId"), 1, Long.MAX_VALUE) != version
+                || !snapshotId.equals(response.get("snapshotId")) || !hash.equals(response.get("snapshotHash"))) {
+            throw conflict();
+        }
+        List<Object> items = asList(response.get("items"));
+        if (items.size() != digests.size()) throw conflict();
+        Map<Long, ItemReview> result = new LinkedHashMap<>();
+        for (Object raw : items) {
+            var supplied = asMap(raw);
+            exactKeys(supplied, Set.of("itemId", "ruleDigest", "answerOptionId", "explanation"));
+            long id = rangedLong(supplied.get("itemId"), 1, MAX_ITEM_ID);
+            if (!digests.containsKey(id) || result.containsKey(id) || !digests.get(id).equals(supplied.get("ruleDigest"))) {
+                throw conflict();
+            }
+            var note = asMap(supplied.get("explanation"));
+            exactKeys(note, Set.of("zh-CN", "en-US"));
+            result.put(id, new ItemReview(text(supplied.get("answerOptionId"), OPTION_ID),
+                    Map.of("zh-CN", visible(note.get("zh-CN"), 1000), "en-US", visible(note.get("en-US"), 1000))));
+        }
+        return Map.copyOf(result);
     }
 
     private HttpResponse<byte[]> exchange(HttpRequest request) {
@@ -423,7 +481,7 @@ public final class HttpProtectedContentSnapshotTransport {
         }
     }
 
-    private static List<Item> items(List<Object> rawItems) {
+    private static List<Item> items(List<Object> rawItems, boolean trial) {
         if (rawItems.size() > 1000) throw invalidPayload();
         List<Item> items = new ArrayList<>(rawItems.size());
         Set<Long> ids = new LinkedHashSet<>();
@@ -433,7 +491,8 @@ public final class HttpProtectedContentSnapshotTransport {
             long itemId = rangedLong(item.get("itemId"), 1, MAX_ITEM_ID);
             if (!ids.add(itemId)) throw invalidPayload();
             text(item.get("itemCode"), ITEM_CODE);
-            if (!"READING".equals(item.get("itemType"))) throw invalidPayload();
+            if (!(item.get("itemType") instanceof String type) || !("READING".equals(type)
+                    || trial && ("VOCABULARY".equals(type) || "GRAMMAR".equals(type)))) throw invalidPayload();
             String stem = visible(item.get("stem"), 4096);
             int displayOrder = (int) rangedLong(item.get("displayOrder"), 0, 1000);
             List<Option> options = options(asList(item.get("options")));
@@ -445,7 +504,7 @@ public final class HttpProtectedContentSnapshotTransport {
             if (!"DETERMINISTIC".equals(rule.get("evaluationMode")) || !Boolean.TRUE.equals(rule.get("sealed"))) {
                 throw invalidPayload();
             }
-            items.add(new Item(itemId, displayOrder, stem, options, ruleDigest));
+            items.add(new Item(itemId, displayOrder, stem, options, ruleDigest, type));
         }
         return List.copyOf(items);
     }
@@ -667,7 +726,8 @@ public final class HttpProtectedContentSnapshotTransport {
     public record Option(String optionId, String label) {
     }
 
-    public record Item(long itemId, int displayOrder, String stem, List<Option> options, String ruleDigest) {
+    public record Item(long itemId, int displayOrder, String stem, List<Option> options, String ruleDigest,
+                       String itemType) {
         public Item {
             options = List.copyOf(options);
         }

@@ -1751,6 +1751,7 @@
         ],
         "operationId": "listB2Mistakes",
         "summary": "按错因和掌握状态分页读取错题",
+        "description": "Rows may include B2Mistake.variantStatus. CHECK_PUBLISHED is unconfirmed. Only requests with includeRepairAvailability=true may receive AVAILABLE or NO_VARIANT for the matched content version. PASSED and NO_VARIANT have no repair action.",
         "deprecated": true,
         "x-p1r-deprecation": {
           "deprecationAt": "2026-08-31T00:00:00Z",
@@ -1839,6 +1840,16 @@
           },
           {
             "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "in": "query",
+            "name": "includeRepairAvailability",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Request an answer-free availability check. This never opens an assignment."
           }
         ],
         "x-pagination": {
@@ -3432,10 +3443,23 @@
             ],
             "description": "Learning domain of the question."
           },
+          "variantStatus": {
+            "type": "string",
+            "enum": [
+              "CHECK_PUBLISHED",
+              "AVAILABLE",
+              "NO_VARIANT",
+              "PASSED"
+            ],
+            "description": "Optional on older projections. AVAILABLE and NO_VARIANT describe a published relation at the source version. CHECK_PUBLISHED means availability is unknown. Opening practice revalidates access and availability. PASSED means this repair has been completed."
+          },
           "stem": {
             "type": "string",
             "minLength": 1,
             "description": "Question text the learner answered. Absent when the source question cannot be read."
+          },
+          "repairProgress": {
+            "$ref": "#/components/schemas/B10RepairProgress"
           }
         }
       },

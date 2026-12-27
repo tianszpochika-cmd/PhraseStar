@@ -1,0 +1,919 @@
+{
+  "paths": {
+    "/api/v1/admin/ops/local-lab": {
+      "get": {
+        "summary": "Read isolated synthetic risk cases",
+        "operationId": "listLocalOperationCases",
+        "tags": [
+          "local-operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "admin-ops-service",
+          "access": "Explicit local-real synthetic drill only. Three disjoint operators. General risk writes, recovery and audit export defaults stay unchanged.",
+          "consumer": "admin-web/workflow-service",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "ops.local.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "caseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^rsk_[0-9a-f]{32}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Restricted local rehearsal. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalOperationCases"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      },
+      "post": {
+        "summary": "Advance one isolated synthetic risk case",
+        "operationId": "advanceLocalOperationCase",
+        "tags": [
+          "local-operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "admin-ops-service",
+          "access": "Explicit local-real synthetic drill only. Three disjoint operators. General risk writes, recovery and audit export defaults stay unchanged.",
+          "consumer": "admin-web/workflow-service",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "ops.local.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "actionPermissions": {
+            "FILE,TRIAGE,ISOLATE,ESCALATE,CLOSE": "ops.local.make"
+          }
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "isolated-local-operations-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Stable authenticated operation and input, fresh authorization and expiry checks before any data is disclosed.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalOperationCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Restricted local rehearsal. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalOperationCase"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/recovery/local-lab": {
+      "get": {
+        "summary": "Read isolated approvals and replay receipts",
+        "operationId": "listLocalRecoveryTasks",
+        "tags": [
+          "local-operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "workflow-service",
+          "access": "Explicit local-real synthetic drill only. Three disjoint operators. General risk writes, recovery and audit export defaults stay unchanged.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "ops.local.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Restricted local rehearsal. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalRecoveryTasks"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      },
+      "post": {
+        "summary": "Approve or execute a scoped, expiring rehearsal",
+        "operationId": "changeLocalRecoveryTask",
+        "tags": [
+          "local-operations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "workflow-service",
+          "access": "Explicit local-real synthetic drill only. Three disjoint operators. General risk writes, recovery and audit export defaults stay unchanged.",
+          "consumer": "admin-web",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "ops.local.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "actionPermissions": {
+            "REQUEST_EXPORT,REQUEST_REPLAY": "ops.local.make",
+            "APPROVE,REJECT": "ops.local.review",
+            "EXECUTE,APPLY,COMPENSATE,DOWNLOAD": "ops.local.run"
+          }
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "isolated-local-operations-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Stable authenticated operation and input, fresh authorization and expiry checks before any data is disclosed.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalRecoveryCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Restricted local rehearsal. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalRecoveryOutcome"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/audit/local-lab": {
+      "post": {
+        "tags": [
+          "local-operations"
+        ],
+        "operationId": "manageLocalAuditJob",
+        "summary": "Build or read one approved synthetic report",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "audit-service",
+          "consumer": "workflow-service",
+          "access": "Dedicated audit workload only. No public route, general audit export or historical content.",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false
+        },
+        "x-authorization": {
+          "requiredPermission": "audit:local:export",
+          "workloadClientId": "workflow-service",
+          "tokenType": "service",
+          "trustedFacts": [
+            "service_id",
+            "token_type",
+            "permission",
+            "tenant"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "isolated-local-operations-command",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Stable authenticated operation and input, fresh authorization and expiry checks before any data is disclosed.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalAuditJob"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Restricted local rehearsal. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalAuditOutcome"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalOperationCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "eventId",
+          "traceId",
+          "state",
+          "history",
+          "isolated",
+          "openedAt"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^rsk_[0-9a-f]{32}$"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "traceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "TRIAGED",
+              "ACTIONED",
+              "ESCALATED",
+              "CLOSED"
+            ]
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "FILE",
+                "TRIAGE",
+                "ISOLATE",
+                "ESCALATE",
+                "CLOSE"
+              ]
+            }
+          },
+          "isolated": {
+            "type": "boolean"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalOperationCases": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases"
+        ],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalOperationCase"
+            }
+          }
+        }
+      },
+      "LocalOperationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "TRIAGE",
+              "ISOLATE",
+              "ESCALATE",
+              "CLOSE"
+            ]
+          },
+          "caseId": {
+            "type": "string",
+            "pattern": "^rsk_[0-9a-f]{32}$"
+          }
+        },
+        "description": "FILE allocates one synthetic sample. Other commands require only its caseId. All references, isolation receipts and reasons are server-generated."
+      },
+      "LocalRecoveryCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "REQUEST_REPLAY",
+              "REQUEST_EXPORT",
+              "APPROVE",
+              "REJECT",
+              "EXECUTE",
+              "APPLY",
+              "COMPENSATE",
+              "DOWNLOAD"
+            ]
+          },
+          "caseId": {
+            "type": "string",
+            "pattern": "^rsk_[0-9a-f]{32}$"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "traceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "description": "REQUEST_REPLAY and REQUEST_EXPORT require only caseId. APPLY and COMPENSATE require jobId with the original eventId and traceId. All remaining actions require only jobId. Unknown fields are rejected."
+      },
+      "LocalRecoveryTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobId",
+          "caseId",
+          "eventId",
+          "traceId",
+          "kind",
+          "status",
+          "effect",
+          "expiresAt"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "caseId": {
+            "type": "string",
+            "pattern": "^rsk_[0-9a-f]{32}$"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "traceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "REPLAY",
+              "EXPORT"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "REJECTED",
+              "EXECUTED",
+              "EXPIRED"
+            ]
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "APPLIED",
+              "COMPENSATED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalRecoveryTasks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tasks"
+        ],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalRecoveryTask"
+            }
+          }
+        }
+      },
+      "LocalOperationReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseDigest",
+          "traceDigest",
+          "reviewDigest",
+          "history",
+          "issuedAt",
+          "expiresAt",
+          "redacted"
+        ],
+        "properties": {
+          "caseDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "traceDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "reviewDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "FILE",
+                "TRIAGE",
+                "ISOLATE",
+                "ESCALATE",
+                "CLOSE"
+              ]
+            }
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "redacted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalRecoveryOutcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "duplicate"
+        ],
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/LocalRecoveryTask"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LocalOperationReport"
+          }
+        },
+        "description": "Only a verified runner downloading an approved unexpired export receives report data. EXECUTE on REPLAY authorizes an isolated trial. A single effect per original event is recorded on APPLY."
+      },
+      "LocalAuditJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "jobId",
+          "caseId",
+          "eventId",
+          "traceId",
+          "history",
+          "reviewDigest",
+          "expiresAt"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATE",
+              "READ"
+            ]
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "caseId": {
+            "type": "string",
+            "pattern": "^rsk_[0-9a-f]{32}$"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "traceId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "FILE",
+                "TRIAGE",
+                "ISOLATE",
+                "ESCALATE",
+                "CLOSE"
+              ]
+            }
+          },
+          "reviewDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalAuditOutcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobId",
+          "expiresAt"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LocalOperationReport"
+          }
+        },
+        "description": "CREATE records the approved snapshot. READ requires the same immutable binding and verifies expiry on every access."
+      }
+    }
+  }
+}

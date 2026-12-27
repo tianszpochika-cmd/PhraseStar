@@ -1,0 +1,147 @@
+[
+  {
+    "id": "return", "articleId": 410006, "title": "The Late Return", "goal": "按时间顺序讲清楚昨天归还物品的经历。", "scene": "social",
+    "blocks": [
+      ["Last night I found a library book under my bed. The date on the cover was Friday, but it was already Saturday.", "昨晚我在床下找到一本图书馆的书。封面上写的日期是星期五，但当时已是星期六。"],
+      ["I walked to the library with the book. The main entrance was closed, so I used the return box outside.", "我带着书走到图书馆。正门关着，所以我用了外面的还书箱。"],
+      ["This morning I got a message. There was no fee because the library allows one extra day.", "今天早晨我收到一条消息。图书馆允许多借一天，所以没有收费。"]
+    ],
+    "words": [
+      ["library", "NOUN", "图书馆", "a library book", "一本图书馆的书", 1],
+      ["cover", "NOUN", "封面", "on the cover", "在封面上", 1],
+      ["entrance", "NOUN", "入口", "the main entrance", "正门", 2],
+      ["fee", "NOUN", "费用", "pay a fee", "支付费用", 3],
+      ["extra", "ADJ", "额外的", "one extra day", "多出的一天", 3]
+    ],
+    "grammar": {
+      "topic": "用一般过去时叙述经历", "rule": "说已经结束的事用过去式。walk 加 ed，find 变 found，get 变 got。", "error": "不要把不规则动词按规则加 ed。",
+      "examples": [
+        ["Last night I ___ a book under my bed.", "found", "find", "finded"],
+        ["We ___ to the library yesterday.", "walked", "walk", "walking"],
+        ["An hour ago I ___ a message.", "got", "get", "getted"]
+      ]
+    },
+    "questions": [
+      ["What day was it when the writer found the book?", "Saturday", "Friday", "Sunday", "but 后的 already Saturday 才是发现书的日期。"],
+      ["How did the writer return the book?", "Through an outside box", "At the front desk", "By post", "正门关闭，作者改用馆外的还书箱。"],
+      ["Why was there no fee?", "One more day was allowed", "The cover was new", "The book was a gift", "because 后面给出免费宽限一天的原因。"]
+    ],
+    "production": "用三个过去式写出一次归还物品的经历，标明哪一步出了意外。"
+  },
+  {
+    "id": "market", "articleId": 410007, "title": "A Smaller Basket", "goal": "用数量词说明购物清单和预算。", "scene": "social",
+    "blocks": [
+      ["At the market I put four apples in my basket. My neighbor asks how many people are coming to dinner.", "在市场里，我往篮子里放了四个苹果。邻居问我有多少人来吃晚饭。"],
+      ["Only two friends can come. We have enough fruit at home, but there is very little rice left.", "只有两个朋友能来。家里的水果够吃，但大米剩得很少。"],
+      ["I put two apples back and buy a bag of rice. The change in my pocket is enough for a bus ticket.", "我放回两个苹果，买了一袋大米。口袋里的零钱还够买一张车票。"]
+    ],
+    "words": [
+      ["market", "NOUN", "市场", "at the market", "在市场里", 1],
+      ["basket", "NOUN", "篮子", "a shopping basket", "一个购物篮", 1],
+      ["fruit", "NOUN", "水果", "fresh fruit", "新鲜水果", 2],
+      ["change", "NOUN", "零钱", "some loose change", "一些零钱", 3],
+      ["pocket", "NOUN", "口袋", "in my pocket", "在我的口袋里", 3]
+    ],
+    "grammar": {
+      "topic": "how many 和 how much", "rule": "问数量时，复数可数名词前用 how many，不可数名词前用 how much。", "error": "rice 和表示零钱的 change 都不能直接按个数计算。",
+      "examples": [
+        ["How ___ apples do we need?", "many", "much", "long"],
+        ["How ___ rice is left?", "much", "many", "often"],
+        ["How ___ bags did you buy?", "many", "much", "far"]
+      ]
+    },
+    "questions": [
+      ["How many apples go into the basket at first?", "Four", "Two", "Six", "at first 指还没有放回苹果时的数量。"],
+      ["What is almost gone at home?", "Rice", "Fruit", "Water", "very little rice left 表示大米所剩无几。"],
+      ["What can the writer still afford?", "A bus ticket", "A train pass", "A taxi ride", "最后一句说明零钱足够买一张车票。"]
+    ],
+    "production": "为一次聚餐列出两种可数和两种不可数的食材，分别询问数量。"
+  },
+  {
+    "id": "rain", "articleId": 410008, "title": "Waiting Out the Rain", "goal": "描述正在发生的事并调整约会地点。", "scene": "social",
+    "blocks": [
+      ["I am waiting for Jo at the park. It is raining hard, and the path is under water.", "我正在公园等乔。雨下得很大，小路已经被水淹了。"],
+      ["Jo is sending me a photo of a green sign. She is standing outside the museum across the street.", "乔正在给我发一张绿色标牌的照片。她正站在街对面的博物馆外。"],
+      ["I send a reply and walk over. We are having lunch in the museum café while we wait for the rain to stop.", "我回了消息，走了过去。我们在博物馆的咖啡店吃午饭，等着雨停。"]
+    ],
+    "words": [
+      ["path", "NOUN", "小路", "a park path", "一条公园小路", 1],
+      ["sign", "NOUN", "标牌", "a green sign", "一块绿色标牌", 2],
+      ["museum", "NOUN", "博物馆", "outside the museum", "博物馆外", 2],
+      ["reply", "NOUN", "回复", "send a reply", "发送回复", 3],
+      ["rain", "NOUN", "雨", "heavy rain", "大雨", 3]
+    ],
+    "grammar": {
+      "topic": "现在进行时", "rule": "描述正在进行的动作，用与主语一致的 am、is 或 are 加动词的 ing 形式。", "error": "只写动词的 ing 形式会让句子缺少谓语。",
+      "examples": [
+        ["I ___ waiting by the park now.", "am", "is", "are"],
+        ["Look! Jo ___ sending a picture.", "is", "are", "am"],
+        ["We are ___ lunch right now.", "having", "have", "has"]
+      ]
+    },
+    "questions": [
+      ["Why is it hard to walk in the park?", "The path is flooded", "The gate is locked", "It is too dark", "under water 表示小路被水淹没。"],
+      ["Where is Jo when she sends the photo?", "Outside the museum", "Inside the park", "In a taxi", "standing outside 表明她在博物馆外等候。"],
+      ["Where do the friends have lunch?", "In the museum café", "On the park path", "At Jo’s home", "最后一段的 in the museum café 是实际就餐地点。"]
+    ],
+    "production": "写一条消息说明你在哪里、正在做什么，以及对方应去哪里找你。"
+  },
+  {
+    "id": "train", "articleId": 410009, "title": "The Last Connection", "goal": "比较两种出行方案，并说明自己的选择。", "scene": "travel",
+    "blocks": [
+      ["My flight lands at six. A direct train to the city leaves the airport at seven.", "我的航班六点落地。一班直达市区的火车七点从机场开出。"],
+      ["The coach is cheaper than the train, but it takes an hour longer. The next one leaves at six thirty.", "长途汽车比火车便宜，但路上要多花一小时。下一班六点半发车。"],
+      ["I need to catch the last ferry from the city. I choose the train because it gets me there half an hour earlier.", "我要赶上市区出发的末班渡轮。我选择火车，因为它能让我提前半小时到达。"]
+    ],
+    "words": [
+      ["flight", "NOUN", "航班", "a morning flight", "早班飞机", 1],
+      ["direct", "ADJ", "直达的", "a direct train", "直达列车", 1],
+      ["coach", "NOUN", "长途汽车", "take a coach", "乘长途汽车", 2],
+      ["catch", "VERB", "赶上", "catch the last train", "赶上末班列车", 3],
+      ["ferry", "NOUN", "渡轮", "the last ferry", "末班渡轮", 3]
+    ],
+    "grammar": {
+      "topic": "短形容词的比较级", "rule": "比较两个对象常用比较级加 than。短形容词如 cheap、fast、long 通常加 er。", "error": "已有 er 词尾时不要再加 more。",
+      "examples": [
+        ["The coach is ___ than the train.", "cheaper", "cheapest", "more cheaper"],
+        ["This train is ___ than the coach.", "faster", "fastest", "more faster"],
+        ["Our route is ___ than theirs.", "longer", "longest", "more longer"]
+      ]
+    },
+    "questions": [
+      ["When does the train leave?", "At seven", "At six", "At six thirty", "六点是飞机落地时间，七点才是火车出发时间。"],
+      ["Which ride costs less?", "The coach", "The train", "They cost the same", "cheaper than 表明长途汽车票价较低。"],
+      ["Why does the writer take the train?", "To reach the ferry sooner", "To spend less money", "To leave at six thirty", "为了赶上末班渡轮，作者选择到达更早的火车。"]
+    ],
+    "production": "比较两条路线的价格和时间，再用 because 给出自己的选择。"
+  },
+  {
+    "id": "board", "articleId": 410010, "title": "The Notice Board", "goal": "为一次社区活动写一份简短通知。", "scene": "presentation",
+    "blocks": [
+      ["Our neighborhood club is going to hold a repair day on Sunday. Anyone can bring a broken lamp or a small radio.", "社区俱乐部打算周日举办维修日。大家可以带一盏坏灯或一台小收音机来。"],
+      ["I am going to put a notice on the board tonight. It will include the address and a list of things to bring.", "我打算今晚在公告板上贴一份通知。里面会写明地址和需要携带的物品。"],
+      ["Two volunteers are going to teach us how to use the tools. We can take our repaired things home the same afternoon.", "两位志愿者将教我们使用工具。当天下午就可以把修好的物品带回家。"]
+    ],
+    "words": [
+      ["repair", "NOUN", "维修", "a repair day", "维修日", 1],
+      ["lamp", "NOUN", "灯", "a broken lamp", "一盏坏灯", 1],
+      ["notice", "NOUN", "通知", "put up a notice", "张贴通知", 2],
+      ["address", "NOUN", "地址", "a street address", "街道地址", 2],
+      ["afternoon", "NOUN", "下午", "the same afternoon", "当天下午", 3]
+    ],
+    "grammar": {
+      "topic": "be going to 表计划", "rule": "表达已经安排好的打算，用 be going to 加动词原形，be 随主语变化。", "error": "going to 后不要给主要动词加 ing 或 s。",
+      "examples": [
+        ["We are going to ___ a repair day.", "hold", "holds", "holding"],
+        ["I ___ going to post a notice.", "am", "is", "are"],
+        ["Two people ___ going to help.", "are", "am", "is"]
+      ]
+    },
+    "questions": [
+      ["What can people bring to the event?", "A broken lamp", "A large car", "A washing machine", "第一段列出小台灯和收音机。"],
+      ["What will the notice tell people?", "Where to go and what to bring", "How to sell a radio", "How to join a new club", "address 和 list of things 分别说明地点和所需物品。"],
+      ["Who will show people how to use the tools?", "Two volunteers", "A radio seller", "The writer alone", "teach us how to use the tools 的主语是两位志愿者。"]
+    ],
+    "production": "用 be going to 写一份三句活动通知，包含时间、地点和具体安排。"
+  }
+]

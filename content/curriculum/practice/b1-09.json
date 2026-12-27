@@ -1,0 +1,359 @@
+[
+  {
+    "number": 25,
+    "title": "A Suitcase of Books",
+    "goal": "比较借阅前后的情况，理解一项服务怎样从试验变成常例。",
+    "blocks": [
+      [
+        "There used to be a bookmobile in our village, but it stopped coming when the engine failed. The nearest library is now twenty miles away. For a while, the only new books I read were birthday presents.",
+        "我们村以前有流动图书车，后来车子发动机坏了，就不再来了。现在最近的图书馆在二十英里外。有一阵子，我读到的新书都来自生日礼物。"
+      ],
+      [
+        "Then a neighbor who works in town brought back a suitcase of library books on a Friday evening. She had arranged for us to keep the books for a month. Anyone with a library card could borrow one at the village hall.",
+        "后来，一位在镇上上班的邻居在周五傍晚拉回一箱图书馆的书。她事先说好，书能在村里放一个月。持借书证的人都可以去村民活动中心借阅。"
+      ],
+      [
+        "The suitcase has been traveling back and forth for a year now. It has grown heavier, too. Readers often slip a book of their own into it as a gift to the library.",
+        "这只箱子来回跑了一年，分量也越来越重。读者常在里面悄悄放进一本自己的书，送给图书馆。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did the mobile library stop visiting?",
+        "Its vehicle broke down.",
+        "A new library opened in the village.",
+        "The village hall closed.",
+        "图书车发动机出了故障。"
+      ],
+      [
+        "What did a reader need to borrow a book from the suitcase?",
+        "A library card",
+        "A birthday invitation",
+        "A ticket to town",
+        "借书的条件是持有借书证，地点在村民活动中心。"
+      ],
+      [
+        "What is one reason the suitcase has become heavier?",
+        "Readers add books as gifts.",
+        "The neighbor now packs clothes in it.",
+        "The hall keeps it for longer.",
+        "读者把自己的书也放进去捐赠，箱子的分量增加。"
+      ]
+    ],
+    "grammar": [
+      "there used to be 描述过去存在的事物",
+      "there used to be 表达某处过去有某物而现在通常没有了。疑问句常用 Did there use to be，否定句常用 there didn't use to be。",
+      "不要把 there used to have 当作过去存在某物的常规表达。",
+      [
+        "常用 there used to be 加名词说明从前的情况。",
+        [
+          "There used to ___ a bakery beside the station.",
+          "be",
+          "have",
+          "being"
+        ],
+        [
+          "Which sentence suggests that the village no longer has a cinema?",
+          "There used to be a cinema in the village.",
+          "There is a cinema in the village.",
+          "A cinema is being built in the village."
+        ],
+        [
+          "Two bridges once stood here. Now there is just one. There ___ two bridges here.",
+          "used to be",
+          "use to have",
+          "are still"
+        ]
+      ],
+      [
+        "一般疑问句用 did，后面的 use 使用原形。",
+        [
+          "Did there ___ to be a path across this field?",
+          "use",
+          "used",
+          "using"
+        ],
+        [
+          "Choose a question about a former bus stop.",
+          "Did there use to be a bus stop here?",
+          "Was there use to be a bus stop here?",
+          "Did there used be a bus stop here?"
+        ],
+        [
+          "“Did there use to be many farms here?” Choose the short affirmative reply.",
+          "Yes, there did.",
+          "Yes, they have.",
+          "Yes, it does."
+        ]
+      ],
+      [
+        "过去没有的事物可以用 there didn't use to be，注意不要与现在没有混淆。",
+        [
+          "There didn't use to ___ so much traffic on this road.",
+          "be",
+          "have",
+          "was"
+        ],
+        [
+          "“Now there's a direct train, but there didn't use to be one.” What changed?",
+          "A direct service was added.",
+          "The train service ended.",
+          "The direct train became slower."
+        ],
+        [
+          "Which statement compares a past absence with the present?",
+          "There didn't use to be a park here, but there is one now.",
+          "The park has always been here.",
+          "There used to be a park here, but it's gone."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“There used to be a bus to the lake. These days a taxi is the only way to get there without walking.” What has stopped running?",
+      "The bus service",
+      "The taxi service",
+      "Both services",
+      "过去有公交车，现在不步行就只能坐出租车。",
+      "The contrast with these days shows the bus no longer runs."
+    ]
+  },
+  {
+    "number": 26,
+    "title": "A Freezer Full of Soup",
+    "goal": "根据邻里分工，区分每个人该做的事和完成的时间。",
+    "blocks": [
+      [
+        "When my neighbor had her first baby, several people on our street wanted to cook for her. Nobody knew what the others were doing. On Monday night she received four pots of soup and nothing else.",
+        "邻居生了第一个孩子，街坊们都想给她做点饭。谁也不清楚别人打算做什么。周一晚上，她收到了四锅汤，别的什么都没有。"
+      ],
+      [
+        "I put a calendar in our shared hallway. People could write down what they planned to bring and when. We agreed that whoever cooked on Tuesday would also collect the empty pots from Monday.",
+        "我把一份日历贴在共用过道上。大家可以写下打算送的食物和时间。我们商定，周二做饭的人也负责收回周一的空锅。"
+      ],
+      [
+        "By Friday the freezer was full. We decided to take a week off. Our neighbor was pleased because she finally had time to invite us over for lunch.",
+        "到了周五，冰柜塞满了。我们决定暂停一周。邻居很高兴，因为她终于有时间请大家来吃午饭了。"
+      ]
+    ],
+    "reading": [
+      [
+        "What made Monday's delivery less useful than planned?",
+        "All the neighbors brought the same kind of food.",
+        "The pots arrived empty.",
+        "The baby was away from home.",
+        "没人协调，结果四家送来的都是汤。"
+      ],
+      [
+        "Who was supposed to collect the first day's pots?",
+        "The person cooking on Tuesday",
+        "The first person to arrive on Friday",
+        "The owner of the calendar",
+        "第二段说周二谁做饭，谁就收回周一的锅。"
+      ],
+      [
+        "Why did the neighbors decide to stop cooking for a week?",
+        "There was no space left in the freezer.",
+        "Nobody wanted to use the calendar.",
+        "The neighbor asked them to move away.",
+        "周五冰柜装满了，于是邻居们暂停送饭。"
+      ]
+    ],
+    "grammar": [
+      "whoever 指任何符合条件的人",
+      "whoever 可以引出整个名词性从句，表示做某事的任何人。这个从句可以作主语，也可接在动词或介词后。",
+      "Whoever arrives first 作主语时不必再加 he 或 she。",
+      [
+        "whoever 在自己的从句里作主语，泛指单个人时通常用第三人称单数。",
+        [
+          "Whoever ___ first can choose the music.",
+          "arrives",
+          "arrive",
+          "arriving"
+        ],
+        [
+          "Whoever ___ the key should return it to the desk.",
+          "has",
+          "have",
+          "having"
+        ],
+        [
+          "In “Whoever wins gets a book,” who receives the book?",
+          "The winner, no matter who it is",
+          "Everyone who watches",
+          "The person who bought it"
+        ]
+      ],
+      [
+        "whoever 引出的从句可以整体作宾语。",
+        [
+          "Give this note to whoever ___ the door.",
+          "opens",
+          "open",
+          "opening"
+        ],
+        [
+          "“We'll hire whoever does the best work.” What matters most?",
+          "The quality of the work",
+          "The applicant's age",
+          "The number of applicants"
+        ],
+        [
+          "Choose a sentence that leaves the person's identity open.",
+          "I'll talk to whoever is in charge.",
+          "I'll talk to my sister.",
+          "I'll talk to the same guide as last week."
+        ]
+      ],
+      [
+        "区分询问身份的 who 和泛指的 whoever。",
+        [
+          "“___ left the light on?” “It was me.”",
+          "Who",
+          "Whose",
+          "To whom"
+        ],
+        [
+          "“Whoever leaves last must lock up.” Do we know the person's name?",
+          "No, the rule applies to the last person out.",
+          "Yes, it is the speaker.",
+          "Yes, it is the manager."
+        ],
+        [
+          "Which rewrite means “Anyone who needs a chair can take one”?",
+          "Whoever needs a chair can take one.",
+          "Who needs a chair?",
+          "Nobody needs a chair."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Whoever ___ our lost dog will receive a reward.",
+      "finds",
+      "finding",
+      "find",
+      "whoever 作从句主语，表示任何找到狗的人。",
+      "Whoever functions as a singular subject here, so use finds."
+    ]
+  },
+  {
+    "number": 27,
+    "title": "A Second Look at the Invoice",
+    "goal": "查看最初报价、实际账单和退款通知之间的差别。",
+    "blocks": [
+      [
+        "I ordered twelve mugs for the volunteers at our food festival. The website offered free delivery on orders of ten or more. I chose a simple white mug with the name of the festival printed in green.",
+        "我为美食节的志愿者订了十二个杯子。网站写着订购十个及以上就免运费。我选了简洁的白杯子，杯身用绿色印上美食节的名字。"
+      ],
+      [
+        "The mugs arrived in two boxes. A delivery fee appeared twice on the invoice. I was worried that sending the order in two parts had cost us extra, so I called the company.",
+        "杯子分两个箱子送到。账单上出现了两笔运费。我担心分开寄送会让我们额外付钱，便给商家打了电话。"
+      ],
+      [
+        "The agent explained that the computer had treated each box as a separate order of six. She promised to return both fees. A message later that day confirmed that the refund had been sent.",
+        "客服解释说，系统把每箱六个杯子当成了两个独立订单。她答应退回两笔运费。当天稍晚发来的信息确认已经退款。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did the customer expect free delivery?",
+        "The order met the minimum quantity.",
+        "The mugs were plain white.",
+        "The festival paid a membership fee.",
+        "订单有十二个杯子，超过十个的免运费门槛。"
+      ],
+      [
+        "What was unusual about the invoice?",
+        "Delivery was charged twice.",
+        "It listed twenty-four mugs.",
+        "The printing fee was missing.",
+        "第二段说明运费出现了两次。"
+      ],
+      [
+        "How had the computer treated the purchase?",
+        "As two orders of six mugs",
+        "As one order of six boxes",
+        "As a request for twelve separate deliveries",
+        "系统按箱处理，一箱六个杯子算成一单。"
+      ]
+    ],
+    "grammar": [
+      "承诺、同意与拒绝中的否定和行动者",
+      "表示承诺、同意或拒绝做某事时，promise、agree、refuse 后通常接 to 加动词原形。想表达不做某事可用 not to do。",
+      "不要把 agree to help 和 agree with someone 混在一起。前者说同意行动，后者说赞同某人。",
+      [
+        "这三个动词后用带 to 的不定式说明本人将做的事。",
+        [
+          "The shop promised ___ a new cup.",
+          "to send",
+          "sending",
+          "send"
+        ],
+        [
+          "My friends agreed ___ the tables after lunch.",
+          "to clear",
+          "clearing",
+          "cleared"
+        ],
+        [
+          "June refused ___ for a service she didn't receive.",
+          "to pay",
+          "paying",
+          "paid"
+        ]
+      ],
+      [
+        "注意否定的位置以及承诺者和执行者是否相同。",
+        [
+          "I promised not ___ the surprise.",
+          "to mention",
+          "mentioning",
+          "mentioned"
+        ],
+        [
+          "“Marc agreed to call me.” Who will make the call?",
+          "Marc",
+          "The speaker",
+          "A third person"
+        ],
+        [
+          "Which sentence promises silence about a plan?",
+          "I promise not to tell anyone.",
+          "I promise to tell everyone.",
+          "I refuse to keep it secret."
+        ]
+      ],
+      [
+        "通过动词含义判断当事人是答应、赞同还是拒绝。",
+        [
+          "“Rita refused to sign.” Did she agree to sign?",
+          "No, she said she wouldn't.",
+          "Yes, she promised to sign.",
+          "Yes, she signed twice."
+        ],
+        [
+          "I agree ___ you about the price.（我赞同你。）",
+          "with",
+          "at",
+          "of"
+        ],
+        [
+          "Which reply accepts a request for help?",
+          "I agree to help you tomorrow.",
+          "I refuse to help.",
+          "I haven't decided whether to help."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "An invoice shows a delivery fee. Which part of the purchase does this fee cover?",
+      "Getting the order to the customer",
+      "Painting a name on the order",
+      "Choosing the color online",
+      "delivery fee 指把所购物品送到顾客手中的运费。",
+      "Delivery is the process of bringing the order to the buyer."
+    ]
+  }
+]

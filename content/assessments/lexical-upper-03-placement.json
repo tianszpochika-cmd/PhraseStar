@@ -1,0 +1,40 @@
+[
+  {
+    "level":"C1",
+    "vocabulary":[
+      ["A newspaper retracts its claim that the hall will close in May. Which action has it taken?","It has withdrawn a statement it previously made.","It has repeated the claim in a later edition.","It has obtained further evidence supporting the date.","retract 表示正式收回已作出的陈述。","To retract a statement is to take it back."],
+      ["The evidence is compelling, albeit incomplete. Which paraphrase preserves the writer's reservation?","The evidence is persuasive despite some gaps.","The missing material renders the evidence worthless.","The evidence is comprehensive but fails to persuade.","albeit 引出让步，缺漏没有抵消证据的说服力。","Albeit introduces a limitation on evidence the writer still finds convincing."],
+      ["The committee commissioned a report on evening transport. What role did it play?","It arranged for the report to be produced.","It necessarily wrote every section itself.","It formally rejected the report's conclusions.","commission 在这里指委托编写，没有说明报告的最终结论。","Commissioning a report means asking for it to be prepared."]
+    ],
+    "grammar":[
+      ["The meeting would have ended sooner had the chair ___ the motion to a vote.","put","putting","to put","had 引导过去假设，后接过去分词，put 的过去分词仍是 put。","The inverted condition requires had and a past participle."],
+      ["Rarely ___ such a detailed account from a first-time visitor.","have we received","we have received","have received we","否定意味的 rarely 置于句首时，助动词位于主语前。","Initial rarely triggers inversion of the auxiliary and subject."],
+      ["The board is considering two plans, neither of ___ would require a new building.","which","them","that","非限定性关系从句中，介词 of 后用 which 指代两个方案。","Neither of which links a relative clause to the two plans."]
+    ],
+    "reading":[
+      ["A theatre halved the price of tickets for people under thirty. Ticket sales in that group doubled, yet the number of individual buyers barely changed. Which explanation is consistent with both findings?","Existing buyers attended more performances.","The theatre attracted twice as many distinct young buyers.","The new prices applied only to buyers over thirty.","总票量翻倍而人数相近，可由原有观众增加购票次数解释。","More tickets per existing buyer can raise sales without appreciably changing the buyer count."],
+      ["In revising her field guide, a botanist retained an old name in the index but removed it from the descriptions. She explained that a reader might arrive with a name learned decades earlier. Why preserve the index entry?","To help readers locate the species under its current name","To argue that both names should be used equally in the descriptions","To prevent readers from consulting earlier editions","保留索引旧名能让掌握旧称的读者查到现行条目。","An older search term can direct readers to the current entry."],
+      ["The town invited comments on three designs for a playground. Every design occupied the same corner of the park. Residents who wanted a quieter corner left the form blank. What aspect of opinion was the form poorly equipped to capture?","Objections to the chosen location","Preferences among the three sets of equipment","The relative appeal of the drawings shown","三种设计共享一个选址，选择设计不能展示对地点的反对。","Location was held constant across all the available choices."]
+    ],
+    "listening":[["We could lend you the instruments immediately. The difficulty is that our cases are away on tour, and the agreement requires every instrument to travel in an approved case.","What is preventing the loan from going ahead straight away?","A transport requirement cannot currently be met.","Every instrument is still on tour.","The borrowers have refused to sign the agreement.","缺的是符合要求的运输箱，乐器本身已有。","The instruments are available, but the required cases are away."]]
+  },
+  {
+    "level":"C2",
+    "vocabulary":[
+      ["The memoir is candid about the expedition's failures but circumspect about apportioning blame. What contrast is being drawn?","The writer admits setbacks openly while exercising caution over responsibility.","The writer conceals the setbacks but freely identifies those at fault.","The writer discusses failure and responsibility with equal frankness.","candid 表示坦率，circumspect 指谨慎，两者分别修饰对失败和责任的处理。","The author is frank about what went wrong and guarded about who was responsible."],
+      ["The account is internally consistent. Whether it corresponds to anything that happened is a moot point. What is left open?","The factual basis of the account","Whether the narrative contradicts itself","Whether the account can be read in sequence","a moot point 在此表明其真实性仍有争议，与内在一致性分开。","The reservation concerns correspondence with events, not consistency within the narrative."],
+      ["A reviewer calls the final chapter a salutary reminder of the limits of prediction. What value is attributed to the chapter?","It offers a useful corrective to overconfidence.","It proves all forecasts to be equally reliable.","It encourages reliance on precise forecasts without reservation.","salutary 在这里指虽可能令人警醒却有益，能纠正对预测能力的过度自信。","A salutary reminder is beneficial because it prompts a useful reassessment."]
+    ],
+    "grammar":[
+      ["Such ___ the demand for seats that a second performance was arranged.","was","did","had","such 置首作表语时，系动词位于主语 the demand 前。","The fronted complement such is followed by the inverted copula and subject."],
+      ["I would rather you ___ the previous draft yesterday. The error has now gone to print.","had checked","would check","check","would rather 加不同主语，表达过去未实现的愿望时常接过去完成时。","The regret concerns a missed opportunity in the past."],
+      ["The reviewer took issue with the editor's decision, defensible ___ it may have been.","though","despite","however","形容词前置的让步从句可用 though 引导，however 所需的语序不同。","The fronted adjective is followed by though and a finite clause."]
+    ],
+    "reading":[
+      ["The editor promises an unabridged diary. Entries consisting solely of weather observations have been transferred to an appendix in date order, with a reference in the main text at each gap. Which criticism remains tenable on these facts alone?","The original rhythm of the diary has been interrupted.","Weather observations have been suppressed altogether.","The edition provides no means of restoring the sequence.","天气条目仍能查到并可还原顺序，但正文的阅读节奏已经改变。","Relocation changes the experience of reading straight through even if every entry is retained."],
+      ["A critic calls the staging austere, then devotes a paragraph to the expense of making an entire orchestra pit appear empty. What is the point of juxtaposing those details?","Apparent simplicity can be costly to produce.","The theatre was unable to hire musicians.","The production abandoned its plan to suggest emptiness.","视觉上的简朴与实现这种效果的高成本并置，凸显表象和投入的反差。","The contrast is between a sparse visual effect and the resources spent achieving it."],
+      ["A museum asks former employees to identify the factory workers in an unsigned photograph. Several recognise their colleagues, but each recalls a different occasion. The curator captions it ‘Staff at the works, occasion unknown.’ What principle governs that choice?","Confidence in one aspect of an identification need not extend to another.","Conflicting memories render every detail equally unreliable.","A majority view about the occasion must take precedence.","人物信息可以得到一定支持，拍摄场合却无法确定，两种判断的证据强度不同。","The caption separates the supported identification of staff from the unresolved occasion."]
+    ],
+    "listening":[["Had the invitation arrived a week earlier, I might have read the chair's silence as a refusal. As it was, her name was already on the programme by the time the invitation reached me.","Why did the speaker avoid interpreting the silence as a refusal?","The published programme supplied information that would previously have been missing.","The chair had sent an explicit refusal before the invitation arrived.","An earlier invitation had guaranteed that the speaker would attend.","先看到节目单中已有主席的名字，使说话人不再把沉默解作拒绝。","The programme provided new context before the invitation arrived."]]
+  }
+]

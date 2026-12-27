@@ -2,15 +2,19 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { iamOrigin, iamRequest, localCertificate } from './local-iam.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const registry = JSON.parse(fs.readFileSync(path.join(root, 'config/local-ports.json'), 'utf8'));
 const runtime = JSON.parse(fs.readFileSync(path.join(root, 'config/v2-runtime-services.json'), 'utf8'));
 const checks = [];
 async function http(name, portKey, pathname, readiness = false, validateJson = null) {
-  const url = `http://${registry.host}:${registry.services[portKey].port}${pathname}`;
+  let url = `http://${registry.host}:${registry.services[portKey].port}${pathname}`;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    const ca = portKey === 'iam-service' && localCertificate();
+    if (ca) url = iamOrigin + pathname;
+    const response = ca ? await iamRequest(pathname, { ca })
+      : await fetch(url, { signal: AbortSignal.timeout(10000) });
     const body = readiness || validateJson ? await response.json() : null;
     checks.push({ name, url, passed: response.ok && (!readiness || body.status === 'UP') && (!validateJson || validateJson(body)), status: response.status });
   } catch (error) { checks.push({ name, url, passed: false, error: error.message }); }

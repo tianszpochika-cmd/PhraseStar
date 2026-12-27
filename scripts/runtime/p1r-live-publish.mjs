@@ -5,6 +5,7 @@
 // all-powerful staffer proves FOUR_EYES_REQUIRED still denies the same actor.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { catalogReadback } from '../content/catalog-readback.mjs';
 
 const GW = 'http://127.0.0.1:18070';
 const stamp = Date.now().toString(36);
@@ -29,6 +30,21 @@ function mysql(q) {
   execFileSync('docker', ['exec', '-i', '-e', 'MYSQL_PWD=root-local-only', 'yuxuexing-local-mysql-1', 'mysql', '-uroot', '-N', '-e', q], { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
 }
 const data = (r) => r.json?.data ?? r.json ?? {};
+async function checkCatalog(token, code, visible) {
+  const statuses = [];
+  let mentioned = false;
+  const { items } = await catalogReadback('/api/v1/content/learner/catalog?contentLocale=en-US&pageSize=100', async path => {
+    const response = await call('GET', path, { token });
+    if (response.status !== 200) throw new Error(`learner catalog unavailable: HTTP ${response.status}`);
+    statuses.push(response.status);
+    if (JSON.stringify(response.json)?.includes(code)) mentioned = true;
+    return response.json;
+  }, { legacy: true });
+  const listed = items.some(item => item.contentCode === code);
+  record(visible ? 'projection-shows' : 'projection-gone',
+    visible ? listed && mentioned : !listed && !mentioned, `HTTP ${statuses.join(', ')}`,
+    visible ? 'catalog lists it' : 'catalog hides it');
+}
 async function staffer(tag, roles, perms) {
   const identifier = `test-${tag}-${stamp}@local.invalid`;
   const password = `E2eX${stamp}Aa9!xQ`;
@@ -73,8 +89,7 @@ record('review-final', r.status === 202, `HTTP ${r.status}`, 'HTTP 202');
 r = await call('POST', '/api/v1/admin/content-commands', { token: pub, body: { command: 'PUBLISH', contentCode: CODE } });
 record('publish', r.status === 202, `HTTP ${r.status}`, 'HTTP 202');
 const ltok = await learner();
-r = await call('GET', '/api/v1/content/learner/catalog?contentLocale=en-US', { token: ltok });
-record('projection-shows', r.status === 200 && JSON.stringify(r.json).includes(CODE), `HTTP ${r.status}`, 'catalog lists it');
+await checkCatalog(ltok, CODE, true);
 // four-eyes: all-powerful same actor still denied on its own draft.
 r = await call('POST', '/api/v1/admin/content-commands', { token: sup, body: { command: 'CREATE_DRAFT', contentCode: SUPER, content: { contentType: 'COURSE_UNIT', title: 'four eyes' } } });
 record('super-draft', r.status === 202, `HTTP ${r.status}`, 'HTTP 202');
@@ -85,8 +100,7 @@ record('four-eyes', r.status === 409 && JSON.stringify(r.json).includes('FOUR_EY
 // takedown removes the projection.
 r = await call('POST', '/api/v1/admin/content-commands', { token: pub, body: { command: 'UNPUBLISH', contentCode: CODE } });
 record('unpublish', r.status === 202, `HTTP ${r.status}`, 'HTTP 202');
-r = await call('GET', '/api/v1/content/learner/catalog?contentLocale=en-US', { token: ltok });
-record('projection-gone', r.status === 200 && !JSON.stringify(r.json).includes(CODE), `HTTP ${r.status}`, 'catalog hides it');
+await checkCatalog(ltok, CODE, false);
 // rollback (ADR-0026 residual): v2 approved+published, then back to v1.
 const RB = `wct-rb-${stamp}`;
 r = await call('POST', '/api/v1/admin/content-commands', { token: ed, body: { command: 'CREATE_DRAFT', contentCode: RB, content: { contentType: 'COURSE_UNIT', title: 'rollback probe' } } });

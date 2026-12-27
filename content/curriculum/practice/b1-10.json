@@ -1,0 +1,359 @@
+[
+  {
+    "number": 28,
+    "title": "The Missing Hour",
+    "goal": "分辨旅行计划中预计的时长与实际经历的时长。",
+    "blocks": [
+      [
+        "At our travel agency, I help visitors plan short trips. Last month a couple wanted to see a waterfall between two train journeys. Their first train was due at ten, and their next one left at one. That gave them three hours.",
+        "我在旅行社帮游客安排短途旅行。上个月有对夫妇想在转车期间看瀑布。第一班火车预计十点到，下一班一点发车，留给他们三小时。"
+      ],
+      [
+        "The local bus to the falls took twenty minutes each way. I warned them that the return bus ran only once an hour. Missing it would leave very little time to catch their train.",
+        "去瀑布的当地公交车单程二十分钟。我提醒他们，返程公交每小时才有一班。要是错过，赶火车的时间就很紧了。"
+      ],
+      [
+        "They went anyway. Their first train arrived an hour late, so they took a taxi to the falls and caught the bus back. They sent me a photo of the view from the taxi.",
+        "他们还是去了。第一班火车晚到了一小时，于是他们打车去瀑布，回程坐了公交。后来还给我发来一张从出租车里拍的风景照。"
+      ]
+    ],
+    "reading": [
+      [
+        "How long was the planned gap between the trains?",
+        "Three hours",
+        "One hour",
+        "Twenty minutes",
+        "十点至下午一点本来有三小时。"
+      ],
+      [
+        "What was the main risk with taking the bus back?",
+        "A missed bus meant a long wait.",
+        "The ride took three hours.",
+        "The stop was a mile from the falls.",
+        "返程车一小时一班，错过一班就要等很久。"
+      ],
+      [
+        "How did the couple get to the waterfall after the delay?",
+        "They took a taxi there.",
+        "They walked from the station.",
+        "They took the local bus both ways.",
+        "晚点后去程改为出租车，回程仍坐公交。"
+      ]
+    ],
+    "grammar": [
+      "each way、per 与 every 的计量范围",
+      "each way 表示去程、回程分别计算，per 表示每个单位的数量，every 加数词和复数时间名词表示间隔。",
+      "twenty minutes each way 是来回各二十分钟。every two hours 表示每两小时一次。",
+      [
+        "each way 把数字分别用于两个方向。",
+        [
+          "A ride takes fifteen minutes each way. How much time is spent riding there and back?",
+          "Thirty minutes",
+          "Fifteen minutes",
+          "One hour"
+        ],
+        [
+          "Which phrase means a ticket costs six dollars in each direction?",
+          "Six dollars each way",
+          "Six dollars for the round trip",
+          "Six dollars per bag"
+        ],
+        [
+          "“The hill walk is a mile each way.” How far is it from the start to the top?",
+          "One mile",
+          "Two miles",
+          "Half a mile"
+        ]
+      ],
+      [
+        "per 加单数单位名词。注意提示价格是按人、按天还是按件。",
+        [
+          "The room costs $50 ___ night.",
+          "per",
+          "in every",
+          "a each"
+        ],
+        [
+          "The sign says “$8 per person.” How much do two adults pay together?",
+          "$16",
+          "$8",
+          "$4"
+        ],
+        [
+          "Guests may bring one bag per ticket. Which word names the unit used for the allowance?",
+          "Ticket",
+          "Guest's name",
+          "Station"
+        ]
+      ],
+      [
+        "every 后的时间间隔大于一时，用复数名词。",
+        [
+          "The shuttle leaves every thirty ___.",
+          "minutes",
+          "minute",
+          "minute's"
+        ],
+        [
+          "A ferry runs every two hours from 8 a.m. Which sailing comes after the 10 a.m. one?",
+          "Noon",
+          "11 a.m.",
+          "2 p.m."
+        ],
+        [
+          "Which sign offers the most frequent service?",
+          "Every ten minutes",
+          "Every half hour",
+          "Once every two hours"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A bike shop charges $3 per hour for each bike. Two people each rent a bike for one hour. How much do they pay in total?",
+      "$6",
+      "$3",
+      "$9",
+      "每辆每小时三美元，两辆共六美元。",
+      "Each of the two bikes costs three dollars for the hour."
+    ]
+  },
+  {
+    "number": 29,
+    "title": "The Umbrella Library",
+    "goal": "根据借用记录判断归还一把伞时哪些步骤不可省略。",
+    "blocks": [
+      [
+        "Our office keeps a row of umbrellas by the main door. On wet days anyone can take one, provided they write down the number on its handle. At first we also asked for a name and a phone number.",
+        "我们办公室在正门旁放了一排雨伞。下雨时谁都可以借，只需记下伞柄上的号码。起初我们还要求留下姓名和电话号码。"
+      ],
+      [
+        "A few colleagues didn't want to leave personal details in a public book. We replaced the book with a set of cards. Each desk now has its own card. You write the umbrella number on yours and leave the card in an empty slot.",
+        "有几位同事不愿意把个人信息写在公开的登记本上。我们用一套卡片取代了登记本。每张办公桌有自己的卡。借伞时把伞号写在自己的卡上，再把卡放进空槽里。"
+      ],
+      [
+        "Returning an umbrella is easy. Just put it back, collect your card and rub out the number. You don't even have to return it on the same day.",
+        "还伞很简单。只要放回雨伞，取回卡片，擦掉号码就行。甚至不用当天归还。"
+      ]
+    ],
+    "reading": [
+      [
+        "Where can a borrower find the umbrella number?",
+        "On the handle",
+        "On an office wall",
+        "Inside a desk drawer",
+        "第一段说号码标在伞柄上。"
+      ],
+      [
+        "Why did the office stop using the open book?",
+        "Some people wanted to keep their details private.",
+        "There were no pages left.",
+        "The numbers on the umbrellas had changed.",
+        "同事不愿在公开登记本中留个人信息。"
+      ],
+      [
+        "What should happen to the number on the card when the umbrella is returned?",
+        "It should be erased.",
+        "It should be copied into the old book.",
+        "It should stay on the card for a week.",
+        "rub out 表示擦除，归还时要把号码擦掉。"
+      ]
+    ],
+    "grammar": [
+      "不定式中沿用前文的动词",
+      "前文已经明确要做的事时，可以只保留不定式标记 to，例如 I'd love to、You don't have to。情态动词 can、will 后的省略不用再接 to。",
+      "答复 Would you like to come? 可说 I'd love to，不能说 I'd love it to 来代替这个动作。",
+      [
+        "前文说明动作后，可以保留 to，省去重复的动词短语。",
+        [
+          "“Would you like to join us for lunch?” “I’d love ___.”",
+          "to",
+          "for",
+          "joining"
+        ],
+        [
+          "I didn't plan to stay late, but I had ___.",
+          "to",
+          "stay to",
+          "doing"
+        ],
+        [
+          "“You can keep the bag if you want to.” What does the final to stand for here?",
+          "To keep the bag",
+          "To buy a new bag",
+          "To leave the bag"
+        ]
+      ],
+      [
+        "否定可以放在 not to 中。表示没有必要时，可用 don't need to 或 don't have to。",
+        [
+          "“Must I sign both pages?” “No, you don't have ___.”",
+          "to",
+          "signing",
+          "for"
+        ],
+        [
+          "I wanted to ask about the price but decided not ___.",
+          "to",
+          "asking",
+          "did"
+        ],
+        [
+          "Which reply means that bringing food is optional?",
+          "You don't need to.",
+          "You mustn't.",
+          "You promised to."
+        ]
+      ],
+      [
+        "情态动词后省略重复动作时，直接以情态动词结束。",
+        [
+          "“Can I return this tomorrow?” “Yes, you ___.”",
+          "can",
+          "can to",
+          "can returning"
+        ],
+        [
+          "“I can't carry these boxes, but Jen can.” What can Jen do?",
+          "Carry the boxes",
+          "Buy the boxes",
+          "Count the boxes"
+        ],
+        [
+          "“Will you call Jo tonight?” Choose the short answer.",
+          "Yes, I will.",
+          "Yes, I will to.",
+          "Yes, I will calling."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“Would you like to see the garden?” “Yes, I'd be happy ___.”",
+      "to",
+      "seeing",
+      "will",
+      "可以用 to 代表前面已经明确的不定式内容。",
+      "The listener can omit see the garden and keep the infinitive marker to."
+    ]
+  },
+  {
+    "number": 30,
+    "title": "A Poster You Can Read from the Bus",
+    "goal": "根据海报工坊的工作记录判断谁决定最终配色。",
+    "blocks": [
+      [
+        "A bookshop asked our design class to make a poster for a poetry evening. The owner wanted something that people could read from across the street. We divided into three teams and each chose a different pair of colors.",
+        "一家书店请我们设计班为诗歌之夜做海报。店主希望路对面的人也能读清内容。我们分成三个小组，每组选两种颜色，搭配各不相同。"
+      ],
+      [
+        "My team was in charge of testing the posters. We placed them in the window and asked ten people on the opposite sidewalk to read the title aloud. Seven could read the yellow letters on the dark blue background.",
+        "我们组负责测试海报。我们把海报放进橱窗，请对面人行道上的十个人大声读出标题。有七个人能读清深蓝底上的黄色字。"
+      ],
+      [
+        "The owner chose that design, but she wanted the date in larger letters. The evening sold out in two days. One customer told us that he had seen the date from a passing bus.",
+        "店主选中了这款设计，但希望把日期字号加大。活动门票两天内售罄。有位顾客说，他在驶过书店的公交车上就看到了日期。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was the shop owner's main requirement at the start?",
+        "The text had to be clear from a distance.",
+        "Every poster had to use yellow.",
+        "The class had to sell tickets.",
+        "首段的 across the street 指从街对面也要能看清。"
+      ],
+      [
+        "What did the writer's team ask the ten people to do?",
+        "Read out the title",
+        "Choose a poem",
+        "Buy a blue poster",
+        "第二段说测试时请行人把标题读出来。"
+      ],
+      [
+        "What change did the owner request after choosing a design?",
+        "Larger letters for the date",
+        "A different location for the shop",
+        "A new color for every word",
+        "店主要求放大日期，后来有人在公交车上看到了它。"
+      ]
+    ],
+    "grammar": [
+      "be in charge of 与 be responsible for",
+      "be in charge of 指主管某项工作，be responsible for 强调承担责任。两者后面可接名词或动名词，介词分别为 of 和 for。",
+      "responsible of the tickets 和 in charge for the tickets 都混用了介词。",
+      [
+        "in charge of 后面跟所管理的人、部门或工作。",
+        [
+          "Who is in charge ___ tonight's event?",
+          "of",
+          "for",
+          "with"
+        ],
+        [
+          "Which person manages the ticket office?",
+          "The person in charge of ticket sales",
+          "A customer waiting for a ticket",
+          "A visitor looking for the entrance"
+        ],
+        [
+          "We put Joel ___ charge of the kitchen.",
+          "in",
+          "at",
+          "on"
+        ]
+      ],
+      [
+        "responsible for 指职责内容或造成的结果。",
+        [
+          "Nia is responsible ___ booking the room.",
+          "for",
+          "of",
+          "by"
+        ],
+        [
+          "“The heavy rain was responsible for the delay.” What caused the delay?",
+          "Rain",
+          "A room booking",
+          "A busy ticket desk"
+        ],
+        [
+          "Who has to check the names if “The assistant is responsible for checking the list”?",
+          "The assistant",
+          "Everyone on the list",
+          "The speaker's manager"
+        ]
+      ],
+      [
+        "两个固定搭配中的介词后接动词时要用动名词。",
+        [
+          "My group was in charge of ___ the audience.",
+          "welcoming",
+          "welcome",
+          "welcomed"
+        ],
+        [
+          "Who's responsible for ___ these photos online?",
+          "putting",
+          "put",
+          "to put"
+        ],
+        [
+          "Find the sentence with the same meaning as “She manages the volunteers.”",
+          "She is in charge of the volunteers.",
+          "She volunteers for the manager.",
+          "She was invited by the volunteers."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The show sold out in one day. What happened to the tickets?",
+      "All of them were sold.",
+      "None of them were printed.",
+      "The price fell after a day.",
+      "sold out 表示可售门票都已售出。",
+      "When a show sells out, no tickets remain for sale."
+    ]
+  }
+]

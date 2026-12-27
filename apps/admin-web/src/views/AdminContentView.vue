@@ -4,7 +4,8 @@ import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
 import ReleaseSchedule from "../components/ReleaseSchedule.vue";
 import AdminReleasePanel from "../components/AdminReleasePanel.vue";
-import { computed, onMounted, ref, watch } from "vue";
+import ReadingEvidenceEditor from "../components/ReadingEvidenceEditor.vue";
+import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   ContentCommandError,
@@ -80,6 +81,8 @@ const selectedVersionMissing = computed(
 );
 const selectedReviewReady = ref(false);
 const canWrite = computed(() => session.can("admin.content.write") && session.can("content:write"));
+const LocalCurriculumPreview = import.meta.env.DEV && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalCurriculumPreview.vue')) : null;
 const canPublish = computed(() => session.can("admin.content.publish") && session.can("content:publish"));
 const canRollback = computed(() => session.can("admin.content.rollback"));
 const finalApproval = computed(() =>
@@ -196,6 +199,16 @@ function reviewActionHint(task: ReviewTaskProjection): string {
     return "当前会话没有该审核节点的服务端权限";
   if (task.status !== "PENDING") return "该审核节点已经完成或不可重复操作";
   return task.stage === "FINAL" ? "二级审核" : "一级审核";
+}
+
+async function updateReadingEvidence(source: string): Promise<void> {
+  payloadText.value = source;
+  contentHash.value = "";
+  markDirty();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  if (payloadText.value === source && !contentHash.value) {
+    contentHash.value = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  }
 }
 
 function parsePayload(): Record<string, unknown> | null {
@@ -626,9 +639,12 @@ onMounted(() => {
         @click="newDraft"
         >新建内容</el-button
       ><el-button :loading="viewState === 'loading'" @click="retryAfterFailure"
-        >刷新</el-button
-      ></AdminPageIntro
-    >
+        >刷新</el-button>
+      <LocalCurriculumPreview
+        v-if="LocalCurriculumPreview && session.isAuthenticated && canWrite && (viewState === 'ready' || viewState === 'empty')"
+        :key="session.authGeneration"
+      />
+    </AdminPageIntro>
     <AdminReleasePanel />
     <ReleaseSchedule id="schedules" />
 
@@ -802,8 +818,8 @@ onMounted(() => {
                       v-model="permittedChannels"
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @change="markDirty"
-                      ><el-checkbox label="LEARNER">LEARNER</el-checkbox
-                      ><el-checkbox label="PUBLIC">PUBLIC</el-checkbox></el-checkbox-group
+                      ><el-checkbox value="LEARNER">LEARNER</el-checkbox
+                      ><el-checkbox value="PUBLIC">PUBLIC</el-checkbox></el-checkbox-group
                   ></el-form-item
                 ></el-col>
                 <el-col :xs="24" :sm="12" :md="8"
@@ -840,6 +856,9 @@ onMounted(() => {
                   :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                   @input="markDirty"
               /></el-form-item>
+              <ReadingEvidenceEditor :source="payloadText"
+                :disabled="!canWrite || !!busyAction || selectedVersionMissing"
+                @update="updateReadingEvidence" />
               <el-space wrap
                 ><el-button
                   type="primary"

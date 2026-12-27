@@ -1,0 +1,89 @@
+[
+  {
+    "id": "feedback", "articleId": 410028, "title": "Comments That Changed a Design", "goal": "复述一条具体反馈，并解释它如何改变了设计。", "scene": "workplace",
+    "blocks": [
+      ["The first version of our booking page had a calendar that showed only the current month. Anyone who needed a later date had to call us.", "我们预订页面的第一版有一个只显示当月的日历。需要预订更晚日期的人只能打电话给我们。"],
+      ["A customer who traveled every six weeks suggested a second calendar. Her comment helped us understand why so many bookings came by phone.", "一位每六周出行一次的顾客建议增加第二个日历。她的意见帮助我们理解了为什么这么多预订来自电话。"],
+      ["We added a button that opens the next month. Phone bookings fell, but the total number of bookings stayed the same.", "我们增加了一个打开下个月的按钮。电话预订减少了，预订总量却没有变化。"]
+    ],
+    "words": [
+      ["version", "NOUN", "版本", "the first version", "首个版本", 1],
+      ["calendar", "NOUN", "日历", "a wall calendar", "挂历", 1],
+      ["customer", "NOUN", "顾客", "a regular customer", "常客", 2],
+      ["comment", "NOUN", "意见", "a helpful comment", "一条有帮助的意见", 2],
+      ["total", "ADJ", "总计的", "the total number", "总数", 3]
+    ],
+    "grammar": {
+      "topic": "用关系从句补充信息", "rule": "限定性关系从句可以用 who 指人，用 that 或 which 指物。关系词作主语时，谓语与先行词的数一致。", "error": "不要用 who 指代按钮或页面。",
+      "examples": [
+        ["A customer ___ travels often made a suggestion.", "who", "which", "where"],
+        ["We added a button ___ opens the next month.", "that", "who", "where"],
+        ["The people who ___ by phone can now book online.", "book", "books", "booking"]
+      ]
+    },
+    "questions": [
+      ["What was missing from the first version?", "Dates beyond the current month", "A phone number", "A way to see today's date", "only the current month 限制了日历的时间范围。"],
+      ["How frequently did the customer travel?", "Every six weeks", "Six times a week", "Every six months", "every six weeks 是每隔六周，不能理解为每周六次。"],
+      ["What changed after the update?", "Fewer bookings came by phone", "Total bookings doubled", "All phone bookings stopped", "fell 指数量下降，不表示降到零。总量保持不变。"]
+    ],
+    "production": "写一段产品改进说明，交代谁提了什么意见、采用的方案以及实际结果。"
+  },
+  {
+    "id": "sample", "articleId": 410029, "title": "The Missing Samples", "goal": "在汇报中区分已经确认的事实和仍待查明的问题。", "scene": "presentation",
+    "blocks": [
+      ["On Monday, twenty fabric samples were sent to our studio. Each envelope was marked with a different number, from one to twenty.", "周一，二十份面料样品寄往我们的工作室。每个信封都标有不同编号，从一到二十。"],
+      ["Only eighteen envelopes were delivered on Tuesday. A quick check showed that numbers six and nine were missing, so we contacted the supplier.", "周二只送到了十八个信封。我们迅速核对后发现缺少六号和九号，于是联系了供应商。"],
+      ["The two missing envelopes were found in a separate package the next day. We changed our checklist to include the number of packages as well as the number of samples.", "第二天，两个缺失的信封在另一个包裹里找到了。我们更新了核对清单，在样品数量之外也记录包裹数量。"]
+    ],
+    "words": [
+      ["fabric", "NOUN", "面料", "a fabric sample", "一份面料样品", 1],
+      ["envelope", "NOUN", "信封", "a sealed envelope", "一个密封的信封", 1],
+      ["supplier", "NOUN", "供应商", "contact the supplier", "联系供应商", 2],
+      ["separate", "ADJ", "单独的", "a separate package", "一个单独的包裹", 3],
+      ["checklist", "NOUN", "核对清单", "update a checklist", "更新核对清单", 3]
+    ],
+    "grammar": {
+      "topic": "一般过去时的被动语态", "rule": "强调动作的承受者时，过去时的被动语态用 was 或 were 加过去分词，单复数跟主语一致。", "error": "find 的过去分词是 found，不能写成 finded。",
+      "examples": [
+        ["Each envelope ___ marked with a number.", "was", "were", "did"],
+        ["The samples were ___ on Monday.", "sent", "send", "sending"],
+        ["The two envelopes ___ found later.", "were", "was", "did"]
+      ]
+    },
+    "questions": [
+      ["How were the envelopes identified?", "By individual numbers", "By different colors", "By customer names", "each 和 different number 说明每个信封有单独编号。"],
+      ["Which envelopes were missing on Tuesday?", "Six and nine", "One and twenty", "Nine and eighteen", "十八是已送达的数量，六和九才是缺失的编号。"],
+      ["What information was added to the checklist?", "The number of packages", "The supplier’s phone number", "The date of each meeting", "as well as 在原有样品数量之外补充了包裹数量。"]
+    ],
+    "production": "选一个收货差错场景，写三句过去时被动句，再写一句预防建议。"
+  },
+  {
+    "id": "mentor", "articleId": 410030, "title": "A Question Worth Asking", "goal": "在求职面试中用间接问句了解团队协作方式。", "scene": "interview",
+    "blocks": [
+      ["At the end of my interview, I wanted to know how new staff learned the job. I asked whether the company offered a training course.", "在面试快结束时，我想了解新员工如何学习岗位技能。我询问公司是否提供培训课程。"],
+      ["The manager explained that each new employee works with a mentor for a month. During the first week, the mentor demonstrates a task before the employee tries it.", "经理解释说，每名新员工都会和一位导师共事一个月。第一周，导师会先示范一项任务，然后让新员工尝试。"],
+      ["I then asked how the team measures progress. The manager showed me a weekly form that both people complete together.", "接着我问团队如何衡量进步。经理给我看了一份由两人每周共同填写的表格。"]
+    ],
+    "words": [
+      ["staff", "NOUN", "员工", "new staff", "新员工", 1],
+      ["course", "NOUN", "课程", "a training course", "一门培训课程", 1],
+      ["mentor", "NOUN", "导师", "work with a mentor", "和导师共事", 2],
+      ["task", "NOUN", "任务", "complete a task", "完成一项任务", 2],
+      ["progress", "NOUN", "进步", "measure progress", "衡量进步", 3]
+    ],
+    "grammar": {
+      "topic": "间接问句的语序", "rule": "疑问词引导的间接问句通常采用陈述语序，主语放在谓语前。一般疑问句嵌入时可以用 whether 引导。", "error": "不要把直接问句的倒装语序照搬到从句中。",
+      "examples": [
+        ["Could you tell me how ___ progress?", "the team measures", "does the team measure", "measures the team"],
+        ["Do you know where ___?", "the office is", "is the office", "the office be"],
+        ["I wonder whether ___ a course.", "the company offers", "does the company offer", "offers the company"]
+      ]
+    },
+    "questions": [
+      ["What did the applicant first ask about?", "Training for new staff", "Annual pay", "Office location", "第一段的问题是公司是否有培训课程。"],
+      ["What happens before a new employee tries a task in week one?", "The mentor shows how to do it", "The employee trains the manager", "The employee writes a monthly report", "demonstrates a task 表示先示范这项任务。"],
+      ["Who fills in the weekly form?", "The mentor and employee together", "The manager alone", "Only the new employee", "both people 承接前文的导师和新员工。"]
+    ],
+    "production": "准备两条面试反问，一条询问培训安排，一条询问怎样判断工作进展。"
+  }
+]

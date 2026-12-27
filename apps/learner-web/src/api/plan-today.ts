@@ -1,5 +1,6 @@
 import type { B10EnsurePlanRequest, B10CurrentPlanSummary } from '@englishflow/contracts'
 import { apiClient } from './client'
+import { withDailyBudget } from '../../../../packages/domain/src/local-practice/daily-budget'
 import {
   ensureIdempotencyKey,
   parsePlanTodayQueue,
@@ -7,12 +8,17 @@ import {
   type PlanTodayQueue,
 } from '../domain/plan-today'
 
+async function readQueue(): Promise<PlanTodayQueue> {
+  const response = await apiClient.get<unknown>('/learning/today')
+  return withDailyBudget(parsePlanTodayQueue(response), response)
+}
+
 export async function readPlanTodayQueue(): Promise<PlanTodayQueue> {
-  const queue = parsePlanTodayQueue(await apiClient.get<unknown>('/learning/today'))
+  const queue = await readQueue()
   if (!queue.planId) return queue
   const plan = await readCurrentPlan()
   if (plan.planVersion !== queue.planVersion || plan.planId !== queue.planId) {
-    return parsePlanTodayQueue(await apiClient.get<unknown>('/learning/today'))
+    return readQueue()
   }
   return { ...queue, targetMinutes: plan.targetMinutes, explanation: plan.explanation ?? queue.explanation }
 }

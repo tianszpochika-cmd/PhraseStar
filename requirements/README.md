@@ -23,10 +23,10 @@
 
 | 分类 | 文件 | 使用规则 |
 |---|---|---|
-| 当前权威 | `product-requirements.md`、`feature-matrix.md`、`mvp-scope.md`、`user-stories.md`、`acceptance-criteria.md` | 需求、范围、用户故事和验收的当前依据；与 v2 设计包冲突时，以 v2 设计包及其追溯口径为准并同步修订。 |
+| 当前权威 | `product-requirements.md`、`feature-matrix.md`、`mvp-scope.md`、[`user-stories.md`](user-stories.md)、`acceptance-criteria.md` | 需求、范围、用户故事和验收的当前依据；与 v2 设计包冲突时，以 v2 设计包及其追溯口径为准并同步修订。 |
 | 本分支当前执行 | [项目状态](../docs/STATUS.md)、[R1 卡计划](../docs/06-design/v2-980plus/redesign/dev-plan-R1.md)、`backlog/DoD-Gate与证据包规范.md` | 按 `R1-*`、BC/IC、依赖、owner 和 Evidence 推进；P1R 保留原计划状态/冻结门禁，不继承其完成状态。 |
 | 历史实现状态 | `backlog/v2-B7plus-代码重塑与交互测试任务基线.md`、`backlog/v2-B23plus-Phase1-真实运行与实机测试任务基线.md`、`backlog/v2-B28plus-Phase1-本机真实全栈与MCP浏览器验收任务基线.md`、`backlog/G0-G4-治理门禁任务基线.md` | 只用于代码/迁移/运行候选证据和现状回放；必须在当前提交按 P1R Evidence 重新验证。 |
-| 历史/迁移参考 | `语学星_PRD_v3.3_记忆与掌握闭环增强版.md`、`backlog/开发实施总纲与功能链条任务分解.md`、`backlog/Agent开发状态总报表.md`、`backlog/Phase-1范围冻结与跨文档基线.md`、`backlog/Agent开发SOP与状态流转模板.md` 中的 B0–B6 部分、`iterations/iteration-00-foundation.md` | 仅用于历史证据、迁移输入和状态回放，不得把其中旧技术、旧数量、旧档位或旧任务动作复制为当前开发命令；当前入口见上两类。 |
+| 历史/迁移参考 | [`语学星_PRD_v3.3_记忆与掌握闭环增强版.md`](语学星_PRD_v3.3_记忆与掌握闭环增强版.md)、`backlog/开发实施总纲与功能链条任务分解.md`、`backlog/Agent开发状态总报表.md`、`backlog/Phase-1范围冻结与跨文档基线.md`、`backlog/Agent开发SOP与状态流转模板.md` 中的 B0–B6 部分、`iterations/iteration-00-foundation.md` | 仅用于历史证据、迁移输入和状态回放，不得把其中旧技术、旧数量、旧档位或旧任务动作复制为当前开发命令；当前入口见上两类。 |
 
 当前 v2 登记册固定为 `V2-980-0001..0980`：930 个业务单元 + 50 个跨域扩展登记位。成熟度固定为 184 个显式设计单元、486 个原子证据映射、310 个待细化登记位；这是范围与追溯口径，不等于 980 份可实施详细设计或 980 项已完成实现。
 
@@ -54,3 +54,8 @@ AI 仅在 Phase 2 通过 Python FastAPI 独立服务启用。历史技术方案�
 
 Phase 1 重基线已经落入 [`backlog/v2-phase1-rebaseline/`](./backlog/v2-phase1-rebaseline/README.md)。dev 的新工作从[项目状态](../docs/STATUS.md)进入并按 R1 卡依赖提交当前 Evidence；原 P1R 的 D2–D5 及冻结门禁作为追溯/复用边界保留。旧 B0–B36、`DEV-*` 和 G 台账保留用于审计、现状回放和复用候选；不能把其中状态直接等同于 Gateway、RBAC、微服务、业务旅程或发布完成。`CONTRACT-GAP/EVENT-GAP/IMPLEMENTATION-GAP/EVIDENCE-GAP` 由新计划中的对应任务关闭。
 
+## 历史资料索引
+
+仅供追溯。当前开发范围和进度见[项目状态](../docs/STATUS.md)。
+
+- [迭代计划与历史记录](iterations/README.md)

@@ -57,17 +57,31 @@ public final class JdbcLearningOutboxRelay implements LearningOutboxRelayPort {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
+    private final String localRun;
 
     public JdbcLearningOutboxRelay(JdbcTemplate jdbc, TransactionTemplate transactions) {
+        this(jdbc,transactions,null);
+    }
+
+    /** Only an application-created rehearsal relay may access the separate local collection. */
+    public JdbcLearningOutboxRelay(JdbcTemplate jdbc, TransactionTemplate transactions,String localRun) {
         this.jdbc = Objects.requireNonNull(jdbc, "jdbc is required");
         this.transactions = Objects.requireNonNull(transactions, "transactions is required");
+        if (localRun!=null && !localRun.matches("[0-9a-f]{16}")) throw new IllegalArgumentException("invalid rehearsal");
+        this.localRun=localRun;
+    }
+
+    private String scoped(String sql) {
+        if (localRun==null) return sql;
+        return sql.replace("learning_runtime_outbox_event","learning_local_completion_outbox")
+                .replace("WHERE ","WHERE dedupe_key LIKE 'practice-"+localRun+"-%' AND ");
     }
 
     @Override
     public List<ClaimedEvent> claim(String instanceId, Instant now, int batchSize, Duration lease) {
         Timestamp at = Timestamp.from(now);
         List<ClaimedEvent> claimed = transactions.execute(status -> {
-            List<ClaimedEvent> rows = jdbc.query(CLAIM_SQL, (resultSet, rowNum) -> new ClaimedEvent(
+            List<ClaimedEvent> rows = jdbc.query(scoped(CLAIM_SQL), (resultSet, rowNum) -> new ClaimedEvent(
                     resultSet.getString("event_id"),
                     resultSet.getString("aggregate_id"),
                     resultSet.getString("event_type"),
@@ -82,7 +96,7 @@ public final class JdbcLearningOutboxRelay implements LearningOutboxRelayPort {
                 return rows;
             }
             Timestamp lockedUntil = Timestamp.from(now.plus(lease));
-            jdbc.batchUpdate(MARK_CLAIMED_SQL, rows, rows.size(), (statement, row) -> {
+            jdbc.batchUpdate(scoped(MARK_CLAIMED_SQL), rows, rows.size(), (statement, row) -> {
                 statement.setString(1, instanceId);
                 statement.setTimestamp(2, lockedUntil);
                 statement.setString(3, row.eventId());
@@ -94,13 +108,13 @@ public final class JdbcLearningOutboxRelay implements LearningOutboxRelayPort {
 
     @Override
     public void markPublished(String eventId, Instant publishedAt) {
-        jdbc.update(MARK_PUBLISHED_SQL, Timestamp.from(publishedAt), eventId);
+        jdbc.update(scoped(MARK_PUBLISHED_SQL), Timestamp.from(publishedAt), eventId);
     }
 
     @Override
     public void markFailed(String eventId, Instant availableAt, boolean exhausted, String errorCode,
             String errorMessage) {
-        jdbc.update(MARK_FAILED_SQL,
+        jdbc.update(scoped(MARK_FAILED_SQL),
                 exhausted ? "DLQ" : "RETRY",
                 Timestamp.from(availableAt),
                 truncate(errorCode, 64),
@@ -111,7 +125,7 @@ public final class JdbcLearningOutboxRelay implements LearningOutboxRelayPort {
     @Override
     public int reclaimExpiredLeases(Instant now) {
         Timestamp at = Timestamp.from(now);
-        return jdbc.update(RECLAIM_SQL, at, at);
+        return jdbc.update(scoped(RECLAIM_SQL), at, at);
     }
 
     private static String truncate(String value, int max) {

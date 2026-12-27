@@ -1,0 +1,177 @@
+[
+  {
+    "number": 16,
+    "title": "Three Kinds of Silence",
+    "goal": "从录音的用途判断一段安静是否值得保留，区分“没必要”和“做不到”。",
+    "blocks": [
+      ["There seemed little point in preserving the final minute of the oral history interview. The visitor had finished describing her first job, thanked me for the tea and put her cup down. Neither of us spoke again. On the screen the recording looked almost flat beyond that point.","口述历史访谈的最后一分钟似乎不值得保留。来访者讲完第一份工作，谢过我端来的茶，放下杯子。我们谁都没有再说话。屏幕上的录音波形从那儿起几乎成了平线。"],
+      ["Our sound editor asked for the minute anyway. He needed a few seconds of the room as it sounded between words. In two places I had interrupted the speaker with an enthusiastic remark about my own first job. The visitor, quite reasonably, had asked for those remarks to be removed.","音频编辑还是要了那一分钟。他需要几秒钟说话间隙里房间本来的声音。有两处我兴冲冲地插嘴，讲起自己的第一份工作。来访者提出删去这些插话，这个要求完全合理。"],
+      ["I heard the result yesterday. Where I had once told a particularly lengthy story about a bicycle, there was a brief pause and the distant sound of rain against glass. The visitor seemed, for once, to have been given time to think.","昨天我听到了成品。原先我在那里讲过一个特别冗长的自行车故事，现在只剩短暂的停顿和远处雨打玻璃的声音。来访者这回似乎终于有时间想一想了。"]
+    ],
+    "reading": [
+      ["How did the last minute appear on screen?","Almost flat","Filled with regular peaks","Missing from the recording","屏幕上那一段录音波形几乎是平的。"],
+      ["What material did the visitor want removed?","The interviewer's interruptions","Her account of her first job","All sounds made by her cup","要求删的是采访者自己的插话。"],
+      ["What sound accompanied the edited pause?","Rain on glass","A bicycle bell","A cup breaking","末段直接给出了雨打玻璃声。"],
+      ["Why might the narrator initially have discounted that minute?","The absence of speech suggested it added little to the interview.","A recorder had been switched off.","The visitor had asked for shorter answers.","两人都已不再讲话，因此看似没有保留价值。"],
+      ["Why would the room sound be useful to an editor?","It could supply natural background where speech was cut.","It would restore the interviewer's original remarks.","It proved when the visitor started her job.","剪去插话后需要同一屋子的背景音来填补间隙。"],
+      ["What is the sting in “for once”?","The narrator recognizes how little room earlier interruptions left the visitor.","The editor had prevented the visitor from speaking.","The interviewer had never ridden a bicycle.","采访者自嘲先前总在抢话。"]
+    ],
+    "grammar": [
+      "There is little point in doing 评价行动的价值",
+      "There is no point in doing 指做某事没有意义。little point 表示收效甚微，some point 留有一定价值。",
+      "固定结构中 in 是介词，接动名词。价值低不自动等于无法做到或不被允许。",
+      ["point 表示做某事的意义时，可用 in 加动名词。",["There is little point in ___ the same figures twice.","copying","copy","to copy"],["Was there any point ___ keeping the receipt?","in","for to","by to"],["Which wording questions the value of waiting?","Is there any point in waiting?","Is waiting permitted here?","How long did you wait?"]],
+      ["动名词可以带宾语或被动结构，主句的时态由评价发生的时间决定。",["There was no point in ___ another copy after the deadline.","requesting","requested","request"],["There is little point in being ___ twice for the same vacancy.","interviewed","interview","interviewing someone"],["At the time there ___ little point in calling again.（一般过去时）","was","were","has"]],
+      ["区分没有意义、意义不大和客观不能。",["“There is little point in repairing it.” What is doubted?","The benefit of repair","Whether tools exist","The owner's identity"],["Which claim explicitly rules out physical access?","It is impossible to enter.","There is little point in entering.","There may be some point in entering."],["Which reply allows that an extra visit could be useful?","There is some point in going back.","There is no point in going back.","Going back would serve no purpose."]]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "“The recording was almost flat beyond that point.” Which meaning of point applies here?",
+      "A position in the recording",
+      "A reason for making a recording",
+      "A score for each reply",
+      "这里指录音里的时间位置，不指做某事的意义。",
+      "Beyond locates a stretch of recording relative to a particular moment."
+    ]
+  },
+  {
+    "number": 17,
+    "title": "The Judge Who Smiled",
+    "goal": "通过人物的自我解释识别看似支持的表情，区分不由自主与拒绝帮助。",
+    "blocks": [
+      ["I cannot help smiling when a contestant takes a loaf out of the oven. For thirty years the first batch of the day meant that my shift at the bakery was almost over. Even now, a warm loaf at six in the morning strikes me as an invitation to go home.","每当选手从烤箱里取出一条面包，我总忍不住微笑。三十年来，每天头一批面包出炉就意味着我在面包店的班快上完了。即使现在，清晨六点热乎乎的面包仍像是在叫我回家。"],
+      ["This has proved inconvenient in my new role as a judge. A producer once cut from my smile to a contestant's evident relief. The resulting sequence made a convincing little scene. Unfortunately, the loaf that prompted my reaction belonged to a baker in the next row.","这个习惯给我当评委的新工作带来了麻烦。一次，制片人把我的微笑和一名选手明显松了一口气的表情剪到一起。成片那一小段很有说服力。可惜，引得我发笑的面包是后一排另一个人烤的。"],
+      ["The camera now stays on my hands until the tasting begins. I have just seen the first episode under the new arrangement. My fingers, it appears, have a rather expressive life of their own. I shall have to sit on them.","如今试吃开始以前，镜头一直对着我的双手。新安排下的第一集我刚看过。看来我的手指也挺有戏，还自有一套表达方式。看来我得把手压在身子底下。"]
+    ],
+    "reading": [
+      ["What did the first batch once signal?","The approaching end of a shift","A competition result","The start of a new recipe","第一批出炉曾意味着快下班了。"],
+      ["Who baked the loaf that prompted the smile?","A baker in the next row","The relieved contestant","The producer","面包来自另一排的烘焙师。"],
+      ["What is filmed before the tasting now?","The judge's hands","The empty ovens","The producer's notes","镜头先对准评委的双手。"],
+      ["Why is the timing of the smile significant?","It reflects a habit formed before the judging job.","It reveals the marks already awarded.","It is a signal arranged with the producer.","第一段把表情和三十年的工作习惯联系起来。"],
+      ["What could the edit falsely suggest?","A particular contestant had received an approving reaction.","The two bakers had swapped ovens.","The judge had stopped working.","剪接把本不对应的两个反应连成了一件事。"],
+      ["What doubt does the final observation raise?","Changing the shot might not eliminate apparent clues to the judge's thoughts.","The hands were never actually filmed.","The show had been canceled.","手指也有表现力，换镜头未必让观众看不出反应。"]
+    ],
+    "grammar": [
+      "cannot help doing 与 cannot help but do 的互换",
+      "表示禁不住做某事可用 cannot help 加动名词，或 cannot help but 加动词原形。另有 help someone do 表示协助某人做。",
+      "在 cannot help but 后不再叠加动名词形式。注意不能协助与控制不住的区别。",
+      ["直接接在 cannot help 后表示不由自主的动作时用动名词。",["I couldn't help ___ at the unexpected rhyme.","laughing","laughed","to have laughed"],["She cannot help ___ the two versions whenever she hears them.","comparing","compares","compared"],["Which wording conveys an involuntary reaction?","I can't help wondering why.","I refuse to wonder why.","I can help you study."]],
+      ["cannot help but 后接原形，时态和人称由前面的情态动词结构承担。",["We couldn't help but ___ the missing name.","notice","noticed","noticing"],["She cannot help but ___ proud of the team.","feel","feels","feeling it"],["Rewrite “I couldn't help feeling disappointed” with but.","I couldn't help but feel disappointed.","I couldn't help but felt disappointed.","I couldn't help but feeling disappointed."]],
+      ["若 help 后面明确写出受助者，需辨认语义是协助还是难以控制的反应。",["“I can't help you pack tonight.” What is unavailable?","The speaker's assistance","The ability to resist packing","A train ticket"],["Which speaker reports an unavoidable thought?","I can't help thinking about the result.","I can't help him check the result.","I need someone to think for me."],["“She couldn't help but applaud.” What is implied?","She felt compelled to applaud.","She prevented others from applauding.","She was unable to move her hands."]]
+    ],
+    "placement": [
+      "READING",
+      "A critic writes, “I couldn't help admiring the workmanship, though the design left me cold.” Which assessment follows?",
+      "The skill impressed the critic despite a lack of enthusiasm for the design.",
+      "The design delighted the critic but the workmanship disappointed.",
+      "The critic refused advice from the designer.",
+      "禁不住赞叹的是工艺，对设计却没有热情。",
+      "Admiration applies to workmanship. The design itself failed to engage the critic."
+    ]
+  },
+  {
+    "number": 18,
+    "title": "The Price of Turning Left",
+    "goal": "顺着动作替代语找到对应的完整行动，并判断这一行动给不同人带来的代价。",
+    "blocks": [
+      ["Most drivers approaching our factory from town used to turn left across a steady stream of traffic. The company asked them to continue to the roundabout and turn back instead. A few did so immediately. Others pointed to the extra distance and continued to take their chances at the gate.","从城里开车来我们工厂的人以前多在门口左转，穿过源源不断的车流。公司请他们继续开到环岛再折返。少数人马上照办，其他人嫌绕远，仍在门口碰运气。"],
+      ["The company then began paying workers for their time from the moment they reached the roundabout, provided they entered through a new side gate. Within a fortnight every driver was doing so. A photograph of the empty turning lane appeared in our annual report.","后来公司规定，工人只要从新开的侧门进厂，就从开到环岛的那一刻开始计算工资。不到两周，所有开车上班的人都这么做了。年度报告里登出了一张空荡荡的转弯车道照片。"],
+      ["The report failed to mention that the walkers had quietly started using the side gate. On foot the route was shorter by nearly a mile. The old gate, once a place to exchange news, now opens exclusively for the photographer and his equipment.","报告没有提到，步行的人也悄悄开始走侧门。对他们来说，这条路反而近了将近一英里。老门口从前是交换消息的地方，现在只有摄影师带着设备来时才开门。"]
+    ],
+    "reading": [
+      ["What alternative to a left turn did the company propose?","Turning back at a roundabout","Walking from the town center","Waiting for a gatekeeper","建议开到环岛再折返。"],
+      ["What determined the start of paid time for qualifying drivers?","Reaching the roundabout","Leaving home","Taking the photograph","从抵达环岛时开始计薪。"],
+      ["What had people done at the old entrance?","Exchanged news","Collected their pay","Hired drivers","老门口原是聊天交流的地方。"],
+      ["Why was the first request only partly successful?","Some drivers objected to traveling farther.","The roundabout had not been built.","The gate was locked from the start.","部分司机嫌路更远。"],
+      ["What did the new payment arrangement change?","Who bore the cost of time spent on the detour","The location of the roundabout","The length of a mile","额外时间计薪后，绕路的时间成本由公司承担。"],
+      ["Why is the final description of the gate pointed?","A photograph celebrating the change omits a lost social function.","The photographer had been hired to interview pedestrians.","The walkers were required to take a longer route.","报告展示交通变化，却略过原有社交空间的消失。"]
+    ],
+    "grammar": [
+      "用 do so 回指前面完整的动作",
+      "do so 可替代已经提到的动词短语，保留原动作的关键内容。do 依时间或情态变化，主语和时间状语可以另换。",
+      "回指的是动作，不用 so 单独替换名词。一般过去时写 did so，情态动词后写 do so。",
+      ["根据时态或前面的助动词调整 do 的形式。",["I was asked to call back and ___ so at noon yesterday.","did","do","does"],["She may renew the loan if she chooses to ___ so.","do","did","done"],["They agreed to check the figures and have now ___ so.","done","did","doing"]],
+      ["寻找最合适的动作及其宾语，不自动带上原主语。",["“Jo filled in the form. I did so later.” What did I do?","Filled in the form","Met Jo later","Printed a blank form"],["“We encouraged visitors to take notes. Few did so.” Who took notes?","A small number of visitors","The organizers exclusively","All visitors"],["“Ada read the poem. Kim did so too.” What actually happened?","Both read the poem.","Kim refused to read it.","Only Kim read the poem."]],
+      ["替代结构可以带新的时间、方式或否定范围。",["“Max paid the fee on Monday. I did so on Friday.” Which detail changed besides the person?","The day of payment","The obligation to pay","The amount necessarily doubled"],["“He could have objected but chose not to do so.” Which action was withheld?","Objecting","Making a choice","Receiving an objection"],["“Having promised to reply, she did so promptly.” What does promptly describe?","How quickly she replied","How long she waited for a reply","When the original promise expired"]]
+    ],
+    "placement": [
+      "READING",
+      "“The winner may collect the prize in person. Anyone unable to do so should nominate a representative.” Who needs a representative?",
+      "A winner unable to collect the prize personally",
+      "Anyone who applied for the prize",
+      "Anyone who can attend in person",
+      "do so 回指亲自领奖。",
+      "The substitute refers to collecting the prize in person."
+    ]
+  },
+  {
+    "number": 19,
+    "title": "The Two Answers on the Tape",
+    "goal": "从省略的答语还原说话人所回应的命题，理解预测和愿望的分歧。",
+    "blocks": [
+      ["The interviewer asked whether the last fishing boat would leave the harbor before winter. “I expect so,” said the boatbuilder. There was a pause during which a hammer could be heard striking metal. “I hope not,” he added, just as the interviewer began another question.","采访者问港口最后一艘渔船是否会在入冬前离开。“我想会吧。”造船师傅说。停顿间传来用锤子敲金属的声音。“可我希望不会。”他补充说，这时采访者刚开始问下一题。"],
+      ["Our first transcript attached the second answer to the question that followed, about the prospect of a new workshop. Read that way, the exchange made the boatbuilder sound oddly hostile to a project his own daughter had spent two years promoting.","第一版文字稿把第二句答语归到了下一个问题，那一问涉及新建工坊的可能。如果这样读，造船师傅对女儿花了两年推动的项目似乎有着令人费解的敌意。"],
+      ["His daughter asked us to listen through headphones. In the left channel the final word of his reply was clearly audible before the interviewer had even mentioned a workshop. We restored the pause and moved three words to the preceding line. The boatbuilder was now free to predict an event he had no desire to see.","女儿请我们戴上耳机听。左声道里能清楚听到，在采访者提到工坊之前，师傅已经说完答语的最后一个词。我们恢复了停顿，把三个词挪回上一行。这下，造船师傅终于可以预言一件自己并不期待的事了。"]
+    ],
+    "reading": [
+      ["What was the first question about?","The possible departure of a fishing boat","The cost of a hammer","The opening of a shipyard","第一问涉及渔船能否在冬前离港。"],
+      ["Who had promoted the workshop project?","The boatbuilder's daughter","The interviewer","The transcript editor","女儿为此奔走了两年。"],
+      ["What change did the editors make?","They shifted a three-word reply to the previous line.","They deleted the prediction.","They recorded a fresh interview.","原答语被移回上一行。"],
+      ["How do the replies make sense together?","A likely outcome may be unwelcome.","A prediction must be a promise.","The speaker has already seen the departure.","预料会发生与希望不发生可以并存。"],
+      ["Why did the first transcript invite a misleading reading?","It changed which topic the negative reply seemed to concern.","It omitted the workshop project altogether.","It translated the questions into a different language.","答语所在位置改变了读者理解的否定对象。"],
+      ["Why does the timing of the last word matter?","It weakens the link between the reply and a subject not yet mentioned.","It proves when the fishing boat actually left.","It establishes who used the hammer.","答语结束时新话题尚未说出，因此很难是在回应它。"]
+    ],
+    "grammar": [
+      "用 expect so 和 hope not 替代完整命题",
+      "so 可以替代前面提到的肯定内容，not 可以替代相应的否定内容。expect 表示预期，hope 表示愿望。",
+      "回应肯定问句时 I hope not 表示希望所问的事不发生，并不等于不抱希望。",
+      ["识别 so 回指的命题以及答语表达的态度。",["“Will the roof hold?” “I expect so.” What is expected?","That the roof will hold","That the roof will fall","That someone has already replaced it"],["“Can we return tomorrow?” “I hope so.” Does the reply guarantee permission?","No, it expresses a wish.","Yes, it grants formal permission.","It bans a return."],["Which short answer predicts that the bus will come when asked “Will it come?”","I expect so.","I hope not.","I doubt it."]],
+      ["not 代替否定的命题，保留主句动词对态度的限定。",["“Will the match be canceled?” “I hope not.” What does the speaker want?","For the match to go ahead","For a cancellation","For the result to stay secret"],["“The road may close.” “I'm afraid so.” What does the reply suggest?","Closure is expected with regret.","The possibility is welcomed.","The road is certainly open."],["“Will they refuse?” Which reply hopes for acceptance?","I hope not.","I hope so.","They certainly refused."]],
+      ["预测是否定还是否定预测，要看前文具体命题。愿望并非对事实作出保证。",["“Will she decline?” “I expect so, though I hope not.” What is predicted?","A refusal","An acceptance","An invitation from her"],["“Will he recover the key?” “I hope so, but I doubt it.” What is doubted?","Finding the key","Wanting the key back","The existence of hope"],["Choose the reply combining an unfavorable prediction with a wish to avoid it after “Will prices rise?”","I expect so, but I hope not.","I hope so and expect so.","No, they have already fallen."]]
+    ],
+    "placement": [
+      "READING",
+      "“Could the exhibition be extended?” “I hope so. The director doubts it.” Which statement is justified?",
+      "Someone wants an extension that the director considers doubtful.",
+      "The extension has been approved.",
+      "The director is certain that the exhibition will close early.",
+      "希望展期延长尚不能当成已经获批。",
+      "One person hopes for an extension while another questions its likelihood."
+    ]
+  },
+  {
+    "number": 20,
+    "title": "The Empty Column",
+    "goal": "从会计表的留白区分未发生、未记录和不适用三种可能。",
+    "blocks": [
+      ["An old ledger at the boating club includes a column headed “Damage, if any.” For the first six summers almost every entry in it is blank. Our secretary intended to use those pages to illustrate the exceptional care with which earlier members had handled the club's little fleet.","划船俱乐部的旧账簿里有一栏写着“损坏情况，如有请填”。头六个夏天里，这一栏几乎每条都空着。秘书打算拿这几页说明老会员当初多么爱护俱乐部的船。"],
+      ["A separate book kept by the carpenter lists a dozen broken seats in the first summer alone. There was no contradiction, he explained in a note inside the cover. The ledger was filled in before a boat went out. It recorded damage reported by the person about to borrow it.","木匠另有一本簿子，仅第一年夏天就记下十二个坏掉的座位。他在封面内侧留的字条上解释，两者并不矛盾。账簿在船只出发前填写，登记的是即将借船的人报告的损坏。"],
+      ["There was little, if any, time between a boat's return and its removal to the workshop. By the next morning a repaired boat could pass through several hands without a single borrower seeing what the carpenter had seen.","船归还后几乎马上就被送到工坊。到第二天早上，修好的船可能几经转手，却没有一个借船人见过木匠看到的破损。"]
+    ],
+    "reading": [
+      ["What heading appeared in the ledger?","Damage, if any","Repairs carried out","Members charged","第一段引用了栏目的原始标题。"],
+      ["When was the club ledger completed?","Before departure","During each repair","After the final summer","借船人在船只出发前填写账簿。"],
+      ["Where did returned boats go almost immediately?","To the workshop","To a public sale","To the secretary's home","末段指出归还与送修之间的间隔极短。"],
+      ["What did the secretary assume about missing entries?","They indicated a history of responsible handling.","They recorded the exact cost of repairs.","They proved that the boats were rarely borrowed.","秘书把空栏当作爱护船只的证据。"],
+      ["What distinction reconciles the records?","Borrowers' reports before departure differ from a carpenter's repair log.","The carpenter inspected a different fleet altogether.","The clubs used different currencies.","记录人和记录时点不同。"],
+      ["What could prevent damage from appearing in the next entry?","Repairs completed before another borrower saw the boat","A fee for every trip","A ban on replacing seats","船交给下一人时可能已经修好。"]
+    ],
+    "grammar": [
+      "if any 的条件省略与数量保留",
+      "if any 可还原为 if there is any 或 if there are any，保留可能完全没有的情况。与 little 或 few 连用时表示即使有也很少。",
+      "Few, if any 不承诺至少有一个。if ever 则对发生频率作类似保留。",
+      ["先确认 any 补回的是哪类名词，恢复从句时使 be 与该名词一致。",["“List the repairs, if any.” Which expansion fits?","If there are any repairs","If there is any repairer","If all repairs are complete"],["“Record the delay, if any.” Which possibility remains open?","There may be no delay.","The delay is certain.","A delay must last an hour."],["“Remaining cash, if any, goes into the fund.” Restore the condition.","If there is any cash left","If there are any cash left","If the fund is already empty"]],
+      ["few 或 little 后的 if any 允许零值，并保留少量的可能。",["“Few, if any, tickets remain.” How many are guaranteed?","None are guaranteed.","Exactly one is guaranteed.","At least two are guaranteed."],["There was ___, if any, evidence of wear.","little","few","many"],["“___, if any, applicants had worked abroad.” Choose the expression allowing a very small number or none.","Few","Little","Much"]],
+      ["if ever 谈频率，if any 回指数量或存在性。",["“He rarely, if ___, misses a meeting.”","ever","any","every"],["“The inspection found little damage, if ___.”","any","ever","elsewhere"],["Which statement questions frequency rather than quantity?","She seldom, if ever, writes.","Few letters, if any, remain.","The fee, if any, is small."]]
+    ],
+    "placement": [
+      "READING",
+      "“Travel expenses, if any, will be reviewed separately.” Which conclusion would go beyond the notice?",
+      "Every applicant incurred travel expenses.",
+      "Expenses may be absent.",
+      "A separate review is planned for expenses that arise.",
+      "if any 保留没有费用的可能，不能断言人人都花了钱。",
+      "The condition allows zero travel expenses. It makes no claim that every applicant incurred them."
+    ]
+  }
+]

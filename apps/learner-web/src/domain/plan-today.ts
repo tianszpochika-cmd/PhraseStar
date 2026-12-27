@@ -10,9 +10,13 @@ export interface DueArrangement {
   arrangement: 'DUE' | 'DEFERRED'
   arrangementCopy: string
   practiceTaskId?: string
+  repairStage?: 'D1' | 'D7'
+  newStudy?: 'newPractice' | 'newWord' | 'newGrammar' | 'newReading'
 }
 
-export interface PlanTodayQueue {
+import type { DailyBudgetView } from '../../../../packages/domain/src/local-practice/daily-budget'
+
+export interface PlanTodayQueue extends DailyBudgetView {
   planId: string
   status: string
   planVersion: number
@@ -131,13 +135,24 @@ export function arrangementLabel(arrangement: string, copy?: string | null): str
 function parseArrangements(value: unknown, targetMinutes: number): DueArrangement[] {
   if (!Array.isArray(value)) return []
   const fallback = arrangeBudget(value.length, targetMinutes)
-  return value.flatMap((item, index) => {
+  return value.flatMap<DueArrangement>((item, index) => {
     if (!record(item)) return []
     const itemId = text(item.itemId) ?? String(index + 1)
     const server = text(item.arrangement)
     const arrangement = server === 'DUE' || server === 'DEFERRED' ? server : fallback[index]
     const taskId = text(item.practiceTaskId)
+    const check = item.repairProgress
+    if (server === 'DUE' && item.practiceKind === 'repair' && item.taskType === 'DELAY_VERIFICATION_DUE'
+        && typeof item.practiceTargetId === 'string' && /^[1-9][0-9]{0,14}$/.test(item.practiceTargetId)
+        && record(check) && check.isDue === true && check.repairAvailability === 'ACTIVE'
+        && (check.verificationStage === 'D1' || check.verificationStage === 'D7')
+        && check.workflowState === 'DELAY_VERIFY_' + check.verificationStage) {
+      return [{ itemId, arrangement, arrangementCopy: '', practiceTaskId: item.practiceTargetId, repairStage: check.verificationStage }]
+    }
+    const newStudy: DueArrangement['newStudy'] = item.taskType === 'VOCABULARY_REVIEW' ? 'newWord'
+      : item.taskType === 'GRAMMAR_PRACTICE' ? 'newGrammar' : item.taskType === 'READING' ? 'newReading' : 'newPractice'
     return [{ itemId, arrangement, arrangementCopy: text(item.arrangementCopy) ?? (arrangement === 'DEFERRED' ? DEFERRED_COPY : ''),
+      ...(item.stage === 'NEW' && server === 'DUE' ? { newStudy } : {}),
       ...(server === 'DUE' && taskId === 'ltask_due_' + itemId && /^[0-9]{1,15}$/.test(itemId)
         ? { practiceTaskId: taskId } : {}) }]
   })

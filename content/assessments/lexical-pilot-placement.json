@@ -1,0 +1,30 @@
+[
+  {
+    "level":"A1",
+    "vocabulary":[["You are thirsty. What can you do with a glass of water?","Drink it","Wear it","Read it","口渴时可以喝水。","You drink water when you are thirsty."]],
+    "grammar":[["There isn't ___ rice in the bowl at all.","any","many","an","rice 在这里不可数，否定句中的 any 表示一点也没有。","Rice is uncountable. Not any means none."]],
+    "reading":[["My phone is in the kitchen. My keys are on the sofa. Where do I go to make a call with my phone?","To the kitchen","To the sofa","To the garden","要找的是电话，第一句说明电话在厨房。","The phone is in the kitchen. The keys are on the sofa."]],
+    "listening":[["The small bag is yours. The big one is mine.","Which bag belongs to the speaker?","The big one","The small one","Both bags","mine 指说话人自己的物品，即大包。","Mine refers to the speaker's big bag."]]
+  },
+  {
+    "level":"A2",
+    "vocabulary":[["You'll need these keys again on Monday. I'll bring them back on Sunday. What will I do with the keys?","Return them","Throw them away","Keep them until Tuesday","bring them back 在这里与 return 同义。","To bring the keys back is to return them."]],
+    "grammar":[["We'll have lunch as soon as the last guest ___.","arrives","arrive","will arrive","表示未来时间的 as soon as 从句常用一般现在时，主语是单数。","The time clause uses the present simple with a singular subject."]],
+    "reading":[["The café opens at eight but serves hot food only after nine. You arrive at half past eight. What is true?","You can enter but must wait for hot food.","The café is still closed.","Hot food is already available.","八点半已经开门，但还不到供应热食的时间。","At half past eight the café is open, but hot food is not served yet."]],
+    "listening":[["I'd love to come to dinner. Could we start at seven instead of six? My shift ends at half past six.","What does the speaker want to change?","The starting time","The place","The menu","说话人想把用餐时间从六点改到七点。","The speaker asks to start at seven rather than six."]]
+  },
+  {
+    "level":"B1",
+    "vocabulary":[["You can either collect the parcel today or wait for a delivery tomorrow. What has the clerk given you?","A choice","A receipt","A warning about damage","两个可行方案让顾客可以选择。","The clerk presents two possible ways to receive the parcel."]],
+    "grammar":[["The assistant showed us which button ___ to cancel the order.","to press","pressed","pressing","which button 加不定式说明应该按哪个按钮。","Use a question phrase with a to-infinitive after showed us."]],
+    "reading":[["The new timetable helped most members, but evening students still missed the last session. The club will test a later start on Tuesdays. Why?","To see if more evening students can attend","To remove the last session","To give everyone Tuesdays off","调整时间是为了照顾仍赶不上课的夜校学生。","The trial responds to the evening students' continuing difficulty."]],
+    "listening":[["We can replace the broken part today, but the repair will cost more than the item did when it was new. Would you like to think it over?","Why does the speaker suggest waiting before deciding?","The repair is unusually expensive.","The part is out of stock.","The workshop is closed.","维修费用甚至高于原来的购买价格。","Repair would cost more than the item originally cost."]]
+  },
+  {
+    "level":"B2",
+    "vocabulary":[["Two witnesses gave different estimates of the time. The clock in the recording showed the exact second. Which word best describes the timing available from the recording?","Precise","Vague","Approximate","exact second 指精确到秒，precise 与之对应。","An exact second is a precise measurement rather than an estimate."]],
+    "grammar":[["In her report last week, the analyst predicted that costs would ___ once the repairs were complete.","fall","fell","fallen","表示过去视角的将来时，would 后接动词原形。","The prediction is viewed from the past. Would takes the base form fall."]],
+    "reading":[["The organisers announced that extra seats would be released if the balcony passed inspection. A notice later confirmed that the inspection had been postponed. What can a visitor reasonably conclude?","The release of the extra seats is still uncertain.","The balcony failed inspection.","All extra seats have been sold.","检查推迟不等于检查不合格，增开座位的条件仍未得到确认。","A postponed inspection leaves the condition for release unresolved."]],
+    "listening":[["I trust the supplier's explanation for the delay. What I can't verify is the delivery date, so please leave that field blank until we have written confirmation.","Which detail is still unverified?","When the order will arrive","Why the order was delayed","Which supplier is involved","说话者认可延误原因，但仍在等送达时间的书面确认。","The speaker accepts the explanation but is waiting for a confirmed delivery date."]]
+  }
+]

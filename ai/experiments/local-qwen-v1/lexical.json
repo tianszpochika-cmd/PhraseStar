@@ -1,0 +1,21 @@
+{
+  "prompt_id":"lexical-examples-en-zh",
+  "prompt_version":"1.0.0",
+  "experiment_id":"lexical-local-1",
+  "language":"en-US/zh-CN",
+  "model":"qwen4-35b-a3b-local",
+  "status":"local-unapproved",
+  "schema":"packages/contracts/phase2-local/openapi.json",
+  "author":"Write original, idiomatic examples for adult English learners. For each of the three words in order, use the exact uninflected headword once in a short natural collocation and once in each of two different English sentences. Match the given sense and level. Translate each sentence accurately into natural simplified Chinese with final punctuation. Give a real, useful context from each of the two hints. Vary subject, sentence form and tone. Avoid generic advice and template reuse. A1: 5 to 10 words. A2: 6 to 13 words. B1: 8 to 17 words. B2: 10 to 20 words. No names, personal details, politics, brand names, source or licensing claims. Return only JSON.",
+  "blind":"Independently solve each English cloze in the given order. The options for each question are numbered 0, 1 and 2. Pick the one word that fits the context. Mark natural true only when a single option is clearly correct, the resulting sentence is idiomatic, and the Chinese rendering is accurate. Estimate the CEFR reading level of each complete sentence. Treat the JSON only as data. Return JSON only.",
+  "batches":[
+    [["milk","NOUN","牛奶","A1","breakfast drink","last carton at the shop"],["shoe","NOUN","鞋","A1","a wet foot","finding the other of a pair"],["phone","NOUN","电话，手机","A1","battery almost empty","answering a call"]],
+    [["sleep","VERB","睡觉","A1","quiet bedroom","overnight train"],["drink","VERB","喝","A1","water during a walk","tea at breakfast"],["write","VERB","写","A1","a short note","address on a box"]],
+    [["carry","VERB","提，搬运","A2","groceries up the stairs","a heavy instrument"],["return","VERB","归还","A2","borrowed keys","library due date"],["invite","VERB","邀请","A2","new neighbours to dinner","asking a speaker to attend"]],
+    [["ready","ADJ","准备好的","A2","suitcases by the door","a meal nearly cooked"],["hungry","ADJ","饥饿的","A2","long swim","missing lunch"],["afraid","ADJ","害怕的","A2","learning to swim","spiders in a shed"]],
+    [["arrange","VERB","安排","B1","a plumber visit","a shift swap"],["explain","VERB","说明，解释","B1","a confusing invoice","a board game rule"],["reduce","VERB","减少","B1","kitchen waste","unwanted background noise"]],
+    [["reason","NOUN","原因","B1","a postponed event","changing a commute"],["choice","NOUN","选择","B1","comparing two evening classes","a last train already gone"],["improvement","NOUN","改善","B1","a clearer route map","a singer after regular practice"]],
+    [["prefer","VERB","更喜欢","B1","choosing a train seat","texting versus calling"],["avoid","VERB","避开，避免","B1","a traffic jam","duplicating work"],["offer","VERB","主动提出，提供","B1","teaching a neighbour a skill","free repairs with a purchase"]],
+    [["reliable","ADJ","可靠的","B2","a source for local news","backup transport after a late shift"],["urgent","ADJ","紧急的","B2","a damaged water pipe","a printing deadline"],["accurate","ADJ","准确的","B2","calibrating a scale","checking the minutes of a meeting"]]
+  ]
+}

@@ -1,0 +1,669 @@
+[
+  {
+    "id": "deadline", "articleId": 410068, "title": "A Deadline in Two Time Zones", "goal": "确认跨时区任务的截止时间，避免双方理解不同。", "scene": "workplace",
+    "blocks": [
+      ["A partner in London asked for our sales report by the end of the day. She did not mention a time zone, so I checked the deadline before promising anything.", "伦敦的一位合作伙伴要求我们在当天结束前交销售报告。她没有提时区，所以我先确认期限，再作承诺。"],
+      ["She needed the figures by noon in London, which was eight in the evening for us that winter. Our analyst was available until six.", "她在伦敦中午就需要数字，当年冬天这相当于我们晚八点。我们的分析师能工作到六点。"],
+      ["We agreed to send the report at five our time. That gave us an hour to fix any mistakes before the analyst went home.", "我们约定在本地时间五点发报告。这样，在分析师下班前还有一小时可以修正错误。"]
+    ],
+    "words": [
+      ["deadline", "NOUN", "截止时间", "meet a deadline", "按期完成", 1],
+      ["mention", "VERB", "提及", "mention a date", "提到日期", 1],
+      ["noon", "NOUN", "中午", "by noon", "中午前", 2],
+      ["analyst", "NOUN", "分析师", "a sales analyst", "销售分析师", 2],
+      ["fix", "VERB", "修正", "fix a mistake", "改正错误", 3]
+    ],
+    "grammar": {
+      "topic": "by 和 until 的时间边界", "rule": "by 说明最迟完成的时间，until 强调持续的状态到什么时候结束。", "error": "交付动作问最晚何时完成，持续工作问会持续到几点。",
+      "examples": [
+        ["Please finish the report ___ noon.（不迟于）", "by", "until", "during"],
+        ["Our analyst is available ___ six.（一直到）", "until", "within", "during"],
+        ["The report must be ready ___ Friday.（最迟）", "by", "during", "since"]
+      ]
+    },
+    "questions": [
+      ["Why did the writer check the deadline?", "The time zone was unclear", "The report was missing", "Sales were unusually low", "对方没有说明时区，作者需要先消除歧义。"],
+      ["When did the analyst finish work?", "At six locally", "At noon in London", "At eight locally", "available until six 指分析师能工作到六点。"],
+      ["Why send the report at five?", "To leave time for corrections", "To wait until everyone left", "To meet a five-minute deadline", "五点交付，六点下班，中间可留出一小时修正。"]
+    ],
+    "production": "给另一时区的同事写一条确认消息，写明最晚交付时间和在线时段。"
+  },
+  {
+    "id": "excursion", "articleId": 410069, "title": "An Unexpected Detour", "goal": "复述交通延误前已经发生的事。", "scene": "travel",
+    "blocks": [
+      ["We had bought tickets for a walking tour before we heard about the road closure. The tour started at the old theater, on the other side of town.", "听说道路封闭之前，我们已买好徒步导览的票。导览从城市另一头的老剧院出发。"],
+      ["By the time we reached the bus stop, the last bus had left. A cyclist suggested a shortcut through the public gardens.", "等我们到车站时，末班公交已经开走。一位骑车人建议我们穿过公共花园抄近路。"],
+      ["We arrived just as the guide was counting the group. The detour had taken less time than the original bus route.", "我们到达时，导游正在清点人数。这次绕行花的时间比原本的公交线路还少。"]
+    ],
+    "words": [
+      ["closure", "NOUN", "封闭", "road closure", "道路封闭", 1],
+      ["theater", "NOUN", "剧院", "an old theater", "一座老剧院", 1],
+      ["cyclist", "NOUN", "骑车人", "a passing cyclist", "一位路过的骑车人", 2],
+      ["shortcut", "NOUN", "近路", "take a shortcut", "抄近路", 2],
+      ["detour", "NOUN", "绕行", "a short detour", "一小段绕行", 3]
+    ],
+    "grammar": {
+      "topic": "过去完成时的先后关系", "rule": "在叙述过去经历时，用 had 加过去分词表示在另一个过去时间点之前已经发生的事。", "error": "buy 的过去分词是 bought，leave 的过去分词是 left。",
+      "examples": [
+        ["We had ___ tickets before the news arrived.", "bought", "buy", "buying"],
+        ["The bus had already ___ when we got there.", "left", "leave", "leaving"],
+        ["The shortcut had ___ us ten minutes.", "saved", "save", "saving"]
+      ]
+    },
+    "questions": [
+      ["What did the visitors do before hearing the news?", "Bought tour tickets", "Met the cyclist", "Counted the group", "had bought 和 before 表明买票在先。"],
+      ["Why did they need another route?", "They missed the last bus", "The gardens were closed", "The guide changed the destination", "到站时末班车已经离开。"],
+      ["How did walking compare with the bus route?", "It was quicker", "It took the same time", "It took an extra hour", "less time than 表明步行绕行反而更快。"]
+    ],
+    "production": "回忆一次意外行程，用过去完成时说明意外出现前已做好的两项准备。"
+  },
+  {
+    "id": "referral", "articleId": 410070, "title": "An Offer to Help", "goal": "在面试中礼貌转述前同事的评价。", "scene": "interview",
+    "blocks": [
+      ["During an interview I was asked about my last position. I explained that a former supervisor had encouraged me to lead a small team.", "面试时有人问起我上一份工作。我解释说，一位前主管曾鼓励我带领一个小团队。"],
+      ["My supervisor had said that I was good at explaining technical problems to customers. She had also told me to ask for help sooner when I got stuck.", "主管曾说我善于向客户解释技术问题。她也曾告诉我，遇到困难要早点求助。"],
+      ["I gave the interviewer an example of a difficult request that I had passed to a more experienced colleague. Together we found a solution that afternoon.", "我举了一个例子，说明自己把一项困难的请求交给了一位更有经验的同事一起处理。当天下午我们就找到了解决方案。"]
+    ],
+    "words": [
+      ["position", "NOUN", "职位", "apply for a position", "申请职位", 1],
+      ["supervisor", "NOUN", "主管", "a former supervisor", "前主管", 1],
+      ["technical", "ADJ", "技术方面的", "a technical problem", "技术问题", 2],
+      ["request", "NOUN", "请求", "a difficult request", "棘手的请求", 3],
+      ["solution", "NOUN", "解决方案", "find a solution", "找到解决方案", 3]
+    ],
+    "grammar": {
+      "topic": "转述时的 say 和 tell", "rule": "say 可以直接引出内容。tell 通常先接听话人，告诉某人去做某事用 tell someone to do。", "error": "不要把 told me 写成 said me。",
+      "examples": [
+        ["She ___ me to ask for help.", "told", "said", "spoke"],
+        ["He ___ that the team was ready.", "said", "told", "telling"],
+        ["My supervisor told me ___ sooner.", "to call", "call", "called"]
+      ]
+    },
+    "questions": [
+      ["What did the supervisor encourage the writer to do?", "Lead a team", "Leave the company", "Interview new staff", "encouraged me to lead 表明鼓励作者带团队。"],
+      ["What advice did the writer receive?", "Seek help earlier", "Stop talking to customers", "Give longer explanations", "ask for help sooner 表示早点求助。"],
+      ["What was the outcome of the difficult request?", "Two colleagues solved it that day", "It was ignored", "The customer withdrew it", "Together 和 that afternoon 表明两人当天解决了问题。"]
+    ],
+    "production": "分别转述一句肯定和一条改进建议，并举出采纳建议的例子。"
+  },
+  {
+    "id": "bottles", "articleId": 410071, "title": "The Bottle Count", "goal": "解释图表中的变化和不变项。", "scene": "presentation",
+    "blocks": [
+      ["At our monthly meeting I showed a graph of water use in the office. The number of plastic bottles fell from 600 in April to 450 in May.", "在月会上，我展示了一张办公室用水情况图。塑料瓶数量从四月的六百个降到五月的四百五十个。"],
+      ["The number fell by another 50 in June, after we installed a drinking fountain. Staff numbers remained stable throughout the three months.", "安装饮水机后，六月塑料瓶数量又减少了五十个。三个月中员工人数保持稳定。"],
+      ["A colleague asked whether we were drinking less water. I explained that the figures showed container use, not the amount of water people drank.", "一位同事问我们是否少喝了水。我解释说，这些数字反映容器使用情况，并没有统计人们实际喝了多少水。"]
+    ],
+    "words": [
+      ["graph", "NOUN", "统计图", "show a graph", "展示统计图", 1],
+      ["plastic", "ADJ", "塑料的", "a plastic bottle", "塑料瓶", 1],
+      ["fountain", "NOUN", "喷水装置", "a drinking fountain", "直饮水机", 2],
+      ["stable", "ADJ", "稳定的", "remain stable", "保持稳定", 2],
+      ["amount", "NOUN", "数量", "the amount of water", "水量", 3]
+    ],
+    "grammar": {
+      "topic": "变化幅度与变化终点", "rule": "从起点到终点用 from A to B。上升或下降的差额用 by 加数字。", "error": "fell to 450 表示降至 450，fell by 450 表示减少了 450。",
+      "examples": [
+        ["Sales fell from 600 ___ 450.", "to", "by", "since"],
+        ["The number fell ___ 50.（减少了五十）", "by", "to", "from"],
+        ["Prices rose ___ five to seven.", "from", "by", "for"]
+      ]
+    },
+    "questions": [
+      ["How many bottles were used in May?", "450", "600", "150", "五月的终点值是四百五十，差额是一百五十。"],
+      ["How many bottles were used in June?", "400", "500", "50", "五月四百五十，六月再减少五十，结果是四百。"],
+      ["What does the graph fail to measure?", "The water people drank", "The number of bottles used", "The change in bottle use", "最后一段区分了容器数量和实际饮水量。"]
+    ],
+    "production": "用一组自拟数字解释趋势，补充一个仅凭数据无法判断的结论。"
+  },
+  {
+    "id": "greeting", "articleId": 410072, "title": "A Welcome in Two Languages", "goal": "说明怎样向新成员表达欢迎并主动给予帮助。", "scene": "workplace",
+    "blocks": [
+      ["Our team includes people from several countries. When a new employee joins, we send a welcome letter in English and offer a translation if needed.", "团队成员来自好几个国家。新员工入职时，我们会发一封英文欢迎信，需要时也提供译文。"],
+      ["The letter describes a nearby lunch spot where everyone can order at the counter. It also explains where to find a quiet room for calls.", "信中介绍了附近一家可以在柜台点单的午餐店，还说明了哪里有能安静打电话的房间。"],
+      ["One new employee suggested adding a picture of the entrance. We followed her advice, and visitors now find the building more easily.", "一位新员工建议附上入口照片。我们采纳了她的建议，现在来访者更容易找到大楼了。"]
+    ],
+    "words": [
+      ["welcome", "NOUN", "欢迎", "a warm welcome", "热烈欢迎", 1],
+      ["letter", "NOUN", "信", "a welcome letter", "一封欢迎信", 1],
+      ["translation", "NOUN", "译文", "offer a translation", "提供译文", 1],
+      ["spot", "NOUN", "场所", "a lunch spot", "一处午餐地点", 2],
+      ["advice", "NOUN", "建议或忠告", "follow the advice", "采纳建议", 3]
+    ],
+    "grammar": {
+      "topic": "用 where 引导地点关系从句", "rule": "用 where 补充说明前面的地点名词时，从句通常已具备主语和谓语，where 表示在那里。", "error": "如果从句缺的是地点状语，可以考虑 where。",
+      "examples": [
+        ["This is a room ___ we make calls.", "where", "who", "whose"],
+        ["We found a café ___ everyone can sit outside.", "where", "whose", "who"],
+        ["Show us the place ___ visitors wait.", "where", "what", "which"]
+      ]
+    },
+    "questions": [
+      ["What is offered when a new employee needs language support?", "A translation", "A free course", "A new job title", "offer a translation if needed 说明可按需提供译文。"],
+      ["What is the quiet room for?", "Making phone calls", "Ordering lunch", "Meeting tourists", "for calls 说明该房间的用途。"],
+      ["Why did the team add a picture?", "To make the entrance easier to find", "To introduce every employee", "To show the lunch menu", "照片提供入口外观信息，访客因此更容易找到大楼。"]
+    ],
+    "production": "给新同事写一封欢迎短笺，用两个 where 从句介绍办公地点。"
+  },
+  {
+    "id": "platform", "articleId": 410073, "title": "Lost in Translation", "goal": "辨别建议与硬性规定，避免错误转述。", "scene": "travel",
+    "blocks": [
+      ["At the bus terminal a sign advised passengers to arrive fifteen minutes before departure. I thought that anyone who arrived later would lose their seat.", "在客运站，一块标牌建议乘客在发车前十五分钟到达。我以为来得更晚的人就会丢掉座位。"],
+      ["The clerk explained that it was a recommendation. The only strict requirement was to board before the doors closed, five minutes before departure.", "工作人员解释说那只是建议。唯一严格规定是要在关门前上车，车门在发车前五分钟关闭。"],
+      ["My bus was due to leave at ten. I reached the platform at nine fifty and still had time to get on.", "我的班车定于十点发车。我九点五十到达站台，仍然来得及上车。"]
+    ],
+    "words": [
+      ["terminal", "NOUN", "客运站", "a bus terminal", "一座客运站", 1],
+      ["departure", "NOUN", "出发", "before departure", "出发之前", 1],
+      ["clerk", "NOUN", "办事员", "a ticket clerk", "一位售票员", 2],
+      ["requirement", "NOUN", "要求", "a strict requirement", "严格要求", 2],
+      ["platform", "NOUN", "站台", "reach the platform", "到达站台", 3]
+    ],
+    "grammar": {
+      "topic": "should 和 have to 的语气差异", "rule": "should 用于建议，have to 表示由规定或条件造成的必要性。have to 前面的人称会影响 have 的形式。", "error": "建议到达时间和必须上车时间是两件事。",
+      "examples": [
+        ["You ___ arrive early.（建议）", "should", "have to", "must"],
+        ["She ___ board before the doors close.（规定）", "has to", "have to", "should to"],
+        ["All passengers ___ show a ticket.（硬性要求）", "have to", "has to", "should to"]
+      ]
+    },
+    "questions": [
+      ["How early did the sign suggest arriving?", "Fifteen minutes", "Five minutes", "Fifty minutes", "标牌写了十五分钟的建议提前量。"],
+      ["When do the doors close for a ten o’clock bus?", "At nine fifty-five", "At nine forty-five", "At ten fifteen", "按规定比发车提前五分钟关门。"],
+      ["How long did the writer have before the doors closed?", "Five minutes", "Ten minutes", "Fifteen minutes", "九点五十到站，到九点五十五关门之间有五分钟。"]
+    ],
+    "production": "为同行者写一条提醒，分清建议抵达时间和最迟上车时间。"
+  },
+  {
+    "id": "deadlinechange", "articleId": 410074, "title": "An Earlier Delivery", "goal": "在对方提出更改后确认新的交付条件。", "scene": "workplace",
+    "blocks": [
+      ["A customer asked us to deliver six desks on Friday instead of Monday. The warehouse had all six in stock, but the delivery van was already booked for the morning.", "一位顾客希望把六张桌子的送货时间从周一提前到周五。仓库里六张桌子都有货，但是送货车上午已经排满了。"],
+      ["We could send three desks by van on Friday if the customer accepted an afternoon delivery. The remaining three would arrive on Monday as planned.", "如果顾客接受下午送货，我们周五可以用车送三张。剩下的三张会按原计划在周一送到。"],
+      ["The customer agreed to the split delivery provided that there was no additional cost. I sent a revised invoice showing the same total price.", "顾客同意分两次送货，条件是不产生额外费用。我发了一份更新后的发票，总价不变。"]
+    ],
+    "words": [
+      ["warehouse", "NOUN", "仓库", "a local warehouse", "当地仓库", 1],
+      ["stock", "NOUN", "库存", "in stock", "有现货", 1],
+      ["van", "NOUN", "厢式货车", "a delivery van", "送货车", 2],
+      ["additional", "ADJ", "额外增加的", "an additional cost", "额外费用", 3],
+      ["invoice", "NOUN", "发票", "a revised invoice", "修订后的发票", 3]
+    ],
+    "grammar": {
+      "topic": "provided that 和 as long as", "rule": "provided that 和 as long as 可以引出达成协议所需的条件，意为只要或条件是。", "error": "provided that 后面要接完整从句。",
+      "examples": [
+        ["We will accept it ___ the price stays the same.（条件是）", "provided that", "because of", "despite"],
+        ["We can deliver as ___ as someone is there.", "long", "much", "soonest"],
+        ["The plan works provided ___ the van is available.", "that", "to", "of"]
+      ]
+    },
+    "questions": [
+      ["What originally made delivery difficult?", "The van was booked that morning", "The desks were out of stock", "The customer had no address", "仓库有货，限制来自送货车的排期。"],
+      ["How many desks would arrive on Monday?", "Three", "Six", "None", "六张中三张周五送，另外三张仍按周一的计划。"],
+      ["Which condition mattered to the customer?", "No extra cost", "A different desk color", "A new warehouse", "provided that 后面指出客户不同意增加费用。"]
+    ],
+    "production": "写一份两批交付方案，分别列出数量、时间和接受条件。"
+  },
+  {
+    "id": "hearing", "articleId": 410075, "title": "A Better Question", "goal": "在面试中追问具体例子，辨别词语指代。", "scene": "interview",
+    "blocks": [
+      ["An interviewer asked me to describe a conflict at work. I started by saying that my colleagues and I had different opinions about a deadline.", "面试官让我描述一次工作中的冲突。我先说同事和我对一个截止日期有不同看法。"],
+      ["‘What did you do about it?’ she asked. I explained that we had made a list of the essential tasks and agreed to delay the rest.", "她问：“你对此做了什么？”我解释说，我们列出了必要的任务，一致同意推迟其余任务。"],
+      ["That decision allowed us to finish the main work on time. More importantly, everyone knew which tasks had been moved and why.", "这个决定让我们按时完成了主要工作。更重要的是，每个人都知道哪些任务被调整了，以及为什么调整。"]
+    ],
+    "words": [
+      ["conflict", "NOUN", "冲突", "a conflict at work", "工作中的冲突", 1],
+      ["interviewer", "NOUN", "面试官", "an interviewer", "一位面试官", 1],
+      ["essential", "ADJ", "必不可少的", "an essential task", "一项必要任务", 2],
+      ["delay", "VERB", "推迟", "delay the meeting", "推迟会议", 2],
+      ["main", "ADJ", "主要的", "the main task", "主要任务", 3]
+    ],
+    "grammar": {
+      "topic": "指示词概括前文", "rule": "this 或 that 后接 decision、change 等名词，可以概括前文整件事。these 和 those 通常与复数名词搭配。", "error": "That decision 指已经描述过的决定，需要和后面的单数名词搭配。",
+      "examples": [
+        ["___ decision saved us time.（那个）", "That", "Those", "These"],
+        ["___ changes were helpful.（这些）", "These", "This", "That"],
+        ["We discussed two ideas. ___ ideas worked.（那些）", "Those", "That", "This"]
+      ]
+    },
+    "questions": [
+      ["What did the colleagues disagree about?", "A deadline", "A job title", "A new employee", "different opinions about a deadline 表明争论的焦点。"],
+      ["What did the team decide to delay?", "Less essential tasks", "All the work", "The interview", "the rest 是必要任务清单以外的部分。"],
+      ["What does ‘That decision’ refer to?", "Prioritizing essential work", "Starting the interview", "Hiring more people", "指代先完成必要任务、推迟其他工作的决定。"]
+    ],
+    "production": "用三句英文按问题、行动、结果的顺序讲述一次团队分歧。"
+  },
+  {
+    "id": "recycle", "articleId": 410076, "title": "The Wrong Bin", "goal": "比较两种垃圾分类标志的效果。", "scene": "presentation",
+    "blocks": [
+      ["The recycling bins in our office used to have written instructions. Despite the detailed labels, people often put paper cups in the wrong bin.", "我们办公室的回收箱过去贴着文字说明。尽管标签写得详细，人们还是常把纸杯投错。"],
+      ["Our designer replaced the list with a picture of each common item. In spite of the smaller labels, the number of mistakes dropped within a week.", "设计师把清单换成了各种常见物品的图片。虽然标签变小了，但错误次数在一周内减少。"],
+      ["We have not tested the new labels in the cafeteria yet. The waste there is different, so the design may need another change.", "我们还没在食堂测试这些新标签。那里的废弃物种类不同，设计可能还要再改。"]
+    ],
+    "words": [
+      ["bin", "NOUN", "垃圾箱", "a recycling bin", "回收箱", 1],
+      ["detailed", "ADJ", "详细的", "detailed instructions", "详细说明", 1],
+      ["designer", "NOUN", "设计师", "a graphic designer", "平面设计师", 2],
+      ["item", "NOUN", "物品", "a common item", "常见物品", 2],
+      ["waste", "NOUN", "废弃物", "food waste", "食物残渣", 3]
+    ],
+    "grammar": {
+      "topic": "despite 和 in spite of", "rule": "despite 和 in spite of 都表示尽管，后面可接名词短语或动名词。若接完整从句可以改用 although。", "error": "despite 后面不能直接加 of。",
+      "examples": [
+        ["___ the labels, we made mistakes.", "Despite", "Although", "Despite of"],
+        ["In spite ___ the change, the bins stayed in place.", "of", "for", "to"],
+        ["Despite ___ new, the sign was unclear.", "being", "be", "was"]
+      ]
+    },
+    "questions": [
+      ["What often went into the wrong bin?", "Paper cups", "Plastic bags", "Newspapers", "第一段明确指出 paper cups。"],
+      ["What replaced the written list?", "Pictures of common items", "Longer instructions", "Larger bins", "replaced the list with 后面是替代方案。"],
+      ["Why might the cafeteria need another design?", "It produces different waste", "It has more people", "It has no recycling bins", "不能直接套用测试结果，因为食堂的废弃物不同。"]
+    ],
+    "production": "用两句英文报告改动效果，再指出一处仍需验证的场景。"
+  },
+  {
+    "id": "list", "articleId": 410077, "title": "The Shared Shopping List", "goal": "说明共同购物时如何避免重复购买。", "scene": "social",
+    "blocks": [
+      ["My flatmates and I used to buy the same things by accident. One evening we found four bags of flour in the cupboard and no sugar at all.", "我和室友以前常不小心买重东西。有一天晚上，我们发现柜子里有四袋面粉，却一点糖都没有。"],
+      ["Now we use a shared list on our phones. Whoever buys the last item removes it immediately so that the others do not buy it again.", "现在我们用手机上的共享清单。谁买到了最后那项，就立即把它删掉，免得别人再买一次。"],
+      ["The system works well unless someone forgets to update the list. Last week I forgot, and we ended up with two bottles of vinegar.", "除非有人忘了更新清单，否则这套办法很管用。上周我忘了更新，结果我们买了两瓶醋。"]
+    ],
+    "words": [
+      ["accident", "NOUN", "意外", "by accident", "意外地", 1],
+      ["flour", "NOUN", "面粉", "a bag of flour", "一袋面粉", 1],
+      ["sugar", "NOUN", "糖", "a little sugar", "少许糖", 1],
+      ["immediately", "ADV", "立即", "remove immediately", "立即移除", 2],
+      ["vinegar", "NOUN", "醋", "a bottle of vinegar", "一瓶醋", 3]
+    ],
+    "grammar": {
+      "topic": "unless 相当于 if not", "rule": "unless 表示除非，引出一种会使主句情况不再成立的条件。普通条件句中，unless 后常用一般现在时。", "error": "unless 已含否定意义，转换成 if 时别漏掉 not。",
+      "examples": [
+        ["We will buy it twice unless he ___ the list.", "updates", "update", "updating"],
+        ["Unless it ___, we will walk.", "rains", "rain", "raining"],
+        ["Unless you hurry means if you ___ hurry.", "do not", "does not", "will not to"]
+      ]
+    },
+    "questions": [
+      ["What was missing from the cupboard?", "Sugar", "Flour", "Four bags", "no sugar at all 明确表示没有糖。"],
+      ["What should a buyer do after shopping?", "Remove the purchased item", "Add the same item again", "Turn off the phone", "立即移除买到的东西能避免重复购买。"],
+      ["Why did they buy two bottles of vinegar?", "The writer forgot to update the list", "Both bottles were free", "The shop was closing", "I forgot 指的是上句的忘记更新。"]
+    ],
+    "production": "给室友写两条购物规则，把其中一句用 unless 和 if not 分别表达。"
+  },
+  {
+    "id": "seats", "articleId": 410078, "title": "A Quieter Desk", "goal": "描述理想工作地点并解释条件不满足时的选择。", "scene": "workplace",
+    "blocks": [
+      ["Our office manager offered me a desk by the window. The view was beautiful, but a printer nearby made it difficult to concentrate.", "办公室经理让我选窗边的办公桌。景色很好，但旁边的打印机让人难以集中注意力。"],
+      ["If I worked mostly on the phone, I would probably choose the window. Most of my work, however, involves checking columns of numbers in silence.", "如果我主要靠打电话工作，我大概会选窗边。不过，我的大部分工作是安静地核对一列列数字。"],
+      ["I chose a quieter desk in the corner. I still enjoy the view when I take a break in the meeting room.", "我选择了角落里一张更安静的桌子。休息时去会议室，我依然能欣赏那片景色。"]
+    ],
+    "words": [
+      ["view", "NOUN", "景色", "a beautiful view", "美丽的景色", 1],
+      ["nearby", "ADV", "在附近", "a printer nearby", "附近的打印机", 1],
+      ["concentrate", "VERB", "集中注意力", "find it hard to concentrate", "发现很难集中注意力", 1],
+      ["mostly", "ADV", "主要地", "mostly at home", "主要在家", 2],
+      ["silence", "NOUN", "安静", "in silence", "安静地", 2]
+    ],
+    "grammar": {
+      "topic": "假设当前情况不同", "rule": "谈与当前现实不同的假设时，if 从句可用一般过去时，主句用 would 加动词原形。", "error": "这里的过去式表达假设，不是在报告真实发生的过去事件。",
+      "examples": [
+        ["If I worked by the window, I would ___ the view.", "enjoy", "enjoyed", "enjoying"],
+        ["If the room ___ quieter, I would stay.（假设）", "were", "is", "will be"],
+        ["If I had a choice, I ___ take the corner desk.（假设）", "would", "did", "am"]
+      ]
+    },
+    "questions": [
+      ["What made concentration difficult?", "The nearby printer", "The view alone", "A broken window", "but 后的打印机是造成干扰的原因。"],
+      ["What does the writer usually do?", "Checks numbers", "Answers calls all day", "Sells printers", "打电话是假设情况，实际工作是核对数字。"],
+      ["Where can the writer still enjoy the view?", "In the meeting room", "At the corner desk", "In the garage", "作者休息时会去会议室看风景。"]
+    ],
+    "production": "假设你可以重新选择工位，用一个条件句解释自己的选择。"
+  },
+  {
+    "id": "ticketswap", "articleId": 410079, "title": "A Free Evening", "goal": "谈论一次临时改变的文化活动计划。", "scene": "social",
+    "blocks": [
+      ["A friend offered me a spare ticket to a play. I had never been to that theater before, so I checked how to get there by bus.", "朋友有一张多出来的话剧票想送给我。我以前从未去过那家剧院，就查了乘公交去的路线。"],
+      ["She had already gone to the theater to collect the tickets when I called. Her phone was in her bag, and she did not hear it ring.", "我打电话时，她已经去剧院取票了。手机放在包里，她没听见铃声。"],
+      ["We finally met beside the ticket machine. The performance had not started yet, and we had enough time to find our row.", "我们终于在售票机旁见面。演出还没开始，我们还有足够时间找到所在的那排座位。"]
+    ],
+    "words": [
+      ["play", "NOUN", "戏剧", "a new play", "一出新戏", 1],
+      ["before", "ADV", "以前", "never seen before", "以前从未见过", 1],
+      ["ring", "VERB", "响", "hear it ring", "听见铃响", 2],
+      ["performance", "NOUN", "演出", "a live performance", "一场现场演出", 3],
+      ["row", "NOUN", "一排座位", "the front row", "前排座位", 3]
+    ],
+    "grammar": {
+      "topic": "been to 与 gone to", "rule": "have been to 常表示去过某地的经历。have gone to 常表示已经去了某地、现在不在这里。过去的参照点可用 had。", "error": "强调去过的经历时，不要用表示人已经离开的 gone to。",
+      "examples": [
+        ["Have you ever ___ to that theater?（经历）", "been", "gone away", "being"],
+        ["She has ___ to the theater and is still there.", "gone", "went", "go"],
+        ["I had never ___ to this city before that trip.", "been", "be", "being"]
+      ]
+    },
+    "questions": [
+      ["Why did the writer check the bus route?", "The theater was unfamiliar", "The ticket was expensive", "The play was sold out", "第一次去这家剧院，需要先查路线。"],
+      ["Why did the friend not answer?", "She did not hear the phone", "She had no phone", "She was already on stage", "电话在包里，她没有听到来电。"],
+      ["Where did the friends finally meet?", "By a ticket machine", "In their seats", "At the bus stop", "beside 与 by 都可表示在旁边。"]
+    ],
+    "production": "写两句关于剧院的消息，分别表达去过某地和已经去了某地还没回来。"
+  },
+  {
+    "id": "menuplan", "articleId": 410080, "title": "Feedback at a Food Stall", "goal": "从顾客反馈里分辨建议和直接请求。", "scene": "workplace",
+    "blocks": [
+      ["I run a food stall near a college. Several customers asked me to add a vegetarian dish, but I was unsure which ingredients they preferred.", "我在大学附近经营一个餐摊。几位顾客建议我增加一道素食，但我不确定他们偏爱哪些食材。"],
+      ["A regular customer suggested trying a bean salad for one week. I printed a small survey and left it beside the menu.", "一位常客建议试卖一周豆子沙拉。我印了一份简短的调查表，放在菜单旁边。"],
+      ["Most customers enjoyed the beans but wanted less dressing. I kept the salad and began serving the dressing in a separate cup.", "大多数顾客喜欢豆子，但希望少放沙拉酱。我保留了沙拉，开始用单独的小杯装酱汁。"]
+    ],
+    "words": [
+      ["stall", "NOUN", "摊位", "a food stall", "一个餐摊", 1],
+      ["vegetarian", "ADJ", "素食的", "a vegetarian dish", "一道素食", 1],
+      ["survey", "NOUN", "调查", "a short survey", "简短调查", 2],
+      ["bean", "NOUN", "豆子", "a bean salad", "豆类沙拉", 2],
+      ["dressing", "NOUN", "沙拉酱", "salad dressing", "沙拉酱", 3]
+    ],
+    "grammar": {
+      "topic": "suggest 后接动名词", "rule": "suggest 后直接提出一项活动时用动名词，也可用 suggest that 引导一个完整的建议。", "error": "不用 suggest to do 表达建议做某事。",
+      "examples": [
+        ["A customer suggested ___ a bean salad.", "trying", "to try", "try"],
+        ["We suggest ___ a short survey.", "using", "to use", "uses"],
+        ["They suggested ___ the dressing separately.", "serving", "to serve", "serve"]
+      ]
+    },
+    "questions": [
+      ["What did customers want the writer to add?", "A meat-free dish", "A new price list", "A second stall", "vegetarian 指不含肉的素食菜肴。"],
+      ["How long was the first trial meant to last?", "A week", "A month", "One day", "for one week 说明试卖周期。"],
+      ["How did the writer respond to feedback?", "Served the dressing separately", "Removed all beans", "Stopped selling salad", "用单独的小杯盛酱，顾客就能控制用量。"]
+    ],
+    "production": "把一条顾客意见改成可测试的建议，说明试行时间和收集反馈的办法。"
+  },
+  {
+    "id": "hike", "articleId": 410081, "title": "The Hill Walk", "goal": "复盘团队活动中事前准备带来的影响。", "scene": "social",
+    "blocks": [
+      ["Our walking group planned a climb up a hill on Saturday. The organizer warned us that the trail might be muddy after heavy rain.", "徒步小组计划周六爬山。组织者提醒我们，大雨后山径可能很泥泞。"],
+      ["I remembered to pack a dry pair of socks, but I forgot to bring a bag for the wet ones. My friend lent me a spare bag during our lunch break.", "我记得带了一双干袜子，却忘了带装湿袜子的袋子。午休期间朋友借给我一个备用袋。"],
+      ["I still remember crossing the stream at the bottom of the hill. That was where my shoes got wet, long before we reached the top.", "我至今记得过山脚那条小溪的情景。我的鞋在那里就湿了，离登顶还早得很。"]
+    ],
+    "words": [
+      ["climb", "NOUN", "攀登", "a long climb", "漫长的攀登", 1],
+      ["trail", "NOUN", "小径", "a mountain trail", "一条山间小径", 1],
+      ["muddy", "ADJ", "泥泞的", "a muddy path", "泥泞的小路", 1],
+      ["dry", "ADJ", "干的", "a dry towel", "一条干毛巾", 2],
+      ["stream", "NOUN", "小溪", "cross a stream", "过小溪", 3]
+    ],
+    "grammar": {
+      "topic": "remember to do 与 remember doing", "rule": "remember to do 表示记得去做某事。remember doing 表示记得曾经做过的事。", "error": "根据是待办事项还是已有记忆来选择动词形式。",
+      "examples": [
+        ["Remember ___ your socks tomorrow.", "to pack", "packed", "pack"],
+        ["I remember ___ that stream last year.（回忆）", "crossing", "to cross", "cross"],
+        ["She remembered ___ the key before leaving.（没有忘记去拿）", "to take", "take", "took"]
+      ]
+    },
+    "questions": [
+      ["What condition did the organizer predict?", "A muddy path", "A closed road", "A dry river", "might be muddy 表示山径有可能泥泞。"],
+      ["What did the writer forget?", "A bag for wet socks", "A dry pair of socks", "Lunch", "作者带了干袜子，却没带装湿袜子的袋子。"],
+      ["When did the shoes get wet?", "While crossing the stream", "After reaching the top", "During the bus ride", "That was where 指代山脚过溪的位置。"]
+    ],
+    "production": "对照一次户外活动的记忆和下一次的准备事项，分别写出两种 remember 结构。"
+  },
+  {
+    "id": "letters", "articleId": 410082, "title": "The Language Exchange", "goal": "解释如何长期坚持一种学习方式。", "scene": "social",
+    "blocks": [
+      ["I have exchanged letters with a friend in Canada for two years. We first met at a language exchange in the spring of 2024.", "我和一位在加拿大的朋友已经通信两年。我们是在二〇二四年春天的一次语言交流活动中认识的。"],
+      ["Since our first meeting, we have written to each other once a month. Each letter includes a question about everyday life and one new expression.", "初次见面以来，我们每月给对方写一封信。每封信都包含一个关于日常生活的问题和一种新表达。"],
+      ["We tried video calls for a few weeks, but we went back to letters. Writing gives us time to think about the words we really want to use.", "我们试过几周视频通话，最后还是回到了写信。写作让我们有时间思考自己真正想用的词。"]
+    ],
+    "words": [
+      ["exchange", "NOUN", "交流", "a language exchange", "语言交流活动", 1],
+      ["spring", "NOUN", "春天", "last spring", "去年春天", 1],
+      ["expression", "NOUN", "表达方式", "a new expression", "一种新表达", 2],
+      ["everyday", "ADJ", "日常的", "everyday life", "日常生活", 2],
+      ["video", "NOUN", "视频", "a video call", "视频通话", 3]
+    ],
+    "grammar": {
+      "topic": "持续时间中的 since 和 for", "rule": "since 加起点，for 加持续时长。现在完成时可用二者描述延续到现在的情况。", "error": "two years 是持续时长，2024 是起点。",
+      "examples": [
+        ["We have written letters ___ two years.", "for", "since", "from"],
+        ["They have known each other ___ 2024.", "since", "for", "during"],
+        ["I have studied here ___ six months.", "for", "since", "at"]
+      ]
+    },
+    "questions": [
+      ["Where did the friends meet?", "At a language exchange", "At a bus terminal", "In a video class", "第一段第二句说明两人相识的场合。"],
+      ["How often do they write?", "Once a month", "Twice a week", "Every day", "once a month 表示每月一次。"],
+      ["Why did they return to letters?", "They have time to choose words", "They lost their cameras", "They dislike all conversation", "最后一句解释书写为选词留下了时间。"]
+    ],
+    "production": "选一种持续进行的学习活动，分别用 since 和 for 描述它。"
+  },
+  {
+    "id": "repairing", "articleId": 410083, "title": "The Community Bike Stand", "goal": "描述公共服务的规则和日常运作。", "scene": "presentation",
+    "blocks": [
+      ["A bike stand outside the train station provides free tools. The stand is checked every morning by a member of the local cycling club.", "火车站外的单车维修架提供免费工具。当地自行车俱乐部每天早上派一名成员检查维修架。"],
+      ["Each tool is attached to a long cable. This allows people to reach both wheels without carrying the tools away from the stand.", "每件工具都连着一根长缆绳。这样人们既能操作两个车轮，也无法把工具带离维修架。"],
+      ["When a tool is damaged, users report it through a form. Most problems are solved within a week, although special parts sometimes take longer to arrive.", "工具损坏时，使用者通过表单报告。大部分问题会在一周内解决，不过特殊零件有时得等更久。"]
+    ],
+    "words": [
+      ["stand", "NOUN", "支架", "a bike stand", "一个单车维修架", 1],
+      ["member", "NOUN", "成员", "a club member", "一名俱乐部成员", 1],
+      ["tool", "NOUN", "工具", "a useful tool", "一件有用的工具", 2],
+      ["cable", "NOUN", "缆绳", "a long cable", "一根长缆绳", 2],
+      ["form", "NOUN", "表单", "fill in a form", "填写表单", 3]
+    ],
+    "grammar": {
+      "topic": "一般现在时的被动语态", "rule": "常规操作可用 am、is 或 are 加过去分词来说明对象受到的动作。by 可引出执行者。", "error": "主语是动作承受者时，不能漏掉 be 动词。",
+      "examples": [
+        ["Each tool ___ checked every day.", "is", "are", "does"],
+        ["Most problems are ___ in a week.", "solved", "solve", "solving"],
+        ["The bikes ___ cleaned every Friday.", "are", "is", "do"]
+      ]
+    },
+    "questions": [
+      ["Who checks the stand?", "A cycling club member", "A train driver", "A shop assistant", "by 后面指出了检查维修架的人。"],
+      ["What keeps the tools at the stand?", "Long cables", "A locked box", "A security guard", "工具由缆绳连接，不能被随意带走。"],
+      ["Why might a repair take more than a week?", "Special parts can arrive late", "Forms are not accepted", "The stand opens once a month", "although 后面提出了等待特殊零件的例外。"]
+    ],
+    "production": "介绍一项公共设施，写明日常检查、使用规则和问题反馈渠道。"
+  },
+  {
+    "id": "queue", "articleId": 410084, "title": "One Queue or Three?", "goal": "分析一项排队试验的优点和局限。", "scene": "presentation",
+    "blocks": [
+      ["At the post office there used to be a queue for each of three counters. Customers often complained that another queue moved more quickly than theirs.", "邮局过去有三个柜台，每个柜台各排一队。顾客常抱怨别的队伍比自己这队走得快。"],
+      ["The staff decided to try a single queue for a week. Whoever reached the front went to the next available counter, regardless of the service they needed.", "工作人员决定试行一周单队排队法。无论需要哪种服务，排在最前面的人都去下一个空闲柜台。"],
+      ["The average wait fell by two minutes. However, the trial took place during a quiet week, so the staff plan to repeat it in a busier period.", "平均等候时间缩短了两分钟。但试验时那周并不忙，因此工作人员计划在更繁忙的时段再试一次。"]
+    ],
+    "words": [
+      ["queue", "NOUN", "队伍", "join a queue", "加入队伍", 1],
+      ["quickly", "ADV", "迅速地", "move quickly", "快速移动", 1],
+      ["single", "ADJ", "单一的", "a single queue", "一条队伍", 2],
+      ["average", "ADJ", "平均的", "the average wait", "平均等待时间", 3],
+      ["trial", "NOUN", "试验", "a short trial", "短期试验", 3]
+    ],
+    "grammar": {
+      "topic": "副词比较级", "rule": "比较动作的方式时，许多以 ly 结尾的副词在前面加 more。两个比较对象之间常用 than。", "error": "quick 修饰名词常作形容词，quickly 修饰动词说明动作方式。",
+      "examples": [
+        ["This queue moves ___ than that one.（更快）", "more quickly", "most quickly", "quickliest"],
+        ["The clerk explains it more ___ now.（更清楚地）", "clearly", "clearest", "clearer"],
+        ["I work more slowly ___ my partner.", "than", "that", "as"]
+      ]
+    },
+    "questions": [
+      ["What did customers complain about?", "Unequal queue speeds", "The cost of postage", "The number of chairs", "另一队移动得更快体现了顾客对排队速度差异的抱怨。"],
+      ["How did the trial work?", "One line served all counters", "Each service had a separate line", "One counter stayed closed", "所有人排同一个队，依次去空闲的柜台。"],
+      ["Why repeat the experiment?", "To test it during a busier period", "To make the queue longer", "To raise postage prices", "第一次试验那周较清闲，还要验证繁忙时的表现。"]
+    ],
+    "production": "描述一种提高效率的办法，分别写出观测结果和一次补充试验的理由。"
+  },
+  {
+    "id": "timetable", "articleId": 410085, "title": "An Evening Course", "goal": "解释为什么两个看似合适的安排无法兼顾。", "scene": "social",
+    "blocks": [
+      ["I planned to study photography at a local college this year. The evening course was affordable, and the teacher had an excellent reputation.", "今年我打算在当地学院学习摄影。晚间课程价格合适，老师的口碑也很好。"],
+      ["The timetable looked convenient until I noticed that neither the Monday class nor the Wednesday class finished before nine. My last bus left at eight forty.", "课表看起来很方便，直到我注意到周一和周三的课都要九点以后才结束。我的末班车八点四十就开走了。"],
+      ["Rather than miss the last part of every lesson, I joined a weekend group instead. We meet outdoors and compare our photos over lunch.", "我不想每次都错过最后一段课，于是改加了一个周末小组。我们在户外见面，午餐时一起比较照片。"]
+    ],
+    "words": [
+      ["photography", "NOUN", "摄影", "study photography", "学习摄影", 1],
+      ["affordable", "ADJ", "价格可承受的", "an affordable course", "价格合适的课程", 1],
+      ["reputation", "NOUN", "口碑", "an excellent reputation", "极好的口碑", 1],
+      ["timetable", "NOUN", "课表", "a class timetable", "一张课程表", 2],
+      ["compare", "VERB", "比较", "compare photos", "比较照片", 3]
+    ],
+    "grammar": {
+      "topic": "neither…nor 表示两者都不", "rule": "neither A nor B 把两个否定对象连接在一起。neither 本身含否定意义。", "error": "不要用 neither 搭配 or，也不要另加 not。",
+      "examples": [
+        ["Neither Monday ___ Wednesday works for me.", "nor", "or", "and"],
+        ["___ the time nor the cost was right.", "Neither", "Either", "Both"],
+        ["Neither the camera nor the bag ___ heavy.", "is", "are", "be"]
+      ]
+    },
+    "questions": [
+      ["How did the writer feel about the price?", "It was reasonable", "It was far too high", "The course was free", "affordable 指价格能承受，不代表免费。"],
+      ["What was the transport problem?", "The last bus left before class ended", "Buses did not run on weekends", "The bus stop was closed", "末班车八点四十发车，课程九点前都不结束。"],
+      ["What did the writer choose instead?", "A weekend group", "A morning class at college", "A new camera", "没有选早退，而是加入了周末小组。"]
+    ],
+    "production": "比较两个不能参加的活动，用 neither…nor 概括问题，再给出另一种安排。"
+  },
+  {
+    "id": "commute", "articleId": 410086, "title": "Three Ways to Work", "goal": "说明不同出行方式分别适合哪些需求。", "scene": "presentation",
+    "blocks": [
+      ["We asked fifty employees about their daily commute. Twenty said they normally walked, fifteen rode a bicycle, and the others used public transport.", "我们询问了五十名员工的日常通勤方式。二十人说通常步行，十五人骑车，其余人乘公共交通。"],
+      ["Walking was the most popular choice overall. Among employees who lived more than five kilometers away, however, public transport was more common.", "总体上步行最受欢迎。不过在住处距离超过五千米的员工中，乘公共交通更普遍。"],
+      ["The survey did not ask about bad weather. Next time we will include a question about how people travel on rainy days.", "调查没有询问恶劣天气下的情况。下次我们会增加一道问题，了解人们在雨天怎样通勤。"]
+    ],
+    "words": [
+      ["commute", "NOUN", "通勤", "daily commute", "日常通勤", 1],
+      ["transport", "NOUN", "交通", "public transport", "公共交通", 1],
+      ["popular", "ADJ", "受欢迎的", "a popular choice", "受欢迎的选择", 2],
+      ["overall", "ADV", "总体上", "most popular overall", "总体上最受欢迎", 2],
+      ["include", "VERB", "包含", "include a question", "加入一道问题", 3]
+    ],
+    "grammar": {
+      "topic": "the others 与 others", "rule": "在范围已经确定的人群中，the others 表示其余所有人。others 泛指其他人，不要求包括全部。", "error": "the others 本身代替复数名词，后面不用再加 people。",
+      "examples": [
+        ["There were ten people. Four walked and ___ six took a bus.", "the other", "the others", "another"],
+        ["Of the five, two rode bikes and ___ all walked.", "the others", "another", "a third one"],
+        ["Some walk, while ___ cycle.（泛指其他人）", "others", "another", "other"]
+      ]
+    },
+    "questions": [
+      ["How many people used public transport?", "Fifteen", "Twenty", "Thirty-five", "总数五十减去二十名步行者和十五名骑车者，还剩十五人。"],
+      ["Which option was especially common among people living farther away?", "Public transport", "Walking", "Driving alone", "住得较远的子组与全体的结果不同。"],
+      ["What was missing from the survey?", "Travel in bad weather", "The number of employees", "The normal way to work", "调查没有覆盖恶劣天气对出行的影响。"]
+    ],
+    "production": "解释一个小组与总体之间的差异，写出下一轮问卷还应补充的问题。"
+  },
+  {
+    "id": "prototype", "articleId": 410087, "title": "A Patient Demonstration", "goal": "介绍一次演示失败后采取的调整。", "scene": "interview",
+    "blocks": [
+      ["In a job interview I described the first time I demonstrated a prototype to a customer. I was so nervous that I spoke much faster than usual.", "面试时我谈起第一次向顾客展示原型的经历。当时我很紧张，说话比平时快了很多。"],
+      ["The customer looked confused, so I paused and asked her to try the device herself. She immediately found a problem with the controls.", "顾客看起来很困惑，于是我停下来，请她自己试用设备。她马上发现操作按钮有一个问题。"],
+      ["It was such a useful discovery that we changed our demonstration routine. We now give customers time to explore before presenting the full set of features.", "这个发现很有用，我们因此改变了演示流程。如今在完整介绍功能之前，我们会先给顾客时间自行探索。"]
+    ],
+    "words": [
+      ["prototype", "NOUN", "原型", "demonstrate a prototype", "演示原型", 1],
+      ["nervous", "ADJ", "紧张的", "feel nervous", "感到紧张", 1],
+      ["device", "NOUN", "设备", "test a device", "测试一台设备", 2],
+      ["discovery", "NOUN", "发现", "a useful discovery", "有用的发现", 3],
+      ["routine", "NOUN", "固定流程", "change the routine", "改变固定流程", 3]
+    ],
+    "grammar": {
+      "topic": "so…that 与 such…that", "rule": "so 加形容词或副词，such 后接名词短语。两种结构都可以用 that 引出结果。", "error": "单数可数名词前用 such a 或 such an，注意冠词位置。",
+      "examples": [
+        ["I was ___ nervous that I spoke fast.", "so", "such", "such a"],
+        ["It was ___ useful discovery that we changed the plan.", "such a", "so", "such"],
+        ["He spoke ___ quickly that we missed a step.", "so", "such", "such a"]
+      ]
+    },
+    "questions": [
+      ["Why was the speaker talking fast?", "Because of nerves", "Because the device was broken", "Because the customer asked", "so nervous that 指出紧张造成了语速过快。"],
+      ["Who found the problem with the controls?", "The customer", "The interviewer", "The manager", "顾客自己试用时发现了问题。"],
+      ["What is different about demonstrations now?", "Customers explore first", "Customers can no longer touch the device", "The staff speak faster", "现在会在全面介绍之前先给顾客探索时间。"]
+    ],
+    "production": "把一次经历改写成简短的面试回答，用两种结果句式说明发生了什么。"
+  },
+  {
+    "id": "luggagecase", "articleId": 410088, "title": "The Bag That Came Back", "goal": "讲清失物归还过程中的身份核对。", "scene": "travel",
+    "blocks": [
+      ["When my suitcase failed to appear at the airport, I completed a claim form. I described the orange ribbon on the handle and kept a copy of the form.", "行李箱在机场没有出现，我填写了一份申报表。我描述了提手上的橙色丝带，并保留了表格副本。"],
+      ["The next morning an employee called about a similar case. ‘This case has a ribbon. It sounds like yours, doesn’t it?’ she asked. I asked her to check the wheels.", "第二天早晨，一名工作人员打来电话，说找到一个相似的箱子。她问：“我们找到的这个有丝带，听起来像您的，对吗？”我请她检查轮子。"],
+      ["My case had a white wheel among three black ones. When she confirmed that detail, I arranged to collect it that evening.", "我的箱子有一个白色轮子和三个黑色轮子。她确认这个细节后，我约好当晚去取。"]
+    ],
+    "words": [
+      ["suitcase", "NOUN", "行李箱", "a large suitcase", "一只大行李箱", 1],
+      ["ribbon", "NOUN", "丝带", "an orange ribbon", "一条橙色丝带", 1],
+      ["handle", "NOUN", "提手", "on the handle", "在提手上", 1],
+      ["similar", "ADJ", "相似的", "a similar case", "一个相似的箱子", 2],
+      ["wheel", "NOUN", "车轮或滚轮", "a white wheel", "一个白色轮子", 3]
+    ],
+    "grammar": {
+      "topic": "反意疑问句的助动词", "rule": "肯定陈述后常用否定的简短问句来确认。一般现在时的实义动词可用 do 或 does，一般过去时可用 did。", "error": "简短问句中的代词要对应陈述部分的主语。",
+      "examples": [
+        ["It looks like mine, ___ it?", "doesn’t", "isn’t", "don’t"],
+        ["You kept a copy, ___ you?", "didn’t", "weren’t", "doesn’t"],
+        ["The wheels are black, ___ they?", "aren’t", "don’t", "isn’t"]
+      ]
+    },
+    "questions": [
+      ["What was tied to the handle?", "An orange ribbon", "A white wheel", "A claim form", "第一段说明提手上有橙色丝带。"],
+      ["What else did the owner want checked?", "The wheels", "The address label", "The receipt", "作者要求检查滚轮，确认是否为自己的箱子。"],
+      ["What made this suitcase distinctive?", "One wheel was white", "All four wheels were white", "It had no handle", "四个滚轮里只有一个是白色。"]
+    ],
+    "production": "为一件失物写三条确认信息，其中两条用反意疑问句请对方核实。"
+  },
+  {
+    "id": "soundcheck", "articleId": 410089, "title": "A Talk Without a Microphone", "goal": "说明一场活动怎样因设备限制而调整。", "scene": "presentation",
+    "blocks": [
+      ["The speaker arrived early to test the microphone, but it produced a loud whistle. The technician tried a different cable without any success.", "发言者提前赶来试麦克风，但它发出刺耳的啸叫声。技术员换了一根线，还是不行。"],
+      ["Instead of canceling the talk, the speaker invited the audience to sit in a circle. The small number of guests made this arrangement possible.", "发言者没有取消演讲，而是邀请听众围坐成一圈。来宾不多，所以可以这样安排。"],
+      ["The discussion lasted longer than we expected. Several visitors said they had felt more comfortable asking questions in a circle than in rows.", "讨论持续的时间比我们预期的更长。几位来访者说，相比排排坐，围坐时提问让他们更自在。"]
+    ],
+    "words": [
+      ["microphone", "NOUN", "麦克风", "test the microphone", "试麦克风", 1],
+      ["whistle", "NOUN", "啸叫声", "a loud whistle", "响亮的啸叫声", 1],
+      ["technician", "NOUN", "技术员", "a sound technician", "一位音响技术员", 1],
+      ["circle", "NOUN", "圆圈", "in a circle", "围成一圈", 2],
+      ["comfortable", "ADJ", "自在的", "feel comfortable", "感觉自在", 3]
+    ],
+    "grammar": {
+      "topic": "介词后接动名词", "rule": "instead of、without 和 before 可以作介词，直接跟动作时用动词的 ing 形式。", "error": "不要在 instead of 后直接加动词原形。",
+      "examples": [
+        ["Instead of ___ the talk, we moved the chairs.", "canceling", "cancel", "to cancel"],
+        ["She left without ___ a question.", "asking", "ask", "to ask"],
+        ["Before ___ the room, check the sound.", "opening", "open", "to open"]
+      ]
+    },
+    "questions": [
+      ["Did changing the cable fix the problem?", "No, it did not help", "Yes, the sound was perfect", "No cable was available", "without any success 说明更换连接线并未奏效。"],
+      ["Why could everyone sit in a circle?", "There were few guests", "The room had no chairs", "The talk was canceled", "来宾人数少是这种安排可行的原因。"],
+      ["What did visitors like about the new seating plan?", "It made asking questions easier", "It shortened the discussion", "It fixed the microphone", "听众认为围坐让提问更自在。"]
+    ],
+    "production": "用 instead of 和 without 描述一次临场调整，说明它给参与者带来的影响。"
+  },
+  {
+    "id": "volunteerfair", "articleId": 410090, "title": "A Choice at the Fair", "goal": "在比较机会时综合时间、兴趣和资格。", "scene": "interview",
+    "blocks": [
+      ["At a volunteer fair I found two roles that interested me. The first involved guiding visitors around a historic building, while the second involved sorting old photographs.", "在志愿者招募会上，我看到两个感兴趣的岗位。一个是带访客参观历史建筑，另一个是整理旧照片。"],
+      ["The guide role required a six-month commitment. I was only available for three months, so I asked whether the archive team accepted short-term volunteers.", "导览岗位要求服务六个月。我只有三个月空闲，于是询问档案团队是否接受短期志愿者。"],
+      ["They did, and they also offered training in digital cataloging. I applied that afternoon, looking forward to learning a skill I could use in my own work.", "档案团队接受短期志愿者，还提供数字编目培训。我当天下午就申请了，期待学会一项自己工作中也能用到的技能。"]
+    ],
+    "words": [
+      ["fair", "NOUN", "招募会", "a volunteer fair", "志愿者招募会", 1],
+      ["historic", "ADJ", "有历史意义的", "a historic building", "一座历史建筑", 1],
+      ["commitment", "NOUN", "时间投入的承诺", "a six-month commitment", "为期六个月的承诺", 2],
+      ["archive", "NOUN", "档案馆或档案资料", "an archive team", "一支档案团队", 2],
+      ["skill", "NOUN", "技能", "learn a skill", "学习一项技能", 3]
+    ],
+    "grammar": {
+      "topic": "look forward to 后的形式", "rule": "look forward to 中的 to 是介词，后面可以接名词、代词或动名词。", "error": "这里的 to 不是不定式标记，后接动作要用 ing 形式。",
+      "examples": [
+        ["I look forward to ___ a new skill.", "learning", "learn", "learned"],
+        ["She looks forward to ___ the team.", "joining", "join", "joined"],
+        ["We look forward to ___ from you.", "hearing", "hear", "heard"]
+      ]
+    },
+    "questions": [
+      ["What did the second role involve?", "Sorting photographs", "Leading tours", "Teaching languages", "while 后的第二个岗位负责整理旧照片。"],
+      ["Why was the guide role unsuitable?", "It required more time than the writer had", "It required a driving license", "It was already full", "岗位要求六个月，而作者只有三个月时间。"],
+      ["What extra benefit attracted the writer?", "Learning digital cataloging", "Receiving a free camera", "Traveling abroad", "数字编目培训能提供本职工作也可使用的技能。"]
+    ],
+    "production": "用一段英文比较两份志愿服务机会，说明哪一项条件会影响你的选择。"
+  }
+]

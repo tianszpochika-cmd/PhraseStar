@@ -157,7 +157,10 @@ public class B10AssessmentJdbcController {
         // A Learning assignment opens a separately bound session. Its exact key
         // is replayed above, even when another session uses the same content.
         boolean boundPractice = idempotencyKey.matches("learn_assign_[a-f0-9]{32}");
-        Map<String, Object> open = boundPractice ? null : one("""
+        // A single trial edition contains several skills and variants. Resolve its live
+        // owner pin and exact requested item order before considering session reuse.
+        boolean trial = requestedCode.startsWith("lab.practice.");
+        Map<String, Object> open = boundPractice || trial ? null : one("""
                 SELECT * FROM b10_assessment_session
                  WHERE tenant_id = ? AND principal_id = ? AND status = 'IN_PROGRESS'
                    AND content_code = ? AND content_version_id = ? AND mode = ?
@@ -169,19 +172,10 @@ public class B10AssessmentJdbcController {
             Map<String, Object> raced = claimSessionCreate(principal, idempotencyKey, requestDigest,
                     body, mode, requestedCode, contentVersionId);
             if (raced != null) return raced;
-            Map<String, Object> response = envelope(sessionView(open));
-            int saved = jdbc.update("""
-                    UPDATE assessment_idempotency SET response_json = ?
-                     WHERE tenant_id = ? AND subject_id = ? AND operation = ? AND idempotency_key = ?
-                    """, json(response), TENANT, principal.subject(), SESSION_CREATE_OPERATION, idempotencyKey);
-            if (saved != 1) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                        "assessment session creation response was not saved");
-            }
-            return response;
+            return saveSessionReceipt(principal, idempotencyKey, envelope(sessionView(open)));
         }
 
-        List<Map<String, Object>> rules = rules(requestedCode, contentVersionId, body.get("itemIds"));
+        List<Map<String, Object>> rules = trial ? List.of() : rules(requestedCode, contentVersionId, body.get("itemIds"));
         BankPracticeRuleProvider.BankRules bank = null;
         if (rules.isEmpty() && BankPracticeRuleProvider.BANK_CONTENT_CODE.equals(requestedCode)) {
             bank = bankRules(requestedCode, contentVersionId, authorization);
@@ -220,6 +214,12 @@ public class B10AssessmentJdbcController {
         // before any idempotency claim and before the 7B substitute, so a
         // missing pack does not borrow another skill or stick a key.
         boolean namedItems = !valueList(body.get("itemIds")).isEmpty();
+        if (requestedCode.startsWith("lab.practice.workbook.") && (!namedItems || rules.size()!=1)) {
+            throw new ResponseStatusException(HttpStatus.GONE, "select a single workbook item");
+        }
+        if (trial && protectedRef == null) {
+            throw new ResponseStatusException(HttpStatus.GONE, "assessment content is unavailable");
+        }
         if (boundPractice && (rules.size() != 1 || !namedItems
                 || (bank == null && protectedRef == null)
                 || (bank != null && bank.ownerSnapshotRef() == null))) {
@@ -233,6 +233,13 @@ public class B10AssessmentJdbcController {
         Map<String, Object> raced = claimSessionCreate(principal, idempotencyKey, requestDigest,
                 body, mode, requestedCode, contentVersionId);
         if (raced != null) return raced;
+        if (trial && !boundPractice) {
+            var resumed = matchingTrialSession(principal.subject(), requestedCode, contentVersionId, mode,
+                    protectedEpoch, protectedHash, rules);
+            if (resumed != null) {
+                return saveSessionReceipt(principal, idempotencyKey, envelope(sessionView(resumed)));
+            }
+        }
         // P1R decision 7B: assessment assembles the session pin. The requested pin
         // stays in content_*; when it has no rules, ask content-service for the
         // deterministic substitute and grade that instead of inventing content.
@@ -282,6 +289,10 @@ public class B10AssessmentJdbcController {
                 json(items), idempotencyKey, ownerSnapshotRef);
         Map<String, Object> response = envelope(sessionView(one(
                 "SELECT * FROM b10_assessment_session WHERE session_id = ?", sessionId)));
+        return saveSessionReceipt(principal, idempotencyKey, response);
+    }
+
+    private Map<String, Object> saveSessionReceipt(Principal principal, String idempotencyKey, Map<String, Object> response) {
         int saved = jdbc.update("""
                 UPDATE assessment_idempotency SET response_json = ?
                  WHERE tenant_id = ? AND subject_id = ? AND operation = ? AND idempotency_key = ?
@@ -291,6 +302,25 @@ public class B10AssessmentJdbcController {
                     "assessment session creation response was not saved");
         }
         return response;
+    }
+
+    private Map<String, Object> matchingTrialSession(String subject, String code, long version, String mode,
+            long epoch, String snapshotHash, List<Map<String, Object>> rules) {
+        List<String> requested = rules.stream().map(rule -> text(rule.get("item_id"))).toList();
+        List<Map<String, Object>> candidates = jdbc.queryForList("""
+                SELECT * FROM b10_assessment_session
+                 WHERE tenant_id = ? AND principal_id = ? AND status = 'IN_PROGRESS'
+                   AND content_code = ? AND content_version_id = ? AND mode = ?
+                   AND content_epoch = ? AND snapshot_hash = ? AND owner_snapshot_ref = ?
+                   AND LEFT(idempotency_key, 13) <> 'learn_assign_'
+                 ORDER BY started_at DESC, session_id DESC LIMIT 100
+                """, TENANT, subject, code, version, mode, epoch, snapshotHash, protectedReadingRef(version));
+        for (var candidate : candidates) {
+            var actual = objectList(learnerVisibleItems(candidate.get("items_json"))).stream()
+                    .map(item -> String.valueOf(item.get("itemId"))).toList();
+            if (actual.equals(requested)) return candidate;
+        }
+        return null;
     }
 
     /**
@@ -311,6 +341,12 @@ public class B10AssessmentJdbcController {
                  WHERE tenant_id = ? AND principal_id = ? AND idempotency_key = ?
                  FOR UPDATE
                 """, TENANT, principal.subject(), idempotencyKey);
+        // A resumed session was inserted under its first key. Its later keys have only
+        // a scoped, durable receipt. The digest still has to match the entire request.
+        if (raced == null && requestedCode.startsWith("lab.practice.")) {
+            return replaySessionCreation(principal.subject(), idempotencyKey, requestDigest,
+                    body, mode, requestedCode, contentVersionId, Map.of());
+        }
         if (raced == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "assessment session creation is still processing");
         }
@@ -442,15 +478,26 @@ public class B10AssessmentJdbcController {
         if (submissionId.isBlank()) bad("submissionId is required");
         List<Map<String, Object>> submissions = objectList(body.get("items"));
         if (submissions.isEmpty()) bad("items is required");
-        String requestDigest = sha256(json(body));
+        boolean workbook = text(session.get("content_code")).startsWith("lab.practice.workbook.");
+        WorkbookChoice choice = workbook && WorkbookChoice.isFlat(body,submissions) ? WorkbookChoice.verify(body) : null;
+        String submissionDigest = choice==null ? sha256(json(submissions)) : choice.digest();
+        if (choice!=null) submissions=choice.submissions();
+        String requestDigest = sha256(json(choice==null ? body : canonicalValue(body)));
         Map<String, Object> idempotentAttempt = claimAttemptIdempotency(principal.subject(), idempotencyKey, requestDigest);
-        if (idempotentAttempt != null) return envelope(attemptView(idempotentAttempt));
+        if (idempotentAttempt != null) {
+            // The route is part of the command. Validate it on the stored row
+            // so old receipts remain replayable without rewriting their digests.
+            if (!sessionId.equals(text(idempotentAttempt.get("session_id")))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "assessment key belongs to a different session");
+            }
+            return envelope(attemptView(idempotentAttempt));
+        }
         Map<String, Object> duplicate = one("""
                 SELECT * FROM b10_assessment_attempt
                  WHERE session_id = ? AND submission_id = ? AND principal_id = ?
                 """, sessionId, submissionId, principal.subject());
         if (duplicate != null) {
-            if (!sha256(json(submissions)).equals(text(duplicate.get("submission_digest")))) {
+            if (!submissionDigest.equals(text(duplicate.get("submission_digest")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "submissionId was reused with a different answer");
             }
             Map<String, Object> view = attemptView(duplicate);
@@ -555,7 +602,6 @@ public class B10AssessmentJdbcController {
         for (SubmittedGrade grade : graded) {
             if (grade.objectiveCorrect()) correct++;
         }
-        String submissionDigest = sha256(json(submissions));
         int attemptVersion = (int) number(oneValue("SELECT COALESCE(MAX(attempt_version), 0) + 1 FROM b10_assessment_attempt WHERE session_id = ?", sessionId));
         String attemptId = "aatm_" + compactUuid();
         boolean exactPack = grammarReadingPack(session);
@@ -838,9 +884,13 @@ public class B10AssessmentJdbcController {
         if (attempts.isEmpty()) return;
         List<Object> values = new ArrayList<>(List.of(subject, TENANT));
         values.addAll(attempts);
-        Map<String, Map<?, ?>> questions = new java.util.HashMap<>();
+        record SourceQuestion(Map<?, ?> question, String code, long version) {}
+        Map<String, SourceQuestion> questions = new java.util.HashMap<>();
         for (Map<String, Object> row : jdbc.queryForList("""
-                SELECT a.attempt_id, s.items_json
+                SELECT a.attempt_id, s.items_json, s.content_code,
+                       CASE WHEN a.status = 'ASSESSED' AND a.score_bucket = 'ZERO'
+                                  AND s.alternative_content_version_id IS NULL
+                            THEN s.content_version_id END AS source_version
                   FROM b10_assessment_attempt a
                   JOIN b10_assessment_session s ON s.session_id = a.session_id
                    AND s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
@@ -848,12 +898,17 @@ public class B10AssessmentJdbcController {
                 """.formatted(String.join(",", java.util.Collections.nCopies(attempts.size(), "?"))), values.toArray())) {
             for (Object entry : (List<?>) learnerVisibleItems(row.get("items_json"))) {
                 Map<?, ?> question = (Map<?, ?>) entry;
-                questions.put(row.get("attempt_id") + "|" + text(question.get("itemId")), question);
+                questions.put(row.get("attempt_id") + "|" + text(question.get("itemId")),
+                        new SourceQuestion(question, text(row.get("content_code")), number(row.get("source_version"), 0)));
             }
         }
         for (Map<String, Object> view : mistakes) {
-            Map<?, ?> question = questions.get(view.get("sourceAttemptId") + "|" + text(view.get("itemId")));
-            if (question == null) continue;
+            SourceQuestion source = questions.get(view.get("sourceAttemptId") + "|" + text(view.get("itemId")));
+            if (source == null) continue;
+            Map<?, ?> question = source.question();
+            if (source.version() > 0 && source.code().equals(view.get("contentCode"))) {
+                view.put("contentVersionId", source.version());
+            }
             if (!text(question.get("stem")).isBlank()) view.put("stem", question.get("stem"));
             if (!text(question.get("itemType")).isBlank()) view.put("itemType", question.get("itemType"));
         }
@@ -970,25 +1025,50 @@ public class B10AssessmentJdbcController {
                 """, reportId, principal.subject(), TENANT);
         if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "assessment report not found");
         Map<String, Object> view = reportView(row);
-        if (include != null) view.put("review", review(ownerSession(text(row.get("session_id")), principal.subject())));
+        if (include != null) {
+            try {
+                view.put("review", review(ownerSession(text(row.get("session_id")), principal.subject()), row));
+            } catch (RuntimeException unreadable) {
+                // A missing/withdrawn optional explanation must not destroy the owner's original report.
+                // Never log the response body, choices or tokens.
+                log.warn("Optional practice explanation unavailable ({})", unreadable.getClass().getSimpleName());
+                view.put("review", Map.of("status", "UNAVAILABLE"));
+            }
+        }
         return envelope(view);
     }
 
     /** A content outage hides the explanation. It does not hide the report. */
-    private Map<String, Object> review(Map<String, Object> session) {
+    private Map<String, Object> review(Map<String, Object> session, Map<String, Object> report) {
         Map<String, Object> unavailable = Map.of("status", "UNAVAILABLE");
-        if (bankReview == null || session == null || !"ASSESSED".equals(session.get("status"))) return unavailable;
-        Object altVersion = session.get("alternative_content_version_id");
-        String code = text(session.get(altVersion == null ? "content_code" : "alternative_content_code"));
-        if (!BankPracticeRuleProvider.BANK_CONTENT_CODE.equals(code)) return unavailable;
-        Map<Long, PlacementReviewPort.ItemReview> known;
-        try {
-            known = bankReview.review(longValue(altVersion == null ? session.get("content_version_id") : altVersion, 0L));
-        } catch (RuntimeException unreadable) {
-            log.warn("Practice explanations could not be read: {}", unreadable.toString());
+        if (session == null || !"ASSESSED".equals(session.get("status")) || !"READY".equals(report.get("status"))) {
             return unavailable;
         }
+        Object altVersion = session.get("alternative_content_version_id");
+        String code = text(session.get(altVersion == null ? "content_code" : "alternative_content_code"));
         Map<String, String> answers = readAnswers(objectAnswers(session.get("answers_json")));
+        Map<Long, PlacementReviewPort.ItemReview> known;
+        if (code.startsWith("lab.practice.")) {
+            if (altVersion != null || protectedContent == null || !protectedReadingSession(session)
+                    || !Set.of("PRACTICE", "REVIEW").contains(text(session.get("mode")))
+                    || !text(report.get("report_id")).equals(session.get("last_report_id"))
+                    || !text(report.get("attempt_id")).equals(session.get("last_attempt_id"))) return unavailable;
+            Map<Long, String> digests = new LinkedHashMap<>();
+            List<Map<String, Object>> stored = objectList(parseJson(session.get("items_json"), null));
+            if (stored.isEmpty() || stored.size() != answers.size()) return unavailable;
+            for (var question : stored) {
+                long id = longValue(question.get("itemId"), 0L);
+                String selected = answers.get(Long.toString(id));
+                if (id <= 0 || selected == null || selected.isBlank()
+                        || objectList(question.get("options")).stream().noneMatch(o -> selected.equals(o.get("optionId")))
+                        || !(question.get("ruleDigest") instanceof String digest)
+                        || digests.put(id, digest) != null) return unavailable;
+            }
+            known = protectedContent.completedReview(longValue(session.get("content_version_id"), 0L), code,
+                    text(session.get("owner_snapshot_ref")), text(session.get("snapshot_hash")), digests);
+        } else if (bankReview != null && BankPracticeRuleProvider.BANK_CONTENT_CODE.equals(code)) {
+            known = bankReview.review(longValue(altVersion == null ? session.get("content_version_id") : altVersion, 0L));
+        } else return unavailable;
         List<Map<String, Object>> items = new ArrayList<>();
         for (Object entry : (List<?>) learnerVisibleItems(session.get("items_json"))) {
             Map<?, ?> question = (Map<?, ?>) entry;
@@ -996,7 +1076,8 @@ public class B10AssessmentJdbcController {
             String selected = answers.get(itemId);
             if (selected == null) continue;
             PlacementReviewPort.ItemReview answer = known.get(longValue(question.get("itemId"), 0L));
-            if (answer == null) return unavailable;
+            if (answer == null || objectList(question.get("options")).stream()
+                    .noneMatch(option -> answer.answerOptionId().equals(option.get("optionId")))) return unavailable;
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("itemId", question.get("itemId"));
             item.put("stem", question.get("stem"));
@@ -1647,7 +1728,8 @@ public class B10AssessmentJdbcController {
             for (HttpProtectedContentSnapshotTransport.Option option : item.options()) {
                 options.add(new OwnerOption(option.optionId(), option.label()));
             }
-            items.add(new OwnerItem(item.itemId(), item.displayOrder(), item.stem(), options, item.ruleDigest()));
+            items.add(new OwnerItem(item.itemId(), item.displayOrder(), item.stem(), options,
+                    item.ruleDigest(), item.itemType()));
         }
         HttpProtectedContentSnapshotTransport.Pin pin = snapshot.pin();
         return new OwnerReading(pin.contentVersionId(), pin.contentCode(), pin.contentEpoch(),
@@ -1725,7 +1807,7 @@ public class B10AssessmentJdbcController {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("item_id", Long.toString(item.itemId));
             row.put("prompt", item.stem);
-            row.put("dimension", "READING");
+            row.put("dimension", item.itemType);
             row.put("display_order", item.displayOrder);
             row.put("rule_digest", item.ruleDigest);
             List<Map<String, Object>> options = new ArrayList<>();
@@ -1792,17 +1874,18 @@ public class B10AssessmentJdbcController {
                 || !(storedHash instanceof String hash) || !hash.equals(reading.snapshotHash)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "protected content pin does not match");
         }
-        Map<Long, String> digests = new LinkedHashMap<>();
+        Map<Long, OwnerItem> pinned = new LinkedHashMap<>();
         for (OwnerItem item : reading.items) {
-            if (item.ruleDigest == null || digests.put(item.itemId, item.ruleDigest) != null) {
+            if (item.ruleDigest == null || pinned.put(item.itemId, item) != null) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "protected content pin does not match");
             }
         }
         for (Map<String, Object> rule : rules) {
             long itemId = numericItemId(text(rule.get("item_id")));
             String stored = rule.get("rule_digest") instanceof String text ? text : "";
-            String authoritative = digests.get(itemId);
-            if (authoritative == null || !authoritative.equals(stored)) {
+            OwnerItem authoritative = pinned.get(itemId);
+            if (authoritative == null || !authoritative.ruleDigest.equals(stored)
+                    || !authoritative.itemType.equals(rule.get("dimension"))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "protected content pin does not match");
             }
         }
@@ -2013,7 +2096,7 @@ public class B10AssessmentJdbcController {
         }
     }
 
-    private static String sha256(String value) {
+    static String sha256(String value) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
         catch (NoSuchAlgorithmException exception) { throw new IllegalStateException(exception); }
     }
@@ -2125,9 +2208,9 @@ public class B10AssessmentJdbcController {
                   JOIN b10_assessment_session s ON s.tenant_id = a.tenant_id AND s.principal_id = a.principal_id
                        AND s.session_id = a.session_id
                  WHERE a.tenant_id = ? AND a.principal_id = ?
-                   AND (s.owner_snapshot_ref = CONCAT('snap_reading_', s.content_version_id)
-                       OR s.owner_snapshot_ref = CONCAT('snap_', s.content_code, '-', s.content_version_id)
-                          AND NOT REGEXP_LIKE(s.idempotency_key, '^learn_assign_[a-f0-9]{32}$', 'c'))
+                   AND s.owner_snapshot_ref IN (CONCAT('snap_reading_', s.content_version_id),
+                       CONCAT('snap_', s.content_code, '-', s.content_version_id))
+                   AND NOT REGEXP_LIKE(s.idempotency_key, '^learn_assign_[a-f0-9]{32}$', 'c')
                    AND a.attempt_id IN (%s)
                 """.formatted(String.join(",", java.util.Collections.nCopies(candidates.size(), "?"))),
                 String.class, args.toArray());
@@ -2158,13 +2241,20 @@ public class B10AssessmentJdbcController {
         final String stem;
         final List<OwnerOption> options;
         final String ruleDigest;
+        final String itemType;
 
         OwnerItem(long itemId, int displayOrder, String stem, List<OwnerOption> options, String ruleDigest) {
+            this(itemId, displayOrder, stem, options, ruleDigest, "READING");
+        }
+
+        OwnerItem(long itemId, int displayOrder, String stem, List<OwnerOption> options, String ruleDigest,
+                  String itemType) {
             this.itemId = itemId;
             this.displayOrder = displayOrder;
             this.stem = stem;
             this.options = List.copyOf(options);
             this.ruleDigest = ruleDigest;
+            this.itemType = itemType;
         }
     }
 

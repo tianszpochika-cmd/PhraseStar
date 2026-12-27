@@ -94,8 +94,8 @@ function invalidate(): void {
 }
 function loadShare(keepRetry = false): void {
   if (!shareRef.value) { invalidate(); return }
+  if (!visible || (typeof document !== 'undefined' && document.hidden)) return
   const currentGeneration = ++generation
-  visible = true
   if (!keepRetry) retrying.value = false
   status.value = 'LOADING'
   publicShare.value = null
@@ -105,6 +105,7 @@ function loadShare(keepRetry = false): void {
     getUniRuntime().request({
       url: `${getGatewayBaseUrl()}/public/learning/report-shares/${shareRef.value}`,
       method: 'GET',
+      withCredentials: false,
       success: (response) => {
         if (currentGeneration !== generation || !visible) return
         requesting.value = false
@@ -160,17 +161,39 @@ onShow(() => {
   visible = true
   if (shareRef.value && !requesting.value) loadShare()
 })
-onHide(() => {
-  visible = false
+function clearSnapshot(): void {
   generation += 1
   requesting.value = false
   retrying.value = false
-})
-if (typeof window !== 'undefined') window.addEventListener('hashchange', onShareHashChange)
-onBeforeUnmount(() => {
-  if (typeof window !== 'undefined') window.removeEventListener('hashchange', onShareHashChange)
+  publicShare.value = null
+  if (shareRef.value) status.value = 'LOADING'
+}
+onHide(() => {
   visible = false
-  generation += 1
+  clearSnapshot()
+})
+function visibilityChanged(): void {
+  if (document.hidden) clearSnapshot()
+  else if (visible && shareRef.value && !requesting.value) loadShare()
+}
+function restored(event: PageTransitionEvent): void {
+  if (event.persisted && visible && shareRef.value && !requesting.value) loadShare()
+}
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibilityChanged)
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', onShareHashChange)
+  window.addEventListener('pagehide', clearSnapshot)
+  window.addEventListener('pageshow', restored)
+}
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', visibilityChanged)
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('hashchange', onShareHashChange)
+    window.removeEventListener('pagehide', clearSnapshot)
+    window.removeEventListener('pageshow', restored)
+  }
+  visible = false
+  clearSnapshot()
 })
 
 function dateValue(value: string): Date | null {

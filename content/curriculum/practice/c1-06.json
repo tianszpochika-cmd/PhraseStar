@@ -1,0 +1,177 @@
+[
+  {
+    "number": 26,
+    "title": "Portraits from the Back Row",
+    "goal": "分辨变化程度与无论如何也不改变的限制，追踪一个取景选择的影响。",
+    "blocks": [
+      ["No matter how close I moved the camera to the stage, the faces in my photographs remained difficult to identify. The lighting designer had placed a row of lamps behind the dancers, whose movements were intended to be recognizable by their outlines alone. My commission, however, was to produce individual portraits for the program.","无论把相机移到多靠近舞台，照片里的人脸始终很难辨认。灯光设计师在舞者身后放了一排灯，原本就打算让人只看轮廓辨认动作。可我的任务偏偏是为节目单拍个人肖像。"],
+      ["I asked for ten minutes with the house lights on. The director sent me to the back row instead. From there I could see the entire width of a mirror fixed above the stage, angled so that audiences upstairs could follow the patterns made by the dancers' feet.","我要求把观众席的灯打开十分钟。导演却把我打发到最后一排。从那里我能看到舞台上方整面镜子，镜子的角度本来是为了让楼上的观众看清舞者脚下组成的图案。"],
+      ["At the next rehearsal each dancer looked up into the mirror in turn. The resulting portraits were crisp, beautifully framed and, as one performer pointed out, quite useless for anyone wishing to know which of her eyebrows carried a tiny silver ring.","下次排练时，舞者依次抬头看镜子。拍出的肖像清晰，构图漂亮。可正如一名演员指出的，谁要想知道她的银色小眉环戴在哪一边，看照片可帮不上忙。"]
+    ],
+    "reading": [
+      ["What was the photographer hired to produce?","Individual portraits","A diagram of the lighting","A sequence of foot movements","委托拍的是个人肖像。"],
+      ["Why had the mirror been installed?","To show foot patterns to spectators upstairs","To illuminate the stage from behind","To help the dancers check their costumes","镜子本来的用途是给楼上观众看脚步图案。"],
+      ["How did the dancers cooperate at the next rehearsal?","They looked into the mirror one after another.","They removed their jewelry.","They switched off the lamps.","每个人轮流抬头看镜子。"],
+      ["Why did an ordinary close shot fail?","The intended lighting emphasized outlines over faces.","The lens could not be moved.","The program required pictures of lamps.","背光设计为轮廓服务，改变远近没有解决照明方向。"],
+      ["What made the director's suggestion useful?","It gave access to an indirect view of the stage.","It provided ten minutes of additional lighting.","It placed the camera beside the dancers.","后排能看全镜面，提供了另一条取景路径。"],
+      ["What limitation does the eyebrow ring illustrate?","A clear reflection can still mislead about left and right.","The pictures were too dark to show any detail.","The mirror concealed every face.","镜像会让读者难以据照片直接判断人物左右。"]
+    ],
+    "grammar": [
+      "No matter how 的程度让步和从句语序",
+      "No matter how 加形容词或副词再接主语、谓语，表示程度改变也不改变主句结果。用 however 加相同的程度词也可表达这种关系。",
+      "从句不是直接提问，应写 no matter how far it is，不倒装成 how far is it。",
+      ["程度词在 how 后，接着用陈述语序。",["No matter how ___ the climb is, we take the same route.","steep","steeply is","is steep"],["Choose the standard clause before “the price remains fixed.”","No matter how large the order is,","No matter how large is the order,","No matter the order how large,"],["No matter how carefully ___, the stain remained.","we washed it","did we wash it","washed we it"]],
+      ["用形容词说明状态，用副词修饰动作。however 也可引出程度让步。",["No matter how ___ she explained it, he misunderstood.","clearly","clearer","clear was"],["___ late it gets, the desk stays open. Choose the one-word equivalent of no matter how.","However","Whatever","Whenever"],["“No matter how expensive it is, I need a replacement.” Which rewrite fits?","However expensive it is, I need a replacement.","Whatever it is expensive, I need a replacement.","When it gets cheaper, I may replace it."]],
+      ["确定允许变化的量和保持不变的结论。",["“No matter how slowly I walked, I arrived early.” What remained true?","The arrival was early.","Every walk took exactly an hour.","The speaker traveled by car."],["Which statement makes access independent of age?","No matter how old you are, you may enter.","You may enter once you are eighteen.","You may enter only if accompanied."],["“No matter how hard he tries, the lid stays shut.” What changes without success?","The effort applied","The number of lids","Whether the lid is open"]]
+    ],
+    "placement": [
+      "READING",
+      "“No matter how many items you buy, delivery costs five dollars per order.” What would two separate orders cost in delivery fees?",
+      "Ten dollars",
+      "Five dollars in total",
+      "An amount determined by the item count",
+      "件数不改变每单费用，分两单便收两次。",
+      "The fee is fixed per order. Two orders incur two fees."
+    ]
+  },
+  {
+    "number": 27,
+    "title": "Beyond a Show of Hands",
+    "goal": "辨别两个分类之间的相对贴切程度，区分判断角色与比较数量。",
+    "blocks": [
+      ["The group that decides which trees to plant along our streets is more of a walking club than a committee. Membership requires a willingness to carry a folding ruler and an ability to distinguish chalk marks from bird droppings. There is no chair, unless you count the one outside the bakery where we generally finish.","决定街边种什么树的这群人，与其称作委员会，倒更像个步行俱乐部。入会得愿意带一把折尺，还得能分辨粉笔记号和鸟粪。这里没有主席，椅子倒有一把，就在我们常常走到终点的面包店外。"],
+      ["We used to mark promising sites on a map and vote on them over coffee. That practice ended when a resident invited us to bring our rulers back at six in the evening. A line of delivery bicycles occupied every inch of the pavement we had selected that morning.","以前我们会把合适的地点标在地图上，喝咖啡时投票。后来一位居民请我们带着尺子在傍晚六点再来。这一来旧惯例就结束了。一排送货自行车占满了早上选中的每一寸人行道。"],
+      ["A white mark now earns a second visit, a blue one a third. We order a tree when a site survives all three walks. The bakery has lost some business. It has also gained a remarkably impressive pear tree.","如今，有白色记号的地方会复查一次，蓝色的再查一次。一个地点经得起三次步行查看，我们才订树。面包店少做了些生意，却多了一棵相当气派的梨树。"]
+    ],
+    "reading": [
+      ["What must a member be willing to carry?","A folding ruler","A voting box","A bag of flour","开头交代了携带折尺的要求。"],
+      ["What occupied the proposed site in the evening?","Delivery bicycles","A line of new trees","A group of customers drinking coffee","傍晚现场停满了送货自行车。"],
+      ["How many visits precede an order for a tree?","Three","Two","One","地点须通过三次实地勘察。"],
+      ["What makes the reference to a chair playful?","It switches from a person leading a meeting to a piece of furniture.","It names a bakery after the club president.","It confirms that every member sits during the walks.","chair 的主席义与椅子义在这里转换。"],
+      ["What assumption did the second visit undermine?","Morning availability was representative of the whole day.","The group had forgotten to buy rulers.","Every street had a bakery.","同一位置傍晚完全被占用。"],
+      ["What trade-off does the bakery illustrate?","Fewer coffee meetings accompanied a visible benefit on the street.","Fewer trees led to higher coffee sales.","The club stopped visiting the street altogether.","不再喝咖啡投票让生意减少，门外却栽上了梨树。"]
+    ],
+    "grammar": [
+      "more of a…than a… 的分类判断",
+      "more of a 加可数名词可以比较两个描述哪个更贴切。另有 more of the 加特定事物，谈的是所占部分。",
+      "She is more of a listener than a speaker 表示听者这一角色更贴切，并非有多个听者。",
+      ["表示哪种角色更贴切时，保留 of 和单数可数名词所需的限定词。",["This was more ___ a rehearsal than a concert.","of","as of","in"],["She is more of ___ organizer than a performer.","an","a","many"],["Complete the comparison. “He is more of a coach ___ a critic.”","than","that of","as of"]],
+      ["根据上下文识别说话者认为更合适的分类。",["“The meeting was more of a celebration than a debate.” Which description fits better?","A celebration","A debate","A cancellation"],["“She is more of a reader than a collector.” Must she own no books?","No, the roles are being compared.","Yes, ownership is excluded.","The number of books is specified."],["Which description suggests that encouragement outweighed criticism?","It was more of a compliment than a complaint.","It was more of a complaint than a compliment.","It was only a formal complaint."]],
+      ["比较分类与部分数量时留意冠词和中心词。",["Which sentence describes consuming a larger share?","She ate more of the cake than I did.","She was more of a baker than a cook.","It felt more like a test."],["“This year, more of the same budget went to transport.” What increased?","The portion allocated to travel","The number of budgets","The length of the meeting necessarily"],["In which sentence does more indicate a stronger tendency toward a role?","I'm more of a planner than a performer.","I completed more of the plan.","More people signed the plan."]]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A reviewer calls an event “more of a showcase than a competition.” Which feature would best support the description?",
+      "Participants display work with little emphasis on ranking.",
+      "Scores alone determine large prizes.",
+      "Visitors cannot see the work.",
+      "showcase 强调展示，排名退居次要位置。",
+      "A showcase emphasizes displaying work. Ranking is secondary."
+    ]
+  },
+  {
+    "number": 28,
+    "title": "A First Time Twice",
+    "goal": "比较采访当天和多年后的两种时间参照，判断“第一次”究竟限定了什么。",
+    "blocks": [
+      ["“This is the first time I have played in this hall,” the cellist told me shortly before the doors opened. I wrote the sentence down. It seemed a promising introduction to a review of the newly restored building, particularly as she had celebrated her eightieth birthday the week before.","“这是我第一次在这个厅里演奏。”开门前不久，大提琴家对我说。我记下这句话，觉得用它来引出对新修复场馆的评论相当合适，尤其是因为她上周才庆祝过八十岁生日。"],
+      ["At the interval a former student handed me a program dated fifty years earlier. There was my cellist, listed as the second member of a string quartet. The address matched, right down to the entrance on the side street. I began drafting an apology before I had even filed the review.","中场休息时，一名旧日学生递给我一份五十年前的节目单。那位大提琴家赫然列在弦乐四重奏的第二位。地址完全一致，连侧街的入口都相同。我评论还没交稿，就开始起草道歉信了。"],
+      ["The caretaker took me upstairs. The old concert room was now a library. We had spent the evening in what had once been the swimming pool. It was the first time I had ever reviewed a performance from the deep end.","管理员带我上楼。原来的音乐厅已成了图书馆。我们当晚所在的地方以前是泳池。这是我第一次坐在深水区写演出评论。"]
+    ],
+    "reading": [
+      ["What recent event made the statement particularly appealing?","The performer's eightieth birthday","A visit by her grandchildren","A change of instrument","八十岁才首次在此演奏使报道格外有趣。"],
+      ["What did the earlier program establish?","The same performer had been listed for an event at that address.","The concert had taken place outdoors.","The writer had attended the earlier concert.","旧节目单上有她的名字和相同地址。"],
+      ["What occupies the former concert room?","A library","A swimming pool","A ticket office","楼上的旧厅如今是图书馆。"],
+      ["Which scope does the cellist's wording explicitly specify?","This hall","Any room in the building","All venues in the city","限定词 this 和名词 hall 指向当前大厅。"],
+      ["Why did the program make the writer uneasy?","It seemed to contradict the proposed opening before the review was submitted.","It showed that the artist had lied about her age.","It listed a different street.","同一门牌似乎推翻了开篇说法。"],
+      ["How is the apparent contradiction resolved?","The building is the same, but the performance space is different.","A second musician had used her name.","The earlier program was a forgery.","同一建筑内有不同房间，演奏地点不能只凭地址判定。"]
+    ],
+    "grammar": [
+      "This is the first time 后的完成时参照",
+      "以现在为参照回顾经历，常用 This is the first time 加现在完成时。叙述过去某时之前的首次经历，常用 It was the first time 加过去完成时。",
+      "The first time I went there, I got lost 用时间从句串联两件过去的事，不能只见 first time 就断定必须用完成时。",
+      ["从当前说话时点回顾经历，选现在完成时的正确人称和分词。",["This is the first time she ___ addressed the board.","has","have","having"],["This is the first time we have ___ the original design.","seen","saw","see"],["Which sentence reviews experience up to now?","This is the first time I have voted.","Next year I might vote.","Last year I intended to vote."]],
+      ["在过去叙述中，选过去完成时表明当时以前没有这样的经历。",["It was the first time the crew ___ seen snow. Choose the past perfect.","had","has","would"],["That was the first time I had ___ the route alone.","taken","took","take"],["“It was the first time he had flown at night.” What is excluded?","An earlier night flight by him","All earlier daytime flights","Any later flight"]],
+      ["区分“这是第一次”框架与 the first time 充当时间连接语的用法。",["“The first time I visited, it rained.” When did it rain?","On my first visit","Only after my second visit","Before I was born"],["Which sentence uses the first time to locate another past event?","The first time we met, I forgot his name.","This is my first meeting.","I hope we meet soon."],["“This is the first time I have driven here.” What might still be true?","I previously came here by train.","I drove here twice last week.","I have never visited by any means, including now."]]
+    ],
+    "placement": [
+      "READING",
+      "“It was the first time the journal had published her work in English.” Which earlier event is compatible with this?",
+      "The journal published her work in another language.",
+      "The journal printed her English essay twice.",
+      "She already had three English stories in that journal.",
+      "首次限定在该刊用英语发表，不排除其他语言。",
+      "The statement limits first publication by venue and language."
+    ]
+  },
+  {
+    "number": 29,
+    "title": "The Spare Uniform",
+    "goal": "依据事件顺序判断一个动作是否实际完成，注意“没必要”与“没有做”的差别。",
+    "blocks": [
+      ["My instructions for the factory visit said that we would be supplied with white coats. There was no mention of boots. I rang the office twice, got no answer and spent the better part of Thursday afternoon looking for a pair in my size. By evening I had bought the only suitable pair in town.","参观工厂的说明上写着会发白大褂，却只字未提靴子。我往办公室打了两次电话，没人接，便用星期四下午的大半时间四处找合脚的靴子。到傍晚，我买下了全城唯一一双合适的。"],
+      ["I needn't have bought them. Beside the coats on Friday morning stood a cabinet of boots, arranged by size. A young engineer watched me examining the labels and asked whether I would mind leaving my own pair outside the changing room.","其实我本不必买。星期五早上，白大褂旁边立着一柜子按尺码排好的靴子。一名年轻工程师看我在端详标签，问我介不介意把自己带的那双留在更衣室外。"],
+      ["The request sounded severe until he explained that the cabinet itself was the subject of the visit. His team was testing a new arrangement of the shelves. Anyone arriving with a perfectly good pair of boots was, from their point of view, a lost opportunity to watch somebody search.","这项要求起初听来有些严苛，后来他解释说，此行考察的正是那个柜子。他的团队在测试新的搁板布局。在他们看来，来人自备一双好靴子，就意味着少了一次观察别人找靴子的机会。"]
+    ],
+    "reading": [
+      ["What did the written instructions promise?","White coats","A shopping allowance","A personal phone call","说明明确承诺提供白大褂。"],
+      ["Where was the visitor asked to leave the newly purchased pair?","Outside the changing room","At the shop","Inside the cabinet","工程师请他将自备的靴子留在更衣室外。"],
+      ["What was being tested?","The shelf arrangement","The waterproofing of boots","The length of a tour","团队要测试搁板的布局。"],
+      ["Why did uncertainty persist after the calls?","Nobody answered them.","Two officials gave conflicting instructions.","The visitor called only after purchasing boots.","两次电话均无人接听。"],
+      ["What does the cabinet reveal about the purchase?","It had already been made but was unnecessary.","It was canceled before payment.","The office had required it in writing.","买靴子已成事实，柜中现成的靴子表明无须自购。"],
+      ["How would using personal boots affect the engineers' work?","It would remove a chance to observe a search.","It would prove the shelves were arranged well.","It would supply a missing label.","不去柜里找鞋就无法贡献一次观察机会。"]
+    ],
+    "grammar": [
+      "needn't have done 对已经发生的多余动作作判断",
+      "needn't have 加过去分词通常表示实际做了某事，事后认为没有必要。didn't need to 只说明当时无此必要，动作是否发生还要看上下文。",
+      "不要把没有必要和没有发生合并，也不要把 needn't have 误作禁止。",
+      ["情态动词 need 的否定完成式接 have 和过去分词。",["You needn't ___ booked a second room.","have","had","to have"],["She needn't have ___ the whole invoice again.","written","wrote","write"],["Which form describes an unnecessary earlier trip?","I needn't have gone.","I needn't had gone.","I needn't have went."]],
+      ["结合上下文判断事情已经发生、明确未发生或未说明。",["“I needn't have waited. My parcel was at home.” What is normally implied?","I waited unnecessarily.","I was forbidden to wait.","The parcel was lost."],["“We didn't need to queue, so we walked straight in.” Did we queue?","No, the follow-up describes immediate entry.","Yes, we queued twice.","A waiting list is mentioned."],["“I didn't need to print it, but I did.” What removes doubt about printing?","The words but I did","The lack of necessity alone","An instruction to stop printing"]],
+      ["在禁止、缺少必要性和事后惋惜多做之间作区分。",["Which instruction prohibits entry?","You must not enter.","You need not enter.","You needn't have entered."],["“The meal was included. I paid for it separately.” Choose the retrospective assessment.","I needn't have paid separately.","I couldn't have paid because I never paid.","I must pay tomorrow."],["Which wording leaves the actual action least explicit?","I didn't need to leave early.","I left early anyway.","I stayed until the end."]]
+    ],
+    "placement": [
+      "READING",
+      "“We needn't have hired a van. The supplier delivered everything.” What does the speaker normally imply?",
+      "The rental occurred but was unnecessary.",
+      "The supplier required them to rent a van.",
+      "No van could be hired.",
+      "事后发现供货方包送，说明租车这一步多余。",
+      "The speaker looks back on a rental that turned out to be unnecessary."
+    ]
+  },
+  {
+    "number": 30,
+    "title": "The Van with Two Destinations",
+    "goal": "根据上下文区分预测、约束和去向，判断货物最终抵达的证据。",
+    "blocks": [
+      ["The van was bound for the capital. Everyone in the loading yard agreed about that. What puzzled me was the driver's insistence that the twelve crates of apples marked for the capital's autumn fair should be the first things off the van, long before we reached the city.","货车开往首都。装货场里所有人都同意这一点。让我困惑的是，司机坚持要先卸下那十二箱标明送往首都秋季集市的苹果，而且离城市还很远时就得卸。"],
+      ["“The traffic is bound to be dreadful,” he explained. A train leaving the valley at noon would deliver the fruit an hour before the judges arrived. Under the terms of his contract he was bound to deliver the apples by rail whenever the fair fell on a public holiday.","“路上肯定堵得厉害。”他解释说。正午从山谷出发的列车能在评委到场前一小时送到水果。按照合同，只要集市赶上公共假日，他就有义务通过铁路运送苹果。"],
+      ["Our van reached the fairgrounds just as the prizes were being announced. On the table beside the winning apple lay a neatly folded piece of cardboard. I recognized the railway label on it, and beneath the label, my own rather ambitious drawing of a crown.","货车到达集市场地时，奖项正在公布。获奖的苹果旁边，桌上摆着一片折得整整齐齐的硬纸板。我认出了上面的铁路标签，还认出了标签下自己画的那顶颇有野心的王冠。"]
+    ],
+    "reading": [
+      ["Where was the van going?","The capital","The coast","A different valley only","首句点明目的地。"],
+      ["What means of transport did the contract specify on public holidays?","Rail","A hired car","A cargo ship","合同规定假日赶集时用铁路运输。"],
+      ["What did the narrator recognize below the label?","A drawing of a crown","A list of judges","An arrival time","标签下面是叙述者自己画的王冠。"],
+      ["Why does unloading early appear odd?","The labels and the van indicate the same eventual destination.","The van is already in the capital.","The crates have no markings.","人和货都去首都，途中提前卸货才显得奇怪。"],
+      ["What practical advantage supports the driver's plan?","A train could get the fruit there before judging.","The contract allowed delivery a day late.","The roads were expected to be empty.","预期堵车时列车仍可早于评委送达。"],
+      ["What does the cardboard most directly support?","Packaging recognized by the narrator reached the fair.","All twelve crates won separate prizes.","The van arrived before the train.","熟悉的图案能帮助确认包装到场，不能推断每箱都获奖。"]
+    ],
+    "grammar": [
+      "bound 后的预测、义务与行程方向",
+      "be bound to 加动词可表示极有可能，也可在合同或职责语境表示有义务。be bound for 加目的地表示前往某处。",
+      "不能把每个 bound to 都译成肯定会。先找判断依据，再看后面是动作还是地点。",
+      ["预测性 bound to 说明说话人信心很强，并不等于结果已经得到证实。",["“These clouds are bound to bring rain.” What is expressed?","A confident forecast","A legal obligation on clouds","A report of yesterday's rainfall"],["With demand this high, tickets are bound to ___ quickly.","sell","sold","selling"],["Which version suggests strong expectation without a promise?","The news is bound to spread.","I promise to publish it.","The news has already spread."]],
+      ["身份、协议和职责可给 bound to 带来义务含义。",["“Under our agreement we are bound to reply.” What creates the duty?","The agreement","The chance of rain","A prediction about the reply"],["Which use refers to an obligation?","By contract the editor is bound to return the original.","The bus is bound to be crowded.","The joke is bound to amuse them."],["“Staff are bound by the rules to keep records.” Does that establish compliance?","No, the sentence states a duty.","Yes, every record has been checked.","No rules exist."]],
+      ["bound for 后接去向，bound to 后接此处所举的动作原形。",["The ship was bound ___ a northern port.","for","at","about"],["Which sentence identifies a destination?","The parcels are bound for the island.","The parcels are bound to arrive late.","The parcels were tied together."],["“The coach bound for the airport is bound to fill up.” Which event is expected?","The seats will be taken.","The airport will close.","The driver will change destinations."]]
+    ],
+    "placement": [
+      "READING",
+      "“By agreement we are bound to notify you. A delay is bound to cause inconvenience.” Which use states an obligation?",
+      "The duty to notify",
+      "The prediction of inconvenience",
+      "Both are contractual obligations.",
+      "协议约束的是通知义务，后半句表达强烈预期。",
+      "The agreement makes notification a duty. The second clause forecasts a consequence."
+    ]
+  }
+]

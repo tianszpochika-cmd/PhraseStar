@@ -28,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 @ConditionalOnProperty(prefix = "learning.persistence", name = "mode", havingValue = "jdbc")
 public class VerifiedPracticeUpstreams {
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger(VerifiedPracticeUpstreams.class);
     private final ObjectMapper mapper;
     private final String assessment;
     private final String content;
@@ -45,8 +46,23 @@ public class VerifiedPracticeUpstreams {
         return read(content + "/plan-items", bearer);
     }
 
+    public Map<?, ?> curriculum(String bearer, long placementVersionId) {
+        return read(content + "/plan-items?includeCurriculum=true&includeRepairAvailability=true&placementVersionId="
+                + placementVersionId, bearer);
+    }
+
+    public Map<?, ?> repairAvailability(String bearer) {
+        return read(content + "/plan-items?includeRepairAvailability=true&includeCurriculum=true", bearer);
+    }
+
     public Map<?, ?> variant(String bearer, long sourceItem, long version) {
         return read(content + "/repair-variant?originalItemId=" + sourceItem + "&contentVersionId=" + version, bearer);
+    }
+
+    public Map<?, ?> variant(String bearer, long sourceItem, long version,
+                             com.englishflow.learning.domain.RepairSchedule.Stage stage) {
+        return read(content + "/repair-variant?originalItemId=" + sourceItem + "&contentVersionId=" + version
+                + "&verificationStage=" + stage.name(), bearer);
     }
 
     public Map<?, ?> open(String bearer, String key, String code, long version, String question, String mode) {
@@ -79,6 +95,23 @@ public class VerifiedPracticeUpstreams {
     }
 
     public ReadingActivities protectedReading(String bearer, Instant from, Instant to, List<String> candidates) {
+        // Assessment limits a read to seven days. No client-side averaging of
+        // percentages: obtain disjoint windows and aggregate the objective items once.
+        if (!from.isBefore(to) || to.isAfter(from.plus(Duration.ofDays(31)))) throw unavailable();
+        if (!to.isAfter(from.plus(Duration.ofDays(7)))) return readWindow(bearer,from,to,candidates);
+        List<Activity> items=new ArrayList<>();
+        Set<String> attempts=new LinkedHashSet<>();
+        for (Instant start=from; start.isBefore(to); start=start.plus(Duration.ofDays(7))) {
+            Instant end=start.plus(Duration.ofDays(7));
+            // The lookup by owner and projected attempt ID is independent of the time filter.
+            var part=readWindow(bearer,start,end.isAfter(to)?to:end,start.equals(from)?candidates:List.of());
+            items.addAll(part.activities());
+            attempts.addAll(part.protectedAttempts());
+        }
+        return new ReadingActivities(List.copyOf(items),Set.copyOf(attempts));
+    }
+
+    private ReadingActivities readWindow(String bearer, Instant from, Instant to, List<String> candidates) {
         String uri = assessment + "/protected-reading-activities?from=" + from + "&to=" + to;
         List<String> first = candidates.subList(0, Math.min(candidates.size(), PROJECTED_ATTEMPTS_PER_READ));
         Map<?, ?> body = readReading(uri, bearer, first);
@@ -149,22 +182,57 @@ public class VerifiedPracticeUpstreams {
     }
 
     private Map<?, ?> send(HttpRequest request) {
+        long started=System.nanoTime();
+        String outcome="invalid-response";
+        int statusCode=0;
         try {
             HttpResponse<String> result = client.send(request, HttpResponse.BodyHandlers.ofString());
+            statusCode=result.statusCode();
             HttpStatus status = HttpStatus.resolve(result.statusCode());
             if (status != null && status.is4xxClientError()) {
+                outcome=statusCode==429?"rate-limited":"request-denied";
                 throw new ResponseStatusException(status, "assigned practice is unavailable");
             }
-            if (status == null || !status.is2xxSuccessful()) throw unavailable();
+            if (status == null || !status.is2xxSuccessful()) {
+                outcome="upstream-status";
+                throw unavailable();
+            }
             Object value = mapper.readValue(result.body(), Map.class).get("data");
             if (!(value instanceof Map<?, ?> body)) throw unavailable();
+            outcome="ok";
             return body;
         } catch (InterruptedException error) {
+            outcome="interrupted";
             Thread.currentThread().interrupt();
             throw unavailable();
-        } catch (IOException | tools.jackson.core.JacksonException error) {
+        } catch (java.net.http.HttpTimeoutException timeout) {
+            outcome=timeout instanceof java.net.http.HttpConnectTimeoutException?"connection-timeout":"response-timeout";
             throw unavailable();
+        } catch (IOException transport) {
+            outcome="transport";
+            throw unavailable();
+        } catch (tools.jackson.core.JacksonException malformed) {
+            throw unavailable();
+        } finally {
+            long elapsed=java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started);
+            if (elapsed>=2000 || statusCode==429 || statusCode>=500 || statusCode==0 || outcome.equals("invalid-response")) {
+                LOG.warn("Practice upstream operation={} method={} status={} outcome={} elapsedMs={}",
+                        routeLabel(request.uri()),request.method(),statusCode,outcome,elapsed);
+            }
         }
+    }
+
+    // Only stable route labels. URLs, query values, credentials, remote errors and payloads stay private.
+    static String routeLabel(URI uri) {
+        String path=uri.getPath();
+        if (path.endsWith("/plan-items")) return "content.plan-items";
+        if (path.endsWith("/repair-variant")) return "content.repair-variant";
+        if (path.endsWith("/protected-reading-activities")) return "assessment.reading-activities";
+        if (path.endsWith("/learning-source")) return "assessment.learning-source";
+        if (path.contains("/reports/")) return "assessment.report";
+        if (path.endsWith("/sessions")) return "assessment.open";
+        if (path.contains("/sessions/")) return "assessment.session";
+        return "other";
     }
 
     private static ResponseStatusException unavailable() {

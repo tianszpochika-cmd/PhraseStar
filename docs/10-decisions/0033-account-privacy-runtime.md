@@ -4,7 +4,7 @@
 
 ## 背景
 
-[ADR-0014](0014-phase1-runtime-ownership-event-privacy-boundaries.md) 已经定好归属：账号删除属于 `iam-service`，数据导出属于 `learner-service.privacy`，其他服务只处理自己的数据并给回执。M1-017 有契约，但没有实现：删除接口固定返回未开放，导出接口只写一行记录，不产生文件。
+[ADR-0014](0014-phase1-support-privacy-ownership.md) 已经定好归属：账号删除属于 `iam-service`，数据导出属于 `learner-service.privacy`，其他服务只处理自己的数据并给回执。M1-017 有契约，但没有实现：删除接口固定返回未开放，导出接口只写一行记录，不产生文件。
 
 ## 决定
 

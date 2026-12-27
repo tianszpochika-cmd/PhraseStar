@@ -37,8 +37,9 @@ public final class AssessmentMistakeQueueProjector {
         return new AssessmentMistakeQueueProjector(feed, mapper);
     }
 
-    public void project(JdbcTemplate jdbc, String subject, String bearer) {
-        if (feed == null || jdbc == null || subject == null || subject.isBlank()) return;
+    /** Return this owner's snapshot so the list can match source versions without a second fetch. */
+    public List<Map<String, Object>> project(JdbcTemplate jdbc, String subject, String bearer) {
+        if (feed == null || jdbc == null || subject == null || subject.isBlank()) return List.of();
         List<Map<String, Object>> admitted;
         try {
             admitted = feed.list(bearer);
@@ -46,6 +47,7 @@ public final class AssessmentMistakeQueueProjector {
             throw toResponse(exception);
         }
         write(jdbc, subject, admitted);
+        return admitted;
     }
 
     private static ResponseStatusException toResponse(AssessmentMistakeFeedException exception) {

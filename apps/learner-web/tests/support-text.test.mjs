@@ -18,6 +18,7 @@ function load(file, modules = {}) {
 }
 
 const text = load('packages/i18n/src/support-text.ts')
+const replies = load('packages/domain/src/local-ticket-replies.ts')
 
 test('both languages say the same things, and the topics match the contract', () => {
   const zh = text.supportTextCopy('zh-CN')
@@ -35,6 +36,7 @@ test('both languages say the same things, and the topics match the contract', ()
 
 const clients = {
   web: (calls) => load('apps/learner-web/src/api/support.ts', {
+    '../../../../packages/domain/src/local-ticket-replies': replies,
     '../platform/client-id': { createClientId: (prefix) => `${prefix}-1` },
     './client': { apiClient: {
       get: async (path) => { calls.push(['GET', path]); return { data: { path } } },
@@ -42,6 +44,7 @@ const clients = {
     } },
   }),
   mobile: (calls) => load('apps/mobile/src/api/support.ts', {
+    '../../../../packages/domain/src/local-ticket-replies': replies,
     '../platform/client-id': { createClientId: (prefix) => `${prefix}-1` },
     './client': { mobileApiClient: { request: async (path, options) => {
       calls.push(options ? [options.method, path, options.data, options.header['Idempotency-Key']] : ['GET', path])

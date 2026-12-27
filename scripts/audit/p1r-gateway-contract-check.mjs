@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { integratedBindings } from '../contracts/local-curriculum-projection.mjs';
 
 const DEFAULT_INPUT = path.join('packages', 'contracts', 'fragments', 'p1r-gateway-boundary.openapi.json');
 const DEFAULT_CANONICAL = path.join('packages', 'contracts', 'openapi', 'v1', 'openapi.json');
@@ -128,6 +129,18 @@ const EXPECTED_EXECUTION_PLAN_COUNT = 75;
 // The follow-up adds two principal-scoped reads without changing the write inventory.
 // QA4A exposes the existing canonical current plan and a learner-scoped lesson start.
 const EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT = 248;
+const EDITION_PUBLIC = ['getPlacementEditionWorkspace', 'applyPlacementEditionCommand', 'importLocalCurriculumExplanations',
+  'readPracticeStudyTime','recordPracticeActivity','getLocalSkills','applyLocalSkillCommand',
+  'getLocalGameRound','playLocalGameRound','getLocalGrowth','updateLocalGrowth',
+  'getLocalMembership','applyLocalMembershipCommand','getLocalCommerceWorkspace','applyLocalCommerceCommand',
+  'readDailyPracticeArchive','sealDailyPracticeArchive','getLocalRoom','updateLocalRoom',
+  'readLocalTicketFiles','changeLocalTicketFiles','readLocalStaffTicketFiles','getLocalReviewConsent','putLocalReviewConsent','refreshLocalReviewReminders','listLocalOperationCases','advanceLocalOperationCase','listLocalRecoveryTasks','changeLocalRecoveryTask',
+  'readLocalOutlineWorkspace','changeLocalOutlineEdition','readLocalOutlineShelf',
+  'readLocalMailboxStatus','changeLocalMailboxStatus'];
+const EDITION_INTERNAL = ['drawPlacementEditionSnapshot', 'readCompletedCurriculumReview','getLocalSkillMaterials',
+  'readPublishedRepairVariant','manageLocalSupportObject','getLocalActivityCounts','manageLocalAuditJob'];
+export const EDITION_EXECUTION_SHA256 = 'd984c18a56824a4791caa634bde037fd45b80a46c6c9e416c5a3dcde8e770e8b';
+const isolatedRules = ['admin-local-commerce','local-notification-refresh'];
 // This is a reviewed semantic binding for the finite M2-001 target table. It
 // deliberately prevents a target from silently moving to a different, still
 // valid controller method without a corresponding Gateway parity change.
@@ -1092,7 +1105,11 @@ function checkRouteExecutions(policy, canonicalOpenApi, ownerById, sourceRoot, e
   const plans = Array.isArray(policy.routeExecutions) ? policy.routeExecutions : [];
   const rules = Array.isArray(policy.routeRules) ? policy.routeRules : [];
   const rulesById = new Map(rules.filter(isRecord).map((rule) => [rule.ruleId, rule]));
-  add(errors, Array.isArray(policy.routeExecutions) && plans.length === EXPECTED_EXECUTION_PLAN_COUNT, `Gateway route execution plan count must be ${EXPECTED_EXECUTION_PLAN_COUNT}`);
+  const originalPlans = plans.filter(plan => !isolatedRules.includes(plan?.ruleId));
+  add(errors, Array.isArray(policy.routeExecutions) && originalPlans.length === EXPECTED_EXECUTION_PLAN_COUNT,
+    `Gateway original route execution plan count must be ${EXPECTED_EXECUTION_PLAN_COUNT}`);
+  add(errors, plans.length === EXPECTED_EXECUTION_PLAN_COUNT + isolatedRules.length,
+    'Gateway must contain the frozen execution plans plus the two isolated local rules');
   const planByRuleId = new Map();
   const projectionIds = new Set();
   let declaredProjectionCount = 0;
@@ -1169,7 +1186,8 @@ function checkRouteExecutions(policy, canonicalOpenApi, ownerById, sourceRoot, e
       add(errors, plan?.defaultStatus === 'UNAVAILABLE', `Gateway unavailable operation must not fall back upstream: ${operation.method} ${operation.route}`);
     }
   }
-  add(errors, availableOperationCount === EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT, `Gateway available execution operation count must be ${EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT}, got ${availableOperationCount}`);
+  const expectedAvailable = EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT + EDITION_PUBLIC.length;
+  add(errors, availableOperationCount === expectedAvailable, `Gateway available execution operation count must be ${expectedAvailable}, got ${availableOperationCount}`);
   return {
     planCount: planByRuleId.size,
     projectionCount: declaredProjectionCount,
@@ -1235,7 +1253,17 @@ function checkServiceOwners(policy, errors) {
 function checkRouteRules(policy, canonicalOpenApi, ownerById, errors) {
   const rules = policy.routeRules;
   add(errors, Array.isArray(rules) && rules.length > 0, 'Gateway routeRules are required');
-  add(errors, rules?.length === EXPECTED_ROUTE_RULE_COUNT, `Gateway routeRule count must be ${EXPECTED_ROUTE_RULE_COUNT}`);
+  const desk = Array.isArray(rules) && rules.find(rule=>rule?.ruleId==='admin-local-commerce');
+  const reminder = Array.isArray(rules) && rules.find(rule=>rule?.ruleId==='local-notification-refresh');
+  add(errors, reminder?.priority === 800 && reminder?.authClass === 'AUTHENTICATED_WRITE'
+    && reminder?.visibility === 'AUTHENTICATED' && reminder?.upstreamOwner === 'notification-service'
+    && reminder?.match?.type === 'EXACT' && reminder?.match?.path === '/api/v1/notifications/local-review/refresh'
+    && exactArray(reminder?.match?.methods,['POST']), 'Local reminder refresh requires an exact authenticated POST');
+  add(errors, rules?.length === EXPECTED_ROUTE_RULE_COUNT + isolatedRules.length && desk?.priority === 800
+    && desk?.authClass === 'HIGH_RISK_ADMIN' && desk?.visibility === 'AUTHENTICATED'
+    && desk?.upstreamOwner === 'commerce-service' && desk?.match?.type === 'EXACT'
+    && desk?.match?.path === '/api/v1/admin/commerce/local-sandbox'
+    && exactArray(desk?.match?.methods,['GET','POST']), 'Gateway commerce sandbox must be a single high-risk admin route');
   const ids = new Set();
   for (const rule of rules ?? []) {
     for (const field of REQUIRED_RULE_FIELDS) add(errors, Object.hasOwn(rule ?? {}, field), `Gateway route rule lacks ${field}`);
@@ -1280,7 +1308,7 @@ function checkRouteRules(policy, canonicalOpenApi, ownerById, errors) {
   checkReviewedOperationInventory(
     publicOperations,
     FROZEN_PUBLIC_OPERATION_BASELINE,
-    REVIEWED_PUBLIC_OPERATION_ADDITIONS,
+    [...REVIEWED_PUBLIC_OPERATION_ADDITIONS, ...EDITION_PUBLIC],
     FROZEN_PUBLIC_BASELINE_OPERATION_ID_SHA256,
     'public',
     errors,
@@ -1333,7 +1361,7 @@ function checkInternalPolicy(policy, canonicalOpenApi, errors) {
   checkReviewedOperationInventory(
     internalOperations,
     FROZEN_INTERNAL_OPERATION_BASELINE,
-    REVIEWED_INTERNAL_OPERATION_ADDITIONS,
+    [...REVIEWED_INTERNAL_OPERATION_ADDITIONS, ...EDITION_INTERNAL],
     FROZEN_INTERNAL_BASELINE_OPERATION_ID_SHA256,
     'internal',
     errors,
@@ -1574,10 +1602,22 @@ export function validateGatewayContractData({ document, canonicalOpenApi, root =
   checkExecutionTargetPolicy(policy, errors);
   const executionSummary = checkRouteExecutions(policy, canonicalOpenApi, owners, root, errors);
   const executionTargetDigest = executionTargetPlanDigest(policy);
+  const originalPolicy = structuredClone(policy);
+  if (Array.isArray(originalPolicy.routeExecutions)) {
+    originalPolicy.routeExecutions = originalPolicy.routeExecutions.filter(plan=>!isolatedRules.includes(plan?.ruleId));
+  }
+  for (const [rule, id] of integratedBindings) {
+    const bindings = Array.isArray(originalPolicy.routeExecutions)
+      ? originalPolicy.routeExecutions.find(p=>p?.ruleId===rule)?.projections : undefined;
+    const index = Array.isArray(bindings) ? bindings.findIndex(b=>b?.projectionId===id) : -1;
+    if (index >= 0) bindings.splice(index,1);
+    else errors.push('Missing local integration projection ' + id);
+  }
   add(
     errors,
     FROZEN_EXECUTION_TARGET_PLAN_SHA256 !== 'PENDING_M2_001_EXECUTION_TARGET_PLAN_SHA256'
-      && executionTargetDigest === FROZEN_EXECUTION_TARGET_PLAN_SHA256,
+      && executionTargetPlanDigest(originalPolicy) === FROZEN_EXECUTION_TARGET_PLAN_SHA256
+      && executionTargetDigest === EDITION_EXECUTION_SHA256,
     'Gateway execution target plan digest drifted from the frozen M2-001 source binding',
   );
   const internalSummary = checkInternalPolicy(policy, canonicalOpenApi, errors);

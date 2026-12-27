@@ -81,7 +81,11 @@
           "serviceSidePepRequired": true,
           "auditSensitiveFields": ["rawResponse", "answerKey", "answerRule", "ruleDigest", "recording", "recordingUrl"]
         },
-        "parameters": [{ "$ref": "#/components/parameters/B10SessionId" }],
+        "parameters": [{
+          "name": "sessionId", "in": "path", "required": true,
+          "description": "The literal latest resolves the caller's newest session by startedAt then sessionId within the authenticated tenant. 404 if absent. Read only. Writes and retests always require the concrete asess_ identifier returned in the response.",
+          "schema": { "type": "string", "pattern": "^(latest|asess_[A-Za-z0-9._:-]{8,127})$" }
+        }],
         "responses": {
           "200": {
             "description": "Learner-safe placement session",

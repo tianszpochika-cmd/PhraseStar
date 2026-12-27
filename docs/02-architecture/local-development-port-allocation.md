@@ -34,6 +34,7 @@
   | Workflow Service | 18071 | Spring Boot | Saga 状态、定时任务、补偿、DLQ 与人工恢复；不跨域写表（P1R-M2-006 登记） |
 | Core API | 18080 | Spring Boot | v1 兼容后端；Gateway 接入前的本地回滚入口 |
 | AI Orchestrator | 18100 | FastAPI | Phase 2，Phase 1 禁用；2026-10-08 由 18081 迁移（避让本机其他项目占用） |
+| 本机 Qwen | 18101 | llama.cpp | Phase 2 本机显式启动，仅 127.0.0.1，由独立编排服务访问；宿主机原生进程，无 Docker 端口映射 |
 | Content Worker | 18082 | Worker health | 可选 |
 | Analytics Worker | 18083 | Worker health | 可选 |
 | Job Runner | 18084 | Worker health | 可选 |

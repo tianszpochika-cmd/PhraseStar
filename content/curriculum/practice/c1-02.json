@@ -1,0 +1,177 @@
+[
+  {
+    "number": 6,
+    "title": "A Queue Without an Opening Time",
+    "goal": "追踪临时排队规则的影响，区分叙述者强调的程度和事实因果。",
+    "blocks": [
+      ["Admission to the print fair had always been free, and until this spring there had never been a queue. Then we commissioned a local artist to design a ticket, on the assumption that visitors might like to retain a small sample of her work. We arranged for a thousand copies to be printed.","版画展一直免费入场，直到今年春天都没人排过队。后来我们请了一位本地艺术家设计门票，想着访客或许想留一小件她的作品，于是安排印了一千张。"],
+      ["Such was the demand for tickets that the first hundred disappeared before any of the stalls opened. People simply took one from the pile and went away. The next hundred we distributed at the exit, which produced a queue of people eager to leave a fair they had barely entered.","大家对门票的需求如此旺盛，摊位还没开张，头一百张就没了。人们从那一叠里拿一张就走。接下来一百张改在出口发，结果排起了一队刚入场就急着离开的人。"],
+      ["The artist spent the afternoon showing visitors how to print their own tickets on scraps of colored paper. At closing time six hundred copies remained in the box. We had run out of ink.","整个下午，艺术家都在教来客用零碎彩纸自己印门票。闭展时箱里还剩六百张印好的票，油墨却用完了。"]
+    ],
+    "reading": [
+      ["Why was a ticket introduced?","To give visitors a sample to keep","To raise admission fees","To assign numbered stalls","第一段明说门票原本是供参观者留存的小作品。"],
+      ["Where was the second batch handed out?","At the exit","At each stall","Outside the artist's home","前一批被拿走后，工作人员把第二批放到出口。"],
+      ["Which supply was completely exhausted?","Ink","Printed tickets","Display cases","闭展时预印的票有剩，油墨用尽。"],
+      ["What was unusual about the queue compared with earlier fairs?","It appeared despite no change in admission price.","It replaced an earlier queue for refunds.","It formed after the fair had been canceled.","此前免费且不用排队，新引入的门票没有改变票价。"],
+      ["What did giving out tickets at the exit fail to achieve?","Ensuring that visitors spent time at the stalls","Preventing visitors from taking anything home","Raising the admission fee in advance","人们刚进来就急着往出口去，发票地点的调整未能留住他们。"],
+      ["What inference is best supported by the remaining stock?","Making a ticket attracted interest beyond taking a prepared one.","Nobody wanted a souvenir that afternoon.","All thousand tickets had been distributed.","预印票有剩而油墨用光，亲自印制成了另一种吸引力。"]
+    ],
+    "grammar": [
+      "句首 Such 加 be 和名词主语突出程度",
+      "Such was the demand that… 用倒装突出某种程度，再写实际结果。be 的数取决于后面的名词主语。",
+      "Such was the excitement… 中 excitement 是主语。若改用形容词，则写 So excited were the guests…。",
+      ["句首 such 在这里概括程度，后面的名词主语决定用 was 还是 were。",["Such ___ the noise that the windows shook.","was","were","did"],["Such ___ the delays that we missed two connections.（过去）","were","was","does"],["Identify the subject of “Such was the demand that we opened a second hall.”","The demand","A second hall","We"]],
+      ["区分 such 作程度表语与 so 修饰形容词，不把两种结构直接拼接。",["___ was the confusion that the vote had to be repeated.","Such","So a","Such a"],["Which rewrite emphasizes the extent of the damage in “The damage was so extensive that we moved out”?","Such was the damage that we moved out.","Such extensive the damage we moved out.","So was the damage we moved out."],["Choose the grammatical opening before “that the meeting ended early.”","Such was the pressure","Such were the pressure","Such the pressure was it"]],
+      ["that 引出实际结果，名词短语写明促成该结果的情形。",["“Such was her concern that she returned immediately.” What resulted from the concern?","An immediate return","A decision to stay away","A written complaint"],["“Such were the costs that we withdrew.” Which paraphrase preserves the direction of explanation?","High costs led us to withdraw.","Withdrawing increased the costs.","We withdrew to create extra costs."],["Which construction introduces an outcome rather than an example?","Such was the heat that the race stopped.","Events such as races draw crowds.","Such events are popular."]]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A fair distributed 400 prepared tickets and had 600 left. What does “remaining stock” refer to?",
+      "The 600 still available",
+      "The visitors waiting to leave",
+      "The 400 already distributed",
+      "stock 指库存，remaining 限定剩下的部分。",
+      "The stock still on hand consists of the six hundred undistributed tickets."
+    ]
+  },
+  {
+    "number": 7,
+    "title": "The Late Boat Clause",
+    "goal": "区分合同里的假设、已确定的安排和可选择的补救措施。",
+    "blocks": [
+      ["Every member of our orchestra received two sheets of instructions before the island concert. The first gave the time of the outward ferry and the name of the person meeting us at the pier. The second began, “Should the evening boat fail to sail, please retain your ticket.”","去岛上演出前，乐团每位成员都收到了两张说明。第一张列出去程渡船的时间和到码头接我们的人的姓名。第二张开头写着“倘若晚船未能开航，请保留船票。”"],
+      ["Our youngest player read this as a prediction and packed a blanket. The oldest, who had once spent an uncomfortable night in the waiting room, read on. The ticket, it turned out, would secure a bed in the very hotel where we were due to have lunch.","最年轻的演奏员把这句话当成预报，带了条毯子。最年长的乐手曾在候船室熬过难受的一夜，便接着往下读。原来凭票就能在我们预订了午餐的那家酒店住下。"],
+      ["We sailed home on schedule. The blanket, meanwhile, had spent the afternoon wrapped around a cello case whose handle had come loose. The young player thanked the cellist for suggesting a use for his blanket. He now brings it to every engagement, including those within walking distance.","我们按时乘船回家。大提琴盒的提手松了，那条毯子整个下午都裹在琴盒外面。年轻乐手感谢大提琴手为毯子找到了用处。如今他每次演出都带上它，哪怕走路就能到。"]
+    ],
+    "reading": [
+      ["What did the first instruction sheet identify?","The person waiting at the pier","A place to borrow blankets","The replacement cellist","第一张说明中有接船人的名字。"],
+      ["What would a retained ticket secure in the circumstances described?","Hotel accommodation","An earlier sailing","A replacement instrument","若晚船不开，保留的票能换到酒店床位。"],
+      ["What actually happened to the evening journey?","It took place on schedule.","It was delayed overnight.","It ended at a different port.","末段明确说按时返程。"],
+      ["What status did the sentence beginning with Should give the cancellation?","A contingency to prepare for","A confirmed change to the timetable","A recommendation that the ferry not sail","这里 should 引出尚未发生的可能情况。"],
+      ["What did the older player gain by reading on?","Knowledge of an arrangement that addressed an earlier discomfort","Evidence that the boat had already left","Confirmation that the hotel was full","他读到了住宿安排，以前露宿候船室的问题已有对策。"],
+      ["Why mention engagements within walking distance?","The blanket acquired a use unrelated to a failed crossing.","Every local concert now requires a ferry.","The cello is never taken on longer trips.","即使没有坐船的可能，毯子仍有保护琴盒的用途。"]
+    ],
+    "grammar": [
+      "省略 if 的 Should 条件倒装",
+      "Should 加主语加动词原形可以引入将来可能发生的情况，语气多见于正式通知。主句可提出请求、指令或后果。",
+      "Should the train be late 相当于 If the train should be late，原形 be 不能换成 is。",
+      ["条件部分用 should 后接主语和原形，不额外套用疑问助动词。",["Should the office ___ early, leave the keys downstairs.","close","closes","closed"],["Should a place ___ available, we will contact you.","become","becomes","became"],["Which expression can replace “If the owner should object”?","Should the owner object","Should the owner objects","Should object the owner"]],
+      ["否定式把 not 放在条件从句的主语后，含被动时用 be 加过去分词。",["Should you ___ receive a reply, contact the office.（若未收到）","not","do not","have not been"],["Should the match ___ postponed, all tickets will remain valid.","be","being","is"],["Choose the formal condition meaning “If no guide should arrive.”","Should no guide arrive","Should no guide arrives","Should arrive no guide"]],
+      ["条件倒装陈述可能情况，区别于用 should 直接询问建议。",["“Should you need a lift, call me.” Is a lift known to be necessary?","No, the offer is conditional.","Yes, a booking has been made.","No journey is possible."],["Which example asks for advice?","Should I accept the invitation?","Should I receive it, I will reply.","Should a place open up, please call."],["“Should the screen go blank, wait a moment.” What triggers the instruction?","The display becoming blank","A permanent decision to wait","The purchase of a replacement"]]
+    ],
+    "placement": [
+      "READING",
+      "“Should lunch run late, the guide will meet you at the gate.” What is promised if lunch finishes on time?",
+      "No meeting place is specified for that case.",
+      "The guide will certainly wait at the gate.",
+      "There will be no guide at all.",
+      "句中只承诺午餐延迟时的安排，正常结束的情形并未说明。",
+      "The promise is conditional. Its wording leaves the on-time case open."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "A Pause Before the Verdict",
+    "goal": "从评审规则及其意外后果理解防范目的，辨认正式书面语中的 lest。",
+    "blocks": [
+      ["At the regional pottery competition we ask judges to write their comments separately, lest the first person to speak influence the others. The forms have no space for a score. We want to know what each judge notices before we ask anyone to put the entries in order.","在地区陶艺比赛中，我们请评委分别写评语，以免第一个发言的人影响其他人。表格没有打分的地方。要求大家给作品排序之前，我们想先了解每位评委注意到了什么。"],
+      ["Last year all three mentioned a faint line on a blue bowl. One praised the way it echoed the curve of the rim. A second wondered whether the line was a crack. The third drew it, with a question mark at either end.","去年，三名评委都提到了蓝碗上的一条浅线。一位赞赏它呼应了碗沿的曲线。第二位怀疑它是不是裂纹。第三位把线画了下来，在两端各打了个问号。"],
+      ["When the bowl was lifted for inspection, the line stayed on the tablecloth. The sun had caught a loose thread hanging from the blind. We have since added a fourth question to the form. Would you mind looking again from the other side of the room?","把碗拿起来查看时，那条线留在了桌布上。阳光照在百叶窗垂下的一条松线上。此后我们在评审表上加了第四个问题。您介意到房间另一侧再看一遍吗？"]
+    ],
+    "reading": [
+      ["What does the original form omit?","A space for marks","A request for observations","All written instructions","评语表特意没有分数栏。"],
+      ["How did the third judge record the line?","In a drawing with question marks","By giving the bowl a low score","By measuring the rim twice","第三名评委画下线并标出疑问。"],
+      ["What did lifting the bowl reveal?","The line remained on the cloth.","The bowl broke apart.","The artist's signature appeared underneath.","碗被移开，线却未随之移动。"],
+      ["What risk is the separate writing intended to reduce?","One person's initial opinion shaping another's","A judge taking too long to assign a number","The competitors seeing the table","开头的 lest 说明分开记录是为避免相互影响。"],
+      ["On what did the three judges agree?","There appeared to be a line.","The line was a deliberate decoration.","The bowl was damaged.","三人都提到同一视觉现象，对性质却没有共识。"],
+      ["How does the new question complement the original safeguard?","It tests a shared visual assumption even when comments are independent.","It asks judges to copy a single opinion.","It reintroduces numerical scores.","独立判断仍可能受同一视角影响，因此又要求换个位置看。"]
+    ],
+    "grammar": [
+      "正式目的从句中 lest 的预防含义",
+      "lest 引出希望避免的事，正式写法可用主语加动词原形，也可用 should 加原形。否定含义取决于究竟要避免哪种情况。",
+      "He spoke softly lest he wake her 已表达怕吵醒她。加 not 就改变了所担心的事。",
+      ["在指定使用动词原形的正式结构中，第三人称单数也不加词尾。",["He lowered the lamp lest it ___ the audience.（用虚拟式原形）","distract","distracts","distracting"],["She hid the note lest her brother ___ it.（用虚拟式原形）","find","finds","finding"],["Which version uses the plain form after lest?","We left early lest there be a delay.","We left early lest there being a delay.","We left early lest there been a delay."]],
+      ["should 变体保留原形，被动时接 be 加过去分词。",["They marked the samples lest anyone should ___ them up.","mix","mixes","mixed"],["He repeated the date lest it should be ___.","forgotten","forgetting","forget"],["Which wording keeps the purpose in “I took notes lest I forget”?","I took notes lest I should forget.","I took notes because I had forgotten everything.","I took notes to forget the subject."]],
+      ["从句写出所担心的后果，并不报告它已经发生。",["“They whispered lest they wake the baby.” What were they trying to avoid?","Waking the baby","Leaving the baby asleep","Having a quiet conversation"],["“I checked the address lest the parcel go astray.” Has loss been established?","No, a possible loss motivated the check.","Yes, the parcel was already lost.","A delivery is confirmed."],["Which ending shows concern about too few guests attending?","We sent reminders lest attendance fall.","We sent reminders lest the room be too full.","We sent reminders to discourage guests."]]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A reviewer writes that a curve “echoes the rim.” What is meant by echoes here?",
+      "It resembles the rim in shape.",
+      "It produces a sound in the bowl.",
+      "It completely conceals the rim.",
+      "这里比较两道曲线，echo 表示外形呼应。",
+      "The reviewer sees a visual resemblance between two curves."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "A Border You Can Hear",
+    "goal": "结合比喻与保留说法，判断受访者对地图中一条线的理解。",
+    "blocks": [
+      ["Visitors to the sound archive can put on headphones and follow a walk recorded thirty years ago. At the point where a narrow alley opens onto the market, the steady rhythm of footsteps gives way to a chorus of bargaining voices. On the accompanying map someone has drawn a red line across the alley.","声音档案馆的访客可以戴上耳机，沿着三十年前录下的散步路线听下去。窄巷通向市场的地方，规律的脚步声让位给一片讨价还价的声音。配套地图上，有人横跨小巷画了一道红线。"],
+      ["“A border, as it were,” the original recordist told us when we asked about it. He had never measured where the market began. He had simply marked the point at which he could no longer hear his own shoes striking the paving stones.","“姑且说，是道边界吧。”我们问起时，当年的录音师这样解释。他从没测量过市场从哪里开始，只是标出了自己再也听不到鞋子踩在石板上的声音的地点。"],
+      ["We invited him back on a Sunday morning. The first five stalls were closed, and he walked well beyond his line before reaching for the pencil. This time he chose a different color. Both lines are still visible on the map.","我们在一个星期天早上请他回来。前五个摊位没开，他走过自己那条线好远才伸手拿铅笔。这次他换了种颜色。地图上至今能看到两道线。"]
+    ],
+    "reading": [
+      ["What replaces the sound of footsteps?","Voices negotiating prices","Music from an upstairs room","The noise of a passing train","讨价还价的声音盖过脚步声。"],
+      ["What did the recordist use to locate his line?","The point where he lost the sound of his shoes","A measured distance from the first stall","An official street boundary","标记依据是听觉变化。"],
+      ["What was different about the nearest stalls on Sunday?","They were closed.","They sold pencils.","They had moved into the alley.","最前面的五个摊位没有营业。"],
+      ["Why might a visitor wonder about the red line?","A visual mark accompanies a change heard in the recording.","A second pair of headphones is required.","The map dates the walk to the wrong century.","同一位置的画线与声音变化提示了联系。"],
+      ["What does the qualification after border acknowledge?","The term is an approximate description of a sound change.","The market has an international frontier.","The recording was made without shoes.","录音师借用边界来形容听觉变化。"],
+      ["What could a second color help preserve?","Two observations made under different conditions","Only a corrected legal boundary","The exact prices heard on the first walk","两次到达听觉界限的位置不同，分色有助于区别记录。"]
+    ],
+    "grammar": [
+      "插入语 as it were 对非字面表述的保留",
+      "as it were 是固定插入语，提示某个说法只是借用或近似的描述。常用逗号隔开。",
+      "其中 were 是固定形式，不因谈论现在、过去或单数对象而改成 is 或 was。",
+      ["固定插入语内部词序不随主句时态变化。",["The desk is, as it ___, our control tower.","were","be","will"],["That shed became, ___ it were, a second office.","as","if only","though that"],["Which sentence contains the conventional parenthetical expression?","The book is a compass, as it were.","The book is a compass, as were it.","The book is a compass, as it be."]],
+      ["这个插入语提示读者把附近的比喻按近似意义理解。",["“The porter was, as it were, our alarm clock.” What is suggested?","He helped wake us.","He was a mechanical clock.","He sold alarm clocks."],["“The yard became a classroom, as it were.” Must it have been officially registered as a classroom?","No, it served a similar purpose.","Yes, registration is asserted.","The yard was demolished."],["Which meaning best fits “She inherited, as it were, a second family”?","Others came to feel like family to her.","She received a house in a will.","She learned the family's official address."]],
+      ["区分可删的评注和表达原样或具体时间的必要成分。",["Remove only the qualification from “This bench is, as it were, our office.”","This bench is our office.","This bench, as it were.","Our office is, as it."],["Which wording asks someone to leave a room unchanged?","Leave the room as it is.","Leave the room as soon as the test begins.","Leave the room before noon."],["In “The river was, as it were, a road,” what is being qualified?","The description of the river as a road","The spelling of river","The use of past time"]]
+    ],
+    "placement": [
+      "READING",
+      "“The station became, as it were, our living room during the long delay.” What does the writer imply?",
+      "The travelers spent time there much as they would at home.",
+      "The station was converted into permanent housing.",
+      "The train never reached a station.",
+      "作者借客厅形容等待时在车站度过的时光。",
+      "The comparison is figurative. No conversion of the building is asserted."
+    ]
+  },
+  {
+    "number": 10,
+    "title": "Which Side of the Gate",
+    "goal": "在两份先后发出的指示之间辨认建议的对象、时效和说话者担心的后果。",
+    "blocks": [
+      ["On the invitation to our outdoor production of a courtroom drama, the director had printed a helpful warning. “You had better bring a cushion. The seats are authentic.” He had borrowed six rows of hard wooden benches from the old courtroom in the town hall, together with a brass rail to separate the audience from the actors.","户外法庭剧的邀请函上，导演印了一句贴心提醒。“最好带个坐垫。这回的座位可是真家伙。”他从市政厅的旧法庭里借来了六排硬木长凳，还借了一道黄铜栏杆，把观众和演员分开。"],
+      ["Halfway through the first performance, the judge asked for twelve volunteers to decide the case. Everyone on the front bench stood up. They passed through the gate in the rail, leaving behind an impressive collection of cushions. We had overlooked the fact that the jury would also need somewhere to sit.","首场演出进行到一半，法官要找十二名志愿者断案。第一排的人全都站起来，穿过栏杆上的门，留下了好些坐垫。我们忽略了一件事，陪审团也需要地方坐。"],
+      ["For the second evening we moved the rail back one row and told the front bench, “You'd better not move when the judge calls you.” They were already in court.","第二晚我们把栏杆后移了一排，叮嘱坐在第一排的观众“法官点名时，你们最好别动。”他们已经在法庭里了。"]
+    ],
+    "reading": [
+      ["What made cushions advisable?","The hard wooden benches","The height of the rail","The length of the invitation","长凳材质很硬，因此提醒自带坐垫。"],
+      ["What did the first volunteers leave behind?","Their cushions","The written verdict","The judge's chair","志愿者起身过门后，坐垫还留在原位。"],
+      ["What physical adjustment was made for the second show?","The rail was moved back.","Every bench was removed.","A second gate was locked.","后移一道栏杆便改变了第一排的位置。"],
+      ["What is the point of calling the seats authentic?","The real courtroom furniture came with real discomfort.","The cushions were all museum pieces.","The benches were painted by the cast.","真家伙的说法既点出来源，也含蓄提醒硬座不舒适。"],
+      ["What logistical need arose from the invitation to decide the case?","Places for volunteers on the actors' side","More volunteers to play the judge","Extra benches for the audience outdoors next month","过门后，志愿者作为陪审团成员也需要座位。"],
+      ["How did the revised arrangement make the warning practical?","Jurors could take part from their existing seats.","The judge would make no request for volunteers.","Visitors had to surrender their cushions.","第一排已经在栏杆内，不必起身换地方。"]
+    ],
+    "grammar": [
+      "had better 的紧迫建议及否定位置",
+      "had better 加动词原形，通常指出眼下或将来为了避免不良后果应采取的做法。否定式把 not 放在 better 后。",
+      "You'd better wait 中 'd 代表 had。它不说明过去已经等待，也不接 to wait。",
+      ["had better 的 had 不因主语或建议针对的将来时间而变化。",["We ___ better leave now if we want the last bus.","had","have","would"],["She'd better ___ the address before setting out.","check","to check","checked"],["Expand “I'd better reserve a place.”","I had better reserve a place.","I would better reserve a place.","I had reserved a better place."]],
+      ["否定式在 better 后放 not，后面的实义动词仍用原形。",["The glue is wet. You had better ___ the frame yet.","not touch","not to touch","don't touch"],["Which advice discourages a call this evening?","You'd better not phone tonight.","You'd better phone tonight.","You'd better not forget to phone tonight."],["“We'd better not leave the door open.” What does the speaker favor?","Closing the door","Keeping it open all night","Removing it"]],
+      ["区分带后果的建议、个人偏好和过去对物品优劣的评价。",["“The queue is growing. You'd better join it.” Why say this now?","Waiting longer might make things worse.","The speaker is recalling a previous queue.","All customers have already been served."],["Which sentence describes a past advantage in accommodation?","They had better rooms last year.","They had better book rooms soon.","They'd better reserve two rooms."],["“We'd better print a second copy.” Does this establish that a second copy exists?","No, it recommends an action.","Yes, the action has been completed.","Yes, both copies are lost."]]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The courier has already left. We'd better ___ another parcel until we hear back.（暂时别寄）",
+      "not send",
+      "not to send",
+      "haven't sent",
+      "had better 的否定后接原形，表示目前的建议。",
+      "Not follows better and precedes the base form send."
+    ]
+  }
+]

@@ -53,6 +53,46 @@
       "types": "./src/placement-review.ts",
       "import": "./src/placement-review.ts"
     },
+    "./editorial-review": {
+      "types": "./src/editorial-review.ts",
+      "import": "./src/editorial-review.ts"
+    },
+    "./local-archive": {
+      "types": "./src/local-archive.ts",
+      "import": "./src/local-archive.ts"
+    },
+    "./local-operations": {
+      "types": "./src/local-operations.ts",
+      "import": "./src/local-operations.ts"
+    },
+    "./local-metrics": {
+      "types": "./src/local-metrics.ts",
+      "import": "./src/local-metrics.ts"
+    },
+    "./local-outline": {
+      "types": "./src/local-outline.ts",
+      "import": "./src/local-outline.ts"
+    },
+    "./local-ticket": {
+      "types": "./src/local-ticket.ts",
+      "import": "./src/local-ticket.ts"
+    },
+    "./local-commerce": {
+      "types": "./src/local-commerce.ts",
+      "import": "./src/local-commerce.ts"
+    },
+    "./local-game": {
+      "types": "./src/local-game.ts",
+      "import": "./src/local-game.ts"
+    },
+    "./local-ai": {
+      "types": "./src/local-ai.ts",
+      "import": "./src/local-ai.ts"
+    },
+    "./local-practice": {
+      "types": "./src/local-practice.ts",
+      "import": "./src/local-practice.ts"
+    },
     "./learner-base": {
       "types": "./src/learner-base.ts",
       "import": "./src/learner-base.ts"

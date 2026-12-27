@@ -1,13 +1,14 @@
 /**
  * Generate a loopback-only IAM test CA, PKCS12 and JVM truststore.
  *
- * Private keys stay in the chosen directory. The committed caller uses
- * `<repo>/.runtime/r3-iam-tls`, which is gitignored. This script never writes
- * the macOS keychain and never prints passwords.
+ * Windows uses per-user, per-checkout state. No system trust or keychain
+ * changes are made, and the CLI emits public metadata only.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes, randomUUID, X509Certificate } from 'node:crypto';
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { currentMaterialDir, defaultMaterialDir, legacyMaterialDir, ordinaryDirectory, prepareTlsParent, protectWindowsTls } from './material-location.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,15 +16,13 @@ import { pathToFileURL } from 'node:url';
 export const KEY_ALIAS = 'r3-iam';
 export const PUBLIC_FILES = ['test-ca.pem', 'iam-server.p12', 'trust.p12', 'iam-signer.pem', 'public.json', 'local.env'];
 
-export function defaultMaterialDir(root = process.cwd()) {
-  return path.join(root, '.runtime', 'r3-iam-tls');
-}
+export { defaultMaterialDir };
 
 export function assertMaterialDirectory(directory) {
   const resolved = path.resolve(directory);
   const allowed = [path.resolve(defaultMaterialDir()), path.resolve(tmpdir())];
   if (!allowed.some((root) => resolved === root || resolved.startsWith(root + path.sep))) {
-    throw new Error(`refusing to write TLS material outside .runtime/r3-iam-tls or the system temp dir: ${resolved}`);
+    throw new Error(`refusing to write TLS material outside the checkout's local IAM storage or the system temp dir: ${resolved}`);
   }
   return resolved;
 }
@@ -43,6 +42,89 @@ function writeSecret(file, text) {
   chmodSync(file, 0o600);
 }
 
+function inventory(dir) {
+  ordinaryDirectory(dir);
+  const files = [...PUBLIC_FILES, 'test-key.pem'].sort();
+  assert.deepEqual(readdirSync(dir).sort(), files, 'Unexpected or incomplete local IAM directory');
+  return files.map(name => {
+    const file = path.join(dir, name);
+    const info = lstatSync(file);
+    assert(info.isFile() && !info.isSymbolicLink() && info.nlink === 1 && info.size > 0 && info.size < 1024 * 1024,
+      'Local IAM material must consist of private regular files');
+    return createHash('sha256').update(readFileSync(file)).digest('hex');
+  });
+}
+
+// Called only by the managed Windows launcher before any JVM is started.
+// Existing app state is moved atomically on its own volume, never regenerated
+// to conceal an unreadable or incomplete credential set.
+export function prepareManagedIamTls(root = process.cwd(), now = Date.now()) {
+  assert.equal(process.platform, 'win32');
+  const target = defaultMaterialDir(root);
+  const parent = prepareTlsParent(root);
+  const legacy = legacyMaterialDir(root);
+  const existing = currentMaterialDir(root);
+  assert.equal(path.dirname(target),parent);
+  assert.equal(path.basename(target),'r3-iam-tls');
+  assert.equal(path.resolve(root,'.runtime','r3-iam-tls'),legacy);
+  let moved=false;
+  if (existing === legacy) {
+    ordinaryDirectory(path.dirname(legacy));
+    const before=inventory(legacy);
+    const old=loadIamTls(legacy);
+    assert(old && !existsSync(target), 'Invalid legacy IAM material or occupied destination');
+    assert.equal(path.parse(realpathSync(legacy)).root.toLowerCase(),path.parse(realpathSync(parent)).root.toLowerCase(),
+      'A credential relocation must stay on the original volume');
+    protectWindowsTls(legacy);
+    renameSync(legacy,target);
+    try {
+      protectWindowsTls(target);
+      assert.deepEqual(inventory(target),before,'IAM material changed on relocation');
+      assert.equal(loadIamTls(target)?.spki,old.spki);
+    } catch (error) {
+      if (!existsSync(legacy)) renameSync(target,legacy);
+      throw error;
+    }
+    moved=true;
+  }
+  if (!existsSync(target) || !readdirSync(target).length) {
+    assert(!readdirSync(parent).some(name=>/^r3-iam-tls[.](?:renew|previous)-/.test(name)),
+      'An interrupted renewal requires recovery before creating a new identity');
+    prepareIamTls({root});
+    protectWindowsTls(target);
+  }
+  inventory(target);
+  protectWindowsTls(target);
+  const active=loadIamTls(target);
+  assert(active,'Unreadable Windows IAM material');
+  const cert=new X509Certificate(readFileSync(active.caPem));
+  assert(cert.checkIP('127.0.0.1') && Date.parse(cert.validFrom)<=now,'Invalid local certificate start or address');
+  const metadata={moved,renewed:false,spki:active.spki};
+  // Keep the original two-day lifetime, renew before the final 24 hours.
+  if (Date.parse(cert.validTo)-now > 86400000) return metadata;
+  const suffix=randomUUID();
+  const next=path.join(parent,'r3-iam-tls.renew-'+suffix);
+  const previous=path.join(parent,'r3-iam-tls.previous-'+suffix);
+  assert(!existsSync(previous) && !existsSync(next));
+  mkdirSync(next,{mode:0o700});
+  protectWindowsTls(next);
+  const renewed=generate(next,{},target);
+  protectWindowsTls(next);
+  inventory(next);
+  const refreshed=new X509Certificate(readFileSync(renewed.caPem));
+  assert(renewed.spki===active.spki && refreshed.checkIP('127.0.0.1') &&
+    Date.parse(refreshed.validFrom)<=Date.now() && Date.parse(refreshed.validTo)>now &&
+    Date.parse(refreshed.validTo)>Date.parse(cert.validTo),'Invalid replacement certificate');
+  assert(readFileSync(renewed.signerPem).equals(readFileSync(active.signerPem)), 'IAM signing identity changed');
+  renameSync(target,previous);
+  try { renameSync(next,target); }
+  catch(error) {
+    if(!existsSync(target)) renameSync(previous,target);
+    throw error;
+  }
+  return {...metadata,renewed:true};
+}
+
 /**
  * Create material when the directory is empty. An existing complete directory
  * is left untouched. A partial directory is refused so a failed run is not
@@ -50,13 +132,26 @@ function writeSecret(file, text) {
  */
 export function prepareIamTls(options = {}) {
   const directory = assertMaterialDirectory(options.directory ?? defaultMaterialDir(options.root));
+  const managed = process.platform === 'win32' && directory === defaultMaterialDir(options.root);
+  if (managed) {
+    if (currentMaterialDir(options.root) !== directory) throw new Error('Use the managed Windows start to relocate existing IAM material');
+    prepareTlsParent(options.root);
+  }
   mkdirSync(directory, { recursive: true, mode: 0o700 });
+  ordinaryDirectory(directory);
   chmodSync(directory, 0o700);
+  if (managed) {
+    if (readdirSync(directory).length) inventory(directory);
+    protectWindowsTls(directory);
+  }
   const existing = loadIamTls(directory);
   if (existing) return { ...existing, created: false };
-  const present = PUBLIC_FILES.filter((name) => existsSync(path.join(directory, name)));
+  const present = [...PUBLIC_FILES, 'test-key.pem'].filter((name) => existsSync(path.join(directory, name)));
   if (present.length) throw new Error(`incomplete TLS directory ${directory}; remove it before generating again`);
+  return generate(directory,options);
+}
 
+function generate(directory,options,prior) {
   const keystorePassword = randomBytes(18).toString('hex');
   const truststorePassword = randomBytes(18).toString('hex');
   const env = { ...process.env, R3_KEYSTORE_PASSWORD: keystorePassword, R3_TRUSTSTORE_PASSWORD: truststorePassword };
@@ -65,9 +160,11 @@ export function prepareIamTls(options = {}) {
   const keyStore = path.join(directory, 'iam-server.p12');
   const trustStore = path.join(directory, 'trust.p12');
   const signer = path.join(directory, 'iam-signer.pem');
-  run('openssl', ['req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-sha256', '-days', String(options.days ?? 2),
+  if (prior) copyFileSync(path.join(prior,'test-key.pem'),keyPem);
+  const keyArgs = prior ? ['-key',keyPem] : ['-newkey','rsa:3072','-nodes','-keyout',keyPem];
+  run('openssl', ['req', '-x509', ...keyArgs, '-sha256', '-days', String(options.days ?? 2),
     '-subj', '/CN=r3 local IAM loopback', '-addext', 'subjectAltName=IP:127.0.0.1,DNS:localhost',
-    '-keyout', keyPem, '-out', caPem], env);
+    '-out', caPem], env);
   chmodSync(keyPem, 0o600);
   chmodSync(caPem, 0o600);
   run('openssl', ['pkcs12', '-export', '-in', caPem, '-inkey', keyPem, '-out', keyStore,
@@ -77,7 +174,8 @@ export function prepareIamTls(options = {}) {
   run(keytool, ['-importcert', '-noprompt', '-alias', KEY_ALIAS, '-file', caPem,
     '-keystore', trustStore, '-storetype', 'PKCS12', '-storepass:env', 'R3_TRUSTSTORE_PASSWORD'], env);
   chmodSync(trustStore, 0o600);
-  run('openssl', ['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-out', signer], env);
+  if (prior) copyFileSync(path.join(prior,'iam-signer.pem'),signer);
+  else run('openssl', ['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-out', signer], env);
   chmodSync(signer, 0o600);
   const spki = certificateSpkiHash(caPem);
   const fingerprint = execFileSync('openssl', ['x509', '-in', caPem, '-noout', '-fingerprint', '-sha256'], { encoding: 'utf8' }).trim();
@@ -116,7 +214,7 @@ function readEnvFile(file) {
 }
 
 /** Return absolute paths and passwords, or null when the directory is absent. */
-export function loadIamTls(directory = defaultMaterialDir()) {
+export function loadIamTls(directory = currentMaterialDir()) {
   const resolved = path.resolve(directory);
   const publicFile = path.join(resolved, 'public.json');
   const envFile = path.join(resolved, 'local.env');
@@ -125,6 +223,9 @@ export function loadIamTls(directory = defaultMaterialDir()) {
   const secrets = readEnvFile(envFile);
   const required = ['caPem', 'keyStore', 'trustStore', 'signer', 'keyAlias', 'spkiSha256'];
   if (record.kind !== 'R3_LOCAL_IAM_TLS' || required.some((key) => !record[key])) return null;
+  if (record.caPem !== 'test-ca.pem' || record.keyStore !== 'iam-server.p12' || record.trustStore !== 'trust.p12'
+      || record.signer !== 'iam-signer.pem' || record.host !== '127.0.0.1' || record.port !== 18087
+      || record.keyAlias !== KEY_ALIAS) return null;
   if (!secrets.KEYSTORE_PASSWORD || !secrets.TRUSTSTORE_PASSWORD) return null;
   const caPem = path.join(resolved, record.caPem);
   const keyStore = path.join(resolved, record.keyStore);

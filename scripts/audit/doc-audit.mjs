@@ -17,6 +17,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLinkResolver } from './doc-link-history.mjs';
 
 const ROOT = process.cwd();
 const JSON_MODE = process.argv.includes('--json');
@@ -44,6 +45,8 @@ const files = [];
 
 const linkRe = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const dead = [];
+const resolvedLinks = [];
+const resolveMissing = createLinkResolver(ROOT);
 const referenced = new Set();
 let linkCount = 0;
 
@@ -60,10 +63,18 @@ for (const f of files) {
     try { clean = decodeURIComponent(clean); } catch { /* keep */ }
     linkCount++;
     const resolved = path.resolve(dir, clean);
+    const origin = { file: path.relative(ROOT, f), target: raw };
     if (!fs.existsSync(resolved)) {
-      dead.push({ file: path.relative(ROOT, f), target: raw });
+      const result = resolveMissing(f, clean, raw.split('#')[1], raw);
+      if (result.reason) dead.push({ ...origin, ...result });
+      else {
+        resolvedLinks.push({ ...origin, ...result });
+        if (result.kind === 'line' || result.kind === 'former-root') referenced.add(path.resolve(ROOT, result.path));
+      }
     } else if (fs.statSync(resolved).isFile()) {
       referenced.add(resolved);
+    } else if (/\.(?:log|md|json|m?js|cjs|py)(?::\d+)?$/i.test(clean)) {
+      dead.push({ ...origin, reason: 'expected-file' });
     }
   }
 }
@@ -106,12 +117,26 @@ const result = {
   schemaVersion: 1,
   scannedFiles: files.length,
   internalLinks: linkCount,
-  deadLinks: dead.length,
+  resolvedLinks: resolvedLinks.length,
+  resolvedByKind: counts(resolvedLinks, 'kind'),
+  differentCurrentFile: resolvedLinks.filter(item => item.currentMatches === false).length,
+  differentCurrentLine: resolvedLinks.filter(item => item.currentLineMatches === false).length,
+  // Historical proof is diagnostic. A checksum cannot make a broken
+  // Markdown link clickable in the current checkout.
+  deadLinks: dead.length + resolvedLinks.length,
+  unverifiedLinks: dead.length,
+  failuresByReason: counts(dead, 'reason'),
   orphanDocs: orphans.length,
   dirsMissingReadme: dirsMissingReadme.length,
-  ok: dead.length === 0 && dirsMissingReadme.length === 0,
-  details: { dead, orphans: orphans.map(rel), dirsMissingReadme }
+  ok: dead.length === 0 && resolvedLinks.length === 0 && dirsMissingReadme.length === 0,
+  details: { dead: [...dead, ...resolvedLinks], unverified: dead, resolved: resolvedLinks, orphans: orphans.map(rel), dirsMissingReadme }
 };
+
+function counts(entries, key) {
+  const totals = {};
+  for (const entry of entries) totals[entry[key]] = (totals[entry[key]] ?? 0) + 1;
+  return totals;
+}
 
 if (JSON_MODE) {
   console.log(JSON.stringify(result, null, 2));
@@ -119,8 +144,10 @@ if (JSON_MODE) {
   console.log('=== 文档体系健康检查 ===');
   console.log(`扫描文档: ${result.scannedFiles} 个 | 内部链接: ${result.internalLinks} 条`);
   console.log('');
-  console.log(`死链: ${result.deadLinks}`);
-  for (const d of dead.slice(0, 20)) console.log(`  ${d.file}  ->  ${d.target}`);
+  console.log(`当前工作树断链: ${result.deadLinks}，其中通过行号或归档核对: ${result.resolvedLinks}`, result.resolvedByKind);
+  console.log(`与原稿文件有差异的引用: ${result.differentCurrentFile}，其中行内容不同: ${result.differentCurrentLine}。仅核验历史定位，不签收现行业务。`);
+  console.log(`缺少可核实的历史证据: ${result.unverifiedLinks}`, result.failuresByReason);
+  for (const d of dead.slice(0, 20)) console.log(`  ${d.file}  ->  ${d.target} (${d.reason})`);
   console.log(`孤儿文档: ${result.orphanDocs}`);
   for (const o of orphans.slice(0, 15).map(rel)) console.log(`  ${o}`);
   console.log(`缺 README 的目录: ${result.dirsMissingReadme}`);

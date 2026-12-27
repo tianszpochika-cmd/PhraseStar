@@ -149,10 +149,21 @@ class TrustedCompletionKafkaConsumerTest {
         when(service.consumeTrustedEvent(any(), any(), any()))
                 .thenThrow(GamificationDomainException.invalidEvent("boom"));
         var ack = mock(Acknowledgment.class);
-        consumer(service, kafka).onEvent(record(value()), ack);
+        var source = record(value());
+        source.headers().add("schemaVersion", "2.0.0".getBytes(StandardCharsets.UTF_8));
+        source.headers().add("Authorization", "forbidden".getBytes(StandardCharsets.UTF_8));
+        source.headers().add("private", "forbidden".getBytes(StandardCharsets.UTF_8));
+        consumer(service, kafka).onEvent(source, ack);
         ArgumentCaptor<ProducerRecord> dlq = ArgumentCaptor.forClass(ProducerRecord.class);
         verify(kafka).send(dlq.capture());
         assertEquals("platform.events.dlq.v1", dlq.getValue().topic());
+        var headers = dlq.getValue().headers();
+        for (String key : java.util.List.of("eventId","traceId","requestId","dedupeKey","eventName","schemaVersion")) {
+            org.junit.jupiter.api.Assertions.assertArrayEquals(source.headers().lastHeader(key).value(), headers.lastHeader(key).value());
+        }
+        assertEquals(source.key(),new String(headers.lastHeader("aggregateId").value(),StandardCharsets.UTF_8));
+        org.junit.jupiter.api.Assertions.assertNull(headers.lastHeader("Authorization"));
+        org.junit.jupiter.api.Assertions.assertNull(headers.lastHeader("private"));
         verify(ack).acknowledge();
     }
 }

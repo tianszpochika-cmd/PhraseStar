@@ -1,6 +1,7 @@
 package com.englishflow.learning.web;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -55,23 +56,53 @@ public class B25LearningJdbcController {
     private final JdbcTemplate jdbc;
     private final AssessmentMistakeQueueProjector mistakeQueue;
     private final VerifiedPracticeUpstreams upstreams;
+    private final CurriculumPractice curriculum;
+    private final Clock shareClock;
+    private LocalShareExpiryClock expiryTrial;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setExpiryTrial(LocalShareExpiryClock clock) {
+        this.expiryTrial = clock;
+    }
+    private StudyTimeLedger studyTime;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setStudyTime(StudyTimeLedger ledger) {
+        this.studyTime = ledger;
+    }
 
     public B25LearningJdbcController(JdbcTemplate jdbc) {
-        this(jdbc, AssessmentMistakeQueueProjector.disabled(), null);
+        this(jdbc, AssessmentMistakeQueueProjector.disabled(), null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public B25LearningJdbcController(JdbcTemplate jdbc,
             org.springframework.beans.factory.ObjectProvider<AssessmentMistakeQueueProjector> projectors,
-            VerifiedPracticeUpstreams upstreams) {
-        this(jdbc, projectors.getIfAvailable(AssessmentMistakeQueueProjector::disabled), upstreams);
+            VerifiedPracticeUpstreams upstreams, CurriculumPractice curriculum) {
+        this(jdbc, projectors.getIfAvailable(AssessmentMistakeQueueProjector::disabled), upstreams, curriculum);
     }
 
     B25LearningJdbcController(JdbcTemplate jdbc, AssessmentMistakeQueueProjector mistakeQueue,
             VerifiedPracticeUpstreams upstreams) {
+        this(jdbc, mistakeQueue, upstreams, null);
+    }
+
+    B25LearningJdbcController(JdbcTemplate jdbc, AssessmentMistakeQueueProjector mistakeQueue,
+            VerifiedPracticeUpstreams upstreams, CurriculumPractice curriculum) {
+        this(jdbc, mistakeQueue, upstreams, curriculum, Clock.systemUTC());
+    }
+
+    B25LearningJdbcController(JdbcTemplate jdbc, Clock shareClock) {
+        this(jdbc, AssessmentMistakeQueueProjector.disabled(), null, null, shareClock);
+    }
+
+    private B25LearningJdbcController(JdbcTemplate jdbc, AssessmentMistakeQueueProjector mistakeQueue,
+            VerifiedPracticeUpstreams upstreams, CurriculumPractice curriculum, Clock shareClock) {
+        this.shareClock = java.util.Objects.requireNonNull(shareClock);
         this.jdbc = jdbc;
         this.mistakeQueue = mistakeQueue;
         this.upstreams = upstreams;
+        this.curriculum = curriculum;
     }
 
     @GetMapping("/plan/current")
@@ -92,7 +123,7 @@ public class B25LearningJdbcController {
     public Map<String, Object> currentView(Authentication authentication) {
         Principal principal = principal(authentication, "learning.plan.read");
         List<Map<String, Object>> inputs = jdbc.queryForList(
-                "SELECT pin_id, pin_version, pin_digest, input_fact_watermark, input_json,"
+                "SELECT pin_id, pin_version, pin_digest, input_fact_watermark, input_json, created_at,"
                 + " target_id, content_version_id, content_epoch, plan_id"
                 + " FROM learning_plan_input_snapshot WHERE tenant_id = ? AND principal_id = ? ORDER BY created_at DESC, pin_version DESC LIMIT 1",
                 TENANT, principal.subject());
@@ -105,10 +136,14 @@ public class B25LearningJdbcController {
                     "tasks", List.of()));
         }
         Map<String, Object> input = inputs.getFirst();
-        List<Map<String, Object>> due = jdbc.queryForList("""
+        List<Map<String, Object>> due = curriculum != null && curriculum.enabled()
+                ? CurriculumPractice.items(curriculum.read(principal.subject(), BearerTokens.current(authentication),
+                        String.valueOf(plan.get("plan_id"))), 50)
+                : jdbc.queryForList("""
                 SELECT item_id, stage, due_at, practice_ref_json
                   FROM b25_learning_srs_state
                  WHERE principal_id = ? AND tenant_id = ? AND due_at <= CURRENT_TIMESTAMP(6)
+                   AND JSON_EXTRACT(practice_ref_json, '$.curriculum') IS NULL
                  ORDER BY due_at, item_id LIMIT 50
                 """, principal.subject(), TENANT).stream().map(row -> {
                     Map<String, Object> task = new LinkedHashMap<>();
@@ -125,7 +160,8 @@ public class B25LearningJdbcController {
         data.put("targetMinutes", number(plan.get("target_minutes")));
         data.put("planVersion", number(plan.get("plan_version")));
         data.put("replayed", false);
-        data.put("planningInput", object(input.get("input_json")));        data.put("plan", Map.of(
+        data.put("planningInput", object(input.get("input_json")));
+        data.put("plan", Map.of(
                 "planId", plan.get("plan_id"),
                 "planVersion", number(plan.get("plan_version")),
                 "planningInputPinId", input.get("pin_id"),
@@ -472,11 +508,15 @@ public class B25LearningJdbcController {
     }
 
     /** Compatibility report shape. Legacy client-rated rows are not verified learning facts. */
+    private Instant learningNow(String subject) {
+        return curriculum == null ? Instant.now() : curriculum.now(subject);
+    }
+
     @GetMapping("/stats/daily-report")
     public Map<String, Object> dailyReport(Authentication authentication,
             @RequestParam(required = false) String date) {
         Principal principal = principal(authentication, "learning.progress.read");
-        LocalDate day = parseDate(date, LocalDate.now(LearningPeriodReport.LEARNING_DAY));
+        LocalDate day = parseDate(date, learningNow(principal.subject()).atZone(LearningPeriodReport.LEARNING_DAY).toLocalDate());
         return report(principal.subject(), BearerTokens.current(authentication), day, day.plusDays(1), "DAILY");
     }
 
@@ -484,7 +524,7 @@ public class B25LearningJdbcController {
     public Map<String, Object> weeklyReport(Authentication authentication,
             @RequestParam(required = false) String weekStart) {
         Principal principal = principal(authentication, "learning.progress.read");
-        LocalDate requested = parseDate(weekStart, LocalDate.now(LearningPeriodReport.LEARNING_DAY));
+        LocalDate requested = parseDate(weekStart, learningNow(principal.subject()).atZone(LearningPeriodReport.LEARNING_DAY).toLocalDate());
         LocalDate start = requested.with(DayOfWeek.MONDAY);
         return report(principal.subject(), BearerTokens.current(authentication), start, start.plusDays(7), "WEEKLY");
     }
@@ -504,7 +544,7 @@ public class B25LearningJdbcController {
         String key = requireShareIdempotencyKey(idempotencyKey);
         String kind = reportKind(reportType);
         boolean omitted = date == null || date.isBlank();
-        LocalDate today = LocalDate.now(LearningPeriodReport.LEARNING_DAY);
+        LocalDate today = learningNow(principal.subject()).atZone(LearningPeriodReport.LEARNING_DAY).toLocalDate();
         LocalDate explicit = omitted ? null : parseDate(date, today);
         if (preview == null || !preview.matches("\"[0-9a-f]{64}\"")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "confirmed report preview required");
@@ -527,11 +567,12 @@ public class B25LearningJdbcController {
         byte[] random = new byte[16];
         SECURE_RANDOM.nextBytes(random);
         String ref = HexFormat.of().formatHex(random);
-        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant now = shareClock.instant().truncatedTo(ChronoUnit.MICROS);
         Map<String, Object> share = LearningPeriodReport.issue(periodReport, ref, now);
         String expiresAt = String.valueOf(share.get("expiresAt"));
         java.sql.Timestamp expires = java.sql.Timestamp.from(Instant.parse(expiresAt));
         String snapshot = writeJson(share.get("publicFields"));
+        String storedBinding = expiryTrial == null ? binding : expiryTrial.bind(TENANT, owner, binding);
         // Insert first. A missing-key FOR UPDATE in REPEATABLE READ gap-locks both waiters.
         // Default Connector/J useAffectedRows=false can report 1 for this no-op, so the count is not the receipt.
         jdbc.update("""
@@ -540,7 +581,7 @@ public class B25LearningJdbcController {
                      idempotency_key, request_binding)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE idempotency_key = idempotency_key
-                """, ref, TENANT, owner, kind, snapshot, expires, key, binding);
+                """, ref, TENANT, owner, kind, snapshot, expires, key, storedBinding);
         Map<String, Object> stored = lockedShareByKey(owner, key);
         if (stored == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "report share idempotency key raced");
@@ -572,7 +613,7 @@ public class B25LearningJdbcController {
             if (storedKey.isBlank()) bindLegacyRevokeKey(owner, ref, key);
             return Map.of("ref", ref, "status", "REVOKED", "revokedAt", instantText(locked.get("revoked_at")));
         }
-        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        Instant now = shareClock.instant().truncatedTo(ChronoUnit.MICROS);
         try {
             int updated = jdbc.update("""
                     UPDATE b25_learning_report_share
@@ -599,7 +640,9 @@ public class B25LearningJdbcController {
         share.put("expiresAt", instantText(row.get("expires_at")));
         share.put("revokedAt", row.get("revoked_at") == null ? null : instantText(row.get("revoked_at")));
         share.put("publicFields", shareSnapshot(row.get("snapshot_json")));
-        return LearningPeriodReport.publicView(share, Instant.now());
+        Instant now = LocalShareExpiryClock.publicTime(expiryTrial, TENANT, text(row.get("principal_id")),
+                text(row.get("request_binding")), shareClock.instant(), text(share.get("expiresAt")));
+        return LearningPeriodReport.publicView(share, now);
     }
 
     /** B18 uses the learning owner for the same durable SRS queue. */
@@ -712,8 +755,11 @@ public class B25LearningJdbcController {
                     || "false".equalsIgnoreCase(correct);
         }).count();
         java.util.Set<String> repaired = LearningPracticeController.passedRepairs(jdbc, principal.subject());
+        var book = curriculum == null ? RepairLedger.Book.EMPTY
+                : curriculum.repairs(principal.subject(), BearerTokens.current(authentication));
         List<Map<String, Object>> items = rows.stream()
                 .filter(row -> "false".equalsIgnoreCase(text(row.get("correct_value")))
+                        && !book.repairAttempts().contains(text(row.get("source_attempt")))
                         && !"VERIFIED_PRACTICE".equals(row.get("action_code")))
                 .map(row -> {
                     String mistakeStatus = text(row.get("mistake_status"));
@@ -722,7 +768,11 @@ public class B25LearningJdbcController {
                     String resourceKey = text(row.get("resource_key"));
                     String repairId = "ASSESSMENT_ZERO".equals(row.get("action_code")) && !text(row.get("source_attempt")).isBlank()
                             ? Long.toString(B3LearningJdbcController.mistakeId(principal.subject(), resourceKey)) : null;
-                    if (repairId != null && repaired.contains(repairId)) mistakeStatus = "MASTERED";
+                    if (repairId != null && book.entries().containsKey(repairId)) {
+                        mistakeStatus = book.entries().get(repairId).status();
+                    } else if (repairId != null && repaired.contains(repairId)) {
+                        mistakeStatus = curriculum != null && curriculum.repairEnabled() ? "PENDING_RETRY" : "MASTERED";
+                    }
                     if (!requestedStatus.isBlank() && !requestedStatus.equals(mistakeStatus)) return null;
                     String mistakeId = UUID.nameUUIDFromBytes((principal.subject() + "|" + interactionId)
                             .getBytes(StandardCharsets.UTF_8)).toString();
@@ -744,6 +794,7 @@ public class B25LearningJdbcController {
                     item.put("resourceKey", resourceKey);
                     item.put("action", text(row.get("action_code")));
                     item.put("contentVersionId", B25_CONTENT_VERSION_ID);
+                    if (repairId != null) book.project(repairId, item);
                     item.put("remediationId", EmptyBook.remediationId(principal.subject(), mistakeId));
                     item.put("projectionVersion", EmptyBook.PROJECTION);
                     item.put("createdAt", row.get("created_at"));
@@ -855,7 +906,12 @@ public class B25LearningJdbcController {
     }
 
     private Map<String, Object> period(String subject, String bearer, String reportType, LocalDate start, LocalDate end) {
-        Instant asOf = Instant.now();
+        return period(subject, bearer, reportType, start, end, null);
+    }
+
+    Map<String, Object> period(String subject, String bearer, String reportType, LocalDate start, LocalDate end,
+                               java.util.function.Consumer<List<LearningPeriodReport.Activity>> inspect) {
+        Instant asOf = learningNow(subject);
         try {
             List<Map<String, Object>> rows = jdbc.queryForList("""
                     SELECT interaction_id, idempotency_key, action_code, created_at,
@@ -906,7 +962,12 @@ public class B25LearningJdbcController {
                     SELECT EXISTS (SELECT 1 FROM learning_runtime_mastery_projection
                                     WHERE tenant_id = ? AND principal_id = ? AND attempt_count > 0)
                     """, Boolean.class, TENANT, subject));
-            return LearningPeriodReport.compose(subject, reportType, start, end, activities, studiedBefore, asOf);
+            var report = LearningPeriodReport.compose(subject, reportType, start, end, activities, studiedBefore, asOf);
+            if (inspect != null) inspect.accept(activities.stream()
+                    .filter(a -> a.at() != null && !a.at().isBefore(start.atStartOfDay(LearningPeriodReport.LEARNING_DAY).toInstant())
+                            && a.at().isBefore(end.atStartOfDay(LearningPeriodReport.LEARNING_DAY).toInstant())).toList());
+            return studyTime == null ? report : LearningPeriodReport.withStudyTime(report,
+                    studyTime.seconds(subject, start, end));
         } catch (org.springframework.dao.DataAccessException exception) {
             return LearningPeriodReport.failed(reportType, start, end, asOf);
         }
@@ -1032,7 +1093,7 @@ public class B25LearningJdbcController {
 
     /** The original issue receipt stays ACTIVE even after a later revoke or expiry. */
     private Map<String, Object> replayShare(Map<String, Object> row, String binding) {
-        if (!binding.equals(text(row.get("request_binding")))) {
+        if (!LocalShareExpiryClock.sameRequest(text(row.get("request_binding")), binding)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "idempotency key was used for a different report share");
         }
@@ -1061,7 +1122,7 @@ public class B25LearningJdbcController {
     private Map<String, Object> shareRow(String ref) {
         if (ref == null || !ref.matches("[0-9a-f]{32}")) return null;
         return one("""
-                SELECT share_ref, principal_id, snapshot_json, expires_at, revoked_at
+                SELECT share_ref, principal_id, snapshot_json, expires_at, revoked_at, request_binding
                   FROM b25_learning_report_share
                  WHERE share_ref = ? AND tenant_id = ?
                 """, ref, TENANT);
@@ -1080,6 +1141,7 @@ public class B25LearningJdbcController {
         if (value instanceof java.sql.Timestamp timestamp) {
             return timestamp.toInstant().toString();
         }
+        if (value instanceof LocalDateTime local) return local.toInstant(ZoneOffset.UTC).toString();
         return LearningPeriodReport.parseInstant(value).toString();
     }
 
@@ -1094,11 +1156,14 @@ public class B25LearningJdbcController {
             }
         }
         if (decoded instanceof Map<?, ?> map) {
-            for (Map.Entry<?, ?> entry : map.entrySet()) fields.put(String.valueOf(entry.getKey()), entry.getValue());
+            // Re-apply the public projection even to snapshots issued by older versions.
+            for (String key : LearningPeriodReport.publicFields(Map.of()).keySet()) {
+                if (!map.containsKey(key)) continue;
+                Object value = map.get(key);
+                boolean metric = Set.of("newItems", "reviewItems", "activeMillis").contains(key);
+                if (value == null || (metric ? value instanceof Number : value instanceof String)) fields.put(key, value);
+            }
         }
-        fields.remove("subject");
-        fields.remove("principalId");
-        fields.remove("token");
         return fields;
     }
 

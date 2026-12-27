@@ -2,6 +2,7 @@
 // boundary. Dry-run by default; never accepts a remote Gateway or database.
 import { randomBytes } from 'node:crypto';
 import { runMysql } from '../database/lib/mysql-client.mjs';
+import { catalogReadback } from '../content/catalog-readback.mjs';
 
 const gateway = 'http://127.0.0.1:18070';
 const stamp = Date.now().toString(36);
@@ -30,16 +31,18 @@ async function call(method, path, { token, body } = {}) {
   return {
     status: response.status,
     data: payload?.data,
+    meta: payload?.meta,
     errorCode: payload?.error?.code ?? payload?.code ?? null,
   };
 }
 
 async function probes() {
-  const result = await call('GET', '/api/v1/public/content/catalog');
-  if (result.status !== 200 || !Array.isArray(result.data?.items)) {
-    throw new Error(`public catalog unavailable: HTTP ${result.status}`);
-  }
-  return result.data.items.filter((item) => {
+  const { items } = await catalogReadback('/api/v1/public/content/catalog?pageSize=100', async path => {
+    const result = await call('GET', path);
+    if (result.status !== 200) throw new Error(`public catalog unavailable: HTTP ${result.status}`);
+    return result;
+  }, { legacy: true });
+  return items.filter((item) => {
     const code = String(item.contentCode ?? '');
     const title = String(item.title ?? '');
     return allowed.some(([codePattern, titlePattern]) => codePattern.test(code) && titlePattern.test(title));

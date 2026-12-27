@@ -13,6 +13,8 @@ import { mobileT } from '../../platform/experience'
 import { mobileI18n } from '../../platform/v2-foundation'
 import { scrollPage } from '../../platform/touch'
 import { createClientId } from '../../platform/client-id'
+import type { PracticeActivityReceipt } from '@englishflow/contracts'
+import { browserAccountClock, localTimerEnabled, type TimerView } from '../../platform/account-clock'
 import { useSessionStore } from '../../stores/session'
 
 interface Receipt { status: string; scoreBucket?: string; effectiveQuality?: number }
@@ -31,6 +33,21 @@ const explaining = ref(false)
 let reportId = ''
 const openKey = createClientId('practice-open')
 let generation = 0
+const timerView = ref<TimerView>({status:'idle',seconds:0})
+let timer: ReturnType<typeof browserAccountClock> | null = null
+function bindTimer(round: B10VerifiedPracticeAssignment) {
+  timer?.discard()
+  timer = null
+  if (!localTimerEnabled || round.assessed) return
+  const owner = session.identityRevision
+  timerView.value = {status:'idle',seconds:0}
+  timer = browserAccountClock(timerView.value, round.completion.completionFactRef,
+    async (signal,key,recover) => (await mobileApiClient.request<{ data: PracticeActivityReceipt }>('/learning/stats/study-time' + (recover ? '?recover=true' : ''), {
+      method:'POST', data:signal, header:{'Idempotency-Key':key},
+    })).data,
+    () => session.identityRevision === owner)
+}
+watch(selection, value => { if (value) timer?.activity() })
 
 const copy = (key: string): string => mobileT('verifiedPractice.' + key)
 
@@ -45,6 +62,7 @@ async function open(): Promise<void> {
     if (run !== generation) return
     assignment.value = response.data
     assessed.value = response.data.assessed
+    bindTimer(response.data)
     status.value = 'ready'
   } catch (error) {
     if (run !== generation) return
@@ -71,6 +89,11 @@ async function submit(): Promise<void> {
   const ref = round.completion.completionFactRef
   status.value = 'saving'
   try {
+    if (timer) {
+      await timer.finish()
+      timer = null
+      if (run !== generation || assignment.value !== round) return
+    }
     if (!assessed.value) {
       if (!submitted.value) submitted.value = selection.value
       const attempt = await mobileApiClient.request<unknown>('/assessment/sessions/' + encodeURIComponent(round.sessionId) + '/attempts', {
@@ -97,6 +120,8 @@ async function submit(): Promise<void> {
 }
 
 watch(() => session.identityRevision, () => {
+  timer?.discard()
+  timer = null
   generation += 1
   assignment.value = null
   receipt.value = null
@@ -107,7 +132,7 @@ watch(() => session.identityRevision, () => {
   emit('close')
 })
 onMounted(() => { scrollPage({ scrollTop: 0 }); void open() })
-onUnmounted(() => { generation += 1 })
+onUnmounted(() => { generation += 1; void timer?.finish() })
 </script>
 
 <template>
@@ -135,6 +160,10 @@ onUnmounted(() => { generation += 1 })
       <button v-if="hasNext" type="button" class="verified-practice-submit verified-practice-next" data-next-practice @click="emit('next')">{{ copy('next') }}<AppIcon name="arrow" :size="18" /></button>
     </view>
     <view v-else-if="assignment" class="verified-practice-question">
+      <button v-if="timer && status==='ready' && !assessed" class="verified-practice-close" type="button"
+        :data-account-time="timerView.status" @click="timer.toggle()">
+        {{ copy('clock_' + timerView.status) }} · {{ timerView.seconds }} {{ copy('creditedSeconds') }}
+      </button>
       <template v-if="!assessed">
         <text data-practice-stem>{{ assignment.question.stem }}</text>
         <button v-for="(option, at) in assignment.question.options" :key="option.optionId" type="button"

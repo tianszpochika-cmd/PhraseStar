@@ -1,0 +1,160 @@
+{
+  "paths": {
+    "/api/v1/admin/content-commands/curriculum/explanations": {
+      "post": {
+        "tags": ["b9-content-admin"],
+        "operationId": "importLocalCurriculumExplanations",
+        "summary": "Attach synthetic explanations to the exact published local practice questions",
+        "security": [{ "bearerAuth": [] }],
+        "x-contract": {
+          "owner": "content-service", "caller": "admin-web/local-acceptance",
+          "authorization": "Local-real opt-in, platform editor and publisher only. No change to publication, rights, assessment rules or existing explanations.",
+          "answerProtection": "The private editor input must exactly match every published question. The receipt contains counts only."
+        },
+        "x-idempotency": {
+          "required": true, "strategy": "local-curriculum-explanations", "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same actor, key and request fingerprint return the original receipt.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [{ "$ref": "#/components/parameters/B10IdempotencyKey" }],
+        "requestBody": {
+          "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CurriculumExplanationImport" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated immutable overlay rows, including unchanged existing explanations",
+            "content": { "application/json": { "schema": {
+              "type": "object", "required": ["data"], "properties": { "data": {
+                "type": "object", "additionalProperties": false, "required": ["units", "items", "inserted"],
+                "properties": {
+                  "units": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "items": { "type": "integer", "minimum": 1, "maximum": 500 },
+                  "inserted": { "type": "integer", "minimum": 0, "maximum": 500 }
+                }
+              } }
+            } } },
+            "headers": {
+              "X-Request-Id": { "$ref": "#/components/headers/XRequestId" },
+              "X-Trace-Id": { "$ref": "#/components/headers/XTraceId" },
+              "X-API-Version": { "$ref": "#/components/headers/XApiVersion" }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ApiBadRequest" },
+          "401": { "$ref": "#/components/responses/ApiUnauthorized" },
+          "403": { "$ref": "#/components/responses/ApiForbidden" },
+          "404": { "$ref": "#/components/responses/B10NotFound" },
+          "409": { "$ref": "#/components/responses/ApiConflict" },
+          "410": { "$ref": "#/components/responses/B10ContentUnavailable" },
+          "503": { "$ref": "#/components/responses/ApiServiceUnavailable" }
+        }
+      }
+    },
+    "/internal/v1/content/assessment-snapshots/{contentVersionId}/review": {
+      "post": {
+        "tags": ["b10-content-snapshot"],
+        "operationId": "readCompletedCurriculumReview",
+        "summary": "Read explanations for the exact answered subset of a completed local assessment",
+        "security": [{ "B8WorkloadIdentity": [] }],
+        "x-contract": {
+          "owner": "content-service", "consumer": "assessment-service",
+          "gateway": "NOT_PROJECTED", "publicRoute": false, "readOnly": true,
+          "access": "verified assessment-service workload only, local published synthetic trial units",
+          "authorization": "The assessment owner verifies the completed session and final report before this call. Content rechecks active rights, approval, stored version, snapshot, item and rule pins on every request.",
+          "answerProtection": "No explanations on open or score. Only requested items. Missing or withdrawn material leaves the immutable report readable with review UNAVAILABLE."
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY", "requiredPermission": "content:answer-rules:read",
+          "workloadClientId": "assessment-service", "tokenType": "service", "serviceSidePepRequired": true,
+          "trustedFacts": ["service_id", "token_type", "permission", "legalRights", "ownerVersionApproval"]
+        },
+        "x-idempotency": {
+          "required": false, "strategy": "pure-deterministic-read-on-unchanged-authorized-pin",
+          "replayBehavior": "Every read rechecks the caller, current content version and authorized publication. No mutation or receipt."
+        },
+        "parameters": [{ "$ref": "#/components/parameters/B10ContentVersionId" }],
+        "requestBody": {
+          "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CurriculumReviewRead" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Pinned explanations for completed items only",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CurriculumReviewResponse" } } }
+          },
+          "400": { "$ref": "#/components/responses/B10BadRequest" },
+          "401": { "$ref": "#/components/responses/B10Unauthorized" },
+          "403": { "$ref": "#/components/responses/B10Forbidden" },
+          "404": { "$ref": "#/components/responses/B10NotFound" },
+          "409": { "$ref": "#/components/responses/B10Conflict" },
+          "410": { "$ref": "#/components/responses/B10ContentUnavailable" },
+          "503": { "$ref": "#/components/responses/ApiServiceUnavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CurriculumExplanationText": {
+        "type": "object", "additionalProperties": false, "required": ["zh-CN", "en-US"],
+        "properties": {
+          "zh-CN": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "en-US": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      },
+      "CurriculumExplanationImport": {
+        "type": "object", "additionalProperties": false, "required": ["units"],
+        "properties": {
+          "units": { "type": "array", "minItems": 1, "maxItems": 5, "items": {
+            "type": "object", "additionalProperties": false, "required": ["contentCode", "contentVersionId", "items"],
+            "properties": {
+              "contentCode": { "type": "string", "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$" },
+              "contentVersionId": { "$ref": "#/components/schemas/B10Int64Id" },
+              "items": { "type": "array", "minItems": 1, "maxItems": 100, "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["itemId", "stem", "options", "answerOptionId", "explanation"],
+                "properties": {
+                  "itemId": { "$ref": "#/components/schemas/B10Int64Id" },
+                  "stem": { "type": "string", "minLength": 1, "maxLength": 4096 },
+                  "options": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/components/schemas/B10ContentItemOption" } },
+                  "answerOptionId": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]{0,63}$" },
+                  "explanation": { "$ref": "#/components/schemas/CurriculumExplanationText" }
+                }
+              } }
+            }
+          } }
+        }
+      },
+      "CurriculumReviewRead": {
+        "type": "object", "additionalProperties": false, "required": ["contentCode", "snapshotId", "snapshotHash", "items"],
+        "properties": {
+          "contentCode": { "type": "string", "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$" },
+          "snapshotId": { "$ref": "#/components/schemas/B10SnapshotId" },
+          "snapshotHash": { "$ref": "#/components/schemas/B10Sha256" },
+          "items": { "type": "array", "minItems": 1, "maxItems": 100, "items": {
+            "type": "object", "additionalProperties": false, "required": ["itemId", "ruleDigest"],
+            "properties": {
+              "itemId": { "$ref": "#/components/schemas/B10Int64Id" },
+              "ruleDigest": { "$ref": "#/components/schemas/B10Sha256" }
+            }
+          } }
+        }
+      },
+      "CurriculumReviewResponse": {
+        "type": "object", "additionalProperties": false, "required": ["contentVersionId", "snapshotId", "snapshotHash", "items"],
+        "properties": {
+          "contentVersionId": { "$ref": "#/components/schemas/B10Int64Id" },
+          "snapshotId": { "$ref": "#/components/schemas/B10SnapshotId" },
+          "snapshotHash": { "$ref": "#/components/schemas/B10Sha256" },
+          "items": { "type": "array", "minItems": 1, "maxItems": 100, "items": {
+            "type": "object", "additionalProperties": false, "required": ["itemId", "ruleDigest", "answerOptionId", "explanation"],
+            "properties": {
+              "itemId": { "$ref": "#/components/schemas/B10Int64Id" },
+              "ruleDigest": { "$ref": "#/components/schemas/B10Sha256" },
+              "answerOptionId": { "type": "string", "pattern": "^[a-z][a-z0-9._:-]{0,63}$" },
+              "explanation": { "$ref": "#/components/schemas/CurriculumExplanationText" }
+            }
+          } }
+        }
+      }
+    }
+  }
+}

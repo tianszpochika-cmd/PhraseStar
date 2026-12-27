@@ -52,3 +52,10 @@
 7. docs/02-architecture/system-technical-architecture.md
 8. 对应模块设计文档和 OpenAPI/AsyncAPI 契约
 9. docs/10-decisions/README.md 与相关 ADR
+
+## 历史资料索引
+
+仅供追溯。当前开发范围和进度见[项目状态](../STATUS.md)。
+
+- [跨阶段通用底层核心模块与技术规范](core-underlying-engines-specs.md)
+- [模块详细设计](modules/README.md)

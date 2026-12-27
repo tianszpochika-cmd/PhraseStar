@@ -1,0 +1,528 @@
+{
+  "paths": {
+    "/api/v1/games/local/growth": {
+      "get": {
+        "tags": [
+          "b4-gamification"
+        ],
+        "operationId": "getLocalGrowth",
+        "summary": "Read personal local practice progress, wardrobe and optional anonymous weekly ranking",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "gamification-service",
+          "authorization": "Local opt-in only, eligible adult with play permission. The service derives subject and all XP. Weekly ranking requires explicit participation and discloses only transient aliases."
+        },
+        "responses": {
+          "200": {
+            "description": "Owned local view. Excludes other identities and any genuine commercial entitlements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrowthView"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "b4-gamification"
+        ],
+        "operationId": "updateLocalGrowth",
+        "summary": "Equip local practice items, manage weekly visibility or reverse an earned local award",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "gamification-service",
+          "authorization": "Local opt-in only, eligible adult with play permission. The service derives subject and all XP. Weekly ranking requires explicit participation and discloses only transient aliases."
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent owner revision receipt. Read the current view separately.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrowthReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "subject-game-command",
+          "replayBehavior": "Original result returned on same payload.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalGrowthCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalGrowthOutfit": {
+        "type": "string",
+        "enum": [
+          "STARTER",
+          "RANGER",
+          "PILOT"
+        ]
+      },
+      "LocalGrowthRoom": {
+        "type": "string",
+        "enum": [
+          "DESK",
+          "GARDEN",
+          "ORBIT"
+        ]
+      },
+      "LocalGrowthCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "expectedRevision"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "EQUIP",
+              "DECORATE",
+              "JOIN",
+              "LEAVE",
+              "REVOKE"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "item": {
+            "type": "string",
+            "enum": [
+              "STARTER",
+              "RANGER",
+              "PILOT",
+              "DESK",
+              "GARDEN",
+              "ORBIT"
+            ]
+          },
+          "awardId": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}:(SENTENCE_TRAIN|WORD_MATCH|WORD_DEFENSE|WORD_PUZZLE)$"
+          }
+        },
+        "description": "EQUIP and DECORATE require item. REVOKE requires an existing personal awardId. JOIN and LEAVE only need action and revision. No owner, amount or alias is accepted."
+      },
+      "LocalGrowthReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LocalGrowthAward": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "awardId",
+          "day",
+          "gameCode",
+          "xp",
+          "revoked"
+        ],
+        "properties": {
+          "awardId": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}:(SENTENCE_TRAIN|WORD_MATCH|WORD_DEFENSE|WORD_PUZZLE)$"
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "gameCode": {
+            "$ref": "#/components/schemas/LocalGameCode"
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalGrowthRank": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "xp",
+          "self"
+        ],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "pattern": "^P-[A-F0-9]{12}$"
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "self": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalGrowthDailyTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gameCode",
+          "completed"
+        ],
+        "properties": {
+          "gameCode": {
+            "$ref": "#/components/schemas/LocalGameCode"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalGrowthMilestone": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "progress",
+          "target",
+          "earned"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "FIRST",
+              "ALL_FOUR",
+              "THREE_DAYS"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "target": {
+            "type": "integer",
+            "enum": [
+              1,
+              3,
+              4
+            ]
+          },
+          "earned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalGrowthMissions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studyDay",
+          "policy",
+          "daily",
+          "weeklyTarget",
+          "achievements"
+        ],
+        "properties": {
+          "studyDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "LOCAL_GAME_TASKS_V1"
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/LocalGrowthDailyTask"
+            }
+          },
+          "weeklyTarget": {
+            "type": "integer",
+            "enum": [
+              3
+            ]
+          },
+          "achievements": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/LocalGrowthMilestone"
+            }
+          }
+        }
+      },
+      "LocalGrowthView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "xp",
+          "level",
+          "streak",
+          "best",
+          "thisWeek",
+          "weekStart",
+          "activeDays",
+          "today",
+          "badges",
+          "outfit",
+          "room",
+          "outfits",
+          "rooms",
+          "awards",
+          "joined",
+          "ranking"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "streak": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "best": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "thisWeek": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "activeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "today": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGameCode"
+            },
+            "maxItems": 4
+          },
+          "badges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FIRST",
+                "ALL_FOUR",
+                "THREE_DAYS"
+              ]
+            },
+            "maxItems": 3
+          },
+          "outfit": {
+            "$ref": "#/components/schemas/LocalGrowthOutfit"
+          },
+          "room": {
+            "$ref": "#/components/schemas/LocalGrowthRoom"
+          },
+          "outfits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "item",
+                "requiredXp"
+              ],
+              "properties": {
+                "item": {
+                  "$ref": "#/components/schemas/LocalGrowthOutfit"
+                },
+                "requiredXp": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "maxItems": 3
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "item",
+                "requiredXp"
+              ],
+              "properties": {
+                "item": {
+                  "$ref": "#/components/schemas/LocalGrowthRoom"
+                },
+                "requiredXp": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "maxItems": 3
+          },
+          "awards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrowthAward"
+            },
+            "maxItems": 20
+          },
+          "joined": {
+            "type": "boolean"
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrowthRank"
+            },
+            "maxItems": 10
+          },
+          "missions": {
+            "$ref": "#/components/schemas/LocalGrowthMissions"
+          }
+        }
+      }
+    }
+  }
+}

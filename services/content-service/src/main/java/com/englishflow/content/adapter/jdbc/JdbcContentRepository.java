@@ -15,6 +15,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -163,10 +165,58 @@ public final class JdbcContentRepository implements ContentRepository {
         }
     }
 
+    @Override
+    public List<ContentDefinition> catalogCandidates(String tenant, String locale, String level, String type) {
+        // Retrieve only definitions with a public pointer, in one consistent
+        // statement. All their versions count toward the aggregate revision,
+        // including an editor's later draft. Only the current version is projected.
+        StringBuilder sql = new StringBuilder("""
+                SELECT d.content_id, d.tenant_id, d.content_code, d.kind AS definition_kind,
+                       d.title, d.locale, d.target_level, d.goal_code, d.created_by,
+                       d.created_at AS definition_created_at, d.current_published_version_id,
+                       d.content_epoch, d.projection_version, d.state_version AS definition_state_version,
+                       v.content_version_id, v.version_no, v.kind, v.status, v.payload_json, v.payload_hash,
+                       v.rights_source_code, v.rights_license_code, v.copyright_status, v.rights_allows_learning,
+                       v.rights_permitted_channels, v.rights_starts_at, v.rights_expires_at,
+                       v.authorization_evidence_ref, v.rights_proposed_channels, v.rights_proposed_evidence_ref,
+                       v.rights_proposed_allows_learning, v.editor, v.release_note, v.first_reviewer,
+                       v.final_reviewer, v.publisher, v.published_at, v.archived_at, v.rollback_of_version_id,
+                       v.first_review_version, v.final_review_version, v.state_version, v.created_at
+                  FROM content_definition d LEFT JOIN content_version v ON v.content_id=d.content_id
+                 WHERE d.tenant_id=? AND d.current_published_version_id IS NOT NULL
+                """);
+        List<Object> args = new ArrayList<>();
+        args.add(tenant);
+        if (locale!=null && !locale.isBlank()) { sql.append(" AND d.locale=?"); args.add(locale); }
+        if (level!=null && !level.isBlank()) { sql.append(" AND d.target_level=?"); args.add(level); }
+        if (type!=null && !type.isBlank()) { sql.append(" AND d.kind=?"); args.add(type); }
+        sql.append(" ORDER BY d.content_code,v.version_no,v.content_version_id");
+        try {
+            return jdbc.query(sql.toString(), rs->{
+                var byDefinition = new LinkedHashMap<DefinitionRow,List<ContentVersion>>();
+                while (rs.next()) {
+                    if (rs.getObject("content_version_id")==null) {
+                        throw ContentOperationException.unavailable("CONTENT_FACT_CORRUPT","missing published version");
+                    }
+                    byDefinition.computeIfAbsent(mapDefinition(rs,"definition_"), ignored->new ArrayList<>())
+                            .add(mapVersion(rs));
+                }
+                return byDefinition.entrySet().stream().map(entry->assemble(entry.getKey(),entry.getValue())).toList();
+            },args.toArray());
+        } catch (DataAccessException failure) {
+            LOG.warn("current content catalog could not be read",failure);
+            throw ContentOperationException.unavailable("CONTENT_PERSISTENCE_UNAVAILABLE","catalog could not be listed");
+        }
+    }
+
     private ContentDefinition rehydrate(DefinitionRow definition) {
         List<ContentVersion> versions = jdbc.query(
                 VERSION_SELECT, (resultSet, rowNum) -> mapVersion(resultSet),
                 definition.contentId().value());
+        return assemble(definition,versions);
+    }
+
+    private static ContentDefinition assemble(DefinitionRow definition,List<ContentVersion> versions) {
         return ContentDefinition.rehydrate(
                 definition.contentId(), definition.tenantId(), definition.contentCode(),
                 definition.kind(), definition.title(), definition.locale(), definition.targetLevel(),
@@ -311,16 +361,20 @@ public final class JdbcContentRepository implements ContentRepository {
     }
 
     private DefinitionRow mapDefinition(ResultSet resultSet) throws SQLException {
+        return mapDefinition(resultSet,"");
+    }
+
+    private DefinitionRow mapDefinition(ResultSet resultSet,String prefix) throws SQLException {
         Object current = resultSet.getObject("current_published_version_id");
         return new DefinitionRow(
                 new ContentId(resultSet.getString("content_id")), resultSet.getString("tenant_id"),
-                resultSet.getString("content_code"), ContentKind.valueOf(resultSet.getString("kind")),
+                resultSet.getString("content_code"), ContentKind.valueOf(resultSet.getString(prefix+"kind")),
                 resultSet.getString("title"), resultSet.getString("locale"), resultSet.getString("target_level"),
                 resultSet.getString("goal_code"), resultSet.getString("created_by"),
-                JdbcContentJson.instant(resultSet, "created_at"),
+                JdbcContentJson.instant(resultSet, prefix+"created_at"),
                 current == null ? null : new ContentVersionId(((Number) current).longValue()),
                 resultSet.getLong("content_epoch"), resultSet.getLong("projection_version"),
-                resultSet.getLong("state_version"));
+                resultSet.getLong(prefix+"state_version"));
     }
 
     private ContentVersion mapVersion(ResultSet resultSet) throws SQLException {

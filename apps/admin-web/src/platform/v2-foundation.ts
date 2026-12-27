@@ -133,6 +133,12 @@ export const adminI18n = createI18n({
 export const adminI18nAdapter = createElementPlusI18nAdapter(adminI18n, {
   localeStorage: browserStorage,
 });
+adminI18n.subscribe((state) => {
+  if (!root) return;
+  root.lang = state.locale;
+  root.dataset.uiLocale = state.locale;
+  root.dataset.contentLocale = state.contentLocale;
+});
 // B4-09 skeleton: French/German UI messages (sparse by design; missing keys
 // fall back through en-US to zh-CN and never throw). UI locale only —
 // contentLocale is never touched by the switcher.

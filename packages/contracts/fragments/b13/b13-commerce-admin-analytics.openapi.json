@@ -2302,6 +2302,34 @@
           },
           {
             "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "in": "query",
+            "name": "metricVersion",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "description": "local.activity.v1 requires the explicit synthetic local profile and analytics.read."
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ],
         "responses": {
@@ -8138,6 +8166,15 @@
           "lastAuditId"
         ],
         "properties": {
+          "unreadReplies": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "latestReplyId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "ticketId": {
             "type": "string",
             "minLength": 8,

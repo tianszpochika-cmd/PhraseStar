@@ -1,0 +1,143 @@
+[
+  {
+    "number": 40,
+    "title": "When the Shortest Line Got Longer",
+    "goal": "从一次排队试验中找出流程变化的连锁影响，区分实际观察到的先后关系与经过验证的因果关系。",
+    "blocks": [
+      [
+        "At a downtown copy shop, customers with files ready to print shared a single line with those who needed design advice. A simple order might take two minutes, while an invitation could require half an hour of discussion. The owner decided to try an express counter for quick orders.",
+        "市中心的一家文印店里，文件已准备好只等打印的顾客与需要设计建议的顾客排同一条队。简单的订单两分钟就能完成，设计请柬却可能要商量半小时。店主决定试设一个快速订单专柜。"
+      ],
+      [
+        "During the first week, the express line grew unexpectedly long. Its clerk had to walk across the store for every payment because the only card reader was still at the design counter. Each trip took less than a minute, but the clerk made dozens of them before lunch.",
+        "第一周，快速专柜前的队伍却出乎意料地长。店里唯一的刷卡机还在设计柜台，每收一笔款，快速专柜的店员都得走到店的另一头。每趟不到一分钟，但光是午饭前他就走了几十趟。"
+      ],
+      [
+        "The following week the owner installed a second reader, and waiting times fell. He also noticed that a nearby college had closed for vacation. Before crediting the new equipment with the entire improvement, he decided to measure the wait again when students returned.",
+        "第二周店主添了一台刷卡机，等候时间缩短了。他也注意到附近的一所学院放了假。店主决定等学生返校后再测量一次等候时间，再判断效率提升能否全部归功于新设备。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who originally used the same line as customers with files ready to print?",
+        "Customers seeking design advice",
+        "Customers collecting only finished orders",
+        "Staff waiting to use a computer",
+        "第一段列出了原先共用一条队的两类顾客，其中一类需要设计建议。"
+      ],
+      [
+        "Why did the express clerk keep crossing the store?",
+        "The only card reader was at the other counter.",
+        "The printers were all in a separate building.",
+        "Every invitation needed the owner's approval.",
+        "第一周刷卡机仍只有一台，而且放在设计柜台。"
+      ],
+      [
+        "What did the owner decide to do once the students were back?",
+        "Measure the wait again",
+        "Remove the express counter",
+        "Close the shop for a vacation",
+        "最后一段明确说学生回来后再统计等待时间。"
+      ],
+      [
+        "Why could one order for invitations cause a problem for customers with simple jobs?",
+        "A long discussion could hold up everyone behind it.",
+        "An invitation always required more than one printer.",
+        "The shop refused quick orders during design work.",
+        "两类顾客共用一条队，设计订单可能长时间占用服务窗口，后面简单订单的顾客也得等。"
+      ],
+      [
+        "How could a walk lasting less than a minute affect service so much?",
+        "Repeating the walk consumed a substantial amount of staff time.",
+        "The route to the card reader got longer before lunch.",
+        "The design counter stopped taking all payments.",
+        "一趟虽短，午饭前却有几十趟，累计占用的工作时间已经很可观。"
+      ],
+      [
+        "What makes the effect of the second reader difficult to isolate?",
+        "The number of customers may have fallen during the college vacation.",
+        "The shop had no information about waiting times.",
+        "The students had asked for two separate lines.",
+        "新设备和学校放假同时发生，客流可能也有变化，不能把全部改善都归因于设备。"
+      ]
+    ],
+    "grammar": [
+      "因果搭配中 result in、result from、lead to 和 stem from 的方向",
+      "原因在主语位置时用 result in 或 lead to 引出结果。结果在主语位置时用 result from 或 stem from 引出原因。",
+      "The delay resulted from a mistake 和 A mistake resulted in a delay 表达相同的因果方向。不能保留原来的主语，只把 in 换成 from。",
+      [
+        "result in 的宾语是结果。result from 的宾语是起因。先确定两件事在语境中的角色。",
+        [
+          "A damaged pipe caused a leak. The leak resulted ___ damage to the pipe.",
+          "from",
+          "in",
+          "for"
+        ],
+        [
+          "An extra bus reduced the wait. Adding the bus resulted ___ shorter lines.",
+          "in",
+          "from",
+          "with"
+        ],
+        [
+          "“The error resulted from a missing page.” Which statement keeps the original meaning?",
+          "The missing page resulted in the error.",
+          "The error resulted in a missing page.",
+          "The missing page was found after the error."
+        ]
+      ],
+      [
+        "lead to 从起因指向结果。stem from 从结果回溯起因。根据句子陈述的关系选择搭配。",
+        [
+          "A longer route meant higher fuel costs. Which report gives the same explanation?",
+          "Higher fuel costs stemmed from the longer route.",
+          "Higher fuel costs led to the longer route.",
+          "The longer route stemmed from higher fuel costs."
+        ],
+        [
+          "The staff traced the confusion to an unclear sign. The confusion stemmed ___ the sign.",
+          "from",
+          "to",
+          "in"
+        ],
+        [
+          "A new training program helped people complete orders faster. The program led ___ quicker service.",
+          "to",
+          "from",
+          "at"
+        ]
+      ],
+      [
+        "表示因果的说法需要证据支持。仅有时间顺序时，不能直接断言后一件事是前一件事造成的。",
+        [
+          "“Lower demand resulted in fewer evening trips.” Which change is presented as the cause?",
+          "Lower demand",
+          "Fewer evening trips",
+          "Higher evening fares"
+        ],
+        [
+          "Two events happened on the same day, but their connection is unknown. Which wording avoids claiming a cause?",
+          "Sales rose on the day the ad appeared.",
+          "The ad led to higher sales.",
+          "The rise in sales stemmed from the ad."
+        ],
+        [
+          "“The new schedule led to fewer complaints.” Choose the equivalent report.",
+          "Fewer complaints resulted from the new schedule.",
+          "The new schedule resulted from fewer complaints.",
+          "More complaints led to a change in the schedule."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "A theater confirmed that a power failure caused the interruption. Complete its statement. “The interruption ___ a power failure.”",
+      "resulted from",
+      "resulted in",
+      "led to",
+      "主语是演出中断这一结果，后面的停电才是起因，所以需要从结果回溯原因。",
+      "The interruption was the effect, and the power failure was the cause. Resulted from links them in that order."
+    ]
+  }
+]
+

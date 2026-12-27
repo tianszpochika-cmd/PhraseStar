@@ -91,6 +91,12 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
           "503": {
             "$ref": "#/components/responses/ApiServiceUnavailable"
           }
@@ -418,11 +424,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/ApiUnauthorized"
           },
           "403": {
             "$ref": "#/components/responses/ApiForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
           },
           "503": {
             "$ref": "#/components/responses/ApiServiceUnavailable"
@@ -1679,6 +1691,13 @@
               "$ref": "#/components/schemas/B9ContentItemDefinition"
             }
           },
+          "preserveSealedMaterial": {
+            "type": "boolean",
+            "default": false,
+            "description": "仅用于单条 SAVE_DRAFT，必须指定 targetVersionNumber。为 true 时在版本锁内复制原版阅读文章与可判分题，重新生成私有封签。不得同时提交 readingArticle、gradableQuestions 或 seal。该选项不继承审核结论、发布状态或授权。",
+            "x-commands": ["SAVE_DRAFT"],
+            "x-batch-import": "denied"
+          },
           "gradableQuestions": {
             "type": "array",
             "minItems": 1,
@@ -1693,7 +1712,7 @@
               "CREATE_DRAFT",
               "SAVE_DRAFT"
             ],
-            "x-optional-absence": "omitted means the new version has no gradableQuestions; required items stay unchanged and are not inferred into this array",
+            "x-optional-absence": "Unless preserveSealedMaterial is explicitly true, omission removes gradableQuestions. Never inferred from items.",
             "x-does-not-replace": [
               "items"
             ],
@@ -1718,7 +1737,7 @@
           },
           "readingArticle": {
             "$ref": "#/components/schemas/B9ReadingArticleAuthoring",
-            "description": "可选。只随既有 CREATE_DRAFT 或 SAVE_DRAFT 的 content 提交。省略表示该版本没有阅读文章。importB9ContentBatch 拒绝本字段，且批量导入不是发布或 B3 绑定。此元数据不修改 B9ContentCommandRequest 的字段、枚举、oneOf 或 x-command-field-policy。",
+            "description": "可选。只随 CREATE_DRAFT 或 SAVE_DRAFT 的 content 提交。未启用 preserveSealedMaterial 时，省略表示该版本没有阅读文章。批量导入拒绝本字段。",
             "x-commands": [
               "CREATE_DRAFT",
               "SAVE_DRAFT"
@@ -1737,7 +1756,7 @@
           "options",
           "answerRule"
         ],
-        "description": "管理端草稿中的一道闭集可判分题。只含 itemId、stem、options 与 answerRule。不是 ContentItemUpsertInput 的 qi_ 行，也不替换 B9ContentItemDefinition。",
+        "description": "管理端草稿中的一道闭集可判分题。必填 itemId、stem、options 与 answerRule，阅读题可另选 evidenceBlockId。独立于 ContentItemUpsertInput 的 qi_ 行及 B9ContentItemDefinition。",
         "properties": {
           "itemId": {
             "type": "integer",
@@ -1769,6 +1788,11 @@
           },
           "answerRule": {
             "$ref": "#/components/schemas/B9GradableQuestionAnswerRuleInput"
+          },
+          "evidenceBlockId": {
+            "type": "string",
+            "pattern": "^block-([1-9][0-9]{0,3}|10000)$",
+            "description": "可选。引用同一版本 readingArticle 中从 1 起的段落，缺文章或越界拒绝整份草稿。发布时只投影段落标识，不投影答案规则。"
           }
         }
       },
@@ -1850,7 +1874,7 @@
           "CREATE_DRAFT",
           "SAVE_DRAFT"
         ],
-        "x-optional-absence": "omitted means the new version has no readingArticle; required items and optional gradableQuestions stay unchanged and are not inferred into this object",
+        "x-optional-absence": "Unless preserveSealedMaterial is explicitly true, omission removes readingArticle. Never inferred from items or gradableQuestions.",
         "x-owner-whitelist": [
           "summary",
           "contentLocale",

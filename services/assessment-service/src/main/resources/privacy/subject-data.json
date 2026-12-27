@@ -10,6 +10,8 @@
     {"table":"assessment_attempt","action":"DELETE","where":"subject_id = :subject","export":true},
     {"table":"assessment_attempt_fact","action":"DELETE","where":"subject_id = :subject","export":true},
     {"table":"assessment_idempotency","action":"DELETE","where":"subject_id = :subject"},
+    {"table":"assessment_local_skill_attempt","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"assessment_local_skill_state","action":"DELETE","where":"principal_id = :subject","export":true,"omit":["material_digest"]},
     {"table":"assessment_mistake","action":"DELETE","where":"subject_id = :subject","export":true},
     {"table":"assessment_outbox_event","action":"DELETE","where":"payload_json LIKE CONCAT('%', :subject, '%')"},
     {"table":"assessment_report","action":"DELETE","where":"subject_id = :subject","export":true},

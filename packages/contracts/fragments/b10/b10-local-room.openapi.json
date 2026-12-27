@@ -1,0 +1,420 @@
+{
+  "paths": {
+    "/api/v1/social/local/study-room": {
+      "get": {
+        "tags": [
+          "b4-social"
+        ],
+        "operationId": "getLocalRoom",
+        "summary": "Read local study-room seats and personal focus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "social-service",
+          "authorization": "Local opt-in only. Eligible adult with server-derived tenant, subject and social permissions. No arbitrary message text or real identities."
+        },
+        "responses": {
+          "200": {
+            "description": "Anonymous availability and personal progress. Only current visitors receive recent preset codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalRoomView"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "b4-social"
+        ],
+        "operationId": "updateLocalRoom",
+        "summary": "Update a local study-room visit, focus or preset interaction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "social-service",
+          "authorization": "Local opt-in only. Eligible adult with server-derived tenant, subject and social permissions. No arbitrary message text or real identities."
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent owner receipt. Use a new read for current occupancy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalRoomReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "429": {
+            "description": "Preset or gateway rate limit reached."
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "subject-room-command",
+          "replayBehavior": "Return accepted and replayed on an identical retry.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalRoomCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalRoomPreset": {
+        "type": "string",
+        "enum": [
+          "CHEER_UP",
+          "STUDY_TOGETHER",
+          "CONGRATS",
+          "TRY_AGAIN",
+          "TONIGHT_20_MIN"
+        ]
+      },
+      "LocalRoomCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "INIT",
+              "JOIN",
+              "LEAVE",
+              "HEARTBEAT",
+              "START",
+              "PAUSE",
+              "RESUME",
+              "FINISH",
+              "PRESET"
+            ]
+          },
+          "seatIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "expectedSeatVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "leaseId": {
+            "type": "string",
+            "pattern": "^lease_[a-f0-9-]{36}$"
+          },
+          "leaseVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              25,
+              45
+            ]
+          },
+          "focusId": {
+            "type": "string",
+            "pattern": "^focus_[a-f0-9-]{36}$"
+          },
+          "expectedFocusVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "presetCode": {
+            "$ref": "#/components/schemas/LocalRoomPreset"
+          },
+          "targetSeatIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "targetSeatVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "description": "INIT takes no parameters. JOIN requires seatIndex and expectedSeatVersion. Every other action requires the current personal leaseId and leaseVersion. START adds minutes. PAUSE, RESUME, FINISH require focusId and expectedFocusVersion. PRESET adds presetCode and optionally a targetSeatIndex/targetSeatVersion pair. No other fields are allowed."
+      },
+      "LocalRoomReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accepted",
+          "replayed"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalRoomSeat": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seatIndex",
+          "version",
+          "status"
+        ],
+        "properties": {
+          "seatIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "OCCUPIED",
+              "SELF"
+            ]
+          }
+        }
+      },
+      "LocalRoomVisit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seatIndex",
+          "leaseId",
+          "leaseVersion",
+          "remainingSeconds"
+        ],
+        "properties": {
+          "seatIndex": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "leaseId": {
+            "type": "string",
+            "pattern": "^lease_[a-f0-9-]{36}$"
+          },
+          "leaseVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remainingSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 90
+          }
+        }
+      },
+      "LocalRoomFocus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "focusId",
+          "version",
+          "minutes",
+          "state",
+          "elapsedSeconds",
+          "qualifiedSeconds"
+        ],
+        "properties": {
+          "focusId": {
+            "type": "string",
+            "pattern": "^focus_[a-f0-9-]{36}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              25,
+              45
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "RUNNING",
+              "PAUSED",
+              "COMPLETED"
+            ]
+          },
+          "elapsedSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2700
+          },
+          "qualifiedSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2700
+          }
+        }
+      },
+      "LocalRoomSignal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "presetCode",
+          "self",
+          "directed"
+        ],
+        "properties": {
+          "presetCode": {
+            "$ref": "#/components/schemas/LocalRoomPreset"
+          },
+          "self": {
+            "type": "boolean"
+          },
+          "directed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalRoomView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "open",
+          "seats",
+          "signals"
+        ],
+        "properties": {
+          "open": {
+            "type": "boolean"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalRoomSeat"
+            },
+            "maxItems": 20
+          },
+          "visit": {
+            "$ref": "#/components/schemas/LocalRoomVisit"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/LocalRoomFocus"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalRoomSignal"
+            },
+            "maxItems": 6
+          }
+        }
+      }
+    }
+  }
+}

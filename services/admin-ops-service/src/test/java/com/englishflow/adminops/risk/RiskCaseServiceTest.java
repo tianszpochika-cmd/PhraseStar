@@ -70,6 +70,32 @@ class RiskCaseServiceTest {
     }
 
     @Test
+    void isolatedEscalationReplaysItsAuditAndClosesOnce() {
+        var filed = risks.file(analyst, draft(), "local-risk-file", null);
+        String id = filed.kase().caseId();
+        risks.decide(analyst, id, RiskCommand.TRIAGE,
+                new RiskCaseService.RiskDecisionInput(RiskCommand.TRIAGE, "triage", "analyst-1", null, null, null),
+                "local-risk-triage", null);
+        risks.decide(analyst, id, RiskCommand.ISOLATE,
+                new RiskCaseService.RiskDecisionInput(RiskCommand.ISOLATE, "owner receipt", null, "test:receipt", null, null),
+                "local-risk-isolate", null);
+        var command = new RiskCaseService.RiskDecisionInput(RiskCommand.ESCALATE, "review",
+                null, null, "audit", "test:audit-ref");
+        var escalated = risks.decide(analyst, id, RiskCommand.ESCALATE, command, "local-risk-escalate", null);
+        assertEquals(RiskStatus.ESCALATED, escalated.kase().status());
+        var repeated = risks.decide(analyst, id, RiskCommand.ESCALATE, command, "local-risk-escalate", null);
+        assertTrue(repeated.replayed());
+        assertEquals(escalated.auditId(), repeated.auditId());
+        var closed = risks.decide(analyst, id, RiskCommand.CLOSE,
+                new RiskCaseService.RiskDecisionInput(RiskCommand.CLOSE, "resolved", null, null, null, null),
+                "local-risk-close", null);
+        assertEquals(RiskStatus.CLOSED, closed.kase().status());
+        assertEquals(4, closed.kase().decisions().size());
+        assertThrows(AdminOpsException.class, () -> risks.decide(analyst, id, RiskCommand.ESCALATE,
+                command, "local-risk-late", null));
+    }
+
+    @Test
     void invalidTransitionsFailClosed() {
         RiskDecisionResult filed = risks.file(analyst, draft(), "risk-file-key-00000002", null);
         // OPEN cannot ISOLATE directly.

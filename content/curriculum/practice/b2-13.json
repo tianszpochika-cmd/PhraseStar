@@ -1,0 +1,423 @@
+[
+  {
+    "number": 37,
+    "title": "Three Dates on One Map",
+    "goal": "通过交通规划师的三幅地图分辨过去、当前与未来的情况，理解主句现在时并不为所有宾语从句指定同一时间。",
+    "blocks": [
+      [
+        "At a public meeting on April 10, a city planner opens a folder marked “East Market.” It contains three maps of the same block. The first shows a line of small stalls along a fence. She says that the market occupied that strip of land until the city sold it in 2019.",
+        "四月十日的一场公开会议上，城市规划师打开一个标有“东市场”的文件夹。里面有同一街区的三幅地图。第一幅画着沿围栏排开的小摊位。她说，在市政府于二〇一九年卖掉那块狭长的土地之前，市场一直设在那里。"
+      ],
+      [
+        "On the second map, blue dots mark the entrances people use today. The planner explains that trucks deliver goods through the same narrow gate as bicycles. When a resident asks which vehicle has priority, she turns to the third map.",
+        "第二幅图用蓝点标出人们现在使用的入口。规划师解释说，送货卡车和自行车共用同一道狭窄的门。一位居民询问哪种车辆可以优先通行，她便翻到第三幅图。"
+      ],
+      [
+        "A separate truck entrance appears in red. The planner confirms that construction will start in July, provided the final permit arrives in June. Until then, she says, the current delivery schedule remains in effect.",
+        "一处独立的卡车入口标成了红色。规划师确认，如果六月能拿到最后一份许可，工程会在七月开工。她说，在此之前仍按现行送货时间表执行。"
+      ]
+    ],
+    "reading": [
+      [
+        "What does the first map show beside a fence?",
+        "A row of market stalls",
+        "A row of bicycle racks",
+        "The planned truck entrance",
+        "第一幅图上的 small stalls 是早年沿围栏摆放的摊位。"
+      ],
+      [
+        "Which vehicles currently share a narrow gate?",
+        "Delivery trucks and bicycles",
+        "Buses and delivery trucks",
+        "Bicycles and private cars",
+        "第二段说明货车和自行车现在共用一扇门。"
+      ],
+      [
+        "What has to happen in June for the proposed start date to hold?",
+        "The final permit must arrive.",
+        "Drivers must give up their delivery times.",
+        "The entrance must open to the public.",
+        "provided 引出七月开工的前提，六月要拿到最后的许可。"
+      ],
+      [
+        "Why would the first map be a poor guide for a new vendor looking for a stall today?",
+        "It records an arrangement that ended when the land was sold.",
+        "It shows a block outside the market district.",
+        "It omits the fence that still marks each stall.",
+        "市场曾占用的地带已在二〇一九年出售，第一幅地图记录的是旧址。"
+      ],
+      [
+        "What concern probably lies behind the resident's question about priority?",
+        "Two types of traffic may need to use a tight space at once.",
+        "The city has removed every bicycle entrance.",
+        "Vendors want fewer customers to enter the market.",
+        "货车和自行车需要通过同一道窄门，容易发生谁先通过的问题。"
+      ],
+      [
+        "What advice best reflects the final paragraph for a driver making deliveries in May?",
+        "Follow the existing timetable for now.",
+        "Use the new red entrance immediately.",
+        "Assume the permit has already been granted.",
+        "五月尚未到预计拿许可的六月，规划师也说现行时间表继续有效。"
+      ]
+    ],
+    "grammar": [
+      "现在时转述动词后按事件时间选择宾语从句时态",
+      "主句用 says、explains 或 confirms 时，从句仍按事实发生的时间选择时态。已经结束的事件、当前规律和未来承诺可以出现在同一份说明里。",
+      "不要因为 says 是现在时就把过去的具体事件也写成现在时。先找证据说明从句是在说哪一个时段。",
+      [
+        "有明确结束时间的事实可以用一般过去时，即便说话人此刻正在转述。",
+        [
+          "The note says that the museum ___ to this building in 2018.",
+          "moved",
+          "will move",
+          "has moved"
+        ],
+        [
+          "Which report places the closure entirely in the past?",
+          "She says the factory closed last year.",
+          "She says the factory closes every July.",
+          "She says the factory will close next month."
+        ],
+        [
+          "Ana says, “I missed the last train yesterday.” A minute later I tell Ben that Ana ___ the last train yesterday.",
+          "missed",
+          "will miss",
+          "has missed"
+        ]
+      ],
+      [
+        "从句描述当前规律时可以用一般现在时。描述此刻正在发生的临时动作时，可以用现在进行时。",
+        [
+          "Which statement describes a current fact about the river?",
+          "The guide says it flows north.",
+          "The guide says it used to flow north.",
+          "The guide says it will change direction next year."
+        ],
+        [
+          "“Listen to that hammering!” Sam says workers ___ the stage right now. Choose the report of an ongoing activity.",
+          "are building",
+          "had built",
+          "have finished"
+        ],
+        [
+          "Which report describes a regular service rather than a temporary change?",
+          "The sign says buses stop here every evening.",
+          "The sign says buses stopped here last winter.",
+          "The sign says buses are using another stop this week."
+        ]
+      ],
+      [
+        "主句用现在时转达对未来的承诺或预测时，从句可用 will。原话中的时间线索要保留。",
+        [
+          "“Prices will stay the same.” The owner promises that the fee ___ next season.",
+          "will not increase",
+          "did not increase",
+          "has not increased"
+        ],
+        [
+          "“The ferry will return next spring.” Which statement reports the prediction today?",
+          "The operator says the ferry will return next spring.",
+          "The operator says the ferry returned last spring.",
+          "The operator says the ferry has already returned."
+        ],
+        [
+          "What can we infer from “The report says sales fell in May but will recover in August”?",
+          "The decline is presented as a past event and the recovery as a forecast.",
+          "Both changes are predictions.",
+          "Both changes have already happened."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A notice dated June 5 says, “The waiting room closed for repairs on June 1. Passengers now wait in the cafe. The room will reopen on June 20.” Where should a passenger wait on June 8?",
+      "In the cafe",
+      "In the original waiting room",
+      "Outside the repair office",
+      "六月八日处于关闭与重开之间，通知指定暂时在咖啡馆等候。",
+      "June 8 falls between the closing and reopening dates, so the temporary waiting area is the cafe."
+    ]
+  },
+  {
+    "number": 38,
+    "title": "The Rumor About the Roof",
+    "goal": "区分报道中的消息内容与消息来源，再判断谁有权确认一项安排。",
+    "blocks": [
+      [
+        "A neighborhood blog published a short item under the heading “A Garden Above the Library.” It repeated a claim that the library would open its roof to visitors this spring. Within hours, a gardening group had offered to run free classes there.",
+        "社区博客在“图书馆上方的花园”这个标题下发了一篇短文，转述了图书馆将在今年春天向游客开放屋顶的说法。几小时内，一个园艺小组就提出要在那里免费授课。"
+      ],
+      [
+        "The claim that the blogger repeated came from a designer's presentation. The designer had shown several possible uses for the roof, including a staff lunch area and a garden. Her final slide asked the board to choose one of the proposals.",
+        "博主转述的说法来自一位设计师的演示。设计师展示了屋顶的几种可能用途，包括员工午餐区和花园。她在最后一页幻灯片上请理事会从几份提案中选一个。"
+      ],
+      [
+        "At its next meeting, the board approved a garden but postponed the decision about public access. The blog added a correction. It left the original headline in place and changed the sentence about visitors to a question.",
+        "在下次会议上，理事会批准了花园方案，但推迟了是否向公众开放的决定。博客加了更正说明，保留原标题，把涉及游客的那句话改成了问句。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who offered to teach on the roof?",
+        "A gardening group",
+        "The library board",
+        "The writer of the blog",
+        "第一段中的园艺小组提出开设免费课程。"
+      ],
+      [
+        "What did the designer request on her final slide?",
+        "A choice between proposals",
+        "Permission to publish the blog",
+        "A list of people attending classes",
+        "最后一页请理事会在几种方案中作出选择。"
+      ],
+      [
+        "Which decision did the board put off?",
+        "Whether visitors could use the roof",
+        "Whether to build a garden",
+        "Whether to hold its next meeting",
+        "最后一段把批准花园和推迟开放决定分开说明。"
+      ],
+      [
+        "How did the gardening group seem to interpret the blog post?",
+        "It treated the roof as a future venue for public activities.",
+        "It believed that a staff lunch area had been approved.",
+        "It thought the library was canceling classes.",
+        "园艺小组随即提出在那里授课，说明它把博客的说法当作可据以安排活动的消息。"
+      ],
+      [
+        "Why was the presentation weak evidence for a confirmed opening date?",
+        "It described options still awaiting a choice.",
+        "It came from a different library.",
+        "It did not mention a garden at all.",
+        "展示多个方案并请求选择意味着当时连用途都未确定，更谈不上确认开放日期。"
+      ],
+      [
+        "Why could the headline survive the correction?",
+        "It named the garden without promising public access.",
+        "It gave only the opening date and not the location.",
+        "It described a staff lunch area rather than a garden.",
+        "标题只提屋顶花园，没有写一定对游客开放，仍然符合理事会的决定。"
+      ]
+    ],
+    "grammar": [
+      "辨认 claim 等名词后的内容从句和关系从句",
+      "the claim that prices fell 中，that 后的完整从句说明主张的内容。the claim that we checked 中，先行词 claim 是 checked 的宾语，关系从句说明是哪一项主张。",
+      "不能只看名词后面有没有 that。先判断 that 后的结构是否缺少与该名词对应的成分，再判断从句是在说内容还是限定对象。",
+      [
+        "内容从句给出消息、看法或主张的具体内容，that 后面已有完整的主谓结构。",
+        [
+          "Which phrase tells us the actual content of a rumor?",
+          "the rumor that the store would move",
+          "the rumor that Ken repeated",
+          "the rumor that reached the office"
+        ],
+        [
+          "In “the news that the team had won,” what did the news report?",
+          "The team had won.",
+          "The team had heard some news.",
+          "The team had released a report."
+        ],
+        [
+          "Choose a clause that states the content of a claim. “The claim ___ remains unproven.”",
+          "that the map is inaccurate",
+          "that the guide questioned",
+          "that caused the argument"
+        ]
+      ],
+      [
+        "关系从句把前面的名词当作从句中的主语或宾语，可以用这个名词补回相应的位置。",
+        [
+          "In “the claim that we investigated,” what did we investigate?",
+          "The claim",
+          "The investigators",
+          "A missing date"
+        ],
+        [
+          "Which phrase identifies a report by what the editors did to it?",
+          "the report that the editors shortened",
+          "the report that the editors would resign",
+          "the report that costs had risen"
+        ],
+        [
+          "“The news that upset the hosts was false.” Which sentence shows the role of the news in the relative clause?",
+          "The news upset the hosts.",
+          "The hosts upset the news.",
+          "The news was about a plan to upset the hosts."
+        ]
+      ],
+      [
+        "有的句子用两层从句，一层限定消息来源，另一层说明内容。辨析时可以拆成简单句。",
+        [
+          "“The claim that Jo challenged was that sales had doubled.” What did Jo question?",
+          "The reported increase in sales",
+          "Whether Jo had challenged anything",
+          "Who had written the claim"
+        ],
+        [
+          "Compare “the idea that won support” with “the idea that work could start early.” Which gives the content of the idea?",
+          "The second phrase only",
+          "The first phrase only",
+          "Both phrases"
+        ],
+        [
+          "“The rumor that the coach denied was that the club would close.” What does the first that clause identify?",
+          "Which rumor was involved",
+          "When the club would close",
+          "Why the coach wanted to leave"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "In “The promise that we would get a refund gave us hope,” what is the purpose of the clause after promise?",
+      "To state what was promised",
+      "To identify who made the promise",
+      "To explain why the promise was broken",
+      "we would get a refund 是完整结构，说明承诺的内容是可以获得退款。",
+      "The clause is complete and states the content of the promise. It does not identify the person who made it."
+    ]
+  },
+  {
+    "number": 39,
+    "title": "What the Microphone Missed",
+    "goal": "对照录音、现场笔记和最终字幕，辨认资料能够证明的内容和仍待确认的信息。",
+    "blocks": [
+      [
+        "For a neighborhood history project, I interviewed a retired bus driver in a cafe. On the recording, his voice disappears for nearly twenty seconds whenever the coffee machine starts. My notebook shows that he mentioned a passenger during one of those gaps.",
+        "为了一个社区历史项目，我在咖啡馆采访了一位退休公交司机。录音中每当咖啡机启动，他的声音就会消失将近二十秒。我的笔记表明，他在其中一次被盖过的时段提到了一名乘客。"
+      ],
+      [
+        "I remembered what the passenger had left behind. It was a violin in a green case. I was less certain about what the driver had done with it. The words “police station” appeared in the margin, followed by a question mark.",
+        "我记得乘客落下的东西，是一把装在绿色琴盒里的小提琴。但司机后来怎么处理它，我就没那么确定了。笔记页边写着“警察局”，后面跟着一个问号。"
+      ],
+      [
+        "Before adding captions to the interview, I sent the driver a short list of questions. He confirmed that he had taken the case to the bus depot, where a music teacher collected it. I added a note identifying the source of that detail.",
+        "给采访加字幕前，我给司机发了一份简短的问题清单。他确认自己把琴盒送到了公交车场，一位音乐老师在那里领走了它。我加了一条注释，说明这处细节的来源。"
+      ]
+    ],
+    "reading": [
+      [
+        "What interrupted the driver's voice on the recording?",
+        "A coffee machine",
+        "A passing bus",
+        "A customer playing music",
+        "第一段指出咖啡机启动时，司机的声音会被盖过。"
+      ],
+      [
+        "What did the passenger leave behind?",
+        "A violin in a green case",
+        "A notebook with a green cover",
+        "A set of keys",
+        "第二段明确写了一把装在绿色琴盒里的小提琴。"
+      ],
+      [
+        "Where did the music teacher collect the case?",
+        "At the bus depot",
+        "At a police station",
+        "At the cafe",
+        "司机在后续答复中确认，老师从公交车场领走了琴盒。"
+      ],
+      [
+        "What would a listener miss by relying only on the recording?",
+        "At least part of the account about a passenger",
+        "The complete date of the driver's retirement",
+        "The interviewer's entire list of questions",
+        "笔记显示司机恰好在录音听不清的一段时间提到乘客。"
+      ],
+      [
+        "What does the question mark in the margin suggest?",
+        "The writer treated the location as uncertain.",
+        "The passenger's address had been verified.",
+        "The driver had asked for directions to a station.",
+        "作者不确定司机怎样处理琴盒，因此对警察局这个地点保留疑问。"
+      ],
+      [
+        "Why might a reader appreciate the note added to the captions?",
+        "It distinguishes later confirmation from the original recording.",
+        "It proves that the coffee machine was repaired.",
+        "It explains how the teacher learned to play.",
+        "司机后来才确认去向，标出来源让读者知道这处细节是怎样补全的。"
+      ]
+    ],
+    "grammar": [
+      "用 what 补足名词性从句中的成分，用 that 引出完整陈述",
+      "在 I kept what she sent 中，what 既引出名词性从句，又是 sent 的宾语。I know that she sent a letter 中，that 只连接从句，后面已有完整的陈述。",
+      "不要只根据主句动词选连接词。先检查从句有没有明确的主语和宾语，再看原意是某样东西还是某个事实。",
+      [
+        "what 引出的从句可以整体表示某样东西或某件事。试着换成 the thing that 或 the things that 检查是否通顺。",
+        [
+          "Please return ___ you borrowed from the studio.",
+          "what",
+          "that",
+          "whose"
+        ],
+        [
+          "“What the audience wanted was a shorter break.” What role does what have inside the opening clause?",
+          "It is the object of wanted.",
+          "It is the subject of wanted.",
+          "It modifies the word audience."
+        ],
+        [
+          "Which sentence means “I kept the things that she sent me”?",
+          "I kept what she sent me.",
+          "I knew that she sent me a box.",
+          "I kept the address she sent them to."
+        ]
+      ],
+      [
+        "that 引出的陈述从句本身有完整结构，连接词不在从句内充当主语或宾语。",
+        [
+          "The manager confirmed ___ the doors were already open.",
+          "that",
+          "what",
+          "whose"
+        ],
+        [
+          "Which clause reports a change of address after “We learned”?",
+          "that the office had moved",
+          "what the office had moved",
+          "what had moved the office"
+        ],
+        [
+          "In “I believe that our plan will work,” what is the subject of will work?",
+          "Our plan",
+          "I",
+          "That"
+        ]
+      ],
+      [
+        "比较完整句意。what 可以指具体内容，that 可以引出某个事实。两种句子都通顺时，判断题目要求表达哪一种含义。",
+        [
+          "“I know what she ordered.” Which information does the speaker claim to have?",
+          "The identity of the item",
+          "Only the fact that an order was placed",
+          "The reason the order was delayed"
+        ],
+        [
+          "Choose the statement that confirms a purchase without identifying the item.",
+          "We know that May bought something.",
+          "We know what May bought.",
+          "We know which coat May bought."
+        ],
+        [
+          "Which reply names the thing that surprised the speaker?",
+          "What surprised me was the price.",
+          "I said that the buyer was surprised.",
+          "I wondered whether the buyer was surprised."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A curator writes, “We know that the donor brought a package, but we don't know what it contained.” Which fact is confirmed?",
+      "A package arrived with the donor.",
+      "The package contained a painting.",
+      "The curator saw the contents.",
+      "前半句确认了包裹的来历，后半句说明包裹内容仍然不明。",
+      "The first clause confirms the delivery. The second makes clear that the contents are unknown."
+    ]
+  }
+]
+

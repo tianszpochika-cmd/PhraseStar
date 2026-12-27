@@ -58,7 +58,7 @@ public final class HttpPlanContentPort implements PublishedContentPort {
         if (contentVersionId < 1) return Optional.empty();
         String bearer = BearerTokens.current();
         if (bearer == null) return Optional.empty();
-        Map<String, Object> bank = get(planItemsUri, bearer);
+        Map<String, Object> bank = get(versionUri(contentVersionId), bearer);
         if (bank == null || !"P1_PLACEMENT_V1".equals(bank.get("bankCode"))) return Optional.empty();
         if (!(bank.get("contentVersionId") instanceof Number version)
                 || version.longValue() != contentVersionId) {
@@ -102,8 +102,9 @@ public final class HttpPlanContentPort implements PublishedContentPort {
         if (contentVersionId < 1 || bearer == null) return Map.of();
         Map<String, Object> bank;
         try {
-            bank = get(planItemsUri, bearer);
+            bank = get(versionUri(contentVersionId), bearer);
         } catch (ResponseStatusException unavailable) {
+            if (unavailable.getStatusCode().is4xxClientError()) throw unavailable;
             return Map.of();
         }
         if (bank == null || !"P1_PLACEMENT_V1".equals(bank.get("bankCode"))) return Map.of();
@@ -134,6 +135,10 @@ public final class HttpPlanContentPort implements PublishedContentPort {
             seeds.put(String.valueOf(itemId.longValue()), Map.copyOf(copy));
         }
         return Map.copyOf(seeds);
+    }
+
+    private URI versionUri(long contentVersionId) {
+        return URI.create(planItemsUri + "?placementVersionId=" + contentVersionId);
     }
 
     private LearningSeedItem seed(Map<String, Object> item, LocalDate today) {
@@ -183,6 +188,9 @@ public final class HttpPlanContentPort implements PublishedContentPort {
             throw unavailable("content-service is unreachable");
         }
         if (response.statusCode() == 404) return null;
+        if (response.statusCode() == 401 || response.statusCode() == 403) {
+            throw new ResponseStatusException(HttpStatus.valueOf(response.statusCode()), "owner denied plan access");
+        }
         if (response.statusCode() != 200) throw unavailable("content-service answered " + response.statusCode());
         try {
             Object decoded = mapper.readValue(response.body(), Object.class);

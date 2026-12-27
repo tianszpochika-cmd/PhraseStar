@@ -228,7 +228,8 @@ public final class AccountDeletionService {
                 + " failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE principal_id = ?", "deleted:" + id, now, principal);
         jdbc.update("UPDATE iam_principal SET status = 'DELETED', updated_at = ? WHERE principal_id = ?", now, principal);
         jdbc.update("DELETE FROM iam_refresh_token_history WHERE session_id IN (SELECT session_id FROM iam_session WHERE principal_id = ?)", principal);
-        for (String table : List.of("iam_session", "iam_device", "iam_password_reset_challenge", "iam_reauthentication", "iam_principal_role")) {
+        for (String table : List.of("iam_session", "iam_device", "iam_password_reset_challenge",
+                "iam_local_mailbox_confirmation", "iam_reauthentication", "iam_principal_role")) {
             jdbc.update("DELETE FROM " + table + " WHERE principal_id = ?", principal);
         }
         jdbc.update("UPDATE iam_account_deletion SET status = 'EXECUTED', decided_at = ? WHERE deletion_request_id = ?", now, id);

@@ -85,6 +85,12 @@ class IamAuthenticationController {
     private final IamServiceProperties properties;
     private final PasswordAccountService passwords;
     private final PasswordResetService passwordResets;
+    private com.englishflow.iam.adapter.mail.LocalMailboxConfirmation localMailbox;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void setLocalMailbox(com.englishflow.iam.adapter.mail.LocalMailboxConfirmation service) {
+        this.localMailbox=service;
+    }
     private final JwtTokenService tokens;
     private final JwtSigningKeyProvider keys;
     private final SessionService sessions;
@@ -303,6 +309,39 @@ class IamAuthenticationController {
             AccountRecord account = passwordResets.confirm(request.identifier(), request.resetToken(), request.newPassword());
             return executed(resetConfirmResponse(transport), account.principalId().toString());
         }, record -> resetConfirmResponse(transport));
+    }
+
+    @GetMapping("/iam/local-email-confirmation")
+    public ResponseEntity<ApiSuccessEnvelope<MailboxStatus>> readMailbox(Authentication authentication) {
+        var account=authenticatedAccount(verifiedJwt(authentication));
+        if (localMailbox==null) return ResponseEntity.notFound().build();
+        return mailboxResult(localMailbox.read(account));
+    }
+
+    @PostMapping("/iam/local-email-confirmation")
+    public ResponseEntity<ApiSuccessEnvelope<MailboxStatus>> changeMailbox(Authentication authentication,
+            @RequestHeader(value="Idempotency-Key",required=false) String idempotencyKey,
+            @RequestBody Map<String,Object> body) {
+        var account=authenticatedAccount(verifiedJwt(authentication));
+        if (localMailbox==null) return ResponseEntity.notFound().build();
+        String key=requireIdempotencyKey(idempotencyKey);
+        boolean send="SEND".equals(body.get("action"));
+        if (send ? !body.keySet().equals(java.util.Set.of("action")) :
+                !"CONFIRM".equals(body.get("action")) || !body.keySet().equals(java.util.Set.of("action","code"))
+                        || !(body.get("code") instanceof String code) || !code.matches("[0-9]{8}")) {
+            throw badRequest("iam.mailbox.invalid");
+        }
+        String scope="/api/v1/iam/local-email-confirmation";
+        String hash=fingerprint(scope,account.principalId().toString(),body.get("action"),body.get("code"));
+        return idempotent(scope,key,hash,new TypeReference<ApiSuccessEnvelope<MailboxStatus>>() {},()->{
+            String status=localMailbox.change(account,send,(String)body.get("code"));
+            return executed(mailboxResult(status),status);
+        },record->mailboxResult(localMailbox.read(account)));
+    }
+
+    public record MailboxStatus(String status) {}
+    private ResponseEntity<ApiSuccessEnvelope<MailboxStatus>> mailboxResult(String status) {
+        return success(HttpStatus.OK,new MailboxStatus(status),CacheControl.noStore());
     }
 
     @GetMapping("/iam/principal/me")

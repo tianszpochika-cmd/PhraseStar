@@ -148,6 +148,32 @@ class HttpProtectedContentSnapshotTransportTest {
     }
 
     @Test
+    void mixedDimensionsRequireTheExactLocalNamespaceAndAnExplicitSwitch() throws Exception {
+        String lab = "lab.practice.unit.one";
+        String mixed = goodSnapshot().replaceFirst("READING", "VOCABULARY").replaceFirst("READING", "GRAMMAR");
+        try (Harness harness = new Harness()) {
+            harness.snapshot(mixed.replace(CODE, lab));
+            var closed = injected(harness.base(), () -> TOKEN);
+            assertEquals(HttpProtectedContentSnapshotTransport.Kind.DENIED,
+                    assertThrows(HttpProtectedContentSnapshotTransport.Refusal.class,
+                            () -> closed.fetch(VERSION, lab)).kind());
+            assertTrue(harness.calls.isEmpty());
+            var enabled = new HttpProtectedContentSnapshotTransport(mapper, harness.base(),
+                    () -> TOKEN, Duration.ofSeconds(2), true);
+            assertEquals(List.of("VOCABULARY", "GRAMMAR"), enabled.fetch(VERSION, lab).items().stream()
+                    .map(HttpProtectedContentSnapshotTransport.Item::itemType).toList());
+            harness.snapshot(mixed.replace(CODE, lab).replace("GRAMMAR", "WRITING"));
+            assertEquals(HttpProtectedContentSnapshotTransport.Kind.INVALID,
+                    assertThrows(HttpProtectedContentSnapshotTransport.Refusal.class,
+                            () -> enabled.fetch(VERSION, lab)).kind());
+            harness.snapshot(mixed);
+            assertEquals(HttpProtectedContentSnapshotTransport.Kind.INVALID,
+                    assertThrows(HttpProtectedContentSnapshotTransport.Refusal.class,
+                            () -> enabled.fetch(VERSION, CODE)).kind());
+        }
+    }
+
+    @Test
     void deniedResponsesInvalidateTheWorkloadToken() throws Exception {
         try (Harness harness = new Harness()) {
             AtomicInteger status = new AtomicInteger(401);

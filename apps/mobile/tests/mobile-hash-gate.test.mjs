@@ -18,7 +18,7 @@ function load(relativePath, modules) {
   return module.exports
 }
 
-function harness(session, content) {
+function harness(session, content, launch = () => Promise.resolve()) {
   const opened = []
   const relaunched = []
   const listeners = {}
@@ -34,7 +34,7 @@ function harness(session, content) {
     '../platform/experience': { mobileT: (key) => key },
     '../platform/uni-runtime': {
       getUniRuntime: () => ({
-        reLaunch(options) { relaunched.push(options.url); return Promise.resolve() },
+        reLaunch(options) { relaunched.push(options.url); return launch(options.url) },
         navigateTo(options) { relaunched.push(options.url); return Promise.resolve() },
         addInterceptor() {},
         showToast(options) { notices.push(options.title) },
@@ -68,6 +68,48 @@ function session(extra) {
     ...extra,
   }
 }
+
+test('guest home and bootstrap share one login redirect and page access waits for its completion', async () => {
+  let complete
+  const waiting = new Promise(resolve => { complete = resolve })
+  const { navigation, relaunched } = harness(session({ isAuthenticated: false }), {}, () => waiting)
+  window.location.hash = '#/'
+  const home = '/pages/home/home'
+  const login = '/pages/login/login?returnTo=%2Fpages%2Fhome%2Fhome'
+  await navigation.bootstrapMobileAuth(home)
+  const results = []
+  const checked = navigation.ensureMobilePageAccess(home).then(allowed => results.push([allowed, navigation.currentMobilePagePath()]))
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(relaunched, [login])
+  assert.deepEqual(results, [], 'home must not report a failed redirect while the login page is loading')
+  assert.equal(await navigation.ensureMobilePageAccess('/pages/login/login'), true)
+  window.location.hash = '#' + login
+  complete()
+  await checked
+  assert.deepEqual(results, [[false, '/pages/login/login']])
+})
+
+test('rejected guest redirect uses the hash fallback before reporting access denied', async () => {
+  const { navigation } = harness(session({ isAuthenticated: false }), {}, () => Promise.reject(new Error('route unavailable')))
+  window.location.hash = '#/'
+  assert.equal(await navigation.ensureMobilePageAccess('/pages/home/home'), false)
+  assert.equal(navigation.currentMobilePagePath(), '/pages/login/login')
+})
+
+test('failed login navigation remains observable and allows the next explicit retry', async () => {
+  let failed = true
+  const { navigation, relaunched } = harness(session({ isAuthenticated: false }), {}, url => {
+    if (failed) throw new Error('runtime unavailable')
+    window.location.hash = '#' + url
+  })
+  window.location.hash = '#/'
+  await assert.rejects(navigation.ensureMobilePageAccess('/pages/home/home'), /runtime unavailable/)
+  assert.equal(navigation.currentMobilePagePath(), '/pages/home/home')
+  failed = false
+  assert.equal(await navigation.ensureMobilePageAccess('/pages/home/home'), false)
+  assert.equal(navigation.currentMobilePagePath(), '/pages/login/login')
+  assert.equal(relaunched.length, 2)
+})
 
 test('a hash change after consent withdrawal opens the forbidden page without a reload', async () => {
   const refreshed = []

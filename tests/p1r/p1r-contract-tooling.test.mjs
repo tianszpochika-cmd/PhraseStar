@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { previousLearningContract, LOCAL_LEARNING_OPENAPI_SHA256 } from '../../scripts/contracts/local-learning-projection.mjs';
+import { beforeCurriculum, CURRICULUM_SHA256 } from '../../scripts/contracts/local-curriculum-projection.mjs';
+import { beforeCatalogErrors, applyCatalogErrors, CATALOG_PAGE_SHA256 } from '../../scripts/contracts/catalog-page-projection.mjs';
+import { beforeGrowthTasks, applyGrowthTasks, GROWTH_TASKS_SHA256 } from '../../scripts/contracts/local-growth-projection.mjs';
+import { beforeLearnerRead, applyLearnerRead, LEARNER_READ_SHA256 } from '../../scripts/contracts/local-learner-read-projection.mjs';
+import { beforeSpeaking, applySpeaking, SPEAKING_SHA256 } from '../../scripts/contracts/local-speaking-projection.mjs';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -3323,7 +3329,29 @@ test('Gateway compatibility retains the historical M2-001 boundary and projects 
   const projection = m2001ExpectedOpenApiProjection();
   assert.deepEqual(projection, openApi);
   assert.equal(stableGovernanceSha256(m2001SourceOpenApi), M2001_OPENAPI_SOURCE_SEMANTIC_SHA256);
-  assert.equal(stableGovernanceSha256(projection), M2001_DEV_REPAIRED_OPENAPI_SHA256);
+  const reads = beforeSpeaking(projection);
+  assert.equal(stableGovernanceSha256(reads), LEARNER_READ_SHA256);
+  const growth = beforeLearnerRead(reads);
+  assert.equal(stableGovernanceSha256(growth), GROWTH_TASKS_SHA256);
+  const catalog = beforeGrowthTasks(growth);
+  assert.equal(stableGovernanceSha256(catalog), CATALOG_PAGE_SHA256);
+  const integrated = beforeCatalogErrors(catalog);
+  assert.equal(stableGovernanceSha256(integrated), CURRICULUM_SHA256);
+  const originalLearning = beforeCurriculum(integrated);
+  assert.equal(stableGovernanceSha256(previousLearningContract(originalLearning)), M2001_DEV_REPAIRED_OPENAPI_SHA256);
+  assert.equal(stableGovernanceSha256(originalLearning), LOCAL_LEARNING_OPENAPI_SHA256);
+  assert.equal(applyCatalogErrors(integrated), true);
+  assert.deepEqual(integrated, catalog);
+  assert.equal(stableGovernanceSha256(integrated), CATALOG_PAGE_SHA256);
+  assert.equal(applyGrowthTasks(integrated), true);
+  assert.deepEqual(integrated, growth);
+  assert.equal(stableGovernanceSha256(integrated), GROWTH_TASKS_SHA256);
+  assert.equal(applyLearnerRead(integrated), true);
+  assert.deepEqual(integrated, reads);
+  assert.equal(stableGovernanceSha256(integrated), LEARNER_READ_SHA256);
+  assert.equal(applySpeaking(integrated), true);
+  assert.deepEqual(integrated, projection);
+  assert.equal(stableGovernanceSha256(projection), SPEAKING_SHA256);
   const descriptors = compareM2001OpenApiDescriptors(m2001SourceOpenApi, openApi);
   assert.deepEqual(
     descriptors.map((change) => [change.location, change.reason]),
@@ -3335,6 +3363,57 @@ test('Gateway compatibility retains the historical M2-001 boundary and projects 
 
 test('M2-001 Gateway execution-target promotion rejects root, owner, target and unavailable-operation drift', () => {
   const mutations = [
+    ['required game missions', document => document.components.schemas.LocalGrowthView.required.push('missions')],
+    ['public practice ids', document => {
+      const s = document.components.schemas;
+      s.B9PublicContentProjection.properties.primaryQuestions = s.LocalOutlineShelf.properties.workbook.properties.primaryQuestions;
+    }],
+    ['repair ids in primary set', document => {
+      document.components.schemas.LocalOutlineShelf.properties.workbook.properties.primaryQuestions.maxItems = 15;
+    }],
+    ['ticket reply body', document => {
+      document.components.schemas.M1016SupportTicket.properties.replyBody = {type:'string'};
+    }],
+    ['mandatory ticket counts', document => document.components.schemas.M1016SupportTicket.required.push('unreadReplies')],
+    ['raw audio entry', document => {
+      document.components.schemas.LocalSkillState.properties.speaking.items.properties.recording = {type:'string'};
+    }],
+    ['client speaking score', document => {
+      document.components.schemas.LocalSkillCommand.properties.action.enum.push('SCORE');
+    }],
+    ['invented game reward', document => {
+      document.components.schemas.LocalGrowthMissions.properties.xp = {type:'integer'};
+    }],
+    ['weekly target drift', document => {
+      document.components.schemas.LocalGrowthMissions.properties.weeklyTarget.enum = [2];
+    }],
+    ['missing milestone ownership', document => {
+      delete document.components.schemas.LocalGrowthMilestone.properties.earned;
+    }],
+    ['missing catalog conflict', document => {
+      delete document.paths['/api/v1/public/content/catalog'].get.responses['409'];
+    }],
+    ['learner catalog bad request changed', document => {
+      document.paths['/api/v1/content/learner/catalog'].get.responses['400'].$ref = '#/components/responses/ApiForbidden';
+    }],
+    ['placement edition auth removed', document => {
+      delete document.paths['/api/v1/admin/content-commands/placement/editions'].post.security;
+    }],
+    ['curriculum seed leaks answer', document => {
+      document.components.schemas.CurriculumPlanSeed.properties.correctOption = { type: 'string' };
+    }],
+    ['repair status widened', document => {
+      document.components.schemas.B2Mistake.properties.variantStatus.enum.push('ALLOW_ANY');
+    }],
+    ['placement alias allowed on writes', document => {
+      document.components.schemas.B10SessionId.pattern = '.*';
+    }],
+    ['reading evidence allowed outside the article', document => {
+      document.components.schemas.B9GradableQuestionInput.properties.evidenceBlockId.pattern = '.*';
+    }],
+    ['repair option silently lost', document => {
+      document.paths['/api/v1/mastery/mistakes'].get.parameters.pop();
+    }],
     ['repaired report share loses its required key', (document) => {
       document.paths['/api/v1/learning/reports/{reportType}/shares'].post['x-idempotency'].required = false;
     }],

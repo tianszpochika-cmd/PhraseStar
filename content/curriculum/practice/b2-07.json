@@ -1,0 +1,422 @@
+[
+  {
+    "number": 19,
+    "title": "When the Old Station Spoke",
+    "goal": "区分声音带来的印象和展柜里物件的真实来源，理解比喻性的讲解。",
+    "blocks": [
+      [
+        "For its exhibition on the history of rail travel, the town museum borrowed a wooden ticket window from a collector. Scratches in the shelf showed where passengers had pushed coins across it. The collector insisted that the museum leave those marks visible, although he allowed it to replace the glass.",
+        "为举办铁路旅行史展，小镇博物馆向一名收藏者借来一个木制售票窗口。搁板上的划痕显示了乘客从哪里推过去硬币。收藏者坚持要求博物馆保留这些痕迹，但同意更换玻璃。"
+      ],
+      [
+        "Every few minutes, a voice behind the window asks a passenger to spell the name of a village. It sounds as though a clerk is struggling to find the village on a map. A visitor asked whether the museum had discovered a rare recording of a conversation at the station.",
+        "每隔几分钟，窗口后就有个声音让一名乘客拼出一个村名。听上去像是一名售票员费力地在地图上寻找那个村庄。一名参观者问博物馆是不是发现了一段罕见的车站谈话录音。"
+      ],
+      [
+        "In fact, a local actor read the lines in a studio last winter. The words came from a letter in which a traveler described missing a train while a clerk searched for her destination. The museum now displays a copy of that letter beside the window.",
+        "实际上，台词是当地一名演员去年冬天在录音棚里念的。文字来自一封信，写信的旅客讲述了售票员查找她要去的地方时，她是怎样错过火车的。如今，博物馆把这封信的复制件陈列在窗口旁。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the collector want the museum to preserve?",
+        "Marks made by coins",
+        "The broken glass",
+        "A timetable on the wall",
+        "收藏者允许更换玻璃，但要求保留硬币留下的划痕。"
+      ],
+      [
+        "What does the voice ask a traveler to do?",
+        "Spell a place name",
+        "Describe the route to a village",
+        "Pay for a new ticket",
+        "声音要求乘客拼出村名。"
+      ],
+      [
+        "Who provided the voice heard in the exhibition?",
+        "An actor from the area",
+        "The original letter writer",
+        "The collector who owned the window",
+        "最后一段说是当地演员在录音棚里念的。"
+      ],
+      [
+        "What makes the scratches useful to a museum visitor?",
+        "They offer physical evidence of how people used the window.",
+        "They identify the village the traveler wanted to visit.",
+        "They show the exact year the glass was replaced.",
+        "硬币留下的划痕记录了过去乘客交钱的动作。"
+      ],
+      [
+        "What does the visitor's question suggest about the sound in the exhibition?",
+        "It creates a convincing impression of a real conversation.",
+        "It is too quiet for people to make out the words.",
+        "It repeatedly uses a village name that visitors recognize.",
+        "有人以为是从前在车站录下的对话，说明演绎颇为逼真。"
+      ],
+      [
+        "What does the letter help visitors distinguish?",
+        "An account from the past and a recent performance based on it",
+        "The original collector and the person who made the glass",
+        "The planned departure and actual arrival times of the train",
+        "信是故事来源，录音则是近年据此制作的演绎。"
+      ]
+    ],
+    "grammar": [
+      "as if 和 as though 中的印象与假设",
+      "as if 和 as though 引出的从句可以描述看来可能属实的情况，也可用过去式拉开与现实的距离。若假设在此前已发生，常用过去完成时。",
+      "He talks as if he owned the building. 即使 owned 用了过去式，谈的仍可能是当下并不属实的所有权。",
+      [
+        "感官动词后用 as if 或 as though 引出完整的主谓结构，说明给人的印象。",
+        [
+          "The sky is almost black. It looks as ___ a storm is coming.",
+          "though",
+          "despite",
+          "during"
+        ],
+        [
+          "Through the thin wall it sounded ___ someone was moving furniture.",
+          "as if",
+          "because of",
+          "in spite of"
+        ],
+        [
+          "Which description offers an impression without confirming its cause?",
+          "It smells as though someone has burned the toast.",
+          "I watched Max burn the toast.",
+          "Max told me he had burned the toast."
+        ]
+      ],
+      [
+        "将当前情形比作明知不属实的情况，可以用一般过去式。正式英语中 be 常用 were。",
+        [
+          "The children know the boxes are empty, but they handle them as if they ___ full of treasure. Choose the formal hypothetical form.",
+          "were",
+          "will be",
+          "are being"
+        ],
+        [
+          "Jon has no authority over us. Which comment questions his manner?",
+          "He orders us around as if he were the boss.",
+          "He became our boss in June.",
+          "He rarely speaks to his boss."
+        ],
+        [
+          "“She spends as though money grew on trees.” What is being criticized?",
+          "Her careless attitude to spending",
+          "Her choice of plants",
+          "Her refusal to lend money to gardeners"
+        ]
+      ],
+      [
+        "若某个动作看似发生在参照点之前，用 had 加过去分词明确先后，印象本身不能证明事件发生。",
+        [
+          "The stage was perfectly tidy after the show. It looked as if no one had ever ___ it.",
+          "used",
+          "use",
+          "using"
+        ],
+        [
+          "“He flinched as though he had heard a shot.” What would have come first in that comparison?",
+          "Hearing a shot",
+          "Flinching",
+          "Telling the story"
+        ],
+        [
+          "Rosa greeted the stranger as if they had met before. What can we safely infer?",
+          "Her greeting seemed familiar.",
+          "They had definitely met as children.",
+          "She asked for a formal introduction."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "An exhibition label reads, “Original frame. Mirror replaced in 2018.” Which description is justified?",
+      "The frame survives, but the reflective glass was replaced in 2018.",
+      "The entire object was made in 2018.",
+      "The frame was replaced to match the old mirror.",
+      "标签分别标明原装镜框和后来更换的镜面。",
+      "The label dates the replacement mirror and identifies the frame as original."
+    ]
+  },
+  {
+    "number": 20,
+    "title": "A Question of Representation",
+    "goal": "弄清邀请、实际参与和接受访谈三个群体之间的关系，判断一篇报道能概括哪些人的意见。",
+    "blocks": [
+      [
+        "To find out how residents felt about plans for a new bridge, a reporter invited twenty shopkeepers to an evening discussion. Fourteen of them ran businesses near the proposed crossing. The other six had shops on a street that drivers might use to avoid a new toll.",
+        "为了解居民怎样看待新桥规划，一名记者邀请了二十位店主参加晚间讨论。其中十四人的店铺在拟建的桥址附近，其余六人的店铺所在的街道可能会被司机当成避开新通行费的绕行路线。"
+      ],
+      [
+        "Eight people turned up, all of whom had shops near the crossing. Most welcomed the prospect of extra trade. The reporter later called the six shopkeepers on the other street, three of whom agreed to speak to her. All three mentioned noise from passing vehicles.",
+        "八个人到场，店铺都在桥址附近。多数人欢迎生意可能增多的前景。记者后来给另一条街的六位店主打电话，其中三人同意接受采访。三个人都提到了过往车辆的噪声。"
+      ],
+      [
+        "An early headline claimed that the neighborhood backed the bridge. The editor replaced it with a question about where the traffic would go. She also added a map showing the two shopping areas and a note explaining how the interviews had been arranged.",
+        "初拟标题称该社区支持建桥。编辑把它改成了一个有关车流去向的问题。她还加了一张标出两片商业区的地图，并注明访谈是怎样安排的。"
+      ]
+    ],
+    "reading": [
+      [
+        "How many of those invited kept shops on the possible alternative route?",
+        "Six",
+        "Eight",
+        "Fourteen",
+        "第一段说另外六人的店铺在可能的绕行路线上。"
+      ],
+      [
+        "What concern did all three people interviewed by phone mention?",
+        "Traffic noise",
+        "A shortage of customers at night",
+        "The cost of building the bridge",
+        "第二段末句点出共同担心的是车辆噪声。"
+      ],
+      [
+        "What visual element did the editor add?",
+        "A map locating the shopping areas",
+        "A drawing of the finished bridge",
+        "A chart comparing tolls in nearby towns",
+        "编辑加上了一张标有两片商业区的地图。"
+      ],
+      [
+        "Why include shopkeepers whose businesses were some distance from the bridge?",
+        "Drivers trying to save money might affect their street.",
+        "They would be responsible for collecting the toll.",
+        "Their shops would have to move to the crossing.",
+        "司机为省通行费可能绕行，影响这些商铺所在街道。"
+      ],
+      [
+        "Which group was absent from the evening discussion?",
+        "Shopkeepers on the alternative route",
+        "Everyone expecting more trade",
+        "All owners of shops near the crossing",
+        "到场八人的店都靠近桥址，绕行路段的店主没有到场。"
+      ],
+      [
+        "What was the main weakness of the original headline?",
+        "It presented limited interviews as evidence of community-wide support.",
+        "It announced an exact toll that had not been agreed on.",
+        "It failed to give the names of the construction workers.",
+        "只采访了部分店主，不能推出全社区都支持。"
+      ]
+    ],
+    "grammar": [
+      "数量词加 of whom 或 of which 引导补充说明",
+      "非限制性定语从句里用 some、both、three 等加 of whom 指人，用 of which 指物，说明前文群体中的全部或一部分。",
+      "We invited six guests, two of whom came early. 逗号后不能直接改成 two of them came early 来连接两个独立分句。",
+      [
+        "介词 of 后正式用 whom 指人，用 which 指物。逗号后补充前面提到的集合中的一部分。",
+        [
+          "The gallery hired four guides, two of ___ speak Korean.",
+          "whom",
+          "which",
+          "whose"
+        ],
+        [
+          "We tested six microphones, none of ___ picked up the hum.",
+          "which",
+          "whom",
+          "who"
+        ],
+        [
+          "Which option correctly links the people to the extra detail?",
+          "I met three engineers, all of whom work locally.",
+          "I met three engineers, all of which work locally.",
+          "I met three engineers, all whom work locally."
+        ]
+      ],
+      [
+        "从句中主语的数要结合数量词判断。one of 用单数，both of 和明确的复数用复数。",
+        [
+          "She received five replies, one of which ___ worth quoting.",
+          "was",
+          "were",
+          "have been"
+        ],
+        [
+          "The coach selected two swimmers, both of whom ___ competed abroad.",
+          "have",
+          "has",
+          "is"
+        ],
+        [
+          "We saw several doors, three of which ___ locked when we arrived.",
+          "were",
+          "was",
+          "has been"
+        ]
+      ],
+      [
+        "先确定前面完整的集合，再看数量词覆盖哪些成员。some 只说明其中一部分，不能推出其余成员的细节。",
+        [
+          "“Ten people applied, four of whom were interviewed.” How many applicants got an interview?",
+          "Four",
+          "Six",
+          "Ten"
+        ],
+        [
+          "“I own two cameras, neither of which works.” How many working cameras does the speaker report owning?",
+          "Zero",
+          "One",
+          "Two"
+        ],
+        [
+          "“The hikers carried six bags, most of which were waterproof.” What follows from most here?",
+          "More than half were waterproof.",
+          "Exactly three were waterproof.",
+          "Only one was waterproof."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "A reporter spoke with five passengers, one of ___ had photographed the delay notice.",
+      "whom",
+      "which",
+      "whose",
+      "先行词是乘客，介词 of 后用指人的宾格关系代词 whom。",
+      "The relative pronoun refers to people and follows the preposition of."
+    ]
+  },
+  {
+    "number": 21,
+    "title": "A Tent for the Storytellers",
+    "goal": "比较公告中已经确定的变化和应对未来情况的预案。",
+    "blocks": [
+      [
+        "A storytelling festival normally takes place in the courtyard of an old school. This year the organizers ordered a large tent after two speakers complained that the afternoon sun made it difficult to read their notes. The tent arrived on Monday, even though the opening session was still a week away.",
+        "故事节通常在一所老学校的院子里举行。今年有两位讲述者抱怨下午的阳光让人难以看清笔记，组织方便订了一顶大帐篷。帐篷星期一就到了，尽管距离开幕还有一周。"
+      ],
+      [
+        "During a rehearsal, the organizers discovered that the tent changed the way voices carried. People near the back could hear a conversation outside more clearly than the story being told inside. The speakers agreed to use small microphones, even though several had performed without them for years.",
+        "排练时，组织方发现帐篷改变了声音传播的方式。后排的人听外面的谈话比听帐篷里的故事还清楚。讲述者同意使用小型麦克风，尽管其中几人多年来表演时都没用过。"
+      ],
+      [
+        "The final program promises that the children’s session will go ahead even if it rains. If the wind becomes too strong for the tent, however, the audience will be directed to the school hall. Families are advised to check the notice by the gate for the exact location.",
+        "最终的节目单承诺，即使下雨，儿童场也会照常举行。但若风太大而不宜使用帐篷，观众会被引导至学校礼堂。主办方建议各家庭查看大门旁的通知，确认具体地点。"
+      ]
+    ],
+    "reading": [
+      [
+        "What problem led the organizers to order a tent?",
+        "Bright light on the speakers' notes",
+        "A shortage of chairs",
+        "Wind blowing pages away",
+        "两位讲述者反映阳光让他们难以看清笔记。"
+      ],
+      [
+        "What could listeners in the back hear particularly well?",
+        "A conversation outside the tent",
+        "The opening words of the story",
+        "Instructions from the school hall",
+        "第二段说外面的谈话比里面的故事更清楚。"
+      ],
+      [
+        "Where will the audience go if the wind makes the tent unsuitable?",
+        "The school hall",
+        "A different courtyard",
+        "The library entrance",
+        "第三段说风力过大时将转去学校礼堂。"
+      ],
+      [
+        "What advantage did the timing of the delivery offer?",
+        "There was time to test the tent before the festival began.",
+        "The visitors could attend a second festival on Monday.",
+        "The speakers could avoid preparing written notes.",
+        "帐篷提前一周到场，留出了试用时间。"
+      ],
+      [
+        "What does the agreement to use microphones suggest about the speakers?",
+        "They were prepared to adapt familiar routines to the setting.",
+        "They considered outside conversations part of the performance.",
+        "They had all depended on microphones in previous years.",
+        "几位原本不用麦克风的讲述者也愿为现场条件调整。"
+      ],
+      [
+        "Which statement would be reliable advice for a family reading the program?",
+        "Expect the session to proceed in rain, but check the venue.",
+        "Assume the event will be canceled if the ground gets wet.",
+        "Wait inside the school hall regardless of the weather.",
+        "下雨不影响活动进行，但风力可能使地点改变。"
+      ]
+    ],
+    "grammar": [
+      "even though 和 even if 的事实与假设",
+      "even though 引出说话人认作事实的让步条件，even if 引出即便发生也不改变结果的假设。后者本身不说明事情已经发生。",
+      "Even if it snows, we will go. 没有断言已经下雪，不能仅凭这句话写成 It is snowing.",
+      [
+        "谈到已确认的情况和与预期不符的结果，用 even though 表明前者是事实。",
+        [
+          "The oven was definitely cold, yet the bread smelled fresh. Which version states both facts?",
+          "Even though the oven was cold, the bread smelled fresh.",
+          "Even if the oven cools, the bread may smell fresh.",
+          "The bread will smell fresh if the oven is cold."
+        ],
+        [
+          "“Even though the door was open, nobody went in.” What is known about the door?",
+          "It was open.",
+          "It may open tomorrow.",
+          "It was locked from inside."
+        ],
+        [
+          "Which report presents the price increase as an established fact?",
+          "Even though fares rose in March, passenger numbers held steady.",
+          "Even if fares rise in March, passenger numbers may hold steady.",
+          "Fares might rise if passenger numbers fall."
+        ]
+      ],
+      [
+        "若情况尚未确定，但无论发生与否结果都一样，用 even if 引出假设。",
+        [
+          "We don't yet know whether the judges will agree. Which sentence promises to publish either way?",
+          "Even if the judges disagree, we will publish the results.",
+          "We will publish only if the judges agree.",
+          "Even though the judges agreed, we withheld the results."
+        ],
+        [
+          "“Even if I lose the race, I'll stay for the ceremony.” What remains undecided in this sentence?",
+          "The outcome of the race",
+          "The speaker's plan to attend the ceremony",
+          "Whether a race is mentioned"
+        ],
+        [
+          "The team has yet to receive an invitation. Which statement rules out attendance under either outcome?",
+          "Even if we get an invitation, we won't go.",
+          "We won't go unless we get an invitation.",
+          "Once we're invited, we'll go."
+        ]
+      ],
+      [
+        "判断让步关系时分别核对从句是否属实、主句是否仍成立。不要把即便发生也成立理解成只有发生才成立。",
+        [
+          "Compare “Even though the road was icy, we drove on” and “Even if the road is icy, we'll drive on.” Which reports an actual icy road?",
+          "Only the first",
+          "Only the second",
+          "Neither sentence"
+        ],
+        [
+          "“Even if admission is free, I'm staying home.” Does the speaker need to find out the ticket price before deciding?",
+          "No, the decision applies even at zero cost.",
+          "Yes, a free ticket guarantees attendance.",
+          "Yes, the speaker has agreed to buy a ticket."
+        ],
+        [
+          "Which rewrite preserves the idea that a confirmed setback did not prevent success? “We lost our notes but still won.”",
+          "Even though we lost our notes, we won.",
+          "Even if we lose our notes, we might win.",
+          "We would win only if we found our notes."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A concert notice says, “Even if the guest soloist is delayed, the concert will begin at eight.” What has the notice confirmed?",
+      "The planned starting time will stand despite a possible delay.",
+      "The soloist has already missed the train.",
+      "The concert will start as soon as the soloist arrives.",
+      "即使独奏者迟到，开演时间也不变。公告没有确认独奏者已迟到。",
+      "The notice allows for a delay without confirming one or changing the start time."
+    ]
+  }
+]

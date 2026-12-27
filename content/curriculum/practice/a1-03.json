@@ -1,0 +1,359 @@
+[
+  {
+    "number": 7,
+    "title": "The Long Way Home",
+    "goal": "用方位和交通信息比较两条回家路线。",
+    "blocks": [
+      [
+        "I work near a small river. My home is on the other side. I can see my front door from work.",
+        "我在一条小河附近工作。我家在对岸。从工作地点我能看见自家的前门。"
+      ],
+      [
+        "The bridge near my home is closed this week. The next bridge is a long way away.",
+        "这周我家附近的桥封了。再下一座桥离得很远。"
+      ],
+      [
+        "My friend Kim has a boat. Now we go home by boat. It takes five minutes!",
+        "我的朋友金有条船。现在我们坐船回家，只需要五分钟！"
+      ]
+    ],
+    "reading": [
+      [
+        "What can the writer see from work?",
+        "The front door at home",
+        "Kim's school",
+        "The next town",
+        "首段明确说从工作地点可以看见家门。"
+      ],
+      [
+        "What is the problem this week?",
+        "The bridge near home is closed.",
+        "The bus costs too much.",
+        "The river is dry.",
+        "家附近的桥暂时无法通行。"
+      ],
+      [
+        "How do the friends cross the river now?",
+        "In a boat",
+        "On a bridge",
+        "By swimming",
+        "金有条船，两人现在坐船过河。"
+      ]
+    ],
+    "grammar": [
+      "表示去向的 home、here 和 there",
+      "home、here、there 表示去向时，一般紧跟 go 或 come。作普通名词的地点可用 to 引出。",
+      "回家说 go home，去朋友家则可说 go to a friend's home。",
+      [
+        "home 表示回家的方向时不加 to。若前面有 my 等限定词，home 是名词。",
+        [
+          "The café is closing. It's time to go ___.（回家）",
+          "home",
+          "to home",
+          "at home"
+        ],
+        [
+          "Which invitation is correct?",
+          "Come to my home on Friday.",
+          "Come my home on Friday.",
+          "Come to home on Friday."
+        ],
+        [
+          "“Where is Paul going?” “He's going ___ for lunch.”（回自己家）",
+          "home",
+          "his home",
+          "to his"
+        ]
+      ],
+      [
+        "here 和 there 可以直接跟在表示移动的动词后面。",
+        [
+          "Can you come ___ for a minute?（到这里来）",
+          "here",
+          "to here",
+          "at here"
+        ],
+        [
+          "How do you say “我每周都去那里”?",
+          "I go there every week.",
+          "I go to there every week.",
+          "I come here every week."
+        ],
+        [
+          "Choose the natural reply to “How do I get to the lake?”",
+          "You can walk there.",
+          "You can walk to there.",
+          "You can walk at there."
+        ]
+      ],
+      [
+        "注意表示位置和表示去向的差异。go 后接普通地点名词时用 to。",
+        [
+          "I go ___ the library after work.",
+          "to",
+          "at",
+          "for"
+        ],
+        [
+          "“Is Max at the office?” “No, he's ___ home.”（他正在家。）",
+          "at",
+          "to",
+          "from"
+        ],
+        [
+          "It's sunny. Let's walk ___ the park and meet them at the gate.（走到公园去）",
+          "to",
+          "at",
+          "of"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "“This train is very slow.” Which word has the opposite meaning here?",
+      "fast",
+      "late",
+      "full",
+      "slow 在这里说速度慢，反义词是 fast。",
+      "Fast and slow describe opposite speeds."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "The Last Photo",
+    "goal": "根据一张照片对比过去和现在的地点。",
+    "blocks": [
+      [
+        "The last photo on my phone is from my first day at work. It was a cold day in May.",
+        "手机里的最后一张照片拍于我上班的第一天。那是五月里一个寒冷的日子。"
+      ],
+      [
+        "Two friends and I were in front of a little shop. There was a big clock over the door.",
+        "我和两个朋友站在一间小店前。门上方有一只大钟。"
+      ],
+      [
+        "The shop is a bank now. My friends live in other towns. The old clock is still there.",
+        "小店现在成了银行。朋友们住在别的城镇。那只旧钟还在那里。"
+      ]
+    ],
+    "reading": [
+      [
+        "When did the writer take the photo?",
+        "On the first day of a job",
+        "On the last day of a job",
+        "On a friend's birthday",
+        "第一段说照片来自上班第一天。"
+      ],
+      [
+        "How many people were in front of the shop?",
+        "Three",
+        "Two",
+        "One",
+        "两个朋友和叙述者本人合计三人。"
+      ],
+      [
+        "What can you still see in the same place?",
+        "The clock",
+        "The little shop",
+        "Both friends",
+        "商店和朋友的情况都变了，旧钟没有移走。"
+      ]
+    ],
+    "grammar": [
+      "过去状态中的 was 与 were",
+      "叙述过去的状态时，I、he、she、it 等单数主语通常用 was，you、we、they 和复数名词用 were。",
+      "问过去的位置时可把 was 或 were 提到主语前，不加 did。",
+      [
+        "找清主语，选用 be 的过去式。",
+        [
+          "I ___ at the station at eight yesterday.",
+          "was",
+          "were",
+          "am"
+        ],
+        [
+          "The buses ___ very full last night.",
+          "were",
+          "was",
+          "are"
+        ],
+        [
+          "Our room ___ too small for six people, so we moved.",
+          "was",
+          "were",
+          "is"
+        ]
+      ],
+      [
+        "you 即便指一个人，过去式仍配 were。提问时把 be 移到主语前面。",
+        [
+          "___ you at the concert last Friday, Mai?",
+          "Were",
+          "Was",
+          "Did"
+        ],
+        [
+          "Where ___ the keys when you found them?",
+          "were",
+          "was",
+          "did"
+        ],
+        [
+          "Which question asks about yesterday's weather?",
+          "Was it sunny yesterday?",
+          "Did it sunny yesterday?",
+          "Were it sunny yesterday?"
+        ]
+      ],
+      [
+        "否定用 wasn't 或 weren't。简短回答中的动词仍要与主语相配。",
+        [
+          "“Was the museum open?” “No, it ___.”",
+          "wasn't",
+          "weren't",
+          "didn't"
+        ],
+        [
+          "We ___ ready at six, so the taxi had to wait.",
+          "weren't",
+          "wasn't",
+          "didn't"
+        ],
+        [
+          "“Were you and Ted in town on Monday?” “Yes, ___.”",
+          "we were",
+          "we was",
+          "we did"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Where ___ your sister work now?",
+      "does",
+      "do",
+      "is",
+      "询问现在的工作地点用 does 加第三人称单数主语和动词原形。",
+      "Your sister is singular. Use does with the base verb work."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "An Unusual Lunch Order",
+    "goal": "读懂点单备注，区分要加和不加的食材。",
+    "blocks": [
+      [
+        "There is a new sandwich shop in our street. I order lunch there for three people today.",
+        "我们街上新开了一家三明治店。今天我在那里给三个人点午饭。"
+      ],
+      [
+        "Lou wants cheese with tomato. I like cheese, too, but I want my sandwich without tomato.",
+        "卢要奶酪配番茄。我也喜欢奶酪，但我的三明治不要番茄。"
+      ],
+      [
+        "The third sandwich is for my little brother. He wants only tomato. I write a name on each bag.",
+        "第三份三明治给我弟弟。他只要番茄。我在每个袋子上都写了名字。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why does the writer buy three sandwiches?",
+        "Lunch is for three people.",
+        "The shop sells three kinds.",
+        "Lunch is for three days.",
+        "第一段说点的是三个人的午饭。"
+      ],
+      [
+        "Who asks for cheese but no tomato?",
+        "The writer",
+        "Lou",
+        "The little brother",
+        "叙述者喜欢奶酪，但明确说不要番茄。"
+      ],
+      [
+        "What goes on the brother's sandwich?",
+        "Tomato only",
+        "Cheese only",
+        "Cheese and tomato",
+        "末段中的 only tomato 排除了奶酪。"
+      ]
+    ],
+    "grammar": [
+      "用 with 和 without 说明有无附带物",
+      "with 表示带有、配有或伴随，without 表示没有。后面可以接名词或人称代词的宾格。",
+      "想点不加糖的茶时，tea with no sugar 和 tea without sugar 都可以，不要把 without sugar 误解成加糖。",
+      [
+        "注意肯定和否定含义，with 表示带有，without 表示不带。",
+        [
+          "“A coffee ___ milk, please. I like it black.”",
+          "without",
+          "with",
+          "about"
+        ],
+        [
+          "Mina wants a place for her keys on the outside of her bag. Which bag can she use?",
+          "The one with an outside pocket",
+          "The one without any pockets",
+          "The one with only an inside pocket"
+        ],
+        [
+          "The room has no windows. It's a room ___ windows.",
+          "without",
+          "with",
+          "by"
+        ]
+      ],
+      [
+        "用 with 或 without 说明谁在一起。代词用宾格。",
+        [
+          "Can my sister come with ___?（跟我们一起）",
+          "us",
+          "we",
+          "our"
+        ],
+        [
+          "Please wait for Mo. Don't start without ___.（他）",
+          "him",
+          "he",
+          "his"
+        ],
+        [
+          "“Are you alone?” “No, Pat is with ___.”",
+          "me",
+          "I",
+          "my"
+        ]
+      ],
+      [
+        "with 后的名词可以描述人的特征或物品的配件。",
+        [
+          "Pick the girl ___ the long red scarf.（戴着红围巾的女孩）",
+          "with",
+          "from",
+          "about"
+        ],
+        [
+          "Which sentence means the bicycle has no lights?",
+          "It's a bicycle without lights.",
+          "It's a bicycle with lights.",
+          "It's a light bicycle."
+        ],
+        [
+          "We want a hotel ___ a pool. We swim every morning.（有泳池）",
+          "with",
+          "without",
+          "of"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A sign at the counter says, “Free fruit with every hot lunch.” Lee buys a hot lunch. What can he get at no extra cost?",
+      "Fruit",
+      "A cold drink",
+      "A second meal",
+      "每份热午餐都赠送水果。",
+      "The sign offers fruit free to anyone buying a hot lunch."
+    ]
+  }
+]

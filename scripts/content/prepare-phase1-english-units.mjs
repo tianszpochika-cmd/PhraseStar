@@ -117,17 +117,17 @@ export function draftPlan(pack) {
 }
 
 export async function checkPublicCatalog(fetcher = fetch) {
-  const response = await fetcher('http://127.0.0.1:18070/api/v1/public/content/catalog', {
-    headers: { Accept: 'application/json' }, redirect: 'manual',
-  });
-  assert(response.status === 200, `public catalog returned HTTP ${response.status}`);
-  const payload = await response.json();
-  assert(Array.isArray(payload?.data?.items), 'public catalog items missing');
+  const {catalogReadback}=await import('./catalog-readback.mjs');
+  const {items}=await catalogReadback('http://127.0.0.1:18070/api/v1/public/content/catalog',async path=>{
+    const response = await fetcher(path, {headers:{ Accept:'application/json' },redirect:'manual'});
+    assert(response.status === 200, `public catalog returned HTTP ${response.status}`);
+    return response.json();
+  },{legacy:true});
   const pack = await loadPack();
   const codes = new Set(pack.units.map((unit) => unit.contentCode));
-  const accidentallyPublished = payload.data.items.filter((item) => codes.has(item.contentCode));
+  const accidentallyPublished = items.filter((item) => codes.has(item.contentCode));
   assert(accidentallyPublished.length === 0, `unreviewed curated units are public: ${accidentallyPublished.map((item) => item.contentCode).join(', ')}`);
-  return { publicItemCount: payload.data.items.length, curatedPublishedCount: 0 };
+  return { publicItemCount: items.length, curatedPublishedCount: 0 };
 }
 
 async function main(args) {

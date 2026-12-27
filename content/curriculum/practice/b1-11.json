@@ -1,0 +1,359 @@
+[
+  {
+    "number": 31,
+    "title": "A Table by the Entrance",
+    "goal": "从招聘会现场的安排中判断不同标志和人物的作用。",
+    "blocks": [
+      [
+        "At last year's job fair, visitors had to read a long list of company names to find the right room. Many people missed the first talk because they were still looking for the stairs that led to the main hall.",
+        "去年的招聘会上，参观者得看一长串公司名才能找到合适的房间。许多人还在找通往主厅的楼梯，第一场讲座就已经开始，他们因此错过了讲座。"
+      ],
+      [
+        "This year the organizers put a welcome table by the entrance. One volunteer asked each visitor what kind of work they were looking for. Another handed out a map with a colored line leading to the correct room.",
+        "今年主办方在入口旁放了一张接待桌。一名志愿者问每位来访者想找哪类工作，另一名志愿者发放标有彩色路线的地图，把人引到相应房间。"
+      ],
+      [
+        "Our team was worried about visitors who find it hard to tell colors apart. We added a different shape to each line and put matching shapes on the doors. The first speaker started on time with a full room.",
+        "我们担心有人难以分辨颜色，就在每条线上加了不同的图形，并在门上贴上相应的图形。首位演讲者准时开讲，座无虚席。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did some people miss the first talk last year?",
+        "They couldn't find the way to the hall in time.",
+        "The companies arrived late.",
+        "The first speaker changed rooms.",
+        "去年有人一直在找楼梯，没能及时到达。"
+      ],
+      [
+        "What did the first volunteer want to know?",
+        "The type of job each visitor wanted",
+        "The name of each visitor's employer",
+        "The floor where each person lived",
+        "第二段说志愿者先问每个人想找什么工作。"
+      ],
+      [
+        "How could someone follow the map without relying on color?",
+        "By matching shapes on the lines and doors",
+        "By reading a company list on the stairs",
+        "By following one straight line everywhere",
+        "路线和房门上都有相互对应的图形。"
+      ]
+    ],
+    "grammar": [
+      "find it 加形容词和不定式",
+      "find it easy 或 difficult to do 描述某人对一件事的感受。it 先占宾语位置，后面的不定式说明具体活动。",
+      "I find hard to hear you 应补 it。说明很难听清你时可以说 I find it hard to hear you。",
+      [
+        "find 和形容词之间通常需要 it。",
+        [
+          "I find ___ difficult to remember long passwords.",
+          "it",
+          "them",
+          "that they"
+        ],
+        [
+          "Sasha found ___ easy to get around without a car.",
+          "it",
+          "she",
+          "her"
+        ],
+        [
+          "Which sentence follows the usual pattern?",
+          "We found it impossible to hear the guide.",
+          "We found impossible to hear the guide.",
+          "We found it to hear the guide impossible."
+        ]
+      ],
+      [
+        "不定式解释是哪件事让人觉得容易或困难。",
+        [
+          "My parents find it hard ___ the instructions on a small screen.",
+          "to read",
+          "read",
+          "to reading"
+        ],
+        [
+          "I found it useful ___ my talk before the meeting.",
+          "to practice",
+          "practiced",
+          "practice"
+        ],
+        [
+          "Which part names the activity in “I found it tiring to stand all day”?",
+          "To stand all day",
+          "Tiring",
+          "I found"
+        ]
+      ],
+      [
+        "find it 加形容词表示体验，find 加具体名词也可表示找到东西。",
+        [
+          "Which sentence describes locating an object?",
+          "We found the missing map.",
+          "We found it easy to read the map.",
+          "We found the map helpful."
+        ],
+        [
+          "“Did you find it hard to follow the path?” Choose a reply about difficulty.",
+          "No, the signs were clear.",
+          "It was about three miles long.",
+          "My friend found a glove."
+        ],
+        [
+          "Choose the closest meaning to “She found it hard to make friends.”",
+          "Making friends was difficult for her.",
+          "She found a friend in trouble.",
+          "Her friends made things difficult on purpose."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "On my first day, I found ___ easy to make a cup of coffee but hard to use the printer.",
+      "it",
+      "me",
+      "one",
+      "it 先占据宾语位置，后面说明觉得容易或困难的具体活动。",
+      "The object it comes before the adjectives that describe the two activities."
+    ]
+  },
+  {
+    "number": 32,
+    "title": "The Button That Nobody Pressed",
+    "goal": "读懂办公室维修说明，判断什么情况下应该按按钮。",
+    "blocks": [
+      [
+        "A yellow button appeared beside the back door of our office. Next to it was a label that said “Press for help.” We all assumed it was meant for visitors, so nobody on our team tried it.",
+        "办公室后门旁多了一枚黄色按钮，旁边的标签写着“按此求助”。我们都以为它是给访客用的，团队里没人按过。"
+      ],
+      [
+        "One afternoon I was carrying a stack of boxes. I couldn't reach the handle, and my coworkers were in a meeting. I pressed the button with my elbow. To my surprise, the door opened slowly by itself.",
+        "一天下午我抱着一摞箱子，够不到门把手，同事们又在开会。我用胳膊肘按下了按钮，没想到门自己慢慢打开了。"
+      ],
+      [
+        "The building manager explained that the button was for anyone who needed the door to open automatically. I suggested a new label. Now a picture of an open door sits above the button, and everyone knows what it does.",
+        "楼宇管理员解释说，需要门自动打开的人都可以用这个按钮。我建议换个标识。现在按钮上方有一幅开门图，大家都知道它的用途了。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who did the team first believe the yellow button was for?",
+        "Visitors",
+        "Only the manager",
+        "People in meetings",
+        "第一段说团队起先以为按钮专供访客使用。"
+      ],
+      [
+        "What happened when the writer pressed it?",
+        "The door opened automatically.",
+        "A coworker came out of a meeting.",
+        "An alarm sounded.",
+        "门在没有别人帮助的情况下缓慢打开。"
+      ],
+      [
+        "What made the button's purpose clearer?",
+        "A new picture above it",
+        "A different color for the button",
+        "A second handle on the door",
+        "最后一段说门的图示让用途更清楚了。"
+      ]
+    ],
+    "grammar": [
+      "by 加反身代词表示独立完成或独处",
+      "by myself、by yourself 等可表示没有别人帮忙或身旁没有别人。省去 by 时，反身代词也可强调动作由本人完成，是否独处要看语境。",
+      "I made it by me 表示独自完成时不自然，应说 I made it by myself。",
+      [
+        "选与动作执行者相配的反身代词。",
+        [
+          "Did you build that shelf by ___, Omar?（问奥马尔一个人）",
+          "yourself",
+          "yourselves",
+          "himself"
+        ],
+        [
+          "We put up the tent by ___ before the others arrived.",
+          "ourselves",
+          "themselves",
+          "us"
+        ],
+        [
+          "The door can close by ___ after ten seconds.",
+          "itself",
+          "himself",
+          "yourself"
+        ]
+      ],
+      [
+        "by oneself 可以说明没有同伴，也可以强调不需要帮忙。",
+        [
+          "The twins fixed the sink by themselves. Who helped them?",
+          "Nobody else",
+          "A plumber",
+          "Their neighbor"
+        ],
+        [
+          "“I was at home by myself.” What is the speaker saying?",
+          "No one else was home.",
+          "I built my own house.",
+          "I was talking about my home."
+        ],
+        [
+          "Which sentence tells us the writer traveled alone?",
+          "I traveled by myself.",
+          "I paid for the trip myself.",
+          "I traveled with my team."
+        ]
+      ],
+      [
+        "区分亲自做、独自做和对自己做某事。",
+        [
+          "“I spoke to the manager myself.” What does myself emphasize?",
+          "I was the person who spoke.",
+          "The manager was alone.",
+          "I spoke only to myself."
+        ],
+        [
+          "Kim looked at herself in the mirror. Who did she see?",
+          "Her own reflection",
+          "Someone standing behind her",
+          "A photo of a friend"
+        ],
+        [
+          "Choose the clearest way to say “我独自在车站等着”。",
+          "I waited at the station by myself.",
+          "I waited for myself at the station.",
+          "Myself waited at the station."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A guide says, “You may explore the courtyard by yourself, but please stay with the group inside the tower.” Where may you walk alone?",
+      "In the courtyard",
+      "Inside the tower",
+      "Everywhere on the tour",
+      "庭院可以单独参观，塔内要求跟团。",
+      "Only the courtyard is open to independent exploration."
+    ]
+  },
+  {
+    "number": 33,
+    "title": "The Book That Couldn't Go Home",
+    "goal": "结合借书规则和例外情况，说明为什么读者不能带走心仪的书。",
+    "blocks": [
+      [
+        "I found a book of old street maps at the main library. It showed the area around my apartment before the railway arrived. I wanted to borrow it for the weekend and compare the maps with the streets I knew.",
+        "我在市图书馆找到一本老街道图集，里面画着铁路通车前我家一带的样子。我想周末把它借回去，和熟悉的街道对照看看。"
+      ],
+      [
+        "The librarian said it was the only copy in the city. It had to stay in the reading room. I was disappointed until she offered to make a digital copy of any two pages I chose.",
+        "图书管理员说这是全市唯一的一本，必须留在阅览室。我本来很失望，直到她说可以把我选的任意两页做成电子版。"
+      ],
+      [
+        "I chose one map of the river and another of the area where the station now stands. The librarian emailed both to me. That night I noticed a narrow street on the river map that still exists behind our building.",
+        "我选了一幅河流地图，又选了一幅如今车站所在地的地图。管理员把两张图都发到我的邮箱。当天晚上，我注意到河流地图上有一条窄街，今天仍在我们楼后。"
+      ]
+    ],
+    "reading": [
+      [
+        "What interested the writer about the old maps?",
+        "They showed the neighborhood before the railway.",
+        "They listed weekend train times.",
+        "They showed only streets that no longer exist.",
+        "首段说图集展示了修建铁路之前的街区。"
+      ],
+      [
+        "Why couldn't the writer borrow the book?",
+        "It was the city's only copy.",
+        "The library was about to close.",
+        "The writer had lost a card.",
+        "因为全市仅此一册，书要留在阅览室。"
+      ],
+      [
+        "Where did the writer find a street that still exists?",
+        "On the map of the river",
+        "On the map of the station",
+        "In a printed train schedule",
+        "第三段明确写的是河流地图。"
+      ]
+    ],
+    "grammar": [
+      "区分借入 borrow 和借出 lend",
+      "borrow something from someone 从拿到东西的一方叙述。lend something to someone 或 lend someone something 从提供东西的一方叙述。过去式分别是 borrowed 和 lent。",
+      "Can you borrow me a pen? 在请求别人借出一支笔时，通常改为 Can you lend me a pen?",
+      [
+        "先确定物品从谁手里转到谁手里。",
+        [
+          "Could I ___ your umbrella until noon?",
+          "borrow",
+          "lend",
+          "give back to"
+        ],
+        [
+          "Would you ___ me your umbrella for an hour?",
+          "lend",
+          "borrow",
+          "borrow from"
+        ],
+        [
+          "I borrowed a ladder from a neighbor. Who supplied the ladder?",
+          "The neighbor",
+          "The speaker",
+          "A store employee"
+        ]
+      ],
+      [
+        "borrow 配 from，lend 配 to。接双宾语时 lend 后可以直接说人。",
+        [
+          "I borrowed this camera ___ my sister.",
+          "from",
+          "to",
+          "into"
+        ],
+        [
+          "Please lend the key ___ the new assistant.",
+          "to",
+          "from",
+          "by"
+        ],
+        [
+          "Which version means “他把他的自行车借给我们了”？",
+          "He lent us his bike.",
+          "He borrowed our bike.",
+          "We lent him our bike."
+        ]
+      ],
+      [
+        "描述过去的借用时，用 borrowed 或 lent，注意主语可能变化。",
+        [
+          "Mia ___ her map to Leo yesterday.",
+          "lent",
+          "lended",
+          "borrowed"
+        ],
+        [
+          "Tom lent Ann a dictionary. Which sentence describes the same event?",
+          "Ann borrowed a dictionary from Tom.",
+          "Ann lent a dictionary to Tom.",
+          "Tom borrowed Ann's dictionary."
+        ],
+        [
+          "I ___ a tent last summer and returned it in September.",
+          "borrowed",
+          "lent out",
+          "borrow"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A library notice says, “Please renew your loan by Friday if you need the book for another week.” What does renew mean here?",
+      "Extend the borrowing period",
+      "Buy a new copy",
+      "Give the book to a friend",
+      "renew a loan 在图书馆指办理续借。",
+      "Renewing the loan lets the reader keep the book longer."
+    ]
+  }
+]

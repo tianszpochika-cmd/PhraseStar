@@ -1,0 +1,118 @@
+[
+  {
+    "id": "shift", "articleId": 410011, "title": "Trading Shifts", "goal": "给同事提出换班建议，写清条件和后续安排。", "scene": "workplace",
+    "blocks": [
+      ["I usually work the evening shift at a hotel. This Thursday, a training session will finish just as my shift begins.", "我通常在一家酒店上晚班。这周四，一场培训结束时正好赶上我的晚班开始。"],
+      ["If Mei covers the first hour, I will take her early shift on Friday. Our manager needs to approve the change before noon tomorrow.", "如果梅帮我顶第一个小时，我就替她上周五的早班。经理需要在明天中午前批准这次调班。"],
+      ["Mei agrees, but I leave the schedule as it is. I will update it only if we get written permission.", "梅同意了，但我暂时没有改排班表。只有收到书面许可后，我才会更新它。"]
+    ],
+    "words": [
+      ["shift", "NOUN", "轮班", "the evening shift", "晚班", 1],
+      ["session", "NOUN", "一场活动", "a training session", "一场培训", 1],
+      ["approve", "VERB", "批准", "approve a change", "批准变更", 2],
+      ["schedule", "NOUN", "时间表", "update the schedule", "更新排班表", 3],
+      ["permission", "NOUN", "许可", "written permission", "书面许可", 3]
+    ],
+    "grammar": {
+      "topic": "真实条件句", "rule": "用 if 谈未来可能发生的情况，条件从句一般用一般现在时，主句可用 will 加动词原形。", "error": "表达客观条件时，if 从句中的动词通常不用 will。",
+      "examples": [
+        ["If Mei ___ the first hour, I will work on Friday.", "covers", "will cover", "cover"],
+        ["I will update the schedule if we ___ permission.", "get", "gets", "will get"],
+        ["If the manager agrees, she will ___ us.", "call", "calls", "calling"]
+      ]
+    },
+    "questions": [
+      ["What creates the scheduling problem?", "A training session", "A hotel closure", "An early train", "培训结束时间与晚班开始时间重合。"],
+      ["What does the writer offer in return?", "Working early on Friday", "Finishing training at noon", "Working late on Saturday", "take her early shift on Friday 是作者提出的交换条件。"],
+      ["Why is the schedule unchanged?", "Written permission is still needed", "Mei refused to help", "The training was canceled", "only if 引出改排班表的必要条件，梅同意还不够。"]
+    ],
+    "production": "写一条换班请求，说明冲突、交换条件以及谁来确认。"
+  },
+  {
+    "id": "portfolio", "articleId": 410012, "title": "A Smaller Portfolio", "goal": "通过一个项目实例介绍工作经验。", "scene": "interview",
+    "blocks": [
+      ["For my first interview, I brought a folder with every design I had ever made. We ran out of time before I could explain my best work.", "第一次面试时，我带了一个装着全部设计作品的文件夹。还没来得及讲我最好的作品，时间就到了。"],
+      ["Since then, I have limited each presentation to one project. I start with a rough sketch and explain why the team changed it.", "从那以后，我每次展示只讲一个项目。我先展示草图，再解释团队为什么做了修改。"],
+      ["One client has sent us a short review of the final design. I now use it to show what the changes achieved.", "一位客户给我们发来了一小段对最终设计的评价。现在我用它来说明修改带来的成果。"]
+    ],
+    "words": [
+      ["interview", "NOUN", "面试", "a job interview", "求职面试", 1],
+      ["folder", "NOUN", "文件夹", "a blue folder", "一个蓝色文件夹", 1],
+      ["project", "NOUN", "项目", "a design project", "一个设计项目", 2],
+      ["sketch", "NOUN", "草图", "a rough sketch", "一张草图", 2],
+      ["client", "NOUN", "客户", "a regular client", "一位老客户", 3]
+    ],
+    "grammar": {
+      "topic": "现在完成时的构成", "rule": "现在完成时用 have 或 has 加过去分词，表示过去发生、与现在有关的事情。send 的过去分词是 sent。", "error": "助动词随主语变化，过去分词不随人称改变。",
+      "examples": [
+        ["Since then, I ___ limited each talk to one project.", "have", "has", "am"],
+        ["One client has ___ us a review.", "sent", "send", "sending"],
+        ["The designers ___ just finished the sketch.", "have", "has", "does"]
+      ]
+    },
+    "questions": [
+      ["What went wrong in the first interview?", "Time ran out", "The folder was lost", "The designs were unfinished", "ran out of time 意味着可用时间已经耗尽。"],
+      ["What does the writer show first now?", "An early drawing", "A client review", "A finished product", "rough sketch 是初步的草图，early drawing 是其改写。"],
+      ["How does the writer demonstrate the result?", "By sharing the client’s comments", "By bringing all the designs", "By explaining the interview schedule", "末句 it 指向客户写的 review，用来展示改动的效果。"]
+    ],
+    "production": "用三句话介绍一次亲身参与的改进，交代旧问题、改动和证据。"
+  },
+  {
+    "id": "garden", "articleId": 410013, "title": "A Garden on the Roof", "goal": "解释一项社区规则以及它背后的理由。", "scene": "social",
+    "blocks": [
+      ["The roof of our building used to be empty. Last spring, residents turned half of it into a shared garden.", "我们这栋楼的屋顶原来空着。去年春天，住户把一半屋顶改成了共享花园。"],
+      ["Although the plants need water every day, nobody has to visit daily. Each household picks one morning a week to water the plants.", "虽然植物每天都需要水，但没有人需要天天去。每户每周选一个早晨给植物浇水。"],
+      ["We keep a record beside the door because the soil must not get too wet. Anyone who has finished watering adds the time and date.", "我们在门旁放了一份记录，因为土壤不能太湿。谁浇完水，就填上时间和日期。"]
+    ],
+    "words": [
+      ["roof", "NOUN", "屋顶", "on the roof", "在屋顶上", 1],
+      ["garden", "NOUN", "花园", "a shared garden", "共享花园", 1],
+      ["household", "NOUN", "家庭", "each household", "每一户", 2],
+      ["record", "NOUN", "记录", "keep a record", "保留记录", 3],
+      ["soil", "NOUN", "土壤", "wet soil", "潮湿的土壤", 3]
+    ],
+    "grammar": {
+      "topic": "目的、原因和让步", "rule": "although 引出让步，because 后给出原因，so that 后说明目的。", "error": "although 引导的从句和主句之间不要再加 but。",
+      "examples": [
+        ["___ it was raining, we still checked the roof.", "Although", "Despite", "In spite of"],
+        ["We kept a log ___ the soil was too wet.", "because", "because of", "due to"],
+        ["Write the date ___ others can check it later.", "so that", "in order to", "because of"]
+      ]
+    },
+    "questions": [
+      ["How much of the roof became a garden?", "Half", "All", "A quarter", "half of it 中的 it 指的是屋顶。"],
+      ["How often does each household water the plants?", "Once a week", "Every morning", "Once a month", "植物每天都要水，但每家只负责每周的一个早晨。"],
+      ["What problem does the log help prevent?", "Giving plants too much water", "Losing the garden key", "Buying the wrong plants", "记录浇水日期和时间是为了防止重复浇水、土壤过湿。"]
+    ],
+    "production": "为共享空间写一条使用规则，补上原因和一个例外情况。"
+  },
+  {
+    "id": "demo", "articleId": 410014, "title": "When the Screen Went Dark", "goal": "回顾一次演示中的意外并提出备用方案。", "scene": "presentation",
+    "blocks": [
+      ["While I was giving a short talk at a conference, the screen suddenly went dark. My audience could no longer see the chart I was describing.", "我在会议上做简短发言时，屏幕突然黑了。听众再也看不到我正在讲解的图表。"],
+      ["I had a paper copy in my bag, but only the people in the front row could read it. Instead, I asked everyone to draw two lines on their notes.", "包里有一份纸质副本，但只有前排的人看得清。于是我请大家在笔记上画两条线。"],
+      ["By the time the screen came back on, the audience had drawn the chart. Now every talk I prepare includes a simple backup activity.", "等到屏幕重新亮起，听众已经画好了图表。现在我准备的每场演讲都会安排一个简单的备用活动。"]
+    ],
+    "words": [
+      ["conference", "NOUN", "会议", "at a conference", "在会议上", 1],
+      ["screen", "NOUN", "屏幕", "a dark screen", "一块黑屏", 1],
+      ["copy", "NOUN", "副本", "a paper copy", "一份纸质副本", 2],
+      ["audience", "NOUN", "听众", "a large audience", "许多听众", 3],
+      ["chart", "NOUN", "图表", "draw a chart", "画一张图表", 3]
+    ],
+    "grammar": {
+      "topic": "过去进行时与突发事件", "rule": "描述过去某个时刻正在发生的动作，用 was 或 were 加动词的 ing 形式；打断它的短动作可用一般过去时。", "error": "was 和 were 由正在进行的动作的主语决定。",
+      "examples": [
+        ["I ___ speaking when the screen went dark.", "was", "were", "am"],
+        ["The guests were ___ when the lights came on.", "drawing", "draw", "drew"],
+        ["We ___ taking notes when the speaker stopped.", "were", "was", "are"]
+      ]
+    },
+    "questions": [
+      ["What interrupted the talk?", "The screen stopped working", "The speaker forgot the notes", "The audience left", "went dark 指屏幕突然不亮，听众看不到图表。"],
+      ["Why was the paper copy not enough?", "Only the front row could read it", "It was still at home", "It showed the wrong chart", "only 限定了看得清纸质副本的人群。"],
+      ["What does the speaker now prepare for each talk?", "An alternative activity", "A second screen", "A longer chart", "backup activity 指出现故障时可以替换原方案的活动。"]
+    ],
+    "production": "写一段三十秒的演示复盘，描述中断前的动作、意外、应对办法和结果。"
+  }
+]

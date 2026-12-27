@@ -61,6 +61,20 @@ class SocialTenantIsolationTest {
             DriverManagerDataSource schemaDataSource = new DriverManagerDataSource(schemaUrl, adminUser, adminPassword);
             JdbcTemplate jdbc = new JdbcTemplate(schemaDataSource);
             SocialLocalRealController controller = new SocialLocalRealController(jdbc);
+            // Both tenants have the room. Only tenant A owns the seat and focus session.
+            jdbc.update("""
+                    INSERT INTO soc_study_room(room_id, tenant_id, owner_subject, theme_code, display_name_key, capacity, state)
+                    VALUES ('room-real-1','tenant-a','subject-a','FOCUS','test.room',20,'OPEN'),
+                           ('room-real-1','tenant-b','subject-b','FOCUS','test.room',20,'OPEN')
+                    """);
+            jdbc.update("""
+                    INSERT INTO soc_room_member(membership_id,room_id,tenant_id,subject_id,state,presence_state)
+                    VALUES ('member-a','room-real-1','tenant-a','subject-a','ACTIVE','ONLINE')
+                    """);
+            jdbc.update("""
+                    INSERT INTO soc_seat_lease(room_id,tenant_id,seat_index,subject_id,state,lease_id,lease_version,lease_expires_at)
+                    VALUES ('room-real-1','tenant-a',1,'subject-a','OCCUPIED','lease-real-1',1,DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 1 HOUR))
+                    """);
             jdbc.update("""
                     INSERT INTO soc_focus_state
                         (focus_id, tenant_id, room_id, subject_id, seat_index, lease_id, duration_minutes,
@@ -70,8 +84,10 @@ class SocialTenantIsolationTest {
                     """);
 
             authenticate(SocialPrincipal.phaseOne("subject-a", "tenant-a", Set.of("social.focus.write")));
+            MockHttpServletRequest heartbeat = new MockHttpServletRequest();
+            heartbeat.addHeader("Idempotency-Key", "heartbeat-001");
             Map<String, Object> ownerResult = controller.updateFocus("room-real-1",
-                    Map.of("focusId", "focus-real-1", "action", "HEARTBEAT"), new MockHttpServletRequest());
+                    Map.of("focusId", "focus-real-1", "action", "HEARTBEAT"), heartbeat);
             Object ownerData = ownerResult.get("data");
             Map<String, Object> ownerSession = ownerData instanceof Map<?, ?> data
                     ? castSession(data) : Map.of();
@@ -80,7 +96,7 @@ class SocialTenantIsolationTest {
             authenticate(SocialPrincipal.phaseOne("subject-b", "tenant-b", Set.of("social.focus.write")));
             SocialException denied = assertThrows(SocialException.class,
                     () -> controller.updateFocus("room-real-1",
-                            Map.of("focusId", "focus-real-1", "action", "HEARTBEAT"), new MockHttpServletRequest()),
+                            Map.of("focusId", "focus-real-1", "action", "HEARTBEAT"), heartbeat),
                     "another tenant must never read the focus session back");
             assertEquals("SOCIAL_FOCUS_NOT_FOUND", denied.code());
 
@@ -126,7 +142,11 @@ class SocialTenantIsolationTest {
     }
 
     private static String databaseUrl(String adminUrl, String schema) {
-        return adminUrl.endsWith("/") ? adminUrl + schema : adminUrl + "/" + schema;
+        int query = adminUrl.indexOf('?');
+        String base = query < 0 ? adminUrl : adminUrl.substring(0, query);
+        int path = base.indexOf('/', base.indexOf("://") + 3);
+        return (path < 0 ? base : base.substring(0, path)) + "/" + schema
+                + (query < 0 ? "" : adminUrl.substring(query));
     }
 
     private static String quote(String value) {

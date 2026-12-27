@@ -47,6 +47,8 @@ public final class TrustedCompletionKafkaConsumer {
     private final GamificationApplicationService service;
     private final KafkaTemplate<String, String> kafka;
     private final GamificationConsumerProperties properties;
+    @org.springframework.beans.factory.annotation.Value("${GAMIFICATION_LOCAL_COMPLETION_OWNER:}")
+    private String localConfirmationOwner;
     private final Clock clock;
     private final ObjectMapper objectMapper;
     private final Sleeper sleeper;
@@ -111,8 +113,8 @@ public final class TrustedCompletionKafkaConsumer {
                     acknowledgment.acknowledge();
                     return;
                 }
-                log.warn("gamification inbound: event {} attempt {} failed, retrying: {}",
-                        event.eventId(), attempt, failure.getMessage());
+                log.warn("gamification inbound: attempt {} failed, retrying: {}",
+                        attempt, failure.getClass().getSimpleName());
                 if (!sleep(backoff(attempt))) {
                     return;
                 }
@@ -127,6 +129,9 @@ public final class TrustedCompletionKafkaConsumer {
             throw new IllegalArgumentException("unsupported trusted event: " + eventName);
         }
         Map<String, Object> payload = readJson(record.value());
+        if (properties.getTopic().startsWith("local.phrasestar.completion.")) {
+            verifyRehearsal(record,payload);
+        }
         Map<String, Object> envelope = new HashMap<>();
         envelope.put("sourceService", "learning-service");
         envelope.put("eventId", requiredHeader(record, "eventId"));
@@ -145,6 +150,31 @@ public final class TrustedCompletionKafkaConsumer {
         envelope.put("ruleVersion", ruleVersion);
         envelope.put("eventType", "learning.task.completed.v2");
         return TrustedCompletionEvent.from(envelope);
+    }
+
+    private void verifyRehearsal(ConsumerRecord<String,String> record,Map<String,Object> payload) {
+        String topic=properties.getTopic();
+        String run=topic.substring("local.phrasestar.completion.".length());
+        String completion=text(payload.get("completionId"),"completionId");
+        String subject=text(payload.get("subjectRef"),"subjectRef");
+        if (!run.matches("[0-9a-f]{16}") || !topic.equals(record.topic())
+                || !properties.getGroupId().equals(topic+".consumer") || !properties.getDlqTopic().equals(topic+".dlq")
+                || !"127.0.0.1:19092".equals(properties.getBootstrapServers())
+                || !completion.matches("practice-"+run+"-fact_[a-f0-9]{32}") || !completion.equals(record.key())
+                || !completion.equals(requiredHeader(record,"dedupeKey"))
+                || !completion.equals(payload.get("taskId")) || !"1".equals(payload.get("completionVersion"))
+                || !"COMPLETED".equals(payload.get("taskStatus")) || !"SERVER_SETTLED".equals(payload.get("completionFact"))
+                || !requiredHeader(record,"eventId").equals(payload.get("rootEventId"))
+                || !(payload.get("contentPin") instanceof Map<?,?> pin) || !(pin.get("snapshotHash") instanceof String hash)
+                || !hash.matches("[a-f0-9]{64}") || !(payload.get("rulePin") instanceof Map<?,?> rule)
+                || !TrustedCompletionEvent.RULE_VERSION_V2.equals(rule.get("completionRuleVersion"))) {
+            throw new IllegalArgumentException("Invalid isolated event");
+        }
+        try {
+            String digest=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(subject.getBytes(StandardCharsets.UTF_8)));
+            if (!digest.equals(localConfirmationOwner)) throw new IllegalArgumentException("Unregistered local subject");
+        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
     /** Bounded exponential backoff with jitter. */
@@ -170,8 +200,14 @@ public final class TrustedCompletionKafkaConsumer {
     private void publishToDlq(ConsumerRecord<String, String> record, Exception failure, int attempt) {
         RecordHeaders headers = new RecordHeaders();
         header(headers, "consumerGroup", properties.getGroupId());
-        header(headers, "requestId", headerValue(record, "requestId"));
-        header(headers, "traceId", headerValue(record, "traceId"));
+        // B26: a DLQ receipt must identify the immutable original. Never
+        // forward arbitrary incoming headers or treat a DLQ as authorization.
+        for (String key : java.util.List.of("eventId","eventName","schemaVersion","eventVersion",
+                "dedupeKey","requestId","traceId","aggregateId")) {
+            String value = headerValue(record,key);
+            if (value == null && key.equals("aggregateId")) value = record.key();
+            if (value != null && value.matches("[A-Za-z0-9._:-]{1,256}")) header(headers,key,value);
+        }
         header(headers, "failureCode", failure.getClass().getSimpleName());
         header(headers, "attempt", String.valueOf(attempt));
         header(headers, "failedAt", clock.instant().toString());
@@ -182,7 +218,7 @@ public final class TrustedCompletionKafkaConsumer {
         try {
             kafka.send(dead).get(properties.getPollTimeout().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
             log.error("gamification inbound: record routed to {} after {} attempt(s): {}",
-                    properties.getDlqTopic(), attempt, failure.getMessage());
+                    properties.getDlqTopic(), attempt, failure.getClass().getSimpleName());
         } catch (Exception dlqFailure) {
             throw new IllegalStateException(
                     "gamification inbound: failed to route a record to the DLQ", dlqFailure);

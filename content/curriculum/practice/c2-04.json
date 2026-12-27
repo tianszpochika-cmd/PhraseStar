@@ -1,0 +1,702 @@
+[
+  {
+    "number": 16,
+    "title": "One More Stop for the Librarian",
+    "goal": "通过流动图书馆的两份时间表判断服务的实际可及性，理解递进否定。",
+    "blocks": [
+      [
+        "On the county's first map of the mobile library route, our hamlet appeared as a dot with a book neatly balanced on top. Beside it, in type scarcely large enough for the librarian herself to read, was a promise of twenty minutes every second Thursday. My mother cut out the map and pinned it to the door of the village shop.",
+        "郡里第一张流动图书馆线路图上，我们村是一个圆点，上面端端正正地顶着一本书。旁边印着一行小得连图书管理员自己都快看不清的字，承诺隔周星期四停二十分钟。母亲剪下地图，钉在村店门上。"
+      ],
+      [
+        "The brightly painted library van was punctual to a fault. At eleven sharp it drew up outside the shop. At eleven twenty it left. The bus from the outlying farms arrived at eleven nineteen. Its passengers could barely cross the road in a minute, let alone browse the shelves. By December the county was questioning whether the stop was worth retaining.",
+        "这辆色彩鲜艳的图书车准时得无可挑剔。十一点整到店门口，十一点二十分开走。周边农场来的公交车十一点十九分才到。乘客一分钟连过马路都勉强，更不用说浏览书架了。到了十二月，郡里开始怀疑这一站是否值得保留。"
+      ],
+      [
+        "The librarian suggested reversing the order of two stops. The van now reaches us at half past eleven. The little book has disappeared from the revised map, leaving room for a larger timetable. The queue outside the shop begins to form at eleven nineteen.",
+        "管理员建议把两站顺序调换。车现在十一点半到。新版地图去掉了小书图案，腾出地方把时刻表印大些。店外的队伍从十一点十九分开始排起。"
+      ]
+    ],
+    "reading": [
+      [
+        "How often was the hamlet promised a visit?",
+        "Once a fortnight",
+        "Every Thursday",
+        "Twice each Thursday",
+        "every second Thursday 表示每隔一周的星期四。"
+      ],
+      [
+        "How much time separated the two vehicles on the original schedule?",
+        "One minute between the bus arriving and the van leaving",
+        "Twenty minutes between their arrivals",
+        "Eleven minutes between their departures",
+        "公交到达十九分，图书车二十分离开。"
+      ],
+      [
+        "What change did the librarian propose?",
+        "Exchanging two stops in the sequence",
+        "Extending every stop to an hour",
+        "Removing the farm bus",
+        "建议调整两站顺序。"
+      ],
+      [
+        "Why mention the librarian's difficulty reading the map?",
+        "To suggest that decorative clarity came at a cost to practical information",
+        "To establish that no timetable had been printed",
+        "To indicate that the route changed daily",
+        "图标清晰，具体时间却小得难以辨认。"
+      ],
+      [
+        "What weakens the county's inference about demand?",
+        "The schedule left potential users almost no usable time.",
+        "The van routinely arrived late.",
+        "The farmers preferred to visit at ten.",
+        "低使用量可能来自两种交通安排衔接不当。"
+      ],
+      [
+        "What does the repeated time of eleven nineteen now suggest?",
+        "Formerly excluded passengers can wait for the service.",
+        "The library still leaves a minute after the bus arrives.",
+        "The first stop has been permanently canceled.",
+        "同一到站时刻现在出现了排队，回应了先前的衔接问题。"
+      ]
+    ],
+    "grammar": [
+      "let alone 标出更难成立的递进项",
+      "否定或近似否定的陈述之后，let alone 引出在当前语境下更难成立的第二项。两项通常在语法上平行。",
+      "不要把 let alone 理解为还有能力做到后一件事，也不要把 hardly 的否定作用漏掉。",
+      [
+        "先定位已经困难的动作，再判断第二项在语境中的门槛。",
+        [
+          "I can barely read the schedule, let alone memorize it. Which task is presented as harder?",
+          "Memorizing it",
+          "Reading one line",
+          "Printing it"
+        ],
+        [
+          "We can barely afford a weekend at that hotel, let alone ___. (Assume a constant nightly rate.)",
+          "a full week there",
+          "a free visit to the lobby",
+          "an hour on a nearby public bench"
+        ],
+        [
+          "She has never seen the sea, let alone sailed across it. What follows?",
+          "She has no experience of crossing it by boat.",
+          "She sails every summer.",
+          "She once sailed but has forgotten it."
+        ]
+      ],
+      [
+        "第一项可由 barely、hardly 等表达接近否定的含义，第二项顺接相同句法位置。",
+        [
+          "He could hardly lift the lid, let alone ___ the crate.",
+          "carry",
+          "carried",
+          "carrying yesterday"
+        ],
+        [
+          "She lacked time to read the report, let alone ___ a response.",
+          "draft",
+          "drafted",
+          "has drafted"
+        ],
+        [
+          "We have no room for a chair, let ___ a piano.",
+          "alone",
+          "along",
+          "apart"
+        ]
+      ],
+      [
+        "根据上下文比较先后两项，选择保留原有递进方向的改写。",
+        [
+          "The hall won't seat ten people, let alone fifty. Which paraphrase fits?",
+          "Even ten would be too many.",
+          "Fifty would fit with room to spare.",
+          "Exactly ten seats are guaranteed."
+        ],
+        [
+          "Choose the natural escalation for a beginner who cannot float.",
+          "He cannot float, let alone swim a mile.",
+          "He swims a mile, let alone cannot float.",
+          "He cannot swim a mile because he has already finished one."
+        ],
+        [
+          "Which phrase makes the first task itself sound difficult?",
+          "can barely sign the form",
+          "can sign the form effortlessly",
+          "has already completed every form"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A visitor writes, “I could scarcely find the entrance, let alone locate the special collection.” Which difficulty is presented as the greater one?",
+      "Finding the collection",
+      "Buying a ticket",
+      "Spotting the entrance from the street",
+      "前一层是找到入口，后一层提出更难的馆藏定位。",
+      "Let alone introduces the more demanding task in this context."
+    ]
+  },
+  {
+    "number": 17,
+    "title": "A Medal in Two Pieces",
+    "goal": "区分“都不成立”和“数量不超过”两种表达，判断证物究竟否定了什么说法。",
+    "blocks": [
+      [
+        "The medal in the window of the secondhand shop was cut cleanly in half. The owner's label attributed the damage to a quarrel between two brothers who had tied for first place in a walking race. The explanation was so satisfactory that I bought the medal, or as much of it as was on offer, without asking how he knew.",
+        "旧货店橱窗里的那枚奖章被整齐地切成两半。店主在标签上说，兄弟俩在一场竞走比赛中并列第一，后来吵架才弄成这样。这解释太合我心意，我连他从何得知都没问，就把奖章买下了，准确说是买下了他出售的那半枚。"
+      ],
+      [
+        "In the club's records I found the names of the brothers and a bill for engraving two medals. The secretary, amused by my disappointment, pointed to the cut edge of my purchase. ‘That's no more a fracture than this is a scratch,’ she said, running a finger along the groove deliberately cut into the lid of her pen case.",
+        "我在俱乐部的记录里找到了兄弟俩的名字，还有一张为两枚奖章刻字的账单。秘书见我失望觉得有趣，指着我买来的奖章的切边。她用手指划过笔盒盖上刻意刻出的一道槽，说：“那不是裂口，正如这也不是一道划痕。”"
+      ],
+      [
+        "Each walker had received half a medal at the outward checkpoint. To collect the matching half he had to finish. Both brothers had done so. What remains a mystery is how the particular half now sitting on my desk managed to part company with its rightful partner.",
+        "每位竞走者在去程检查点领到半枚奖章，走完全程才能领到相配的另一半。兄弟俩都完成了比赛。如今放在我桌上的这半枚究竟怎样与原来配对的另一半分开，仍然是个谜。"
+      ]
+    ],
+    "reading": [
+      [
+        "What had the seller blamed for the cut?",
+        "A dispute between two brothers",
+        "An error by the engraver",
+        "A defect in the shop window",
+        "标签把损坏归因于兄弟争吵。"
+      ],
+      [
+        "What expense did the record document?",
+        "Engraving two medals",
+        "Replacing a pen case",
+        "Repairing a cracked trophy",
+        "账单写的是给两枚奖章刻字。"
+      ],
+      [
+        "What qualified a walker for the second half?",
+        "Completing the course",
+        "Winning the race outright",
+        "Reaching the outward checkpoint",
+        "走完全程才能领到相配的一半。"
+      ],
+      [
+        "Why is the writer's satisfaction with the first story significant?",
+        "Its appeal discouraged an inquiry into the evidence.",
+        "The writer had verified it with both brothers.",
+        "The story reduced the price by half.",
+        "故事过于动人，作者甚至没有问依据何在。"
+      ],
+      [
+        "What is the point of the groove in the pen case?",
+        "It illustrates a deliberate feature that might be mistaken for damage.",
+        "It identifies the maker of the medals.",
+        "It demonstrates how the shopkeeper cut the metal.",
+        "笔盒槽是刻意设计的，借此提示奖章的边缘也不是意外断裂。"
+      ],
+      [
+        "What remains unresolved?",
+        "How the particular pieces became separated after the race",
+        "Whether the brothers finished",
+        "Why halves were issued on the outward route",
+        "赛制和完赛情况已清楚，这半枚后来为何单独出现仍不清楚。"
+      ]
+    ],
+    "grammar": [
+      "no more A than B 的类比否定与数量上限",
+      "用 no more A than B 作否定类比时，通常把后项显然不成立的判断作为参照，指出前项同样不成立。no more than 接数值时常指仅有或至多。",
+      "不要用数量上限硬译身份或性质的类比。还要区分普通比较中不超过某个程度的语境。",
+      [
+        "从常识明确的参照项入手，判断说话者是否接受前项。",
+        [
+          "“A sketch is no more a building than a recipe is a meal.” What is denied?",
+          "That a sketch is an actual building",
+          "That a recipe describes a meal",
+          "That sketches can help builders"
+        ],
+        [
+          "Which comparison rejects the idea that buying equipment makes one an expert?",
+          "Owning a piano makes you no more a pianist than owning a camera makes you a photographer.",
+          "Every owner is an expert.",
+          "Equipment always guarantees skill."
+        ],
+        [
+          "This ticket is no more a passport than a receipt is a visa. Which is the reference claim?",
+          "A receipt is not a visa.",
+          "A ticket grants citizenship.",
+          "Every visa is a receipt."
+        ]
+      ],
+      [
+        "数值前的 no more than 限定上界，或强调数量很少。看是否说明实际数量。",
+        [
+          "Applications must contain no more than 300 words. Which length exceeds the limit?",
+          "301 words",
+          "300 words",
+          "299 words"
+        ],
+        [
+          "We had no more than ten minutes left. Could there have been twelve?",
+          "No",
+          "Yes, the phrase gives a minimum",
+          "Yes, twelve is the stated amount"
+        ],
+        [
+          "Which wording permits fewer than six entries?",
+          "No more than six entries",
+          "Exactly six entries",
+          "At least six entries"
+        ]
+      ],
+      [
+        "比较前后两个结构所表达的功能。",
+        [
+          "Which is an upper limit rather than a comparison of identities?",
+          "No more than four visitors may enter.",
+          "A map is no more a city than a plan is a house.",
+          "Calling it a feast makes it no more a meal than a menu is."
+        ],
+        [
+          "No more than two keys were issued. What is the largest possible number?",
+          "Two",
+          "Three",
+          "One"
+        ],
+        [
+          "Which paraphrase fits “A suggestion is no more an order than a sketch is a contract”?",
+          "The suggestion is not an order.",
+          "The suggestion contains fewer words than an order.",
+          "Both documents are binding orders."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The label permits no more than eight passengers, including the guide. How many other people may board at most?",
+      "Seven",
+      "Eight",
+      "Nine",
+      "八人上限已包含向导，还能上七人。",
+      "The guide occupies one of the eight available places."
+    ]
+  },
+  {
+    "number": 18,
+    "title": "A Question of Shade",
+    "goal": "根据不同人的反对理由判断谁会因移树受影响，理解突出某项理由时仍可能有其他理由。",
+    "blocks": [
+      [
+        "The postcard showing our square before the trees were planted sells particularly well in August. People are astonished to see the pale sweep of paving stones, uninterrupted except for a solitary bicycle. I suspect they are also grateful to be looking at it from the deep shade of the plane trees outside my shop, where the metal chairs stay cool until late afternoon.",
+        "描绘种树前广场样子的明信片在八月卖得特别好。人们惊讶地看着连成一片的浅色铺路石，画面中只有一辆孤零零的自行车。我猜他们也庆幸自己是在我店外悬铃木的浓荫下看明信片，那儿的金属椅子一直到傍晚都很凉。"
+      ],
+      [
+        "When the council proposed moving two trees to restore the view of the fountain, I objected on several grounds, not least because my customers would have nowhere comfortable to sit. The owner of the cafe opposite supported me. This surprised the committee, since the extra seats he could put out in the sun would have been his alone to hire.",
+        "议会提议移走两棵树来恢复喷泉的视野。我有好几条反对理由，其中尤其重要的一条是顾客会失去舒适的座位。对面咖啡馆的老板支持我。委员会很意外，因为他本来可以在阳光下多摆座位，收益全归自己。"
+      ],
+      [
+        "He explained by bringing in his accounts for January. In winter the bare branches let the light through, and seats on either side of the square earned much the same. ‘Try charging anyone to sit in the sun in August,’ he added. The two trees have stayed where they were.",
+        "他拿来一月份的账本作解释。冬天枝条光秃，阳光能透下来，广场两侧的座位收入几乎一样。“八月你试试看收钱请人坐在太阳底下。”他补充道。两棵树至今留在原处。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which object appears alone on the open paving?",
+        "A bicycle",
+        "A metal chair",
+        "A sales stand",
+        "明信片上的铺路石间只有一辆自行车。"
+      ],
+      [
+        "What improvement did the council seek?",
+        "A clearer view of the fountain",
+        "A wider cycle lane",
+        "Additional winter storage",
+        "移树提议是为了恢复喷泉的视野。"
+      ],
+      [
+        "Which period did the cafe owner's accounts cover?",
+        "January",
+        "August",
+        "The entire previous decade",
+        "第三段说明账本来自一月份。"
+      ],
+      [
+        "What contrast helps explain the narrator's suspicion about postcard buyers?",
+        "They enjoy a picture of an exposed square while sheltered from the heat.",
+        "They are seated indoors looking at winter trees.",
+        "They dislike the square yet refuse to look at a picture of it.",
+        "明信片展示无遮挡的广场，现实中顾客却享受树荫。"
+      ],
+      [
+        "What assumption helps explain the committee's surprise?",
+        "More seats would necessarily be commercially attractive to their owner.",
+        "The cafe owner had never seen the fountain.",
+        "The shopkeeper intended to hire the new seats personally.",
+        "委员们看重座位增多及其独享收益，因而没料到他反对。"
+      ],
+      [
+        "Why mention the uncovered winter seats?",
+        "To show that the value of sunshine depends on the season",
+        "To demonstrate that January visitors pay nothing",
+        "To suggest that the fountain is visible only in winter",
+        "冬日光照下两边收入相近，八月烈日下座位却可能租不出去。"
+      ]
+    ],
+    "grammar": [
+      "not least because 突出多项理由中的一个",
+      "not least because 引出一个尤其值得注意的原因。not 在这里和 least 构成强调，不能把后面的原因读成否定。短语 not least among them 也可用于突出一项。",
+      "这个结构本身不保证该原因是唯一原因，也不保证它严格排第一。",
+      [
+        "识别强调而非排除，保留说话者对原因的态度。",
+        [
+          "He stayed, not least because the rent was low. Did the rent matter?",
+          "Yes, it mattered considerably.",
+          "No, it counted for nothing.",
+          "The rent was too high to consider."
+        ],
+        [
+          "Which paraphrase preserves “not least because the room was warm”?",
+          "One important reason was the warmth.",
+          "Warmth was the least relevant factor.",
+          "The room was cold."
+        ],
+        [
+          "We objected for several reasons, not least because of the expense. How many reasons are implied?",
+          "More than one",
+          "Exactly one",
+          "None"
+        ]
+      ],
+      [
+        "because 后接分句，because of 后接名词性成分。把强调部分和句法结构一起保留。",
+        [
+          "We chose the hall, not least because ___ near the station.",
+          "it was",
+          "of was",
+          "being it"
+        ],
+        [
+          "The offer appealed to us, not least because ___ the flexible hours.",
+          "of",
+          "for",
+          "with"
+        ],
+        [
+          "Which continuation fits “The route was popular, not least because of”?",
+          "its sheltered paths",
+          "it was sheltered",
+          "the paths were sheltered"
+        ]
+      ],
+      [
+        "not least 也可以突出人或事物。不要把它和 at least 表示下限混为一谈。",
+        [
+          "Several people helped, not least our neighbors. Who receives particular credit?",
+          "The neighbors",
+          "Nobody",
+          "Only people who lived far away"
+        ],
+        [
+          "Which sentence sets a numerical minimum?",
+          "At least six people arrived.",
+          "Six people helped, not least the host.",
+          "She came, not least to meet us."
+        ],
+        [
+          "Many difficulties remained, not least among them the cost. What does them refer to?",
+          "The difficulties",
+          "The payments",
+          "The suppliers"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“We renewed the agreement, not least because the staff could keep their present hours.” Which reading is justified?",
+      "Keeping the hours was an important consideration.",
+      "The hours were excluded from consideration.",
+      "No other reason could have existed.",
+      "强调原有工作时间的重要性，没有排除别的理由。",
+      "The expression singles out one important reason without excluding others."
+    ]
+  },
+  {
+    "number": 19,
+    "title": "The Book That Missed Its Own Launch",
+    "goal": "辨别活动记录中原定完成、实际发生和后来补做的动作，比较过去计划与完成不定式的时间焦点。",
+    "blocks": [
+      [
+        "At my first book launch I read from a stack of loose pages held together with the red ribbon intended for the ceremony. The book was to have appeared that morning. Instead a van arrived carrying sixty copies of the previous year's gardening calendar, a publication whose instructions for pruning roses occupied the page on which my opening sentence ought to have been.",
+        "第一次开新书发布会时，我拿着一摞用典礼红丝带捆住的散页朗读。书原定当天上午就已面世，来的货车却装着六十本去年的园艺日历。我原本开篇第一句话所在的那一页，印的竟是修剪玫瑰的说明。"
+      ],
+      [
+        "The bookseller, whose confidence rarely deserted her, asked the audience to write their addresses on the backs of the calendars. She would post the books as soon as the correct parcel turned up. Several listeners, having read ahead to July, offered to pay for the calendars as well. She declined on the grounds that the dates were wrong.",
+        "书店老板一向沉着，她请观众把地址写在日历背面。等正确的包裹到了，她会把书寄出去。几名听众已经翻到七月，还想付钱把日历也买下来。她说日期已经过了，谢绝了他们。"
+      ],
+      [
+        "By closing time she had sixty addresses. On the following Tuesday I helped her wrap sixty books, slipping a page from the calendar into each as a bookmark. I am occasionally asked whether I signed the first edition. My signature is on the back of June.",
+        "打烊时，她收到了六十个地址。下个星期二，我帮她包好六十本书，每本都夹进一页日历当书签。偶尔有人问我有没有给第一版签名。我的签名在六月的背面。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the writer read from at the launch?",
+        "Loose pages tied with ribbon",
+        "A bound copy delivered that morning",
+        "A calendar's gardening advice",
+        "首句交代朗读所用的散页和红丝带。"
+      ],
+      [
+        "What were the listeners asked to supply?",
+        "Their postal addresses",
+        "Payment for the calendars",
+        "Suggestions for the next book",
+        "老板收集地址以便寄书。"
+      ],
+      [
+        "When did the writer help wrap the books?",
+        "The following Tuesday",
+        "The previous July",
+        "Before the launch began",
+        "第三段给出包书的具体时间。"
+      ],
+      [
+        "Why mention the advice on pruning roses?",
+        "It makes the mismatch between the expected and delivered texts concrete.",
+        "It identifies the subject of the new book.",
+        "It explains the writer's choice of publisher.",
+        "作者用同一页实际印的内容表现错发包裹的落差。"
+      ],
+      [
+        "What does the offer to buy a calendar suggest?",
+        "Some listeners found value in the unexpected material despite its age.",
+        "The bookseller had advertised a calendar sale.",
+        "Nobody was interested in receiving the book.",
+        "旧日历依然有人愿意购买，不能推断原书无人想要。"
+      ],
+      [
+        "What makes the reply about June playful?",
+        "The signed item belongs to the improvised bookmark material.",
+        "The book was published in June after all.",
+        "The writer denies having made a signature.",
+        "签名落在日历页上，巧妙地避开是否签在书本上的问题。"
+      ]
+    ],
+    "grammar": [
+      "was to have done 标记截至过去参照点本应完成的安排",
+      "was 或 were to have 加过去分词，从过去的时间点回看本应已完成的安排，常与未能如期完成的语境连用。was to do 可仅说明当时安排的后续事件。",
+      "不要只看 was to 就断定计划失败。完成不定式突出预期完成点，具体是否落实仍须结合上下文。",
+      [
+        "识别完成不定式，注意 have 后的过去分词和被动形式。",
+        [
+          "The delegation was to ___ arrived by noon, but the road closed.",
+          "have",
+          "has",
+          "having"
+        ],
+        [
+          "The report was to have ___ by Friday.（原应已经面世）",
+          "appeared",
+          "appear",
+          "appearing"
+        ],
+        [
+          "The portraits were to have been ___ before the opening.",
+          "hung",
+          "hang",
+          "hanging"
+        ]
+      ],
+      [
+        "区别原定下一步与回顾预期完成时点。",
+        [
+          "Which wording explicitly uses a perfect infinitive to look back on an arrangement?",
+          "We were to have left by dawn.",
+          "We were to leave at dawn.",
+          "We intended to leave at dawn."
+        ],
+        [
+          "She was to read at six and duly did so. What happened?",
+          "The reading went ahead.",
+          "The reading was necessarily canceled.",
+          "She refused to read."
+        ],
+        [
+          "The package was to have reached us by Monday. It arrived on Tuesday. What failed?",
+          "The Monday delivery target",
+          "The delivery itself forever",
+          "The Tuesday arrival"
+        ]
+      ],
+      [
+        "说明某人应已完成动作还是某物应已接受处理，选择相应语态。",
+        [
+          "Choose the passive equivalent of “They were to have delivered the piano by noon.”",
+          "The piano was to have been delivered by noon.",
+          "The piano was to have delivered them.",
+          "The piano will have arrived tomorrow."
+        ],
+        [
+          "We were to have inspected the roof. Who was assigned the inspection?",
+          "We were",
+          "The roof itself",
+          "An unidentified third party necessarily"
+        ],
+        [
+          "The invitations were to have been sent yesterday, but the list was incomplete. What is most strongly suggested?",
+          "The intended mailing was delayed.",
+          "Every invitation had been received.",
+          "No mailing had ever been planned."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The hall was to ___ reopened by March, but the replacement windows arrived only in April.",
+      "have been",
+      "being",
+      "has been",
+      "大厅是重新开放的对象，过去原定的完成点用 to have been 加过去分词。",
+      "The passive perfect infinitive expresses the reopening expected by the earlier date."
+    ]
+  },
+  {
+    "number": 20,
+    "title": "Clouds on the House",
+    "goal": "从导览词、费用和工作人员的应对判断退款的实际条件，理解可能性判断和权宜建议的语气。",
+    "blocks": [
+      [
+        "The first thing the caretaker at the hilltop observatory showed us was a box of small white envelopes. Each contained the exact price of admission. If the clouds refused to lift by ten, he explained, we could collect one on our way out. The box was considerably fuller than the rack of postcards beside it, which seemed to me a fairly accurate weather forecast.",
+        "山顶天文台的看管员先给我们看了一盒小白信封，每只里面的钱恰好等于门票价。他解释说，如果十点前云还不散，我们离开时可以各取一只。盒子里的信封比旁边架上的明信片多出不少，我觉得这已经是相当准确的天气预报了。"
+      ],
+      [
+        "‘It may well clear,’ he said at nine. By half past, he was showing us how to adjust the telescope by focusing on the illuminated clock in the town below. ‘You might as well learn something while you're here.’ Several of us discovered that the minute hand was missing.",
+        "九点时他说，天很可能会放晴。到了九点半，他教我们用望远镜对准山下镇上亮着灯的钟，练习调焦。“既然来了，不妨学点东西。”我们当中有几个人发现钟的分针不见了。"
+      ],
+      [
+        "At ten he opened the box and quietly stood aside to let us pass. Nobody moved. We were trying to work out whether the man on the ladder beside the clock was replacing the hand or taking the other one off. Clouds, it turned out, were rather less of an obstacle to observation than we had imagined.",
+        "十点，他打开了盒子，默默站到一旁让我们过去。没一个人动。我们正设法弄清钟旁梯子上的人究竟是在换分针，还是要把另一根指针也拆掉。看来云层对观察的妨碍远比我们想象的小。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did each envelope contain?",
+        "The admission price",
+        "A postcard of the observatory",
+        "A printed forecast",
+        "首段说明每只信封里的钱正好是票价。"
+      ],
+      [
+        "What served as the focusing target?",
+        "An illuminated town clock",
+        "A point in the cloud cover",
+        "The envelope rack",
+        "练习调焦用的是山下亮着灯的钟。"
+      ],
+      [
+        "What were the visitors trying to determine at ten?",
+        "What the person beside the clock was doing",
+        "How much money the refund covered",
+        "Which hill the observatory occupied",
+        "他们想知道梯子上的人是在装分针还是拆另一根指针。"
+      ],
+      [
+        "What does the narrator infer from the well-stocked box?",
+        "The caretaker appears prepared for poor viewing conditions.",
+        "Postcards are required to obtain refunds.",
+        "The clouds have already cleared.",
+        "退款准备充足，被作者幽默地视为天气不佳的预兆。"
+      ],
+      [
+        "How does the caretaker's second remark differ from his first?",
+        "He moves from forecasting an outcome to suggesting a use of the time.",
+        "He changes the refund amount.",
+        "He withdraws permission to use the telescope.",
+        "第一句评估放晴的可能性，第二句建议利用时间练习。"
+      ],
+      [
+        "Why is the use of “observation” in the final sentence apt?",
+        "The visitors have found an absorbing object of study below the clouds.",
+        "The sky cleared at precisely ten.",
+        "They decided to leave the telescope unused.",
+        "他们找到了云层下值得观察的事物，照样投入观察。"
+      ]
+    ],
+    "grammar": [
+      "may well 与 might as well 的语用区别",
+      "may well 或 might well 常表示说话人认为某事颇有可能。might as well 或 may as well 常表示在现有条件下不妨采取某项行动。两者后接动词原形。",
+      "不要只凭 may 与 might 判断功能。as 的有无和语境共同决定是作推测还是提建议。",
+      [
+        "根据前后信息，区分对事件可能性的判断和可行建议。",
+        [
+          "It may well rain before noon. What does the speaker convey?",
+          "Rain is a real possibility.",
+          "The listener should arrange rain.",
+          "Rain is impossible."
+        ],
+        [
+          "We have an hour free. We might as well walk. What is being offered?",
+          "A practical suggestion",
+          "A prediction that walking is impossible",
+          "A command to leave immediately"
+        ],
+        [
+          "The last train may well be full. Which paraphrase fits?",
+          "It is quite possible that no seats remain.",
+          "We should fill the train ourselves.",
+          "The train is certain to be empty."
+        ]
+      ],
+      [
+        "识别固定词序。两种结构的情态动词之后都不加 to。",
+        [
+          "Since the tickets are paid for, we might as ___ stay.",
+          "well",
+          "good",
+          "better"
+        ],
+        [
+          "The spare part might well ___ in the smaller box.",
+          "be",
+          "to be",
+          "being"
+        ],
+        [
+          "We may as well ___ for the next bus.",
+          "wait",
+          "to wait",
+          "waiting"
+        ]
+      ],
+      [
+        "结合交谈目的选择自然回应，不能把权宜之计理解为说话人最喜欢的选择。",
+        [
+          "Which remark recommends doing something useful during a delay?",
+          "We might as well read the guide.",
+          "The delay may well last an hour.",
+          "It might well be canceled."
+        ],
+        [
+          "“He may well have missed the train.” What is being assessed?",
+          "A possible past event",
+          "A suggestion to miss a future train",
+          "A certainty about tomorrow"
+        ],
+        [
+          "“We might as well use this room.” Must it be the speaker's favorite?",
+          "No, it may simply be the sensible option.",
+          "Yes, no other room could be preferred.",
+          "Yes, the phrase always ranks choices."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "“The repair may well take a week. We might as well borrow a van.” What is the second sentence doing?",
+      "Proposing a way to cope with the delay",
+      "Guaranteeing the repair date",
+      "Describing a van already returned",
+      "第一句推测工期，第二句提出临时借车的办法。",
+      "The second sentence suggests a practical response to the expected delay."
+    ]
+  }
+]

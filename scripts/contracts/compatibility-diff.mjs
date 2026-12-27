@@ -5,6 +5,12 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isHttpMethod, isRecord, readJson, resolveJsonPointer } from './schema-utils.mjs';
 import { validateEventPayloadSchemas } from './event-catalog-policy.mjs';
+import { previousLearningContract, applyLearningChanges, LOCAL_LEARNING_OPENAPI_SHA256 } from './local-learning-projection.mjs';
+import { beforeCurriculum, applyCurriculum, CURRICULUM_SHA256 } from './local-curriculum-projection.mjs';
+import { beforeCatalogErrors, applyCatalogErrors, CATALOG_PAGE_SHA256 } from './catalog-page-projection.mjs';
+import { beforeGrowthTasks, applyGrowthTasks, GROWTH_TASKS_SHA256 } from './local-growth-projection.mjs';
+import { beforeLearnerRead, applyLearnerRead, LEARNER_READ_SHA256 } from './local-learner-read-projection.mjs';
+import { beforeSpeaking, applySpeaking, SPEAKING_SHA256 } from './local-speaking-projection.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
@@ -4742,6 +4748,18 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
     || approvedHealthService.const !== M2001_HEALTH_SERVICE_CONST) return undefined;
   if (repairSource !== undefined) {
     if (stableGovernanceSha256(repairSource) !== M2001_DEV_REPAIR_SOURCE_SHA256) return undefined;
+    const reads = beforeSpeaking(approved);
+    if (!reads || stableGovernanceSha256(reads) !== LEARNER_READ_SHA256) return undefined;
+    const growth = beforeLearnerRead(reads);
+    if (!growth || stableGovernanceSha256(growth) !== GROWTH_TASKS_SHA256) return undefined;
+    const catalog = beforeGrowthTasks(growth);
+    if (!catalog || stableGovernanceSha256(catalog) !== CATALOG_PAGE_SHA256) return undefined;
+    const withCurriculum = beforeCatalogErrors(catalog);
+    if (!withCurriculum || stableGovernanceSha256(withCurriculum) !== CURRICULUM_SHA256) return undefined;
+    approved = beforeCurriculum(withCurriculum);
+    if (!approved || stableGovernanceSha256(approved) !== LOCAL_LEARNING_OPENAPI_SHA256) return undefined;
+    approved = previousLearningContract(approved);
+    if (!approved) return undefined;
     const expected = structuredClone(repairSource);
     for (const segments of M2001_DEV_REPAIR_NODES) {
       const target = resolveAdditiveParent(expected, segments);
@@ -4764,7 +4782,19 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
         || !applyPlacementReview(expected, approved)
         || !applyPracticeReview(expected, approved)
         || !applyAccountPrivacy(expected, approved)
-        || !applySupportText(expected, approved)) return undefined;
+        || !applySupportText(expected, approved)
+        || !applyLearningChanges(expected)
+        || stableGovernanceSha256(expected) !== LOCAL_LEARNING_OPENAPI_SHA256
+        || !applyCurriculum(expected, withCurriculum)
+        || stableGovernanceSha256(expected) !== CURRICULUM_SHA256
+        || !applyCatalogErrors(expected)
+        || stableGovernanceSha256(expected) !== CATALOG_PAGE_SHA256
+        || !applyGrowthTasks(expected)
+        || stableGovernanceSha256(expected) !== GROWTH_TASKS_SHA256
+        || !applyLearnerRead(expected)
+        || stableGovernanceSha256(expected) !== LEARNER_READ_SHA256
+        || !applySpeaking(expected)
+        || stableGovernanceSha256(expected) !== SPEAKING_SHA256) return undefined;
     return expected;
   }
   const expected = structuredClone(previous);
@@ -4855,7 +4885,7 @@ function compareM2001OpenApiPromotion(previous, current, allowance, repairSource
   } else {
     const expectedDigest = repairSource === undefined
       ? M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256
-      : M2001_DEV_REPAIRED_OPENAPI_SHA256;
+      : SPEAKING_SHA256;
     if (stableGovernanceSha256(expectedProjection) !== expectedDigest) {
       changes.push(describeChange('openapi', 'm2-001.expected-projection', 'the allowlisted M2-001 Gateway execution-target projection does not match its frozen semantic digest'));
     }

@@ -4,32 +4,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const script = path.join(root, 'scripts/runtime/provision-kafka-topics.mjs');
 const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'kafka-topic-parser-'));
 const sentinelContainer = 'ci-parser-no-broker';
 
-fs.writeFileSync(path.join(bin, 'fake-docker.mjs'), [
+// spawnSync('docker') on Windows resolves docker.exe before a docker.cmd shim.
+// Intercept only in the child running the real CLI, before it imports spawnSync.
+// The test child has an empty PATH directory as a second barrier against external commands.
+const preload = path.join(bin, 'fake-broker.mjs');
+fs.writeFileSync(preload, [
   "import fs from 'node:fs';",
-  'const log = process.env.FAKE_DOCKER_CALLS;',
-  "if (log) fs.appendFileSync(log, JSON.stringify(process.argv.slice(2)) + '\\n');",
-  "process.stderr.write('fake-docker: broker unavailable\\n');",
-  'process.exit(1);',
+  "import childProcess from 'node:child_process';",
+  "import { syncBuiltinESMExports } from 'node:module';",
+  'childProcess.spawnSync = (command, args) => {',
+  "  if (command !== 'docker') throw new Error('unexpected executable');",
+  "  fs.appendFileSync(process.env.FAKE_DOCKER_CALLS, JSON.stringify(args) + '\\n');",
+  "  return { status: 1, stdout: '', stderr: 'fake-docker: broker unavailable\\n' };",
+  '};',
+  'syncBuiltinESMExports();',
   '',
 ].join('\n'));
-const fakeDocker = path.join(bin, 'fake-docker.mjs');
-fs.writeFileSync(path.join(bin, 'docker'), `#!/bin/sh
-exec ${JSON.stringify(process.execPath)} ${JSON.stringify(fakeDocker)} "$@"
-`);
-fs.writeFileSync(path.join(bin, 'docker.cmd'), [
-  '@echo off',
-  'node "%~dp0fake-docker.mjs" %*',
-  '',
-].join('\n'));
-fs.chmodSync(path.join(bin, 'docker'), 0o755);
-fs.chmodSync(path.join(bin, 'fake-docker.mjs'), 0o755);
 
 test.after(() => {
   fs.rmSync(bin, { recursive: true, force: true });
@@ -37,15 +34,15 @@ test.after(() => {
 
 function run(args) {
   const log = path.join(bin, `calls-${process.pid}-${Math.random().toString(16).slice(2)}.log`);
-  const result = spawnSync(process.execPath, [script, ...args], {
+  const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, script, ...args], {
     cwd: root,
     encoding: 'utf8',
     timeout: 20000,
     killSignal: 'SIGKILL',
     windowsHide: true,
     env: {
-      ...process.env,
-      PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`,
+      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(path|node_options)$/i.test(key))),
+      PATH: bin,
       FAKE_DOCKER_CALLS: log,
       KAFKA_CONTAINER: sentinelContainer,
       DOCKER_HOST: `unix://${path.join(bin, 'no-docker.sock')}`,
@@ -80,6 +77,7 @@ test('a leading pnpm separator stays plan-only and matches the direct plan cli',
   assert.ok(direct.json.created > 0);
   assert.deepEqual(separated.json, direct.json);
   assert.equal(separated.calls.length, direct.calls.length);
+  assert.deepEqual(separated.calls, direct.calls);
   assertFakeBroker(direct.calls);
   assert.ok(direct.calls.every((call) => call.join(' ').includes('--describe')));
   assert.ok(direct.calls.every((call) => !call.join(' ').includes('--create')));
@@ -99,6 +97,7 @@ test('pnpm separator still applies and matches the direct apply cli', () => {
   assert.match(direct.json.checks.errors[0], /create failed/);
   assert.deepEqual(separated.json, direct.json);
   assert.equal(separated.calls.length, direct.calls.length);
+  assert.deepEqual(separated.calls, direct.calls);
   assert.ok(direct.calls.length > direct.json.declaredTopics);
   assertFakeBroker(direct.calls);
   assert.ok(direct.calls.some((call) => call.join(' ').includes('--create')));

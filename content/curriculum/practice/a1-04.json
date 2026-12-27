@@ -1,0 +1,359 @@
+[
+  {
+    "number": 10,
+    "title": "An Old Guitar",
+    "goal": "比较人物和物品的年龄，找出礼物背后的故事。",
+    "blocks": [
+      [
+        "My name is Rosa. I am forty today. My father gives me his old guitar.",
+        "我叫罗莎。今天是我四十岁生日。爸爸把他的旧吉他送给我。"
+      ],
+      [
+        "The guitar is fifty years old. There is a photo in the case. Dad is in the photo with the guitar and his first band.",
+        "吉他已经有五十年历史了。琴盒里放着一张照片，照片上爸爸拿着吉他，和他组建的第一支乐队站在一起。"
+      ],
+      [
+        "I don't play well. Dad comes to my house on Sundays now. We learn a new song every week.",
+        "我弹得不太好。现在爸爸每周日都来我家，我们每周学一首新歌。"
+      ]
+    ],
+    "reading": [
+      [
+        "Who turns forty in the story?",
+        "Rosa",
+        "Her father",
+        "A band member",
+        "罗莎开头说自己今天满四十岁。"
+      ],
+      [
+        "What is inside the guitar case with the guitar?",
+        "A picture of Dad's band",
+        "A birthday card",
+        "A book of songs",
+        "琴盒里有爸爸和第一支乐队的合影。"
+      ],
+      [
+        "What do Rosa and her father do on Sundays?",
+        "Learn music together",
+        "Take photos for a band",
+        "Go to his house",
+        "爸爸来罗莎家，两人每周学一首新歌。"
+      ]
+    ],
+    "grammar": [
+      "询问和说明年龄",
+      "How old 后接 be 和主语。说明年龄可以只说数字，也可在数字后加 year old 或 years old。",
+      "I have forty years 不是英语里表达我四十岁的常用说法，应说 I am forty。",
+      [
+        "how old 用于询问人、动物或物品的年龄。",
+        [
+          "“___ is your cat?” “She's eleven.”",
+          "How old",
+          "How far",
+          "How long"
+        ],
+        [
+          "I want to know the age of this bridge. What can I ask?",
+          "How old is this bridge?",
+          "How long is this bridge?",
+          "How high is this bridge?"
+        ],
+        [
+          "Put the words in order to ask about the twins.",
+          "How old are they?",
+          "How are old they?",
+          "How old they are?"
+        ]
+      ],
+      [
+        "说年龄用 be，注意主语和动词一致。",
+        [
+          "Our teacher ___ sixty next week.（下周将满六十岁）",
+          "will be",
+          "will have",
+          "will is"
+        ],
+        [
+          "Which sentence gives my age?",
+          "I'm thirty.",
+          "I have thirty.",
+          "I do thirty."
+        ],
+        [
+          "“Are you and Sam both twenty?” “No, we ___ twenty-one.”",
+          "are",
+          "have",
+          "do"
+        ]
+      ],
+      [
+        "一岁用 one year old，多岁用 years old。old 在这组表达里放在最后。",
+        [
+          "The store opened a year ago. It's one ___ old today.",
+          "year",
+          "years",
+          "year's"
+        ],
+        [
+          "My car is ten ___.",
+          "years old",
+          "year old",
+          "old years"
+        ],
+        [
+          "Pick the shorter way to say “He's eighteen years old.”",
+          "He's eighteen.",
+          "He has eighteen.",
+          "His eighteen."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A musician needs a place to keep a guitar on the train. Which item is made to hold the instrument?",
+      "A guitar case",
+      "A train ticket",
+      "A music stand",
+      "琴盒用来装乐器，谱架用来放乐谱。",
+      "A guitar case holds and protects a guitar."
+    ]
+  },
+  {
+    "number": 11,
+    "title": "A Key for the White Door",
+    "goal": "读懂合租屋里的留言，判断钥匙属于哪间房。",
+    "blocks": [
+      [
+        "Six adults live in our house. We have three rooms upstairs and a big kitchen downstairs.",
+        "我们家住着六个大人。楼上有三个房间，楼下有一间大厨房。"
+      ],
+      [
+        "My parents' room has a blue door. My sisters' room has a white door. I share the last room with my brother.",
+        "父母房间的门是蓝色的，姐妹俩房间的门是白色的。我和弟弟住剩下的房间。"
+      ],
+      [
+        "I find a key in the kitchen. The note on it says “White door.” I put it on my sisters' table.",
+        "我在厨房发现了一把钥匙。上面的纸条写着“白门”。我把钥匙放在了姐妹俩的桌上。"
+      ]
+    ],
+    "reading": [
+      [
+        "How many rooms does the family have upstairs?",
+        "Three",
+        "Six",
+        "One",
+        "六是人数，楼上有三个房间。"
+      ],
+      [
+        "Who shares a room with the writer?",
+        "The writer's brother",
+        "The writer's two sisters",
+        "The writer's parents",
+        "第二段末句说叙述者和弟弟住在一起。"
+      ],
+      [
+        "Which clue helps the writer return the key?",
+        "The color on the note",
+        "The size of the kitchen",
+        "The number of keys",
+        "纸条写着白门，与姐妹俩的房间相符。"
+      ]
+    ],
+    "grammar": [
+      "复数名词的所有格",
+      "规则复数已经以 s 结尾，表示所属时只在末尾加撇号。不以 s 结尾的不规则复数通常加撇号和 s。",
+      "两位老师共用的办公室写作 the teachers' office，不能漏掉复数的 s。",
+      [
+        "注意人数。一个人的所有格与多个人的所有格位置不同。",
+        [
+          "Both drivers eat in the ___.（两位司机的休息室）",
+          "drivers' room",
+          "driver's room",
+          "driver room's"
+        ],
+        [
+          "I have one sister. This is my ___ bike.",
+          "sister's",
+          "sisters'",
+          "sister"
+        ],
+        [
+          "My ___ names are Jo and Kay.（我父母的名字）",
+          "parents'",
+          "parent's",
+          "parents's"
+        ]
+      ],
+      [
+        "children、men 和 women 这些复数末尾没有 s，表示所属要加 's。",
+        [
+          "Choose the sign for clothes for women.",
+          "Women's Clothes",
+          "Womens' Clothes",
+          "Women' Clothes"
+        ],
+        [
+          "We need two ___ tickets for the show.（儿童票）",
+          "children's",
+          "childrens'",
+          "children'"
+        ],
+        [
+          "The ___ shoes are on this shelf.（男士鞋）",
+          "men's",
+          "mens'",
+          "men'"
+        ]
+      ],
+      [
+        "根据撇号位置判断是一个人还是一群人在使用某样东西。",
+        [
+          "What does “the players' bus” tell us?",
+          "The bus is for several players.",
+          "The bus is for one player.",
+          "The bus carries no players."
+        ],
+        [
+          "Two cooks share one book. Which label fits it?",
+          "The cooks' book",
+          "The cook's book",
+          "The cooks book's"
+        ],
+        [
+          "The note says “my friend's car.” How many friends does the writer mean here?",
+          "One",
+          "Two",
+          "More than two"
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "A note on a desk reads, “Jo, I'm using your pen. My pen is at home. Lee.” Who owns the pen Lee is using?",
+      "Jo",
+      "Lee",
+      "A teacher",
+      "李给乔留言说正在用对方的笔。",
+      "Lee writes “your pen” to Jo, so it belongs to Jo."
+    ]
+  },
+  {
+    "number": 12,
+    "title": "A Quiet Clock",
+    "goal": "从修理记录中找出物品的故障和解决办法。",
+    "blocks": [
+      [
+        "At nine I take a little clock to a repair shop. The hands move, but there is no sound in the morning.",
+        "九点我把一个小钟送去修。指针会走，但早上没有声音。"
+      ],
+      [
+        "“Is the bell broken?” I ask. The woman turns the clock around. “Look at this little button on the back,” she says.",
+        "“铃坏了吗？”我问。店里的女士把钟转过来。“看背面这个小按钮，”她说。"
+      ],
+      [
+        "The button is off. She turns it on. The bell is very loud! She smiles and asks for no money.",
+        "按钮关着。她把它打开。铃声可真响！她笑了笑，没有收钱。"
+      ]
+    ],
+    "reading": [
+      [
+        "What still works on the quiet clock?",
+        "The hands move.",
+        "The bell rings every morning.",
+        "A light comes on.",
+        "最初指针还能动，问题是早晨没有铃声。"
+      ],
+      [
+        "Where is the little button on the clock?",
+        "On the back of the clock",
+        "Under a chair",
+        "Inside a bag",
+        "她把钟转过来，让顾客看按钮。"
+      ],
+      [
+        "How much does the customer pay for help?",
+        "Nothing",
+        "Nine dollars",
+        "One dollar",
+        "店员没收钱，九点是送钟的时间。"
+      ]
+    ],
+    "grammar": [
+      "形容物品状态的 be 动词一般疑问句",
+      "把 am、is、are 移到主语前面，可以询问状态。主语为单数物品时用 is，复数物品用 are。",
+      "Are the lights on? 可以问灯开着没有。不要在 are 前再加 do。",
+      [
+        "先找到真正的主语，判断它是单数还是复数。",
+        [
+          "___ the front door open?",
+          "Is",
+          "Are",
+          "Do"
+        ],
+        [
+          "___ the batteries in this box new?",
+          "Are",
+          "Is",
+          "Does"
+        ],
+        [
+          "___ this your only key?",
+          "Is",
+          "Do",
+          "Are"
+        ]
+      ],
+      [
+        "状态句提问时把 be 移到开头，不使用 do 来代替 be。",
+        [
+          "The tap is on. Choose the question that checks this.",
+          "Is the tap on?",
+          "Does the tap on?",
+          "Are the tap on?"
+        ],
+        [
+          "Ask if the seats are free.",
+          "Are these seats free?",
+          "Do these seats free?",
+          "Is these seats free?"
+        ],
+        [
+          "Which question means “这辆车准备好了吗？”",
+          "Is the car ready?",
+          "Does the car ready?",
+          "Ready is the car?"
+        ]
+      ],
+      [
+        "问具体状态用 be，询问设备是否正常运转可以说 Does it work?",
+        [
+          "___ the fan work when you press this switch?",
+          "Does",
+          "Is",
+          "Are"
+        ],
+        [
+          "___ the two windows clean now?",
+          "Are",
+          "Do",
+          "Does"
+        ],
+        [
+          "“Is the radio on?” Which answer says it is off?",
+          "No, it isn't.",
+          "Yes, it is.",
+          "Yes, it does."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The shop ___ at nine every morning.",
+      "opens",
+      "open",
+      "opening",
+      "主语 shop 是单数，描述日常安排用 opens。",
+      "The singular subject shop takes opens for a regular action."
+    ]
+  }
+]

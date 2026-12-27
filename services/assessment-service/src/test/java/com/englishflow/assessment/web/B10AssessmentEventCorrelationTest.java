@@ -84,6 +84,22 @@ class B10AssessmentEventCorrelationTest {
     }
 
     @Test
+    void replayIsBoundToTheSameAssessmentSessionEvenForOneLearner() {
+        Harness harness = new Harness();
+        String key = "idem-b105-route";
+        String submission = "sub_b105_route";
+        var first = harness.submit("asess_first", submission, key, null, null);
+        int events = harness.jdbc.events.size();
+        var conflict = assertThrows(ResponseStatusException.class,
+                () -> harness.submit("asess_second", submission, key, null, null));
+        assertEquals(409,conflict.getStatusCode().value());
+        var replay = harness.submit("asess_first", submission, key, null, null);
+        assertEquals(data(first).get("attemptId"),data(replay).get("attemptId"));
+        assertEquals(1,harness.jdbc.attempts.size());
+        assertEquals(events,harness.jdbc.events.size());
+    }
+
+    @Test
     void absentOrMalformedHeadersMintOneCanonicalPairPerWrite() throws Exception {
         Harness harness = new Harness();
         String malformedRequest = "sub_bad:colon_1";

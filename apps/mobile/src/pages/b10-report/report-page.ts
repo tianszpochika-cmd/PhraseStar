@@ -73,6 +73,18 @@ export function mistakeBookEmptyTitle(status: string): 'mistakes.notPracticed' |
   return 'mistakes.emptyTitle'
 }
 
+/** Only the content owner can confirm that a related question is published. */
+export function mistakeRepairAction(
+  mistake: { mistakeStatus: string; variantStatus?: string | null },
+  unavailableOnOpen: boolean,
+): 'none' | 'empty' | 'open' | 'check' | 'legacy' {
+  if (mistake.mistakeStatus === 'MASTERED' || mistake.variantStatus === 'PASSED') return 'none'
+  if (unavailableOnOpen || mistake.variantStatus === 'NO_VARIANT') return 'empty'
+  if (mistake.variantStatus === 'AVAILABLE') return 'open'
+  if (mistake.variantStatus === 'CHECK_PUBLISHED') return 'check'
+  return mistake.variantStatus == null ? 'legacy' : 'none'
+}
+
 export function maskRef(ref: string): string {
   return ref.length >= 8 ? `${ref.slice(0, 4)}…${ref.slice(-4)}` : '…'
 }

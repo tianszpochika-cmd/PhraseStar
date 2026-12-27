@@ -1,4 +1,5 @@
 import { getInMemoryAuthRequestSnapshot } from '../auth/access-token'
+export { getInMemoryAuthRequestSnapshot }
 import { getUniRuntime, type UniRequestOptions } from '../platform/uni-runtime'
 import { getGatewayBaseUrl, getIamAuthBaseUrl, requireIamAuthBaseUrl } from '../platform/gateway'
 

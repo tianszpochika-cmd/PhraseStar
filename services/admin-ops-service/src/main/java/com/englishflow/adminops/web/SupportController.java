@@ -6,6 +6,7 @@ import com.englishflow.adminops.domain.AdminOpsException;
 import com.englishflow.adminops.security.AdminOpsAuthenticationToken;
 import com.englishflow.adminops.support.SupportAction;
 import com.englishflow.adminops.support.SupportConversation;
+import com.englishflow.adminops.support.LocalTicketFiles;
 import com.englishflow.adminops.support.SupportTicketResult;
 import com.englishflow.adminops.support.SupportTicketService;
 import com.englishflow.adminops.support.SupportTicketView;
@@ -36,6 +37,8 @@ public final class SupportController {
     private It7ClosureStudio closureStudio;
     @Autowired
     private TicketCursorCodec ticketCursors;
+    @Autowired(required = false)
+    private LocalTicketFiles localFiles;
 
     public SupportController(SupportTicketService service) {
         this.service = service;
@@ -84,7 +87,20 @@ public final class SupportController {
         var page = service.page(current, all, after, pageSize);
         boolean more = page.size() > pageSize;
         String next = more ? ticketCursors.encode(current, all, page.get(pageSize - 1).ticketId()) : null;
-        List<Map<String, Object>> items = page.stream().limit(pageSize).map(SupportController::ticketView).toList();
+        var selected=page.stream().limit(pageSize).toList();
+        Map<String,LocalTicketFiles.ReplySummary> replies=!all && localFiles!=null
+                ? localFiles.replySummaries(SecurityContextHolder.getContext().getAuthentication(),selected.stream()
+                    .filter(SupportTicketView::textContent).map(SupportTicketView::ticketId).toList())
+                : Map.of();
+        List<Map<String, Object>> items = selected.stream().map(ticket->{
+            var view=ticketView(ticket);
+            var summary=replies.get(ticket.ticketId());
+            if(summary!=null) {
+                view.put("unreadReplies",summary.unreadReplies());
+                if(summary.latestReplyId()!=null) view.put("latestReplyId",summary.latestReplyId());
+            }
+            return view;
+        }).toList();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("items", items);
         data.put("nextCursor", next);

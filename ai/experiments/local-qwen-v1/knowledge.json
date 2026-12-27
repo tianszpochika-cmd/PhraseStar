@@ -1,0 +1,27 @@
+[
+  {
+    "id":"synthetic-visitors-1", "level":"A1", "title":"接待访客时描述位置",
+    "note":"above 表示位置更高。The office is above the shop. 办公室在商店楼上。说在某人的旁边可以用 next to。",
+    "terms":["above","next to","楼上","旁边"]
+  },
+  {
+    "id":"synthetic-past-1", "level":"A1", "title":"讲述昨天的活动",
+    "note":"yesterday 说明时间在过去。规则动词 visit 的过去式是 visited，不规则动词 go 的过去式是 went。疑问句用 did 后，实义动词恢复原形。",
+    "terms":["yesterday","past simple","did","过去式","昨天"]
+  },
+  {
+    "id":"synthetic-requests-1", "level":"A2", "title":"借入与借出",
+    "note":"借入用 borrow something from someone，借出用 lend someone something。对同一件事，接收物品的人和提供物品的人会选用不同的动词。",
+    "terms":["borrow","lent","lend","借入","借出"]
+  },
+  {
+    "id":"synthetic-travel-1", "level":"A2", "title":"出行时礼貌地提出请求",
+    "note":"Could you tell me where the exit is? 是礼貌问路的表达，where 从句使用陈述语序。请对方重复一遍可以说 Could you say that again, please?",
+    "terms":["tell me where","could you","问路","礼貌"]
+  },
+  {
+    "id":"synthetic-contrast-1", "level":"B1", "title":"比较让步与转折",
+    "note":"Although the line was long, we stayed. although 引出让步从句。换成 but 时，把前半句改成独立分句。避免在同一个主从复句里同时用 although 和 but。",
+    "terms":["although","even though","让步","转折"]
+  }
+]

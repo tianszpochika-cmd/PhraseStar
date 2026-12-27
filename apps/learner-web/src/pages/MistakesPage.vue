@@ -1,17 +1,28 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useSessionStore } from '../stores/session'
+import { skillRepairPath } from '../../../../packages/domain/src/local-practice/repair-link'
 import { fetchMistakesQueue, type LoopMistake } from '../api/b2'
 import StatePanel from '../components/StatePanel.vue'
 import LearningPracticePanel from '../components/b10/LearningPracticePanel.vue'
 import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
+import { interpolate } from '@englishflow/i18n'
 import { useLearningUi } from '../platform/learning-ui'
 import { PROJECTION_VERSION, ZERO_ONLY_COPY, closureLabel, emptyBook } from '../domain/mistake-book'
 
 type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'error'
 
 const router = useRouter()
+const session = useSessionStore()
+const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalSkillProgress.vue')) : null
+function openSkill(value:string) {
+  const path = skillRepairPath('web',value)
+  if (path) void router.push(path)
+}
 const ui = useLearningUi()
 const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
 const state = ref<ViewState>('loading')
@@ -53,7 +64,7 @@ async function load(): Promise<void> {
     state.value = mistakes.value.length ? 'ready' : 'empty'
   } catch (error) {
     const status = (error as { status?: number })?.status
-    state.value = status === 403 ? 'permission' : 'error'
+    state.value = status === 401 || status === 403 ? 'permission' : 'error'
     lastError.value = error instanceof Error ? error.message : '错题暂时不可用。'
   }
 }
@@ -90,8 +101,12 @@ onMounted(() => { void load() })
         <li v-for="item in filteredMistakes" :key="String(item.interactionId ?? item.resourceKey)" class="v2-mistake-card" :data-mistake-item="item.resourceKey">
           <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ mistakeClosure(item.mistakeStatus) }}</span><strong :lang="item.stem ? 'en' : undefined">{{ item.stem ?? practiceCopy.noStem }}</strong></div>
           <span v-if="practiceCopy[item.domainCode ?? '']" class="yx-fact-tag v2-mistake-meta">{{ practiceCopy[item.domainCode ?? ''] }}</span>
-          <button v-if="item.repairTargetId && item.mistakeStatus !== 'MASTERED'" type="button" class="button button--secondary"
-            data-start-verified-repair @click="repairTarget = item.repairTargetId">补救作答</button>
+          <span v-if="item.scheduledCheck" class="muted" data-repair-scheduled>{{ interpolate(practiceCopy.scheduledCheck, { date:item.scheduledCheck }) }}</span>
+          <span v-else-if="item.variantStatus === 'PASSED' && item.mistakeStatus !== 'MASTERED'" class="muted">{{ practiceCopy.legacyRepair }}</span>
+          <span v-if="item.variantStatus === 'NO_VARIANT'" class="muted">{{ practiceCopy.repairEmpty }}</span>
+          <button v-else-if="item.repairTargetId && item.mistakeStatus !== 'MASTERED' && item.variantStatus !== 'PASSED'"
+            type="button" class="button button--secondary"
+            data-start-verified-repair @click="repairTarget = item.repairTargetId">{{ item.verificationDue ? practiceCopy.verifyNow : item.variantStatus === 'AVAILABLE' ? practiceCopy.repair : practiceCopy.checkRepair }}</button>
         </li>
       </ul>
       <p v-if="!filteredMistakes.length" class="muted v2-mistakes-none">这个分类下暂时没有错题。</p>
@@ -100,6 +115,9 @@ onMounted(() => { void load() })
         <button class="button" type="button" @click="report">看学习报告</button>
       </div>
     </section>
+    <LocalSkillProgress v-if="LocalSkillProgress && $route.query.localPractice === '1' && session.isLearningReady
+        && !session.learningConsentWithdrawn && !session.deletionPending && !repairTarget && (state==='ready'||state==='empty')"
+      :key="session.authGeneration" read-only mistakes-only @open="openSkill" />
   </section>
 </template>
 

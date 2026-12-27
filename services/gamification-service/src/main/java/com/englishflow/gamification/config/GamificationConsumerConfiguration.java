@@ -26,7 +26,6 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
-import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.ExponentialBackOff;
 
@@ -89,29 +88,21 @@ public class GamificationConsumerConfiguration {
     }
 
     @Bean
-    DefaultErrorHandler gamificationInboundErrorHandler(
-            KafkaTemplate<String, String> gamificationEventKafkaTemplate,
-            GamificationConsumerProperties properties) {
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
-                gamificationEventKafkaTemplate,
-                (record, failure) -> new org.apache.kafka.common.TopicPartition(
-                        properties.getDlqTopic(), record.partition()));
-        recoverer.addHeadersFunction((record, failure) -> {
-            org.apache.kafka.common.header.internals.RecordHeaders headers =
-                    new org.apache.kafka.common.header.internals.RecordHeaders();
-            headers.add("consumerGroup", properties.getGroupId().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            headers.add("failureCode", failure.getClass().getSimpleName().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            headers.add("recoveryState", "AWAITING_OPERATOR".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return headers;
-        });
+    DefaultErrorHandler gamificationInboundErrorHandler(GamificationConsumerProperties properties) {
         ExponentialBackOff backOff = new ExponentialBackOff(
                 properties.getBaseDelay().toMillis(), 2.0);
         backOff.setMaxInterval(properties.getMaxDelay().toMillis());
         long attempts = Math.max(1, properties.getMaxAttempts());
         long budget = properties.getBaseDelay().toMillis() * ((1L << Math.min(attempts - 1, 20)) - 1);
         backOff.setMaxElapsedTime(Math.max(budget, properties.getBaseDelay().toMillis()));
-        DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, backOff);
-        handler.setAckAfterHandle(true);
+        // The listener already handles terminal business failures and waits
+        // for its filtered DLQ send. A failure escaping it is NOT a receipt.
+        // Never fall back to a second publisher copying raw headers or a stack
+        // trace. Keep the source offset pending until normal delivery resumes.
+        DefaultErrorHandler handler = new DefaultErrorHandler((record,failure) -> {
+            throw new IllegalStateException("Completion delivery remains pending");
+        }, backOff);
+        handler.setAckAfterHandle(false);
         return handler;
     }
 

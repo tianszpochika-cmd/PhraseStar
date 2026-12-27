@@ -2,7 +2,7 @@
 import StudyEntry from '../components/StudyEntry.vue'
 import PublicReportSummary from '../components/PublicReportSummary.vue'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
 import { useLearningUi } from '../platform/learning-ui'
 import { issueReportShare, revokeReportShare } from '../api/b10'
@@ -14,7 +14,20 @@ import '../platform/b10-i18n'
 
 import { journeyText, revisionText } from '@englishflow/i18n/r5'
 import { useSessionStore } from '../stores/session'
+import { useRouter } from 'vue-router'
+import { skillRepairPath } from '../../../../packages/domain/src/local-practice/repair-link'
+const router=useRouter()
+function openSkill(value:string) {
+  const path=skillRepairPath('web',value)
+  if(path) void router.push(path)
+}
 const session=useSessionStore()
+const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalSkillProgress.vue')) : null
+const LocalDailyArchive = import.meta.env.DEV && import.meta.env.VITE_LOCAL_STUDY_TIME === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalDailyArchive.vue')) : null
 const ui = useLearningUi()
 const disclosure=computed(()=>revisionText(ui.locale.value))
 const copy = computed(() => journeyText(ui.locale.value))
@@ -129,6 +142,11 @@ function performance(level: B10PerformanceLevel): void { store.setPerformanceLev
     <p v-if="changedNote" role="alert" class="r5-notice" data-preview-changed>{{ changedNote }}</p>
     <article v-if="store.report" class="report-card v2-report"><div class="report-heading"><div><span class="eyebrow">{{ reportType === 'DAILY' ? ui.t('b10.report.daily') : ui.t('b10.report.weekly') }}</span><h3>学习回顾</h3></div></div><p v-if="store.report.calculationVersion === 'B25-LEGACY-UNVERIFIED-1'" class="muted">历史复习记录未核验，未计入本期统计。</p><section v-if="store.report.period" class="period v2-report-period" :data-period-availability="store.report.period.availability"><p data-period-copy>{{ store.report.period.copy }}</p><p>统计范围 {{ store.report.period.periodStart }} 至 {{ store.report.period.periodEndExclusive }}（{{ store.report.period.learningDayZone }}）</p><p class="v2-sr-only">更新时间 {{ store.report.period.updatedAt }} · 版本 {{ store.report.period.reportVersion ?? '—' }}</p><p>新学 {{ store.report.period.newItems ?? '—' }} · 复习 {{ store.report.period.reviewItems ?? '—' }}</p><p v-if="store.report.period.activeMillis !== null">{{ store.report.period.durationCopy }} 已记录约 {{ Math.round(store.report.period.activeMillis / 60000) }} 分钟。</p><p data-suggestion class="v2-report-suggestion">建议：{{ store.report.period.suggestion }}</p><p class="muted">依据{{ ({ MISTAKES: '错题记录', REVIEW: '复习记录', NEW_ITEMS: '新学记录', PLAN: '学习计划' } as Record<string, string>)[store.report.period.suggestionBasis ?? ''] ?? '本期学习记录' }}。这是规则建议，不是已开放的 AI 功能。</p><p v-if="periodKey"><button v-if="!shareRef" type="button" data-share-issue class="button button--ghost" :disabled="currentShare?.busy" @click="askShare('issue')">{{ copy.preview }}</button> <button v-if="shareRef" type="button" data-share-revoke class="button button--ghost" :disabled="currentShare?.busy" @click="askShare('revoke')">撤销分享</button></p><p v-if="shareRef"><button class="r5-control alt" type="button" data-share-copy @click="copyLink">{{ copy.copy }}</button>　只读链接 <a target="_blank" rel="noopener noreferrer" :href="`/share/reports/${shareRef}`">/share/reports/{{ shareRef }}</a></p><p v-if="shareNote">{{ shareNote }}</p></section><div class="metrics v2-report-metrics"><div v-if="store.report.studyMinutes !== null"><strong>{{ store.report.studyMinutes }}</strong><span>学习分钟</span></div><div><strong>{{ store.report.period?.newItems ?? store.report.newItems ?? '—' }}</strong><span>新学内容</span></div><div><strong>{{ store.report.period?.reviewItems ?? store.report.reviewItems ?? '—' }}</strong><span>复习内容</span></div><div><strong>{{ accuracy === null ? '—' : `${Math.round(accuracy)}%` }}</strong><span>正确率</span></div><div><strong>{{ store.report.masteredIncrement ?? '—' }}</strong><span>掌握增量</span></div></div><div class="report-grid v2-report-grid"><section class="v2-report-panel"><h3>后续复习</h3><p>明日待复习：<strong>{{ store.report.d1Pending ?? '—' }}</strong></p><p>一周后待复习：<strong>{{ store.report.d7Pending ?? '—' }}</strong></p><p>遗忘率：<strong>{{ store.report.forgettingRate === null ? '—' : `${Math.round(store.report.forgettingRate)}%` }}</strong></p></section><section class="v2-report-panel"><h3>{{ ui.t('b10.report.weakness') }}</h3><div v-if="store.reportWeaknesses.length" class="weakness-list"><div v-for="item in store.reportWeaknesses" :key="item.label" class="weakness"><div><span>{{ item.label }}</span><strong>{{ Math.round(item.value) }}</strong></div><progress :value="item.value" max="100">{{ item.value }}</progress><small v-if="item.evidence">证据：{{ item.evidence }}</small><small v-if="item.nextAction">下一步：{{ item.nextAction }}</small></div></div><p v-else class="muted">{{ ui.t('b10.report.noWeakness') }}</p></section></div><p v-if="generatedAt" class="footnote v2-report-foot">更新于 {{ generatedAt }}</p></article>
     <section v-else-if="status === 'empty'" class="empty-panel"><strong>{{ ui.t('b10.report.noReport') }}</strong><button type="button" @click="load">{{ ui.t('b10.common.retry') }}</button></section>
+    <LocalDailyArchive v-if="LocalDailyArchive && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
+      :key="session.authGeneration" />
+    <LocalSkillProgress v-if="LocalSkillProgress && $route.query.localPractice === '1' && session.isLearningReady
+        && !session.learningConsentWithdrawn && !session.deletionPending && (status==='ready'||status==='empty')"
+      :key="session.authGeneration" read-only @open="openSkill" />
     <dialog ref="confirmation" class="r5-panel share-confirm" aria-labelledby="confirmation-title">
       <h2 id="confirmation-title">{{ intent==='issue'?copy.preview:copy.revokeTitle }}</h2>
       <PublicReportSummary v-if="intent==='issue'" :report="store.report?.period" preview />

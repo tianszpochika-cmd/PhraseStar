@@ -1,0 +1,394 @@
+{
+  "version": "local-skills-repairs-v1",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "CET4": [
+    [
+      {
+        "skill": "reading",
+        "stem": "The student centre is closed on Saturday. Tickets reserved by Friday evening can be picked up at the sports hall on Saturday morning. Ana booked hers at lunch on Friday. Where should she go on Saturday?",
+        "options": [
+          "The student centre",
+          "The ticket office downtown",
+          "The sports hall"
+        ],
+        "reference": "The sports hall"
+      },
+      {
+        "skill": "reading",
+        "stem": "The north entrance is being painted today. Visitors with morning appointments should enter through the garden. Afternoon visitors should use the side door. Ming is expected at ten this morning. Where should he enter?",
+        "options": [
+          "Through the garden",
+          "Through the side door",
+          "Through the north entrance"
+        ],
+        "reference": "Through the garden"
+      },
+      {
+        "skill": "reading",
+        "stem": "Lunch orders before eleven go to the front desk. Later orders are delivered to the common room. Ben placed an order at half past eleven. Where will he find it?",
+        "options": [
+          "At the front desk",
+          "In the common room",
+          "In the kitchen"
+        ],
+        "reference": "In the common room"
+      }
+    ],
+    [
+      {
+        "skill": "grammar",
+        "stem": "Rina ___ three short stories since joining the writers’ group in March.",
+        "options": [
+          "had written",
+          "write",
+          "has written"
+        ],
+        "reference": "has written"
+      },
+      {
+        "skill": "grammar",
+        "stem": "Since the new bridge opened last summer, the bus journey ___ much shorter.",
+        "options": [
+          "become",
+          "has become",
+          "had became"
+        ],
+        "reference": "has become"
+      },
+      {
+        "skill": "grammar",
+        "stem": "Our neighbours ___ the same small grocery shop since 2018.",
+        "options": [
+          "have run",
+          "were run",
+          "runs"
+        ],
+        "reference": "have run"
+      }
+    ],
+    [
+      {
+        "skill": "vocabulary",
+        "stem": "The workshop runs from 10 to 12. A lecture starts at 11:30. Which statement describes the overlap?",
+        "options": [
+          "The lecture ends before the workshop starts.",
+          "Both events take place from 11:30 until noon.",
+          "There is a thirty-minute break between them."
+        ],
+        "reference": "Both events take place from 11:30 until noon."
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "Two teams have overlapping duties. Which situation illustrates this?",
+        "options": [
+          "Each team works in a separate city.",
+          "One team has no duties.",
+          "Both teams are responsible for checking the same forms."
+        ],
+        "reference": "Both teams are responsible for checking the same forms."
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "Two hiking routes overlap for the first mile. What will hikers on different routes notice?",
+        "options": [
+          "They follow the same path at first.",
+          "One route is a mile shorter.",
+          "They never use the same path."
+        ],
+        "reference": "They follow the same path at first."
+      }
+    ],
+    [
+      {
+        "skill": "grammar",
+        "stem": "The town ___ our relatives live is famous for its wooden bridges.",
+        "options": [
+          "where",
+          "which",
+          "whose"
+        ],
+        "reference": "where"
+      },
+      {
+        "skill": "grammar",
+        "stem": "Is this the café ___ the two musicians first met?",
+        "options": [
+          "which",
+          "whose",
+          "where"
+        ],
+        "reference": "where"
+      },
+      {
+        "skill": "grammar",
+        "stem": "The lab ___ our sample was tested is on the second floor.",
+        "options": [
+          "whose",
+          "where",
+          "which"
+        ],
+        "reference": "where"
+      }
+    ]
+  ],
+  "CET6": [
+    [
+      {
+        "skill": "vocabulary",
+        "stem": "A tentative agreement has been reached, subject to a final vote. How firm is the agreement?",
+        "options": [
+          "It has been withdrawn.",
+          "It is legally irreversible.",
+          "It may still be changed."
+        ],
+        "reference": "It may still be changed."
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "Researchers describe their estimate as provisional until field measurements arrive. What does provisional imply here?",
+        "options": [
+          "It serves for now but may be revised.",
+          "It has been verified in every region.",
+          "It is based on invalid measurements."
+        ],
+        "reference": "It serves for now but may be revised."
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "The committee pencilled in a tentative date for the launch. What should a participant expect?",
+        "options": [
+          "The date has already passed.",
+          "The date requires confirmation.",
+          "The event has been cancelled."
+        ],
+        "reference": "The date requires confirmation."
+      }
+    ],
+    [
+      {
+        "skill": "reading",
+        "stem": "A school introduced smaller classes in September. That same month it began providing free tutoring. Average marks rose by December. Why is the effect of class size uncertain?",
+        "options": [
+          "The average increased.",
+          "Tutoring may also have raised the marks.",
+          "Class sizes were reduced before December."
+        ],
+        "reference": "Tutoring may also have raised the marks."
+      },
+      {
+        "skill": "reading",
+        "stem": "Home electricity use fell after residents received weekly consumption reports. Meanwhile, the city experienced an unusually mild winter. What limits the claim that reports caused the reduction?",
+        "options": [
+          "The reports were sent weekly.",
+          "The city measured household use.",
+          "Milder weather may have reduced heating demand."
+        ],
+        "reference": "Milder weather may have reduced heating demand."
+      },
+      {
+        "skill": "reading",
+        "stem": "A publisher changed its cover design just as a television adaptation appeared. Book sales doubled. What weakens the claim that the new cover alone drove sales?",
+        "options": [
+          "Exposure from the adaptation could have attracted buyers.",
+          "Readers could still buy the printed book.",
+          "The publisher recorded an increase."
+        ],
+        "reference": "Exposure from the adaptation could have attracted buyers."
+      }
+    ],
+    [
+      {
+        "skill": "grammar",
+        "stem": "Never before ___ such precise images of the comet until the new telescope was installed.",
+        "options": [
+          "the team had obtained",
+          "had the team obtained",
+          "did the team obtained"
+        ],
+        "reference": "had the team obtained"
+      },
+      {
+        "skill": "grammar",
+        "stem": "Seldom ___ a proposal so quickly before the rules were revised last year.",
+        "options": [
+          "the council had accepted",
+          "had accepted the council",
+          "had the council accepted"
+        ],
+        "reference": "had the council accepted"
+      },
+      {
+        "skill": "grammar",
+        "stem": "Rarely ___ such low readings before the sensors were moved to the coast.",
+        "options": [
+          "had engineers recorded",
+          "engineers had recorded",
+          "did engineers recorded"
+        ],
+        "reference": "had engineers recorded"
+      }
+    ],
+    [
+      {
+        "skill": "reading",
+        "stem": "A library introduced evening hours. Total visits stayed constant, but many nurses started using the library after work. Which interpretation is best supported?",
+        "options": [
+          "Some users may have benefited despite little change in total visits.",
+          "No user benefited from the change.",
+          "Every nurse visited more often than before."
+        ],
+        "reference": "Some users may have benefited despite little change in total visits."
+      },
+      {
+        "skill": "reading",
+        "stem": "A university lent laptops to students without computers. Overall grades changed little. Students who borrowed laptops reported fewer missed deadlines. What follows?",
+        "options": [
+          "The programme raised grades for everyone.",
+          "The borrowers no longer needed computers.",
+          "Improved access for borrowers can coexist with stable overall grades."
+        ],
+        "reference": "Improved access for borrowers can coexist with stable overall grades."
+      },
+      {
+        "skill": "reading",
+        "stem": "After a rail station added a lift, average journey times remained steady. Passengers with mobility difficulties reported shorter transfers. What is the most defensible conclusion?",
+        "options": [
+          "The lift reduced every passenger’s journey time.",
+          "A subgroup experienced improvements that the average may obscure.",
+          "The installation produced no measurable benefit for anyone."
+        ],
+        "reference": "A subgroup experienced improvements that the average may obscure."
+      }
+    ]
+  ],
+  "checkpoint": [
+    [
+      {
+        "skill": "grammar",
+        "stem": "If the library opens early tomorrow, we ___ there before class.",
+        "options": [
+          "met",
+          "will meet",
+          "had met"
+        ],
+        "reference": "will meet"
+      },
+      {
+        "skill": "grammar",
+        "stem": "If the parcel arrives this afternoon, I ___ you tonight.",
+        "options": [
+          "will call",
+          "had called",
+          "would have called"
+        ],
+        "reference": "will call"
+      },
+      {
+        "skill": "grammar",
+        "stem": "If the weather stays warm this weekend, they ___ a picnic on Sunday.",
+        "options": [
+          "had",
+          "had had",
+          "will have"
+        ],
+        "reference": "will have"
+      }
+    ],
+    [
+      {
+        "skill": "reading",
+        "stem": "Put clean cups on the shelf. Leave chipped cups in the red box. Where should I put a cup with a broken rim?",
+        "options": [
+          "On the shelf",
+          "On a dining table",
+          "In the red box"
+        ],
+        "reference": "In the red box"
+      },
+      {
+        "skill": "reading",
+        "stem": "Visitors normally sign in at reception. If reception is closed, use the phone by the door. The desk is closed now. What should I do?",
+        "options": [
+          "Use the phone by the door.",
+          "Wait at an empty desk.",
+          "Go straight inside."
+        ],
+        "reference": "Use the phone by the door."
+      },
+      {
+        "skill": "reading",
+        "stem": "Return books through the slot. Please give large maps directly to a librarian. How should I return a large map?",
+        "options": [
+          "Put it through the slot.",
+          "Hand it to a librarian.",
+          "Leave it outside."
+        ],
+        "reference": "Hand it to a librarian."
+      }
+    ],
+    [
+      {
+        "skill": "vocabulary",
+        "stem": "The club waived the joining fee for new students. How much did those students pay to join?",
+        "options": [
+          "Double the fee",
+          "Half the fee",
+          "No joining fee"
+        ],
+        "reference": "No joining fee"
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "The hotel waived the late checkout charge. What happened to that charge?",
+        "options": [
+          "The guest did not have to pay it.",
+          "It was added twice.",
+          "It was moved to another room."
+        ],
+        "reference": "The guest did not have to pay it."
+      },
+      {
+        "skill": "vocabulary",
+        "stem": "On Friday the pool waived its usual admission fee. What did swimmers pay to enter that day?",
+        "options": [
+          "The usual fee",
+          "Nothing",
+          "A small extra fee"
+        ],
+        "reference": "Nothing"
+      }
+    ],
+    [
+      {
+        "skill": "grammar",
+        "stem": "The flowers in the blue vase ___ fresh water every day.",
+        "options": [
+          "need",
+          "needs",
+          "is needing"
+        ],
+        "reference": "need"
+      },
+      {
+        "skill": "grammar",
+        "stem": "The list of names ___ on the front desk.",
+        "options": [
+          "are",
+          "have been placed",
+          "is"
+        ],
+        "reference": "is"
+      },
+      {
+        "skill": "grammar",
+        "stem": "The tickets in this envelope ___ to my cousins.",
+        "options": [
+          "belongs",
+          "belong",
+          "is belonging"
+        ],
+        "reference": "belong"
+      }
+    ]
+  ]
+}

@@ -69,12 +69,13 @@ function loadPage({ allowed = true, hash = '' } = {}) {
     },
     '../../auth/navigation': { ensureMobilePageAccess: async (target) => { calls.ensure += 1; calls.target = target; return gate } },
     '../../domain/plan-today': plan,
+    '../../../../../packages/domain/src/local-practice/daily-budget': load('../../packages/domain/src/local-practice/daily-budget.ts', {}),
     '../../stores/learner-content': { useLearnerContentStore: () => store },
     '../../stores/session': { useSessionStore: () => session },
     './today-view': helper,
     '../../platform/touch': { refreshFailed: () => { calls.refreshFailed = (calls.refreshFailed ?? 0) + 1 } },
   }
-  const exported = `${script}\nexport const __refs = { visual, design, frame, measured, summary, launchTask, message, dueRows, arrangementFacts };\nexport const __test = { viewTask, openPlanEmpty };\n`
+  const exported = `${script}\nexport const __refs = { visual, design, frame, measured, summary, launchTask, message, dueRows, arrangementFacts, practiceTaskId };\nexport const __test = { viewTask, openPlanEmpty };\n`
   const compiled = ts.transpileModule(exported, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const scope = vue.effectScope()
   const module = scope.run(() => {
@@ -187,6 +188,87 @@ test('today page keeps the gate in front of the read and does not launch a blank
   await flush()
   assert.equal(page.calls.refreshHome, 2)
   page.scope.stop()
+})
+
+test('L29 late page-entry refresh cannot close feedback for a task opened during that refresh', async () => {
+  const page=loadPage()
+  try {
+    page.store.homeStatus='ready'
+    page.store.planQueueStatus='ready'
+    page.store.home={tasks:[]}
+    const target='ltask_due_266002'
+    page.store.planQueue={emptyReason:'READY',arrangements:[
+      {durableItemId:'266002',serverArrangement:'DUE',practiceTaskId:target,confirmedPracticeRef:true}
+    ]}
+    let finish
+    page.store.refreshHome=()=>new Promise(resolve=>{finish=resolve})
+    page.shown[0]()
+    await flush()
+    page.refs.practiceTaskId.value=target
+    page.store.planQueue={emptyReason:'COMPLETED',arrangements:[]}
+    finish(true)
+    await flush()
+    assert.equal(page.refs.practiceTaskId.value,target)
+    page.session.identityRevision++
+    assert.equal(page.refs.practiceTaskId.value,'')
+  } finally { page.scope.stop() }
+})
+
+test('L29 a denied refresh still clears a new practice panel', async () => {
+  const page=loadPage()
+  try {
+    let finish
+    page.store.refreshHome=()=>new Promise(resolve=>{finish=resolve})
+    page.shown[0]()
+    await flush()
+    page.refs.practiceTaskId.value='ltask_due_266002'
+    page.store.homeStatus='forbidden'
+    finish(true)
+    await flush()
+    assert.equal(page.refs.practiceTaskId.value,'')
+  } finally { page.scope.stop() }
+})
+
+test('returning from vocabulary keeps a due draft and dismisses an assignment completed on another device', async () => {
+  const page = loadPage()
+  const target = 'ltask_due_266002'
+  try {
+    page.store.homeStatus = 'empty'
+    page.store.planQueueStatus = 'ready'
+    page.store.home = { tasks: [] }
+    page.store.planQueue = { emptyReason: 'READY', arrangements: [{
+      durableItemId: '266002', serverArrangement: 'DUE', practiceTaskId: target, confirmedPracticeRef: true,
+    }] }
+    page.refs.practiceTaskId.value = target
+    page.shown[0]()
+    await flush()
+    assert.equal(page.refs.practiceTaskId.value, target)
+    page.hidden[0]()
+    page.store.planQueue = { emptyReason: 'COMPLETED', arrangements: [] }
+    page.shown[0]()
+    await flush()
+    assert.equal(page.refs.practiceTaskId.value, '')
+    assert.equal(page.refs.visual.value, 'completed')
+    page.refs.practiceTaskId.value = target
+    page.session.verifiedSubject = 'another-subject'
+    page.session.identityRevision++
+    assert.equal(page.refs.practiceTaskId.value, '')
+  } finally { page.scope.stop() }
+})
+
+test('a cached assignment cannot mask a denied or unavailable plan on re-entry', async () => {
+  for (const [home, queue, visual] of [['forbidden', 'idle', 'forbidden'], ['empty', 'error', 'plan-failed']]) {
+    const page = loadPage()
+    try {
+      page.store.homeStatus = home
+      page.store.planQueueStatus = queue
+      page.refs.practiceTaskId.value = 'ltask_due_266002'
+      page.shown[0]()
+      await flush()
+      assert.equal(page.refs.practiceTaskId.value, '')
+      assert.equal(page.refs.visual.value, visual)
+    } finally { page.scope.stop() }
+  }
 })
 
 test('today source keeps the catalog and empty pins and does not mount the login frame', () => {

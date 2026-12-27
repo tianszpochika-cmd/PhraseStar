@@ -1,0 +1,360 @@
+[
+  {
+    "number": 13,
+    "title": "A Night Under Glass",
+    "goal": "从采访中区分说话人的人生经历和那次经历发生的具体时间。",
+    "blocks": [
+      [
+        "At a travel club meeting, our host asked, “Have you ever slept in a garden?” Most people laughed, but one woman raised her hand. Her name was Kim.",
+        "在旅行俱乐部的一次聚会上，主持人问：“你们有在花园里睡过觉吗？”大多数人笑了，但一位叫金的女士举起了手。"
+      ],
+      [
+        "“Last October, the city garden held a special night for members,” she said. “I slept in a glass house beside the tallest plants. It was warm even at midnight.”",
+        "“去年十月，市里的花园为会员办了一次特别的夜间活动，”她说，“我睡在温室里最高的几株植物旁边。即使半夜，里面也很暖和。”"
+      ],
+      [
+        "Someone asked about breakfast. Kim smiled. “A gardener brought us fresh bread at six. I've never had breakfast in such a green place before or since.”",
+        "有人问到早餐。金笑了：“六点，一位园丁给我们送来了新鲜面包。那之前和之后，我都没在这么绿意盎然的地方吃过早餐。”"
+      ]
+    ],
+    "reading": [
+      [
+        "Who put a hand up at the meeting?",
+        "Kim",
+        "The host",
+        "Most club members",
+        "第一段说明举手的是一位叫金的女士。"
+      ],
+      [
+        "When did the garden hold its special night?",
+        "Last October",
+        "Last December",
+        "This morning",
+        "第二段开头以去年十月说明具体时间。"
+      ],
+      [
+        "What did the gardener bring at six?",
+        "Fresh bread",
+        "Some plants",
+        "A glass of water",
+        "最后一段提到园丁在六点送来新鲜面包。"
+      ]
+    ],
+    "grammar": [
+      "先问是否有过经历，再追问具体过去时间",
+      "问到现在为止有没有过某种经历，可以用 Have you ever 加过去分词。追问一件事在过去什么时候发生，一般用一般过去时。",
+      "不要把明确结束的过去时间直接放进现在完成时。用 Did you go last year? 询问去年的事。",
+      [
+        "询问经历时用 have 或 has 加 ever 和过去分词，注意主语和助动词的搭配。",
+        [
+          "___ you ever taken a night train?",
+          "Have",
+          "Has",
+          "Are"
+        ],
+        [
+          "Has your brother ever ___ on a boat?",
+          "slept",
+          "sleep",
+          "sleeping"
+        ],
+        [
+          "Which question asks about any time up to now?",
+          "Have you ever seen a whale?",
+          "Did you see a whale yesterday?",
+          "Are you looking for a whale?"
+        ]
+      ],
+      [
+        "never 本身含有否定意义。回答从未有过某种经历时可说 have never 加过去分词。",
+        [
+          "I have never ___ to a music festival.",
+          "been",
+          "went",
+          "go"
+        ],
+        [
+          "“No, not once.” Which sentence has the same meaning?",
+          "I've never flown in a plane.",
+          "I've flown only once.",
+          "I rarely fly."
+        ],
+        [
+          "My friends ___ never tried sea fishing.",
+          "have",
+          "has",
+          "are"
+        ]
+      ],
+      [
+        "说出已结束的具体时间，如 last winter 或 two days ago，要用一般过去时。问句用 did 时，后面接动词原形。",
+        [
+          "“Have you ever met a writer?” “Yes. I ___ one last June.”",
+          "met",
+          "have met",
+          "meet"
+        ],
+        [
+          "“When ___ you take that picture?” “On my trip last year.”",
+          "did",
+          "have",
+          "are"
+        ],
+        [
+          "Which sentence describes a finished trip in 2022?",
+          "We visited Boston in 2022.",
+          "We have visited Boston in 2022.",
+          "We visit Boston in 2022."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "“Have you ever taught a class?” “Yes, I ___ a short course last spring.”",
+      "taught",
+      "have taught",
+      "teach",
+      "last spring 是已经过去的具体时段，回答用一般过去时 taught。",
+      "Last spring is a finished time, so the simple past taught fits here."
+    ]
+  },
+  {
+    "number": 14,
+    "title": "The Library Card in My Coat",
+    "goal": "利用说话的时间推算过去发生的事，找出旧借书证的来历。",
+    "blocks": [
+      [
+        "It is Friday afternoon. I am cleaning out my closet when a library card falls from a coat pocket. I last wore this coat four months ago.",
+        "现在是星期五下午。我整理衣橱时，一张借书证从外套口袋里掉了出来。我上次穿这件外套是在四个月前。"
+      ],
+      [
+        "The card belongs to my neighbor Luis. Two days ago, he asked if I had seen it. I said no because I had forgotten about our walk to the library.",
+        "这张证是邻居路易斯的。两天前，他问我是否见过它。我说没有，因为我已经忘了我们一起步行去图书馆的事。"
+      ],
+      [
+        "I call him right away. “I've just found your card.” He laughs. “I got a new one an hour ago. Keep the old one until I come home.”",
+        "我马上给他打电话：“我刚找到你的借书证。”他笑了：“我一小时前刚补办了一张。旧的先帮我留着，等我回家。”"
+      ]
+    ],
+    "reading": [
+      [
+        "When did the writer last wear the coat?",
+        "Four months ago",
+        "Two days ago",
+        "One hour ago",
+        "第一段的 four months ago 指上次穿外套的时间。"
+      ],
+      [
+        "Who had asked about the missing card?",
+        "The writer's neighbor",
+        "A librarian",
+        "The writer's coworker",
+        "第二段说邻居路易斯两天前问过借书证的事。"
+      ],
+      [
+        "What has Luis already done?",
+        "Gotten a replacement card",
+        "Picked up the old card",
+        "Returned a library book",
+        "最后一段说明他在一小时前补办了新证。"
+      ]
+    ],
+    "grammar": [
+      "用时间段加 ago 从现在往回算",
+      "ago 放在时间段后面，表示从说话的时刻往回推多久。搭配已经发生的动作时，一般用一般过去时。",
+      "说三天前用 three days ago，不能把 ago 放在数字前。ago 与 later 的参照方向不同。",
+      [
+        "先说时间段，再加 ago。注意 one 后的时间单位是单数。",
+        [
+          "The meeting ended ___.（十分钟前）",
+          "ten minutes ago",
+          "ago ten minutes",
+          "ten ago minutes"
+        ],
+        [
+          "Which phrase means “一年前”?",
+          "a year ago",
+          "a year later",
+          "ago a year"
+        ],
+        [
+          "We moved into this apartment one ___ ago.",
+          "month",
+          "months",
+          "monthly"
+        ]
+      ],
+      [
+        "把说话时刻当作起点，往前数相应的分钟、小时或天数。",
+        [
+          "It is 3:20 now. The bus left ten minutes ago. When did it leave?",
+          "3:10",
+          "3:30",
+          "2:20"
+        ],
+        [
+          "Today is Thursday. I called Sam two days ago. Which day did I call?",
+          "Tuesday",
+          "Wednesday",
+          "Saturday"
+        ],
+        [
+          "It is noon. The kitchen opened three hours ago. When did it open?",
+          "9 a.m.",
+          "3 p.m.",
+          "10 a.m."
+        ]
+      ],
+      [
+        "ago 是相对现在的过去时间。later 则从提到的时间点往后推。",
+        [
+          "We met three years ___. Now we work together.（三年前）",
+          "ago",
+          "later",
+          "next"
+        ],
+        [
+          "“I called at six. Ten minutes later, Ben arrived.” When did Ben arrive?",
+          "6:10",
+          "5:50",
+          "6:30"
+        ],
+        [
+          "Which sentence says that I left the bank twenty minutes before now?",
+          "I left the bank twenty minutes ago.",
+          "I left the bank twenty minutes later.",
+          "I was at the bank for twenty minutes."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "It is 10:15. A new message says, “The delivery arrived half an hour ago.” What time did it arrive?",
+      "9:45",
+      "10:45",
+      "9:15",
+      "从十点十五分往前推三十分钟，得到九点四十五分。",
+      "Count back thirty minutes from 10:15 to get 9:45."
+    ]
+  },
+  {
+    "number": 15,
+    "title": "The Ferry With a Green Flag",
+    "goal": "看懂轮渡时刻表，区分出发时间、航程和登船截止时间。",
+    "blocks": [
+      [
+        "On Saturdays our town has two ferries to the island. The slow ferry leaves at 8:30 in the morning. The fast one leaves twenty minutes later.",
+        "星期六，我们镇上有两班船去小岛。慢船早上八点半出发，快船晚二十分钟开。"
+      ],
+      [
+        "The slow ferry takes an hour. The fast ferry takes only thirty minutes. My friend and I want to reach the island before 9:30, so we choose the fast ferry.",
+        "慢船要开一小时，快船只开半小时。我和朋友想在九点半前到岛上，所以选择了快船。"
+      ],
+      [
+        "The ticket says, “Look for the green flag. Boarding closes five minutes before departure.” We are standing beside the flag at 8:40 with our tickets ready.",
+        "船票上写着：“请认准绿旗，开船前五分钟停止登船。”八点四十分，我们已经拿好船票站在绿旗旁边。"
+      ]
+    ],
+    "reading": [
+      [
+        "Which ferry leaves at 8:30 on Saturday?",
+        "The slow ferry",
+        "The fast ferry",
+        "The ferry back from the island",
+        "第一段直接给出了慢船的出发时间。"
+      ],
+      [
+        "How long is the fast ferry trip?",
+        "Thirty minutes",
+        "Twenty minutes",
+        "One hour",
+        "第二段给出快船的航程是三十分钟。二十分钟是出发时间之差。"
+      ],
+      [
+        "What should passengers look for before boarding?",
+        "A green flag",
+        "A blue ticket",
+        "A white clock",
+        "票上的提示要求乘客找绿旗。"
+      ]
+    ],
+    "grammar": [
+      "用一般现在时谈固定时刻表",
+      "谈公开时刻表、课程表或节目单中已经固定的将来安排，可以用一般现在时。主语是单数时，注意动词形式。",
+      "不要看到 tomorrow 就在助动词 does 后再加 will，或把实义动词也写成单数形式。",
+      [
+        "用时刻表上的安排补全句子。单个班次、节目或课程作主语时，动词用第三人称单数形式。",
+        [
+          "According to the schedule, Flight 26 ___ at noon tomorrow.",
+          "lands",
+          "land",
+          "landing"
+        ],
+        [
+          "The last class ___ at four next Tuesday.",
+          "ends",
+          "end",
+          "ending"
+        ],
+        [
+          "Which sentence correctly describes the printed schedule?",
+          "The train leaves at six tomorrow.",
+          "The train leave at six tomorrow.",
+          "The train leaving at six tomorrow."
+        ]
+      ],
+      [
+        "主语是两个或多个班次时，使用动词原形。根据主语决定是否加词尾，不能只看时间。",
+        [
+          "Both morning buses ___ at the town hall tomorrow.",
+          "stop",
+          "stops",
+          "stopping"
+        ],
+        [
+          "The two weekend shows ___ at different times.",
+          "begin",
+          "begins",
+          "beginning"
+        ],
+        [
+          "“The ferry arrives at nine.” Change the subject to “The ferries.”",
+          "The ferries arrive at nine.",
+          "The ferries arrives at nine.",
+          "The ferries arriving at nine."
+        ]
+      ],
+      [
+        "询问时刻表时，单数主语前用 does，复数主语前用 do，后面的实义动词用原形。",
+        [
+          "What time ___ tomorrow's first train leave?",
+          "does",
+          "do",
+          "is"
+        ],
+        [
+          "When do the evening classes ___ next week?",
+          "start",
+          "starts",
+          "starting"
+        ],
+        [
+          "Which question asks for the museum's opening time tomorrow?",
+          "What time does the museum open tomorrow?",
+          "How long does the museum stay open tomorrow?",
+          "What time does the museum close tomorrow?"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "The airport screen says “Departure 14:20.” What does departure mean here?",
+      "The time a flight leaves",
+      "The time a flight lands",
+      "The number of people on board",
+      "在航班时刻表中，departure 标示出发或起飞时间。",
+      "Departure here means the time the flight is scheduled to leave."
+    ]
+  }
+]
+

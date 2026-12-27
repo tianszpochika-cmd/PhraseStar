@@ -1,5 +1,8 @@
 name: yuxuexing-local
 
+# Phase 2 runs natively on loopback (18100 orchestrator, 18101 llama.cpp).
+# No container publishes these host-only ports.
+
 services:
   mysql:
     image: mysql:8.0

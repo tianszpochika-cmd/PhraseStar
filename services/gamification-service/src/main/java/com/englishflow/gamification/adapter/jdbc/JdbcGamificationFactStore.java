@@ -1,6 +1,7 @@
 package com.englishflow.gamification.adapter.jdbc;
 
 import com.englishflow.gamification.domain.EventConsumptionReceipt;
+import com.englishflow.gamification.domain.GamificationDomainException;
 import com.englishflow.gamification.domain.GamificationPersistenceException;
 import com.englishflow.gamification.domain.LedgerEntry;
 import com.englishflow.gamification.domain.RewardClaimReceipt;
@@ -17,9 +18,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -61,8 +64,9 @@ public final class JdbcGamificationFactStore implements GamificationFactStore {
         synchronized (lock) {
             return transactions.execute(status -> {
                 UserFacts facts = load(subjectId);
+                var existingKeys = facts.idempotencies().keySet();
                 T result = work.apply(facts);
-                persist(facts);
+                persist(facts, existingKeys);
                 return result;
             });
         }
@@ -133,18 +137,23 @@ public final class JdbcGamificationFactStore implements GamificationFactStore {
                             EventConsumptionReceipt.class);
                     return new EventRow(rs.getString("event_id"), rs.getString("fingerprint"), receipt);
                 }, subjectId).forEach(item -> facts.recordEvent(item.eventId(), item.fingerprint(), item.receipt()));
-        jdbc.query("SELECT idempotency_key, fingerprint, response_type, response_json "
+        // The two local controllers share this table, but their command responses
+        // are not course receipts. Do not materialize games or their prompts.
+        jdbc.query("SELECT idempotency_key, fingerprint, response_type, "
+                        + "CASE WHEN response_type IN ('LOCAL_GAME_V1','LOCAL_GROWTH_V1') "
+                        + "THEN NULL ELSE response_json END AS response_json "
                         + "FROM gamification_idempotency_record WHERE subject_id = ? ORDER BY id",
                 (rs, row) -> new IdempotencyRow(rs.getString("idempotency_key"),
                         rs.getString("fingerprint"), rs.getString("response_type"),
-                        rs.getString("response_json")), subjectId)
+                        rs.getString("response_json")), subjectId).stream()
+                .filter(item -> !item.localCommand())
                 .forEach(item -> facts.recordIdempotency(item.key(), item.fingerprint(),
                         decodeResponse(item.responseType(), item.responseJson())));
         facts.assertConservation();
         return facts;
     }
 
-    private void persist(UserFacts facts) {
+    private void persist(UserFacts facts, Set<String> existingKeys) {
         for (LedgerEntry entry : facts.xpLedger()) {
             jdbc.update("INSERT IGNORE INTO xp_ledger "
                             + "(ledger_id, subject_id, tenant_id, source_event_id, delta, balance_after, created_at) "
@@ -177,13 +186,23 @@ public final class JdbcGamificationFactStore implements GamificationFactStore {
                     encode(entry.getValue().receipt()));
         }
         for (Map.Entry<String, UserFacts.IdempotencyRecord> entry : facts.idempotencies().entrySet()) {
+            // Replays keep the exact persisted result, including its original encoding.
+            if (existingKeys.contains(entry.getKey())) continue;
+            String normalized = entry.getKey().toLowerCase(java.util.Locale.ROOT);
+            if (normalized.startsWith("local-game-v1:") || normalized.startsWith("local-growth-v1:")) {
+                throw receiptConflict();
+            }
             Object response = entry.getValue().response();
-            jdbc.update("INSERT INTO gamification_idempotency_record "
-                            + "(subject_id, idempotency_key, fingerprint, response_type, response_json, created_at) "
-                            + "VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6)) "
-                            + "ON DUPLICATE KEY UPDATE fingerprint = VALUES(fingerprint), response_type = VALUES(response_type), response_json = VALUES(response_json)",
-                    facts.subjectId(), entry.getKey(), entry.getValue().fingerprint(),
-                    response.getClass().getName(), encode(response));
+            try {
+                jdbc.update("INSERT INTO gamification_idempotency_record "
+                                + "(subject_id, idempotency_key, fingerprint, response_type, response_json, created_at) "
+                                + "VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))",
+                        facts.subjectId(), entry.getKey(), entry.getValue().fingerprint(),
+                        response.getClass().getName(), encode(response));
+            } catch (DuplicateKeyException duplicate) {
+                // The DB collation can equate distinct Java strings. Never overwrite another receipt.
+                throw receiptConflict();
+            }
         }
         for (var grant : facts.rewardViews()) {
             jdbc.update("INSERT INTO reward_grant "
@@ -260,6 +279,18 @@ public final class JdbcGamificationFactStore implements GamificationFactStore {
     private record EventRow(String eventId, String fingerprint, EventConsumptionReceipt receipt) {
     }
 
+    private static GamificationDomainException receiptConflict() {
+        return new GamificationDomainException(GamificationDomainException.Code.IDEMPOTENCY_CONFLICT,
+                "The idempotency key belongs to a different command");
+    }
+
     private record IdempotencyRow(String key, String fingerprint, String responseType, String responseJson) {
+        boolean localCommand() {
+            return switch (responseType) {
+                case "LOCAL_GAME_V1" -> key.matches("local-game-v1:[A-Za-z0-9][A-Za-z0-9._:-]{15,127}");
+                case "LOCAL_GROWTH_V1" -> key.matches("local-growth-v1:[A-Za-z0-9][A-Za-z0-9._:-]{15,127}");
+                default -> false;
+            };
+        }
     }
 }

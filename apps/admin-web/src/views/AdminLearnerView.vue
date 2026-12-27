@@ -35,6 +35,16 @@ const profile = ref<Row>({});
 const plans = ref<Row>({});
 const srs = ref<Row>({});
 const assessments = ref<Row>({});
+const assessmentRows = (key: string) => {
+  const values = assessments.value[key];
+  return Array.isArray(values) ? values.filter((row): row is Row => !!row && typeof row === "object") : [];
+};
+const otherAssessments = computed(() => Object.fromEntries(
+  Object.entries(assessments.value).filter(([key]) => !["placements", "practiceReports", "subjectId"].includes(key)),
+));
+const assessmentLabel = (value: unknown) =>
+  typeof value === "string" && ["PRACTICE","REVIEW","ASSESSED","SKIPPED","FULL","PARTIAL","ZERO","MASTERED","RETRY"].includes(value)
+    ? ui("trajectory." + value) : "—";
 
 const canRead = computed(() => session.can("admin.learner.read"));
 const canWrite = computed(() => session.can("admin.learner.write"));
@@ -195,7 +205,9 @@ async function open(subjectId: string): Promise<void> {
         typeof goal.type === "string" ? goal.type : "WORKPLACE";
       goalForm.value.dailyMinutes =
         typeof goal.dailyMinutes === "number" ? goal.dailyMinutes : 30;
+      if (typeof goal.startingLevel === "string") goalForm.value.startingLevel = goal.startingLevel;
       const fields = goal.fields as Row | undefined;
+      if (typeof fields?.targetDate === "string") goalForm.value.targetDate = fields.targetDate;
       goalForm.value.examName =
         typeof fields?.examName === "string" ? fields.examName : "";
       goalForm.value.language =
@@ -212,6 +224,8 @@ async function open(subjectId: string): Promise<void> {
         prefForm.value.themeMode = prefs.themeMode;
       if (typeof prefs.timezone === "string")
         prefForm.value.timezone = prefs.timezone;
+      if (typeof prefs.reducedMotion === "boolean")
+        prefForm.value.reducedMotion = prefs.reducedMotion;
     }
     loadedSubject.value = subjectId;
     state.value = "ready";
@@ -389,7 +403,7 @@ function dueItems(): Row[] {
               placeholder="语种，如 fr-FR"
               style="width: 140px"
             />
-            <el-select v-model="goalForm.dailyMinutes" style="width: 120px">
+            <el-select v-model="goalForm.dailyMinutes" data-learner-budget style="width: 120px">
               <el-option
                 v-for="m in [5, 15, 30, 45]"
                 :key="m"
@@ -413,7 +427,7 @@ function dueItems(): Row[] {
               placeholder="内容语言"
               style="width: 130px"
             />
-            <el-select v-model="prefForm.themeMode" style="width: 140px">
+            <el-select v-model="prefForm.themeMode" data-learner-theme style="width: 140px">
               <el-option label="浅色" value="LIGHT" /><el-option
                 label="深色"
                 value="DARK"
@@ -454,7 +468,31 @@ function dueItems(): Row[] {
           <el-empty v-else description="无到期条目" />
         </el-tab-pane>
         <el-tab-pane label="测评" name="assessments">
-          <AdminRecordDetails v-if="canReadAssessment" :value="assessments" />
+          <template v-if="canReadAssessment">
+            <h3>{{ ui("trajectory.placements") }}</h3>
+            <el-table :data="assessmentRows('placements')" data-learner-placements :empty-text="ui('empty')">
+              <el-table-column :label="ui('trajectory.status')" min-width="100">
+                <template #default="{row}">{{ assessmentLabel(row.resultKind) }}</template>
+              </el-table-column>
+              <el-table-column :label="ui('trajectory.level')" min-width="110">
+                <template #default="{row}">{{ row.referenceLevel ?? "—" }}</template>
+              </el-table-column>
+              <el-table-column :label="ui('trajectory.score')" min-width="100">
+                <template #default="{row}">{{ row.aggregateScore ?? "—" }}</template>
+              </el-table-column>
+              <el-table-column prop="completedAt" :label="ui('trajectory.time')" min-width="200" />
+            </el-table>
+            <h3>{{ ui("trajectory.practice") }}</h3>
+            <el-table :data="assessmentRows('practiceReports')" data-learner-practice :empty-text="ui('empty')">
+              <el-table-column v-for="key in ['practiceMode','scoreBucket','masterySignal']"
+                :key="key" :label="ui('trajectory.' + key)" min-width="110">
+                <template #default="{row}">{{ assessmentLabel(row[key]) }}</template>
+              </el-table-column>
+              <el-table-column prop="completedAt" :label="ui('trajectory.time')" min-width="200" />
+            </el-table>
+            <h3>{{ ui("trajectory.other") }}</h3>
+            <AdminRecordDetails :value="otherAssessments" />
+          </template>
           <el-alert v-else title="需要测评记录读取权限" type="info" :closable="false" />
         </el-tab-pane>
       </el-tabs>

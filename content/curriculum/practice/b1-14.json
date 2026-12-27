@@ -1,0 +1,121 @@
+[
+  {
+    "number": 40,
+    "title": "The Voice at the End of the Line",
+    "goal": "利用通话记录找出误会形成的原因，并区分两位同名者的身份。",
+    "blocks": [
+      [
+        "On Tuesday I received a call from a stranger who asked if I was still interested in a bicycle. I had been looking for a used one, so I asked how much he wanted for it. He seemed surprised and said it was free.",
+        "周二，一位陌生人打来电话，问我是否还想要一辆自行车。我那阵子一直在找二手车，就问他想卖多少钱。他似乎很意外，说车是免费的。"
+      ],
+      [
+        "Before I could ask for the address, the caller mentioned a flat tire that I had promised to fix. I hadn't promised anything. It turned out that he had two people named Morgan in his phone and had called the wrong one.",
+        "我还没来得及问地址，对方就提起一个我答应修的瘪轮胎。我根本没答应过。原来他手机里存着两个叫摩根的人，打错了。"
+      ],
+      [
+        "We were both about to hang up when he remembered a nearby store that sold old bikes. I went there the next day. The bike I chose cost $45, and both tires were in perfect condition.",
+        "正准备挂电话时，他想起附近一家卖二手自行车的店。我第二天就去了。我选的车要四十五美元，而且两只轮胎都完好无损。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did Morgan take the offer seriously at first?",
+        "Morgan was already looking for a bicycle.",
+        "Morgan recognized the caller's voice.",
+        "Morgan had ordered new tires.",
+        "第一段说明摩根本来就在找二手自行车。"
+      ],
+      [
+        "Which detail first made it clear that the caller meant someone else?",
+        "A promise to repair a tire",
+        "A request for the shop's address",
+        "The price of a new bicycle",
+        "对方提起一项摩根从未作出的承诺，揭开了打错电话的误会。"
+      ],
+      [
+        "How did the call help Morgan in the end?",
+        "It led to a shop selling suitable bikes.",
+        "The caller gave Morgan a free bike.",
+        "A tire was repaired without charge.",
+        "打错电话的人推荐了店铺，摩根在那里买到了车。"
+      ]
+    ],
+    "grammar": [
+      "用 it turns out that 引出后来发现的事实",
+      "It turns out that 或 It turned out that 用来引出后来才弄清的情况。也可以用名词加 turn out to be 表示结果证实是什么。",
+      "说计划结果很成功可用 The plan turned out to be a success，不在该结构的 be 前省去 to。",
+      [
+        "it 是形式主语，that 从句给出最终获知的信息。",
+        [
+          "___ turned out that our seats were in different rows.",
+          "It",
+          "What",
+          "Which"
+        ],
+        [
+          "I thought the café was closed. It turned ___ that the door was simply stuck.",
+          "out",
+          "over",
+          "away"
+        ],
+        [
+          "Which opening introduces a fact the speaker discovered later?",
+          "It turned out that...",
+          "Long before we knew...",
+          "What if...?"
+        ]
+      ],
+      [
+        "主语明确时可用 turn out to be 加名词或形容词。",
+        [
+          "The cheap ticket turned out ___ a very good deal.",
+          "to be",
+          "being",
+          "be"
+        ],
+        [
+          "The stranger turned out to be my new neighbor. Who was the stranger?",
+          "The person who had moved in next door",
+          "The person who sold the old apartment",
+          "An actor playing a neighbor"
+        ],
+        [
+          "Choose a complete sentence about the result of the test.",
+          "The test turned out to be easier than expected.",
+          "The test turned out to easier than expected.",
+          "The test turned out that be easier than expected."
+        ]
+      ],
+      [
+        "对比想象和实际发现，辨认哪一件事最后得到证实。",
+        [
+          "I thought the box was empty, but it turned out that there were two coins inside. What was the first impression?",
+          "The box held nothing.",
+          "There were two coins.",
+          "The box was locked."
+        ],
+        [
+          "Which rewrite means the same as “It turned out that the message was a joke”?",
+          "The message turned out to be a joke.",
+          "The message was a warning about jokes.",
+          "We sent a joke in response to the message."
+        ],
+        [
+          "I was sure I was late. It turned out that the clock was fast and I still had ten minutes. Was I late?",
+          "No, I had time left.",
+          "Yes, by ten minutes.",
+          "Yes, because the clock was slow."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“I expected a call about Tuesday's job interview. It turned out to be a reminder about a dentist appointment.” Why did the person actually call?",
+      "To remind someone about an appointment",
+      "To offer a job",
+      "To cancel an interview",
+      "turn out 后面才是电话的实际来意。",
+      "The expected call was about work, but the actual call was an appointment reminder."
+    ]
+  }
+]

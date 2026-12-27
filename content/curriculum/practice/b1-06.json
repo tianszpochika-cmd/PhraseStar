@@ -1,0 +1,359 @@
+[
+  {
+    "number": 16,
+    "title": "A Different Name on the Door",
+    "goal": "从姓名变化的线索中，辨认展览照片里人物的身份。",
+    "blocks": [
+      [
+        "Our local newspaper printed a photograph of three people outside a dress shop in 1962. The editor wanted to find the woman whose name was on the door. She hoped to interview the woman for a story about the street.",
+        "本地报纸刊登了一张一九六二年的照片，上面有三个人站在一家服装店外。编辑想找到店门上写着名字的那位女士，采访她，写一篇关于这条街的报道。"
+      ],
+      [
+        "A reader recognized the woman on the right as his grandmother. Her first name was Lily, but the sign said Rose. He sent the editor a letter that his grandmother had kept in an old sewing box.",
+        "一位读者认出右边的女士是他的祖母。她名叫莉莉，招牌上写的却是罗丝。他把祖母一直保存在旧针线盒里的一封信寄给了编辑。"
+      ],
+      [
+        "The letter explained everything. Rose was the aunt whose shop Lily had taken over. Lily had kept the old name because so many customers knew it. The newspaper printed both names under the photograph the following week.",
+        "信里解释了来龙去脉。罗丝是莉莉的姑妈，莉莉接手了她的店。许多顾客都熟悉原名，所以莉莉保留了店名。下一周，报纸在照片下面印出了两个人的名字。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did the editor want to contact the woman named on the sign?",
+        "She wanted to interview her.",
+        "She wanted to order a dress.",
+        "She wanted to buy the building.",
+        "首段说明编辑希望采访当事人，写街道的故事。"
+      ],
+      [
+        "What did the reader send to the editor?",
+        "A letter from a sewing box",
+        "A new photograph of the street",
+        "His grandmother's tools",
+        "第二段末句说他寄出了祖母保存的信件。"
+      ],
+      [
+        "Why did Lily leave Rose's name on the shop?",
+        "Customers were familiar with it.",
+        "Lily had the same first name.",
+        "Rose still worked there every day.",
+        "最后一段明确说顾客熟悉原名，莉莉因而沿用。"
+      ]
+    ],
+    "grammar": [
+      "用 whose 在定语从句中建立所属关系",
+      "关系词 whose 后接名词，把这个名词和前面提到的人或事物联系起来。它在从句中表示所属，不需要再加一个物主代词。",
+      "the man whose his car broke down 多了 his，写成 the man whose car broke down。",
+      [
+        "whose 修饰从句中的名词，说明这个人或物属于谁。",
+        [
+          "I called the neighbor ___ dog was in my yard.",
+          "whose",
+          "who",
+          "whom"
+        ],
+        [
+          "We thanked the volunteers ___ work made the event possible.",
+          "whose",
+          "which",
+          "who"
+        ],
+        [
+          "Is this the artist ___ paintings you bought in June?",
+          "whose",
+          "that",
+          "who"
+        ]
+      ],
+      [
+        "看清 whose 后的名词在从句里的作用，不要再加 his 或 her。",
+        [
+          "A nurse found my keys. Her son plays in our band. Which sentence joins these facts?",
+          "The nurse whose son plays in our band found my keys.",
+          "The nurse who found my son's band plays the keys.",
+          "The nurse found her son's keys in our band."
+        ],
+        [
+          "What belongs to Leo in “Leo, whose bike was stolen, took the train”?",
+          "The bike",
+          "The train",
+          "The station"
+        ],
+        [
+          "Choose the complete phrase for “那位父亲在银行工作的女孩”。",
+          "the girl whose father works at a bank",
+          "the girl whose her father works at a bank",
+          "the girl who her father works at a bank"
+        ]
+      ],
+      [
+        "关系从句中的动词与自己的主语一致，不能只看最前面的先行词。",
+        [
+          "The writer whose books ___ on the shelf is here today.",
+          "are",
+          "is",
+          "has"
+        ],
+        [
+          "I know two people whose office ___ next to the station.",
+          "is",
+          "are",
+          "were"
+        ],
+        [
+          "We met a family whose sons ___ in the same orchestra.（目前一起演奏）",
+          "play",
+          "plays",
+          "playing"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The guest ___ suitcase was missing went to the desk.",
+      "whose",
+      "which",
+      "who",
+      "行李箱属于那位客人，suitcase 前用 whose。",
+      "Whose connects the guest to the missing suitcase."
+    ]
+  },
+  {
+    "number": 17,
+    "title": "A Smaller Festival",
+    "goal": "从社区节的预算取舍中，判断哪些项目已经确定，哪些仍有变数。",
+    "blocks": [
+      [
+        "The first summer festival in our town lasted three days. Last year the organizers spent most of their money on a stage that stood empty for hours between shows. This year the festival will last just one day.",
+        "镇上的首届夏日节持续了三天。去年主办方把大部分钱花在舞台上，演出之间舞台却常常空着好几个小时。今年活动将只办一天。"
+      ],
+      [
+        "Instead of hiring a larger band, the team has decided to pay more local musicians to play short sets. Each performance will be followed by a free lesson for anyone who wants to try an instrument.",
+        "团队决定多请几位本地乐手做短场演出，不再雇规模更大的乐队。每场演出之后都会有一节免费课，任何想试奏乐器的人都能参加。"
+      ],
+      [
+        "The final schedule will be printed next week. One thing is still uncertain. If the wind is strong, the evening dance will be moved from the square to the sports hall.",
+        "最后的日程表会在下周印好。有件事仍不确定。如果风很大，晚上的舞会将从广场移到体育馆。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the organizers spend most of last year's budget on?",
+        "The stage",
+        "Free lessons",
+        "A sports hall",
+        "去年开支最大的是一度闲置的舞台。"
+      ],
+      [
+        "What can visitors do after each performance this year?",
+        "Try an instrument in a free lesson",
+        "Vote for the biggest band",
+        "Buy a seat on the stage",
+        "第二段说每场表演后有免费试奏课。"
+      ],
+      [
+        "What could change the location of the dance?",
+        "Strong wind",
+        "A late start at lunchtime",
+        "A delay in printing the schedule",
+        "最后一段以强风作为改换场地的条件。"
+      ]
+    ],
+    "grammar": [
+      "一般将来时的被动结构",
+      "will be 加过去分词说明某事将由人完成，重点在结果或受影响的对象。否定把 not 放在 will 后。",
+      "will be build 缺少过去分词，应当用 will be built。",
+      [
+        "will be 后使用过去分词，包括不规则动词的特殊形式。",
+        [
+          "The names of the winners will be ___ at noon.",
+          "read out",
+          "reading out",
+          "reads out"
+        ],
+        [
+          "New seats will be ___ in the hall next month.",
+          "installed",
+          "install",
+          "installing"
+        ],
+        [
+          "A copy of the report will be ___ to every member.",
+          "sent",
+          "send",
+          "sending"
+        ]
+      ],
+      [
+        "否定形式是 won't be 加过去分词。疑问句先把 will 放到主语前。",
+        [
+          "The old lift ___ replaced until July.（要到七月才更换）",
+          "won't be",
+          "won't",
+          "isn't be"
+        ],
+        [
+          "___ food be provided on the trip?",
+          "Will",
+          "Does",
+          "Has"
+        ],
+        [
+          "Choose the correct question about a future decision.",
+          "When will the date be announced?",
+          "When the date will be announced?",
+          "When will be announced the date?"
+        ]
+      ],
+      [
+        "变换语态时保留执行者、接受者和时间之间的关系。",
+        [
+          "A team of students will design the poster. What will happen to the poster?",
+          "It will be designed by students.",
+          "It was designed by students.",
+          "It will choose a student."
+        ],
+        [
+          "The museum will be closed by the manager at five. Who will close it?",
+          "The manager",
+          "A visitor",
+          "The museum itself"
+        ],
+        [
+          "Which sentence promises that someone will repair the gate tomorrow?",
+          "The gate will be repaired tomorrow.",
+          "The gate was repaired yesterday.",
+          "The gate needs repairs."
+        ]
+      ]
+    ],
+    "placement": [
+      "READING",
+      "“The raffle tickets will be sold online, but prizes must be collected at the hall.” What can you do from home?",
+      "Buy a ticket",
+      "Pick up a prize",
+      "Enter the hall",
+      "售票在线上进行，但奖品必须到场领取。",
+      "The notice allows ticket purchases online and requires collection in person."
+    ]
+  },
+  {
+    "number": 18,
+    "title": "A Quiet Hour at the Laundry",
+    "goal": "根据营业时间和收费规则，算出最合适的洗衣时段。",
+    "blocks": [
+      [
+        "The laundry on my street is open from six in the morning until midnight. I used to go after dinner, when almost every machine was busy. Once I waited forty minutes just to start a wash.",
+        "街上的自助洗衣店从早上六点营业到午夜。我以前常在晚饭后去，那时几乎每台机器都有人用。有一次光是等着开始洗就等了四十分钟。"
+      ],
+      [
+        "A sign offered a lower price between six and eight on weekday mornings. I decided to try it one Tuesday. I had the place to myself until a cyclist came in with a bag of wet clothes.",
+        "招牌上说，工作日早上六点到八点有优惠。我决定找个周二试试。一位骑车人带着一袋湿衣服进来之前，店里只有我一个人。"
+      ],
+      [
+        "Now I start a load at seven and go next door for breakfast. By the time I finish eating, the wash is usually done. The money I save on laundry pays for most of my coffee.",
+        "现在我七点放一桶衣服进去洗，然后去隔壁吃早餐。等我吃完，衣服通常也洗好了。洗衣省下的钱够付大部分咖啡钱。"
+      ]
+    ],
+    "reading": [
+      [
+        "What caused the writer's long wait one evening?",
+        "The machines were in use.",
+        "The laundry closed at six.",
+        "The writer had forgotten the clothes.",
+        "作者说晚饭后几乎所有机器都在忙。"
+      ],
+      [
+        "Which customer came in after the writer on Tuesday?",
+        "Someone who had been riding a bike",
+        "A worker from the café",
+        "A neighbor with a broken machine",
+        "第二段提到进来的是一位骑车人。"
+      ],
+      [
+        "What does the writer do during the morning wash?",
+        "Eat breakfast nearby",
+        "Cycle around the neighborhood",
+        "Go home to make coffee",
+        "第三段说启动机器后去隔壁吃早餐。"
+      ]
+    ],
+    "grammar": [
+      "until、during 与 while 说明时间范围",
+      "until 指动作持续到某个时间点，during 后通常接表示一段时期或事件的名词，while 后常接有主语和动词的从句。",
+      "说开会期间可以用 during the meeting 或 while we were meeting，不能说 during we met。",
+      [
+        "during 后面接事件名，while 后面接完整从句。",
+        [
+          "Please keep your phones silent ___ the performance.",
+          "during",
+          "while",
+          "since"
+        ],
+        [
+          "I did the dishes ___ my roommate dried them.",
+          "while",
+          "during",
+          "for"
+        ],
+        [
+          "We spoke once ___ the lunch break.",
+          "during",
+          "while",
+          "from"
+        ]
+      ],
+      [
+        "until 标明持续状态的终点，not until 表示直到某时才发生。",
+        [
+          "Stay here ___ I get back.（一直等到我回来）",
+          "until",
+          "during",
+          "for"
+        ],
+        [
+          "The doors won't open until nine. Can a visitor get in at eight thirty?",
+          "No, that is too early.",
+          "Yes, they open at eight.",
+          "Only if the doors close at nine."
+        ],
+        [
+          "Which sentence means we stayed at work right up to six?",
+          "We worked until six.",
+          "We started at six.",
+          "We worked for six minutes."
+        ]
+      ],
+      [
+        "换用名词或从句时，要连同时间连接词一起调整。",
+        [
+          "Change “during the drive” to a clause about the same time.",
+          "while we were driving",
+          "until we started driving",
+          "during we drove"
+        ],
+        [
+          "It was quiet while the baby was asleep. Which noun phrase expresses the same period?",
+          "during the baby's nap",
+          "after the baby's nap",
+          "until the baby went to sleep"
+        ],
+        [
+          "Which sentence describes two things happening together?",
+          "I listened to a podcast while I folded the towels.",
+          "I folded the towels before I listened to a podcast.",
+          "After I folded the towels, I chose a podcast."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "At a laundry, the sign says “One load per machine.” What is a load here?",
+      "A group of clothes washed together",
+      "The cost of a cup of coffee",
+      "The number of customers outside",
+      "这里的 load 指一次放进洗衣机的衣物。",
+      "A load is the amount of laundry washed at one time."
+    ]
+  }
+]

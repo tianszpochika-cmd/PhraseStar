@@ -104,6 +104,29 @@ class IamSecurityFactsTest {
     }
 
     @Test
+    void localResetDeliveryExpiresAtTheExactDeadline() {
+        var properties = properties();
+        var audit = new RecordingAudit();
+        var accounts = new InMemoryAccountStore();
+        var passwords = new PasswordAccountService(accounts, new BCryptPasswordEncoder(12), audit, CLOCK, properties);
+        var account = passwords.register("expiry@local.invalid", "local reset expiry example!", ClientAuthorityClaims.none());
+        var delivery = new InMemoryPasswordResetDelivery();
+        var store = new InMemoryPasswordResetChallengeStore();
+        var request = new PasswordResetService(accounts, store, passwords, audit, CLOCK, properties,
+                null, com.englishflow.iam.domain.IamTransactionRunner.direct(), null, delivery, IDEMPOTENCY_FINGERPRINT_KEY);
+        request.request(account.identifier());
+        assertEquals(1, delivery.deliveredCount());
+        var envelope = delivery.deliveries().getFirst();
+        var atExpiry = new PasswordResetService(accounts, store, passwords, audit,
+                Clock.fixed(envelope.expiresAt(), ZoneOffset.UTC), properties, null,
+                com.englishflow.iam.domain.IamTransactionRunner.direct(), null, delivery, IDEMPOTENCY_FINGERPRINT_KEY);
+        var denied = assertThrows(IamPolicyException.class, () ->
+                atExpiry.confirm(account.identifier(), envelope.rawToken(), "new synthetic acceptance password!"));
+        assertEquals(IamDecisionCode.PASSWORD_RESET_INVALID, denied.code());
+        assertEquals(account.passwordHash(), passwords.find(account.principalId()).passwordHash());
+    }
+
+    @Test
     void consentWithdrawalIsDurableAndIdempotentInProcess() {
         RecordingAudit audit = new RecordingAudit();
         ConsentVersion version = new ConsentVersion("b30-consent-v1");

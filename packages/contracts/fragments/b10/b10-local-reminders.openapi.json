@@ -1,0 +1,351 @@
+{
+  "paths": {
+    "/api/v1/notifications/local-review/consent": {
+      "get": {
+        "tags": [
+          "b10-notification"
+        ],
+        "operationId": "getLocalReviewConsent",
+        "summary": "Read the local review reminder setting for the authenticated owner",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "notification-service",
+          "authorization": "Signed-in adult, notification.preference.read.self, owner scope. Explicit local-real experiment only.",
+          "policy": "Limited to test review reminders in the in-app channel. Preference metadata is not consent."
+        },
+        "responses": {
+          "200": {
+            "description": "Explicit review reminder setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReviewConsent"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "b10-notification"
+        ],
+        "operationId": "putLocalReviewConsent",
+        "summary": "Record or withdraw explicit permission for isolated review reminders",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "notification-service",
+          "authorization": "Signed-in adult, notification.preference.write.self, owner scope. Explicit local-real experiment only.",
+          "policy": "Limited to test review reminders in the in-app channel. Preference metadata is not consent."
+        },
+        "responses": {
+          "200": {
+            "description": "Explicit review reminder setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReviewConsent"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,9})$"
+            }
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "local-review-consent-per-owner",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Replay the frozen receipt for the same owner, key, version and choice.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalReviewConsentCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/local-review/refresh": {
+      "post": {
+        "tags": [
+          "b10-notification"
+        ],
+        "operationId": "refreshLocalReviewReminders",
+        "summary": "Request delivery of currently due local review reminders for the authenticated owner",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "notification-service",
+          "authorization": "Signed-in adult, notification.preference.write.self, owner scope. Explicit local-real experiment only.",
+          "policy": "Limited to test review reminders in the in-app channel. Preference metadata is not consent."
+        },
+        "responses": {
+          "200": {
+            "description": "Owner-scoped local notification refresh receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReviewRefresh"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "local-review-refresh-per-owner",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same owner, key, and consent version return the first durable receipt.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalReviewRefreshCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalReviewConsent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "available",
+          "granted",
+          "version",
+          "replayed"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LocalReviewConsentCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "granted",
+          "expectedVersion"
+        ],
+        "properties": {
+          "granted": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "LocalReviewRefreshCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedConsentVersion"
+        ],
+        "properties": {
+          "expectedConsentVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "LocalReviewRefresh": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "count",
+          "replayed"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "NO_DUE",
+              "DECLINED",
+              "QUIET"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

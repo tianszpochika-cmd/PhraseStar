@@ -48,6 +48,12 @@ import java.util.regex.Matcher;
 @RestController
 @RequestMapping("/internal/v1/notifications")
 public final class NotificationController {
+    private com.englishflow.notification.localreview.LocalReviewRefreshService reviewRefresh;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void setReviewRefresh(com.englishflow.notification.localreview.LocalReviewRefreshService reviewRefresh) {
+        this.reviewRefresh = reviewRefresh;
+    }
 
     private static final int DEFAULT_PREFERENCE_PAGE_SIZE = 20;
     private static final int MAX_PREFERENCE_PAGE_SIZE = 100;
@@ -126,7 +132,11 @@ public final class NotificationController {
     @GetMapping("/messages")
     public List<Map<String, Object>> messages(Authentication authentication,
             @RequestParam(defaultValue = "50") int limit) {
-        return service.messages(principals.require(authentication), limit).stream()
+        var owner = principals.require(authentication);
+        return service.messages(owner, limit).stream()
+                .filter(message -> !message.messageId().startsWith("lr-") || reviewRefresh != null
+                        && authentication instanceof org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken user
+                        && reviewRefresh.visible(owner,user,message.messageId()))
                 .map(NotificationController::messageView).toList();
     }
 

@@ -1,0 +1,997 @@
+{
+  "source": "LOCAL_SYNTHETIC_GRAMMAR",
+  "version": "1.0.0",
+  "scope": "LOCAL_LAB_ONLY",
+  "entries": [
+    {
+      "id": "grammar-singular-be",
+      "topics": [
+        "单数主语与 is"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "主语和 be 的一致",
+      "note": "一般现在时，he、she、it 或第三人称单数名词作主语时，be 用 is。I 搭配 am，you 即使只指一个人也搭配 are。"
+    },
+    {
+      "id": "grammar-existential-be",
+      "topics": [
+        "there is 与 there are"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "说明某处有什么",
+      "note": "there be 引出新提到的人或物。后面是单数可数名词或不可数名词时常用 is，明确指多个时用 are。地点信息通常放在后面。"
+    },
+    {
+      "id": "grammar-time-prepositions",
+      "topics": [
+        "时间介词 at、on、in"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "区分时间点、日期和时段",
+      "note": "具体时刻多用 at，星期几或某个特定的早晨多用 on，月份、年份和一般性的早晨多用 in。带 this、last 或 next 的时间短语通常无需再加这些介词。"
+    },
+    {
+      "id": "grammar-third-person",
+      "topics": [
+        "一般现在时的第三人称单数"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "一般现在时的主语一致",
+      "note": "第三人称单数主语后的实义动词在肯定句中一般加 s 或 es。疑问或否定中 does 已承担人称变化，后面的动词用原形。"
+    },
+    {
+      "id": "grammar-possessive-determiners",
+      "topics": [
+        "形容词性物主代词"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "名词前的所属关系",
+      "note": "my、your、his、her、its、our 和 their 放在名词短语前。形式取决于拥有者，所拥有的东西是单数还是复数不决定这些词的选用。"
+    },
+    {
+      "id": "grammar-past-events",
+      "topics": [
+        "用一般过去时叙述经历"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "叙述已经结束的经历",
+      "note": "明确发生在过去、已经结束的事情通常用一般过去时。规则动词常加 ed，不规则动词需记过去式。连串动作可以依次用过去式叙述。"
+    },
+    {
+      "id": "grammar-counting",
+      "topics": [
+        "how many 和 how much"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "询问数量或价格",
+      "note": "how many 后接可数名词复数，how much 后可接不可数名词。问价格也可用 how much，此时并不要求购买的物品不可数。"
+    },
+    {
+      "id": "grammar-present-progressive",
+      "topics": [
+        "现在进行时"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "进行中的动作",
+      "note": "现在进行时用 am、is 或 are 配合动词的 ing 形式，表示此刻或现阶段正在发生的事情。描述日常惯例通常用一般现在时。"
+    },
+    {
+      "id": "grammar-short-comparatives",
+      "topics": [
+        "短形容词的比较级"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "短形容词的比较",
+      "note": "许多单音节形容词用 er 构成比较级，词尾已有 e 时只加 r。重读短元音加单个辅音结尾时常双写该辅音。比较对象可由 than 引出。"
+    },
+    {
+      "id": "grammar-going-to",
+      "topics": [
+        "be going to 表计划"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "事先计划与迹象",
+      "note": "be going to 后接动词原形，可以谈已经形成的意图，也可根据眼前迹象作预测。be 随主语和时间变化，to 后的实义动词不变形。"
+    },
+    {
+      "id": "grammar-real-condition",
+      "topics": [
+        "真实条件句"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "可能成真的条件",
+      "note": "谈未来可能满足的条件时，if 从句通常用一般现在时，结果分句可以用 will、情态动词或祈使形式。两部分先后可以调换。"
+    },
+    {
+      "id": "grammar-perfect-form",
+      "topics": [
+        "现在完成时的构成"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "现在完成时如何构成",
+      "note": "助动词 have 或 has 与过去分词搭配。第三人称单数主语用 has。过去分词不一定和过去式相同。明确已结束的过去时间通常搭配一般过去时。"
+    },
+    {
+      "id": "grammar-clause-relations",
+      "topics": [
+        "目的、原因和让步"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "区分目的、原因和让步",
+      "note": "because 引出原因，so that 常引出想达到的目的，although 引出让步。让步从句和主句之间一般不用 but 再连接一次。"
+    },
+    {
+      "id": "grammar-past-progressive",
+      "topics": [
+        "过去进行时与突发事件"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "背景动作和插入事件",
+      "note": "过去某一时刻正在持续的动作用 was 或 were 加动词 ing 形式描述，期间发生的一次事件可用一般过去时。when 本身不决定时态。"
+    },
+    {
+      "id": "grammar-indefinite-article",
+      "topics": [
+        "不定冠词 a 与 an"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "按读音选择冠词",
+      "note": "a 和 an 一般用于单数可数名词前，表示某一类中的一个。选择时看紧跟其后的发音，元音音素前用 an，辅音音素前用 a。"
+    },
+    {
+      "id": "grammar-regular-plural",
+      "topics": [
+        "可数名词的规则复数"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "常见名词复数变化",
+      "note": "规则复数一般加 s。词尾字母为 s、x、sh 或读作 /tʃ/ 的 ch 时常加 es。以辅音字母加 y 结尾时通常把 y 改为 ies，以元音字母加 y 结尾时常直接加 s。"
+    },
+    {
+      "id": "grammar-modal-can",
+      "topics": [
+        "can 后的动词形式"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "能力和许可",
+      "note": "can 可以表示能力或许可，后接不带 to 的动词原形，不随主语变化。一般疑问句把 can 放在主语前，否定可用 cannot 或 can’t。"
+    },
+    {
+      "id": "grammar-present-questions",
+      "topics": [
+        "用 do 或 does 提问"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "借助 do 提问",
+      "note": "一般现在时的实义动词疑问句常以 do 或 does 开头，后接主语和动词原形。主语为第三人称单数时用 does。以 be 为谓语时通常直接调整语序。"
+    },
+    {
+      "id": "grammar-location-basic",
+      "topics": [
+        "位置介词 in、on、under"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "位置与接触",
+      "note": "in 常描述位于界限之内，on 常表示在表面上并与它接触，under 表示在下方，通常不要求接触。介词后可接名词短语。"
+    },
+    {
+      "id": "grammar-present-negation",
+      "topics": [
+        "用 do not 和 does not 否定"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "一般现在时的否定",
+      "note": "一般现在时否定实义动词时，第三人称单数用 does not，其他人称通常用 do not。实义动词恢复原形，be 的否定则可直接加 not。"
+    },
+    {
+      "id": "grammar-demonstratives",
+      "topics": [
+        "this、that 和它们的复数"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "距离与单复数",
+      "note": "this 和 these 多指较近的人或物，that 和 those 多指较远的。this、that 常配单数名词，these、those 配复数名词。"
+    },
+    {
+      "id": "grammar-imperatives",
+      "topics": [
+        "祈使句和 let’s"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "请求与共同提议",
+      "note": "祈使句通常以动词原形开头，听话人是隐含主语。否定常用 don’t 加原形。let’s 加动词原形则邀请说话人和听话人一起行动。"
+    },
+    {
+      "id": "grammar-wh-questions",
+      "topics": [
+        "用 who、where、when 获取信息"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "疑问词与句子成分",
+      "note": "who 问人，where 问地点，when 问时间。疑问词直接作主语时通常保留陈述语序，询问其他成分时往往需要把助动词放在主语前。"
+    },
+    {
+      "id": "grammar-polite-could",
+      "topics": [
+        "用 could 礼貌地提请求"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "礼貌地请求帮助",
+      "note": "could you 后接动词原形，常用于委婉请求对方做某事。这种语境下的 could 表示语气缓和，不表示事情发生在过去。"
+    },
+    {
+      "id": "grammar-past-negation",
+      "topics": [
+        "过去时中的 did not"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "过去动作的否定",
+      "note": "did not 或 didn’t 已经标出过去时间，后面的实义动词用原形。否定过去的状态时，be 通常用 was not 或 were not。"
+    },
+    {
+      "id": "grammar-event-order",
+      "topics": [
+        "before 和 after 的时间顺序"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "看清两个动作的先后",
+      "note": "before 引出的时间点或动作通常较晚，after 引出的通常较早。先后由连接词表达，先写出的分句未必是先发生的动作。"
+    },
+    {
+      "id": "grammar-verb-infinitives",
+      "topics": [
+        "接不定式的常用动词"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "动词后的不定式",
+      "note": "want、plan、decide 和 hope 等动词可以接 to 加动词原形，说明想做或决定做的事情。主语和时态的变化通常落在前面的动词上。"
+    },
+    {
+      "id": "grammar-relative-clauses",
+      "topics": [
+        "用关系从句补充信息"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "用从句说明名词",
+      "note": "关系从句紧跟被修饰的名词，who 常指人，which 常指物。限定性从句通常不用逗号，指人或物也可用 that。补充说明的非限定性从句用逗号隔开，不用 that 引导。"
+    },
+    {
+      "id": "grammar-past-passive",
+      "topics": [
+        "一般过去时的被动语态"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "过去事件的被动表达",
+      "note": "过去时被动语态用 was 或 were 加过去分词。主语是动作的承受者。I 和第三人称单数通常用 was，you、we、they 和复数主语通常用 were。动作执行者不明或不重要时可以省略。"
+    },
+    {
+      "id": "grammar-indirect-questions",
+      "topics": [
+        "间接问句的语序"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "把问题放进另一个句子",
+      "note": "间接问句中通常使用主语在前、谓语在后的语序。原来只用于提问的 do、does 或 did 不再保留，时态由从句里的动词体现。"
+    },
+    {
+      "id": "grammar-frequency-position",
+      "topics": [
+        "频率副词的位置"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "频率副词放在哪里",
+      "note": "表示频率的 usually、often、never 等通常放在实义动词前、be 动词后。有多个动词时常放在第一个助动词或情态动词后。"
+    },
+    {
+      "id": "grammar-possession-have",
+      "topics": [
+        "用 have 和 has 表示拥有"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "表示拥有",
+      "note": "一般现在时中，第三人称单数主语用 has，其他人称通常用 have。借助 does 构成疑问或否定时，表示拥有的动词用 have。"
+    },
+    {
+      "id": "grammar-object-pronouns",
+      "topics": [
+        "动词后的人称代词宾格"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "动作涉及的人",
+      "note": "代词作动词或介词的宾语时，通常选 me、you、him、her、it、us、them。与另一人并列作宾语时，代词仍用宾格。"
+    },
+    {
+      "id": "grammar-singular-possessive",
+      "topics": [
+        "单数名词的所有格"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "单数名词的所属关系",
+      "note": "单数名词通常加 ’s 表示所属关系。它和表示复数的 s 用途不同。所拥有的事物有几件，并不改变单数拥有者的写法。"
+    },
+    {
+      "id": "grammar-some-any",
+      "topics": [
+        "some 与 any 的常见用法"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "非特指的数量",
+      "note": "some 常见于肯定句，any 常用于否定句或一般疑问句。主动提供东西，或提出希望得到肯定答复的请求时，问句也常用 some。"
+    },
+    {
+      "id": "grammar-relative-location",
+      "topics": [
+        "between、behind 和 next to"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "参照物和相对位置",
+      "note": "between 常用于两个明确参照物之间，两个参照物用 and 连接。behind 表示在后面，next to 表示紧挨着。"
+    },
+    {
+      "id": "grammar-coordinators",
+      "topics": [
+        "and、but 和 or"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "并列、转折与选择",
+      "note": "and 连接并列或顺承的信息，but 连接有反差的信息，or 表示可选择的可能性。并列两边通常使用相同层次的结构。"
+    },
+    {
+      "id": "grammar-enjoy-gerund",
+      "topics": [
+        "enjoy 后的动词形式"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "表达喜欢做某事",
+      "note": "enjoy 后面可以接名词。用动作作宾语时，通常接动词的 ing 形式，不接 to 加动词原形。"
+    },
+    {
+      "id": "grammar-distributive-each",
+      "topics": [
+        "each 的单复数搭配"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "逐个看待成员",
+      "note": "each 直接修饰单数可数名词。each of 后接带限定词的复数名词或复数代词，整个短语作主语时，正式文体通常用单数谓语。"
+    },
+    {
+      "id": "grammar-direction",
+      "topics": [
+        "表示移动方向的介词"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "移动的路径和终点",
+      "note": "to 表示朝某个目的地移动，into 强调进入内部，across 常指从一边到另一边，through 常指从内部穿过。动词与介词共同说明路径。"
+    },
+    {
+      "id": "grammar-recurrence",
+      "topics": [
+        "用 every 表示周期"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "周期和间隔",
+      "note": "every 后通常接单数时间单位，表示每个周期都发生。间隔多个单位时可用 every 加数词和复数时间单位，表示每隔相应时长发生一次。"
+    },
+    {
+      "id": "grammar-weather-it",
+      "topics": [
+        "天气描述中的 it"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "天气句中的主语",
+      "note": "英语中描述天气时常用 it 作形式主语，不一定对应某个具体物品。形容天气可用 be 加形容词，描述正在下雨等过程时可用进行时。"
+    },
+    {
+      "id": "grammar-let-object",
+      "topics": [
+        "let 加宾语和动词原形"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "允许某人做某事",
+      "note": "let 后先说明获准行动的人，再接不带 to 的动词原形。代词表示这个人时用宾格，动词原形不随这个代词的人称改变。"
+    },
+    {
+      "id": "grammar-anaphoric-it",
+      "topics": [
+        "代词 it 指代单数事物"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "指回前文事物",
+      "note": "it 可以代替前文已经明确的单数事物或不可数名词。复数事物常用 they 或 them。指代是否清楚取决于前后文。"
+    },
+    {
+      "id": "grammar-duration-for",
+      "topics": [
+        "for 加一段时间"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "表示持续多久",
+      "note": "for 后接一段时长，可以谈过去、现在或将来。单用 for 不决定时态，时态取决于这段经历在所谈时间是否结束。"
+    },
+    {
+      "id": "grammar-short-answers",
+      "topics": [
+        "回答一般疑问句"
+      ],
+      "levels": [
+        "A1"
+      ],
+      "title": "一般疑问句的简短回答",
+      "note": "简短回答中，主语常换成人称代词，助动词或情态动词与提问结构和回答的主语一致。肯定回答通常不把句末助动词缩写到主语上。"
+    },
+    {
+      "id": "grammar-modal-necessity",
+      "topics": [
+        "have to 表示客观要求"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "外在要求与必要性",
+      "note": "have to 后接动词原形，常表示受规定或客观情况约束。现在时第三人称单数用 has to。don’t have to 表示没有必要，仍可选择去做。"
+    },
+    {
+      "id": "grammar-modal-advice",
+      "topics": [
+        "用 should 给建议"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "建议与义务",
+      "note": "should 后接动词原形，表示建议时说明某做法比较合适。should not 通常是在劝人避免某事，不能单凭这一个词断定存在正式禁令。"
+    },
+    {
+      "id": "grammar-ordinal-dates",
+      "topics": [
+        "用序数词说日期"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "日期的读法",
+      "note": "读月份里的某一天时通常用序数词。英式常按日、月顺序读，美式常把月份放在前面。写成数字日期时，日和月的顺序可能因地区而异。"
+    },
+    {
+      "id": "grammar-degree-enough",
+      "topics": [
+        "too 与 enough 的位置"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "超过限度与达到条件",
+      "note": "too 放在形容词或副词前，常暗示超过了合适的程度。enough 修饰形容词或副词时放在后面，修饰名词时通常放在前面。"
+    },
+    {
+      "id": "grammar-superlatives",
+      "topics": [
+        "形容词最高级"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "比较一个范围内的极值",
+      "note": "短形容词常加 est，较长的形容词通常在前面加 most。形容词最高级修饰名词时常与 the 连用，已有物主限定词时通常不再加 the。"
+    },
+    {
+      "id": "grammar-modal-ability",
+      "topics": [
+        "could 表示过去的能力或条件"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "过去能力和假设可能",
+      "note": "could 可表示过去一段时间内具备的能力，也可以谈假设条件下的可能性。强调过去某一次成功做到了某事，常用 was 或 were able to。"
+    },
+    {
+      "id": "grammar-purpose-infinitive",
+      "topics": [
+        "不定式表示目的"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "用不定式交代目的",
+      "note": "to 加动词原形可以说明做某事的目的。理解时可看它是否回答为什么采取前面的行动。主句中的行动者通常也是实现该目的的人。"
+    },
+    {
+      "id": "grammar-past-questions",
+      "topics": [
+        "用 did 追问过去的事"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "询问过去发生的事",
+      "note": "一般过去时的实义动词疑问句常由 did 引出，后接主语和动词原形。疑问词自己作主语时，普通问句通常不另加 did。"
+    },
+    {
+      "id": "grammar-small-amounts",
+      "topics": [
+        "a few 和 a little"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "表示少量但仍有一些",
+      "note": "a few 与复数可数名词连用，a little 与不可数名词连用。去掉 a 后，few 和 little 常强调数量少得不够。"
+    },
+    {
+      "id": "grammar-modal-obligation",
+      "topics": [
+        "must 与 must not"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "义务、禁止与没有必要",
+      "note": "must 加动词原形常表示必须履行的义务。must not 或 mustn’t 表示禁止做某事。没有义务、做不做都可以，用 don’t have to 或 needn’t 表达。must 和 have to 都能表达必要性，具体语气取决于说话场合和要求来源。"
+    },
+    {
+      "id": "grammar-paired-conjunctions",
+      "topics": [
+        "both…and 与 either…or"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "两者都包括或二选一",
+      "note": "both 与 and 连用表示两者都包括，连接两个独立主语时通常用复数谓语。either 与 or 连用提出选择，连接不同人称或数的主语时，谓语通常和离它较近的一项一致。"
+    },
+    {
+      "id": "grammar-modal-possibility",
+      "topics": [
+        "may 和 might 表示可能"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "不确定的推断",
+      "note": "may 和 might 都可后接动词原形，表示说话人认为某事可能发生。might 有时显得更谨慎，但两者没有固定的概率差。"
+    },
+    {
+      "id": "grammar-prefer-comparison",
+      "topics": [
+        "prefer A to B"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "表达偏好",
+      "note": "prefer A to B 表示在两个选择中更喜欢 A。这里的 to 是介词，两边可以是名词，也可以是结构平行的动名词短语。"
+    },
+    {
+      "id": "grammar-perfect-adverbs",
+      "topics": [
+        "现在完成时中的 just、already 和 yet"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "刚刚、已经和还没有",
+      "note": "现在完成时中，just 和 already 常放在 have 或 has 与过去分词之间。yet 常在疑问句或否定句末，表示到目前这一时点为止。"
+    },
+    {
+      "id": "grammar-past-habit",
+      "topics": [
+        "used to 描述过去的习惯"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "过去的习惯与状态",
+      "note": "used to 后接动词原形，常表示如今已经改变的过去习惯或状态。be used to 表示已经习惯，其后的 to 是介词，接名词或动名词。"
+    },
+    {
+      "id": "grammar-indefinite-pronouns",
+      "topics": [
+        "不定代词的含义与数"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "不明确的人和事",
+      "note": "以 one、body 或 thing 结尾的不定代词作主语时，谓语通常用单数。修饰这类代词的形容词通常放在代词后面。"
+    },
+    {
+      "id": "grammar-distance-duration",
+      "topics": [
+        "how far 与 how long"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "距离和时长",
+      "note": "how far 询问距离，how long 可以问持续多长时间，也可问物体长度。回答中所用的单位有助于区分含义。"
+    },
+    {
+      "id": "grammar-modal-promise",
+      "topics": [
+        "用 will 作承诺"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "许诺与临时决定",
+      "note": "第一人称主语配合 will 和动词原形，可以在当下作出承诺或决定。是否是承诺取决于上下文，will 也可单纯表达预测。"
+    },
+    {
+      "id": "grammar-substitute-one",
+      "topics": [
+        "用 one 和 ones 避免重复"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "代替可数名词",
+      "note": "one 可以代替前面提过的同类单数可数名词，复数用 ones。若指的是之前提到的那个具体事物，代词 it 往往更自然。"
+    },
+    {
+      "id": "grammar-equal-degree",
+      "topics": [
+        "as…as 表示同等程度"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "同等程度的比较",
+      "note": "两个 as 之间通常放形容词或副词原级。否定时 not as 表示未达到比较对象的程度。比较级不放在两个 as 之间。"
+    },
+    {
+      "id": "grammar-separable-verbs",
+      "topics": [
+        "可分短语动词和代词"
+      ],
+      "levels": [
+        "A2"
+      ],
+      "title": "可分短语动词的宾语",
+      "note": "可分短语动词后接普通名词时，宾语常有两个可放的位置。宾语是 it、them 等代词时，一般必须放在动词和小品词之间。"
+    },
+    {
+      "id": "grammar-time-boundaries",
+      "topics": [
+        "by 和 until 的时间边界"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "期限与持续到某时",
+      "note": "by 标出完成的最晚时间，可以提前完成。until 标出持续状态的终点。not until 常表示某个动作到那时才发生。"
+    },
+    {
+      "id": "grammar-past-perfect",
+      "topics": [
+        "过去完成时的先后关系"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "两个过去时间的先后",
+      "note": "过去完成时用 had 加过去分词。它从一个过去的参照点回看更早的事情。若时间顺序已经由连接词说清，两件事也可能都用一般过去时。"
+    },
+    {
+      "id": "grammar-say-tell",
+      "topics": [
+        "转述时的 say 和 tell"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "转述内容和交代听者",
+      "note": "say 后可以直接接说话内容，点明听者时常用 to 引出。tell 转述话语时通常先接听者，再接具体内容。"
+    },
+    {
+      "id": "grammar-change-by-to",
+      "topics": [
+        "变化幅度与变化终点"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "变化量和变化后的数值",
+      "note": "描述增减时，by 后面给出变化幅度，to 后面给出变化后的数值。from 和 to 同时出现时分别标出起点和终点。"
+    },
+    {
+      "id": "grammar-relative-where",
+      "topics": [
+        "用 where 引导地点关系从句"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "地点在从句中的作用",
+      "note": "where 引导关系从句时，在从句中表示地点，常可换成合适的介词加 which。若地点名词本身是从句动词的宾语，通常不用 where。"
+    },
+    {
+      "id": "grammar-advice-requirement",
+      "topics": [
+        "should 和 have to 的语气差异"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "区分建议和要求",
+      "note": "should 表示建议时强调怎样做更合适，have to 指由于条件或规定而有必要做。shouldn’t 是劝阻，don’t have to 表示可以不做。"
+    },
+    {
+      "id": "grammar-conditional-limits",
+      "topics": [
+        "provided that 和 as long as"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "说明成立的条件",
+      "note": "provided that 和 as long as 可以引出主句所说的情况成立的条件，常可理解为只要。as long as 也可表示持续时间，需结合上下文判断。"
+    },
+    {
+      "id": "grammar-demonstrative-reference",
+      "topics": [
+        "指示词概括前文"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "概括前一句话",
+      "note": "this 或 that 可以指代刚提到的整件事，而非紧挨着的名词。为了使所指明确，可以在指示词后加表示情况、做法或结果的概括性名词。"
+    },
+    {
+      "id": "grammar-concession-prepositions",
+      "topics": [
+        "despite 和 in spite of"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "让步介词后的成分",
+      "note": "despite 和 in spite of 都可以接名词短语或动名词。若想保留含主语和谓语的完整分句，可借助 the fact that，或改用 although。"
+    },
+    {
+      "id": "grammar-negative-condition",
+      "topics": [
+        "unless 相当于 if not"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "排除一个条件",
+      "note": "unless 在许多条件句中表示除非，含义接近 if not。改写时原条件中的否定意义已经由 unless 表达，通常无需再否定一次。"
+    },
+    {
+      "id": "grammar-unreal-present",
+      "topics": [
+        "假设当前情况不同"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "假设与现状不同",
+      "note": "谈与现在事实有距离的假设，if 从句通常用过去式，结果分句可用 would、could 或 might 加动词原形。这里的过去式表达假设距离，并不一定指过去时间。"
+    },
+    {
+      "id": "grammar-perfect-travel",
+      "topics": [
+        "been to 与 gone to"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "去过与去了",
+      "note": "have been to 强调有过到访经历，通常已经离开该地。have gone to 在说明某人目前不在时，常表示人已动身，尚未回来。"
+    },
+    {
+      "id": "grammar-suggest-gerund",
+      "topics": [
+        "suggest 后接动名词"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "提出做法",
+      "note": "suggest 可以直接接动名词提出一种做法。要说明具体由谁做时，可以接 that 从句。一般不用 suggest 加人再接 to 不定式来表达建议。"
+    },
+    {
+      "id": "grammar-remember-actions",
+      "topics": [
+        "remember to do 与 remember doing"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "记得要做与记得做过",
+      "note": "remember 后接 to 不定式，着眼于没有忘记要完成的事。后接动名词，着眼于对已经发生的事情有记忆。"
+    },
+    {
+      "id": "grammar-since-for",
+      "topics": [
+        "持续时间中的 since 和 for"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "起点与时长",
+      "note": "since 指持续状态开始的时间点，也可以引出标记起点的过去事件。for 指经过的时长。若持续到现在，主句常用现在完成时。"
+    },
+    {
+      "id": "grammar-present-passive",
+      "topics": [
+        "一般现在时的被动语态"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "一般现在时的被动语态",
+      "note": "一般现在时的被动结构是 am、is 或 are 加过去分词，适合介绍日常程序或一般事实。be 的形式由承受动作的主语决定。"
+    },
+    {
+      "id": "grammar-adverb-comparison",
+      "topics": [
+        "副词比较级"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "比较动作的方式",
+      "note": "副词比较级可说明一个动作比另一个进行得更快、更仔细等。许多以 ly 结尾的副词前加 more，常用的 fast 则变为 faster。"
+    },
+    {
+      "id": "grammar-neither-nor",
+      "topics": [
+        "neither…nor 表示两者都不"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "同时否定两个选择",
+      "note": "neither 与 nor 连用，表示列出的两项都不成立。并列主语的数不一致时，谓语通常与离它最近的一项一致。句中已有否定意义，通常不再加 not。"
+    },
+    {
+      "id": "grammar-remaining-others",
+      "topics": [
+        "the others 与 others"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "剩下的全部与另外一些",
+      "note": "the others 指已经确定的一组里剩余的全部成员，others 泛指另外一些。后面还要接复数名词时，使用 other 或 the other。"
+    },
+    {
+      "id": "grammar-result-clauses",
+      "topics": [
+        "so…that 与 such…that"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "程度与结果",
+      "note": "so 常直接修饰形容词或副词，such 常引出带形容词的名词短语。两者都可以与后面的 that 从句一起说明达到某种程度所产生的结果。"
+    },
+    {
+      "id": "grammar-tag-questions",
+      "topics": [
+        "反意疑问句的助动词"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "反意疑问句的助动词",
+      "note": "简短附加问句通常沿用主句中的 be、助动词或情态动词。主句只有一般时态的实义动词时，常用 do、does 或 did。一般的确认问句前后肯定和否定相反。"
+    },
+    {
+      "id": "grammar-preposition-gerund",
+      "topics": [
+        "介词后接动名词"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "介词后表达动作",
+      "note": "普通介词后可以接名词、宾格代词或动名词。若后面表示一个动作，常用动词的 ing 形式。介词 to 和不定式标记 to 的用法不同。"
+    },
+    {
+      "id": "grammar-look-forward",
+      "topics": [
+        "look forward to 后的形式"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "title": "表达期待",
+      "note": "look forward to 中的 to 是介词。期待某个事物时可接名词，期待做某事时通常接动名词。时态和人称变化落在 look 上。"
+    }
+  ]
+}

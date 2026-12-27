@@ -71,6 +71,33 @@ public class AssessmentAdminController {
         data.put("sessions", sessions);
         data.put("reports", reports);
         data.put("mistakes", mistakes);
+        // B9 has an object-valued admin read. Keep the legacy score scale
+        // intact and expose newer results separately, without item payloads.
+        // A snapshot completion keeps only counts in result_json. Its two
+        // scores live at the root of report_json. Never select either payload.
+        data.put("placements", jdbc.queryForList("""
+                SELECT result_kind AS resultKind,
+                       CASE WHEN result_kind='ASSESSED' THEN
+                           COALESCE(result_json->>'$.referenceLevel', report_json->>'$.referenceLevel')
+                       END AS referenceLevel,
+                       CASE WHEN result_kind='ASSESSED' THEN
+                           COALESCE(result_json->>'$.aggregateScore', report_json->>'$.aggregateScore')
+                       END AS aggregateScore,
+                       completed_at AS completedAt
+                FROM p1_placement_result
+                WHERE tenant_id=? AND principal_id=?
+                ORDER BY completed_at DESC, placement_result_id DESC LIMIT 20
+                """,TENANT,subject));
+        data.put("practiceReports", jdbc.queryForList("""
+                SELECT s.mode AS practiceMode, r.score_bucket AS scoreBucket, r.mastery_signal AS masterySignal,
+                       r.generated_at AS completedAt
+                  FROM b10_assessment_report r
+                  JOIN b10_assessment_session s ON s.session_id=r.session_id AND s.principal_id=r.principal_id
+                   AND s.tenant_id=r.tenant_id
+                 WHERE r.tenant_id=? AND r.principal_id=? AND r.status='READY'
+                   AND s.mode IN ('PRACTICE','REVIEW')
+                 ORDER BY r.generated_at DESC, r.report_id DESC LIMIT 20
+                """,TENANT,subject));
         return ResponseEntity.ok(Map.of("data", data));
     }
 

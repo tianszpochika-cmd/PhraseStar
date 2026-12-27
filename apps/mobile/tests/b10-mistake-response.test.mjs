@@ -77,6 +77,7 @@ test('formal enum IDs pass through list and detail without changing values', asy
   assert.deepEqual(result.items.map((item) => item.masteryStatus), statuses.map((_, index) => masteries[index % masteries.length]))
   assert.equal(page.requests.length, 1)
   assert.match(page.requests[0].path, /\/mastery\/mistakes\?contentLocale=en-US/)
+  assert.match(page.requests[0].path, /&includeRepairAvailability=true$/)
 
   const detail = loadB10([{ data: base({ mistakeId: 77, mistakeStatus: 'REOPENED', masteryStatus: 'CONSOLIDATED' }) }])
   const value = await detail.api.getMistakeDetail(context, 77)

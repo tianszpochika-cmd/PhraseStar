@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -142,6 +143,54 @@ class B10ProtectedReadingSessionTest {
         assertEquals(SNAPSHOT, harness.onlySession().get("owner_snapshot_ref"));
         assertEquals(1, harness.owner.fetches);
         assertEquals(List.of("fetch", "session-insert"), harness.trace);
+    }
+
+    @Test
+    void courseVariantDoesNotReuseAnotherInProgressQuestionAndRepeatedOpenKeepsItsReceipt() {
+        Harness harness = new Harness();
+        harness.owner.code = "lab.practice.lesson.one";
+        harness.owner.firstType = "VOCABULARY";
+        harness.owner.secondType = "GRAMMAR";
+        var first = createBody(harness.owner.code, VERSION, List.of(9), null);
+        var second = createBody(harness.owner.code, VERSION, List.of(2), null);
+        var vocabulary = harness.create("trial-named-1", first);
+        var grammar = harness.create("trial-named-2", second);
+        assertNotEquals(vocabulary.get("sessionId"), grammar.get("sessionId"));
+        assertEquals(2L, longOf(items(grammar).getFirst().get("itemId")));
+        assertEquals("GRAMMAR", items(grammar).getFirst().get("itemType"));
+        var replay = harness.create("trial-named-3", second);
+        assertEquals(grammar.get("sessionId"), replay.get("sessionId"));
+        assertEquals(grammar.get("sessionId"), harness.create("trial-named-3", second).get("sessionId"));
+        assertEquals(409, harness.failCreate("trial-named-3", first).getStatusCode().value());
+        assertEquals(2, harness.jdbc.sessions.size());
+        harness.owner.fetchKind = HttpProtectedContentSnapshotTransport.Kind.NOT_FOUND;
+        assertEquals(410, harness.failCreate("trial-named-4", second).getStatusCode().value());
+        assertFalse(harness.jdbc.claims.containsKey("B10_SESSION_CREATE|trial-named-4"));
+    }
+
+    @Test
+    void localCoursePreservesSkillOnReadSubmitAndMistakeAndRejectsDimensionDrift() throws Exception {
+        Harness harness = new Harness();
+        harness.owner.code = "lab.practice.lesson.one";
+        harness.owner.firstType = "VOCABULARY";
+        harness.owner.secondType = "GRAMMAR";
+        var created = harness.create("create-curriculum-1",
+                createBody(harness.owner.code, VERSION, List.of(9, 2), null));
+        String sessionId = String.valueOf(created.get("sessionId"));
+        assertEquals(List.of("VOCABULARY", "GRAMMAR"), items(harness.read(sessionId)).stream()
+                .map(item -> item.get("itemType")).toList());
+        var body = submitBody("sub-course-1", 1L, List.of(submitted(9, "beta"), submitted(2, "aye")), null);
+        harness.owner.firstType = "GRAMMAR";
+        assertHttp(harness.failSubmit(sessionId, "attempt-course-1", body), 409, "protected content pin does not match");
+        assertTrue(harness.owner.scores.isEmpty());
+        assertTrue(harness.jdbc.attempts.isEmpty());
+        harness.owner.firstType = "VOCABULARY";
+        var receipt = harness.submit(sessionId, "attempt-course-1", body);
+        assertEquals("PARTIAL", receipt.get("scoreBucket"));
+        assertMistakes(harness, "2");
+        assertEquals("PARTIAL", reportPayload(harness, 0).path("scoreBucket").asText());
+        assertEquals(1, reportPayload(harness, 0).path("totalCorrect").asInt());
+        assertEquals("GRAMMAR", items(harness.read(sessionId)).getLast().get("itemType"));
     }
 
     @Test
@@ -965,6 +1014,8 @@ class B10ProtectedReadingSessionTest {
         String hash = HASH;
         String digest9 = DIGEST_9;
         String digest2 = DIGEST_2;
+        String firstType = "READING";
+        String secondType = "READING";
         HttpProtectedContentSnapshotTransport.Kind fetchKind;
         HttpProtectedContentSnapshotTransport.Kind scoreKind;
         String forcedOutcome;
@@ -1008,13 +1059,14 @@ class B10ProtectedReadingSessionTest {
                     item(2L, 2, "Stem two", digest2, "aye", "Aye", "bee", "Bee"));
         }
 
-        private static B10AssessmentJdbcController.OwnerItem item(long id, int order, String stem, String digest,
+        private B10AssessmentJdbcController.OwnerItem item(long id, int order, String stem, String digest,
                 String... pairs) {
             List<B10AssessmentJdbcController.OwnerOption> options = new ArrayList<>();
             for (int i = 0; i < pairs.length; i += 2) {
                 options.add(new B10AssessmentJdbcController.OwnerOption(pairs[i], pairs[i + 1]));
             }
-            return new B10AssessmentJdbcController.OwnerItem(id, order, stem, options, digest);
+            return new B10AssessmentJdbcController.OwnerItem(id, order, stem, options, digest,
+                    id == 9 ? firstType : secondType);
         }
 
         private static String message(HttpProtectedContentSnapshotTransport.Kind kind) {

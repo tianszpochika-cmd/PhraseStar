@@ -145,6 +145,7 @@ public final class HttpAssessmentMistakeFeed {
             fact.put("scoreBucket", raw.get("scoreBucket") == null ? "ZERO" : raw.get("scoreBucket"));
             fact.put("errorCategory", raw.get("errorCategory"));
             fact.put("contentCode", raw.get("contentCode"));
+            if (raw.containsKey("contentVersionId")) fact.put("contentVersionId", raw.get("contentVersionId"));
             fact.put("sourceAttemptId", sourceAttempt(raw));
             fact.put("stem", raw.get("stem"));
             fact.put("itemType", raw.get("itemType"));

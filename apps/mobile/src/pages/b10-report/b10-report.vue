@@ -2,7 +2,7 @@
 import { notify, useNotice } from '../../platform/notice'
 import SlideFx from '../../components/SlideFx.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { journeyText, revisionText } from '@englishflow/i18n/r5'
 import { interpolate } from '@englishflow/i18n'
@@ -26,10 +26,24 @@ import { useB10LearningStore } from '../../stores/b10-learning'
 import { b10LearningApi } from '../../api/b10'
 import type { B10Mistake } from '../../domain/b10'
 import { createClientId } from '../../platform/client-id'
-import { availabilityKind, confirmedReportSharePeriodChanged, inclusivePeriod, maskRef, mistakeBookEmptyTitle, publicSharePageUrl, reportShareDate, reportSharePeriodToken, shareReceipt } from './report-page'
+import { availabilityKind, confirmedReportSharePeriodChanged, inclusivePeriod, maskRef, mistakeBookEmptyTitle, mistakeRepairAction, publicSharePageUrl, reportShareDate, reportSharePeriodToken, shareReceipt } from './report-page'
 
 const { experienceStyle, experienceMotion } = useMobileExperience()
 const session = useSessionStore()
+// #ifdef H5
+import { skillRepairPath } from '../../../../../packages/domain/src/local-practice/repair-link'
+function openSkill(value:string) {
+  const url=skillRepairPath('h5',value)
+  if (url) uni.navigateTo({url})
+}
+const showSkillReport = ref(false)
+const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalSkillProgress.vue')) : null
+const LocalDailyArchive = import.meta.env.DEV && import.meta.env.VITE_LOCAL_STUDY_TIME === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalDailyArchive.vue')) : null
+// #endif
 const store = useB10LearningStore()
 const PATH = '/pages/b10-report/b10-report'
 const themeClass = computed(() => `b10-theme--${b10ThemeMode.value}`)
@@ -37,9 +51,50 @@ type View = 'mistakes' | 'daily' | 'weekly'
 type PageState = 'loading' | 'content' | 'empty' | 'error' | 'offline' | 'permission'
 
 const view = ref<View>('mistakes')
+// #ifdef H5
+function reportRoute(hash: string) {
+  const [path, ...query] = hash.split('?')
+  if (path !== '#' + PATH) return
+  const params = new URLSearchParams(query.join('?'))
+  const values = params.getAll('view')
+  const flag = params.getAll('localPractice')
+  const requested: View = values.length === 1 && (values[0] === 'daily' || values[0] === 'weekly')
+    ? values[0] : 'mistakes'
+  return { requested, optIn: flag.length === 1 && flag[0] === '1' }
+}
+// Recovery first clears in-memory identity, then confirms the owner. Keep
+// only the public navigation intent, once, across that transition.
+function initialReportIdentity(restored: boolean, subject: string | null) {
+  let pending = !restored && !subject
+  return (current: { status: string; verifiedSubject: string | null; learningConsentWithdrawn: boolean; deletionPending: boolean }, ready: boolean) => {
+    const restoring = current.status === 'restoring' || current.status === 'refreshing'
+    const keep = pending && !ready && !current.learningConsentWithdrawn && !current.deletionPending
+      && (restoring || (current.status === 'authenticated' && !!current.verifiedSubject))
+    pending = keep && !current.verifiedSubject
+    return keep
+  }
+}
+const preserveInitialTab = initialReportIdentity(session.restored,session.verifiedSubject)
+function onReportRouteChange() {
+  const route = reportRoute(window.location.hash)
+  if (!route || !session.isLearningReady || session.learningConsentWithdrawn || session.deletionPending) return
+  showSkillReport.value = route.optIn
+  selectView(route.requested)
+}
+function stopReportRoute() {
+  if (typeof window !== 'undefined') window.removeEventListener('hashchange', onReportRouteChange)
+}
+// #endif
 const recap=ref<'reading-recap'|'recap'>()
 if(typeof onLoad==='function')onLoad((params)=>{
+  // #ifdef H5
+  const route = typeof window !== 'undefined' ? reportRoute(window.location.hash) : undefined
+  showSkillReport.value = route ? route.optIn : params?.localPractice==='1'
+  // #endif
   if(params?.view==='daily' || params?.view==='weekly')view.value=params.view
+  // #ifdef H5
+  if (route) view.value = route.requested
+  // #endif
   if(params?.from==='study' && (params.recap==='reading'||params.recap==='grammar'))
     recap.value=params.recap==='reading'?'reading-recap':'recap'
 })
@@ -261,8 +316,16 @@ function closeRepair(): void {
   repairPracticeId.value = ''
   void nextTick(() => scrollPage({ selector }))
 }
-/** The list cannot tell which mistakes have a published question. When the server says there is none, stay on the list and drop the button. */
+/** A question may be withdrawn between the list read and the learner opening it. */
 const withoutRepair = ref<string[]>([])
+watch(() => store.mistakes, () => { withoutRepair.value = [] })
+const mistakeRows = computed(() => {
+  const unavailable = new Set(withoutRepair.value)
+  return store.mistakes.map(mistake => ({
+    mistake,
+    action: mistakeRepairAction(mistake, unavailable.has(String(mistake.mistakeId))),
+  }))
+})
 function noRepair(): void {
   withoutRepair.value = [...withoutRepair.value, repairPracticeId.value]
   closeRepair()
@@ -270,6 +333,14 @@ function noRepair(): void {
 }
 function selectView(next: View): void {
   if (next === view.value) return
+  // #ifdef H5
+  if (typeof window !== 'undefined' && reportRoute(window.location.hash)?.requested !== next
+      && window.location.hash.split('?')[0] === '#' + PATH) {
+    const query = new URLSearchParams(window.location.hash.split('?').slice(1).join('?'))
+    query.set('view',next)
+    window.history.replaceState(window.history.state,'','#'+PATH+'?'+query.toString())
+  }
+  // #endif
   const generation = ++pageGeneration
   const revision = session.identityRevision
   clearShare()
@@ -298,6 +369,9 @@ function retryMistake(mistake: B10Mistake): void {
   }).catch(() => { if (current()) retryNotice.value = reportT('mistakes.retryFailed') }).finally(() => { if (current()) retryingId.value = null })
 }
 onBeforeUnmount(() => {
+  // #ifdef H5
+  stopReportRoute()
+  // #endif
   shareGeneration += 1
   shareAttempt = null
   revokeAttempt = null
@@ -404,13 +478,22 @@ function primaryClick(): void {
   if (action === 'copy') { void copyShare() }
 }
 watch(() => session.identityRevision, () => {
+  // #ifdef H5
+  const preserve = preserveInitialTab(session,initialized.value)
+  // #endif
   pageGeneration += 1
   retryGeneration += 1
   clearShare()
   retryingId.value = null
   withoutRepair.value = []
   retryNotice.value = ''
-  view.value = 'mistakes'
+  let resetTab = true
+  // #ifdef H5
+  // Session recovery on first load is distinct from a change of account.
+  resetTab = !preserve
+  if (resetTab) showSkillReport.value = false
+  // #endif
+  if (resetTab) view.value = 'mistakes'
   initialized.value = false
   if (session.isAuthenticated) void showPage()
 })
@@ -424,8 +507,16 @@ watch(() => session.isAuthenticated, (authenticated) => {
   accessDenied.value = true
   initialized.value = true
 })
-onShow(() => { void showPage() })
+onShow(() => {
+  // #ifdef H5
+  if (typeof window !== 'undefined') window.addEventListener('hashchange',onReportRouteChange)
+  // #endif
+  void showPage()
+})
 onHide(() => {
+  // #ifdef H5
+  stopReportRoute()
+  // #endif
   pageGeneration += 1
   retryGeneration += 1
   // Preview hides the page. Invalidate late share, revoke, and copy replies.
@@ -475,20 +566,29 @@ onHide(() => {
         <view v-else>
 
           <view class="report-mistake-list">
-            <view v-for="mistake in store.mistakes" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId">
+            <view v-for="{ mistake, action } in mistakeRows" :key="mistake.mistakeId" class="report-mistake-card" :data-remediation="mistake.remediationId ?? null" :data-mistake-item="mistake.itemId">
               <view :id="`mistake-${mistake.mistakeId}`" class="report-mistake-anchor" aria-hidden="true"></view>
               <view class="report-mistake-top"><text class="report-closure" data-closure>{{ closureText(mistake) }}</text><text v-if="mistake.mistakeStatus !== 'MASTERED' && mistake.masteryStatus" class="report-mastery">{{ masteryText(mistake.masteryStatus) }}</text></view>
               <view v-if="domainText(mistake.itemType)" class="report-mistake-subject"><StarArt :name="mistakeSpot(mistake.itemType)" :size="44" /><text class="report-mistake-category">{{ domainText(mistake.itemType) }}</text></view>
               <text class="report-mistake-prompt">{{ mistake.prompt || mobileT('verifiedPractice.noStem') }}</text>
+              <text v-if="mistake.scheduledCheck" class="report-mastery" data-repair-scheduled>{{ interpolate(mobileT('verifiedPractice.scheduledCheck'), { date: mistake.scheduledCheck }) }}</text>
+              <text v-else-if="mistake.variantStatus === 'PASSED' && mistake.mistakeStatus !== 'MASTERED'" class="report-mastery">{{ mobileT('verifiedPractice.legacyRepair') }}</text>
               <view class="report-reasons"><text v-for="reason in learnerReasons(mistake)" :key="reason.code" class="report-reason">{{ reason.label }}<template v-if="reason.evidence"> · {{ reason.evidence }}</template></text></view>
-              <view class="report-mistake-actions">
-                <button v-if="mistake.variantStatus === 'CHECK_PUBLISHED' && !withoutRepair.includes(String(mistake.mistakeId))" type="button" role="button" tabindex="0"
-                  class="report-secondary-button" data-start-verified-repair @click="repairPracticeId = String(mistake.mistakeId)"><AppIcon name="pen" :size="18" />{{ mobileT('verifiedPractice.repair') }}</button>
-                <button v-else-if="mistake.variantStatus !== 'CHECK_PUBLISHED' && mistake.mistakeStatus !== 'MASTERED'" type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="retryMistake(mistake)"><AppIcon name="refresh" :size="18" />{{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}</button>
+              <view v-if="action !== 'none'" class="report-mistake-actions">
+                <text v-if="action === 'empty'" class="report-mastery">{{ mobileT('verifiedPractice.repairEmpty') }}</text>
+                <button v-else-if="action === 'open' || action === 'check'" type="button" role="button" tabindex="0"
+                  class="report-secondary-button" data-start-verified-repair @click="repairPracticeId = String(mistake.mistakeId)"><AppIcon name="pen" :size="18" />{{ mobileT(mistake.verificationDue ? 'verifiedPractice.verifyNow' : action === 'open' ? 'verifiedPractice.repair' : 'verifiedPractice.checkRepair') }}</button>
+                <button v-else-if="action === 'legacy'" type="button" role="button" tabindex="0" class="report-secondary-button" :disabled="retryingId !== null" :aria-busy="retryingId === mistake.mistakeId ? 'true' : 'false'" @click="retryMistake(mistake)"><AppIcon name="refresh" :size="18" />{{ retryingId === mistake.mistakeId ? reportT('mistakes.retrying') : reportT(mistake.masteryStatus === 'REVIEW' ? 'mistakes.recordRetry' : 'mistakes.retry') }}</button>
               </view>
             </view>
           </view>
         </view>
+        <!-- #ifdef H5 -->
+        <view v-if="LocalSkillProgress && showSkillReport && session.isLearningReady
+            && !session.learningConsentWithdrawn && !session.deletionPending" class="report-card">
+          <LocalSkillProgress :key="session.identityRevision" read-only mistakes-only @open="openSkill" />
+        </view>
+        <!-- #endif -->
       </view>
 
       <view v-else class="report-detail-view">
@@ -511,6 +611,13 @@ onHide(() => {
           <text v-if="isPartial" class="report-notice report-partial-note">{{ reportT('availability.partial') }}</text>
         </view>
         <view v-if="durationText" class="report-card report-duration-card"><text class="report-card-title">{{ reportT('stats.duration') }} {{ durationText }}</text><text class="report-muted">{{ durationNote }}</text></view>
+        <!-- #ifdef H5 -->
+        <view v-if="LocalDailyArchive && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
+          class="report-card"><LocalDailyArchive :key="session.identityRevision" /></view>
+        <view v-if="LocalSkillProgress && showSkillReport && session.isLearningReady
+            && !session.learningConsentWithdrawn && !session.deletionPending"
+          class="report-card"><LocalSkillProgress :key="session.identityRevision" read-only @open="openSkill" /></view>
+        <!-- #endif -->
         <view v-if="suggestionText" class="report-card report-suggestion-card">
           <text class="report-card-title">{{ reportT('suggestion.prefix') }}{{ suggestionText }}</text>
         </view>
@@ -549,6 +656,16 @@ onHide(() => {
 <style scoped>
 #private-report-page { position: relative; box-sizing: border-box; min-height: 100vh; padding: calc(4px + var(--ios-top)) 0 0; overflow-x: clip; background-color: var(--v2-bg); color: var(--v2-ink); font-family: var(--v2-font); }
 #private-report-page * { box-sizing: border-box; }
+/* The report scrolls within the H5 page. A root scroll timeline can stay
+   at zero while report cards have already moved behind the sticky title. */
+#private-report-page :deep(.mobile-topbar.ios-nav::before) {
+  animation: none;
+  opacity: 1;
+  background: var(--ios-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 var(--ios-line);
+}
 .report-body { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 18px calc(130px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
 .report-title-block { display: grid; gap: 4px; padding-top: 8px; }
 .report-title { display: block; color: var(--v2-ink); font-size: var(--v2-text-2xl); font-weight: 700; line-height: 1.3; }

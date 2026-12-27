@@ -9,6 +9,7 @@ import StudyEntry from '../../components/StudyEntry.vue';
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
+import { budgetSummary, estimateLabel } from '../../../../../packages/domain/src/local-practice/daily-budget'
 import PageGestures from '../../components/PageGestures.vue'
 import MobilePageHeader from '../../components/MobilePageHeader.vue'
 import LearningPracticePanel from '../../components/b10/LearningPracticePanel.vue'
@@ -40,6 +41,14 @@ const store = useLearnerContentStore()
 useNotice(() => store.planNotice, 'info')
 const session = useSessionStore()
 const practiceTaskId = ref('')
+let panelRevision = 0
+watch(practiceTaskId, () => { panelRevision += 1 }, {flush:'sync'})
+function practiceSaved(): void {
+  // Settlement starts a newer read. An earlier page-entry refresh must not
+  // dismiss this feedback while its explanation is still on the way.
+  panelRevision += 1
+  void store.refreshPlanQueue()
+}
 let requestedTask=''
 if(typeof onLoad==='function')onLoad((params)=>{requestedTask=typeof params?.practice==='string'?params.practice:''})
 let pageEpoch = 0
@@ -58,6 +67,24 @@ const dueRows = computed(() => {
   return (store.home?.tasks.length ?? 0) > 0 ? rows.filter(item => item.practiceTaskId) : rows
 })
 const nextPractice = computed(() => dueRows.value.find(item => item.practiceTaskId && item.practiceTaskId !== practiceTaskId.value)?.practiceTaskId ?? '')
+const newStudy = computed(() => new Map(store.planQueue?.arrangements.map(item => [item.durableItemId, item.newStudy] as const)))
+function budgetText(key: string, params?: Record<string,number>): string {
+  return interpolate(mobileT('verifiedPractice.' + key),params ?? {})
+}
+const budgetLines = computed(() => budgetSummary(store.planQueueStatus === 'ready' ? store.planQueue?.dailyBudget : undefined,budgetText))
+function newStudyTitle(key: string): string {
+  const label = mobileT('verifiedPractice.' + key)
+  if (label && label !== 'mobile.verifiedPractice.' + key) return label
+  // A running H5 shell can still hold the translation bundle from before a hot update.
+  const fallback = key === 'newWord' ? 'VOCAB' : key === 'newGrammar' ? 'GRAMMAR' : key === 'newReading' ? 'READING' : 'today'
+  return mobileT('verifiedPractice.' + fallback)
+}
+function practiceTitle(id: string): string {
+  const stage = store.planQueue?.arrangements.find(item => item.durableItemId === id)?.repairStage
+  if (stage) return mobileT('verifiedPractice.verify' + stage)
+  const key = newStudy.value.get(id)
+  return key ? newStudyTitle(key) : todayT('dueItemTitle')
+}
 const visual = computed(() => todayVisual({
   homeStatus: store.homeStatus,
   planStatus: store.planQueueStatus,
@@ -107,15 +134,26 @@ function leaveRoute(): boolean {
 async function enterToday(runEpoch: number): Promise<void> {
   if (leaveRoute() || !visible || runEpoch !== pageEpoch) return
   if (activeEntry && activeEntry.epoch === runEpoch) return activeEntry.promise
+  const cachedRevision = panelRevision
   const entry: { epoch: number; promise: Promise<void> } = {
     epoch: runEpoch,
     promise: (async () => {
       const allowed = await ensureMobilePageAccess('/pages/today/today')
       if (leaveRoute() || !visible || runEpoch !== pageEpoch) return
-      if (!allowed) return
+      if (!allowed) { practiceTaskId.value = ''; requestedTask = ''; return }
       // What was read before stays while it is read again. A first visit, or one after an error, starts over.
-      if (!await store.refreshHome() && visible && runEpoch === pageEpoch) refreshFailed()
-      if (requestedTask && visible && runEpoch===pageEpoch && dueRows.value.some(r=>r.practiceTaskId===requestedTask)) {
+      const refreshed = await store.refreshHome()
+      if (!visible || runEpoch !== pageEpoch || leaveRoute()) return
+      if (!refreshed) { refreshFailed(); return }
+      if (store.homeStatus === 'forbidden') { practiceTaskId.value = ''; requestedTask = ''; return }
+      if (panelRevision !== cachedRevision) return
+      // A cached tab can return after a different device finished this word.
+      // Keep the panel (including a draft) only while its task is still due.
+      const due = (target: string) => dueRows.value.some(r => r.practiceTaskId === target)
+      if (practiceTaskId.value && (visual.value !== 'ready' || !due(practiceTaskId.value))) {
+        practiceTaskId.value = ''
+      }
+      if (requestedTask && visual.value === 'ready' && due(requestedTask)) {
         practiceTaskId.value=requestedTask
         requestedTask=''
       }
@@ -144,7 +182,11 @@ onUnmounted(() => {
   pageEpoch += 1
   activeEntry = null
 })
+watch(() => session.verifiedSubject, (_subject, previous) => {
+  if (previous) requestedTask = ''
+}, { flush: 'sync' })
 watch(() => session.identityRevision, () => {
+  practiceTaskId.value = ''
   pageEpoch += 1
   activeEntry = null
   if (leaveRoute() || !visible) return
@@ -173,11 +215,15 @@ function taskMeta(task: MobileTask): string {
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" :title="todayT('navTitle')" :show-settings="false" />
+        <view v-if="budgetLines.length && !practiceTaskId" class="today-summary" data-daily-estimate>
+          <text>{{ budgetLines[0] }}</text>
+          <view v-for="line in budgetLines.slice(1)" :key="line" data-catch-up>{{ line }}</view>
+        </view>
       <template v-if="!practiceTaskId"><StudyEntry kind="pending" /><StudyEntry kind="word" /></template>
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
-        <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" kind="today" :target-id="practiceTaskId"
-          :has-next="!!nextPractice" @saved="store.refreshPlanQueue()" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
+        <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" :kind="practiceTaskId.startsWith('ltask_due_') ? 'today' : 'repair'" :target-id="practiceTaskId"
+          :has-next="!!nextPractice" @saved="practiceSaved" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
         <template v-else>
         <view v-if="visual === 'loading'" class="today-scroll"><SkeletonScreen :label="todayT('loading')" /></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
@@ -228,8 +274,12 @@ function taskMeta(task: MobileTask): string {
               <template v-for="item in dueRows" :key="item.itemId">
                 <button v-if="item.practiceTaskId" type="button" role="button" class="today-row" :data-due-item-id="item.itemId"
                   @click="practiceTaskId = item.practiceTaskId">
-                  <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon name="refresh" :size="20" /></view>
-                  <view class="today-row-copy"><text class="today-row-title">{{ todayT('dueItemTitle') }}</text><text class="today-row-meta">{{ todayT('dueItemStart') }}</text></view>
+                  <view class="ios-tile ios-tile--orange" aria-hidden="true"><AppIcon :name="newStudy.get(item.itemId) ? 'pen' : 'refresh'" :size="20" /></view>
+                  <view class="today-row-copy">
+                    <text class="today-row-title">{{ practiceTitle(item.itemId) }}</text>
+                    <text v-if="store.planQueue?.estimates?.[item.itemId]" class="today-row-meta" :data-estimate-item="item.itemId">{{ estimateLabel(store.planQueue.estimates[item.itemId],budgetText) }}</text>
+                    <text v-else class="today-row-meta">{{ todayT('dueItemStart') }}</text>
+                  </view>
                   <image class="today-chev" :src="TODAY_ASSETS.chevR" mode="aspectFit" aria-hidden="true" />
                 </button>
                 <view v-else class="today-row" :data-due-item-id="item.itemId">
@@ -251,7 +301,10 @@ function taskMeta(task: MobileTask): string {
             </view>
           </view>
           <view v-if="visiblePlanFacts" class="today-facts">
-            <text v-for="item in arrangementFacts" :key="item.itemId" data-arrangement class="today-fact">{{ arrangementLabel(item.arrangement, item.arrangementCopy) }}</text>
+            <text v-if="deferredCount && !store.home?.tasks.length" data-arrangement class="today-fact">{{ todayT('deferred', { count: deferredCount }) }}</text>
+            <template v-for="item in arrangementFacts" :key="item.itemId">
+              <text v-if="item.arrangement !== 'DEFERRED'" data-arrangement class="today-fact">{{ item.newStudy ? newStudyTitle(item.newStudy) : arrangementLabel(item.arrangement, item.arrangementCopy) }}</text>
+            </template>
             <text v-if="firstLearningCopy" class="today-fact" role="status">{{ firstLearningCopy }}</text>
           </view>
         </view>

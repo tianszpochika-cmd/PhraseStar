@@ -40,7 +40,7 @@ public final class GradableQuestions {
     private static final int MAX_STEM = 4096;
     private static final int MAX_LABEL = 512;
     private static final Pattern TOKEN = Pattern.compile("^[a-z][a-z0-9._:-]{0,63}$");
-    private static final Set<String> QUESTION_KEYS = Set.of("itemId", "stem", "options", "answerRule");
+    private static final Set<String> QUESTION_KEYS = Set.of("itemId", "stem", "options", "answerRule", "evidenceBlockId");
     private static final Set<String> OPTION_KEYS = Set.of("optionId", "label");
     private static final Set<String> RULE_KEYS = Set.of("correctOption");
 
@@ -141,6 +141,11 @@ public final class GradableQuestions {
             stored.put("stem", stem);
             stored.put("options", Collections.unmodifiableList(optionCopy));
             stored.put("answerRule", Map.of("correctOption", correctOption));
+            if (fields.containsKey("evidenceBlockId")) {
+                if (!(fields.get("evidenceBlockId") instanceof String id) ||
+                        !id.matches("block-([1-9][0-9]{0,3}|10000)")) throw invalid();
+                stored.put("evidenceBlockId", id);
+            }
             copy.add(Collections.unmodifiableMap(stored));
         }
         return Collections.unmodifiableList(copy);

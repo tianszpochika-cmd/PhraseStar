@@ -124,10 +124,9 @@ export function setLearnerGoal(
     expectedStateVersion: input.expectedVersion,
     goalType: input.goalType,
     dailyMinutes: input.dailyMinutes,
-    targetDate: input.targetDate ?? '',
-    startingLevel: input.startingLevel ?? '',
-    examName: input.examName ?? '',
-    language: input.language ?? '',
+    ...(input.targetDate ? { targetDate: input.targetDate } : {}),
+    ...(input.startingLevel ? { startingLevel: input.startingLevel } : {}),
+    ...(input.goalType === 'LANGUAGE_CERT' ? { examName: input.examName, language: input.language } : {}),
   })
 }
 
@@ -138,7 +137,11 @@ export function updateLearnerPreferences(
   return sendCommand(`/admin/learners/${encodeURIComponent(subjectId)}/commands`, {
     command: 'UPDATE_PREFERENCES',
     expectedStateVersion: input.expectedVersion,
-    ...input,
+    uiLocale: input.uiLocale,
+    contentLocale: input.contentLocale,
+    themeMode: input.themeMode,
+    timezone: input.timezone,
+    reducedMotion: input.reducedMotion,
   })
 }
 

@@ -1,0 +1,75 @@
+[
+  {
+    "id":"ridership", "articleId":420201, "title":"The Passengers Who Could Not Reply", "scene":"presentation",
+    "goal":"从调查方式判断结论适用的人群，向决策者说明证据的局限。",
+    "blocks":[
+      ["When the last bus from the industrial estate was brought forward by forty minutes, the operator promised to review the change. Three months later, it reported that nine out of ten passengers were satisfied. Each respondent had received a questionnaire on boarding a bus, and the sample included every working day of the week.", "工业园区的末班车提前了四十分钟，运营方承诺会评估这项改动。三个月后，运营方报告称，十名乘客中有九名感到满意。每位受访者都是上车时拿到问卷的，样本覆盖了一周中的所有工作日。"],
+      ["Only after a factory supervisor submitted the evening shift's finishing times did the committee question how representative the figures were. Workers whose shifts ended too late to catch the revised service had no opportunity to complete the questionnaire. Adding more days of on-board interviews would have done little to address that bias.", "直到一位工厂主管提交了晚班的下班时间，委员会才开始质疑这些数字有多大代表性。下班太晚、赶不上调整后班车的工人根本没有机会填写问卷。即便增加上车访谈的天数，也很难消除这种偏差。"],
+      ["The committee asked the operator to retain the original figures but describe the findings as provisional. A second survey, distributed through employers, would ask former passengers how they now travelled home. The inference that almost everyone who still rode the bus approved of the new timetable was quite different from the claim that the change had served the workforce well.", "委员会要求运营方保留原始数据，但说明调查结果只是初步结论。第二轮问卷将通过雇主发放，询问过去乘车的员工如今如何回家。推断仍在乘坐这班车的人几乎都认可新时刻表，与声称这次调整很好地满足了全体员工的需求，是两回事。"]
+    ],
+    "words":[
+      ["respondent","NOUN","受访者","a survey respondent","一名调查对象",1],
+      ["sample","NOUN","调查样本","a random sample","随机样本",1],
+      ["representative","ADJ","有代表性的","a representative group","有代表性的群体",2],
+      ["bias","NOUN","系统性偏差","selection bias","选择偏差",2],
+      ["provisional","ADJ","暂定的","a provisional conclusion","暂定结论",3]
+    ],
+    "usage":{
+      "respondent":[["Each respondent could skip questions about income.","每位受访者都可以跳过收入问题。"],["One respondent described a journey involving three trains.","一位受访者描述了途中要搭三趟火车的行程。"]],
+      "sample":[["The research team drew a sample from the membership register.","研究团队从会员名册中抽取了样本。"],["Our sample contained no households without a car.","我们的样本中没有无车家庭。"]],
+      "representative":[["This unusually quiet week is hardly representative of the whole season.","这一周格外清静，很难代表整个旺季的情况。"],["We invited a representative mix of tenants to the meeting.","我们邀请了不同类型的租户出席会议，以便充分反映各类租户的情况。"]],
+      "bias":[["Surveying customers at the till may introduce bias.","只在收银台调查顾客可能引入偏差。"],["The team looked for evidence of bias in the selection process.","团队查找了筛选过程中存在偏差的证据。"]],
+      "provisional":[["We have made a provisional booking for June.","我们已暂时预订了六月的档期。"],["The figures remain provisional until the last branch reports.","在最后一家分部上报之前，这组数字仍属暂定。"]]
+    },
+    "lexical":{
+      "respondent":[
+        ["Which person is a respondent in the first survey?","A passenger who supplied answers","The manager who drafted the questions","The clerk who entered the returns","respondent 指提供回答的人。"],
+        ["An interviewer reads a question aloud. Who supplies the answer in a survey?","The respondent","The editor","The sponsor","调查者提问，respondent 作答。"],
+        ["The findings include a quotation from one ___. It records the participant's own words.","respondent","spreadsheet","sampling method","participant 指参与回答的人，原话出自受访者。"]
+      ],
+      "sample":[
+        ["What does sample refer to in the operator's report?","The subset of people surveyed","A trial timetable","An example of a completed form","这里指被调查的人群子集，并非问卷样张。"],
+        ["The population was 8,000 members. The researchers interviewed 120 of them. What was the smaller group?","The sample","The whole population","The fieldwork team","从总体中选来调查的部分称为 sample。"],
+        ["Which phrase describes selecting some entries by chance for inspection?","Drawing a random sample","Revising the questionnaire","Publishing the total","draw a random sample 指随机抽取一部分。"]
+      ],
+      "representative":[
+        ["What is being questioned when the committee asks how representative the figures are?","How well they reflect the wider group","Whether the forms were printed clearly","Whether every number was rounded","representative 在这里指样本对更大群体的反映程度。"],
+        ["A typical week was chosen because it was ___ of usual trading conditions.","representative","unrelated","exceptional","be representative of 表示能反映通常情况。"],
+        ["Which adjective most closely means typical of the whole group?","representative","unprecedented","incidental","representative 可表示具有整体的典型特征。"]
+      ],
+      "bias":[
+        ["Why is the omission described as bias?","It systematically excludes a relevant group.","It makes every answer illegible.","It causes occasional arithmetic slips.","特定群体总是没有机会参与，偏差具有系统性。"],
+        ["Only enthusiastic volunteers replied. Which potential problem concerns who chose to take part?","Selection bias","A printing error","A rounding convention","参与者的选择机制可能造成 selection bias。"],
+        ["The method consistently overstates demand. The researchers want to reduce this ___.","bias","precision","consensus","持续向同一方向偏离实际值，符合 bias。"]
+      ],
+      "provisional":[
+        ["What does a provisional finding allow the committee to do?","Revise its view when more evidence arrives","Treat the matter as settled","Dismiss the evidence as fabricated","初步结论可以在证据增加后修订。"],
+        ["Which label belongs on dates still awaiting final approval?","Provisional dates","Irrevocable dates","Retrospective dates","尚待批准的日期只能暂定。"],
+        ["The agreement is ___ and may change after consultation.","provisional","binding and unchangeable","already obsolete","may change 表明协议还没有定案。"]
+      ]
+    },
+    "grammar":{
+      "topic":"句首 only 加状语引起的主句部分倒装",
+      "rule":"only 修饰状语并移到句首时，主句的助动词或情态动词置于主语之前。一般过去时无助动词则用 did 加动词原形。状语从句内部仍用陈述语序。",
+      "error":"only 修饰主语时不倒装，也不要把倒装移到 after 或 when 引导的从句里。",
+      "examples":[
+        ["Only after the tide went out ___ the damage to the pier.","did we see","we saw","did we saw"],
+        ["Only when the figures are final ___ a reliable comparison.","can we make","we can make","can make we"],
+        ["Only by asking former riders ___ why demand had fallen.","did they learn","they learned","did they learned"]
+      ]
+    },
+    "questions":[
+      ["How were the first questionnaires handed out?","To people as they boarded","Through factory supervisors","By post to every employee","第一段的 on boarding a bus 指上车时。"],
+      ["What did the supervisor supply?","The times when evening shifts ended","A breakdown of replies by shift","A proposed timetable for the last bus","第二段提到 the evening shift's finishing times。"],
+      ["How would the second survey reach former passengers?","Through employers","Via drivers on the last bus","Through the operator's list of former ticket holders","第三段明确写着 distributed through employers。"]
+    ],
+    "inference":[
+      ["What does coverage of every working day establish?","The survey was not confined to one weekday.","Every worker had a chance to reply.","Weekend travel was fully represented.","第一段只说明抽样覆盖的工作日，不能据此推断覆盖所有人员或周末。"],
+      ["Why would collecting more replies on buses fail to resolve the main concern?","Those unable to travel would still be absent.","The initial survey had overlooked two working days.","The original forms had omitted the question about satisfaction.","第二段指出赶不上车的人根本不会上车，延长调查天数不能改变这一点。"],
+      ["Which position best reflects the committee's response?","Use the original evidence within its limits and seek complementary data.","Discard the first survey and count only the replies from former riders.","Treat the existing sample as sufficient because it covered all working days.","保留原数据、注明暂定，再询问过去的乘客，这三步体现了对外推范围的限制。"]
+    ],
+    "production":"用三四句英文向委员会汇报。保留九成这一结果，限定其适用人群，再说明如何接触遗漏的人。",
+    "reference":"Nine in ten respondents said they were satisfied. The survey reached current passengers but excluded those who could no longer catch the bus. Only by contacting former riders through their employers can we assess what the change meant for them.",
+    "dialogue":[["Analyst","We sampled every weekday. Surely that covers the shift pattern?","我们调查了每个工作日，应该覆盖所有班次了吧？"],["Supervisor","Only if every shift finishes before the bus leaves. Mine ends ten minutes later.","那得每个班次都在发车前结束才行。我这个班要晚十分钟。"],["Analyst","Could we circulate a shorter form with next week's rota?","我们能否借下周发放排班表的机会附上一份简短问卷？"]]
+  }
+]

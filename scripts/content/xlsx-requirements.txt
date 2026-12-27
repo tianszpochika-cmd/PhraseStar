@@ -1,0 +1,4 @@
+# L26 only. Install in a standalone Python 3.11 virtual environment.
+openpyxl==3.1.5
+defusedxml==0.7.1
+et-xmlfile==2.0.0

@@ -39,6 +39,8 @@ const m1016AddedExternalListOperations = [
 ];
 
 const laterCursorLists = [
+  ['/api/v1/admin/ops/local-lab', 'listLocalOperationCases'],
+  ['/api/v1/admin/recovery/local-lab', 'listLocalRecoveryTasks'],
   ['/api/v1/admin/recovery/recoveries', 'listRecentWorkflowRecoveries'],
   ['/api/v1/admin/recovery/sagas/unfinished', 'listUnfinishedSagas'],
   ['/api/v1/assessment/mistakes', 'listAssessmentMistakes'],

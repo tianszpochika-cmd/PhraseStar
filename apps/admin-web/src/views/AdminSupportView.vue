@@ -2,7 +2,7 @@
 import { useListView } from "../platform/list-view";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
-import { onMounted, ref } from "vue";
+import { defineAsyncComponent, onMounted, ref } from "vue";
 import { AdminApiError } from "../api/client";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { SupportConversation } from "@englishflow/contracts";
@@ -23,6 +23,9 @@ type ViewState =
   "loading" | "ready" | "empty" | "permission" | "recovery" | "error";
 
 const session = useAdminStore();
+const LocalTicketFiles = import.meta.env.DEV && import.meta.env.VITE_LOCAL_SUPPORT_FILES === "1"
+  && typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
+  ? defineAsyncComponent(() => import("../components/LocalTicketFiles.vue")) : null;
 const rows = ref<Row[]>([]);
 const { query, page, pageSize, filtered, visible } = useListView(rows, [
   "ticketId",
@@ -424,6 +427,8 @@ onMounted(() => {
                 <span>{{ item.body }}</span>
               </li>
             </ol>
+            <LocalTicketFiles v-if="LocalTicketFiles && detailOpen && session.isAuthenticated && session.can('support.ticket.read')"
+              :key="conversation.ticketId + session.authGeneration" :ticket-id="conversation.ticketId" />
             <template v-if="conversation.canReply">
               <el-input v-model="reply" type="textarea" :rows="4" maxlength="2000" show-word-limit aria-label="回复学员" placeholder="回复会直接显示给学员，不要填写内部信息。" />
               <div class="support-actions"><el-button type="primary" :loading="replying" :disabled="!reply.trim()" @click="sendReply">发送回复</el-button></div>

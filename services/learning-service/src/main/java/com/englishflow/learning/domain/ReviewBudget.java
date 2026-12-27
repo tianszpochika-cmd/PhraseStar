@@ -13,6 +13,12 @@ public final class ReviewBudget {
     private ReviewBudget() {
     }
 
+    /** Settled TODAY receipts count even after they leave the due queue. */
+    public static int remainingMinutes(int targetMinutes, int completedToday) {
+        if (completedToday < 0) throw new IllegalArgumentException("negative completed count");
+        return (int) Math.max(0L, (long) targetMinutes - (long) completedToday * MINUTES_PER_ITEM);
+    }
+
     public static int arrange(List<Map<String, Object>> items, int targetMinutes) {
         int budget = Math.max(0, targetMinutes);
         int used = 0;

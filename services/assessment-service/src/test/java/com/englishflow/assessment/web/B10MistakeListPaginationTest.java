@@ -66,6 +66,28 @@ class B10MistakeListPaginationTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void sourceVersionComesFromTheOwnedAttemptAndOnlyForTheSameQuestionAndContent() {
+        FakeJdbc jdbc = new FakeJdbc();
+        for (int id = 1; id <= 3; id++) {
+            Map<String, Object> fact = row(id, OWNER);
+            fact.put("rule_version", id == 2 ? "another.course:v99" : "p1.placement.v1:v99");
+            fact.put("reason_trace_json", "[{\"sourceAttemptId\":\"aatm_owned_123\"}]");
+            jdbc.add(fact);
+        }
+        B10AssessmentJdbcController controller = new B10AssessmentJdbcController(jdbc, new ObjectMapper(),
+                "http://127.0.0.1:18089");
+        Map<?, ?> data = (Map<?, ?>) controller.listMistakes(learner(OWNER), null, 20, null, null).get("data");
+        List<Map<String, Object>> items = (List<Map<String, Object>>) data.get("items");
+        assertEquals(266100L, items.get(0).get("contentVersionId"));
+        assertEquals("Example", items.get(0).get("stem"));
+        assertFalse(items.get(0).containsKey("ruleDigest"));
+        assertFalse(items.get(1).containsKey("contentVersionId"));
+        assertFalse(items.get(2).containsKey("contentVersionId"));
+        assertEquals(2, jdbc.queries);
+    }
+
+    @Test
     void listRejectsInvalidCursorAndPageSizeWithoutReadingOwnerRows() {
         FakeJdbc jdbc = new FakeJdbc();
         jdbc.add(row(1, OWNER));
@@ -135,6 +157,12 @@ class B10MistakeListPaginationTest {
         @Override
         public List<Map<String, Object>> queryForList(String sql, Object... args) {
             queries++;
+            if (sql.contains("JOIN b10_assessment_session")) {
+                assertEquals(List.of(OWNER, "platform", "aatm_owned_123"), List.of(args));
+                return List.of(Map.of("attempt_id", "aatm_owned_123", "content_code", "p1.placement.v1",
+                        "source_version", 266100L,
+                        "items_json", "[{\"itemId\":10,\"stem\":\"Example\",\"ruleDigest\":\"hidden\"},{\"itemId\":20}]"));
+            }
             String tenant = String.valueOf(args[0]);
             String subject = String.valueOf(args[1]);
             Long after = args.length == 4 ? ((Number) args[2]).longValue() : null;

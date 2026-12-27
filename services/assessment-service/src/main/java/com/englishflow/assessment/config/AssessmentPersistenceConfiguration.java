@@ -124,9 +124,13 @@ public class AssessmentPersistenceConfiguration {
             String contentBaseUrl,
             @org.springframework.beans.factory.annotation.Value(
                     "${assessment.placement.bank.learner-base-url:http://127.0.0.1:18088}")
-            String learnerBaseUrl) {
+            String learnerBaseUrl,
+            org.springframework.core.env.Environment environment,
+            @org.springframework.beans.factory.annotation.Value("${content.placement.local.enabled:false}")
+            boolean localEditions) {
         return new HttpPlacementBankPort(objectMapper, contentBaseUrl, learnerBaseUrl,
-                java.time.Duration.ofSeconds(5));
+                java.time.Duration.ofSeconds(5), localEditions
+                        && environment.matchesProfiles("local-real & !prod & !production"));
     }
 
     /**
@@ -213,9 +217,13 @@ public class AssessmentPersistenceConfiguration {
             @org.springframework.beans.factory.annotation.Value(
                     "${assessment.placement.score.content-base-url:http://127.0.0.1:18089}")
             String contentBaseUrl,
-            @Qualifier("assessmentOwnerWorkloadToken") Supplier<String> ownerWorkloadToken) {
+            @Qualifier("assessmentOwnerWorkloadToken") Supplier<String> ownerWorkloadToken,
+            org.springframework.core.env.Environment environment,
+            @org.springframework.beans.factory.annotation.Value("${content.curriculum.local.enabled:false}")
+            boolean localCurriculum) {
         return new HttpProtectedContentSnapshotTransport(objectMapper, contentBaseUrl, ownerWorkloadToken,
-                java.time.Duration.ofSeconds(5));
+                java.time.Duration.ofSeconds(5), localCurriculum
+                        && environment.matchesProfiles("local-real & !prod & !production"));
     }
 
     @Bean

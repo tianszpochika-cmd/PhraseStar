@@ -31,7 +31,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.JdbcTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,17 +49,21 @@ public class LearningRuntimeConfiguration {
         return new LearningAccessPolicy(learningClock);
     }
 
-    @Bean
+    @Bean(destroyMethod = "close")
     @ConditionalOnExpression("'jdbc'.equals('${learning.persistence.mode:fail-closed}') || 'mysql'.equals('${learning.persistence.mode:fail-closed}')")
-    DataSource learningDataSource(LearningPersistenceProperties properties) {
+    HikariDataSource learningDataSource(LearningPersistenceProperties properties) {
         if (blank(properties.getJdbcUrl()) || blank(properties.getUsername())
                 || properties.getPassword() == null || blank(properties.getDriverClassName())) {
             throw new IllegalStateException(
                     "learning JDBC is enabled but LEARNING_JDBC_URL/USERNAME/PASSWORD/DRIVER are incomplete");
         }
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setPoolName("learning-owner-jdbc");
+        dataSource.setMinimumIdle(1);
+        dataSource.setMaximumPoolSize(8);
+        dataSource.setConnectionTimeout(10_000L);
         dataSource.setDriverClassName(properties.getDriverClassName());
-        dataSource.setUrl(properties.getJdbcUrl());
+        dataSource.setJdbcUrl(properties.getJdbcUrl());
         dataSource.setUsername(properties.getUsername());
         dataSource.setPassword(properties.getPassword());
         return dataSource;

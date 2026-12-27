@@ -75,6 +75,7 @@ public class V2PlansController {
     private final VerifiedPlacementReport reports;
     private final LearnerProfileReads profiles;
     private final LearnerTargetPinWriter pinWriter;
+    private final CurriculumPractice curriculum;
 
     public V2PlansController(
             LearningPlanService plans,
@@ -84,7 +85,8 @@ public class V2PlansController {
             HttpPlanContentPort contents,
             VerifiedPlacementReport reports,
             LearnerProfileReads profiles,
-            LearnerTargetPinWriter pinWriter) {
+            LearnerTargetPinWriter pinWriter,
+            CurriculumPractice curriculum) {
         this.plans = plans;
         this.jdbc = jdbc;
         this.mapper = mapper;
@@ -93,6 +95,7 @@ public class V2PlansController {
         this.reports = reports;
         this.profiles = profiles;
         this.pinWriter = pinWriter;
+        this.curriculum = curriculum;
     }
 
     @PostMapping("/plans:ensure")
@@ -164,8 +167,8 @@ public class V2PlansController {
         String explanation = PlanDayFacts.explanation(target.goalCode(), plan.dailyQuotaMinutes(),
                 resultKind(assembled));
         boolean inputExisted = saveInputSnapshot(principal.scope().ownerId(), target, plan, assembled, explanation);
-        Map<String, Map<String, Object>> refs = contents.planSeeds(plan.contentVersionId());
-        projectB25(principal.scope().ownerId(), target, plan, refs);
+        Map<String, Map<String, Object>> refs = curriculum.enabled() ? Map.of() : contents.planSeeds(plan.contentVersionId());
+        projectB25(principal.scope().ownerId(), plan, refs, created.replayed());
         boolean replayed = created.replayed() && inputExisted && !resumed;
 
         Map<String, Object> data = new LinkedHashMap<>();
@@ -177,7 +180,9 @@ public class V2PlansController {
         data.put("explanation", explanation);
         data.put("planningInput", assembled.planningInput());
         data.put("plan", assembled.planRef());
-        data.put("tasks", planTasks(plan, refs));
+        data.put("tasks", curriculum.enabled()
+                ? CurriculumPractice.items(curriculum.read(verified.subject(), bearer, "plan-" + plan.planId()), 50)
+                : planTasks(plan, refs));
         return ResponseEntity.ok(Map.of("data", data));
     }
 
@@ -441,18 +446,30 @@ public class V2PlansController {
         return parsed;
     }
 
-    private void projectB25(String subject, LearnerTargetSnapshot target, LearningPlan plan,
-                            Map<String, Map<String, Object>> refs) {
+    private void projectB25(String subject, LearningPlan plan,
+                            Map<String, Map<String, Object>> refs, boolean replay) {
         if (plan.status() != LearningPlanStatus.ACTIVE && plan.status() != LearningPlanStatus.PAUSED) {
             return;
+        }
+        var active = jdbc.queryForList("""
+                SELECT plan_id, plan_version FROM b25_learning_plan
+                 WHERE tenant_id = ? AND principal_id = ? FOR UPDATE
+                """, TENANT, subject);
+        if (!active.isEmpty()) {
+            var current = active.getFirst();
+            boolean same = ("plan-" + plan.planId()).equals(current.get("plan_id"));
+            if ((!same && replay) || (same && ((Number) current.get("plan_version")).longValue() > plan.version())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "cannot restore a superseded plan");
+            }
         }
         jdbc.update("""
                 INSERT INTO b25_learning_plan (plan_id, principal_id, tenant_id, status, target_minutes, plan_version)
                 VALUES (?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE status = VALUES(status), target_minutes = VALUES(target_minutes),
+                ON DUPLICATE KEY UPDATE plan_id = VALUES(plan_id), status = VALUES(status), target_minutes = VALUES(target_minutes),
                     plan_version = VALUES(plan_version)
                 """, "plan-" + plan.planId(), subject, TENANT, plan.status().name(),
                 plan.dailyQuotaMinutes(), plan.version());
+        if (curriculum.enabled()) return;
         // Practice refs are pinned from the same bank version the plan was
         // assembled from (one extra read at ensure, never per today-read).
         // Rows keep their seeded refs when the bank later moves; progress
@@ -472,7 +489,7 @@ public class V2PlansController {
                         (principal_id, item_id, tenant_id, stage, due_at, interval_days, ease_factor,
                          review_count, practice_ref_json)
                     VALUES (?, ?, ?, 'NEW', CURRENT_TIMESTAMP(6), 0, 2.50, 0, ?)
-                    ON DUPLICATE KEY UPDATE practice_ref_json = VALUES(practice_ref_json)
+                    ON DUPLICATE KEY UPDATE practice_ref_json = COALESCE(practice_ref_json, VALUES(practice_ref_json))
                     """, subject, seed, TENANT, refJson);
         }
     }

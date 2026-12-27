@@ -1,0 +1,702 @@
+[
+  {
+    "number": 6,
+    "title": "Room for One More Name",
+    "goal": "从招牌和收据上的图案辨认旧店留下的痕迹，推断新租户的打算。",
+    "blocks": [
+      [
+        "The contract having expired, the sign painter came to collect his ladders. He found us standing on the pavement, heads tilted back, admiring the one small flourish he had added to the name above the shop. My sister had commissioned the lettering. I had chosen the paint. We had spent the morning arguing about which of us should sign the receipt.",
+        "合同已经到期，招牌画师来收梯子。只见我们站在人行道上，仰着头，欣赏他给店名添上的那一小笔花饰。字是姐姐委托他写的，颜料是我挑的。整个上午，我们都在争论该由谁在收据上签字。"
+      ],
+      [
+        "The painter settled the question by signing it himself. Payment received, he wrote. Underneath he drew the flourish again. Only then did I notice that it was shaped like a tiny pair of scissors, a reference to the tailor who had occupied the premises before us and whose name the painter had spent a week scraping off.",
+        "画师自己签了字，解决了问题。他写了“款已收到”，在下方又画了一遍花饰。直到这时我才看出，那是一把小剪刀，暗指从前在这里开店的裁缝。画师足足花了一周才刮掉裁缝的名字。"
+      ],
+      [
+        "We framed the receipt. Twenty years later, when our own lettering was due to disappear, the incoming tenant asked to borrow it. His plans, the rent still unsettled, extended no further than a sketch on an envelope. In one corner of the sketch, however, he had already drawn a little book. We had sold books.",
+        "我们把收据裱了起来。二十年后，轮到我们的招牌要被抹去，新租户来借收据。当时租金尚未谈妥，他的计划还只是信封上的一张草图。不过草图一角已经画上了一本小书。我们当年卖的正是书。"
+      ]
+    ],
+    "reading": [
+      [
+        "What brought the painter back to the shop?",
+        "Retrieving equipment",
+        "Choosing the paint",
+        "Renewing his contract",
+        "开头写明他来取梯子。"
+      ],
+      [
+        "What shape had been incorporated into the lettering?",
+        "A pair of scissors",
+        "A tiny ladder",
+        "An open book",
+        "收据上的花饰让作者辨出了剪刀。"
+      ],
+      [
+        "Where did the tenant put his preliminary design?",
+        "On an envelope",
+        "Across the framed receipt",
+        "On the original sign itself",
+        "租金未谈妥，设计还停留在信封草图上。"
+      ],
+      [
+        "What does the opening dispute suggest?",
+        "The siblings saw different contributions as grounds for signing.",
+        "Neither sibling believed the work was complete.",
+        "The painter had refused to provide a receipt.",
+        "一人委托、一人选色，双方都觉得自己的贡献足以决定署名。"
+      ],
+      [
+        "How did the flourish complicate the painter's apparent task?",
+        "He retained a trace of the occupation he had just erased from view.",
+        "He concealed a demand for additional payment.",
+        "He signed the previous tenant's name instead of his own.",
+        "刮掉了裁缝的名字，却用剪刀保留了职业痕迹。"
+      ],
+      [
+        "What does the little book imply?",
+        "The next tenant may continue a practice of acknowledging predecessors.",
+        "A second bookshop is certain to open.",
+        "The rent negotiations had already concluded.",
+        "小书呼应此前的剪刀，暗示保留前任印记的做法可能延续。"
+      ]
+    ],
+    "grammar": [
+      "独立主格中名词与分词的对应关系",
+      "独立主格自带名词或代词作逻辑主语，在主句外交代背景。名词执行动作时可接现在分词，承受动作时可接过去分词，完成式可以突出先后。",
+      "不要把独立主格的名词当成主句主语，也不要让两个带时态的独立分句只用逗号连接。",
+      [
+        "独立主格开头的名词自行承担分词所表示的动作。",
+        [
+          "The audience ___ restless, the chair called a break.",
+          "growing",
+          "grew",
+          "had grown"
+        ],
+        [
+          "The stream rising rapidly, the walkers turned back. What was rising?",
+          "The stream",
+          "The walkers",
+          "The route"
+        ],
+        [
+          "Choose the version with an explicit subject for the introductory participle.",
+          "The wind easing, we launched the boat.",
+          "Easing the wind, we launched the boat.",
+          "We eased the wind and launched the boat."
+        ]
+      ],
+      [
+        "在独立主格中表达已完成或被动的状态，检查谁承受动作。",
+        [
+          "The final objection ___, the vote proceeded.（异议已被撤回）",
+          "withdrawn",
+          "withdrawing",
+          "was withdrawn"
+        ],
+        [
+          "The doors locked, the last employee left. What state is described?",
+          "The doors were secure.",
+          "The employee was locked inside.",
+          "The employee had yet to lock anything."
+        ],
+        [
+          "All invoices ___ been checked, the accountant went home.",
+          "having",
+          "have",
+          "had"
+        ]
+      ],
+      [
+        "主句与独立主格各有自己的主语，展开时须保留两者。",
+        [
+          "Her hands trembling, the violinist lowered her bow. Which noun is linked directly to trembling?",
+          "Hands",
+          "Bow",
+          "Audience"
+        ],
+        [
+          "Choose a compact equivalent of “After the rain had stopped, we set out.”",
+          "The rain having stopped, we set out.",
+          "Stopping the rain, we set out.",
+          "The rain had stopped, we set out."
+        ],
+        [
+          "Their luggage still on the platform, the travelers boarded. Where were the bags at that moment?",
+          "On the platform",
+          "Inside the carriage",
+          "At home"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "The arrangements ___ finalized, the delegates were free to leave.",
+      "having been",
+      "have been",
+      "had been",
+      "独立主格有自己的主语，完成被动用 having been 加过去分词。",
+      "The arrangements receive the action. A perfect passive participle marks its completion."
+    ]
+  },
+  {
+    "number": 7,
+    "title": "The Bell That Stayed Ashore",
+    "goal": "结合航程、修理票据和邻居回忆，判断一件纪念品究竟见证了什么。",
+    "blocks": [
+      [
+        "Having inherited a brass bell from my uncle, I offered it to a museum assembling an exhibition about the last passenger steamer to serve our island. I described it in my letter as the bell that had accompanied the vessel on her final voyage. This was the phrase my uncle had used whenever he let a visitor ring it.",
+        "我从叔叔那里继承了一只黄铜铃，便提出把它送给一家筹备展览的博物馆。展览讲述的是最后一艘往返我们岛的客轮。我在信里称这只铃陪船走完了最后一程。每次叔叔让客人摇铃，他都这么说。"
+      ],
+      [
+        "The curator wrote back enclosing a photocopy of a repair invoice. The steamer had left on the seventh. Our bell, identifiable by a row of initials hidden beneath the handle, had been delivered to the workshop on the sixth and collected on the ninth. I withdrew the offer, rather relieved to have discovered the error before anyone printed a label.",
+        "馆员回信附上维修单影印件。客轮七号离港。把手下藏着一排姓名首字母，凭此能认出我家的铃。它六号就送到了工坊，九号才取走。我撤回了赠送提议，庆幸赶在有人印展签前发现错误。"
+      ],
+      [
+        "A fortnight later the curator rang. Having spoken to my uncle's neighbors, she wanted the bell after all. They remembered how, on the day the ship failed to return, he had borrowed a bicycle and ridden round the island ringing a bell to summon a meeting. It was the tenth. For that particular journey the dates presented no difficulty.",
+        "两周后馆员来电。和叔叔的邻居谈过之后，她又想要这只铃了。邻居们记得船未如期返回那天，叔叔借来一辆自行车，绕岛摇铃召集大家开会。那天是十号。若说的是这一趟，日期倒没有矛盾。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was the proposed exhibition about?",
+        "The island's last passenger steamer",
+        "The history of the uncle's workshop",
+        "The first ferry to reach the island",
+        "开头交代了博物馆筹展的主题。"
+      ],
+      [
+        "How was the bell on the invoice identified?",
+        "By initials under its handle",
+        "By a crack in the brass",
+        "By a photograph of the ship",
+        "把手下的一排字母用于辨认铃铛。"
+      ],
+      [
+        "What did the uncle wish to organize on the tenth?",
+        "A meeting",
+        "A fishing trip",
+        "A bicycle sale",
+        "他骑车摇铃是为了召集大家开会。"
+      ],
+      [
+        "Why does the narrator quote the uncle's habitual description?",
+        "It explains how a family claim entered a formal offer.",
+        "It proves the uncle kept the ship's log.",
+        "It dates the final voyage independently.",
+        "作者把叔叔反复讲的说法直接写进了捐赠信。"
+      ],
+      [
+        "Why did the repair invoice matter?",
+        "It placed the bell ashore at the time of departure.",
+        "It showed the steamer was repaired on the ninth.",
+        "It established who had owned the bicycle.",
+        "七号处于六号送修与九号取回之间，铃无法随船出发。"
+      ],
+      [
+        "What is the most cautious reading of the last sentence?",
+        "The dates permit the neighbors' account without proving which bell was rung.",
+        "The dates identify the bicycle beyond doubt.",
+        "The account of the tenth verifies the original voyage claim.",
+        "日期允许同一只铃用于召集会议，却不能单凭日子确认铃的身份。"
+      ]
+    ],
+    "grammar": [
+      "完成分词 Having done 表示同一行动者先做的事",
+      "Having 加过去分词引出主句之前完成的主动行为，省略的行动者通常与主句主语相同。时间先后可以明确，因果仍须结合语境。",
+      "不要用 Having met the donor, the bell...，会把铃铛误写成见过捐赠者的人。",
+      [
+        "完成分词用 having 加过去分词，注意不规则动词。",
+        [
+          "Having ___ both statements, the reporter asked for the original invoice.",
+          "read",
+          "reads",
+          "reading"
+        ],
+        [
+          "Having ___ the wrong bus, I arrived at the port by accident.",
+          "taken",
+          "took",
+          "taking"
+        ],
+        [
+          "Having ___ the archive twice, the editor finally received a reply.",
+          "written to",
+          "wrote to",
+          "writing to"
+        ]
+      ],
+      [
+        "主句主语应当能执行开头的主动动作。",
+        [
+          "Having checked the address, ___ sealed the envelope.",
+          "the clerk",
+          "the letter",
+          "the ink"
+        ],
+        [
+          "Which revision makes the curator the person who inspected the case?",
+          "Having inspected the case, the curator called us.",
+          "Having inspected the case, our phone rang.",
+          "Having inspected the case, a fault became apparent."
+        ],
+        [
+          "Having heard the recording, the engineer replaced the microphone. Who listened?",
+          "The engineer",
+          "The microphone supplier necessarily",
+          "The recorded speaker necessarily"
+        ]
+      ],
+      [
+        "先完成一件事，再做另一件事。句子没有自动说明先前动作是唯一原因。",
+        [
+          "Having paid, Jo left. Which came first?",
+          "Making the payment",
+          "Leaving",
+          "Neither event is presented as complete"
+        ],
+        [
+          "Which opener explicitly marks an earlier completed visit?",
+          "Having visited the island twice",
+          "Before visiting the island",
+          "Hoping to visit the island"
+        ],
+        [
+          "“Having met the owner, I declined the offer.” What is established?",
+          "The meeting preceded the refusal.",
+          "The owner had refused to meet me.",
+          "The meeting was the sole reason for declining."
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Having ___ the original entry, the historian added a brief correction.",
+      "found",
+      "finding",
+      "finds",
+      "主动完成分词要求过去分词，find 的过去分词是 found。",
+      "Having found places the discovery before the correction."
+    ]
+  },
+  {
+    "number": 8,
+    "title": "The Second Set of Fingerprints",
+    "goal": "判断印刷品上双重指印的先后次序，说明为何保存人员改变了修复范围。",
+    "blocks": [
+      [
+        "The invitation had been printed on paper scarcely thicker than the tissue we use to wrap it now. Having been folded into a square no larger than a postage stamp, it had acquired a lattice of creases across the date. My assignment was to make the figures legible without disturbing a thumbprint in the lower margin. The print, we believed, belonged to the woman who had set the type.",
+        "请柬用纸的厚度与如今包裹它的薄纸相差无几。它曾被叠成邮票大小的方块，日期上压出一道道交错的折痕。我的任务是让数字重新可读，同时不动下方页边的拇指印。我们相信那枚印记来自当年的女排字工。"
+      ],
+      [
+        "A second impression emerged under a different light. It extended across two adjoining panels of the folded sheet, yet when the sheet was opened the two halves lay several inches apart. To have produced it, someone must have handled the invitation after it had been folded. The printer could have done so, of course. So could the recipient.",
+        "换一种光线，第二枚印记显了出来。它横跨折起后相邻的两小块纸面，可一展开，两半便相距数英寸。留下印记的人必定是在折叠之后拿过请柬的。当然，排字工和收件人都有可能。"
+      ],
+      [
+        "In the end I left one crease intact. Visitors looking at the date now have to tilt the sheet slightly, using the handle on its transparent mount. The gesture brings the two halves of the second print into view. There is a small satisfaction in making people use their hands to discover somebody else's.",
+        "最后我保留了一道折痕。如今访客要看日期，就得借助透明支架上的手柄把纸略微倾斜。这个动作恰好让第二枚指印的两半显现出来。让人们动手发现另一双手的痕迹，给我带来一点满足。"
+      ]
+    ],
+    "reading": [
+      [
+        "What was the initial task?",
+        "Recover the date while preserving a mark",
+        "Make an exact copy of the stamp",
+        "Identify the person invited",
+        "首段明确提出恢复日期可读性和保存页边指印两个要求。"
+      ],
+      [
+        "How did the two halves appear on opening the sheet?",
+        "Separated by several inches",
+        "Precisely superimposed",
+        "Joined along the lower margin",
+        "纸张展开后，原本相邻的印记两半相距数英寸。"
+      ],
+      [
+        "What allows visitors to change the angle?",
+        "A handle attached to the mount",
+        "A loose corner of the invitation",
+        "A second source of light",
+        "末段说明手柄安在透明支架上。"
+      ],
+      [
+        "How certain was the team about the first thumbprint?",
+        "Its attribution was a belief, not an established identification.",
+        "A signed note settled the attribution.",
+        "The team had ruled out the printer.",
+        "we believed 限定了证据所支持的确信程度。"
+      ],
+      [
+        "What does the geometry establish most securely?",
+        "The sheet was folded when the second mark was made.",
+        "The recipient left both marks.",
+        "The printer never touched the folded paper.",
+        "两部分只有折叠时才能相邻，能推知状态，不能据此确认身份。"
+      ],
+      [
+        "What does the closing observation value?",
+        "A small physical action lets visitors discover material evidence themselves.",
+        "The date has been removed to force a guess.",
+        "The sheet can now be taken out of the case.",
+        "访客转动支架，亲自观察到另一人的手留下的痕迹。"
+      ]
+    ],
+    "grammar": [
+      "完成被动分词 Having been done 交代在先经历",
+      "Having been 加过去分词把主语之前承受的动作放在背景中。通常主句主语是这个动作的承受者。",
+      "Having repaired 表示主语做过修复，Having been repaired 表示主语接受过修复。",
+      [
+        "完成式 having 后的被动部分保留 been 和过去分词。",
+        [
+          "Having been ___ twice, the notice was finally approved.",
+          "revised",
+          "revising",
+          "revise"
+        ],
+        [
+          "Having ___ photographed, the map was returned to its owner.",
+          "been",
+          "being",
+          "be"
+        ],
+        [
+          "Which opener explicitly combines completion and passive voice?",
+          "Having been weighed",
+          "Having weighed the parcel",
+          "Being weighed"
+        ]
+      ],
+      [
+        "留意主句所指对象能否承受前面的动作。",
+        [
+          "Having been shortlisted, ___ prepared for an interview.",
+          "the applicant",
+          "the interviewer’s pen",
+          "the time of day"
+        ],
+        [
+          "Having been moved indoors, the plants recovered. What had someone moved?",
+          "The plants",
+          "The recovery date",
+          "The gardeners' plans"
+        ],
+        [
+          "Which opening makes the actor the recipient of a warning?",
+          "Having been warned, the actor stepped back.",
+          "Having warned the crew, the actor stepped back.",
+          "Hoping to warn the crew, the actor stepped back."
+        ]
+      ],
+      [
+        "展开从句时保留事件的顺序和主被动关系。",
+        [
+          "Having been translated twice, the letter still sounded awkward. What preceded this judgment?",
+          "Two translations of the letter",
+          "Two letters written by the translator",
+          "A promise to translate it later"
+        ],
+        [
+          "Which sentence condenses “After the chair had been repaired, it went on display”?",
+          "Having been repaired, the chair went on display.",
+          "Having repaired the chair, it went on display.",
+          "To be repaired later, the chair went on display."
+        ],
+        [
+          "Having been shown the exit, we left. Who received the directions?",
+          "We did",
+          "We gave them to someone else",
+          "No directions were given"
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "A note says a faint impression became legible when the page was tilted. What changed?",
+      "The mark could be read.",
+      "The page became thicker.",
+      "The writer was identified.",
+      "legible 表示字迹清楚到可以辨读，与作者身份无关。",
+      "Legibility concerns whether a mark can be read, independently of who made it."
+    ]
+  },
+  {
+    "number": 9,
+    "title": "A Light in the Projection Booth",
+    "goal": "比较报道、推测和可计时的观察，说明何种证据才能支持活动持续了一段时间的说法。",
+    "blocks": [
+      [
+        "The newspaper described the projectionist as a man so devoted to his trade that he was believed to have been screening films for himself throughout the cinema's final, empty winter. Its source was a neighbor who had noticed light escaping from the booth every evening as she waited for the last bus. Her account of the light is beyond dispute. I was often at the stop myself.",
+        "报纸把放映员写成一个极其热爱本职工作的人，据称电影院关门前最后那个空荡荡的冬天里，他一直在独自放电影给自己看。报道依据是一位邻居的叙述。她每天傍晚等末班车时都注意到放映室里透出光来。关于那道光，她说得没错。我自己当时也常在车站。"
+      ],
+      [
+        "On the night of the auction I bought his workbench. Taped to the underside was a list of some eighty titles, with figures in minutes alongside each. At first glance this looked like the missing program. Yet the longest entry ran to seven minutes, and against several celebrated features he had entered a zero.",
+        "拍卖当晚我买下了他的工作台。台面底下粘着一张片单，约有八十个片名，每个旁边都记着分钟数。乍一看像是失踪的放映表。可其中最长的记录也只有七分钟，还有几部著名长片旁边写着零。"
+      ],
+      [
+        "His daughter recognized the list. He had spent the winter splicing together the fragments of local news that used to precede the main attraction. Sometimes a reel had yielded nothing worth saving. I am pleased the newspaper got the devotion right, even if it supplied him with quite the wrong audience.",
+        "女儿认出了片单。他整个冬天都在拼接过去放在正片前面的本地新闻片段。有时一卷胶片里没有任何值得保存的东西。报纸把他的热忱写对了，我为此高兴，尽管它替他想象的观众完全错了。"
+      ]
+    ],
+    "reading": [
+      [
+        "What did the neighbor directly observe?",
+        "Light escaping from the booth",
+        "A film being screened in its entirety",
+        "The projectionist arriving by bus",
+        "邻居等车时看到放映室透出灯光。"
+      ],
+      [
+        "Where was the list attached?",
+        "Under the work surface",
+        "Inside a cinema seat",
+        "On the auction notice",
+        "underside 指工作台的下表面。"
+      ],
+      [
+        "What material was the projectionist working on?",
+        "Local news fragments",
+        "A single uncut feature",
+        "An advertisement for the auction",
+        "女儿的解释指向正片前面的本地新闻片。"
+      ],
+      [
+        "Which part of the account does the narrator corroborate independently?",
+        "The visible sign of activity",
+        "The identity of the films shown",
+        "The presence of a paying audience",
+        "本人常在车站，只能佐证光线而不能佐证屋内活动。"
+      ],
+      [
+        "Why would the figures trouble a reader expecting a screening log?",
+        "Their scale is difficult to reconcile with full-length features.",
+        "They list too many months of the year.",
+        "Every feature is assigned the same length.",
+        "最长仅七分钟且部分长片对应零，与完整放映长片不符。"
+      ],
+      [
+        "How does the narrator treat the newspaper's interpretation?",
+        "The dedication was real, but private entertainment was a mistaken explanation.",
+        "The light was invented along with the dedication.",
+        "The article accurately identified a program of private screenings.",
+        "末段肯定热忱，工作性质却是保存素材，不能支持独自观影之说。"
+      ]
+    ],
+    "grammar": [
+      "报告动词后的完成进行不定式",
+      "is believed to have been doing 把持续或反复发生的活动放在报告参照点之前，活动也可能延续至该点。报告结构本身不会确证消息。",
+      "to have been restored 是完成被动，to have been restoring 表示主体持续在做修复工作。",
+      [
+        "完成进行不定式由 to have been 和动词现在分词组成。",
+        [
+          "The crew is thought to have been ___ through the night.",
+          "working",
+          "worked",
+          "work"
+        ],
+        [
+          "The tenant seems to ___ been waiting since dawn.",
+          "have",
+          "has",
+          "having"
+        ],
+        [
+          "Which form emphasizes an earlier activity in progress without asserting its completion?",
+          "to have been rehearsing",
+          "to begin next week",
+          "to have been replaced"
+        ]
+      ],
+      [
+        "观察 been 后的词形来辨别动作的执行者和承受者。",
+        [
+          "The engineers are said to have been testing the bridge. Who performed the tests in the report?",
+          "The engineers",
+          "The bridge",
+          "The writer of the report"
+        ],
+        [
+          "Which version presents the glass as the object of a completed repair?",
+          "It is said to have been repaired.",
+          "It is said to have been repairing the roof.",
+          "It is said to be awaiting repair."
+        ],
+        [
+          "The painter appears to have been cleaning the brushes. Is completion established?",
+          "No, the activity is emphasized.",
+          "Yes, every brush is clean.",
+          "No cleaning could have begun."
+        ]
+      ],
+      [
+        "转述时保留时间跨度和信息来源的不确定性。",
+        [
+          "People think the editor has been revising the text all week. Choose the equivalent.",
+          "The editor is thought to have been revising it all week.",
+          "The editor will revise it next week.",
+          "The editor denies having read it."
+        ],
+        [
+          "Which expression makes the source's uncertainty visible?",
+          "is believed to have been waiting",
+          "definitely completed the wait",
+          "was observed leaving at noon"
+        ],
+        [
+          "They were reported to have been living there for years. What is left open?",
+          "Whether they still live there today",
+          "Whether the report concerns a period of years",
+          "Whether a report was made"
+        ]
+      ]
+    ],
+    "placement": [
+      "BASIC_GRAMMAR",
+      "Observers believe the team has been studying the same site for months. Complete the equivalent report. The team is believed ___ the site for months.",
+      "to have been studying",
+      "to be studied by",
+      "to have studying",
+      "外层用被动报告，内层保留持续数月的主动研究活动。",
+      "A perfect progressive infinitive preserves the duration of the reported activity."
+    ]
+  },
+  {
+    "number": 10,
+    "title": "An Inventory in Pencil",
+    "goal": "从审阅意见中区分物品、记录和分类决定。判断作者如何界定盘点结论的适用范围。",
+    "blocks": [
+      [
+        "There were forty umbrellas on the rack when I took charge of lost property at the club. Strictly speaking, there were thirty-nine umbrellas and a walking stick with a complicated handle. I left the figure at forty because the previous secretary had counted the stick as an umbrella, and I was anxious to demonstrate that nothing had gone missing on my first morning.",
+        "我接手俱乐部失物招领工作时，架子上有四十把伞。严格说来，是三十九把伞和一根手柄复杂的拐杖。我把数字留在四十，因为前任秘书也把拐杖当作伞算了。我上班第一天，很想证明没有东西丢失。"
+      ],
+      [
+        "Judging by the labels, every item had been handed in during the previous fortnight. This struck me as unlikely until I learned that the date stamped on each tag indicated the last occasion on which someone had dusted the rack. We had, on paper, an exceptionally efficient system for the recovery of property.",
+        "从标签判断，每件失物都是过去两周内上交的。我觉得这不大可能，后来才知道每张标签上印的是上一次有人给架子掸灰的日期。照纸面记录来看，我们的失物认领效率高得出奇。"
+      ],
+      [
+        "To put it mildly, my first report disappointed the committee. It consisted of a drawing of the rack, with a blank beside each hook for the original date of deposit. Only one blank has since been filled. The owner of the stick came back yesterday, receipt in hand, to claim his umbrella.",
+        "说得委婉些，我的首份报告令委员会失望。那只是一幅架子的图，每个挂钩旁留了一格，填写最初交存的日期。后来只填上了一格。昨天那根拐杖的主人拿着收据回来，要领他的伞。"
+      ]
+    ],
+    "reading": [
+      [
+        "Why did the narrator initially retain forty as the figure?",
+        "To match the predecessor's count",
+        "To include umbrellas still on order",
+        "To satisfy a fixed storage requirement",
+        "作者为免第一天就像是遗失物品，沿用前任口径。"
+      ],
+      [
+        "What did the stamped date actually record?",
+        "A cleaning occasion",
+        "The day the owner last visited",
+        "The purchase of the item",
+        "日期对应最近一次给架子掸灰。"
+      ],
+      [
+        "What did the first report ask people to supply?",
+        "The original date each item was deposited",
+        "The price of every item",
+        "An estimate of its original color",
+        "图中给每个挂钩留了最初交存日期的空格。"
+      ],
+      [
+        "What does the opening correction reveal?",
+        "An unchanged total can mask a classification problem.",
+        "The club had misplaced several walking sticks.",
+        "The narrator had bought a replacement umbrella.",
+        "三十九把伞加拐杖能得出四十件，但这与四十把伞的分类有别。"
+      ],
+      [
+        "Why is the apparent efficiency qualified by “on paper”?",
+        "Recent dates gave a misleading impression of rapid turnover.",
+        "The records accurately measured time to collection.",
+        "Cleaning the rack ensured every item was claimed.",
+        "清洁日期很近并不表示物品交存不久，不能用它来判断认领效率。"
+      ],
+      [
+        "What does the final word leave unsettled?",
+        "Whether the narrator's own classification was as secure as it seemed",
+        "Whether anyone came back with a receipt",
+        "Whether the rack had ever been cleaned",
+        "主人称物品为伞，令开篇看似确定的分类再次存疑。"
+      ]
+    ],
+    "grammar": [
+      "固定评注短语与普通分词状语的逻辑主语",
+      "Strictly speaking、judging by、to put it mildly 等评注短语表明说话者的角度、依据或语气，可以修饰整个陈述。普通分词状语仍要检查其行动者与主句的关系。",
+      "不要因为主句主语无生命就判所有句首分词为错。先判断短语是否表示固定的评注功能。",
+      [
+        "选择能说明判断依据的固定短语，区分证据和推论。",
+        [
+          "___ by the faded ink, the note is old.",
+          "Judging",
+          "Our judgment",
+          "We judged"
+        ],
+        [
+          "Judging from the queue, sales are strong. What provides the evidence?",
+          "The queue",
+          "A published total",
+          "A promise about next year"
+        ],
+        [
+          "Which statement signals an inference?",
+          "Judging by the lights, someone is awake.",
+          "I spoke to the person who was awake.",
+          "The room has two lights."
+        ]
+      ],
+      [
+        "区分精确定义、坦诚评价和有意淡化的语气。",
+        [
+          "___ speaking, a square is also a rectangle.（按严格定义）",
+          "Strictly",
+          "Accidentally",
+          "Reluctantly"
+        ],
+        [
+          "The delay was inconvenient, to put it mildly. What may be implied?",
+          "It was worse than the adjective suggests.",
+          "It was barely noticeable.",
+          "No delay occurred."
+        ],
+        [
+          "Which phrase introduces a candid personal assessment?",
+          "To be frank",
+          "At regular intervals",
+          "During the journey"
+        ]
+      ],
+      [
+        "固定评注的视角属于说话者，普通动作短语则要找准执行者。",
+        [
+          "Generally speaking, the buses are reliable. Who makes the generalization?",
+          "The speaker",
+          "The buses",
+          "Every passenger without exception"
+        ],
+        [
+          "Choose the sentence where a person actually reading the file is the introductory action's subject.",
+          "Reading the file, I noticed a gap.",
+          "Reading the file, a gap appeared.",
+          "Reading the file, the ink was faint."
+        ],
+        [
+          "Which opener can comment on a whole clause with an inanimate subject?",
+          "Strictly speaking, the plan is incomplete.",
+          "Walking upstairs, the plan was incomplete.",
+          "Carrying a box, the plan was incomplete."
+        ]
+      ]
+    ],
+    "placement": [
+      "VOCABULARY",
+      "“The turnout was disappointing, to put it mildly.” What is the most likely purpose of the closing phrase?",
+      "To hint that the chosen adjective understates the disappointment",
+      "To withdraw the judgment entirely",
+      "To express delight at the turnout",
+      "to put it mildly 暗示措辞已经相当克制。",
+      "The speaker hints that a stronger negative description would be justified."
+    ]
+  }
+]

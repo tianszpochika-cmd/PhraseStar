@@ -1,0 +1,611 @@
+[
+  {
+    "id": "volunteer", "articleId": 410047, "title": "A Morning at the Shelter", "goal": "向来访者介绍志愿服务需要做的事。", "scene": "social",
+    "blocks": [
+      ["Last month I joined a group that looks after animals. At the shelter, every volunteer has to wash their hands before going inside.", "上个月我加入了一个照顾动物的团体。在收容所，每个志愿者进门前都必须洗手。"],
+      ["I have to fill the water bowls and clean the floor. Another volunteer takes the dogs for a walk.", "我要把水碗装满并打扫地面。另一位志愿者负责遛狗。"],
+      ["We do not have to bring food for the animals. A shop nearby sends a large supply every Monday.", "我们不用给动物带食物。附近一家商店每周一都会送来一大批物资。"]
+    ],
+    "words": [
+      ["shelter", "NOUN", "收容所", "an animal shelter", "动物收容所", 1],
+      ["volunteer", "NOUN", "志愿者", "a new volunteer", "一名新志愿者", 1],
+      ["fill", "VERB", "装满", "fill a bowl", "装满一只碗", 2],
+      ["clean", "VERB", "打扫", "clean the floor", "打扫地面", 2],
+      ["supply", "NOUN", "供应量", "a large supply", "大量供应", 3]
+    ],
+    "grammar": {
+      "topic": "have to 表示客观要求", "rule": "have to 加动词原形表示必须。第三人称单数用 has to。do not have to 表示不必。", "error": "不必做不等于禁止做。",
+      "examples": [
+        ["Every volunteer ___ to wash their hands.", "has", "have", "having"],
+        ["We have to ___ the floor.", "clean", "cleaning", "cleans"],
+        ["We ___ bring food.（不必）", "do not have to", "must not", "cannot"]
+      ]
+    },
+    "questions": [
+      ["What must volunteers do before entering?", "Wash their hands", "Bring a dog", "Pay for food", "before going inside 点明了洗手的时间。"],
+      ["Who walks the dogs?", "Another volunteer", "The writer", "The shop owner", "作者的工作是添水和清扫，遛狗另有人负责。"],
+      ["Why can volunteers leave their own food supplies at home?", "A shop provides food", "The animals never eat", "The shelter is closing", "附近商店每周提供物资。"]
+    ],
+    "production": "分别写出志愿者必须做和不必做的两件事，注意否定句的意思。"
+  },
+  {
+    "id": "ladder", "articleId": 410048, "title": "An Indoor Painting Day", "goal": "提出改善房间的建议，并解释为什么。", "scene": "social",
+    "blocks": [
+      ["My cousin wants to paint her bedroom this weekend. She asks which color she should choose for the walls.", "表姐想在这个周末给卧室刷漆。她问我墙壁应该选什么颜色。"],
+      ["The room has only one small window, so I suggest a light color. A dark wall might make the room look smaller.", "房间只有一扇小窗，所以我建议选浅色。深色墙面可能会让房间显得更小。"],
+      ["We put a sheet over the furniture. My cousin uses a long brush so she can reach the top of the wall.", "我们在家具上盖了一块布。表姐用长柄刷，这样就能刷到墙顶。"]
+    ],
+    "words": [
+      ["paint", "VERB", "刷漆", "paint a wall", "给墙刷漆", 1],
+      ["bedroom", "NOUN", "卧室", "a small bedroom", "一间小卧室", 1],
+      ["suggest", "VERB", "建议", "suggest a color", "建议一种颜色", 2],
+      ["furniture", "NOUN", "家具", "wooden furniture", "木制家具", 3],
+      ["brush", "NOUN", "刷子", "a long brush", "一把长柄刷", 3]
+    ],
+    "grammar": {
+      "topic": "用 should 给建议", "rule": "should 加动词原形表达建议，否定时用 should not 或 shouldn’t。提问时 should 放在主语前。", "error": "主语为 she 也不在 should 后加 s。",
+      "examples": [
+        ["You should ___ a light color.", "choose", "chooses", "to choose"],
+        ["She shouldn’t ___ the table here.", "leave", "leaves", "leaving"],
+        ["Which color ___ I choose?（征求建议）", "should", "does", "am"]
+      ]
+    },
+    "questions": [
+      ["Which room needs paint?", "A bedroom", "A kitchen", "A hall", "第一句说明要刷的是卧室。"],
+      ["Why does the writer suggest a light color?", "The room has little natural light", "Dark paint costs more", "The walls are already white", "只有一扇小窗，室内自然光有限。"],
+      ["What helps the cousin reach the top of the wall?", "A long brush", "A table", "A sheet", "so she can reach 表明长柄刷的用途。"]
+    ],
+    "production": "给想改造房间的朋友写一条建议和一条不建议，分别说明理由。"
+  },
+  {
+    "id": "ticketdate", "articleId": 410049, "title": "The Wrong Date", "goal": "说明预订错误并请求更改。", "scene": "travel",
+    "blocks": [
+      ["I booked a train journey for the fifteenth of June. When I read the email again, the ticket said the fifth.", "我原本打算订六月十五日的火车行程。重读邮件时，我看到车票上写的是五日。"],
+      ["I called the booking service and asked for a new date. There was a small charge for changing the ticket.", "我给订票服务打电话，请求更改日期。改签需要付一笔小额费用。"],
+      ["The new email arrived a minute later. I checked the month as well as the day before I saved the file.", "一分钟后，新邮件到了。我保存文件之前，既核对了日期，也核对了月份。"]
+    ],
+    "words": [
+      ["journey", "NOUN", "旅程", "a train journey", "一次火车旅行", 1],
+      ["email", "NOUN", "电子邮件", "send an email", "发一封电子邮件", 1],
+      ["service", "NOUN", "服务", "a booking service", "订票服务", 2],
+      ["charge", "NOUN", "收费", "a small charge", "一笔小额费用", 2],
+      ["file", "NOUN", "文件", "save a file", "保存文件", 3]
+    ],
+    "grammar": {
+      "topic": "用序数词说日期", "rule": "表达几月几日可以用 the 加序数词再加 of 和月份。five 对应 fifth，fifteen 对应 fifteenth。", "error": "不要把 fifth 和 fifteenth 听写成同一个日期。",
+      "examples": [
+        ["I travel on the ___ of June.（十五日）", "fifteenth", "fifth", "fifteen"],
+        ["The meeting is on the ___ of May.（五日）", "fifth", "five", "fifteenth"],
+        ["We arrive on the ___ of July.（二日）", "second", "two", "twice"]
+      ]
+    },
+    "questions": [
+      ["Which date appeared on the first ticket?", "June 5", "June 15", "July 15", "the fifth 是五日，和原本想订的十五日不同。"],
+      ["What did the booking service require?", "A small payment", "A printed photo", "A second trip", "a small charge 意味着要支付少量费用。"],
+      ["What did the writer check before saving the file?", "The month and the day", "Only the day", "The seat and time", "as well as 连接两个都要核对的信息。"]
+    ],
+    "production": "写一封简短改签请求，列出错误日期、正确日期和需要对方确认的费用。"
+  },
+  {
+    "id": "pooltime", "articleId": 410050, "title": "Too Early for the Pool", "goal": "解释某项活动暂时无法进行的原因。", "scene": "social",
+    "blocks": [
+      ["We got to the sports center at six. The doors were open, but it was too early to use the pool.", "我们六点到了体育中心。大门已经开了，但使用泳池还太早。"],
+      ["The water was warm enough for swimming. The problem was that the coach had not arrived yet.", "水温够暖，可以游泳。问题是教练还没到。"],
+      ["We had enough time for a short walk. When we came back at half past six, the lesson was ready to begin.", "我们有足够的时间散一小会儿步。六点半回来时，课程就要开始了。"]
+    ],
+    "words": [
+      ["center", "NOUN", "中心", "a sports center", "一家体育中心", 1],
+      ["early", "ADV", "提早", "arrive early", "提早到达", 1],
+      ["warm", "ADJ", "温暖的", "warm water", "温水", 2],
+      ["problem", "NOUN", "问题", "a small problem", "一个小问题", 2],
+      ["walk", "NOUN", "散步", "a short walk", "短暂散步", 3]
+    ],
+    "grammar": {
+      "topic": "too 与 enough 的位置", "rule": "too 放在形容词前表示程度过高。enough 在形容词后、名词前表示足够。", "error": "warm enough 中的 enough 位于 warm 后面。",
+      "examples": [
+        ["It is ___ to swim.（太早）", "too early", "early too", "enough early"],
+        ["The water is ___ for us.（够暖）", "warm enough", "enough warm", "warm too"],
+        ["We have ___ for a walk.（足够的时间）", "enough time", "time enough of", "too time"]
+      ]
+    },
+    "questions": [
+      ["Why could the friends not swim at six?", "It was too early", "The main doors were locked", "They had no tickets", "体育中心虽已开门，但泳池还没到使用时间。"],
+      ["What was the actual problem?", "The coach was missing", "The water was cold", "The pool was dirty", "第二段先排除了水温问题，再说教练未到。"],
+      ["How long passed before the friends returned?", "Thirty minutes", "An hour", "Six minutes", "从六点到六点半经过了三十分钟。"]
+    ],
+    "production": "分别用 too 和 enough 解释一次等待的经历。"
+  },
+  {
+    "id": "cost", "articleId": 410051, "title": "The Used Bicycle", "goal": "描述二手商品的价格和状态。", "scene": "travel",
+    "blocks": [
+      ["I saw three bicycles in a secondhand shop. The cheapest bicycle had no light, and its seat was broken.", "我在二手店看到三辆自行车。最便宜的那辆没有车灯，座位也坏了。"],
+      ["The most expensive bicycle was almost new. It was beautiful, but it was too large for me.", "最贵的那辆几乎是新的。它很漂亮，但对我来说太大了。"],
+      ["I chose the one in the middle. It had a strong lock, and the shop gave me a free bell.", "我选了中间价位的那辆。车上有一把结实的锁，商店还送了我一个铃铛。"]
+    ],
+    "words": [
+      ["bicycle", "NOUN", "自行车", "a used bicycle", "一辆二手自行车", 1],
+      ["light", "NOUN", "车灯", "a bike light", "一盏自行车灯", 1],
+      ["expensive", "ADJ", "昂贵的", "an expensive watch", "一块昂贵的手表", 2],
+      ["lock", "NOUN", "锁", "a strong lock", "一把结实的锁", 3],
+      ["bell", "NOUN", "铃", "a bicycle bell", "一只自行车铃", 3]
+    ],
+    "grammar": {
+      "topic": "形容词最高级", "rule": "三者或以上作比较，常用 the 加最高级。cheap 加 est，expensive 前加 most。", "error": "最高级不能同时使用 most 和 est。",
+      "examples": [
+        ["This is the ___ of the three bikes.（最便宜）", "cheapest", "cheaper", "most cheapest"],
+        ["It is the ___ bicycle here.（最贵）", "most expensive", "expensivest", "more expensive"],
+        ["That is the ___ wheel in the shop.（最小）", "smallest", "smaller", "most smallest"]
+      ]
+    },
+    "questions": [
+      ["What was wrong with the cheapest bike?", "Its seat was broken", "It was too big", "It had no wheels", "最便宜的车没有车灯，座位也坏了。"],
+      ["Why did the writer reject the most expensive bike?", "It was too large", "It was too old", "It had no lock", "too large for me 表明尺寸不合适。"],
+      ["Which item did the shop give away?", "A bell", "A light", "A seat", "free bell 是店里赠送的车铃。"]
+    ],
+    "production": "挑选三样同类商品，指出最便宜和最贵的一件，再写出你的选择。"
+  },
+  {
+    "id": "dogwalk", "articleId": 410052, "title": "A Job for Saturday", "goal": "描述过去得到的一份临时工作。", "scene": "workplace",
+    "blocks": [
+      ["Last Friday a neighbor asked me to look after his dog. He had to work all day on Saturday.", "上周五，邻居请我照顾他的狗。他周六一整天都要上班。"],
+      ["I could walk the dog in the morning, but I could not stay after lunch. I had a dentist appointment at two.", "上午我能遛狗，但午饭后就不能留下了。我两点约了牙医。"],
+      ["My neighbor’s daughter came home at one. She took care of the dog for the rest of the day.", "邻居的女儿一点回家。当天剩余的时间都由她来照顾狗。"]
+    ],
+    "words": [
+      ["dog", "NOUN", "狗", "walk the dog", "遛狗", 1],
+      ["work", "VERB", "工作", "work all day", "工作一整天", 1],
+      ["dentist", "NOUN", "牙医", "see a dentist", "看牙医", 2],
+      ["appointment", "NOUN", "预约", "make an appointment", "安排一次预约", 2],
+      ["daughter", "NOUN", "女儿", "his daughter", "他的女儿", 3]
+    ],
+    "grammar": {
+      "topic": "could 表示过去的能力或条件", "rule": "谈论过去具备的能力或条件可用 could 加原形，否定用 could not。", "error": "could 后面的动词不用过去式。",
+      "examples": [
+        ["I could ___ the dog in the morning.", "walk", "walked", "walks"],
+        ["She could not ___ all day.", "stay", "stayed", "staying"],
+        ["We could ___ the park from the window.", "see", "saw", "to see"]
+      ]
+    },
+    "questions": [
+      ["Why did the neighbor need help?", "He had to work", "He was on a train", "His dog was ill", "周六全天上班是他请人帮忙的原因。"],
+      ["What did the writer plan to do at two?", "Visit the dentist", "Walk the dog", "Meet the neighbor", "a dentist appointment 是预约看牙医。"],
+      ["Who took care of the dog after one?", "The neighbor’s daughter", "The dentist", "The writer’s mother", "第三段中的 She 指邻居的女儿。"]
+    ],
+    "production": "说明你上周末能帮忙和不能帮忙的时间及原因。"
+  },
+  {
+    "id": "lantern", "articleId": 410053, "title": "One Table, Two Jobs", "goal": "解释为同一物品安排不同用途的方法。", "scene": "workplace",
+    "blocks": [
+      ["We use a large table in our workshop to make paper lanterns. It is also a place to pack orders before the driver arrives.", "我们用工作室的一张大桌子制作纸灯笼。司机来之前，还在这里打包订单。"],
+      ["To keep the surface clear, we put scissors and glue in a drawer. We move the paper to a box by the window.", "为了保持桌面整洁，我们把剪刀和胶水放进抽屉，把纸移到窗边的箱子里。"],
+      ["After lunch I take a photo of each order to check the colors later. Then the driver takes the boxes away.", "午饭后，我给每份订单拍照，便于以后核对颜色。随后司机把箱子运走。"]
+    ],
+    "words": [
+      ["workshop", "NOUN", "工作室", "a busy workshop", "繁忙的工作室", 1],
+      ["driver", "NOUN", "司机", "a delivery driver", "配送司机", 1],
+      ["surface", "NOUN", "表面", "a flat surface", "一个平面", 2],
+      ["drawer", "NOUN", "抽屉", "open a drawer", "打开抽屉", 2],
+      ["order", "NOUN", "订单", "pack an order", "打包一份订单", 3]
+    ],
+    "grammar": {
+      "topic": "不定式表示目的", "rule": "to 加动词原形可以解释一个动作的目的，既能放在句末，也能放在句首。", "error": "表示目的的 to 后不用动词的 ing 形式。",
+      "examples": [
+        ["We move the tools to ___ space.", "save", "saving", "saved"],
+        ["I take a photo to ___ the colors.", "check", "checking", "checked"],
+        ["To ___ the room clean, use this box.", "keep", "keeping", "keeps"]
+      ]
+    },
+    "questions": [
+      ["What is the second use of the table?", "Packing orders", "Serving lunch", "Repairing chairs", "also 引出了桌子的另一个用途。"],
+      ["Where do the scissors go?", "In a drawer", "On the window", "In the paper box", "剪刀和胶水放在抽屉里，纸则放进箱子。"],
+      ["Why take a photo of each order?", "To check colors later", "To send a bill", "To find the driver", "to check the colors later 直接说明拍照的目的。"]
+    ],
+    "production": "选择两件工作用品，分别用不定式说明它们的用途。"
+  },
+  {
+    "id": "journey", "articleId": 410054, "title": "A Ride to Remember", "goal": "讲述一次假期出行并追问细节。", "scene": "travel",
+    "blocks": [
+      ["Last summer we took a boat to a small island. The sea was calm, and the journey took less than an hour.", "去年夏天我们乘船去了一座小岛。海面很平静，路上不到一小时。"],
+      ["A guide met us at the port and gave us a map. We followed a narrow street to an old church.", "导游在港口接我们，给了我们一张地图。我们沿着一条窄街走到一座古老的教堂。"],
+      ["On the way back, the boat stopped for ten minutes. We saw a group of dolphins near the island.", "回程时，船停了十分钟。我们在岛附近看到了一群海豚。"]
+    ],
+    "words": [
+      ["boat", "NOUN", "船", "take a boat", "乘船", 1],
+      ["island", "NOUN", "岛", "a small island", "一座小岛", 1],
+      ["guide", "NOUN", "导游", "a local guide", "一位当地导游", 2],
+      ["port", "NOUN", "港口", "at the port", "在港口", 2],
+      ["narrow", "ADJ", "狭窄的", "a narrow street", "一条窄街", 2]
+    ],
+    "grammar": {
+      "topic": "用 did 追问过去的事", "rule": "用疑问词加 did、主语和动词原形，可以追问过去已结束的事情。", "error": "did 后要用 see，不能再用 saw。",
+      "examples": [
+        ["Where did you ___ last summer?", "go", "went", "gone"],
+        ["What did you ___ on the way back?", "see", "saw", "seen"],
+        ["How long did the trip ___?", "take", "took", "taken"]
+      ]
+    },
+    "questions": [
+      ["How did the visitors get to the island?", "By boat", "By plane", "By coach", "took a boat 明确说明乘船出行。"],
+      ["Where did the guide meet the group?", "At the port", "In the church", "On the boat", "at the port 是会合地点，教堂是之后的目的地。"],
+      ["What did the travelers see on the return trip?", "Dolphins", "Whales", "Seals", "On the way back 引出返程的见闻。"]
+    ],
+    "production": "请一个朋友讲一次旅行，用过去时追问地点、时长和见闻。"
+  },
+  {
+    "id": "recipe", "articleId": 410055, "title": "The Soup Exchange", "goal": "解释制作食物时材料的用量和替换方式。", "scene": "social",
+    "blocks": [
+      ["My friend sent me a recipe for tomato soup. It uses a few tomatoes, an onion and a little salt.", "朋友给我发来一份番茄汤食谱。需要几个番茄、一个洋葱和少许盐。"],
+      ["I did not have an onion, so I added a little garlic. I cooked the soup for twenty minutes.", "我没有洋葱，就加了一点大蒜。汤煮了二十分钟。"],
+      ["I sent my friend a picture of the result. She asked me to save a bowl for her lunch the next day.", "我把成品照片发给朋友。她让我留一碗，给她第二天午餐喝。"]
+    ],
+    "words": [
+      ["recipe", "NOUN", "食谱", "a soup recipe", "汤的食谱", 1],
+      ["onion", "NOUN", "洋葱", "an onion", "一个洋葱", 1],
+      ["salt", "NOUN", "盐", "a little salt", "少许盐", 1],
+      ["garlic", "NOUN", "大蒜", "add garlic", "加大蒜", 2],
+      ["bowl", "NOUN", "碗", "a bowl of soup", "一碗汤", 3]
+    ],
+    "grammar": {
+      "topic": "a few 和 a little", "rule": "a few 表示几个，修饰可数名词复数。a little 表示少量，修饰不可数名词。", "error": "salt 和 garlic 表示调味材料时通常不可数。",
+      "examples": [
+        ["I need ___ tomatoes.（几个）", "a few", "a little", "much"],
+        ["Add ___ salt.（少许）", "a little", "a few", "many"],
+        ["She bought ___ onions.（几个）", "a few", "a little", "much"]
+      ]
+    },
+    "questions": [
+      ["How much salt does the recipe need?", "A little", "A full cup", "None", "a little salt 指只需要少许盐。"],
+      ["What did the writer use instead of onion?", "Garlic", "Pepper", "Ginger", "没有洋葱，所以加了大蒜。"],
+      ["When does the friend want to have the soup?", "The next day at lunch", "That night", "The next day at breakfast", "her lunch the next day 表示第二天的午饭。"]
+    ],
+    "production": "列出一份简单的配料表，分别用 a few 和 a little 写出用量。"
+  },
+  {
+    "id": "air", "articleId": 410056, "title": "Windows Open", "goal": "用 must 和 must not 转述公共空间的规则。", "scene": "workplace",
+    "blocks": [
+      ["There is a new rule in our art room. We must open a window before using the paint and close it when we leave.", "美术室有一条新规定。我们用颜料前必须开窗，离开时要关上。"],
+      ["We must not put a dirty brush in the sink. There is a special bucket for old paint near the door.", "我们不能把脏画笔放进水槽。门边有一个专门收集废颜料的桶。"],
+      ["A poster lists the rules in three languages. I show it to everyone who visits our class for the first time.", "海报用三种语言列出这些规定。每当有人第一次来我们班时，我就给对方看。"]
+    ],
+    "words": [
+      ["rule", "NOUN", "规定", "a new rule", "一条新规定", 1],
+      ["art", "NOUN", "美术", "an art room", "一间美术室", 1],
+      ["sink", "NOUN", "水槽", "in the sink", "在水槽里", 2],
+      ["bucket", "NOUN", "桶", "a large bucket", "一个大桶", 2],
+      ["poster", "NOUN", "海报", "a class poster", "一张班级海报", 3]
+    ],
+    "grammar": {
+      "topic": "must 与 must not", "rule": "must 加动词原形表示必须，must not 加动词原形表示禁止。", "error": "must not 和表示没有必要的 do not have to 不能互换。",
+      "examples": [
+        ["We must ___ a window.", "open", "opens", "opened"],
+        ["You ___ put paint here.（禁止）", "must not", "do not have to", "can"],
+        ["Everyone must ___ the rules.", "read", "reads", "reading"]
+      ]
+    },
+    "questions": [
+      ["When must a window be opened?", "Before using paint", "After leaving", "At the end of the week", "before using the paint 指明开窗的时间。"],
+      ["Where should old paint go?", "Into a special bucket", "Into the sink", "Onto the floor", "a special bucket for old paint 是废颜料专用桶。"],
+      ["How many languages are on the poster?", "Three", "Two", "Four", "in three languages 表示使用三种语言。"]
+    ],
+    "production": "为共享教室写一条必须遵守的规则和一条禁止事项。"
+  },
+  {
+    "id": "bookclub", "articleId": 410057, "title": "Choosing the Next Novel", "goal": "转述读书小组的共同偏好和个别意见。", "scene": "social",
+    "blocks": [
+      ["Our reading group meets at the end of every month. We usually choose either a short novel or a book of stories.", "读书小组每个月底聚会。我们一般选一部短篇小说或一本故事集。"],
+      ["This time both the teacher and the nurse wanted to read about travel. They found a book about a long trip through the mountains.", "这次老师和护士都想读关于旅行的书。她们找到一本写长途山间旅行的书。"],
+      ["We voted for the travel book. Our next discussion will be at a café beside the river instead of the usual reading room.", "大家投票选了这本游记。下一次讨论改在河边的咖啡店举行，不在常用的阅览室。"]
+    ],
+    "words": [
+      ["group", "NOUN", "小组", "a reading group", "读书小组", 1],
+      ["novel", "NOUN", "小说", "a short novel", "一部短篇小说", 1],
+      ["teacher", "NOUN", "教师", "a music teacher", "一名音乐教师", 2],
+      ["nurse", "NOUN", "护士", "a hospital nurse", "一名医院护士", 2],
+      ["discussion", "NOUN", "讨论", "a group discussion", "一次小组讨论", 3]
+    ],
+    "grammar": {
+      "topic": "both…and 与 either…or", "rule": "both A and B 表示 A 和 B 两者都，either A or B 表示两者中任选一个。", "error": "注意 both 搭配 and，either 搭配 or。",
+      "examples": [
+        ["Both the teacher ___ the nurse voted.", "and", "or", "but"],
+        ["We can read either a novel ___ a play.", "or", "and", "but"],
+        ["___ Li and Jo like this story.（两人都）", "Both", "Either", "Every"]
+      ]
+    },
+    "questions": [
+      ["When does the group normally meet?", "At the end of each month", "Every Friday", "At the start of each year", "the end of every month 表示每个月底。"],
+      ["What subject did both members prefer?", "Travel", "Music", "Medicine", "职业不同的两人都想读有关旅行的书。"],
+      ["What has changed about the next discussion?", "The meeting place", "The language", "The price of coffee", "instead of 后是原来的场地，下一次要去咖啡店。"]
+    ],
+    "production": "用两句话说明两位朋友共同喜欢的东西，以及可供他们二选一的活动。"
+  },
+  {
+    "id": "cloud", "articleId": 410058, "title": "Plans for the Picnic", "goal": "根据天气变化，提出几个不确定的方案。", "scene": "social",
+    "blocks": [
+      ["We want to have a picnic by the river tomorrow. The weather forecast says it might rain in the afternoon.", "明天我们想到河边野餐。天气预报说下午可能会下雨。"],
+      ["We may eat earlier than usual. I will bring a blanket and my friend will bring an umbrella.", "我们可能会比平常早些吃饭。我会带一条毯子，朋友会带一把伞。"],
+      ["There is a covered area near the river. If the clouds get darker, we can carry our food there.", "河边有一处带顶棚的区域。如果云层变暗，我们可以把食物搬到那里。"]
+    ],
+    "words": [
+      ["picnic", "NOUN", "野餐", "have a picnic", "去野餐", 1],
+      ["forecast", "NOUN", "预报", "the weather forecast", "天气预报", 1],
+      ["blanket", "NOUN", "毯子", "a picnic blanket", "一条野餐毯", 2],
+      ["umbrella", "NOUN", "雨伞", "bring an umbrella", "带伞", 2],
+      ["area", "NOUN", "区域", "a covered area", "带顶棚的区域", 3]
+    ],
+    "grammar": {
+      "topic": "may 和 might 表示可能", "rule": "may 或 might 加动词原形说明有可能发生的事，不承诺一定发生。", "error": "might 不因主语是第三人称单数而加 s。",
+      "examples": [
+        ["It might ___ later.", "rain", "rains", "raining"],
+        ["We may ___ before noon.", "eat", "ate", "eating"],
+        ["The sky ___ clear soon.（可能会）", "might", "mights", "might to"]
+      ]
+    },
+    "questions": [
+      ["When is rain possible?", "Tomorrow afternoon", "Tonight", "Next week", "野餐在明天，预报说下午可能下雨。"],
+      ["Who will bring an umbrella?", "The writer’s friend", "The writer", "A teacher", "朋友带伞，而作者带毯子。"],
+      ["What can the friends do if the sky gets darker?", "Move under a cover", "Buy a new blanket", "Go swimming", "there 指前一句所说的带顶棚区域。"]
+    ],
+    "production": "写一则户外活动提醒，列出可能的天气和两种应对安排。"
+  },
+  {
+    "id": "seatmap", "articleId": 410059, "title": "A Window or an Aisle?", "goal": "表达旅行座位偏好并询问替代选择。", "scene": "travel",
+    "blocks": [
+      ["On a short flight I prefer a window seat. I like watching the ground below when the plane takes off.", "短途飞行我喜欢靠窗的位置。我喜欢在飞机起飞时看下方的地面。"],
+      ["On a long flight I prefer the aisle to the window. It is easier to stand up without asking anyone to move.", "长途飞行我更喜欢过道座位。这样不用请别人让路，就能更方便地站起来。"],
+      ["Today every aisle seat is taken. I ask the agent if there is a window seat near the exit.", "今天所有过道座位都有人了。我问工作人员出口附近有没有靠窗的座位。"]
+    ],
+    "words": [
+      ["short", "ADJ", "短的", "a short flight", "短途航班", 1],
+      ["plane", "NOUN", "飞机", "board a plane", "登机", 1],
+      ["aisle", "NOUN", "过道", "an aisle seat", "过道座位", 2],
+      ["agent", "NOUN", "代理人员", "a ticket agent", "一名售票员", 3],
+      ["exit", "NOUN", "出口", "near the exit", "出口附近", 3]
+    ],
+    "grammar": {
+      "topic": "prefer A to B", "rule": "表示两者相比更喜欢前者，用 prefer A to B。两个选项应保持相同的语法形式。", "error": "prefer 在这个结构中搭配 to，不用 than。",
+      "examples": [
+        ["I prefer tea ___ coffee.", "to", "than", "of"],
+        ["She ___ trains to planes.", "prefers", "prefer", "preferring"],
+        ["We prefer walking to ___.", "driving", "drive", "drove"]
+      ]
+    },
+    "questions": [
+      ["Why does the writer like the window on short flights?", "To see the ground", "To reach the aisle", "To sleep longer", "短途飞行时作者喜欢看飞机下方的地面。"],
+      ["Why is the aisle useful on long flights?", "It is easier to get up", "It has a wider window", "It is always cheaper", "无需请人让路就可以起身。"],
+      ["Which alternative does the writer ask about today?", "A window seat near the exit", "A cheaper plane ticket", "An earlier flight", "过道座位已满，作者询问出口附近的靠窗座位。"]
+    ],
+    "production": "比较两种座位或交通方式，再写出首选不可用时的备选方案。"
+  },
+  {
+    "id": "voiceletter", "articleId": 410060, "title": "A Message for Tomorrow", "goal": "说明自己刚刚做完和还没有做完的工作。", "scene": "workplace",
+    "blocks": [
+      ["I have just recorded a short message for the morning team. I tell them which machines are ready to use.", "我刚给早班同事录了一条短消息，告诉他们哪些机器已经可以使用。"],
+      ["The engineer has already tested the new printer. We have not received the paper yet, so nobody can print the labels tonight.", "工程师已经测试了新打印机。纸还没送来，所以今晚没人能打印标签。"],
+      ["I leave a reminder on the desk. The first delivery tomorrow should include two boxes of paper.", "我在桌上留了一条提醒。明天的第一批货物应该包括两箱纸。"]
+    ],
+    "words": [
+      ["message", "NOUN", "消息", "a short message", "一条短消息", 1],
+      ["morning", "NOUN", "早晨", "in the morning", "在早晨", 1],
+      ["engineer", "NOUN", "工程师", "an experienced engineer", "一位有经验的工程师", 2],
+      ["printer", "NOUN", "打印机", "a new printer", "一台新打印机", 2],
+      ["reminder", "NOUN", "提醒", "leave a reminder", "留下一条提醒", 3]
+    ],
+    "grammar": {
+      "topic": "现在完成时中的 just、already 和 yet", "rule": "just 表示刚刚，already 表示已经，常放在 have 或 has 后面。否定句中的 yet 表示还未，通常放在句末。", "error": "根据事情是否完成以及具体时间含义选副词。",
+      "examples": [
+        ["I have ___ recorded it.（刚刚）", "just", "yet", "soon"],
+        ["The engineer has ___ checked it.（已经）", "already", "yet", "tomorrow"],
+        ["We have not received the paper ___.（还未）", "yet", "just", "ever since"]
+      ]
+    },
+    "questions": [
+      ["Who is the recorded message for?", "The morning team", "The supplier", "A customer", "for the morning team 说明了收信人。"],
+      ["Why can nobody print labels tonight?", "The paper has not arrived", "The printer is broken", "The engineer is away", "机器已经测试完，尚缺打印纸。"],
+      ["What is expected in the first delivery?", "Two boxes of paper", "A new printer", "Three sets of labels", "最后一句预告明早第一批到货的内容。"]
+    ],
+    "production": "写一段交班留言，用三个时间副词区分刚完成、已完成和尚未完成的工作。"
+  },
+  {
+    "id": "night", "articleId": 410061, "title": "The Night Bus", "goal": "对比现在和过去的夜间交通。", "scene": "travel",
+    "blocks": [
+      ["There used to be only one bus after midnight in our town. People often had to wait outside the station for an hour.", "我们镇过去午夜后只有一班车。人们常要在车站外等上一个小时。"],
+      ["Last autumn the town started a second night service. The new bus stops near the factory and the hospital.", "去年秋天，镇上增开了一条夜间线路。新开行的公交车在工厂和医院附近停靠。"],
+      ["My friend works nights at the hospital. She used to walk home, but now the ride takes only ten minutes.", "我朋友在医院上夜班。她过去步行回家，现在坐车只要十分钟。"]
+    ],
+    "words": [
+      ["midnight", "NOUN", "午夜", "after midnight", "午夜之后", 1],
+      ["town", "NOUN", "小镇", "a small town", "一座小镇", 1],
+      ["autumn", "NOUN", "秋天", "last autumn", "去年秋天", 2],
+      ["factory", "NOUN", "工厂", "near the factory", "工厂附近", 2],
+      ["hospital", "NOUN", "医院", "at the hospital", "在医院", 3]
+    ],
+    "grammar": {
+      "topic": "used to 描述过去的习惯", "rule": "used to 加动词原形表示过去常做或曾存在、如今已经改变的事。", "error": "used to walk 表示过去常走路，不是现在习惯于走路。",
+      "examples": [
+        ["She used to ___ home.", "walk", "walked", "walking"],
+        ["There used to ___ one night bus.", "be", "was", "been"],
+        ["They used to ___ outside.", "wait", "waited", "waiting"]
+      ]
+    },
+    "questions": [
+      ["How many buses ran after midnight in the past?", "One", "Two", "Ten", "used to be only one 表明过去只有一班。"],
+      ["When did the second service start?", "Last autumn", "This morning", "Last spring", "第二段的 Last autumn 说明开通时间。"],
+      ["How did the friend travel home before the change?", "On foot", "By bike", "By bus", "used to walk home 表示原来步行回家。"]
+    ],
+    "production": "选一个生活变化，分别写过去的习惯和现在的做法。"
+  },
+  {
+    "id": "swap", "articleId": 410062, "title": "A Book Swap", "goal": "介绍一项交换活动，并说明谁可以参加。", "scene": "social",
+    "blocks": [
+      ["Our building has a book swap every month. Anyone can bring a book and take another one home.", "我们楼每个月有一次图书交换活动。任何人都可以带来一本书，再带另一本回家。"],
+      ["Last week someone left a yellow notebook among the books. There was a drawing of a bird on the first page, but no name.", "上周有人把一本黄色笔记本落在书堆里。第一页画着一只鸟，却没有姓名。"],
+      ["I asked everyone in the room about it. Nobody knew whose notebook it was, so I left it with the organizer.", "我问遍了屋里的人。没人知道这本笔记本是谁的，我就把它交给了组织者。"]
+    ],
+    "words": [
+      ["swap", "NOUN", "交换", "a book swap", "图书交换", 1],
+      ["notebook", "NOUN", "笔记本", "a yellow notebook", "一本黄色笔记本", 2],
+      ["drawing", "NOUN", "图画", "a pencil drawing", "一幅铅笔画", 2],
+      ["bird", "NOUN", "鸟", "a small bird", "一只小鸟", 2],
+      ["organizer", "NOUN", "组织者", "the event organizer", "活动组织者", 3]
+    ],
+    "grammar": {
+      "topic": "不定代词的含义与数", "rule": "someone 表示某个人，everyone 表示每个人，nobody 表示没有人。它们作主语时通常搭配单数谓语。", "error": "nobody 已经表示否定，不要重复加 not。",
+      "examples": [
+        ["Everyone ___ welcome here.", "is", "are", "am"],
+        ["___ left a book.（有人）", "Someone", "Nobody", "Nothing"],
+        ["Nobody ___ the answer.", "knows", "know", "knowing"]
+      ]
+    },
+    "questions": [
+      ["How often is the event held?", "Once a month", "Every week", "Every morning", "every month 表示每月举行。"],
+      ["What was on the first page?", "A picture of a bird", "A phone number", "A list of books", "a drawing of a bird 是一幅鸟的图画。"],
+      ["Who received the notebook at the end?", "The organizer", "The owner", "A new visitor", "没有找到主人，所以交给了组织者。"]
+    ],
+    "production": "写一条失物提示，用三个不同的不定代词说明发现和寻找的过程。"
+  },
+  {
+    "id": "roadtrip", "articleId": 410063, "title": "Enough Fuel?", "goal": "说清距离、路程时间和停留计划。", "scene": "travel",
+    "blocks": [
+      ["My friend and I plan to drive to a village this weekend. It is about eighty kilometers from our home.", "我和朋友打算这个周末开车去一个村子。那里离家大约八十千米。"],
+      ["The journey takes two hours because the road goes over a hill. There is only one place to buy fuel along the way.", "道路翻过一座小山，所以行程需要两小时。沿途只有一处可以买到燃油的地方。"],
+      ["We decide to stop there for a snack. The owner tells us that the village is still thirty kilometers away.", "我们决定在那里停下吃点东西。店主告诉我们离村子还有三十千米。"]
+    ],
+    "words": [
+      ["village", "NOUN", "村庄", "a quiet village", "一个安静的村庄", 1],
+      ["drive", "VERB", "驾驶", "drive a car", "开车", 1],
+      ["hill", "NOUN", "小山", "over a hill", "越过一座小山", 2],
+      ["fuel", "NOUN", "燃料", "buy fuel", "购买燃料", 2],
+      ["snack", "NOUN", "小吃", "a quick snack", "一份简餐", 3]
+    ],
+    "grammar": {
+      "topic": "how far 与 how long", "rule": "how far 询问距离，how long 可以询问时长。注意回答中的长度和时间单位。", "error": "kilometers 说明距离，hours 说明时间。",
+      "examples": [
+        ["How ___ is the village from here? About 30 km.", "far", "long", "often"],
+        ["How ___ does the drive take? Two hours.", "long", "far", "many"],
+        ["How ___ is it to the hill? Five kilometers.", "far", "much", "often"]
+      ]
+    },
+    "questions": [
+      ["How far is the village from home?", "About eighty kilometers", "About thirty kilometers", "About eight kilometers", "从家到村子全程约八十千米。"],
+      ["Why does the trip take two hours?", "The road crosses a hill", "The driver is late", "The road is closed", "because 之后解释山路使行程较长。"],
+      ["How far is left at the stop?", "Thirty kilometers", "Fifty kilometers", "Eighty kilometers", "still thirty kilometers away 说明还剩三十千米。"]
+    ],
+    "production": "向朋友说明周末行程，用两种 how 问句确认距离和耗时。"
+  },
+  {
+    "id": "changeplan", "articleId": 410064, "title": "A New Class Time", "goal": "用将来时作承诺并确认下一步。", "scene": "social",
+    "blocks": [
+      ["Our dance class has moved from Tuesday to Thursday. I can go on Thursday, but my friend will be at work.", "舞蹈课从周二调整到了周四。我周四能去，可我朋友那天要上班。"],
+      ["‘I will ask about another class,’ I tell her. The teacher says she can offer a place on Sunday morning.", "我告诉她：“我会去问问其他班。”老师说周日上午的班还有一个名额。"],
+      ["My friend accepts the offer. I promise I will send her the music so she can practice before Sunday.", "朋友接受了安排。我答应把音乐发给她，这样她能在周日前练习。"]
+    ],
+    "words": [
+      ["dance", "NOUN", "舞蹈", "a dance class", "一节舞蹈课", 1],
+      ["class", "NOUN", "课", "attend a class", "去上课", 1],
+      ["place", "NOUN", "名额", "offer a place", "提供一个名额", 2],
+      ["promise", "VERB", "承诺", "promise to help", "答应帮忙", 3],
+      ["music", "NOUN", "音乐", "send the music", "发送音乐", 3]
+    ],
+    "grammar": {
+      "topic": "用 will 作承诺", "rule": "will 加动词原形可用来当场决定或承诺做一件事，否定形式是 will not 或 won’t。", "error": "不能在 will 后面使用带 to 的动词。",
+      "examples": [
+        ["I will ___ the teacher.", "ask", "asks", "to ask"],
+        ["She will ___ the music.", "send", "sent", "sending"],
+        ["I ___ forget.（保证不会）", "won’t", "am not", "don’t to"]
+      ]
+    },
+    "questions": [
+      ["When is the regular class now?", "Thursday", "Tuesday", "Sunday", "from Tuesday to Thursday 中 to 后面是新时间。"],
+      ["What alternative does the teacher suggest?", "Sunday morning", "Tuesday evening", "Thursday morning", "周日上午的另一个班有空位。"],
+      ["Why send the music?", "To help the friend practice", "To cancel the class", "To invite a new teacher", "so she can practice 说明这样做的目的。"]
+    ],
+    "production": "用 will 写两句你能给朋友的承诺，再写一件你保证不会做的事。"
+  },
+  {
+    "id": "sandwich", "articleId": 410065, "title": "Lunch for the Team", "goal": "把食物分给几个人并说明剩余数量。", "scene": "workplace",
+    "blocks": [
+      ["We ordered eight sandwiches for lunch. Four of them were cheese sandwiches and the rest were chicken.", "我们为午餐订了八个三明治。其中四个是奶酪三明治，其余都是鸡肉三明治。"],
+      ["Three people wanted the cheese ones. I kept the last one for a colleague who was still on a call.", "三个人想吃奶酪的。我把最后一个留给了还在打电话的同事。"],
+      ["All the chicken sandwiches were gone by one. A fruit salad was the only dish left on the table.", "一点前鸡肉三明治全吃完了。桌上只剩一道水果沙拉。"]
+    ],
+    "words": [
+      ["cheese", "NOUN", "奶酪", "some cheese", "一些奶酪", 1],
+      ["chicken", "NOUN", "鸡肉", "chicken soup", "鸡汤", 1],
+      ["rest", "NOUN", "剩余部分", "the rest of the food", "剩下的食物", 1],
+      ["salad", "NOUN", "沙拉", "a fruit salad", "水果沙拉", 3],
+      ["dish", "NOUN", "菜肴", "a cold dish", "一道凉菜", 3]
+    ],
+    "grammar": {
+      "topic": "用 one 和 ones 避免重复", "rule": "one 代替前面提过的单数可数名词，ones 代替复数名词。", "error": "只有一件时不能用 ones，不能用 one 代替不可数名词。",
+      "examples": [
+        ["I saved the last ___.（一个）", "one", "ones", "them"],
+        ["They want the cheese ___.（几个）", "ones", "one", "it"],
+        ["Which sandwich is yours? The small ___.", "one", "ones", "they"]
+      ]
+    },
+    "questions": [
+      ["How many sandwiches contained chicken?", "Four", "Eight", "Three", "八个中四个是奶酪的，另外四个就是鸡肉的。"],
+      ["Who gets the last cheese sandwich?", "A colleague on a call", "The driver", "A visitor", "kept the last one for 表示为正在通电话的同事留着。"],
+      ["What remained on the table?", "A fruit salad", "Two chicken sandwiches", "A cheese sandwich", "the only dish left 表明只剩水果沙拉。"]
+    ],
+    "production": "用 one 和 ones 对比两类食物，再说明想给同伴留哪一个。"
+  },
+  {
+    "id": "workboots", "articleId": 410066, "title": "A Different Size", "goal": "描述试穿结果并比较两双鞋。", "scene": "workplace",
+    "blocks": [
+      ["I need boots for my new job. The first pair I try on is as heavy as my old pair, but the color is different.", "新工作需要穿靴子。试穿的第一双和旧靴子一样重，但颜色不同。"],
+      ["The second pair is not as heavy as the first. I like the soft material inside, but the boots hurt my toes.", "第二双没有第一双重。我喜欢里面柔软的材料，但靴子挤脚趾。"],
+      ["The assistant brings the same style in a larger size. This pair fits well, so I wear it to work the next day.", "店员拿来了同款大一号的靴子。这双很合脚，我第二天就穿去上班了。"]
+    ],
+    "words": [
+      ["pair", "NOUN", "一双", "a pair of boots", "一双靴子", 1],
+      ["heavy", "ADJ", "重的", "a heavy bag", "一个沉重的包", 1],
+      ["soft", "ADJ", "柔软的", "soft material", "柔软的材料", 2],
+      ["style", "NOUN", "款式", "the same style", "相同的款式", 3],
+      ["size", "NOUN", "尺码", "a larger size", "大一号", 3]
+    ],
+    "grammar": {
+      "topic": "as…as 表示同等程度", "rule": "两个 as 中间使用形容词原级。not as heavy as 表示没有另一件那么重。", "error": "as 中间不能用比较级或最高级。",
+      "examples": [
+        ["These boots are as ___ as mine.", "heavy", "heavier", "heaviest"],
+        ["The lining is not as ___ as cotton.", "soft", "softer", "softest"],
+        ["This coat is as warm ___ that one.", "as", "than", "of"]
+      ]
+    },
+    "questions": [
+      ["What is the same about the first pair and the old pair?", "Their weight", "Their color", "Their age", "as heavy as 说明两双靴子一样重。"],
+      ["What problem does the second pair have?", "It hurts the writer’s toes", "It weighs too much", "It has no lining", "but 后说明实际不满意的是挤脚趾。"],
+      ["What does the assistant change?", "The size", "The style", "The material", "the same style 说明款式没变，a larger size 说明尺码变大。"]
+    ],
+    "production": "比较两件你试穿过的物品，分别描述一个相同点和一个不同点。"
+  },
+  {
+    "id": "tidy", "articleId": 410067, "title": "Five Minutes to Tidy", "goal": "说明房间里哪些东西该归还或收起。", "scene": "social",
+    "blocks": [
+      ["A friend is coming over tonight. I pick up the newspapers on the sofa and put them away in a cupboard.", "朋友今晚要来。我把沙发上的报纸拿起来，放进了柜子里。"],
+      ["There is a wet coat on the bed. I hang it up in the bathroom and open the window.", "床上有一件湿外套。我把它挂在浴室里，打开窗户。"],
+      ["My friend knocks just as I turn off the radio. I turn it on again when she asks about the news.", "朋友敲门时，我刚好关掉了收音机。她问起新闻，我又把它打开。"]
+    ],
+    "words": [
+      ["sofa", "NOUN", "沙发", "on the sofa", "在沙发上", 1],
+      ["cupboard", "NOUN", "橱柜", "in a cupboard", "在柜子里", 1],
+      ["wet", "ADJ", "湿的", "a wet coat", "湿外套", 2],
+      ["bathroom", "NOUN", "浴室", "open the bathroom door", "打开浴室门", 2],
+      ["radio", "NOUN", "收音机", "turn on the radio", "打开收音机", 3]
+    ],
+    "grammar": {
+      "topic": "可分短语动词和代词", "rule": "put away、hang up、turn on 等短语动词的宾语如果是代词，通常要放在动词和小品词之间。", "error": "名词可以放在 turn on 后，it 则要放在中间。",
+      "examples": [
+        ["The radio is off. Please ___.", "turn it on", "turn on it", "it turn on"],
+        ["Here are the papers. Please ___.", "put them away", "put away them", "them put away"],
+        ["The coat is wet. I will ___.", "hang it up", "hang up it", "it hang up"]
+      ]
+    },
+    "questions": [
+      ["Where do the newspapers go?", "Into a cupboard", "Under the sofa", "Onto the bed", "put them away in a cupboard 说明整理后报纸放在哪里。"],
+      ["Why is the coat moved?", "It is wet", "It is too small", "It is for a guest", "wet coat 说明了外套的状况。"],
+      ["Why is the radio turned on again?", "The friend asks about the news", "The writer wants music", "The window is open", "when she asks about the news 解释了重新开机的情境。"]
+    ],
+    "production": "用三个可分短语动词写一张收拾房间的清单，第二次提到物品时改用代词。"
+  }
+]

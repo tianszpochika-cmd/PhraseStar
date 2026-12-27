@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { catalogReadback } from '../content/catalog-readback.mjs'
 import {
   authRunId as runId,
   decodeJwtPayload,
@@ -83,7 +84,15 @@ async function main() {
   const replay = record('publish replay', await gatewayRequest(tokens.publisher, '/api/v1/admin/content-commands', {
     method: 'POST', operation: 'publish-replay', traceId, idempotencyKey: `${runId}-publish`, body: commandBody('PUBLISH', { targetVersionNumber: 1 }),
   }), 202)
-  const catalog = record('learner catalog reads published content', await gatewayRequest(tokens.editor, `/api/v1/content/learner/catalog?contentLocale=en-US&targetLevel=A1`, { operation: 'catalog', traceId }), 200)
+  const catalog = await catalogReadback('/api/v1/content/learner/catalog?contentLocale=en-US&targetLevel=A1&pageSize=100', async path => {
+    const { body } = record('learner catalog reads published content',
+      await gatewayRequest(tokens.editor, path, { operation: 'catalog', traceId }), 200)
+    // Some legacy gateways enclosed the single-page payload in a second data envelope.
+    if (Array.isArray(body?.data?.data?.items) && !body.meta?.hasMore && body.meta?.nextCursor == null
+        && !body.data.hasMore && body.data.nextCursor == null)
+      return body.data
+    return body
+  }, { legacy: true })
   const learnerContent = record('learner content reads same version', await gatewayRequest(tokens.editor, `/api/v1/content/learner/${encodeURIComponent(contentCode)}`, { operation: 'content', traceId }), 200)
   record('unpublish', await gatewayRequest(tokens.publisher, '/api/v1/admin/content-commands', {
     method: 'POST', operation: 'unpublish', traceId, idempotencyKey: `${runId}-unpublish`, body: commandBody('UNPUBLISH', { targetVersionNumber: 1 }),
@@ -109,7 +118,7 @@ async function main() {
   const result = {
     result: 'PASS', runId, contentCode: publishedCode, publishedVersion,
     idempotentReplay: Boolean(firstCommandId && replayCommandId && firstCommandId === replayCommandId),
-    catalogContainsContent: Boolean(catalog.body?.data?.data?.items?.some?.(item => item.contentCode === contentCode) || catalog.body?.data?.items?.some?.(item => item.contentCode === contentCode)),
+    catalogContainsContent: catalog.items.some(item => item.contentCode === contentCode),
     learnerSource: learnerContent.body?.source ?? learnerContent.body?.data?.source ?? 'mysql',
     db: dbValues, checks, credentialsPersisted: false, tokenValuesEmitted: false,
   }
