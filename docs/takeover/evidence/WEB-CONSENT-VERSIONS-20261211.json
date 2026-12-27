@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "scope": "BC-008 / R1-008, synthetic learner on local Docker Compose phrasestar-dev-u0vemm",
-  "baseCommit": "b714ef84fa7b395b8b74d5dcd3d2ed699962277b",
+  "baseCommit": "9588e6ef59f5df44fcd8c3ffd2830e4a1c66cbc6",
   "builtImage": "sha256:d2f82d2b7bfcc846a1eae0ef882ec0f9f6a686aa506ffec9e3e1698c6d7a5d31",
   "sourceFileSha256": {
     "apps/learner-web/src/api/learner-content.ts": "e587ae0cc715c7674a6d357898b01a7e18c006e7e5fc710fc49ee36df621ee30",

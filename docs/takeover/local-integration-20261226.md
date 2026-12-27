@@ -2,7 +2,7 @@
 
 ## L18-01 接手基线
 
-- 开工时 `dev`、跟踪引用和远端 `refs/heads/dev` 均为 `41957b21`。88 个已修改和 117 个未跟踪文件，无 stash。下述结果含工作树，未使用旧 CI 结论替代复验。
+- 开工时 `dev`、跟踪引用和远端 `refs/heads/dev` 均为 `4634c137`。88 个已修改和 117 个未跟踪文件，无 stash。下述结果含工作树，未使用旧 CI 结论替代复验。
 - Windows 11，i5-13600KF、64 GiB、4070 Ti 12 GiB，系统盘约 715 GiB 可用。Node 20.19.5、pnpm 10.19.0、Java 25.0.4.1、Maven 3.9.9、默认 Python 3.10.11，独立 3.11 可用。检测到 36,078,192,032 字节的 Qwen4 GGUF 与 llama.cpp，接手时无加载实例。
 - `pnpm local:windows status` 的 24 项就绪通过。MySQL、Redis、Kafka、MinIO 健康。用 `pnpm local:windows backup` 的编号执行 `pnpm local:windows verify-restore <编号>`，14 库 217 表隔离恢复通过，仅覆盖 MySQL。
 - `node scripts/content/local-curriculum.mjs` 核实 90 单元、450 词、90 语法、90 文章、270 阅读题、合计 1890 配套练习及 30 定级候选，含 6 个未测听力脚本。`node scripts/content/check-local-drafts.mjs` 比对 450 词条、1710 普通条目、90 阅读草稿，2250 行无缺失或差异。候选未获正式审核或发布授权。
@@ -330,7 +330,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 - 1.3.7 保持同一组输入和首次提示，增加高置信缺主语检测及一次纠正机会。复读 `browser-I5ZIFp` 的两条已交付样本，主例首轮命中，反例首次触发 question_subject，重试后交付。两例均引用本机 A2 课程 266250 和单独的 grammar-modal-obligation 要点。解释正确区分义务、许可和禁止。反例的追问语体偏正式，对初学者可能偏难。重载、选择性删除和三档宽度均通过，样本仅能说明这两次表现。独立 Python 255 项、静态契约和固定提供方 21 条分别通过。见 `.runtime/l41-last-*.log`。
 - 模型资源使用系统 GPU 和单个受管 llama-server 进程分别采样，不采集输入或回复。1.3.6 的 50 个样本中，整机显存占用峰值 5472 MiB，系统可用内存最低 9005 MiB，推理进程工作集最高 19558 MiB。1.3.7 的 50 个样本分别是 5152、10694、19716 MiB。两次均保持单个进程，观察时间分别约 309、306 秒。原始数值在 `.runtime/l41-qwen-{136,137}-resource.json`。
 - 正常体验栈于合成账号下复验 `node scripts/dev/local-scenario-matrix.mjs --minute-budget --with-workbooks`，90 条全部通过，75412 ms，详见 `.runtime/local-matrix/qa-b5b644724334.json`。匿名目录 271 份浏览与学员版本一致，访客访问受保护页面返回 401。浏览器入口、真实主线及专项分别见 `.runtime/l40-normal-*.log`。
-- 工作树取样以 dev 的 `41957b21042a942b2b63c95dccf69f40b377f8c6` 为比较点。接手时已有 88 个修改、117 个未跟踪文件。验收时 218 个修改、671 个未跟踪，0 删除，暂存区与 stash 均为空，和本地 origin/dev 的提交差异为 0/0。数量包含已有成果，未据此认定每项改动的作者。核对 889 个路径、67 个 Vue 文件（含单独的 renderjs）、234 个 mjs、75 个 TS/mts、195 个 JSON、35 个 Python 文件、6 个 XML 和 2 个 PowerShell 脚本。应用构建及 Java 编译、24 个迁移文件的所有权和实库验证另计。`git diff --check` 通过。常规检查不等同对全部代码完成人工审签。
+- 工作树取样以 dev 的 `4634c1377123afa808ccc585843c28a7c5a9a63e` 为比较点。接手时已有 88 个修改、117 个未跟踪文件。验收时 218 个修改、671 个未跟踪，0 删除，暂存区与 stash 均为空，和本地 origin/dev 的提交差异为 0/0。数量包含已有成果，未据此认定每项改动的作者。核对 889 个路径、67 个 Vue 文件（含单独的 renderjs）、234 个 mjs、75 个 TS/mts、195 个 JSON、35 个 Python 文件、6 个 XML 和 2 个 PowerShell 脚本。应用构建及 Java 编译、24 个迁移文件的所有权和实库验证另计。`git diff --check` 通过。常规检查不等同对全部代码完成人工审签。
 - 仓库门禁使用 `pnpm p1r:evidence:check`、`node scripts/check-dod.mjs --json`、`node scripts/audit/doc-audit.mjs --json`、`pnpm native:check`，输出保存在 `.runtime/l40-closing-*.log`。175 条历史引用对应 36 个未暂存文件；DoD 命中 4 处本机 IAM TLS 材料和一处旧脚本运行时 serviceToken 调用；失效链接在 artifacts 61 条、evidence 49 条。没有删除既有文件、暂存改动或降低门禁。G1 静态检查 6 项通过，运行签收需要该门禁指定的外部执行器。根 lint 无实际任务。无 Android SDK 及 macOS/Xcode，未取得原生设备签收。
 
 ### 最终体验配置复跑
@@ -346,7 +346,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 
 ## L42…49 按原清单复核
 
-以下命令在 `41957b21` 的未提交工作树上运行，保留先前失败结果。所有新主体均为专用合成账号，所有试学内容和稿件仅供本机使用。业务表、临时 MySQL 和局部传输故障分别计数。编号和验收缺口见[项目状态](../STATUS.md#原始项目逐项复核)。
+以下命令在 `4634c137` 的未提交工作树上运行，保留先前失败结果。所有新主体均为专用合成账号，所有试学内容和稿件仅供本机使用。业务表、临时 MySQL 和局部传输故障分别计数。编号和验收缺口见[项目状态](../STATUS.md#原始项目逐项复核)。
 
 ### L42 仓库与历史证据
 
@@ -384,7 +384,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 
 ### 本轮最终复跑
 
-2026-12-27，工作树基线 `41957b21`。普通 `pnpm local:windows start --with-ai`，会话前八位 `32ef0a0c`，未注入测试时钟、模型固定输入或奖励名单。启动日志 `.runtime/l50-start.log` 显示模型进程成功与再次查询后才就绪。`l50-end-status.log` 中的 24 项就绪与独立实验均通过，`benchmark=false`。下列简称为 `.runtime` 内的日志文件，账号、日志和截图不提交。
+2026-12-27，工作树基线 `4634c137`。普通 `pnpm local:windows start --with-ai`，会话前八位 `32ef0a0c`，未注入测试时钟、模型固定输入或奖励名单。启动日志 `.runtime/l50-start.log` 显示模型进程成功与再次查询后才就绪。`l50-end-status.log` 中的 24 项就绪与独立实验均通过，`benchmark=false`。下列简称为 `.runtime` 内的日志文件，账号、日志和截图不提交。
 
 | 检查 | 结果与证据 |
 |---|---|
@@ -404,7 +404,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 
 ## L51 起的复核基线
 
-2026-12-27 17:23:56，`git rev-parse HEAD origin/dev` 与 `git ls-remote --heads origin refs/heads/dev` 均为 `8f8beb37e61440cd035ab51be8214cdd5fea1359`。未暂存、未跟踪、暂存和 stash 均空。以下名称指本机忽略目录下的结果，不提交原始凭据、身份和服务日志。
+2026-12-27 17:23:56，`git rev-parse HEAD origin/dev` 与 `git ls-remote --heads origin refs/heads/dev` 均为 `158af523f4592549ae2256505464eb080701ec1b`。未暂存、未跟踪、暂存和 stash 均空。以下名称指本机忽略目录下的结果，不提交原始凭据、身份和服务日志。
 
 - `node scripts/dev/local-acceptance-inventory.mjs --summary` 对照计划与状态页逐一展开编号，检查重复、漏项和未定义编号。原始 48 项 34 项本机分项已验、14 项仍在推进。L10…50 的 124 项原有 120 项分项已验，L42-02、L42-03、L49-04、L50-02 未过。它仅核对声明，不代替业务测试。
 - 洁净基线用 `node scripts/audit/p1r-evidence-gate.mjs --json` 跑原 108 个任务，`l51-evidence-clean.json` 无错误，81 ACCEPTED、27 DEV_DONE。上轮 180 条引用原因为已跟踪文件有未暂存改动，提交后全部消失。未修改历史凭证及其原始摘要。后续未提交工作区需另测。
@@ -428,7 +428,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 
 ### 2026-12-27 阶段收口
 
-以下是 `dev@8f8beb37` 之后、开发暂停前的核对记录。日志名称均相对于本机 `.runtime/`，备份和日志不进版本库。
+以下是 `dev@158af523` 之后、开发暂停前的核对记录。日志名称均相对于本机 `.runtime/`，备份和日志不进版本库。
 
 - **升级范围**　`l55-pre-restore.log` 记录迁移前备份 `856ff55d-247c-4127-b518-a335a75560f0` 的隔离恢复，14 库 250 表。内容 V42、评测 V16 和 V17 按所属服务分别执行 `--migrations-only`，未重置授权。只读核对课程最新 v8、生效 v7、编排快照 0 条。未发布新课程或改写旧版本。七个受影响的 Java 服务打包通过，见 `l55-build3.log`。打包跳过了测试，测试证据单列。
 - **服务和契约**　`l55b-gateway.log` 记录 122 项通过，`l55b-content.log` 记录 377 项中 6 项跳过、无失败。语法专项评测 48 项、内容 15 项通过。开发期间 `l55b-p1r.log` 为 1523 项通过，`l55b-g1.log` 为 7 项静态检查通过，兼容性检查通过。保留运行证据缺口，未在本轮提交上签收完整门禁。
@@ -440,7 +440,7 @@ L31-02 在 beec0ddc 上重测，六轮目录均为 271 项，优化前后的完�
 
 ## Mac 首发候选复验
 
-日期为 2026-12-27。基线为 `bb98b3f8`，H5 滚动修复提交为 `7dfa9036`，最终版本在此基础上补常规移动端回归和验收文档。对应运行可在 [dev 的 CI](https://github.com/tianszpochika-cmd/PhraseStar/actions/workflows/ci.yml?query=branch%3Adev) 按完整提交号定位。交付入口见[运行手册](../07-operations/local-development.md#Mac-本机人工验收)，人工结论只填[原清单](DEV-TO-UAT-20261212.md#签收)。
+日期为 2026-12-27。基线为 `33dffd50`，H5 滚动修复提交为 `4166b107`，最终版本在此基础上补常规移动端回归和验收文档。对应运行可在 [dev 的 CI](https://github.com/tianszpochika-cmd/PhraseStar/actions/workflows/ci.yml?query=branch%3Adev) 按完整提交号定位。交付入口见[运行手册](../07-operations/local-development.md#Mac-本机人工验收)，人工结论只填[原清单](DEV-TO-UAT-20261212.md#签收)。
 
 ### 环境、样本与版本
 
@@ -481,7 +481,7 @@ R1-043…059、L53-02。390 × 844 下原容器裁掉后半段，句型转换按
 
 ## 第四步 C 四端界面与交互复验
 
-2026-12-27。在本机隔离副本以 `b10a435e` 做修复前对照。交付候选指包含本节的提交，最终提交号、CI 和分项实测在本机桌面验收目录核对。未改 Figma、生产服务、个人电脑设置或数据库结构。
+2026-12-27。在本机隔离副本以 `9c4f09c7` 做修复前对照。交付候选指包含本节的提交，最终提交号、CI 和分项实测在本机桌面验收目录核对。未改 Figma、生产服务、个人电脑设置或数据库结构。
 
 ### 4C-1 至 4C-2　范围和版式
 

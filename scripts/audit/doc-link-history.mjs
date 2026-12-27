@@ -5,8 +5,10 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ARCHIVE = 'bcf987e1fecd6105841b632f3ad961e647154983';
-const LOG_TREE = 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b';
+const ARCHIVE = 'c635925cb33d137f80dec3b90bb6624e0299a39a';
+const LOG_TREE = '9588e6ef59f5df44fcd8c3ffd2830e4a1c66cbc6';
+// The frozen index names this commit by its id from before the history was slimmed.
+const RECORDED_LOG_TREE = 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b';
 const INDEX = 'docs/takeover/ARCHIVED-LOGS-20261212.md';
 const REVIEW = 'artifacts/review-2026-10-02/';
 const OLD_ROOT = 'C:/Users/Administrator/Desktop/my/cloudstudy/';
@@ -76,7 +78,7 @@ function history(root) {
   }
   function archivedLog(name, revision) {
     const index = frozen(INDEX);
-    if (!index || !index.includes(LOG_TREE)) return fail('archive-index-unverified');
+    if (!index || !index.includes(RECORDED_LOG_TREE)) return fail('archive-index-unverified');
     const rows = [...index.toString().matchAll(/^\| `([^`]+)` \| (\d+) \| `([a-f0-9]{64})` \|$/gm)]
       .filter(row => row[1] === name);
     if (rows.length !== 1) return fail('log-not-in-archive');

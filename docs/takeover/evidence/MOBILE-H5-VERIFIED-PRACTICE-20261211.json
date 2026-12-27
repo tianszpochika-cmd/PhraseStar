@@ -2,7 +2,7 @@
   "date": "2026-12-11",
   "environment": {
     "branch": "dev",
-    "baseCommit": "b714ef84",
+    "baseCommit": "9588e6ef",
     "localWorkingTree": true,
     "browser": "Chrome H5 390x844",
     "samePreviouslyProvisionedLearner": true,

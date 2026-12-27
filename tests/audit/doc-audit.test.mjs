@@ -97,7 +97,7 @@ test('registered log requires the original size and binary SHA-256 and unlisted 
   const resolve = createLinkResolver(root);
   const found = resolve(report, registered);
   assert.equal(found.kind, 'indexed-log');
-  assert.equal(found.revision, 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b');
+  assert.equal(found.revision, '9588e6ef59f5df44fcd8c3ffd2830e4a1c66cbc6');
   const unlisted = at('evidence/p1r/m3/P1R-M3-008/redesign/R1-001/reviewer-2/review.md');
   assert.equal(resolve(unlisted, 'unit-rerun.log').reason, 'log-not-in-archive');
 });

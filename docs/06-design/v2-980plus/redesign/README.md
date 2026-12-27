@@ -27,7 +27,7 @@
 - 使用与恢复：[移动端演示指南](mockups/mobile/DEMO-GUIDE.md)。
 - 修改和验证范围：[修订记录 §10–§18](revision-notes.md)。§10–§15 为对应批次历史记录，六能力与真实操作验证见 §16–§17，交互审计 A01–A19 与管理端原型见 §18。
 - 图像与机器记录：[证据索引](mockups/mobile/evidence/README.md)。保存的历史结果、当前局部目检和注入状态测量各自标明范围，不互相替代。
-- 产品评审：[2026-09-30 评审快照](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-product-review-20260930.md)保留当时的五项 P1 与六能力建议。其实施结果见[六能力改造说明](https://github.com/tianszpochika-cmd/PhraseStar/blob/837f6890/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)，评审截图仍为修复前证据。
+- 产品评审：[2026-09-30 评审快照](https://github.com/tianszpochika-cmd/PhraseStar/blob/2667ddbe/docs/06-design/v2-980plus/redesign/mobile-product-review-20260930.md)保留当时的五项 P1 与六能力建议。其实施结果见[六能力改造说明](https://github.com/tianszpochika-cmd/PhraseStar/blob/2667ddbe/docs/06-design/v2-980plus/redesign/mobile-learning-upgrade-20260930.md)，评审截图仍为修复前证据。
 - 跨书续读已修正并真实验证：只浏览商务书目录后，首页继续读仍回原来的四级书章；笔记、滚动位置和书章身份分别保存。读屏、软键盘、真机、TTS 真实语音及 3D 联网等仍保留未测。
 - 该批次代码范围为 `mockups/mobile/`、`mockups/admin/` 与相关验证脚本，不代表 `apps/mobile` / `apps/admin-web` 的正式前端重构完成。
 - 代码与本轮证据已推送到 `origin/dev-redesign`，实现提交为 [`06d5285a`](https://github.com/tianszpochika-cmd/PhraseStar/commit/06d5285a8ba63205bb40e89e432547cebb8490c3)。玩法、数据版本与当前未测范围以最新演示指南及六能力说明为准。

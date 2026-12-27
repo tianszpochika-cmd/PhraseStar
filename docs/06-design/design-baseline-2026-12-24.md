@@ -101,7 +101,7 @@
 
 ## 已移除的旧设计资料
 
-2026-12-24 从工作树删除，需要时到提交 [`837f6890`](https://github.com/tianszpochika-cmd/PhraseStar/tree/837f6890/) 查看，不据此开发。
+2026-12-24 从工作树删除，需要时到提交 [`2667ddbe`](https://github.com/tianszpochika-cmd/PhraseStar/tree/2667ddbe/) 查看，不据此开发。
 
 - 移动端 UI 规格第 1、2 轮，三端前端改造计划，逐页 UI 审查。
 - 移动端 Figma 改造监督账，Web 学员端 Figma 业务覆盖。

@@ -1,12 +1,12 @@
 # 本地开发验证记录
 
-基线 `41957b21`，Windows x64，2026-12-26。只记录实测及限制，批次范围见[开发计划](../06-design/v2-980plus/redesign/local-development-plan.md)，进度见[项目状态](../STATUS.md)。历史 CI 和签收不覆盖本地差异。
+基线 `4634c137`，Windows x64，2026-12-26。只记录实测及限制，批次范围见[开发计划](../06-design/v2-980plus/redesign/local-development-plan.md)，进度见[项目状态](../STATUS.md)。历史 CI 和签收不覆盖本地差异。
 
 ## 第一批基线
 
 原版 `pnpm local:smoke` 为 22/24，IAM 与 JWKS 两项使用了 HTTP。本地证书验证下两项经 HTTPS 读回 200。访客从 H5 首页到登录页有短暂误报。初始库只有十道定级题，账号、公开内容投影均为零。MySQL 8.0.46 的 13 个业务及平台库迁移 118 项，IAM 迁移 19 项。Kafka 12 个主题复核一致，Redis 15 个命名空间及 MinIO 私有桶已核对。
 
-### 第一批复验 · 41957b21 加工作树
+### 第一批复验 · 4634c137 加工作树
 
 - `node scripts/dev/windows-local.mjs start` 在既有 Docker 依赖上拉起 15 个 JVM、四个前端，受管会话 ready.json 返回 PASS，烟测 24/24。Windows 运维测试 6 项，隔离恢复 14 库 217 表并逐表检查。未在当前工作库重跑空库 bootstrap。
 - `node --test tests/integration/local-acceptance.test.mjs` 4 项通过。IAM 的 LocalAcceptanceConsentTest、IamFirstConsentPublicationControllerTest、IamSecurityFactsTest 合计 25 项通过。重置码仅验证服务内投递、单次使用和到期，不证明实际邮件发送。
@@ -98,7 +98,7 @@
 
 ### 最终回归范围
 
-- 契约源合并、五份生成物、496 项操作和 871 个 OpenAPI Schema 校验通过。保留原冻结摘要，按 16 个明确字段独立还原 `41957b21` 基线。变更范围突变测试通过。修复 Windows 假 Docker 没有拦截及隐私路径分隔符差异，社交 V3 迁移数与真实目录同步。`pnpm test:p1r` 1,522/1,522。后续学习日预算、计时和候选试学分别另测。
+- 契约源合并、五份生成物、496 项操作和 871 个 OpenAPI Schema 校验通过。保留原冻结摘要，按 16 个明确字段独立还原 `4634c137` 基线。变更范围突变测试通过。修复 Windows 假 Docker 没有拦截及隐私路径分隔符差异，社交 V3 迁移数与真实目录同步。`pnpm test:p1r` 1,522/1,522。后续学习日预算、计时和候选试学分别另测。
 - `pnpm test:batches` 共 667 项，658 通过、6 跳过、3 个 TODO，无失败。应用测试必须等官网运行，首轮重启期间 3 条实时取页失败；就绪后 1,189 项全部通过。加入计时后四端合跑 1,193/1,193。开发工具联合测试 21/21。受保护的浏览器矩阵 31 组通过，包括 96 个匿名视口、三个端真实登录退出和三个受控 429。没有把预期限流错误算作意外脚本错误。浏览器只允许项目回环来源，禁止 Service Worker 转发，登录仅允许到 IAM TLS 认证入口。
 - 学习服务全套 247 项中 241 通过，默认跳过 6 项。另跑迁移、租户和分享 JDBC 共 4 项、隔离空结构库中可信完成 Outbox 1 项和 LocalCourseReplayTest，各自通过。该 Outbox 测试未连真实业务消费者。
 - 学员 Web、后台、移动 H5 已做生产构建。后台保留大文件分包警告。未测试正式 App 签名、跨机器、真实付费、正式短信邮件与外部推理质量。现有 Gate 均保持不变。

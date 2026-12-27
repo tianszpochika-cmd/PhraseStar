@@ -25,7 +25,7 @@
 
 ### 本机与浏览器运行记录
 
-八月至九月的本机与浏览器记录已从工作树移除，可在提交 [`837f6890`](https://github.com/tianszpochika-cmd/PhraseStar/tree/837f6890/docs/07-operations) 查看。
+八月至九月的本机与浏览器记录已从工作树移除，可在提交 [`2667ddbe`](https://github.com/tianszpochika-cmd/PhraseStar/tree/2667ddbe/docs/07-operations) 查看。
 
 ### 主题运行文档（非快照，仍按当时口径解释）
 

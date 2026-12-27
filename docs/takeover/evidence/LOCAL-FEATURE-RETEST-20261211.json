@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "sourceRevision": "b714ef84",
+  "sourceRevision": "9588e6ef",
   "environment": "local Docker Compose phrasestar-dev-u0vemm",
   "scope": "Synthetic local test accounts, documents, and content",
   "iam": {

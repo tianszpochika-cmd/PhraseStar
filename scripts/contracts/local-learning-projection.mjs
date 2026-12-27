@@ -1,4 +1,4 @@
-// Reviewed additive layer over the ADR-0034 contract at 41957b21. Only these
+// Reviewed additive layer over the ADR-0034 contract at 4634c137. Only these
 // leaves may differ. An omitted "before" is an assertion of previous absence.
 // Neither the working tree nor a mutable ref supplies the allowed new values.
 import { isDeepStrictEqual } from 'node:util';

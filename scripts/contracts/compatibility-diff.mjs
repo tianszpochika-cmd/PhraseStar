@@ -4340,7 +4340,7 @@ export const M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256 = 'cdcdf214a0f6ea25886461995
 export const M2001_OPENAPI_ROOT_EXTENSION = 'x-p1r-gateway-boundary';
 // Later reviewed R1 contracts stay outside the frozen M2-001 projection.
 // Anchor the seven reviewed fixes to the exact pre-repair dev artifact.
-export const M2001_DEV_REPAIR_SOURCE_REF = 'b714ef84fa7b395b8b74d5dcd3d2ed699962277b';
+export const M2001_DEV_REPAIR_SOURCE_REF = '9588e6ef59f5df44fcd8c3ffd2830e4a1c66cbc6';
 const M2001_DEV_REPAIR_SOURCE_SHA256 = 'fe63106f87fb462e3f1fa10fcdacdf0f99da86797de0dd9b3d256583a871c7e6';
 const M2001_DEV_REPAIRED_BASE_SHA256 = '88457a5e21b55c124c7988d6e9ce50c5e5b93646480c4644f6d9345126d3d689';
 const R5_REVIEW_SHA256 = 'f0b00db7c824434c75ae8978be8ea65a95bd3a7e4b13ec71695860a86dd13f9a';
@@ -4396,7 +4396,7 @@ function applyVerifiedPracticeProjection(expected, approved) {
   }
   return true;
 }
-// R5 is applied only after reconstructing the exact 29c7b244 document.
+// R5 is applied only after reconstructing the exact ddabeddd document.
 // No change to existing operations, other than the content list discriminator
 // and its response item union, is admitted at this checkpoint.
 function applyWorkspaceProjection(expected, approved) {

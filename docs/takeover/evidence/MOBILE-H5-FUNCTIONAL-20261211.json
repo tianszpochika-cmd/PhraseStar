@@ -1,7 +1,7 @@
 {
   "localDate": "2026-12-11",
   "scope": "Local PhraseStar dev. Chromium H5 with real local services and synthetic data",
-  "sourceBaseline": "b714ef84 plus local fixes",
+  "sourceBaseline": "9588e6ef plus local fixes",
   "viewportPhone": [
     390,
     844

@@ -2,11 +2,11 @@
 
 ## 发布门禁
 
-12 月 11 日 11:45–11:48（UTC+8）核查，GitHub `dev` 为 `b714ef84fa7b395b8b74d5dcd3d2ed699962277b`。该提交的 CI 已结束，9 项作业中 8 项通过，`Contracts and data boundaries` 作业的 `pnpm test:p1r` 步骤失败。工作区另有尚未提交的契约、测试、分页和报告分享变更。[GitHub CI 作业](https://github.com/tianszpochika-cmd/PhraseStar/actions/runs/42492958466/job/128769617327)
+12 月 11 日 11:45–11:48（UTC+8）核查，GitHub `dev` 为 `9588e6ef59f5df44fcd8c3ffd2830e4a1c66cbc6`。该提交的 CI 已结束，9 项作业中 8 项通过，`Contracts and data boundaries` 作业的 `pnpm test:p1r` 步骤失败。工作区另有尚未提交的契约、测试、分页和报告分享变更。[GitHub CI 作业](https://github.com/tianszpochika-cmd/PhraseStar/actions/runs/42492958466/job/128769617327)
 
 对当前本机工作区独立执行 `pnpm test:p1r`，1499 项全部通过。这次结果基于本机未提交代码，远端 CI 仍以目标提交的工作流结果为准。
 
-本机另跑该 CI 作业中的 11 项检查命令，9 项通过。`p1r:evidence:check` 报告的 130 条问题均为证据所引用的文件存在未暂存修改。`p1r:fixtures:audit` 在读取 `git ls-files` 时遇到 `ENOBUFS`，文件列表输出约 1.27 MB，超过 Node 同步子进程默认缓冲区；`b714ef84` 的 Git 树文件列表体积相同。 [夹具审计实现](../../scripts/fixtures/p1r-fixtures.mjs)
+本机另跑该 CI 作业中的 11 项检查命令，9 项通过。`p1r:evidence:check` 报告的 130 条问题均为证据所引用的文件存在未暂存修改。`p1r:fixtures:audit` 在读取 `git ls-files` 时遇到 `ENOBUFS`，文件列表输出约 1.27 MB，超过 Node 同步子进程默认缓冲区；`9588e6ef` 的 Git 树文件列表体积相同。 [夹具审计实现](../../scripts/fixtures/p1r-fixtures.mjs)
 
 发布条件为修复进入远端 `dev`，且目标 SHA 的 CI 全绿。本次未达到条件，线上仅执行只读巡检，未启动发布前备份、迁移、部署或发布后的业务验证。
 
@@ -16,7 +16,7 @@
 
 | 入口或组件 | 核查地址 | 运行镜像标签 |
 | --- | --- | --- |
-| 官网 | `https://phrasestar.clyune.com/` | `58711c87-ps` |
+| 官网 | `https://phrasestar.clyune.com/` | `98dbfb50-ps` |
 | 学员 Web | `https://learn.clyune.com/` | `92174796` |
 | 后台 | `https://admin.phrasestar.clyune.com/` | `9d7e87a3` |
 | 移动 H5 | `https://mobile.phrasestar.clyune.com/` | `cb678bd3` |
