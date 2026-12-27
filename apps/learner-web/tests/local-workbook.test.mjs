@@ -189,3 +189,48 @@ test('a changed identity invalidates a late response before a session can open',
   assert.equal(writes,0)
   assert.equal(view.round,undefined)
 })
+
+test('unified courses offer a live run on explicit selection only, and clearing references never resubmits',async()=>{
+  let marker=null
+  const calls=[]
+  const a=active().data
+  const view={units:[],level:'A1',page:0,busy:false}
+  const io={
+    catalog:async()=>({items:[row]}),order:items=>items,newKey:()=> 'test',active:()=>true,
+    remember:h=>{marker=h},recall:()=>marker,parseReview:parsePracticeReview,
+    read:async path=>{
+      calls.push(path)
+      if(path==='/content/learner/curriculum/outline')return {data:{version:7,program:{}}}
+      if(path.startsWith('/content/learner/curriculum/outline?'))return detail(4)
+      if(path.startsWith('/assessment/study-rounds/workbook-resume?'))return {data:{
+        contentCode:unit.code,contentVersionId:78,sessions:[a.sessionId]}}
+      if(path==='/assessment/sessions/'+a.sessionId)return {data:a}
+      assert.fail('unexpected read')
+    },
+    write:async (path,body,key)=>{
+      calls.push('write:'+path)
+      assert.equal(body.clientSessionRef,'workbook-ordered')
+      assert.deepEqual(body.itemIds,[12])
+      return {data:{...a,sessionId:'asess_'+'2'.repeat(32)}}
+    }
+  }
+  const ui=bindWorkbooks(view,io)
+  await ui.load()
+  assert.equal(view.offer,undefined)
+  await ui.open(unit)
+  assert.equal(view.round,undefined)
+  assert.equal(view.offer.sessions.length,1)
+  await ui.chooseRun(true)
+  assert.equal(view.round.questions[0].session,a.sessionId)
+  assert.deepEqual(JSON.parse(marker),[a.sessionId])
+  await ui.back()
+  await ui.load()
+  assert.equal(view.offer,undefined)
+  assert.equal(view.round,undefined)
+  assert.equal(marker,null)
+  assert(!calls.some(path=>path.startsWith('write:')))
+  await ui.open(unit)
+  await ui.chooseRun(false)
+  assert.notEqual(view.round.questions[0].session,a.sessionId)
+  assert.equal(calls.filter(path=>path.startsWith('write:')).length,1)
+})

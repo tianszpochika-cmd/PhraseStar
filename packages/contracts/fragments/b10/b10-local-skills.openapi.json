@@ -5,7 +5,8 @@
         "summary": "Read my local skills history and recover my active timed paper",
         "operationId": "getLocalSkills",
         "parameters": [
-          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","progress"] } }
+          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","progress","practice"] } },
+          { "name": "courseCode", "in": "query", "required": false, "schema": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"} }
         ],
         "tags": [
           "b10-assessment"
@@ -233,7 +234,8 @@
               ]
             }
           },
-          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","repairs"] } }
+          { "name": "include", "in": "query", "required": false, "schema": { "type": "string", "enum": ["phonetics","repairs","practice"] } },
+          { "name": "courseCode", "in": "query", "required": false, "schema": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"} }
         ],
         "responses": {
           "200": {
@@ -276,6 +278,129 @@
   },
   "components": {
     "schemas": {
+      "LocalPracticeLesson": {
+        "type": "object", "additionalProperties": false,
+        "required": ["courseCode","courseVersion","title","level"],
+        "properties": {
+          "courseCode": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"},
+          "courseVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "level": {"type":"string","enum":["A1","A2","B1","B2","C1","C2"]}
+        }
+      },
+      "LocalPracticeSegment": {
+        "type": "object", "additionalProperties": false,
+        "x-sensitive-fields": ["text","translation"],
+        "required": ["text","translation","clipId","contentDigest"],
+        "properties": {
+          "text": {"type":"string","minLength":1,"maxLength":1500,"description":"仅返回当前有权学习的教材原文，禁止写入日志和事件。"},
+          "translation": {"type":"string","minLength":1,"maxLength":1500,"description":"授权的段落译文，禁止写入日志和事件。"},
+          "clipId": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+          "contentDigest": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+        }
+      },
+      "LocalPracticeCourse": {
+        "type": "object", "additionalProperties": false,
+        "required": ["courseCode","courseVersion","title","level","segments"],
+        "properties": {
+          "courseCode": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"},
+          "courseVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "title": {"type":"string","minLength":1,"maxLength":240},
+          "level": {"type":"string","enum":["A1","A2","B1","B2","C1","C2"]},
+          "segments": {"type":"array","items":{"$ref":"#/components/schemas/LocalPracticeSegment"},"minItems":3,"maxItems":3}
+        }
+      },
+      "LocalPracticeWriting": {
+        "type": "object", "additionalProperties": false,
+        "x-sensitive-fields": ["prompt","promptEn","references"],
+        "required": ["promptId","level","mode","prompt","promptEn","references","tip","tipEn","promptPin"],
+        "properties": {
+          "promptId": {"type":"integer","minimum":1,"maximum":18},
+          "level": {"type":"string","enum":["A1","A2","B1","B2","C1","C2"]},
+          "mode": {"type":"string","enum":["TRANSLATE","IMITATE","CORRECT"]},
+          "prompt": {"type":"string","minLength":1,"maxLength":1100,"description":"自练写作题面，禁止写入日志和事件。"},
+          "promptEn": {"type":"string","minLength":1,"maxLength":1100,"description":"自练英文题面，禁止写入日志和事件。"},
+          "references": {"type":"array","items":{"type":"string","minLength":1,"maxLength":480},"minItems":2,"maxItems":5,"description":"写作对照范文，禁止写入日志和事件。"},
+          "tip": {"type":"string","minLength":1,"maxLength":480},
+          "tipEn": {"type":"string","minLength":1,"maxLength":480},
+          "promptPin": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+        }
+      },
+      "LocalPracticeSource": {
+        "type": "object", "additionalProperties": false,
+        "required": ["edition","courses","writing"],
+        "properties": {
+          "edition": {"type":"string","enum":["local-course-skills-v1"]},
+          "courses": {"type":"array","items":{"$ref":"#/components/schemas/LocalPracticeLesson"},"minItems":0,"maxItems":400},
+          "course": {"$ref":"#/components/schemas/LocalPracticeCourse"},
+          "writing": {"type":"array","items":{"$ref":"#/components/schemas/LocalPracticeWriting"},"minItems":18,"maxItems":18}
+        }
+      },
+      "LocalPracticeBookmark": {
+        "type": "object", "additionalProperties": false,
+        "required": ["courseCode","courseVersion","exerciseIndex","positionMs","ratePct","favorite","updatedAt"],
+        "properties": {
+          "courseCode": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"},
+          "courseVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "exerciseIndex": {"type":"integer","minimum":0,"maximum":2},
+          "positionMs": {"type":"integer","minimum":0,"maximum":120000},
+          "ratePct": {"type":"integer","enum":[50,75,100,125,150,200]},
+          "favorite": {"type":"boolean"},
+          "updatedAt": {"type":"integer","minimum":1,"maximum":9007199254740991}
+        }
+      },
+      "LocalSoundProgress": {
+        "type": "object", "additionalProperties": false,
+        "required": ["pairId","side","attempts","misses","needsRetry","updatedAt"],
+        "properties": {
+          "pairId": {"type":"integer","minimum":1,"maximum":1000000},
+          "side": {"type":"string","enum":["LEFT","RIGHT"]},
+          "attempts": {"type":"integer","minimum":1,"maximum":2147483647},
+          "misses": {"type":"integer","minimum":0,"maximum":2147483647},
+          "needsRetry": {"type":"boolean"},
+          "updatedAt": {"type":"integer","minimum":1,"maximum":9007199254740991}
+        }
+      },
+      "LocalWritingDraft": {
+        "type": "object", "additionalProperties": false,
+        "x-sensitive-fields": ["draftText"],
+        "required": ["promptId","promptPin","draftText","updatedAt"],
+        "properties": {
+          "promptId": {"type":"integer","minimum":1,"maximum":18},
+          "promptPin": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+          "draftText": {"type":"string","minLength":1,"maxLength":1000,"description":"敏感草稿仅本人可读，提交或删除即清除，禁止写入日志、事件、回执。"},
+          "updatedAt": {"type":"integer","minimum":1,"maximum":9007199254740991}
+        }
+      },
+      "LocalPracticeResult": {
+        "type": "object", "additionalProperties": false,
+        "required": ["activity","attemptId","matched","completedAt"],
+        "properties": {
+          "activity": {"type":"string","enum":["SOUND_ANSWER","COURSE_DICTATION","WRITE_REVIEW"]},
+          "attemptId": {"type":"string","pattern":"^skill_[0-9a-f]{32}$"},
+          "courseCode": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"},
+          "courseVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "exerciseIndex": {"type":"integer","minimum":0,"maximum":2},
+          "pairId": {"type":"integer","minimum":1,"maximum":1000000},
+          "side": {"type":"string","enum":["LEFT","RIGHT"]},
+          "promptId": {"type":"integer","minimum":1,"maximum":18},
+          "promptPin": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+          "reflection": {"type":"string","enum":["again","done"]},
+          "matched": {"type":"boolean"},
+          "completedAt": {"type":"integer","minimum":1,"maximum":9007199254740991}
+        }
+      },
+      "LocalPracticeState": {
+        "type": "object", "additionalProperties": false,
+        "required": ["source","bookmarks","sounds","drafts","recent"],
+        "properties": {
+          "source": {"$ref":"#/components/schemas/LocalPracticeSource"},
+          "bookmarks": {"type":"array","items":{"$ref":"#/components/schemas/LocalPracticeBookmark"},"minItems":0,"maxItems":1200},
+          "sounds": {"type":"array","items":{"$ref":"#/components/schemas/LocalSoundProgress"},"minItems":0,"maxItems":96},
+          "drafts": {"type":"array","items":{"$ref":"#/components/schemas/LocalWritingDraft"},"minItems":0,"maxItems":18},
+          "recent": {"type":"array","items":{"$ref":"#/components/schemas/LocalPracticeResult"},"minItems":0,"maxItems":20}
+        }
+      },
       "LocalSkillQuestion": {
         "type": "object",
         "additionalProperties": false,
@@ -363,6 +488,7 @@
         "properties": {
           "phonetics": { "$ref": "#/components/schemas/LocalSkillPhonetics" },
           "repairs": { "$ref": "#/components/schemas/LocalSkillRepairMaterials" },
+          "practice": { "$ref": "#/components/schemas/LocalPracticeSource" },
           "version": {
             "type": "string",
             "enum": [
@@ -619,6 +745,7 @@
         "properties": {
           "phonetics": { "$ref": "#/components/schemas/LocalSkillPhonetics" },
           "progress": { "$ref": "#/components/schemas/LocalSkillProgress" },
+          "practice": { "$ref": "#/components/schemas/LocalPracticeState" },
           "speaking": {
             "type": "array", "maxItems": 20,
             "items": {
@@ -969,7 +1096,7 @@
       },
       "LocalSkillCommand": {
         "type": "object",
-        "x-sensitive-fields": ["text"],
+        "x-sensitive-fields": ["text","draftText"],
         "additionalProperties": false,
         "required": [
           "action",
@@ -988,9 +1115,27 @@
               "SUBMIT",
               "REPAIR",
               "REPEAT",
-              "SHADOW"
+              "SHADOW",
+              "LISTEN_SAVE",
+              "COURSE_DICTATION",
+              "SOUND_ANSWER",
+              "WRITE_DRAFT",
+              "WRITE_CLEAR",
+              "WRITE_REVIEW"
             ]
           },
+          "courseCode": {"type":"string","pattern":"^lab[.]practice[.][a-z0-9.-]{1,105}$"},
+          "courseVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "positionMs": {"type":"integer","minimum":0,"maximum":120000},
+          "ratePct": {"type":"integer","enum":[50,75,100,125,150,200]},
+          "favorite": {"type":"boolean"},
+          "pairId": {"type":"integer","minimum":1,"maximum":1000000},
+          "side": {"type":"string","enum":["LEFT","RIGHT"]},
+          "phonemeId": {"type":"integer","minimum":1,"maximum":1000000},
+          "promptId": {"type":"integer","minimum":1,"maximum":18},
+          "promptPin": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+          "draftText": {"type":"string","minLength":1,"maxLength":1000,"description":"仅本人明确选择保存的英语练习草稿，禁止写入日志、事件和回执。"},
+          "savePrivateDraft": {"type":"boolean","enum":[true]},
           "variantRef": { "type":"string", "pattern":"^[a-f0-9]{64}$" },
           "expectedRevision": {
             "type": "integer",
@@ -1037,7 +1182,7 @@
             "maximum": 2
           }
         },
-        "description": "DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time."
+        "description": "DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time for speaking. LISTEN_SAVE and COURSE_DICTATION require courseCode, courseVersion, exerciseIndex and respectively (positionMs, ratePct, favorite) or text. SOUND_ANSWER uses pairId, side and phonemeId. WRITE_DRAFT, WRITE_CLEAR and WRITE_REVIEW require promptId and promptPin. Only WRITE_DRAFT accepts draftText and savePrivateDraft=true. WRITE_REVIEW requires text and reflection and removes the draft on success."
       }
     }
   }

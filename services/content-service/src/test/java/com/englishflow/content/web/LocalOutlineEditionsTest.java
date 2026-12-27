@@ -40,6 +40,7 @@ class LocalOutlineEditionsTest {
         var db=new DriverManagerDataSource("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL","sa","");
         keep=db.getConnection();
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/V39__local_outline.sql")).populate(keep);
+        new ResourceDatabasePopulator(new ClassPathResource("db/migration/V42__local_outline_program.sql")).populate(keep);
         jdbc=new JdbcTemplate(db);
         jdbc.execute("""
                 CREATE TABLE content_idempotency_record(
@@ -131,6 +132,73 @@ class LocalOutlineEditionsTest {
     private void change(ContentActor actor,String action,int version) {
         api.command(actor,UUID.randomUUID().toString(),Map.of("action",action,"version",version,"expectedRevision",revision));
         revision++;
+    }
+
+    private static LocalOutlinePrograms.Material material(String code,String version,String level,String kind){
+        return new LocalOutlinePrograms.Material(code,version,"a".repeat(64),"Title","Goal",level,kind,0);
+    }
+
+    private static Map<String,Object> link(LocalOutlinePrograms.Material source, List<String> prerequisites){
+        return new HashMap<>(Map.of("contentCode",source.contentCode(),"sourceVersion",source.sourceVersion(),
+                "sourceDigest",source.sourceDigest(),"title","Title","goal","Goal","minutes",15,
+                "prerequisites",prerequisites));
+    }
+    private static Map<String,Object> course(List<Map<String,Object>> lessons) {
+        return Map.of("courses",List.of(Map.of("courseId","course_one","title","Course","goal","Goal",
+                "chapters",List.of(Map.of("chapterId","chapter_first","label","First","level","A1","lessons",lessons)))));
+    }
+
+    @Test void programBindsTheExactSourcesWithoutReplacingHistoricalOrDisclosingPrivateMaterial() {
+        var base=material("lab.practice.unit0","300","A1","BASE");
+        var extra=material("lab.practice.workbook.a1.1","500","A1","WORKBOOK");
+        var available=new HashMap<>(Map.of(base.contentCode(),base,extra.contentCode(),extra));
+        when(sources.catalog(active)).thenReturn(available);
+        var firstLesson=link(base,List.of());
+        var second=link(extra,List.of(base.contentCode()));
+        var program=course(List.of(firstLesson,second));
+        var input=Map.<String,Object>of("version",0,"expectedRevision",0,"action","SAVE","book",seed(),"program",program);
+        String key=UUID.randomUUID().toString();
+        var receipt=api.command(author,key,input);
+        revision++;
+        assertNotNull(receipt.get("programDigest"));
+        reconnect();
+        assertEquals(receipt,api.command(author,key,input));
+        assertEquals(program,api.workspace(author,1).get("program"));
+        assertEquals(409,failure(()->api.command(author,UUID.randomUUID().toString(),Map.of(
+                "version",1,"expectedRevision",1,"action","SAVE","book",seed()))));
+        change(author,"SUBMIT",1);
+        change(first,"APPROVE_FIRST",1);
+        change(last,"APPROVE_FINAL",1);
+        change(publisher,"PUBLISH",1);
+        var view=api.learner(1,base.contentCode());
+        assertNotNull(view.get("program"));
+        assertFalse(view.toString().contains("sourceDigest"));
+        assertFalse(view.toString().contains("questionIds"));
+        assertEquals(404,failure(()->api.learner(1,"lab.practice.unit1")));
+        change(author,"RESTORE",1);
+        assertEquals(program,api.workspace(author,2).get("program"));
+        available.remove(extra.contentCode());
+        assertEquals(404,failure(()->api.learner(null,null)));
+        assertEquals(404,failure(()->change(author,"SUBMIT",2)));
+        available.put(extra.contentCode(),extra);
+        jdbc.update("DELETE FROM content_local_outline_program WHERE version_no=1");
+        assertEquals(409,failure(()->api.learner(null,null)));
+        change(publisher,"WITHDRAW",1);
+    }
+
+    @Test void programsRejectMisorderedForeignDuplicatedAndForgedSources() {
+        var base=material("lab.practice.unit0","300","A1","BASE");
+        var extra=material("lab.practice.workbook.a1.1","500","A1","WORKBOOK");
+        var available=Map.of(base.contentCode(),base,extra.contentCode(),extra);
+        var first=link(base,List.of());
+        var second=link(extra,List.of(base.contentCode()));
+        assertEquals(400,failure(()->LocalOutlinePrograms.validateProgram(course(List.of(second,first)),available,false,null)));
+        assertEquals(400,failure(()->LocalOutlinePrograms.validateProgram(course(List.of(first,first)),available,false,null)));
+        for(var invalid:Map.of("sourceVersion","12","sourceDigest","f".repeat(64),"minutes",0,"allowsLearning",true).entrySet()){
+            var bad=new HashMap<>(first);
+            bad.put(invalid.getKey(),invalid.getValue());
+            assertThrows(ContentOperationException.class,()->LocalOutlinePrograms.validateProgram(course(List.of(bad)),available,false,null));
+        }
     }
 
     @SuppressWarnings("unchecked")

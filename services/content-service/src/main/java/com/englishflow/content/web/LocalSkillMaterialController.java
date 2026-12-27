@@ -24,6 +24,10 @@ import tools.jackson.databind.ObjectMapper;
 @ConditionalOnProperty(name = "assessment.local.skills.enabled", havingValue = "true")
 public final class LocalSkillMaterialController {
     private final ObjectMapper mapper;
+    private LocalPracticeContent exercises;
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    void setExercises(LocalPracticeContent exercises) { this.exercises=exercises; }
 
     public LocalSkillMaterialController(ObjectMapper mapper) {
         this.mapper = mapper;
@@ -33,14 +37,19 @@ public final class LocalSkillMaterialController {
         return get(authentication,version,null);
     }
 
+    public ResponseEntity<Map<String,Object>> get(Authentication authentication,String version,String include) {
+        return get(authentication,version,include,null);
+    }
+
     @GetMapping("/{version}")
     public ResponseEntity<Map<String, Object>> get(Authentication authentication, @PathVariable String version,
-            @RequestParam(required = false) String include) {
+            @RequestParam(required = false) String include,@RequestParam(required = false) String courseCode) {
         if (!"assessment-service".equals(ContentHttpPrincipals.requirePlacementScore(authentication).subject())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "assessment workload required");
         }
         if (!"local-skills-v1".equals(version)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        if (include != null && !"phonetics".equals(include) && !"repairs".equals(include)) {
+        if (include != null && !"phonetics".equals(include) && !"repairs".equals(include) && !"practice".equals(include)
+                || courseCode!=null && !"practice".equals(include)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         try (var input = new ClassPathResource("local-skills/local-skills-v1.json").getInputStream()) {
@@ -50,7 +59,10 @@ public final class LocalSkillMaterialController {
                     || !"LOCAL_SYNTHETIC_ONLY".equals(edition.path("scope").asString())) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
             }
-            if ("repairs".equals(include)) {
+            if ("practice".equals(include)) {
+                if(exercises==null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+                material.set("practice",mapper.valueToTree(exercises.source(courseCode)));
+            } else if ("repairs".equals(include)) {
                 try (var stream = new ClassPathResource("local-skills/repair-v1.json").getInputStream()) {
                     var repairs = mapper.readTree(stream);
                     if (!"local-skills-repairs-v1".equals(repairs.path("version").asString())

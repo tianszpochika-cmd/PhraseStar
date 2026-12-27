@@ -780,17 +780,17 @@
       {
         "service": "content-service",
         "path": "services/content-service/src/main/resources/db/migration",
-        "fileCount": 38
+        "fileCount": 41
       },
       {
         "service": "learning-service",
         "path": "services/learning-service/src/main/resources/db/migration",
-        "fileCount": 26
+        "fileCount": 28
       },
       {
         "service": "assessment-service",
         "path": "services/assessment-service/src/main/resources/db/migration",
-        "fileCount": 15
+        "fileCount": 17
       },
       {
         "service": "media-service",
@@ -815,7 +815,7 @@
       {
         "service": "notification-service",
         "path": "services/notification-service/src/main/resources/db/migration",
-        "fileCount": 11
+        "fileCount": 12
       },
       {
         "service": "analytics-service",

@@ -22,6 +22,9 @@ function openSkill(value:string) {
   if(path) void router.push(path)
 }
 const session=useSessionStore()
+const LocalGrammarDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAMMAR === '1'
+  && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalGrammarDesk.vue')) : null
 const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
   && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
   ? defineAsyncComponent(() => import('../components/LocalSkillProgress.vue')) : null
@@ -144,6 +147,8 @@ function performance(level: B10PerformanceLevel): void { store.setPerformanceLev
     <section v-else-if="status === 'empty'" class="empty-panel"><strong>{{ ui.t('b10.report.noReport') }}</strong><button type="button" @click="load">{{ ui.t('b10.common.retry') }}</button></section>
     <LocalDailyArchive v-if="LocalDailyArchive && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
       :key="session.authGeneration" />
+    <LocalGrammarDesk v-if="LocalGrammarDesk && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
+      :key="session.authGeneration" mode="report" />
     <LocalSkillProgress v-if="LocalSkillProgress && $route.query.localPractice === '1' && session.isLearningReady
         && !session.learningConsentWithdrawn && !session.deletionPending && (status==='ready'||status==='empty')"
       :key="session.authGeneration" read-only @open="openSkill" />

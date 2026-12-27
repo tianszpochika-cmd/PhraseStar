@@ -16,6 +16,9 @@ type ViewState = 'loading' | 'ready' | 'empty' | 'permission' | 'error'
 
 const router = useRouter()
 const session = useSessionStore()
+const LocalGrammarDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAMMAR === '1'
+  && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalGrammarDesk.vue')) : null
 const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
   && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
   ? defineAsyncComponent(() => import('../components/LocalSkillProgress.vue')) : null
@@ -115,6 +118,8 @@ onMounted(() => { void load() })
         <button class="button" type="button" @click="report">看学习报告</button>
       </div>
     </section>
+    <LocalGrammarDesk v-if="LocalGrammarDesk && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending && !repairTarget"
+      :key="session.authGeneration" mode="mistakes" />
     <LocalSkillProgress v-if="LocalSkillProgress && $route.query.localPractice === '1' && session.isLearningReady
         && !session.learningConsentWithdrawn && !session.deletionPending && !repairTarget && (state==='ready'||state==='empty')"
       :key="session.authGeneration" read-only mistakes-only @open="openSkill" />

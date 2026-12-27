@@ -11,6 +11,9 @@ import { beforeCatalogErrors, applyCatalogErrors, CATALOG_PAGE_SHA256 } from './
 import { beforeGrowthTasks, applyGrowthTasks, GROWTH_TASKS_SHA256 } from './local-growth-projection.mjs';
 import { beforeLearnerRead, applyLearnerRead, LEARNER_READ_SHA256 } from './local-learner-read-projection.mjs';
 import { beforeSpeaking, applySpeaking, SPEAKING_SHA256 } from './local-speaking-projection.mjs';
+import { beforeStudy, applyStudy, STUDY_SHA256 } from './local-study-projection.mjs';
+import { beforeProgram, applyProgram, PROGRAM_SHA256 } from './local-program-projection.mjs';
+import { beforePractice, applyPractice, PRACTICE_SHA256 } from './local-practice-projection.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..', '..');
@@ -4748,7 +4751,14 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
     || approvedHealthService.const !== M2001_HEALTH_SERVICE_CONST) return undefined;
   if (repairSource !== undefined) {
     if (stableGovernanceSha256(repairSource) !== M2001_DEV_REPAIR_SOURCE_SHA256) return undefined;
-    const reads = beforeSpeaking(approved);
+    const practice = approved;
+    const program = beforePractice(practice);
+    if (!program || stableGovernanceSha256(program) !== PROGRAM_SHA256) return undefined;
+    const study = beforeProgram(program);
+    if (!study || stableGovernanceSha256(study) !== STUDY_SHA256) return undefined;
+    const spoken = beforeStudy(study);
+    if (!spoken || stableGovernanceSha256(spoken) !== SPEAKING_SHA256) return undefined;
+    const reads = beforeSpeaking(spoken);
     if (!reads || stableGovernanceSha256(reads) !== LEARNER_READ_SHA256) return undefined;
     const growth = beforeLearnerRead(reads);
     if (!growth || stableGovernanceSha256(growth) !== GROWTH_TASKS_SHA256) return undefined;
@@ -4794,7 +4804,13 @@ export function buildM2001OpenApiExpectedProjection(previous, approved, allowanc
         || !applyLearnerRead(expected)
         || stableGovernanceSha256(expected) !== LEARNER_READ_SHA256
         || !applySpeaking(expected)
-        || stableGovernanceSha256(expected) !== SPEAKING_SHA256) return undefined;
+        || stableGovernanceSha256(expected) !== SPEAKING_SHA256
+        || !applyStudy(expected,study)
+        || stableGovernanceSha256(expected) !== STUDY_SHA256
+        || !applyProgram(expected,program)
+        || stableGovernanceSha256(expected) !== PROGRAM_SHA256
+        || !applyPractice(expected,practice)
+        || stableGovernanceSha256(expected) !== PRACTICE_SHA256) return undefined;
     return expected;
   }
   const expected = structuredClone(previous);
@@ -4885,7 +4901,7 @@ function compareM2001OpenApiPromotion(previous, current, allowance, repairSource
   } else {
     const expectedDigest = repairSource === undefined
       ? M2001_OPENAPI_EXPECTED_SEMANTIC_SHA256
-      : SPEAKING_SHA256;
+      : PRACTICE_SHA256;
     if (stableGovernanceSha256(expectedProjection) !== expectedDigest) {
       changes.push(describeChange('openapi', 'm2-001.expected-projection', 'the allowlisted M2-001 Gateway execution-target projection does not match its frozen semantic digest'));
     }

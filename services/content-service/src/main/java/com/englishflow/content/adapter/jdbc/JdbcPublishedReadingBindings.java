@@ -121,8 +121,21 @@ public final class JdbcPublishedReadingBindings {
     }
 
     public Map<String, Object> bind(Command command) {
+        if (command.contentCode().startsWith("lab.practice.")) throw Failure.permission();
+        return bind(command, false);
+    }
+
+    /** Only the local-real controller exposes this narrower owner operation. */
+    public Map<String, Object> bindWorkbook(Command command) {
+        if (!command.contentCode().matches("lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?")) {
+            throw Failure.permission();
+        }
+        return bind(command, true);
+    }
+
+    private Map<String, Object> bind(Command command, boolean workbook) {
         Objects.requireNonNull(command, "command is required");
-        Request request = request(command);
+        Request request = request(command, workbook);
         try {
             Map<String, Object> receipt = transaction.execute(status -> write(request));
             return Objects.requireNonNull(receipt, "reading binding returned no receipt");
@@ -221,6 +234,16 @@ public final class JdbcPublishedReadingBindings {
         List<Map<String, Object>> questions = readQuestions(payload.get(GradableQuestions.FIELD));
         if (!GradableQuestions.isStoredSeal(payload.get(GradableQuestions.SEAL_FIELD))) {
             throw Failure.questionsRequired();
+        }
+        if (request.workbook()) {
+            if (!"LOCAL-SYNTHETIC-COURSE-V1".equals(text(version.get("rights_source_code")))
+                    || !"LOCAL-TEST-ONLY".equals(text(version.get("rights_license_code")))
+                    || !String.valueOf(text(version.get("authorization_evidence_ref")))
+                        .matches("local-test-only:synthetic:[a-f0-9]{64}")
+                    || !channels(version.get("rights_permitted_channels")).containsAll(Set.of("LEARNER", "ASSESSMENT"))) {
+                throw Failure.rights();
+            }
+            questions = workbookQuestions(contentCode, article, payload, questions);
         }
         List<Long> itemIds = new ArrayList<>(questions.size());
         for (Map<String, Object> question : questions) {
@@ -381,6 +404,7 @@ public final class JdbcPublishedReadingBindings {
                 || !"COMPLETED".equals(existing.status()) || existing.responseJson() == null) {
             throw Failure.idempotency();
         }
+        if (request.workbook() && prepare(request).presence() != Presence.EXACT) throw Failure.crossOwner();
         try {
             return returned(JdbcContentJson.readMap(
                     objectMapper, existing.responseJson(), "stored reading binding receipt is unreadable"), true);
@@ -536,6 +560,50 @@ public final class JdbcPublishedReadingBindings {
         }
     }
 
+    // The synthetic compiler freezes nine grammar questions and one or two
+    // reading triplets. Only the first item of each reading triplet may be
+    // shown before a learner has earned a repair. Never infer a fallback item.
+    private static List<Map<String, Object>> workbookQuestions(
+            String code, StoredArticle article, Map<String, Object> payload, List<Map<String, Object>> questions) {
+        if (!(payload.get("items") instanceof List<?> groups) || groups.size() < 4 || groups.size() > 5
+                || questions.size() != groups.size() * 3 || !article.cefrLevel().equals(payload.get("targetLevel"))
+                || !code.startsWith("lab.practice.workbook." + article.cefrLevel().toLowerCase(Locale.ROOT) + ".")
+                || article.blocks().stream().anyMatch(block -> !block.containsKey("translation"))) {
+            throw Failure.questionsRequired();
+        }
+        String prefix = String.join("\n", article.blocks().stream()
+                .map(block -> String.valueOf(block.get("text"))).toList()) + "\n\n";
+        List<Map<String, Object>> initial = new ArrayList<>();
+        for (int group = 0; group < groups.size(); group++) {
+            boolean reading = group >= 3;
+            if (!(groups.get(group) instanceof Map<?, ?> item)
+                    || !(code + ".skill." + (group + 1)).equals(item.get("itemCode"))
+                    || !(reading ? "QUESTION" : "GRAMMAR").equals(item.get("itemType"))
+                    || !(item.get("definition") instanceof Map<?, ?> definition)
+                    || !(reading ? "READING" : "BASIC_GRAMMAR").equals(definition.get("skill"))
+                    || !(definition.get("questionIds") instanceof List<?> ids) || ids.size() != 3) {
+                throw Failure.questionsRequired();
+            }
+            for (int rank = 0; rank < 3; rank++) {
+                int index = group * 3 + rank;
+                Map<String, Object> question = questions.get(index);
+                long frozen = ((Number) question.get("itemId")).longValue();
+                if (frozen != article.articleId() * 100L + index + 1
+                        || exactInteger(ids.get(rank), 1, MAX_SAFE_ID) != frozen) {
+                    throw Failure.questionsRequired();
+                }
+                if (!reading || rank > 0) continue;
+                String stem = String.valueOf(question.get("stem"));
+                if (!stem.startsWith(prefix) || stem.substring(prefix.length()).isBlank()
+                        || !question.containsKey("evidenceBlockId")) throw Failure.questionsRequired();
+                var entry = new LinkedHashMap<>(question);
+                entry.put("stem", stem.substring(prefix.length()));
+                initial.add(entry);
+            }
+        }
+        return List.copyOf(initial);
+    }
+
     private static List<PlannedRow> plan(
             StoredArticle article, List<Map<String, Object>> questions, List<Long> itemIds, long versionId) {
         List<PlannedRow> rows = new ArrayList<>(questions.size() + 1);
@@ -611,13 +679,13 @@ public final class JdbcPublishedReadingBindings {
         return receipt;
     }
 
-    private Request request(Command command) {
+    private Request request(Command command, boolean workbook) {
         Map<String, Object> digest = new LinkedHashMap<>();
         digest.put("contentCode", command.contentCode());
         digest.put("contentVersionId", command.contentVersionId());
         digest.put("expectedHash", command.expectedHash());
         digest.put("expectedStateVersion", command.expectedStateVersion());
-        return new Request(command, ContentPayloadHash.sha256(digest), SCOPE_PREFIX + command.subject());
+        return new Request(command, ContentPayloadHash.sha256(digest), SCOPE_PREFIX + command.subject(), workbook);
     }
 
     private List<Map<String, Object>> query(String sql, Object... args) {
@@ -931,7 +999,7 @@ public final class JdbcPublishedReadingBindings {
         }
     }
 
-    private record Request(Command command, String fingerprint, String scope) {
+    private record Request(Command command, String fingerprint, String scope, boolean workbook) {
     }
 
     private record StoredRequest(String fingerprint, String status, String responseJson) {

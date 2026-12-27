@@ -8,6 +8,9 @@ import { beforeCatalogErrors, applyCatalogErrors, CATALOG_PAGE_SHA256 } from '..
 import { beforeGrowthTasks, applyGrowthTasks, GROWTH_TASKS_SHA256 } from '../../scripts/contracts/local-growth-projection.mjs';
 import { beforeLearnerRead, applyLearnerRead, LEARNER_READ_SHA256 } from '../../scripts/contracts/local-learner-read-projection.mjs';
 import { beforeSpeaking, applySpeaking, SPEAKING_SHA256 } from '../../scripts/contracts/local-speaking-projection.mjs';
+import { beforeStudy, applyStudy, STUDY_SHA256 } from '../../scripts/contracts/local-study-projection.mjs';
+import { beforeProgram, applyProgram, PROGRAM_SHA256 } from '../../scripts/contracts/local-program-projection.mjs';
+import { beforePractice, applyPractice, PRACTICE_SHA256 } from '../../scripts/contracts/local-practice-projection.mjs';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -3329,7 +3332,13 @@ test('Gateway compatibility retains the historical M2-001 boundary and projects 
   const projection = m2001ExpectedOpenApiProjection();
   assert.deepEqual(projection, openApi);
   assert.equal(stableGovernanceSha256(m2001SourceOpenApi), M2001_OPENAPI_SOURCE_SEMANTIC_SHA256);
-  const reads = beforeSpeaking(projection);
+  const program = beforePractice(projection);
+  assert.equal(stableGovernanceSha256(program),PROGRAM_SHA256);
+  const study = beforeProgram(program);
+  assert.equal(stableGovernanceSha256(study), STUDY_SHA256);
+  const spoken = beforeStudy(study);
+  assert.equal(stableGovernanceSha256(spoken), SPEAKING_SHA256);
+  const reads = beforeSpeaking(spoken);
   assert.equal(stableGovernanceSha256(reads), LEARNER_READ_SHA256);
   const growth = beforeLearnerRead(reads);
   assert.equal(stableGovernanceSha256(growth), GROWTH_TASKS_SHA256);
@@ -3350,8 +3359,17 @@ test('Gateway compatibility retains the historical M2-001 boundary and projects 
   assert.deepEqual(integrated, reads);
   assert.equal(stableGovernanceSha256(integrated), LEARNER_READ_SHA256);
   assert.equal(applySpeaking(integrated), true);
+  assert.deepEqual(integrated, spoken);
+  assert.equal(stableGovernanceSha256(integrated), SPEAKING_SHA256);
+  assert.equal(applyStudy(integrated,study),true);
+  assert.deepEqual(integrated,study);
+  assert.equal(stableGovernanceSha256(integrated), STUDY_SHA256);
+  assert.equal(applyProgram(integrated,program),true);
+  assert.deepEqual(integrated,program);
+  assert.equal(stableGovernanceSha256(integrated),PROGRAM_SHA256);
+  assert.equal(applyPractice(integrated,projection),true);
   assert.deepEqual(integrated, projection);
-  assert.equal(stableGovernanceSha256(projection), SPEAKING_SHA256);
+  assert.equal(stableGovernanceSha256(projection), PRACTICE_SHA256);
   const descriptors = compareM2001OpenApiDescriptors(m2001SourceOpenApi, openApi);
   assert.deepEqual(
     descriptors.map((change) => [change.location, change.reason]),
@@ -3377,6 +3395,23 @@ test('M2-001 Gateway execution-target promotion rejects root, owner, target and 
     ['mandatory ticket counts', document => document.components.schemas.M1016SupportTicket.required.push('unreadReplies')],
     ['raw audio entry', document => {
       document.components.schemas.LocalSkillState.properties.speaking.items.properties.recording = {type:'string'};
+    }],
+    ['unlimited revision history', document => {
+      document.components.schemas.LocalItemRevisions.properties.versions.maxItems=400;
+    }],
+    ['compulsory program on an old saved course', document=>document.components.schemas.LocalOutlineCommand.required.push('program')],
+    ['program source changed', document=>{ document.components.schemas.LocalProgramSource.additionalProperties=true; }],
+    ['grammar raw score', document=>{document.components.schemas.LocalGrammarAnswer.properties.score={type:'integer'};}],
+    ['draft exposure', document=>{document.components.schemas.LocalSkillCommand['x-sensitive-fields']=['text'];}],
+    ['media path', document=>{document.components.schemas.LocalSkillAudio.properties.path={type:'string'};}],
+    ['unverified SRS opt-in', document => {
+      document.components.schemas.LocalReviewConsentCommand.properties.includeSrs.default=true;
+    }],
+    ['reader owner override', document => {
+      document.components.schemas.LocalReadingUpdate.properties.owner={type:'string'};
+    }],
+    ['article answer', document => {
+      document.components.schemas.B3ReadingBlock.properties.sentenceNotes.items.properties.answer={type:'string'};
     }],
     ['client speaking score', document => {
       document.components.schemas.LocalSkillCommand.properties.action.enum.push('SCORE');

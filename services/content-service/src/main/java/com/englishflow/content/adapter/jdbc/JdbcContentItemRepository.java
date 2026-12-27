@@ -14,7 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -31,10 +34,12 @@ public final class JdbcContentItemRepository implements ContentItemRepository {
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
+    private final TransactionTemplate transaction;
 
     public JdbcContentItemRepository(JdbcTemplate jdbc, ObjectMapper mapper) {
         this.jdbc = jdbc;
         this.mapper = mapper;
+        this.transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
     }
 
     @Override
@@ -79,40 +84,64 @@ public final class JdbcContentItemRepository implements ContentItemRepository {
 
     @Override
     public void save(ContentItem item) {
-        String fieldsJson = JdbcContentJson.write(mapper, item.fields(), "item fields cannot be serialized");
-        jdbc.update("""
-                INSERT INTO content_item
-                    (item_id, tenant_id, pack_code, kind, stem, availability, state_version,
-                     created_by, updated_by, first_reviewer, final_reviewer, publisher,
-                     source_code, license_code, fields_json, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id), pack_code = VALUES(pack_code),
-                    kind = VALUES(kind), stem = VALUES(stem), availability = VALUES(availability),
-                    state_version = VALUES(state_version), created_by = VALUES(created_by),
-                    updated_by = VALUES(updated_by), first_reviewer = VALUES(first_reviewer),
-                    final_reviewer = VALUES(final_reviewer), publisher = VALUES(publisher),
-                    source_code = VALUES(source_code), license_code = VALUES(license_code),
-                    fields_json = VALUES(fields_json), created_at = VALUES(created_at),
-                    updated_at = VALUES(updated_at)
-                """,
-                item.itemId(), item.tenantId(), item.packCode(), item.kind(), item.stem(),
-                item.availability().name(), item.stateVersion(), item.createdBy(), item.updatedBy(),
-                item.firstReviewer(), item.finalReviewer(), item.publisher(),
-                item.sourceCode(), item.licenseCode(), fieldsJson,
-                JdbcContentJson.timestamp(item.createdAt()), JdbcContentJson.timestamp(item.updatedAt()));
-        saveTrail(item);
+        // Joins the command transaction. Direct repository callers also get
+        // atomic lifecycle, review trail and immutable revision writes.
+        try {
+            transaction.executeWithoutResult(status -> persist(item));
+        } catch (DuplicateKeyException raced) {
+            throw stale();
+        }
+        item.persisted();
     }
 
-    private void saveTrail(ContentItem item) {
+    private void persist(ContentItem item) {
+        String json = JdbcContentJson.write(mapper, item.fields(), "item fields cannot be serialized");
         ReviewTrail trail = item.trail();
-        jdbc.update("""
-                UPDATE content_item SET submitted_by = ?, last_review_decision = ?, last_review_note = ?,
-                    last_reviewer = ?, last_reviewed_at = ?, revision_of_live = ?
-                WHERE item_id = ?
-                """,
-                trail.submittedBy(), trail.lastDecision(), trail.lastNote(), trail.lastReviewer(),
-                JdbcContentJson.timestamp(trail.lastReviewedAt()), trail.revisionOfLive() ? 1 : 0,
-                item.itemId());
+        if (item.storedVersion() == 0) {
+            jdbc.update("""
+                    INSERT INTO content_item
+                        (item_id, tenant_id, pack_code, kind, stem, availability, state_version,
+                         created_by, updated_by, first_reviewer, final_reviewer, publisher,
+                         source_code, license_code, fields_json, created_at, updated_at,
+                         submitted_by, last_review_decision, last_review_note, last_reviewer,
+                         last_reviewed_at, revision_of_live)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    item.itemId(), item.tenantId(), item.packCode(), item.kind(), item.stem(),
+                    item.availability().name(), item.stateVersion(), item.createdBy(), item.updatedBy(),
+                    item.firstReviewer(), item.finalReviewer(), item.publisher(), item.sourceCode(), item.licenseCode(),
+                    json, JdbcContentJson.timestamp(item.createdAt()), JdbcContentJson.timestamp(item.updatedAt()),
+                    trail.submittedBy(), trail.lastDecision(), trail.lastNote(), trail.lastReviewer(),
+                    JdbcContentJson.timestamp(trail.lastReviewedAt()), trail.revisionOfLive() ? 1 : 0);
+        } else {
+            if (item.stateVersion() <= item.storedVersion()) throw stale();
+            int count = jdbc.update("""
+                    UPDATE content_item
+                       SET stem=?, availability=?, state_version=?, updated_by=?, first_reviewer=?, final_reviewer=?,
+                           publisher=?, fields_json=?, updated_at=?, submitted_by=?, last_review_decision=?,
+                           last_review_note=?, last_reviewer=?, last_reviewed_at=?, revision_of_live=?
+                     WHERE tenant_id=? AND pack_code=? AND item_id=? AND kind=? AND state_version=?
+                    """,
+                    item.stem(), item.availability().name(), item.stateVersion(), item.updatedBy(),
+                    item.firstReviewer(), item.finalReviewer(), item.publisher(), json, JdbcContentJson.timestamp(item.updatedAt()),
+                    trail.submittedBy(), trail.lastDecision(), trail.lastNote(), trail.lastReviewer(),
+                    JdbcContentJson.timestamp(trail.lastReviewedAt()), trail.revisionOfLive() ? 1 : 0,
+                    item.tenantId(), item.packCode(), item.itemId(), item.kind(), item.storedVersion());
+            if (count != 1) throw stale();
+        }
+        if (!ContentItem.PHONETIC_KINDS.contains(item.kind())) {
+            int recorded = jdbc.update("""
+                    INSERT INTO content_item_revision
+                        (tenant_id,pack_code,item_id,state_version,kind,availability,stem,fields_json,updated_at)
+                    SELECT tenant_id,pack_code,item_id,state_version,kind,availability,stem,fields_json,updated_at
+                      FROM content_item WHERE tenant_id=? AND pack_code=? AND item_id=? AND state_version=?
+                    """, item.tenantId(), item.packCode(), item.itemId(), item.stateVersion());
+            if (recorded != 1) throw stale();
+        }
+    }
+
+    private static ContentOperationException stale() {
+        return ContentOperationException.conflict("ITEM_VERSION_CONFLICT", "the item changed after it was opened");
     }
 
     static ReviewTrail readTrail(ResultSet resultSet) throws SQLException {

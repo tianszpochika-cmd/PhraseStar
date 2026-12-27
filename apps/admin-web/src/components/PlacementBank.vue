@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import type { PlacementEditionItem, PlacementEditionWorkspace, PlacementEditionCommand } from '@englishflow/contracts'
 import { AdminApiError } from '../api/client'
 import { changeEdition, parseEdition, readEdition, validItems } from '../api/placement-editions'
 import { ui } from '../platform/experience'
 import { confirmDiscard, useUnsavedChanges } from '../platform/unsaved'
+import { authLocale } from '../auth/i18n'
+import { editorialItems } from '../../../../packages/i18n/src/editorial-items'
+import { draftFor } from '../domain/editorial-item'
+import EditorialTrial from './EditorialTrial.vue'
 
 const props = defineProps<{edit:boolean, publish:boolean, review:boolean}>()
 const t = (key: string, params?: Record<string, unknown>) => ui('placementBank.' + key, params)
@@ -15,6 +19,15 @@ const workspace = ref<PlacementEditionWorkspace>()
 const items = ref<PlacementEditionItem[]>([])
 const index = ref(0)
 const item = computed(() => items.value[index.value])
+const preview=ref(false)
+watch(item,()=>{preview.value=false})
+const previewCopy=computed(()=>editorialItems(authLocale.value))
+const trialQuestion=computed(()=>{
+  const q=item.value
+  return q?{...draftFor(),stem:q.stem,options:q.options.map(o=>o.label),
+    answerIndex:q.options.findIndex(o=>o.optionId===q.correctOption),
+    explanation:q.explanation['zh-CN'],explanationEn:q.explanation['en-US']}:undefined
+})
 const title = ref('')
 const baseline = ref('')
 const payload = computed(() => JSON.stringify({title:title.value, source:'LOCAL_SYNTHETIC',items:items.value}))
@@ -50,16 +63,20 @@ function replace(view: PlacementEditionWorkspace) {
 }
 function fail(e: unknown) {
   const status = e instanceof AdminApiError ? e.status : 0
-  error.value = ({400:'invalid',401:'login',403:'denied',404:'unavailable',409:'conflict',422:'invalid'} as Record<number,string>)[status] ?? 'failed'
+  error.value = ({400:'invalid',401:'login',403:'denied',404:'unavailable',409:'conflict',422:'invalid',429:'limited'} as Record<number,string>)[status] ?? 'failed'
 }
+const retryRead=ref(false)
+let lastVersion:number|undefined
 async function load(version?:number) {
   if (busy.value || !(await confirmDiscard(dirty.value))) return
   visible.value = true
   busy.value = true
+  lastVersion=version
+  retryRead.value=false
   error.value = ''
   saved.value = false
   try { replace(await readEdition(version)) }
-  catch (e) { fail(e) }
+  catch (e) { fail(e);retryRead.value=true }
   finally { busy.value = false }
 }
 async function close(done: () => void) {
@@ -163,7 +180,10 @@ async function send(action: Action) {
   <el-dialog v-model="visible" :title="t('title')" width="min(94vw, 65rem)" top="4vh"
     :before-close="close" :close-on-click-modal="false" append-to-body destroy-on-close>
     <section v-loading="busy" class="bank" data-placement-bank>
-      <el-alert v-if="error" type="error" :closable="false" :title="t(error)" show-icon />
+      <el-alert v-if="error" data-placement-error :data-placement-issue="error" type="error" :closable="false"
+        :title="error==='limited'?previewCopy.limited:t(error)" show-icon>
+        <el-button v-if="retryRead" data-placement-retry :loading="busy" @click="load(lastVersion)">{{ previewCopy.retry }}</el-button>
+      </el-alert>
       <el-alert v-else-if="saved && !dirty" type="success" :closable="false" :title="t('done')+' · v'+selected?.version" show-icon />
       <el-alert v-else type="info" :closable="false" :title="t('notice')" show-icon />
       <el-button v-if="error" :disabled="busy" @click="load()">{{ t('retry') }}</el-button>
@@ -199,7 +219,10 @@ async function send(action: Action) {
             </el-select>
           </el-form-item>
           </el-form>
-          <el-form :disabled="!edit || busy" label-position="top" @submit.prevent>
+          <el-button :disabled="busy" data-placement-preview @click="preview=!preview">{{ preview?previewCopy.back:previewCopy.preview }}</el-button>
+          <EditorialTrial v-if="preview && trialQuestion" :key="index" :draft="trialQuestion"
+            :disabled="!item.stem.trim() || trialQuestion.answerIndex<0 || item.options.some(o=>!o.label.trim())"/>
+          <el-form v-else :disabled="!edit || busy" label-position="top" @submit.prevent>
             <div class="fields">
               <el-form-item :label="t('code')"><el-input v-model="item.code" maxlength="64" /></el-form-item>
               <el-form-item :label="t('level')"><el-select v-model="item.level">

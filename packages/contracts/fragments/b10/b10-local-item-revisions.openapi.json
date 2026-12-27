@@ -1,0 +1,225 @@
+{
+  "paths": {
+    "/api/v1/admin/content-commands/items/revisions": {
+      "get": {
+        "summary": "Read a page of immutable row-level editorial snapshots",
+        "operationId": "listLocalItemRevisions",
+        "tags": [
+          "local-item-revisions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Local editorial workspace, exact tenant and pack. Requires admin.content.read, admin.content.write and content:write together. Restoring uses the existing version-checked draft command and the original review path.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "allOfPermissions": [
+            "admin.content.read",
+            "admin.content.write",
+            "content:write"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "packCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private editor-only page, newest first. Cache-Control no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalItemRevisions"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalItemRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stateVersion",
+          "availability",
+          "kind",
+          "stem",
+          "fields",
+          "withheld",
+          "updatedAt"
+        ],
+        "properties": {
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "APPROVED",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUESTION",
+              "EXAMPLE",
+              "GRAMMAR_POINT",
+              "PASSAGE",
+              "EXERCISE",
+              "DICTATION",
+              "SHADOWING"
+            ]
+          },
+          "stem": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Editorial fields for this snapshot. Only supported scalar values and lists are returned. Never contains a grading rule, answer seal, external credentials, author or audit identity."
+          },
+          "withheld": {
+            "type": "boolean",
+            "description": "True if any source field was omitted. This revision cannot be restored from its filtered view."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalItemRevisions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "packCode",
+          "currentStateVersion",
+          "versions"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "maxLength": 128
+          },
+          "packCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "maxLength": 128
+          },
+          "currentStateVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "versions": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalItemRevision"
+            }
+          }
+        }
+      }
+    }
+  }
+}

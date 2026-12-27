@@ -1,0 +1,1269 @@
+{
+  "lab.practice.workbook.a1.1": {
+    "blockId": "block-1",
+    "digest": "71adee003495e020df97e5fb58acbdb9f2f8dd8d603b63b276f5ee004af9b3ed",
+    "start": 0,
+    "end": 42,
+    "explanation": "先读 Two bags are on a seat，知道包在哪里。at the bus station 再说明座位在哪儿。两个包用 are。"
+  },
+  "lab.practice.workbook.a1.2": {
+    "blockId": "block-1",
+    "digest": "2a31637eb98b5c850d07f2e52b3bff1742e3b2577aff932d278e468ad6a04eef",
+    "start": 0,
+    "end": 32,
+    "explanation": "draw 后的 a park 是画的内容。for our café wall 说明这幅画打算挂在哪里，our 修饰 café wall。"
+  },
+  "lab.practice.workbook.a1.3": {
+    "blockId": "block-1",
+    "digest": "415478fb6da001818d0a761a5cc106959c112f535d4aed8608eb926d39b631e7",
+    "start": 13,
+    "end": 47,
+    "explanation": "Your book 是主语。先用 here 指出“就在这里”，再用 at the bookshop 补充具体地点。"
+  },
+  "lab.practice.workbook.a1.4": {
+    "blockId": "block-1",
+    "digest": "c2ae87b5e69728d0d3de6ba5c1c8ff3ed0305c00535c43ed0c3146a0751f31a1",
+    "start": 0,
+    "end": 36,
+    "explanation": "Mika and her dad 是两个人，一起作主语，所以用 walk。to a tea shop 说明要去哪里。"
+  },
+  "lab.practice.workbook.a1.5": {
+    "blockId": "block-3",
+    "digest": "f1cb86d5090fbc6ea03db9e6fa6a68a6a78a3fddb870354cb09670843497f927",
+    "start": 17,
+    "end": 63,
+    "explanation": "先看 go to a little restaurant。next to the park 紧跟 restaurant，告诉你这家餐馆的位置。"
+  },
+  "lab.practice.workbook.a1.6": {
+    "blockId": "block-3",
+    "digest": "e66c354a41f961242ad4f0cad7c1d40dffaf1e6d79ebf79fbd5ee009cde6c10d",
+    "start": 0,
+    "end": 38,
+    "explanation": "put 要说清“放什么、放在哪儿”。on a low box 是灯的位置，by my bed 是箱子的位置，by 表示“在旁边”。"
+  },
+  "lab.practice.workbook.a1.7": {
+    "blockId": "block-2",
+    "digest": "6cccb1b0fbbe9b2747e07e3c0a8f39bd7fe6267de6766dedd5789c78aff1d2c1",
+    "start": 0,
+    "end": 44,
+    "explanation": "主干是 The bridge is closed。near my home 指出是哪座桥，this week 说明关闭的时间。"
+  },
+  "lab.practice.workbook.a1.8": {
+    "blockId": "block-1",
+    "digest": "6c5de2a0f77710e94dec159d0d9d1048ea0c5493fc23bc1b75a77446d9159b07",
+    "start": 0,
+    "end": 56,
+    "explanation": "把 The last photo on my phone 当成一个整体。is from 引出照片的来历，my first day at work 指上班第一天。"
+  },
+  "lab.practice.workbook.a1.9": {
+    "blockId": "block-2",
+    "digest": "f5b61eaff4aa74dea234fd596c8640d9babc651a751f9bb9a8ae27f2590ef229",
+    "start": 30,
+    "end": 88,
+    "explanation": "too 补充“我也喜欢”。but 引出这次的具体要求，without tomato 修饰 sandwich，点餐时可用 without 表示不加某样东西。"
+  },
+  "lab.practice.workbook.a1.10": {
+    "blockId": "block-2",
+    "digest": "b1c19abe654e2c7681d8d460966322152d2894e692568a3f7b4e3f624ca8b5d8",
+    "start": 61,
+    "end": 116,
+    "explanation": "主干 Dad is in the photo 表示爸爸出现在照片里。with 后面的 the guitar 和 his first band 并列，说明还有什么、还有谁。"
+  },
+  "lab.practice.workbook.a1.11": {
+    "blockId": "block-1",
+    "digest": "d7ce69b7df61f7cc04bdc0477d2d033eb9359271b2f16e11486b735de4481a28",
+    "start": 30,
+    "end": 88,
+    "explanation": "have 带着两组信息。three rooms 配 upstairs，a big kitchen 配 downstairs。and 前后各有一个地点词。"
+  },
+  "lab.practice.workbook.a1.12": {
+    "blockId": "block-1",
+    "digest": "7b8d21832ef240195d2502eda63b656b4439fe586c56602b0c20f30d19344bac",
+    "start": 48,
+    "end": 101,
+    "explanation": "but 连接两种观察。前面说指针在动，后面 there is no sound 表示没有声音。hands 在钟表上指指针。"
+  },
+  "lab.practice.workbook.a1.13": {
+    "blockId": "block-1",
+    "digest": "76d63114651946b142138f5b93975ca7649440aedcb91320d85335915421a8ab",
+    "start": 24,
+    "end": 72,
+    "explanation": "先读 Fran finds a thick scarf。under her desk 说明围巾的位置，at work 交代发现它的场所。"
+  },
+  "lab.practice.workbook.a1.14": {
+    "blockId": "block-2",
+    "digest": "ef8e8f6842dccad9da4a2c416daedb511875bfd087cfc6a8db1b7df1ea7e83bb",
+    "start": 22,
+    "end": 76,
+    "explanation": "shows 后面有三个并列地点。注意最后两项用 and 连接，my 只跟 apartment 搭配。"
+  },
+  "lab.practice.workbook.a1.15": {
+    "blockId": "block-1",
+    "digest": "ddd03da5297ce608fe34bb478557817af0ba885db16ba21574981dfb129df483",
+    "start": 26,
+    "end": 103,
+    "explanation": "At eleven 表示时间。there are 后列出多件物品，still 表示它们还在，句末 on the bed 说明位置。"
+  },
+  "lab.practice.workbook.a1.16": {
+    "blockId": "block-1",
+    "digest": "06fa01587b2e062de984dfdc9a2c699c030061dfefb2ef232ee3dbaea0325214",
+    "start": 0,
+    "end": 62,
+    "explanation": "Amal 是对听者的称呼。on the screen 说明字在哪里，from here 说明说话人站在哪里。引号外 I say 标明说话人。"
+  },
+  "lab.practice.workbook.a1.17": {
+    "blockId": "block-1",
+    "digest": "6d4c9ff5130be4922e7a3cc5fb60f8bd56a231f593bffb9c79e85262dcab9f0d",
+    "start": 0,
+    "end": 48,
+    "explanation": "comes to the hotel desk 说明走到哪里，with a gray bag 说明来人带着什么。gray 放在 bag 前描述颜色。"
+  },
+  "lab.practice.workbook.a1.18": {
+    "blockId": "block-1",
+    "digest": "d1782a0a9e9afbf156eb1c7e16f51bb4053dd926406733afe5b2b5f240b61918",
+    "start": 76,
+    "end": 111,
+    "explanation": "but 后省去重复的 we have。把 no chairs 理解成“一把椅子也没有”，就能看出桌椅之间的反差。"
+  },
+  "lab.practice.workbook.a2.1": {
+    "blockId": "block-2",
+    "digest": "df1d5a1c8b19ef68cb10e971c6eb6666ba3d86a4f146185cce69802a9b2541fb",
+    "start": 13,
+    "end": 71,
+    "explanation": "I 同时支配 put 和 set。put 后交代手机放在哪里，set a timer for ten seconds 表示把倒计时设为十秒。"
+  },
+  "lab.practice.workbook.a2.2": {
+    "blockId": "block-3",
+    "digest": "575845bbc2acac7324d03b78066dead59823704d75cd0c8d67fbc9f17fecd8a0",
+    "start": 39,
+    "end": 115,
+    "explanation": "With the money we saved 说明钱的来源，we saved 修饰 money。主句里的 rented 和 visited 共用 we，表示两件已经做过的事。"
+  },
+  "lab.practice.workbook.a2.3": {
+    "blockId": "block-2",
+    "digest": "c2b7e61900b2ce5161e61ced51ab6278fcb14f773cf6320c90cbf2bba75325c3",
+    "start": 40,
+    "end": 123,
+    "explanation": "All of 后面指室内所有大桌，both 指花园里的两张桌。were taken 和 were free 分别表示有人用和空着。"
+  },
+  "lab.practice.workbook.a2.4": {
+    "blockId": "block-2",
+    "digest": "94bb0d4d60e2ed28666e90faa4451f6df6d3776f7b76d28bbf0517c26e70dcb2",
+    "start": 31,
+    "end": 87,
+    "explanation": "had to 加动词原形 tell，表示当时必须做的事。with three objects 交代讲故事要用的东西，from our bags 说明它们从哪里来。"
+  },
+  "lab.practice.workbook.a2.5": {
+    "blockId": "block-1",
+    "digest": "02a95780a2f6e93bdaf9bddc2aa41ba2817154dc847b7ddbedf9f8af4b834b70",
+    "start": 36,
+    "end": 108,
+    "explanation": "先读 the kitchen made a new soup。for people 指出给谁做，who 引出限定 people 的部分，after ten 修饰 arrived。"
+  },
+  "lab.practice.workbook.a2.6": {
+    "blockId": "block-3",
+    "digest": "e6c998497e55e66762987b2bb79f9146c3bf5bf215e3b7d4745bfbf6471cc4d8",
+    "start": 0,
+    "end": 66,
+    "explanation": "move 和 stop 的主语都是 I。slowly 说明如何移动，at a white line 说明停下来的位置，on the floor 说明线画在哪里。"
+  },
+  "lab.practice.workbook.a2.7": {
+    "blockId": "block-3",
+    "digest": "fe946a069de3a77e40a2a974eab5cbcf4287d639306e801a1935f76aef3e2b76",
+    "start": 61,
+    "end": 136,
+    "explanation": "read 和 arrive 组成两个连续动作。句末 feeling ready 描述到达时我的状态，其中 for the day 说明为接下来的一天做好了准备。"
+  },
+  "lab.practice.workbook.a2.8": {
+    "blockId": "block-3",
+    "digest": "32f8f16c1fdbdf7064abc9b8f33f3a3eb49251102b88c935f5c4d6db3e136b5f",
+    "start": 65,
+    "end": 129,
+    "explanation": "By the end 把时间放在活动结束时。but 连接两种结果，still 表明笔记本一直到最后依然空白。"
+  },
+  "lab.practice.workbook.a2.9": {
+    "blockId": "block-1",
+    "digest": "8671317113bcd9a5fbc55181db6742e0011b4d8f96efc0f02f794397d688db61",
+    "start": 50,
+    "end": 132,
+    "explanation": "先找到 she invited me。invite someone to do 表示邀请某人做某事，实际带照片的人是 me，of our street 说明照片拍的内容。"
+  },
+  "lab.practice.workbook.a2.10": {
+    "blockId": "block-2",
+    "digest": "6db9fcf3a652b94a351f9581767268e997a11ef1f315f6f014cfda259ffab4dc",
+    "start": 40,
+    "end": 117,
+    "explanation": "showed me a blue fish 是“给我看一条蓝色的鱼”。as long as a bus 补充鱼有多长，比较的是长度。"
+  },
+  "lab.practice.workbook.a2.11": {
+    "blockId": "block-3",
+    "digest": "dbe4f0141e5ea8ed6d05340a74dbf5c73b2d6d68c9a535ed9fb89ce82d7c84ae",
+    "start": 66,
+    "end": 137,
+    "explanation": "and 连接两个主语不同的分句。before we reach the city 说明我读完书的时间，表示到城里之前。"
+  },
+  "lab.practice.workbook.a2.12": {
+    "blockId": "block-3",
+    "digest": "0828ac6ad90186326ecf3eec26b359d25efce98e79314fc144ace92103850b1d",
+    "start": 28,
+    "end": 128,
+    "explanation": "句首 Before 从句说明我们什么时候商定。agree to meet 是商定的内容，句末 if 从句给每周见面加了天气条件。"
+  },
+  "lab.practice.workbook.a2.13": {
+    "blockId": "block-1",
+    "digest": "145d2012729b6a8460b1d799ec1d9539073f7e89704c090add2e4d59420137e0",
+    "start": 0,
+    "end": 76,
+    "explanation": "At a travel club meeting 交代场合。引语中 Have you ever 加过去分词 slept，用来问截至现在有没有过某种经历。"
+  },
+  "lab.practice.workbook.a2.14": {
+    "blockId": "block-1",
+    "digest": "d075e1dd5bf6ce00820a32c246d868306f3b19c76e1398860ad5aadc9637c3f0",
+    "start": 24,
+    "end": 97,
+    "explanation": "am cleaning out 描写正在进行的事。when 接一般现在时 falls，把突然发生的小事放进这个正在展开的场景。"
+  },
+  "lab.practice.workbook.a2.15": {
+    "blockId": "block-2",
+    "digest": "5503c59b0e950403effe46abb456e7533af67aba5d21ff6eb0d65f79032f782c",
+    "start": 72,
+    "end": 154,
+    "explanation": "My friend and I 是并列主语。before 9:30 是希望到达的时间界限，so 后面是据此作出的选择。"
+  },
+  "lab.practice.workbook.a2.16": {
+    "blockId": "block-1",
+    "digest": "a72e81baa9db30542d42d98cc5fe216ff9a351194928d838b36e26236ad9576c",
+    "start": 0,
+    "end": 68,
+    "explanation": "When 引出过去的时间背景，on Monday 补充是哪天。主句从 I found 开始，on my chair 说明箱子的位置。"
+  },
+  "lab.practice.workbook.a2.17": {
+    "blockId": "block-1",
+    "digest": "8ee1ec88cc9fc64b2a458d37c36e9505074c4eaa665819e6528815c9d25b05ec",
+    "start": 0,
+    "end": 70,
+    "explanation": "a round table 是 found 的宾语。for our meeting room 交代用途，at a used furniture store 交代发现它的地点。"
+  },
+  "lab.practice.workbook.a2.18": {
+    "blockId": "block-3",
+    "digest": "c3adeeae337363a19950ac289ce6a52f7d0699f94db57b02eacdb62a3c5916fa",
+    "start": 38,
+    "end": 142,
+    "explanation": "says 后省去 that，接同事的偏好。like A better than B 表示更喜欢 A。so 后是我的行动，before 给出行动的时间。"
+  },
+  "lab.practice.workbook.a2.19": {
+    "blockId": "block-2",
+    "digest": "d45a7acaa35d207f823bf6f245fa01bd3943f52507a87c82018b6f472bcd117b",
+    "start": 36,
+    "end": 158,
+    "explanation": "前半用 It took me 加时间再接 to shape，后半用 I spent 加时间再接 choosing 和 painting。两种表达都能说明花了多久。"
+  },
+  "lab.practice.workbook.a2.20": {
+    "blockId": "block-3",
+    "digest": "f7515ebf2156b434195497dfb2b346950634cae2ab3ac1380991b0a8c0c15fc0",
+    "start": 43,
+    "end": 105,
+    "explanation": "When we got there 表示到达时。one 和 the other 分别指两件物品中的一件与另一件，两个 had 后分别说它们有什么。"
+  },
+  "lab.practice.workbook.a2.21": {
+    "blockId": "block-1",
+    "digest": "7725f6714bb2e9e6e745c9dce12751379fe56000129c3603d7533f96daa8d6ad",
+    "start": 44,
+    "end": 125,
+    "explanation": "be interested in 后接感兴趣的领域。so 引出行动，ask about 后面的 working 用动名词形式，表示咨询工作内容。"
+  },
+  "lab.practice.workbook.a2.22": {
+    "blockId": "block-1",
+    "digest": "6de289cddc8eafb6e7a722e0c0cd29bf3e8f520dc758b8b40ec542a7b3206d13",
+    "start": 0,
+    "end": 107,
+    "explanation": "On my first free Saturday in weeks 整体交代时间。主语为 my friend Chris and I，planned to go fishing 表示计划去钓鱼。"
+  },
+  "lab.practice.workbook.a2.23": {
+    "blockId": "block-1",
+    "digest": "6cb843507ac3a8ffc2ed02bb8149565f9f3d7aa03de0dda71615b8a98a721d09",
+    "start": 0,
+    "end": 82,
+    "explanation": "has 的主语是 A small museum。full of things 修饰 room，made from old bottles 又修饰 things，说明物品的制作材料。"
+  },
+  "lab.practice.workbook.a2.24": {
+    "blockId": "block-3",
+    "digest": "87bb3f4275949b61104d0da5de664e3c1d1b540b117fbba924fdef38f0536950",
+    "start": 35,
+    "end": 132,
+    "explanation": "save me five minutes 指为我节约五分钟。so 后的 will be able to 表示因此将有条件做某事，later 修饰 bus。"
+  },
+  "lab.practice.workbook.a2.25": {
+    "blockId": "block-2",
+    "digest": "769d97ef3e93e8b0d69f6c65fc7bebeaf47983862531b8ed29ac3308da8af7da",
+    "start": 76,
+    "end": 142,
+    "explanation": "turned it toward 表示把某物朝某方向转动。but now 引出转动后的意外情况，couldn't see 表示当时无法看见。"
+  },
+  "lab.practice.workbook.a2.26": {
+    "blockId": "block-1",
+    "digest": "f5ba89851273a1dd32049d7aa844ad9473470469b5e091cfa300c52a4feb32ff",
+    "start": 58,
+    "end": 151,
+    "explanation": "并列的两部分共用 I put。a yellow one 中 one 代替前面的 sticker，两个 for 短语分别说明箱子要送往哪个房间。"
+  },
+  "lab.practice.workbook.a2.27": {
+    "blockId": "block-3",
+    "digest": "bf21e22f4227287883aa33296ea2b73ec8318878b670a5e1e5a256fc1cf99d0d",
+    "start": 45,
+    "end": 125,
+    "explanation": "the money 后的 I saved 说明是哪笔钱。to buy 引出花这笔钱的目的，for my breakfast jar 说明小包的用途。"
+  },
+  "lab.practice.workbook.a2.28": {
+    "blockId": "block-1",
+    "digest": "68105bfce28c8dd072e2f1272e0f629bff470301bf1d0e60b644ba615521f418",
+    "start": 0,
+    "end": 71,
+    "explanation": "Every Friday 表示规律性。主语 a local radio show 是单数，所以用 invites。who have never met 修饰 two people，说明这两人此前未见过面。"
+  },
+  "lab.practice.workbook.b1.1": {
+    "blockId": "block-2",
+    "digest": "7f4650668e179ad3ffc9501887e88e9dd6f6b0a5b9af25cb8a91811104f145e5",
+    "start": 0,
+    "end": 94,
+    "explanation": "but 前说我尝试在船上阅读。后半主语是 the sound of the engine，made it hard to follow 中 it 占位，真正困难的是跟上故事情节。"
+  },
+  "lab.practice.workbook.b1.2": {
+    "blockId": "block-3",
+    "digest": "3979422425aebd5a11a72aeae2c4fc1b6d3b4cd64de22e8551178596fae2765a",
+    "start": 84,
+    "end": 185,
+    "explanation": "I've been carrying 配 all week，突出搬箱子持续到现在。before the move is over 给再次划破外套这件事划定时间范围。"
+  },
+  "lab.practice.workbook.b1.3": {
+    "blockId": "block-1",
+    "digest": "147e47482cb765aad88d70aeb35b8483bbfd58e0869fb649952525e2f06a72a8",
+    "start": 77,
+    "end": 172,
+    "explanation": "remembered 和 missed 形成对照。that gave the soup its fresh taste 修饰 the herb，gave 后分列受影响的 soup 和它得到的 fresh taste。"
+  },
+  "lab.practice.workbook.b1.4": {
+    "blockId": "block-1",
+    "digest": "9d5f6f5d55205031d3548eaaf31851147d4998fc4bae153d194c91b26165e411",
+    "start": 43,
+    "end": 140,
+    "explanation": "开头 usually 交代习惯，but 转到最近一次出行。ask Mia to bring 指请米娅带上驾照，in case 引出事先防备的可能情况。"
+  },
+  "lab.practice.workbook.b1.5": {
+    "blockId": "block-3",
+    "digest": "6654cbac1a959bb3eec6fc0b91e17497e84ae8eef96c3e71c11d60c9c9588efb",
+    "start": 44,
+    "end": 138,
+    "explanation": "but 后先写实际反应 smiled，再用 instead of 加 looking down 说明没有采取的做法。of 后的动词用-ing 形式。"
+  },
+  "lab.practice.workbook.b1.6": {
+    "blockId": "block-3",
+    "digest": "57b5582209d5a7ba727f215635c2c3149f1f2e76ae42cf9354ffd589f4248f19",
+    "start": 34,
+    "end": 143,
+    "explanation": "句首 Instead of ordering dessert 先说放弃的选择。主句 picked up 和 ate 共用主语 we，them 接回前面的 three little cakes。"
+  },
+  "lab.practice.workbook.b1.7": {
+    "blockId": "block-3",
+    "digest": "feac6879d9615eaf128cca54ac279998ac48fa3482b4176a50c959bcf1cac83f",
+    "start": 80,
+    "end": 193,
+    "explanation": "Before putting 的动作执行者是后面的 I。wrote 后并列两项内容，to sow the seeds 说明 month，on the packet 表示写在哪里。"
+  },
+  "lab.practice.workbook.b1.8": {
+    "blockId": "block-1",
+    "digest": "2605b5fddaf7fa764465e2d0fb2505f9269a89e34bc2ea81d0837d4f24bbffbd",
+    "start": 64,
+    "end": 166,
+    "explanation": "三个分句并列，最后一个以 nobody 作主语。where 引导 knew 的宾语从句，所以用 the old ticket machine was 的陈述语序。"
+  },
+  "lab.practice.workbook.b1.9": {
+    "blockId": "block-1",
+    "digest": "8d6160700b6f0a8c166619be5e2ea7db7dbdb3818b9fce1d5beb4259767a6f6f",
+    "start": 68,
+    "end": 158,
+    "explanation": "a little 修饰比较级 shorter，表示距离只短一点。but 后的 it 仍指主路，比较路程后又补入过街条件。"
+  },
+  "lab.practice.workbook.b1.10": {
+    "blockId": "block-1",
+    "digest": "41faf55f082b91eeca75dd13725bd95e20a491ed129432fdaec174d81ef2ae2f",
+    "start": 63,
+    "end": 168,
+    "explanation": "put up a notice 表示张贴告示。saying 引出告示内容，would 表示从周一看周五的将来情况，out of service 表示停用。"
+  },
+  "lab.practice.workbook.b1.11": {
+    "blockId": "block-1",
+    "digest": "ebb9bcab5f81f4c6a68ee9ffcae203632052d7017bbea942daf6cc43f61b73aa",
+    "start": 109,
+    "end": 210,
+    "explanation": "主句先写酒店的意愿，but 后指出现实障碍。wider than any of the doors 将画与各扇门逐一比较，表示没有一扇门够宽。"
+  },
+  "lab.practice.workbook.b1.12": {
+    "blockId": "block-3",
+    "digest": "9b64472e56fc4175f9c02ba0675e0dcadd2af2f53a3a75cc247a19abd68d7157",
+    "start": 29,
+    "end": 109,
+    "explanation": "The customer met me outside 是主干。with 后并列 an empty basket 和 a note，for the next driver 只修饰便条，说明给谁。"
+  },
+  "lab.practice.workbook.b1.13": {
+    "blockId": "block-1",
+    "digest": "acf6da61bd5738f3d81d2ceb144775dc548f66d3974158cc1a4b344bea8b7233",
+    "start": 86,
+    "end": 173,
+    "explanation": "Some 指前文提到的部分物品。but 后 most of the cloth 表示大部分布料，cloth 在这里不可数，谓语用 was。"
+  },
+  "lab.practice.workbook.b1.14": {
+    "blockId": "block-2",
+    "digest": "bb7c884d50b83046c4cc80bb2cbefa5c3a812b5a1afc50082a55031a96c90401",
+    "start": 69,
+    "end": 160,
+    "explanation": "noticed 后接一个完整的比较。more time ... than 对比两个人各自花的时间，looking for change 与 weighing fruit 分别说明在做什么。"
+  },
+  "lab.practice.workbook.b1.15": {
+    "blockId": "block-3",
+    "digest": "70d9e625e9eecb53405b56cf6e0546b4e911814a421382eed9e0c992d526d3fa",
+    "start": 87,
+    "end": 173,
+    "explanation": "didn't 否定告诉对方这件事。that 后的 had recorded 把录制放在更早的时间，above a busy road 说明厨房所在的位置。"
+  },
+  "lab.practice.workbook.b1.16": {
+    "blockId": "block-2",
+    "digest": "3fa34290ded29da9f69c186c35b36ab630580f6ecace8c870ceefb972dfafc06",
+    "start": 112,
+    "end": 191,
+    "explanation": "sent 后有两个宾语，the editor 表示收信人，a letter 是所寄物。that 引出的从句说明这封信先前由祖母保管。"
+  },
+  "lab.practice.workbook.b1.17": {
+    "blockId": "block-1",
+    "digest": "8b5c3754a4bfe70f86d3fceb46e166129b3db3fe0c53cdc6a3d666c46ce311d2",
+    "start": 57,
+    "end": 160,
+    "explanation": "spent ... on 说明经费用途。that 指 stage，stood empty 中 empty 描写舞台持续空置的状态，between shows 指演出间隙。"
+  },
+  "lab.practice.workbook.b1.18": {
+    "blockId": "block-2",
+    "digest": "c42801dd6f1b94764da3b6b3108c69c513a33f874cdfdd789acdd081e4645946",
+    "start": 105,
+    "end": 181,
+    "explanation": "have the place to myself 意思是独自享用整个地方。until 从句标出这种状态的终点，with 后交代进来的人带了什么。"
+  },
+  "lab.practice.workbook.b1.19": {
+    "blockId": "block-1",
+    "digest": "197b5a9c9f184eb00d9a9e5749ed29ed796cd31989a9310791f99f886b546b1e",
+    "start": 113,
+    "end": 192,
+    "explanation": "send myself a card 里 myself 是收件人。so that 说明寄卡片的目的，how a place felt 是 remember 的宾语，指当时的感受。"
+  },
+  "lab.practice.workbook.b1.20": {
+    "blockId": "block-3",
+    "digest": "a30b515312df9a209acb726f65d9b46b3e7589ca015fd7e04f1e840f1096f029",
+    "start": 0,
+    "end": 76,
+    "explanation": "so busy ... that 表示忙到产生某种结果。busy 后接 listening，forgot to worry 表示当时连担心这件事也顾不上。"
+  },
+  "lab.practice.workbook.b1.21": {
+    "blockId": "block-1",
+    "digest": "bf4eb54fece2262f54b0be5bf500031d5a95cb6eb733270e51091457dd7e123b",
+    "start": 126,
+    "end": 220,
+    "explanation": "had put 表示先摆好指示牌。but 后用 stood 交代后来看到的陈设，in front of it 里的 it 指前面的牌子。"
+  },
+  "lab.practice.workbook.b1.22": {
+    "blockId": "block-2",
+    "digest": "588c26cce8cb3aedb40aafd1425545384dae0325b8448499f7941b36bd16a692",
+    "start": 0,
+    "end": 107,
+    "explanation": "agreed to trade 讲双方商定的事。but 后是 remind someone that 的结构，us 是被提醒的人，both 强调两个人都要签字。"
+  },
+  "lab.practice.workbook.b1.23": {
+    "blockId": "block-2",
+    "digest": "cab7427dd30ed6d7f5ab5c2cb1b4725ec6cf317591a65ad14e98e0a4e7315a3a",
+    "start": 41,
+    "end": 142,
+    "explanation": "where 修饰 room。showed us 后的 how to find north 表示要学的方法，using a model 则进一步说明借助什么找方向。"
+  },
+  "lab.practice.workbook.b1.24": {
+    "blockId": "block-2",
+    "digest": "29a1fdb037a6d17cc939f8f6ba474427e6691b961d99c7f8c15fbd7b036f4e2a",
+    "start": 43,
+    "end": 157,
+    "explanation": "relied on it to finish 表示靠它完成某事，finish 后接 packing。before 从句把送货车到达设为打包的时间界限。"
+  },
+  "lab.practice.workbook.b1.25": {
+    "blockId": "block-1",
+    "digest": "fd128c04eb32029a131bffc3ceb9308d9096e4debbbb93a4329b0f6df8243ea2",
+    "start": 0,
+    "end": 91,
+    "explanation": "There used to be 表示过去曾有。stopped coming 表示不再来了，when the engine failed 指出停来的时间背景。"
+  },
+  "lab.practice.workbook.b1.26": {
+    "blockId": "block-1",
+    "digest": "e19dc0eeec2fa2ee676715d09733f15de0d528d2657d7151137147142323f4c7",
+    "start": 0,
+    "end": 89,
+    "explanation": "When 后的 had her first baby 指生了第一个孩子。主句从 several people 开始，on our street 限定是哪几个人。"
+  },
+  "lab.practice.workbook.b1.27": {
+    "blockId": "block-2",
+    "digest": "7d96b8d6d0a9e16a5d587947974de243fc5f9408203b8977ba5cb3ca5828b579",
+    "start": 77,
+    "end": 170,
+    "explanation": "was worried 后接担忧的内容。其中 sending the order in two parts 整体作主语，had cost 是谓语。so 后说明担心带来的行动。"
+  },
+  "lab.practice.workbook.b1.28": {
+    "blockId": "block-3",
+    "digest": "981b45fec735cbb9257516405c30fa4d0b990e88b1b79dc1c1160b21b76dedd5",
+    "start": 18,
+    "end": 115,
+    "explanation": "an hour late 表示比预定时间晚一小时。so 连接结果，后面的 took 和 caught 分别描述去程与返程采用的交通方式。"
+  },
+  "lab.practice.workbook.b1.29": {
+    "blockId": "block-2",
+    "digest": "b40a34b80f82e64312b87a8a61fd2d18a8cfacf3194b869d2371ed48a0c17810",
+    "start": 147,
+    "end": 222,
+    "explanation": "write 和 leave 共用主语 You。yours 是名词性物主代词，在此代替你的那张卡，后面的 the card 仍指它。"
+  },
+  "lab.practice.workbook.b1.30": {
+    "blockId": "block-2",
+    "digest": "bc7c1e50b4b3a0c11c0a22adb9cefc66d9b241e0b6ac584d0d883af36aac2c1c",
+    "start": 46,
+    "end": 145,
+    "explanation": "asked 的宾语是 ten people，on the opposite sidewalk 限定这些人的位置。to read the title aloud 说明请他们做什么。"
+  },
+  "lab.practice.workbook.b1.31": {
+    "blockId": "block-1",
+    "digest": "a5d8384088777cdd955c78d6573d159277fe782a8625b36f584d146b817de872",
+    "start": 99,
+    "end": 206,
+    "explanation": "because 后给出错过演讲的原因。were still looking for 表示当时还在找，that led to the main hall 限定要找的是哪段楼梯。"
+  },
+  "lab.practice.workbook.b1.32": {
+    "blockId": "block-3",
+    "digest": "f1c14fc6eee0276fc4a088df4a1b5cb9425a53cf0ac24ebc38008f308033962e",
+    "start": 0,
+    "end": 104,
+    "explanation": "explained 后的 that 从句说明按钮用途。who 修饰 anyone，need the door to open 表示需要门能够打开，automatically 描述打开方式。"
+  },
+  "lab.practice.workbook.b1.33": {
+    "blockId": "block-1",
+    "digest": "b89c5b4e96493637c881c6a9e6b02e7e40bd943a05b191f9720916762b5064ca",
+    "start": 122,
+    "end": 205,
+    "explanation": "wanted to 后并列 borrow 和 compare。compare A with B 比较两者，the streets 后省略了作 knew 宾语的关系代词。"
+  },
+  "lab.practice.workbook.b1.34": {
+    "blockId": "block-1",
+    "digest": "d33708399fa5121b20f4e01cbb5ae06c9332b199bcdd357ab66763a2a41489be",
+    "start": 89,
+    "end": 178,
+    "explanation": "had cleaned 和 had been empty 都把时间推回到过去某一参照点之前。then 接回前文具体的清洁时间，描述当时的窗台。"
+  },
+  "lab.practice.workbook.b1.35": {
+    "blockId": "block-1",
+    "digest": "3583e5b7b886a60ebfc1da54fbe60d196eb46f0cbba9dfa04b09550d855f0681",
+    "start": 144,
+    "end": 236,
+    "explanation": "People 后的 who 从句限定首饰制作者。主句谓语是 sell，逗号后的 where 对楼上的光线条件作补充说明。"
+  },
+  "lab.practice.workbook.b1.36": {
+    "blockId": "block-1",
+    "digest": "b995a0599cfa285e9686aa1a2e049228ae6bd0980915957d4e87680a3aed1d77",
+    "start": 74,
+    "end": 187,
+    "explanation": "先找 wrote 和 checked 两个动作。which streets I needed to follow 是 checked 的宾语，从句中 I 在 needed 之前。"
+  },
+  "lab.practice.workbook.b1.37": {
+    "blockId": "block-1",
+    "digest": "c42f6ee15e58f088d4af7ac603335e515fd368222f6f0d6c782fa221c4cee896",
+    "start": 110,
+    "end": 211,
+    "explanation": "By the time 引出过去的参照点，had often left 说明离开往往发生得更早。responsible for it 修饰 people，to catch 表示目的。"
+  },
+  "lab.practice.workbook.b1.38": {
+    "blockId": "block-1",
+    "digest": "0578d73f8d18f06e9935b7b0312e2f27d1c43c65f9dbcfccd1a18132e06f764e",
+    "start": 44,
+    "end": 140,
+    "explanation": "said 后省略 that。had to attend 表示规定要求，before working 里的 working 与上文 attend 的执行者都是新志愿者。"
+  },
+  "lab.practice.workbook.b1.39": {
+    "blockId": "block-1",
+    "digest": "c3fb2fb79e982ac54b8ac9aabdd65c43870cff27a65cfdecbe7231784e77dfa5",
+    "start": 113,
+    "end": 213,
+    "explanation": "as many as 放在数字前强调数量之多。another forty 省掉了 books，表示在早上的数量之外下午又到了四十本。"
+  },
+  "lab.practice.workbook.b1.40": {
+    "blockId": "block-2",
+    "digest": "7e7205e93645d1c2c97d08da62a20a39dd364350339d8962b574cb3f183b092b",
+    "start": 125,
+    "end": 217,
+    "explanation": "It turned out that 引出后来弄清的情况。第一个 had 表示手机里存有联系人，had called 才是过去完成时，说明电话早已拨出。"
+  },
+  "lab.practice.workbook.b2.1": {
+    "blockId": "block-2",
+    "digest": "e56141599b2e3478308f145114b881e8d46ce5deb66ebe1755b4998335332946",
+    "start": 0,
+    "end": 101,
+    "explanation": "noticed 后接观察到的计数规则。were being counted 是过去进行时的被动语态。only if 引出必要条件，could be read 里的标签也是动作的承受者。"
+  },
+  "lab.practice.workbook.b2.2": {
+    "blockId": "block-1",
+    "digest": "cbfab3870ba60c19719a67ee271c10e3b335108dfe4309e3aaf3b95027fc7e43",
+    "start": 112,
+    "end": 220,
+    "explanation": "hoped 后的宾语从句主干是 people would feel less distant。who had never attended a concert 插在主语和谓语之间，限定此前从未去过音乐会的人。"
+  },
+  "lab.practice.workbook.b2.3": {
+    "blockId": "block-1",
+    "digest": "12228e665dc63d85817c1961a58f41622381884108b71a4fb5626a5216fa624b",
+    "start": 0,
+    "end": 130,
+    "explanation": "were puzzled 的主语是 Residents。when 从句中 gave 后先是评分对象，再是分数。than the previous year 省去了重复的评分过程。"
+  },
+  "lab.practice.workbook.b2.4": {
+    "blockId": "block-1",
+    "digest": "77cde0241b7a686c6b06afc95816c1321aea75da4c88cecaf09fdac9ccd40470",
+    "start": 116,
+    "end": 246,
+    "explanation": "assumed 后的 that 从句表明这只是历史学家的推测。although 引出与推测不一致的线索，the key to the map 在这里指地图图例。"
+  },
+  "lab.practice.workbook.b2.5": {
+    "blockId": "block-2",
+    "digest": "4112af5c18b23dc37e6d4c3cb45891d09263a2217df7972c418efbccc8c0b3c4",
+    "start": 0,
+    "end": 110,
+    "explanation": "pointed out 后有两个共用 they 的谓语。just as keen to go 表示同样想去，but 引出客观限制，to phone 说明离开岗位的目的。"
+  },
+  "lab.practice.workbook.b2.6": {
+    "blockId": "block-3",
+    "digest": "6bb6f74a35c7eedc45c83e1f78a07d44e9e3008f9539d35b10c781d8a24f53aa",
+    "start": 142,
+    "end": 249,
+    "explanation": "could 和 couldn't 并列，对照能描述和无法确定的事。how much sand 整体作宾语从句的主语，had been added 是过去完成时被动形式。"
+  },
+  "lab.practice.workbook.b2.7": {
+    "blockId": "block-1",
+    "digest": "6d530be376c6f1becdabea526eab3e90e2ae5246c253f349a000f223035ed212",
+    "start": 151,
+    "end": 309,
+    "explanation": "Since 在这里引出推理依据。wondered 后的 whether 表示疑问没有定论，had continued 把可能持续的运营放在产生疑问之前。"
+  },
+  "lab.practice.workbook.b2.8": {
+    "blockId": "block-1",
+    "digest": "e5b1ae2106677c4ac0033383930e941e279aa69a177cc83fde9eab407dd62e22",
+    "start": 124,
+    "end": 248,
+    "explanation": "Yet 标出与上文的反差。when 从句给出联络的时间，主句从 only two 开始。had been paid 表明得到报酬发生在回访前。"
+  },
+  "lab.practice.workbook.b2.9": {
+    "blockId": "block-2",
+    "digest": "1ed94dfa7e129ee70c4aad885ffab70af78b62cd5e44b193755d5dbf3118ffad",
+    "start": 103,
+    "end": 235,
+    "explanation": "suggested 在此引出一种解释。have less to do with A than with B 表示与 A 的关联不及与 B 的强，最后的 that 从句说明 B 的具体事实。"
+  },
+  "lab.practice.workbook.b2.10": {
+    "blockId": "block-2",
+    "digest": "7a7e39b38fa99d6844db894dcfc865e34bd3593f1ad628eaa99864fe12d2929d",
+    "start": 80,
+    "end": 216,
+    "explanation": "pointed out 后的主干是 the rain had left the field too soft。left 后的形容词说明场地变成什么状态，carrying heavy equipment 限定车辆。"
+  },
+  "lab.practice.workbook.b2.11": {
+    "blockId": "block-1",
+    "digest": "9d6357b516abd027456f123f4b64417cb9daf35e5d2d53324facc960448401c4",
+    "start": 0,
+    "end": 108,
+    "explanation": "began advertising 中 advertising 后接宣传对象 rooms。who 从句修饰 people，work 和 sleep 共用关系代词 who，强调昼夜作息。"
+  },
+  "lab.practice.workbook.b2.12": {
+    "blockId": "block-1",
+    "digest": "030f78911414a6173f2a12d8cb40037a79d9e37780bb4a8809e1bbaf5b3519be",
+    "start": 85,
+    "end": 198,
+    "explanation": "had helped 和 had never spoken 是两个过去完成时谓语。but 把准备经验和面对听众的经验分开，more than twenty people 限定听众规模。"
+  },
+  "lab.practice.workbook.b2.13": {
+    "blockId": "block-3",
+    "digest": "ddf41ba5a22ee847deb8870f4026d759b8ca8c2dbab9873b885adedc57bab887",
+    "start": 113,
+    "end": 248,
+    "explanation": "what the audience would hear 整体是 hear 的宾语。before asking 表明先听再问，how they had managed ... 则是向工作人员询问的内容。"
+  },
+  "lab.practice.workbook.b2.14": {
+    "blockId": "block-1",
+    "digest": "eacbe3eadb15cede5b976ffafb7372f974ca455e4c0753bd8a7bbc6298ab834c",
+    "start": 152,
+    "end": 301,
+    "explanation": "provided 相当于“只要”，引出使用权所附条件。everything 后省略作 bring 宾语的关系词，before 从句给出清理期限。"
+  },
+  "lab.practice.workbook.b2.15": {
+    "blockId": "block-2",
+    "digest": "83db63b4ab7ecb8e0c8f54b32421d29217441e6579e3a102eac5e0828105f6bb",
+    "start": 0,
+    "end": 98,
+    "explanation": "For the exhibition 先交代目的，wanted to count 是主要动作。that had crossed 限定 boat，过去完成时表明穿越航道在清点之前。"
+  },
+  "lab.practice.workbook.b2.16": {
+    "blockId": "block-2",
+    "digest": "ebb78e98a532f24cb00270d43aec01503f91b1f23a41f053a4eeb4bf392cea99",
+    "start": 0,
+    "end": 110,
+    "explanation": "that 从句交代祖父的情况，so 引出预想的后果。a close shot 指特写，give the game away 是固定说法，意为无意间泄露秘密。"
+  },
+  "lab.practice.workbook.b2.17": {
+    "blockId": "block-2",
+    "digest": "cdfca7111ea03df68c5478fd78f76a67f65196724c9293a9fd22dab0828440a8",
+    "start": 128,
+    "end": 258,
+    "explanation": "Only after 引出的时间状语前置，主句因此用 did 加主语再接 ask。who 从句限定听众，why 从句是 ask 的内容，仍用陈述语序。"
+  },
+  "lab.practice.workbook.b2.18": {
+    "blockId": "block-1",
+    "digest": "5128d3a3fe56b5ef215f2d47bbdd70552198b6184e0bc18b53f934a68e8fca07",
+    "start": 149,
+    "end": 274,
+    "explanation": "she said 是插入语。at first 与 now 形成时间对照。insisted on 后用 explaining，even 放在 the simplest repair 前强调连最简单的活也包括。"
+  },
+  "lab.practice.workbook.b2.19": {
+    "blockId": "block-3",
+    "digest": "aa4c260b2cbee6060b09ba367a635a3ea37ee29179ebb7202bae9a3debe53a1f",
+    "start": 63,
+    "end": 181,
+    "explanation": "in which 把后文和 a letter 连起来，可还原成 in the letter。described 后接 missing a train，while 从句描述同时发生的另一件事。"
+  },
+  "lab.practice.workbook.b2.20": {
+    "blockId": "block-3",
+    "digest": "bf4e43a146fbab28a3179b8b9217c4364d04db83446b9c67c37c14695b14b0a7",
+    "start": 140,
+    "end": 251,
+    "explanation": "added 带两个并列宾语，a map 配 showing，a note 配 explaining。how 从句进一步说明纸条上解释的内容，had been arranged 为被动语态。"
+  },
+  "lab.practice.workbook.b2.21": {
+    "blockId": "block-1",
+    "digest": "f186c02878b26455d0e53a623c1df2fd3b32d68c1bdfe77efebe3308dd891778",
+    "start": 80,
+    "end": 217,
+    "explanation": "主句是 the organizers ordered a large tent。after 从句里的 that 引出投诉内容，made it difficult 中 it 代指后面的阅读讲稿这件事。"
+  },
+  "lab.practice.workbook.b2.22": {
+    "blockId": "block-3",
+    "digest": "1467152393e7bf3048b01bc50b898130070480d86d9c0eea532efecb888f8937",
+    "start": 43,
+    "end": 182,
+    "explanation": "while 在这里表示两方需求的对照。前半 how often 问入口使用的频率，后半 of the number of different shoppers 指需要估算的独立顾客人数。"
+  },
+  "lab.practice.workbook.b2.23": {
+    "blockId": "block-3",
+    "digest": "e620fe0fd7adf0763b045c22760f2765c532a062622fd61cbb1a15b52b75d076",
+    "start": 161,
+    "end": 277,
+    "explanation": "explaining 是补充说明，动作发出者仍是管理员。several other ways 后接省略关系词的从句，描述水可能通过什么途径进入那个孔。"
+  },
+  "lab.practice.workbook.b2.24": {
+    "blockId": "block-2",
+    "digest": "ba54568e59dc95eb1796a2dda108da09219b6066c2f8700593924de464b1b14f",
+    "start": 107,
+    "end": 224,
+    "explanation": "前置 For years 表示持续时间。for two people to confirm 指出核对者与用途，independently 修饰 confirm，that 后是需逐笔确认的事实。"
+  },
+  "lab.practice.workbook.b2.25": {
+    "blockId": "block-1",
+    "digest": "8a7f85ce3f5ae70848b07f6a67c864a1526b6756471d09f0527a87f927ee8610",
+    "start": 151,
+    "end": 283,
+    "explanation": "When 从句设定新的节目安排。主句的主语核心是单数 sound，of metal carts 表明声音来源，became 后说明它后来在广播中所处的地位。"
+  },
+  "lab.practice.workbook.b2.26": {
+    "blockId": "block-2",
+    "digest": "c957bedb66ccc6edbd0ec956fc1629946bea0c08c3ccb899662880aa012de2cb",
+    "start": 0,
+    "end": 99,
+    "explanation": "pointed out 后接完整从句。only 紧挨 the final ten minutes，限定的是时间。had been spent 把这段已经花掉的时间作为叙述重点。"
+  },
+  "lab.practice.workbook.b2.27": {
+    "blockId": "block-1",
+    "digest": "57ee2bf8b0635d28b6ef1b468a753fd72559f26edcb64e96380f0cbe70392cc1",
+    "start": 75,
+    "end": 228,
+    "explanation": "On the advice of 说明采纳了谁的建议。so as not to 表示想避免的结果，后面的 that 从句说明收件人可能形成怎样的印象。"
+  },
+  "lab.practice.workbook.b2.28": {
+    "blockId": "block-3",
+    "digest": "6c6df02145e6d614dcc6e194f4d32b471c062833e39ad22412b9725c63998e69",
+    "start": 0,
+    "end": 121,
+    "explanation": "returned 与 asked 是并列谓语。asked another cook to help 指请另一位厨师帮忙，at the soup pot 和 during the lunch rush 分别说明地点和时间。"
+  },
+  "lab.practice.workbook.b2.29": {
+    "blockId": "block-2",
+    "digest": "75f88b395ed09ed0caa836849cc9a5014d9bb508f3e75307405b8bb4fbd756b0",
+    "start": 0,
+    "end": 105,
+    "explanation": "went on describing 表示继续原来的讲述。this time pointing 补充这次同时做的动作，where 从句回指 desk，had worked 交代更早的经历。"
+  },
+  "lab.practice.workbook.b2.30": {
+    "blockId": "block-1",
+    "digest": "4ac34099a6b37a46220e53f6d3906ddefa4b62ac6bb37c04d99270452268a119",
+    "start": 0,
+    "end": 118,
+    "explanation": "For three weeks 与 had been receiving 连用，突出此前持续收到投诉。who 引导的定语从句限定投诉者，before the final scene 修饰 leave。"
+  },
+  "lab.practice.workbook.b2.31": {
+    "blockId": "block-3",
+    "digest": "3f7a9ce020423c80b8d551b529d91520845fb7aed74f5286f2bd2f7060bc24e5",
+    "start": 73,
+    "end": 190,
+    "explanation": "offered to pay 的不定式指自己愿做的事。suggested 后改接动名词 adding，instead 表明这是另一种处理办法。"
+  },
+  "lab.practice.workbook.b2.32": {
+    "blockId": "block-1",
+    "digest": "195c3bfaa797d278ce0b1c11fda89cdbc9a3e61464b878a8fe3d8ae8763293d9",
+    "start": 74,
+    "end": 204,
+    "explanation": "asking 修饰 people，实际提问的是来电人。whether 从句是问题内容，were expected to 表示他们想确认外界是否要求自己来上班。"
+  },
+  "lab.practice.workbook.b2.33": {
+    "blockId": "block-2",
+    "digest": "fc6d2e9a24913afcf508b49d7ccdbca06f63fd918e9224947e6302b93734fe07",
+    "start": 111,
+    "end": 209,
+    "explanation": "realized 后省略 that。sounded as though 引出听起来给人的印象，the ones 后的 planning a visit 指明从语音中听来是谁计划来访。"
+  },
+  "lab.practice.workbook.b2.34": {
+    "blockId": "block-2",
+    "digest": "a08df5efcc7bd78ddfa48afaeb1be07aa06742ba378716285b4fc5f9f6a428cf",
+    "start": 97,
+    "end": 212,
+    "explanation": "If 连接过去反复出现的情形和相应做法。saw a traveler playing 强调当时动作正在进行，before making 的执行者仍是 she。"
+  },
+  "lab.practice.workbook.b2.35": {
+    "blockId": "block-2",
+    "digest": "f04cbb5057056cd538ee8734a07ef119147d454737bb50dec10252cca4a4a179",
+    "start": 93,
+    "end": 222,
+    "explanation": "while 将两个可以同时满足的条件放在一起。using a wheelchair 修饰 visitor，on display 则修饰 books，分别指出使用者和可接触的书。"
+  },
+  "lab.practice.workbook.b2.36": {
+    "blockId": "block-2",
+    "digest": "940666985aed030f321a30c5ca53488f28aafc3219b20ef4b20134efd41381d0",
+    "start": 63,
+    "end": 220,
+    "explanation": "regard A as B 表示把 A 看作 B，one 代替 visit。in which 从句说明这种访问的特点，even if 让步，when 从句再限定检查结果的时间。"
+  },
+  "lab.practice.workbook.b2.37": {
+    "blockId": "block-1",
+    "digest": "8e6454deddf8402e26584b4e534c27a8e4075af35d1ee2838f5db5b8f7e0f382",
+    "start": 181,
+    "end": 265,
+    "explanation": "says 用现在时交代说法，occupied 和 sold 叙述过去。until 从句标出占用土地的终点，sold it 中的 it 接回那片土地。"
+  },
+  "lab.practice.workbook.b2.38": {
+    "blockId": "block-2",
+    "digest": "e91b4d94068e3791b15c48b7bf55ef3d242c03c71f50bb9e72e8e3efa8acc445",
+    "start": 73,
+    "end": 174,
+    "explanation": "had shown 表示展示发生在叙述参照点以前。including 引出的两个名词短语列举可能用途，不表示屋顶已按这些方案建成。"
+  },
+  "lab.practice.workbook.b2.39": {
+    "blockId": "block-3",
+    "digest": "b610ce171ab364c830c6b51f4647cc921bbbcd469d458a3d3f909eca71b88755",
+    "start": 86,
+    "end": 179,
+    "explanation": "confirmed 后的 had taken 描述更早的送达动作。逗号后的 where 以 the bus depot 为先行词，补充说明其后在那里发生的取件动作。"
+  },
+  "lab.practice.workbook.b2.40": {
+    "blockId": "block-2",
+    "digest": "1b44589653014505a2c58ce93ffb54a7d445bd59730dfa69c2c38d0d406ff47d",
+    "start": 64,
+    "end": 182,
+    "explanation": "had to 表示客观上不得不做。for every payment 突出每次付款都要走一趟，because 后的 only 和 still 分别限定数量和持续状态。"
+  },
+  "lab.practice.workbook.c1.1": {
+    "blockId": "block-2",
+    "digest": "5bf7b5ef9f62069808ed5b3f3dd8351fea432d64114227f3308c65d74b80ff65",
+    "start": 134,
+    "end": 265,
+    "explanation": "两个被动谓语共用 We。bearing the correct price 修饰纸条，to paste over 则说明这张纸条的用途。the others 与前面的 one 相对，指其余各份。"
+  },
+  "lab.practice.workbook.c1.2": {
+    "blockId": "block-2",
+    "digest": "399cbcbd37aad58dfacb03aef0e2e750b57187dd6fffa498964d275dc5175517",
+    "start": 182,
+    "end": 311,
+    "explanation": "Asked 开头相当于 When they were asked。why 引出提问内容。understand A to mean B 表示如何理解问题，这里的 B 是 where 引导的间接问句。"
+  },
+  "lab.practice.workbook.c1.3": {
+    "blockId": "block-1",
+    "digest": "c7459ed3bf83e9563fd467c6bd83e1c3e01ac1f455328b2727d69f75a6c7b879",
+    "start": 178,
+    "end": 277,
+    "explanation": "glanced 和 asked 共用主语。include 的宾语是 the time，at which 把到达动作限定在这个时间，可还原成 the fish had arrived at that time。"
+  },
+  "lab.practice.workbook.c1.4": {
+    "blockId": "block-2",
+    "digest": "3d6c55afb665ed44ef6c44367128872ad11dab3f39fd2ac07d45079bb4dbff3d",
+    "start": 125,
+    "end": 264,
+    "explanation": "两个 cost 都带人和代价两个宾语。now 与 once 相对，whereas 并列两种代价。a walk 在这里指白跑一趟所花的力气。"
+  },
+  "lab.practice.workbook.c1.5": {
+    "blockId": "block-1",
+    "digest": "a7ef04fe07ea9c4856a834b7a6ae03c636d72fbbc0209dd9feeddfc0b0a14550",
+    "start": 165,
+    "end": 294,
+    "explanation": "祈使句加 and 再接将来时，相当于设定一种情况并预告结果。quite reasonably 是插入评价，去掉后看清 depend on 后接 which 从句。"
+  },
+  "lab.practice.workbook.c1.6": {
+    "blockId": "block-1",
+    "digest": "e02145edf2282e24b99e0d1336cfc4c83318728172be813bddbcdf304af72e9e",
+    "start": 0,
+    "end": 101,
+    "explanation": "第一个 had been 后接形容词 free，说明入场免费。后半则是 there be 的过去完成时，until this spring 限定此前从未排队的时间范围。"
+  },
+  "lab.practice.workbook.c1.7": {
+    "blockId": "block-3",
+    "digest": "60e595df833f511ff42e0269cde1091b74852709794b069399ee9a2151920203",
+    "start": 28,
+    "end": 132,
+    "explanation": "meanwhile 是插入的时间提示。spent the afternoon 后的 wrapped 说明毯子当时裹在什么东西上，whose handle 回指 cello case，come loose 表示变松。"
+  },
+  "lab.practice.workbook.c1.8": {
+    "blockId": "block-1",
+    "digest": "0516fdcf88256dc552948cbd3cb1f9388e33fdb1f3567cb5346707b96b8afa7d",
+    "start": 0,
+    "end": 138,
+    "explanation": "先抓 ask judges to write separately。lest 引出要预防的情况，主语 the first person 后接 to speak 作限定，influence 在这里用虚拟语气原形。"
+  },
+  "lab.practice.workbook.c1.9": {
+    "blockId": "block-1",
+    "digest": "eeba1479cce65acdcbd4b0a584b7ade525086cc7e8e2e5e9185e4d23f5d9bb0d",
+    "start": 97,
+    "end": 228,
+    "explanation": "开头 At the point 后嵌入 where 从句，说明小巷通向市场的位置。主句核心 rhythm gives way to a chorus 用声音的交替表现地点的转换。"
+  },
+  "lab.practice.workbook.c1.10": {
+    "blockId": "block-1",
+    "digest": "bbf9a1e79be387772b67e438673e07ecea42ecb0b5e129ceef2dac96c215ec64",
+    "start": 169,
+    "end": 326,
+    "explanation": "主干 He had borrowed six rows of benches。together with 另添一件借来的物品，to separate A from B 交代护栏的用途，注意它与 from the old courtroom 中 from 的区别。"
+  },
+  "lab.practice.workbook.c1.11": {
+    "blockId": "block-3",
+    "digest": "5b36d27354ac40ceb19f2bbd42391895bbdb8f6c0028bc8724410cb57b7d50eb",
+    "start": 145,
+    "end": 247,
+    "explanation": "What 引出的从句整体作主语。take A for B 表示把 A 当作 B，what 正占据 A 的位置。was 后给出后来认识到的实际性质。"
+  },
+  "lab.practice.workbook.c1.12": {
+    "blockId": "block-1",
+    "digest": "b070d35b7d362d0dbfd1667dccca2595fb50af9694d87b2b752a824a74cd72ea",
+    "start": 111,
+    "end": 240,
+    "explanation": "remember 后的 folding 与 handing 并列，指记得做过的动作。because 说明选择此人的原因，large enough to take it 放在 pocket 后表示口袋足以装下它。"
+  },
+  "lab.practice.workbook.c1.13": {
+    "blockId": "block-1",
+    "digest": "08f7fdc9f3f45bd8f8ecd72a4dc20e0ae9327f287849aa05d01e3e9bc57226b6",
+    "start": 0,
+    "end": 132,
+    "explanation": "When 从句只交代传闻出现的背景。主句里 a rumor 与说明其内容的 that 从句被 went round 隔开，不能把传闻当作叙述者证实的事实。"
+  },
+  "lab.practice.workbook.c1.14": {
+    "blockId": "block-1",
+    "digest": "02ea2bf2464ac91c497c44dc73dad020697570db3c70e6d4c4b1250ef19f25ee",
+    "start": 96,
+    "end": 276,
+    "explanation": "句首 For those of us 限定受影响的人，who 从句补充其经费花费。between 后对照 attending 和 sending，to be read aloud 指送去的论文供人朗读。"
+  },
+  "lab.practice.workbook.c1.15": {
+    "blockId": "block-3",
+    "digest": "dd553925570d29b4c6c0bcde06ae847530bc965b6ed0a69e1fa7439bb19823f0",
+    "start": 83,
+    "end": 185,
+    "explanation": "has grown by six 中 by 表示净增加量。but 后的 all six 回指增加的六人，whose track 将俱乐部与跑道连接，is being rebuilt 表示重建尚在进行。"
+  },
+  "lab.practice.workbook.c1.16": {
+    "blockId": "block-3",
+    "digest": "0470ca77c168d452ba3b676f8c486d288e881a27c26dcc346d5ab15afc808692",
+    "start": 30,
+    "end": 166,
+    "explanation": "Where 从句在此定位讲述中的某一处。had once told 写先前的版本，there was 引出同一位置如今可听见的两种声音，形成前后对照。"
+  },
+  "lab.practice.workbook.c1.17": {
+    "blockId": "block-1",
+    "digest": "eab187a6b1ddf4809e0eb3c3d7c3140bce76ae2e77ad74472fea8b666b76edc8",
+    "start": 70,
+    "end": 164,
+    "explanation": "For thirty years 给这个长期重复的判断定下时间范围。the first batch of the day 是主语，meant 后接完整从句，almost over 意为快结束了。"
+  },
+  "lab.practice.workbook.c1.18": {
+    "blockId": "block-2",
+    "digest": "ea7e80f19ca083963b008210da1276a6d5a0d9142d01695d3ae66eb7110d6978",
+    "start": 0,
+    "end": 144,
+    "explanation": "paying workers for their time 是计酬，from the moment 给出起算点，moment 后的从句说明具体时刻。provided 引出适用这套办法的前提。"
+  },
+  "lab.practice.workbook.c1.19": {
+    "blockId": "block-2",
+    "digest": "ea726457612b7b6dfad6d478799df77b2a008578594958156100ec487c959f66",
+    "start": 117,
+    "end": 246,
+    "explanation": "Read that way 是省略结构，表示这番对话若按那样理解。made the boatbuilder sound 中 sound 用原形。project 后省略关系词，promoting 的对象正是该项目。"
+  },
+  "lab.practice.workbook.c1.20": {
+    "blockId": "block-1",
+    "digest": "e027857a4cdc16782b2b278dcc62acf7db9293192938714a56bf3db4bb5594e8",
+    "start": 138,
+    "end": 278,
+    "explanation": "intended to use 是意图，后一个 to illustrate 表示这些页面的用途。with which 回指 care，意即 earlier members had handled the fleet with exceptional care。"
+  },
+  "lab.practice.workbook.c1.21": {
+    "blockId": "block-1",
+    "digest": "3f706a787ce550087357a361cf11a26f0106877af043f4d017dc2eaf87ed0b7c",
+    "start": 163,
+    "end": 302,
+    "explanation": "主句说明知道两者的确切尺寸。because 从句中 letters 是 survive 的主语，together with 后的平面图是补充材料。survive 在此指文献留存下来。"
+  },
+  "lab.practice.workbook.c1.22": {
+    "blockId": "block-1",
+    "digest": "0afe09325d69d3d15cea3fd836e3be873a9626f38045a45a374debaa6b608f5a",
+    "start": 144,
+    "end": 283,
+    "explanation": "三个并列分句的主语依次为 Some、some、one。最后一项用 persuade someone that 引出使人信服的事实，其中 family name 和 given name 是次序被颠倒的两项。"
+  },
+  "lab.practice.workbook.c1.23": {
+    "blockId": "block-1",
+    "digest": "41fd5ec6f4b71e8c0b971e1c9c98e7beb42d7b9955089d2a451b8f1277bd19df",
+    "start": 179,
+    "end": 295,
+    "explanation": "At ten to four 表示差十分四点。discovered 后是当时发现的情况，where 对隔壁场地作补充说明，had just begun 把开讲置于发现之前不久。"
+  },
+  "lab.practice.workbook.c1.24": {
+    "blockId": "block-3",
+    "digest": "907f1e1ca475b72088ecf35f700cdb6b31a7948f54b090cc64a5db548023e5c6",
+    "start": 113,
+    "end": 256,
+    "explanation": "The second 代替前面提到的第二种办法。required 后并列三个成分，as 引出的插入语是工程师的评论。no 只否定最后一项，即再次跑一趟的必要性。"
+  },
+  "lab.practice.workbook.c1.25": {
+    "blockId": "block-3",
+    "digest": "68fa6c0ecd029be15a4dd0bdbce64e9d303a60dfdd450b29801c4d9ee4087130",
+    "start": 112,
+    "end": 246,
+    "explanation": "a fourth 省略了从上文可知的名词。逗号后的 the address 进一步说明第四项的内容。to which 表示更正信息应寄往的地址，anyone 才是从句主语。"
+  },
+  "lab.practice.workbook.c1.26": {
+    "blockId": "block-3",
+    "digest": "a85b6c12bf35351da4083fc4b2f046888df3294b7379fbf55d43af8510bb1348",
+    "start": 69,
+    "end": 249,
+    "explanation": "were 后并列 crisp、beautifully framed 和 quite useless，插入语注明评价来自谁。wishing 修饰 anyone，which of her eyebrows 整体作 carried 的主语。"
+  },
+  "lab.practice.workbook.c1.27": {
+    "blockId": "block-1",
+    "digest": "dd92cbe53b9538b0cdc286fc136b79d1251fa8efb95a7498639d7ffecdedad09",
+    "start": 0,
+    "end": 105,
+    "explanation": "主语 the group 后接定语从句，decides 的宾语为 which trees to plant。主句 more of A than B 比较两种称呼的贴切程度，可译为与其说是 B 不如说是 A。"
+  },
+  "lab.practice.workbook.c1.28": {
+    "blockId": "block-1",
+    "digest": "445ff455d8f5ad469dd1aa27400d0e924c21bf7e405b7289c5157772660da175",
+    "start": 133,
+    "end": 286,
+    "explanation": "主干是 It seemed a promising introduction。particularly as 补充尤其值得这样写的缘由，had celebrated 指较早的庆祝活动，the week before 以当时为参照。"
+  },
+  "lab.practice.workbook.c1.29": {
+    "blockId": "block-2",
+    "digest": "5b6a193c27770413cd630708bfafbdd32c7d00b6b501beca69aea6d5d392a342",
+    "start": 107,
+    "end": 233,
+    "explanation": "watched me examining 突出工程师看到检查过程。asked 后用 whether 引出委婉请求，would mind 后接 leaving，my own pair 用 pair 代替已知的一双物件。"
+  },
+  "lab.practice.workbook.c1.30": {
+    "blockId": "block-1",
+    "digest": "96aa7c7e34c2e755388891ba2ddc635fb8b56fa994ef33baa54aad319c7e77ee",
+    "start": 83,
+    "end": 269,
+    "explanation": "What puzzled me 整体作主语。that 从句说明司机坚持的要求，marked for... 插在 crates of apples 与 should be 之间，off the van 说明卸货顺序。"
+  },
+  "lab.practice.workbook.c2.1": {
+    "blockId": "block-1",
+    "digest": "15b9aea4f3521b93b42abd061be6d982b6ec4f6f56fcd356e4847670383fe0e4",
+    "start": 92,
+    "end": 244,
+    "explanation": "when 从句交代租用时的年龄。dazzled 和 too inexperienced 都回指 I。too ... to ask 表示经验不足以想到提问，whether 从句说明问题内容。"
+  },
+  "lab.practice.workbook.c2.2": {
+    "blockId": "block-1",
+    "digest": "f1289eddd815322d7a75f4e99cf041ab8f9db759a406c4c3c6c820d9f26600af",
+    "start": 80,
+    "end": 280,
+    "explanation": "In his version 先限定叙述视角。and 前用 with 补充抵达时剩余的时间，后半的 afforded 表示提供。that 从句修饰 a view，指难忘的是所见的景象。"
+  },
+  "lab.practice.workbook.c2.3": {
+    "blockId": "block-2",
+    "digest": "8ceb710390f086f2fa9ee7cb7c185af2fed42517bb80e3b84989a5c612fe76a0",
+    "start": 148,
+    "end": 271,
+    "explanation": "asked 后是 whether 引出的间接问题。逗号间 should his wife arrive separately 相当于 if his wife should arrive separately，表示一种可能，主句骨架是 I would direct her。"
+  },
+  "lab.practice.workbook.c2.4": {
+    "blockId": "block-3",
+    "digest": "2f613cfa46e1c853f3b5282fdb24888e19da577c450024348457c7eb107c09de",
+    "start": 46,
+    "end": 251,
+    "explanation": "先看 asked why 间接问句的语序。答话中的 he said 和 folding 描写穿插在 Because 与理由之间。only ... when 把登岸地点成立的条件限定在特定时候。"
+  },
+  "lab.practice.workbook.c2.5": {
+    "blockId": "block-2",
+    "digest": "1fe423dad0e289393547bd348616032d30bc3bb4b57b05c37d3d101467b0427e",
+    "start": 113,
+    "end": 246,
+    "explanation": "had been stationed 把志愿者放在被安排的位置。to explain 表示目的，would not begin 是从过去看将来，or indeed 把原本限于春天的否定扩大到任何时候。"
+  },
+  "lab.practice.workbook.c2.6": {
+    "blockId": "block-2",
+    "digest": "305a67413f45e596273d34431b16938d613c0bf50e3a34cb490156c83d0e0856",
+    "start": 123,
+    "end": 318,
+    "explanation": "Only then 前置引起 did I notice 倒装。a reference 解释剪刀造型的寓意，who 和 whose 两个从句同修饰 tailor，whose name 是 scraping off 的宾语。"
+  },
+  "lab.practice.workbook.c2.7": {
+    "blockId": "block-3",
+    "digest": "efad6c834a47d0d9de44c4d9b34d2364826cf108229ec88291b9a184769f210e",
+    "start": 106,
+    "end": 254,
+    "explanation": "remembered 后是 how 引出的回忆。on the day 及其定语从句插入主语前，had 后并列 borrowed 和 ridden。ringing 描写骑行时的伴随动作，to summon 交代目的。"
+  },
+  "lab.practice.workbook.c2.8": {
+    "blockId": "block-1",
+    "digest": "7900a326af0ef293c0e35248cc08943dfec2f622ba67164eb0534bd84d32a785",
+    "start": 97,
+    "end": 215,
+    "explanation": "Having been folded 是完成式被动分词，折叠先于折痕形成。no larger than 修饰 square，across the date 表示网格状折痕正好压过日期。"
+  },
+  "lab.practice.workbook.c2.9": {
+    "blockId": "block-1",
+    "digest": "a2bfe1f6103373bc8ce787d3b31c5051a6923e0ee65e6ea4bda32ae3137967ec",
+    "start": 0,
+    "end": 181,
+    "explanation": "described A as B 引出对放映员的描绘。so devoted ... that 表现程度，was believed 属于转述，to have been screening 说明人们认为他此前一直在放映。"
+  },
+  "lab.practice.workbook.c2.10": {
+    "blockId": "block-1",
+    "digest": "1d2fdd483172d81b27350080820691ce30a7191f16b5c40a379705a5ea8a7360",
+    "start": 187,
+    "end": 366,
+    "explanation": "left the figure at forty 指维持数值。because 后的 had counted 说明前任的做法，and I was anxious 增添个人顾虑，that 从句是想要证明的内容。"
+  },
+  "lab.practice.workbook.c2.11": {
+    "blockId": "block-2",
+    "digest": "fcee23a2b242e24f29ff63db9566049576fcb412a824e0d88ec2b60ba95065ba",
+    "start": 49,
+    "end": 189,
+    "explanation": "just as gray as 表示灰暗程度恰好相同。which 回指比较所呈现的整个结果，strike someone as 表示给人某种印象。very little else 给前面的赞许加上保留。"
+  },
+  "lab.practice.workbook.c2.12": {
+    "blockId": "block-1",
+    "digest": "c40c7123357c41a43f0e8ec98799d4910e7ef8df73b58f9108b4d63eabf9fbdf",
+    "start": 147,
+    "end": 318,
+    "explanation": "containing 修饰信封。逗号后的 each bearing 是带自己主语的独立结构，each 指每张纸条。bearing 后并列村名和姓名首字母，in the corner 仅交代后者位置。"
+  },
+  "lab.practice.workbook.c2.13": {
+    "blockId": "block-2",
+    "digest": "e82e0c60c2b0083dd496e028834233801c5e61eff6d255e455a5b5b9966dc335",
+    "start": 194,
+    "end": 351,
+    "explanation": "through which 连接道路与田地，supposedly 保留对路线的疑问。since March 写持续时间，后半 March was when 又把同一月份设为说法开始流传的时间。"
+  },
+  "lab.practice.workbook.c2.14": {
+    "blockId": "block-2",
+    "digest": "1a731a5d4014100b1570b023e1d3c589a4143a4116da8a32a1ae7affbf7831d2",
+    "start": 158,
+    "end": 307,
+    "explanation": "主干为 He pointed at the little box。in which 引出填写意愿的位置，indicate 后的 that 从句交代意愿内容，the following day 以出发当日为参照。"
+  },
+  "lab.practice.workbook.c2.15": {
+    "blockId": "block-1",
+    "digest": "2b10630004fadbdcc77354b800ceafdb06ec53cd2f8feef58ecd75791fc65540",
+    "start": 0,
+    "end": 159,
+    "explanation": "used to telephone 表示过去反复做的事。or rather 引出更准确的改述，把宽泛的降雨量限定为 that 从句中那个具体容器接到的雨量。"
+  },
+  "lab.practice.workbook.c2.16": {
+    "blockId": "block-1",
+    "digest": "38e847a6f80a736289dd46e8ef9bbe0aad5c6f221b41c1cb3e298be8603ab77e",
+    "start": 0,
+    "end": 119,
+    "explanation": "appeared as 指地图采用的表示方式。with 加 a book 再加过去分词 balanced，构成对圆点外观的补充说明，on top 指圆点上方。"
+  },
+  "lab.practice.workbook.c2.17": {
+    "blockId": "block-2",
+    "digest": "c9263c3b2a091c884a882d7b0f68036dc797191f4133901db8fdfee340e7608c",
+    "start": 93,
+    "end": 319,
+    "explanation": "amused by my disappointment 描写秘书的心情。引语中 no more A than B 用否定 B 的类比来否定 A。running 与说话同时发生，deliberately cut 则修饰 groove。"
+  },
+  "lab.practice.workbook.c2.18": {
+    "blockId": "block-1",
+    "digest": "943a2b963b0bbb4d9e3e1059873872196808b8da55949b5af1a7c4832c7f8ea6",
+    "start": 204,
+    "end": 367,
+    "explanation": "suspect 后省略 that，grateful to be looking 突出观看时正处的环境。where 从句进一步说明树荫下的情况，stay 后的 cool 表示保持的状态。"
+  },
+  "lab.practice.workbook.c2.19": {
+    "blockId": "block-1",
+    "digest": "e2b9c0a91d5328abf3845e295d8fba04f2d126052c8cfd2cab752180da76344a",
+    "start": 164,
+    "end": 368,
+    "explanation": "arrived carrying 交代车来时带着什么。a publication 是日历的同位语，whose 引出所属的说明文字，on which 回指 page。ought to have been 暗示预期与实情有出入。"
+  },
+  "lab.practice.workbook.c2.20": {
+    "blockId": "block-2",
+    "digest": "dcb2fb56ff185450756d1476499c7bfc5e11aa0489c9e6ef5760c06c493e54da",
+    "start": 38,
+    "end": 267,
+    "explanation": "两个 by 用法不同。By half past 表示到半点时，by focusing 表示借助对焦的方法。引语中的 might as well 是在现有情形下提出一项顺势而为的建议。"
+  },
+  "lab.practice.workbook.c2.21": {
+    "blockId": "block-2",
+    "digest": "0e460945e58d9c18d82271ed43e43edbac02c7f7c736632e0f8e1fa9dafa52fa",
+    "start": 115,
+    "end": 323,
+    "explanation": "Be that as it may 是独立让步表达，暂且承认前一句也不放弃自己的判断。happen to be 带有碰巧如此的语气，inside it 中的 it 回指市界。"
+  },
+  "lab.practice.workbook.c2.22": {
+    "blockId": "block-1",
+    "digest": "8448ef7f4297ceb25ab2c2178044dc27822e2a6f277c5d8ce178441c29fb85b6",
+    "start": 151,
+    "end": 332,
+    "explanation": "put on record 后的 that 从句主干为 we were fortunate。what with 插入两项原因，分别是 brushes shedding 和 dog escaping，fortunate to finish 暗示完成这些已属不易。"
+  },
+  "lab.practice.workbook.c2.23": {
+    "blockId": "block-3",
+    "digest": "3066fbe01d5ea906fc5aa0fb11fab93ee29b28d4217f640344fa68ee458db7db",
+    "start": 0,
+    "end": 149,
+    "explanation": "two boxes 后并列两个省略结构 one for ... and one for ...。that ended 修饰 walks，abandoned 是过去分词，修饰 journeys，交代放弃行为发生在哪里。"
+  },
+  "lab.practice.workbook.c2.24": {
+    "blockId": "block-1",
+    "digest": "f4ed1b7d9b0d3d875df6d196669aa2f730b713f9b58fcc25cf61ce8925a2da42",
+    "start": 0,
+    "end": 144,
+    "explanation": "主语 a man 后有 in a gray jacket 作修饰。came、ordered 和 put 是共用该主语的三个连续动作。cream 在 envelope 前指颜色，opposite him 确定茶碟位置。"
+  },
+  "lab.practice.workbook.c2.25": {
+    "blockId": "block-1",
+    "digest": "5be1a43d4c335506962eab4b0b4975ff6c0764e152586d1f3b50369b78a27550",
+    "start": 189,
+    "end": 349,
+    "explanation": "Far be it from me to 是正式的自我撇清用语，表示无意质疑。but 后才是说话人强调的情况，before ... even 表明在计入那笔费用以前已超过总数。"
+  }
+}

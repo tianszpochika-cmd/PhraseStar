@@ -37,6 +37,9 @@ function openSkill(value:string) {
   if (url) uni.navigateTo({url})
 }
 const showSkillReport = ref(false)
+const LocalGrammarDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAMMAR === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalGrammarDesk.vue')) : null
 const LocalSkillProgress = import.meta.env.DEV && import.meta.env.VITE_LOCAL_PRACTICE === '1'
   && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
   ? defineAsyncComponent(() => import('../../components/LocalSkillProgress.vue')) : null
@@ -584,6 +587,8 @@ onHide(() => {
           </view>
         </view>
         <!-- #ifdef H5 -->
+        <LocalGrammarDesk v-if="LocalGrammarDesk && initialized && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
+          :key="session.identityRevision" mode="mistakes" />
         <view v-if="LocalSkillProgress && showSkillReport && session.isLearningReady
             && !session.learningConsentWithdrawn && !session.deletionPending" class="report-card">
           <LocalSkillProgress :key="session.identityRevision" read-only mistakes-only @open="openSkill" />
@@ -612,6 +617,8 @@ onHide(() => {
         </view>
         <view v-if="durationText" class="report-card report-duration-card"><text class="report-card-title">{{ reportT('stats.duration') }} {{ durationText }}</text><text class="report-muted">{{ durationNote }}</text></view>
         <!-- #ifdef H5 -->
+        <LocalGrammarDesk v-if="LocalGrammarDesk && initialized && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
+          :key="session.identityRevision" mode="report" />
         <view v-if="LocalDailyArchive && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending"
           class="report-card"><LocalDailyArchive :key="session.identityRevision" /></view>
         <view v-if="LocalSkillProgress && showSkillReport && session.isLearningReady

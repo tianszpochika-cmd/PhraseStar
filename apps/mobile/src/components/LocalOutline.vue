@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed,onMounted,onBeforeUnmount,shallowReactive,ref,defineAsyncComponent } from 'vue'
+import { visibleProgram } from '../../../../packages/domain/src/local-program'
+import { programText } from '../../../../packages/i18n/src/local-program'
 import { workbookCopy } from '../../../../packages/i18n/src/local-workbook'
 import { localOutlineCopy } from '@englishflow/i18n/local-outline'
 import { localWordFields,outlineReader,type OutlineReader } from '../../../../packages/domain/src/local-outline'
@@ -8,18 +10,33 @@ import { b10UiLocale as locale } from '../platform/b10-foundation'
 const copy=computed(()=>localOutlineCopy(locale.value))
 const LocalWorkbook=defineAsyncComponent(()=>import('./LocalWorkbook.vue'))
 const books=ref(false)
+const startCode=ref<string>()
+const labels=computed(()=>programText(locale.value))
+const activeCourse=ref('')
+const activeChapter=ref('')
 const viewKey='local-outline.workbooks'
 try {books.value=sessionStorage.getItem(viewKey)==='1'}catch{/* default to chapter reading */}
-function showBooks(value:boolean) {
+function showBooks(value:boolean,code?:string) {
+  startCode.value=code
   books.value=value
   try {if(value)sessionStorage.setItem(viewKey,'1');else sessionStorage.removeItem(viewKey)}catch{/* memory only */}
   if(!value)void reader.load()
 }
 const model=shallowReactive<OutlineReader>({busy:false,chapter:0})
-const reader=outlineReader(model,path=>mobileApiClient.request(path))
+const reader=outlineReader(model,path=>mobileApiClient.request(path),visibleProgram)
+const courses=computed(()=>model.data?.program?.courses)
+const selectedCourse=computed(()=>courses.value?.find(c=>c.courseId===activeCourse.value)??courses.value?.[0])
+const selectedChapter=computed(()=>selectedCourse.value?.chapters.find(ch=>ch.chapterId===activeChapter.value)??selectedCourse.value?.chapters[0])
+const entries=computed(()=>courses.value?.flatMap(c=>c.chapters.flatMap(ch=>ch.lessons))??[])
+const currentLesson=computed(()=>entries.value.find(row=>row.contentCode===model.data?.lesson?.contentCode))
+function enter(code:string) {
+  if(code.startsWith('lab.practice.workbook.'))return showBooks(true,code)
+  const unit=model.data?.chapters.flatMap(ch=>ch.lessons).find(row=>row.contentCode===code)
+  if(unit)void reader.load(unit)
+}
 const chapter=computed(()=>model.data?.chapters[model.chapter])
 const lesson=computed(()=>model.data?.lesson)
-const title=(id:string)=>model.data?.chapters.flatMap(item=>item.lessons).find(row=>row.contentCode===id)?.title
+const title=(id:string)=>entries.value.find(row=>row.contentCode===id)?.title??model.data?.chapters.flatMap(item=>item.lessons).find(row=>row.contentCode===id)?.title
 function recheck() {
   if (!books.value && !document.hidden && !model.busy && model.data) void reader.load(lesson.value)
 }
@@ -36,7 +53,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <LocalWorkbook v-if="books" @close="showBooks(false)" />
+  <LocalWorkbook v-if="books" :start-code="startCode" @close="showBooks(false)" />
   <view v-else class="outline-reader" data-outline-reader>
     <view class="reader-toolbar">
       <button data-outline-books @click="showBooks(true)">{{ workbookCopy(locale).shelf }}</button>
@@ -46,11 +63,11 @@ onBeforeUnmount(()=>{
     <text role="status" v-if="model.busy">{{ copy.loading }}</text>
     <text role="alert" v-else-if="model.error" data-outline-error>{{ copy[model.error] }}</text>
     <template v-else-if="model.data && chapter">
-      <text class="reader-title">{{ model.data.title }} · {{ copy.version }} {{ model.data.version }}</text>
-      <text class="reader-hint">{{ copy.study }}</text>
+      <text class="reader-title">{{ courses?labels.title:model.data.title }} · {{ copy.version }} {{ model.data.version }}</text>
+      <text class="reader-hint">{{ courses?labels.durationNote:copy.study }}</text>
       <view class="reader-body" v-if="lesson" :data-outline-lesson="lesson.contentCode">
-        <text class="reader-title">{{ lesson.title }}</text>
-        <text>{{ lesson.goal }} · {{ copy.binding }} {{ lesson.sourceVersion }}</text>
+        <text class="reader-title">{{ currentLesson?.title??lesson.title }}</text>
+        <text>{{ currentLesson?.goal??lesson.goal }} · {{ copy.binding }} {{ lesson.sourceVersion }}</text>
         <view class="reader-card">
           <text v-for="(paragraph,i) in lesson.paragraphs" :key="i" data-outline-paragraph>{{ paragraph }}</text>
         </view>
@@ -65,6 +82,30 @@ onBeforeUnmount(()=>{
           </view>
         </view>
       </view>
+      <template v-else-if="courses && selectedCourse && selectedChapter">
+        <view class="reader-toolbar">
+          <button v-for="course in courses" :key="course.courseId" :aria-pressed="selectedCourse.courseId===course.courseId"
+            :class="{chosen:selectedCourse.courseId===course.courseId}" :data-program-course="course.courseId"
+            @click="activeCourse=course.courseId;activeChapter=''">{{ course.title }}</button>
+        </view>
+        <text class="reader-hint">{{ selectedCourse.goal }}</text>
+        <view class="reader-toolbar">
+          <button v-for="group in selectedCourse.chapters" :key="group.chapterId" :aria-pressed="selectedChapter.chapterId===group.chapterId"
+            :data-outline-level="selectedCourse.courseId==='daily'?group.level:undefined"
+            :class="{chosen:selectedChapter.chapterId===group.chapterId}" :data-program-chapter="group.chapterId"
+            @click="activeChapter=group.chapterId">{{ group.label }} · {{ group.lessons.length }}</button>
+        </view>
+        <view class="reader-grid">
+          <view class="reader-card" v-for="(row,index) in selectedChapter.lessons" :key="row.contentCode"
+            :data-outline-unit="row.contentCode" :data-program-unit="row.contentCode">
+            <text class="reader-strong">{{ index+1 }} · {{ row.title }}</text>
+            <text>{{ row.goal }}</text>
+            <text class="reader-hint">{{ selectedChapter.level }} · {{ labels.minutes }} {{ row.minutes }}</text>
+            <text class="reader-hint" v-if="row.prerequisites.length">{{ labels.before }} · {{ row.prerequisites.map(title).join(' / ') }}</text>
+            <button data-outline-open @click="enter(row.contentCode)">{{ row.contentCode.startsWith('lab.practice.workbook.')?labels.practice:labels.read }}</button>
+          </view>
+        </view>
+      </template>
       <template v-else>
         <view class="reader-toolbar">
           <button v-for="(group,index) in model.data.chapters" :key="group.level" :aria-pressed="model.chapter===index"

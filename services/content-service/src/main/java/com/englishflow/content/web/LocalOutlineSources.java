@@ -127,6 +127,56 @@ final class LocalOutlineSources {
         return result;
     }
 
+    /** A catalogue of usable owner pins. Rights and the four actors are rechecked
+     * on each request. Only display metadata and an opaque digest leave this path. */
+    Map<String,LocalOutlinePrograms.Material> catalog(Map<String,Source> originals) {
+        var result=new LinkedHashMap<String,LocalOutlinePrograms.Material>();
+        var now=java.time.Instant.now();
+        var rows=jdbc.queryForList("""
+                SELECT c.content_id,c.content_code,c.title,c.target_level,c.current_published_version_id,
+                       v.content_version_id,v.status,v.published_at,v.archived_at,
+                       v.copyright_status,v.rights_allows_learning,v.rights_source_code,v.rights_license_code,
+                       v.rights_permitted_channels,v.rights_starts_at,v.rights_expires_at,v.authorization_evidence_ref,
+                       v.editor,v.first_reviewer,v.final_reviewer,v.publisher,
+                       JSON_UNQUOTE(v.payload_json->'$.summary') AS source_goal,
+                       JSON_UNQUOTE(v.payload_json->'$.targetLevel') AS source_level,
+                       SHA2(v.payload_json,256) AS source_digest,
+                       COALESCE(JSON_LENGTH(v.payload_json->'$.items[*].mediaRefs[*]'),0) AS media_count,
+                       JSON_LENGTH(v.payload_json->'$.items') AS skill_count,
+                       JSON_LENGTH(v.payload_json->'$.gradableQuestions') AS question_count
+                  FROM content_definition c JOIN content_version v ON v.content_id=c.content_id
+                   AND v.content_version_id=c.current_published_version_id
+                 WHERE c.tenant_id='platform' AND c.kind='COURSE_UNIT' AND c.locale='en-US'
+                   AND c.content_code LIKE 'lab.practice.%' AND v.status='PUBLISHED'
+                   AND v.rights_source_code='LOCAL-SYNTHETIC-COURSE-V1' AND v.rights_license_code='LOCAL-TEST-ONLY'
+                   AND JSON_UNQUOTE(v.payload_json->'$.readingRuleSeal') REGEXP '^[0-9a-fA-F]{64}$'
+                 ORDER BY c.content_code
+                """);
+        for (var row:rows) {
+            String code=(String)row.get("content_code");
+            var original=originals.get(code);
+            var match=LocalOutlinePrograms.WORKBOOK.matcher(code);
+            if (original==null && !match.matches()) continue;
+            long version=((Number)row.get("content_version_id")).longValue();
+            try { snapshots.requireGradable(row,version,now); }
+            catch (org.springframework.web.server.ResponseStatusException ex) {
+                if (Set.of(403,404,410).contains(ex.getStatusCode().value()))continue;
+                throw ex;
+            }
+            String level=(String)row.get("target_level");
+            int count=((Number)row.get("skill_count")).intValue();
+            if (!level.equals(row.get("source_level")) ||
+                    ((Number)row.get("question_count")).intValue()!=count*3 ||
+                    (original==null ? !level.equalsIgnoreCase(match.group(1)) || count<4 || count>5 :
+                     count!=7 || !original.version().equals(Long.toString(version)))) throw unavailable();
+            var material=new LocalOutlinePrograms.Material(code,Long.toString(version),
+                    (String)row.get("source_digest"),text(row.get("title"),160),text(row.get("source_goal"),512),
+                    level,original==null?"WORKBOOK":"BASE",((Number)row.get("media_count")).intValue());
+            if (result.put(code,material)!=null || result.size()>271)throw unavailable();
+        }
+        return result;
+    }
+
     static Map<String,Object> seed(Map<String,Source> sources) {
         var chapters = new ArrayList<Map<String,Object>>();
         for (String level : LEVELS) {
@@ -219,18 +269,18 @@ final class LocalOutlineSources {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<String,Object> object(Object raw,String... names) {
+    static Map<String,Object> object(Object raw,String... names) {
         if (!(raw instanceof Map<?,?> value) || !value.keySet().equals(Set.of(names))) throw invalid();
         return (Map<String,Object>)value;
     }
 
-    private static String text(Object raw,int max) {
+    static String text(Object raw,int max) {
         if (!(raw instanceof String value) || value.isBlank() || !value.equals(value.strip()) || value.length()>max
                 || REJECT.matcher(value).find()) throw invalid();
         return value;
     }
 
-    private static List<?> items(Object raw,int min,int max) {
+    static List<?> items(Object raw,int min,int max) {
         if (!(raw instanceof List<?> list) || list.size()<min || list.size()>max) throw invalid();
         return list;
     }

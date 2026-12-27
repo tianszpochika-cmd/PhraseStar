@@ -1,10 +1,8 @@
-import fs from 'node:fs';
-import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runMysql as runMysqlClient } from './lib/mysql-client.mjs';
 import { readOwnerManifest } from './lib/owner-manifest.mjs';
-import { repositoryRoot } from './lib/migration-utils.mjs';
+import { repositoryRoot, ownerMigrationFiles as migrationFiles } from './lib/migration-utils.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // The owner list, including the platform services that own a schema without being Phase 1 domain
@@ -56,25 +54,6 @@ function query(sql, { user = adminUser, password = adminPassword, database } = {
     cwd: repositoryRoot,
     input: `${sql.trim()}\n`
   });
-}
-
-function migrationFiles(owner) {
-  const directory = path.join(root, path.dirname(owner.migrationPath));
-  if (!fs.existsSync(directory)) throw new Error(`${owner.id} migration directory is missing: ${path.dirname(owner.migrationPath)}`);
-  const files = fs.readdirSync(directory).filter((name) => /^V\d+__.+\.sql$/i.test(name));
-  if (files.length === 0) throw new Error(`${owner.id} has no versioned migrations in ${path.dirname(owner.migrationPath)}`);
-  return files
-    .map((name) => {
-      const sql = fs.readFileSync(path.join(directory, name), 'utf8');
-      return {
-        name,
-        version: String(Number(name.match(/^V(\d+)__/i)[1])),
-        // Normalised to LF so a Windows checkout and a Linux checkout of the same migration agree.
-        checksum: crypto.createHash('sha256').update(sql.replaceAll('\r\n', '\n')).digest('hex'),
-        sql
-      };
-    })
-    .sort((left, right) => Number(left.version) - Number(right.version));
 }
 
 // Tracks which versions have been applied, the way Flyway would. Without it the runner could only

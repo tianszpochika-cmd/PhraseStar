@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
+import LocalSrsSignal from '../components/LocalSrsSignal.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { interpolate } from '@englishflow/i18n'
@@ -104,6 +105,7 @@ function continueLearning(): void {
 <template>
   <section class="page-stack v2-page v2-page--today" aria-labelledby="today-title">
     <ExperienceHeader page="Today" icon="target" title-id="today-title" hero />
+    <LocalSrsSignal v-if="!selectedTask && store.planQueueStatus==='ready'" />
     <StatePanel v-if="store.todayStatus === 'loading'" state="loading" title="今日任务" description="正在读取今日任务。" />
     <StatePanel v-else-if="store.todayStatus === 'offline'" state="offline" title="今日任务" description="网络暂时不可用，请重试。" action-label="重试" @action="() => { void store.loadToday() }" />
     <StatePanel v-else-if="store.lastError" state="error" title="今日任务" :description="userFacingError(store.lastError, '暂时无法读取今日任务，请稍后重试。')" action-label="重试" @action="() => { void store.loadToday() }" />

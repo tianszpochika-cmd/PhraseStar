@@ -20,14 +20,17 @@ let epoch = 0
 const reminder = reviewReminders({key:createClientId,
   request: (path,method,data,header) => mobileApiClient.request(path,{method,data,header,timeout:20000}),
 })
-async function sync(action:'load'|'change'|'read' = 'load', id?:string) {
+async function sync(action:'load'|'change'|'srs'|'read' = 'load', id?:string) {
   if (!local || busy.value) return
   const current = ++epoch
   busy.value = true
   message.value = ''
+  if (action==='change' && state.value?.granted) items.value=[]
+  if (action==='srs' && state.value?.includeSrs) items.value=items.value.filter(item=>!item.messageId.startsWith('lr-srs-'))
   try {
     if (action === 'read' && id && items.value.some(item => !item.read && item.messageId === id)) await readB4Notification(id)
-    const value = action === 'change' && state.value ? await reminder.choose(state.value) : await reminder.consent()
+    const value = (action === 'change' || action === 'srs') && state.value
+      ? await reminder.choose(state.value,action==='srs') : await reminder.consent()
     if (epoch !== current) return
     state.value = value
     if (!value.available || !value.granted) { items.value = []; return }
@@ -37,13 +40,14 @@ async function sync(action:'load'|'change'|'read' = 'load', id?:string) {
     if (!Array.isArray(rows)) throw new Error('invalid inbox')
     items.value = rows.flatMap(row => row && typeof row === 'object' && typeof row.messageId === 'string'
       && row.messageId.startsWith('lr-') && typeof row.read === 'boolean'
+      && (value.includeSrs || !row.messageId.startsWith('lr-srs-'))
       ? [{messageId:row.messageId,read:row.read}] : [])
     message.value = items.value.length ? '' : notice
   } catch(error) {
     if (epoch !== current) return
     items.value = []
     message.value = error instanceof MobileApiError && [401,403].includes(error.status) ? 'reminderDenied' : 'reminderError'
-    if (action === 'change') state.value = null
+    if (action === 'change' || action === 'srs') state.value = null
   } finally { if (epoch === current) busy.value = false }
 }
 function clear() { epoch++; items.value = []; state.value = null; message.value = ''; busy.value = false }
@@ -53,17 +57,20 @@ onUnmounted(clear)
 </script>
 <template>
   <view v-if="local && (state?.available || !state && (busy || message))" class="local-review-reminders" data-local-review>
-    <text class="heading">{{ t('reminderTitle') }}</text>
-    <text>{{ t('reminderRule') }}</text>
+    <text class="heading">{{ t(state?.srsAvailable?'reminderSrsTitle':'reminderTitle') }}</text>
+    <text>{{ t(state?.srsAvailable?'reminderSrsRule':'reminderRule') }}</text>
     <button v-if="state" type="button" data-reminder-consent :aria-pressed="state.granted" :disabled="busy" @click="sync('change')">
       <AppIcon name="bell" :size="18" />{{ t(state.granted ? 'reminderRevoke' : 'reminderGrant') }}
     </button>
+    <button v-if="state?.srsAvailable" type="button" data-srs-consent :disabled="busy" :aria-pressed="!!state.includeSrs" @click="sync('srs')">
+      {{ t(state.includeSrs?'reminderNarrow':state.granted?'reminderExtend':'reminderBoth') }}
+    </button>
     <button v-if="state?.granted || !state" type="button" data-reminder-refresh :disabled="busy" @click="sync()">
-      <AppIcon name="refresh" :size="18" />{{ t(state ? 'reminderRefresh' : 'retry') }}
+      <AppIcon name="refresh" :size="18" />{{ t(state?.includeSrs?'reminderCheck':state?'reminderRefresh':'retry') }}
     </button>
     <text v-if="busy || message" role="status">{{ t(busy ? 'loading' : message) }}</text>
     <view v-for="item in items" :key="item.messageId" class="reminder" :data-review-message="String(item.read)">
-      <text class="heading">{{ t('reminderReady') }}</text>
+      <text class="heading" :data-local-review-type="item.messageId.startsWith('lr-srs-')?'SRS':'FOLLOWUP'">{{ t(item.messageId.startsWith('lr-srs-')?'reminderVocabulary':'reminderReady') }}</text>
       <navigator url="/pages/today/today">{{ t('reminderGo') }}</navigator>
       <text v-if="item.read">{{ t('reminderReadDone') }}</text>
       <button v-else type="button" :disabled="busy" @click="sync('read',item.messageId)"><AppIcon name="bell" :size="18" />{{ t('reminderRead') }}</button>

@@ -45,6 +45,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +75,14 @@ public class B10AssessmentJdbcController {
     private static final String TENANT = "platform";
     private static final String CONTENT_CODE = "course-b25-basics";
     private static final String SESSION_CREATE_OPERATION = "B10_SESSION_CREATE";
+    private static final Pattern LOCAL_WORKBOOK = Pattern.compile("lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?");
+    private boolean localWorkbookResume;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void configureWorkbookResume(org.springframework.core.env.Environment environment) {
+        localWorkbookResume = environment.matchesProfiles("local-real & !prod & !production")
+                && environment.getProperty("assessment.protected-reading.enabled", Boolean.class, false);
+    }
     private static final int READING_REPORT_LIMIT = 1000;
     private static final Pattern READING_ATTEMPT_ID = Pattern.compile("aatm_[a-f0-9]{32}");
     private static final long DEFAULT_CONTENT_VERSION = 25001L;
@@ -233,7 +243,12 @@ public class B10AssessmentJdbcController {
         Map<String, Object> raced = claimSessionCreate(principal, idempotencyKey, requestDigest,
                 body, mode, requestedCode, contentVersionId);
         if (raced != null) return raced;
-        if (trial && !boundPractice) {
+        // An explicit workbook restart has its own key. Existing assignments,
+        // graded attempts and other clients retain their original replay semantics.
+        boolean independentWorkbook = localWorkbookResume && LOCAL_WORKBOOK.matcher(requestedCode).matches()
+                && "PRACTICE".equals(mode) && "workbook-ordered".equals(body.get("clientSessionRef"))
+                && idempotencyKey.startsWith("workbook-open-");
+        if (trial && !boundPractice && !independentWorkbook) {
             var resumed = matchingTrialSession(principal.subject(), requestedCode, contentVersionId, mode,
                     protectedEpoch, protectedHash, rules);
             if (resumed != null) {
@@ -393,6 +408,26 @@ public class B10AssessmentJdbcController {
         @SuppressWarnings("unchecked")
         Map<String, Object> storedResponse = (Map<String, Object>) response;
         return storedResponse;
+    }
+
+    /** Owner-only resume references. A read cannot create or grade a practice.
+     * Check the same live owner snapshot as a submission before reading history. */
+    @GetMapping("/study-rounds/workbook-resume")
+    public ResponseEntity<Map<String,Object>> workbookResume(Authentication authentication,
+            @RequestParam("contentCode") String code, @RequestParam("contentVersionId") long version) {
+        var owner = AssessmentHttpPrincipals.require(authentication, "assessment.session.read");
+        if (!localWorkbookResume) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (!owner.hasPermission("content.read")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if (!LOCAL_WORKBOOK.matcher(code).matches() || version < 1 || version > 9007199254740991L) bad("invalid workbook");
+        OwnerReading snapshot = loadProtectedForSubmit(version, code);
+        if (!code.equals(snapshot.contentCode) || version != snapshot.contentVersionId
+                || !protectedReadingRef(version).equals(snapshot.snapshotId) || snapshot.contentEpoch < 1
+                || snapshot.snapshotHash == null || snapshot.snapshotHash.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "workbook pin changed");
+        }
+        List<String> sessions = WorkbookResume.references(jdbc, mapper, owner, snapshot);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("data", Map.of(
+                "contentCode", code, "contentVersionId", version, "sessions", sessions)));
     }
 
     /** Only completed, single-item study submissions. No rule, snapshot or unrelated attempt data. */

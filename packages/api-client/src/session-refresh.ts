@@ -37,6 +37,17 @@ export interface SessionRefreshOptions {
 }
 
 export async function refreshWithReplay<T>(send: (idempotencyKey: string) => Promise<T>, options: SessionRefreshOptions): Promise<T> {
+  // The old cookie is single-use. Two tabs can read an empty attempt store
+  // before either writes its key. Serialize *before* reading that store, until
+  // the browser has applied the reply. The lock carries no identity or secret.
+  // Never retry the callback outside the lock after a rejection.
+  if (!options.store && typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request('yx.iam.cookie-rotation', { mode: 'exclusive' }, () => rotate(send, options))
+  }
+  return rotate(send, options)
+}
+
+async function rotate<T>(send: (idempotencyKey: string) => Promise<T>, options: SessionRefreshOptions): Promise<T> {
   const storage = options.store ?? browserStorage()
   const attempt = async (key: string): Promise<T> => {
     keepAttempt(storage, key)

@@ -7,6 +7,9 @@ import { beforeCatalogErrors, CATALOG_PAGE_SHA256 } from '../contracts/catalog-p
 import { beforeGrowthTasks, GROWTH_TASKS_SHA256 } from '../contracts/local-growth-projection.mjs'
 import { beforeLearnerRead, LEARNER_READ_SHA256 } from '../contracts/local-learner-read-projection.mjs'
 import { beforeSpeaking, SPEAKING_SHA256 } from '../contracts/local-speaking-projection.mjs'
+import { beforeStudy, STUDY_SHA256 } from '../contracts/local-study-projection.mjs'
+import { beforeProgram, PROGRAM_SHA256 } from '../contracts/local-program-projection.mjs'
+import { beforePractice, PRACTICE_SHA256 } from '../contracts/local-practice-projection.mjs'
 import { LOCAL_LEARNING_OPENAPI_SHA256 } from '../contracts/local-learning-projection.mjs'
 import { stableGovernanceSha256 } from '../contracts/compatibility-diff.mjs'
 
@@ -131,7 +134,10 @@ function validateOpenApi(contract, sourceConfig, errors) {
   const operations = flattenOpenApiOperations(contract)
   // Validate both the original G1 source and the exact additive operations. The
   // full registry, not the reconstructed base, is compared to generated clients.
-  const reads = beforeSpeaking(contract)
+  const program=beforePractice(contract)
+  const study=program && beforeProgram(program)
+  const spoken = study && beforeStudy(study)
+  const reads = spoken && beforeSpeaking(spoken)
   const growth = reads && beforeLearnerRead(reads)
   const catalog = growth && beforeGrowthTasks(growth)
   const integrated = catalog && beforeCatalogErrors(catalog)
@@ -146,12 +152,22 @@ function validateOpenApi(contract, sourceConfig, errors) {
     'Local growth missions projection drifted', errors)
   requireCondition(!!reads && stableGovernanceSha256(reads) === LEARNER_READ_SHA256,
     'Workbook and ticket read projection drifted', errors)
-  requireCondition(!!contract && stableGovernanceSha256(contract) === SPEAKING_SHA256,
+  requireCondition(!!spoken && stableGovernanceSha256(spoken) === SPEAKING_SHA256,
     'Speaking reflection projection drifted', errors)
+  requireCondition(!!study && stableGovernanceSha256(study) === STUDY_SHA256,
+    'Study integration projection drifted', errors)
+  requireCondition(!!program && stableGovernanceSha256(program) === PROGRAM_SHA256,
+    'Course structure projection drifted', errors)
+  requireCondition(!!contract && stableGovernanceSha256(contract) === PRACTICE_SHA256,
+    'Skills integration projection drifted',errors)
   const baselineOperations = flattenOpenApiOperations(original ?? {})
   requireCondition(baselineOperations.length === sourceConfig?.expectedOperationCount,
     `OpenAPI operation count mismatch: expected ${sourceConfig?.expectedOperationCount}, got ${baselineOperations.length}`, errors)
-  requireCondition(operations.length === baselineOperations.length + 41, 'OpenAPI integration operation inventory drifted', errors)
+  const speakingOperationCount=flattenOpenApiOperations(spoken ?? {}).length
+  requireCondition(speakingOperationCount === baselineOperations.length + 41, 'OpenAPI integration operation inventory drifted', errors)
+  const programOperationCount=flattenOpenApiOperations(program ?? {}).length
+  requireCondition(programOperationCount === speakingOperationCount + 8, 'OpenAPI study operation inventory drifted', errors)
+  requireCondition(operations.length === programOperationCount + 6, 'OpenAPI skills operation inventory drifted', errors)
   const operationIds = operations.map((operation) => operation.operationId)
   unique(operationIds, 'OpenAPI operationIds', errors)
   for (const operation of operations) requireCondition(typeof operation.operationId === 'string' && new RegExp(sourceConfig?.operationIdPattern ?? '^[A-Za-z][A-Za-z0-9]+$').test(operation.operationId), `invalid operationId ${operation.operationId}`, errors)
@@ -160,12 +176,22 @@ function validateOpenApi(contract, sourceConfig, errors) {
   const catalogSchemaCount = Object.keys(catalog?.components?.schemas ?? {}).length
   requireCondition(catalogSchemaCount === originalSchemas + 99,
     'OpenAPI integration schema inventory drifted', errors)
+  const speakingSchemaCount=Object.keys(spoken?.components?.schemas ?? {}).length
   requireCondition(Object.keys(growth?.components?.schemas ?? {}).length === catalogSchemaCount + 3
-      && Object.keys(contract?.components?.schemas ?? {}).length === catalogSchemaCount + 3,
+      && speakingSchemaCount === catalogSchemaCount + 3,
     'OpenAPI growth or learner read schema inventory drifted', errors)
+  const studySchemaCount=Object.keys(study?.components?.schemas ?? {}).length
+  requireCondition(studySchemaCount === speakingSchemaCount+11,
+    'OpenAPI study schema inventory drifted', errors)
+  const programSchemaCount=Object.keys(program?.components?.schemas ?? {}).length
+  requireCondition(programSchemaCount===studySchemaCount+5,
+    'OpenAPI course structure schema inventory drifted',errors)
+  requireCondition(Object.keys(contract?.components?.schemas ?? {}).length===programSchemaCount+25,
+    'OpenAPI skills schema inventory drifted',errors)
   const canonicalIds = contract?.['x-canonical-id-fields']
   requireCondition(isRecord(canonicalIds), 'OpenAPI canonical ID registry is missing', errors)
-  return { operations, operationIds, catalogSchemaCount }
+  return { operations, operationIds, catalogSchemaCount, speakingOperationCount, speakingSchemaCount, studySchemaCount,
+    programOperationCount,programSchemaCount }
 }
 
 function validateGeneratedOpenApi(sourceConfig, operationIds, errors) {
@@ -412,6 +438,11 @@ export function validateG1ContractData(manifest, { runtimeRequested = runtimeReq
     runtimeGate: runtimeRequested ? 'blocked' : 'static-only',
     operationCount: openApiResult.operations.length,
     catalogSchemaCount: openApiResult.catalogSchemaCount,
+    speakingOperationCount: openApiResult.speakingOperationCount,
+    speakingSchemaCount: openApiResult.speakingSchemaCount,
+    studySchemaCount: openApiResult.studySchemaCount,
+    programOperationCount: openApiResult.programOperationCount,
+    programSchemaCount: openApiResult.programSchemaCount,
     schemaCount: Object.keys(openapi?.components?.schemas ?? {}).length,
     eventCount: eventResult.events.length,
     payloadSchemaCount: Object.keys(events?.payloadSchemas ?? {}).length,

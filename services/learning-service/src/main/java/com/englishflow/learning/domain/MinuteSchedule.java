@@ -101,6 +101,52 @@ public final class MinuteSchedule {
         };
     }
 
+    // Every first vocabulary result in SM2_Q03_V1 is due the next day.
+    // Keep today's true debt and due dates independent of this admission
+    // decision. Count whole tasks already carried forward and known arrivals
+    // through the end of tomorrow, not a prediction of future answers.
+    private static int wordRoom(Caps caps,List<State> states,int carried,Instant now) {
+        if (caps.quota()==5) return Integer.MAX_VALUE; // separate two-day safeguard below
+        var zone=LearningPeriodReport.LEARNING_DAY;
+        var end=now.atZone(zone).toLocalDate().plusDays(2).atStartOfDay(zone).toInstant();
+        long arrivals=states.stream().filter(s->s.reviews()>0 && s.due().isAfter(now) && s.due().isBefore(end)).count();
+        // Once a whole review carries over, reserve half a catch-up day for
+        // returning cards. This is an intake ceiling only; it cannot borrow
+        // from or raise the current day's C4 review allowance.
+        int minutes=Math.ceilDiv(caps.quota()*7,10);
+        if(carried>0) minutes/=2;
+        return (int)Math.max(0L,minutes/2-carried-arrivals);
+    }
+
+    // Five minutes leaves one regular review slot per day. Protect the next
+    // day and a full three-day window (SM2's second interval), but do not
+    // let one repeatedly missed card monopolize every later word admission.
+    private static boolean shortDayFull(List<State> states,int debt,Instant now) {
+        if (debt>0) return true;
+        var zone=LearningPeriodReport.LEARNING_DAY;
+        var date=now.atZone(zone).toLocalDate();
+        var tomorrowEnd=date.plusDays(2).atStartOfDay(zone).toInstant();
+        var windowEnd=date.plusDays(4).atStartOfDay(zone).toInstant();
+        int occupied=0;
+        for (var state:states) {
+            if (state.reviews()<1) continue;
+            if (state.due().isBefore(tomorrowEnd)) return true;
+            if (state.due().isBefore(windowEnd) && ++occupied>=3) return true;
+        }
+        return false;
+    }
+
+    // In a five-minute catch-up the one-minute goal can only be a new
+    // word. Repeating it daily while working down older cards makes the
+    // queue grow even with perfect answers. Keep a returner's light goal,
+    // then let the active learner recover before admitting more words.
+    private static boolean recovering(Caps caps, List<History> history, Instant start) {
+        if (caps.quota()!=5 || caps.days()==0) return false;
+        Instant since=start.atZone(LearningPeriodReport.LEARNING_DAY).minusDays(7).toInstant();
+        return history.stream().anyMatch(f->f.skill()==Skill.VOCABULARY && f.settled()!=null
+                && f.settled().isBefore(start) && !f.settled().isBefore(since));
+    }
+
     public static Day allocate(int quota, String goal, List<Task> resume, List<Task> reviews, List<Check> due,
                                List<Seed> fresh, List<History> history, Set<String> verifiedToday,
                                List<State> states, Instant start, Instant now, boolean hasContent, Snapshot pinned) {
@@ -145,9 +191,11 @@ public final class MinuteSchedule {
             for (var t:reviews) reviewCandidates.add(task(t,quota,"REVIEW_REPAIR",
                     t.due().isBefore(start)?"OVERDUE_HIGH_RISK":"DUE_TODAY"));
             int reviewLeft=Math.min(left,caps.review);
+            int carried=reviewCandidates.size();
             for (var item:reviewCandidates) {
                 if (item.estimatedMinutes>reviewLeft) continue;
                 choices.add(item); reviewLeft-=item.estimatedMinutes; left-=item.estimatedMinutes;
+                carried--;
             }
             // Only an empty review queue releases its spare budget, goal first.
             int goalLeft=caps.goal+(debt==0?reviewLeft:0);
@@ -159,16 +207,22 @@ public final class MinuteSchedule {
             // Rotate toward skills not already covered by today's reviews. Within
             // each group retain the owner/level/goal/weakness ordering.
             var goals = new ArrayList<>(fresh);
-            // One extra word on a short day creates several future reviews.
-            // Reserve the next two days for older cards before adding more.
-            boolean shortHorizon = quota==5 && states.stream()
-                    .anyMatch(s -> !s.due().isAfter(now.plusSeconds(2*86400L)));
+            boolean shortHorizon = quota==5 && shortDayFull(states,debt,now);
             goals.sort(Comparator.comparing(seed -> assigned.contains(seed.skill())
                     || shortHorizon && seed.skill()==Skill.VOCABULARY));
+            int wordLimit=wordRoom(caps,states,carried,now);
+            int goalRoom=Math.min(left,goalLeft);
+            boolean otherGoal=goals.stream().anyMatch(seed->seed.skill()!=Skill.VOCABULARY
+                    && estimate(seed.skill(),1,quota)<=goalRoom);
+            boolean protecting=!choices.isEmpty() && recovering(caps,history,start);
+            int words=0;
             for (var seed:goals) {
-                if (quota==5 && seed.skill()==Skill.VOCABULARY && !chosen.isEmpty()) continue;
+                if (quota==5 && seed.skill()==Skill.VOCABULARY && (protecting || !chosen.isEmpty())) continue;
+                // Preserve a legal light goal even on a vocabulary-only shelf.
+                if (seed.skill()==Skill.VOCABULARY && words>=wordLimit && (otherGoal || !chosen.isEmpty())) continue;
                 var item=task(taskMap.get(seed.id()),quota,"GOAL_NEW",goalReason(goal));
                 if (item.estimatedMinutes>goalLeft || item.estimatedMinutes>left) continue;
+                if (seed.skill()==Skill.VOCABULARY) words++;
                 choices.add(item); chosen.add(item.id); goalLeft-=item.estimatedMinutes; left-=item.estimatedMinutes;
                 assigned.add(seed.skill());
                 if (goalLeft==0) break;
@@ -184,11 +238,17 @@ public final class MinuteSchedule {
             // Keep the goal lane and rotate grammar/reading where available.
             boolean limitNewWords = shortHorizon || caps.days() > 2;
             var candidates=new ArrayList<Choice>();
+            // Both new-material lanes draw on the same room. Keep the existing
+            // single-skill two-day rotation without filling both lanes with words.
+            int rotationWords=Math.max(wordLimit-words,!otherGoal && caps.days()==2?1:0);
             for (var seed:rotation) {
                 if (chosen.contains(seed.id()) || quota==5 && assigned.contains(seed.skill())
-                        || limitNewWords && seed.skill()==Skill.VOCABULARY) continue;
+                        || (limitNewWords || rotationWords==0) && seed.skill()==Skill.VOCABULARY) continue;
                 var item=task(taskMap.get(seed.id()),quota,"SKILL_ROTATION","SKILL_ROTATION");
-                if (item.estimatedMinutes<=rotationLeft) candidates.add(item);
+                if (item.estimatedMinutes<=rotationLeft) {
+                    candidates.add(item);
+                    if (seed.skill()==Skill.VOCABULARY) rotationWords--;
+                }
             }
             addRotation(choices,candidates,rotationLeft);
             int backlog = caps.days==7 ? Math.max(0,reviewCandidates.size()-7*(caps.review/2)) : 0;

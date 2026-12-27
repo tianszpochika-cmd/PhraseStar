@@ -4,23 +4,22 @@ import {
   explainContentError,
   isOwnSubmission,
   isRejection,
-  isVersionConflict,
 } from "../platform/content-review";
-import { useEditorGuard } from "../platform/editor-guard";
+import EditorialItemWorkbench from "../components/EditorialItemWorkbench.vue";
+import { editorialItems } from "../../../../packages/i18n/src/editorial-items";
+import { authLocale } from "../auth/i18n";
 import { ui } from "../platform/experience";
 import AdminPageIntro from "../components/AdminPageIntro.vue";
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   listItems,
-  upsertItem,
   itemLifecycle,
   itemReview,
   importBatch,
   batchKeyFor,
   type BatchEntry,
   type ContentItemRow,
-  type ItemKind,
 } from "../api/content-items";
 import { LEXEME_PACK as DEFAULT_PACK } from "../api/lexeme";
 import { localDraftPack } from "../platform/local-draft-pack";
@@ -54,17 +53,13 @@ const canRead = computed(() => session.can("admin.content.read"));
 const canWrite = computed(() => session.can("admin.content.write") && session.can("content:write"));
 const canPublish = computed(() => session.can("admin.content.publish") && session.can("content:publish"));
 
-const dialogVisible = ref(false);
-const editing = ref<ContentItemRow | null>(null);
-const formKind = ref<ItemKind>("QUESTION");
-const formStem = ref("");
-const formFieldsText = ref("{}");
-const formBusy = ref(false);
-const closeEditor = useEditorGuard(
-  dialogVisible,
-  () => JSON.stringify([formKind.value, formStem.value, formFieldsText.value]),
-  formBusy,
-);
+const workbench = ref<InstanceType<typeof EditorialItemWorkbench>>();
+const editorial = computed(() => editorialItems(authLocale.value));
+function canReview(stage:"FIRST"|"FINAL"):boolean {
+  const permission=stage==="FIRST"?"content:review:first":"content:review:final";
+  const legacy=stage==="FIRST"?"admin.content.review.l1":"admin.content.review.l2";
+  return canRead.value && (session.can(permission) || session.can(legacy));
+}
 
 const batchVisible = ref(false);
 const batchText = ref("");
@@ -144,102 +139,11 @@ async function load(reset = true): Promise<void> {
   }
 }
 
-function openCreate(): void {
-  editing.value = null;
-  formKind.value = "QUESTION";
-  formStem.value = "";
-  formFieldsText.value = "{}";
-  dialogVisible.value = true;
+function openCreate():void {
+  if (canWrite.value) workbench.value?.begin();
 }
-
-function openEdit(row: ContentItemRow): void {
-  editing.value = row;
-  formKind.value = row.kind;
-  formStem.value = row.stem;
-  formFieldsText.value = JSON.stringify(row.fields, null, 2);
-  dialogVisible.value = true;
-}
-
-function parseFields(): Record<string, unknown> {
-  try {
-    const value = JSON.parse(formFieldsText.value || "{}") as unknown;
-    if (typeof value !== "object" || value === null || Array.isArray(value))
-      throw new Error("fields 必须是 JSON 对象。");
-    return value as Record<string, unknown>;
-  } catch (error) {
-    throw new Error(
-      error instanceof Error ? error.message : "fields 不是合法 JSON。",
-    );
-  }
-}
-
-async function save(): Promise<void> {
-  if (!formStem.value.trim()) {
-    ElMessage.error("请填写题干或内容。");
-    return;
-  }
-  let fields: Record<string, unknown>;
-  try {
-    fields = parseFields();
-  } catch (error) {
-    ElMessage.error(error instanceof Error ? error.message : "配置解析失败。");
-    return;
-  }
-  if (formBusy.value || !canWrite.value) return;
-  formBusy.value = true;
-  try {
-    const wasLive =
-      editing.value?.availability === "PUBLISHED" ||
-      editing.value?.availability === "APPROVED";
-    await upsertItem(
-      editing.value?.packCode ?? LEXEME_PACK,
-      {
-        itemId: editing.value?.itemId,
-        kind: formKind.value,
-        stem: formStem.value.trim(),
-        fields,
-      },
-      editing.value?.stateVersion,
-    );
-    ElMessage.success(
-      wasLive
-        ? "已创建修订稿：需要重新送审，线上仍显示旧版，直到修订稿发布。"
-        : "条目已保存为草稿。",
-    );
-    dialogVisible.value = false;
-    await load();
-  } catch (error) {
-    if (isVersionConflict(error) && editing.value) {
-      await resolveConflict(editing.value.itemId);
-    } else {
-      ElMessage.error(explainContentError(error, "保存失败。"));
-    }
-  } finally {
-    formBusy.value = false;
-  }
-}
-
-async function resolveConflict(itemId: string): Promise<void> {
-  await load();
-  const latest = rows.value.find((row) => row.itemId === itemId) ?? null;
-  const mine = formStem.value.trim();
-  try {
-    await ElMessageBox.confirm(
-      `这个条目在你打开后已被 ${latest?.updatedBy ?? "其他人"} 修改（当前版本 ${latest?.stateVersion ?? "?"}）。\n` +
-        `最新题干：${latest?.stem ?? "（已不存在）"}\n你的题干：${mine}\n` +
-        "「载入最新版本」会放弃你的修改；「保留我的修改」会以最新版本为基础，再次点保存才会覆盖。",
-      "内容已被他人修改",
-      {
-        type: "warning",
-        confirmButtonText: "载入最新版本",
-        cancelButtonText: "保留我的修改",
-        distinguishCancelAndClose: true,
-      },
-    );
-    if (latest) openEdit(latest);
-  } catch (action) {
-    if (action === "cancel" && latest) editing.value = latest;
-  }
+function openEdit(row:ContentItemRow):void {
+  if (canWrite.value && canEditRow(row)) workbench.value?.begin(row);
 }
 
 function canEditRow(row: ContentItemRow): boolean {
@@ -260,6 +164,7 @@ function trailText(row: ContentItemRow): string {
 }
 
 async function runReject(row: ContentItemRow, stage: "FIRST" | "FINAL"): Promise<void> {
+  if(!canReview(stage) || ownSubmission(row))return;
   let note = "";
   try {
     const result = await ElMessageBox.prompt(
@@ -316,12 +221,7 @@ async function runReview(
   row: ContentItemRow,
   stage: "FIRST" | "FINAL",
 ): Promise<void> {
-  if (
-    !session.can(
-      stage === "FIRST" ? "admin.content.review.l1" : "admin.content.review.l2",
-    )
-  )
-    return;
+  if (!canReview(stage) || ownSubmission(row)) return;
   try {
     await itemReview(row, stage);
     ElMessage.success("审核已提交。");
@@ -458,7 +358,7 @@ onMounted(() => {
         <LocalCourseItemExport
           v-if="LocalCourseItemExport && session.isAuthenticated && canRead && canWrite && state === 'ready'"
           :key="session.authGeneration" :rows="rows" :pack="LEXEME_PACK" />
-        <el-button type="primary" :disabled="!canWrite" @click="openCreate()"
+        <el-button type="primary" :disabled="!canWrite" data-item-create @click="openCreate()"
           >新建条目</el-button
         >
       </el-space></AdminPageIntro
@@ -576,9 +476,12 @@ onMounted(() => {
         <el-table-column prop="stateVersion" label="版本" width="80" />
         <el-table-column label="动作" width="300" fixed="right">
           <template #default="scope">
-            <el-space wrap>
+            <el-space wrap :data-item-row="scope.row.itemId">
+              <el-button v-if="canWrite || scope.row.availability==='IN_REVIEW' && canReview(scope.row.firstReviewer?'FINAL':'FIRST')"
+                size="small" link data-item-inspect @click="workbench?.begin(scope.row,true)">{{ editorial.preview }}</el-button>
               <el-button
                 size="small"
+                data-item-edit
                 :disabled="!canWrite || !canEditRow(scope.row)"
                 :title="
                   canEditRow(scope.row)
@@ -599,7 +502,7 @@ onMounted(() => {
                 type="primary"
                 link
                 :disabled="!canWrite"
-                @click="runLifecycle(scope.row, 'ITEM_SUBMIT_REVIEW')"
+                data-item-submit @click="runLifecycle(scope.row, 'ITEM_SUBMIT_REVIEW')"
                 >送审</el-button
               >
               <el-button
@@ -608,14 +511,14 @@ onMounted(() => {
                 type="primary"
                 link
                 :disabled="
-                  !session.can('admin.content.review.l1') || ownSubmission(scope.row)
+                  !canReview('FIRST') || !!scope.row.firstReviewer || ownSubmission(scope.row)
                 "
                 :title="
                   ownSubmission(scope.row)
                     ? '你是提交人，不能审核自己的提交，请换一位审核员'
                     : ''
                 "
-                @click="runReview(scope.row, 'FIRST')"
+                data-item-approve-first @click="runReview(scope.row, 'FIRST')"
                 >一审通过</el-button
               >
               <el-button
@@ -624,9 +527,9 @@ onMounted(() => {
                 type="danger"
                 link
                 :disabled="
-                  !session.can('admin.content.review.l1') || ownSubmission(scope.row)
+                  !canReview('FIRST') || !!scope.row.firstReviewer || ownSubmission(scope.row)
                 "
-                @click="runReject(scope.row, 'FIRST')"
+                data-item-reject-first @click="runReject(scope.row, 'FIRST')"
                 >一审退回</el-button
               >
               <el-button
@@ -635,14 +538,14 @@ onMounted(() => {
                 type="primary"
                 link
                 :disabled="
-                  !session.can('admin.content.review.l2') || ownSubmission(scope.row)
+                  !canReview('FINAL') || !scope.row.firstReviewer || ownSubmission(scope.row)
                 "
                 :title="
                   ownSubmission(scope.row)
                     ? '你是提交人，不能审核自己的提交，请换一位审核员'
                     : ''
                 "
-                @click="runReview(scope.row, 'FINAL')"
+                data-item-approve-final @click="runReview(scope.row, 'FINAL')"
                 >二审通过</el-button
               >
               <el-button
@@ -651,7 +554,7 @@ onMounted(() => {
                 type="danger"
                 link
                 :disabled="
-                  !session.can('admin.content.review.l2') || ownSubmission(scope.row)
+                  !canReview('FINAL') || !scope.row.firstReviewer || ownSubmission(scope.row)
                 "
                 @click="runReject(scope.row, 'FINAL')"
                 >二审退回</el-button
@@ -662,7 +565,7 @@ onMounted(() => {
                 type="success"
                 link
                 :disabled="!canPublish"
-                @click="runLifecycle(scope.row, 'ITEM_PUBLISH')"
+                data-item-publish @click="runLifecycle(scope.row, 'ITEM_PUBLISH')"
                 >发布</el-button
               >
               <el-button
@@ -671,7 +574,7 @@ onMounted(() => {
                 type="warning"
                 link
                 :disabled="!canPublish"
-                @click="runLifecycle(scope.row, 'ITEM_UNPUBLISH')"
+                data-item-withdraw @click="runLifecycle(scope.row, 'ITEM_UNPUBLISH')"
                 >下线</el-button
               >
             </el-space>
@@ -692,59 +595,8 @@ onMounted(() => {
     </div>
     <SchedulePanel :pack-code="LEXEME_PACK" :targets="scheduleTargets" />
 
-    <el-dialog
-      v-model="dialogVisible"
-      :before-close="closeEditor"
-      :close-on-click-modal="false"
-      :title="editing ? '编辑条目' : '新建条目'"
-      width="640px"
-    >
-      <el-form
-        label-position="top"
-        class="admin-editor-form"
-        :disabled="formBusy"
-      >
-        <el-form-item label="类型">
-          <el-select v-model="formKind" :disabled="!!editing">
-            <el-option label="题目" value="QUESTION" /><el-option
-              label="例句"
-              value="EXAMPLE"
-            />
-            <el-option label="语法点" value="GRAMMAR_POINT" /><el-option
-              label="段落"
-              value="PASSAGE"
-            />
-            <el-option label="练习" value="EXERCISE" />
-            <el-option label="听写" value="DICTATION" /><el-option
-              label="跟读"
-              value="SHADOWING"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="题干">
-          <el-input
-            v-model="formStem"
-            type="textarea"
-            :rows="2"
-            placeholder="题干/例句/标题"
-          />
-        </el-form-item>
-        <el-form-item label="配置 JSON">
-          <el-input
-            v-model="formFieldsText"
-            type="textarea"
-            :rows="8"
-            placeholder='{"options":[],"answerIndex":0}'
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button :disabled="formBusy" @click="closeEditor()">取消</el-button>
-        <el-button type="primary" :loading="formBusy" @click="save()"
-          >保存草稿</el-button
-        >
-      </template>
-    </el-dialog>
+    <EditorialItemWorkbench v-if="canRead && session.isAuthenticated" ref="workbench" :key="session.authGeneration"
+      :pack="LEXEME_PACK" :rows="rows" :local="localWorkbook" @saved="load()" />
 
     <el-dialog
       v-model="batchVisible"

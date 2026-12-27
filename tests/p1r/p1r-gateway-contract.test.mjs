@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { priorStudyPolicy, STUDY_EXECUTION_SHA256 } from '../../scripts/contracts/local-study-projection.mjs';
+import { priorPracticePolicy, PRACTICE_EXECUTION_SHA256 } from '../../scripts/contracts/local-practice-projection.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,20 +108,23 @@ test('Gateway contract audit passes the dedicated fragment and exact canonical p
   ]);
   assert.deepEqual(report.summary, {
     routeRuleCount: 77,
-    publicOperationCount: 455,
-    coveredPublicOperationCount: 455,
+    publicOperationCount: 455 + 8 + 4,
+    coveredPublicOperationCount: 455 + 8 + 4,
     publicCoverageErrorCount: 0,
     executionPlanCount: 77,
-    executionProjectionCount: 248,
-    availableExecutionOperationCount: 282,
+    executionProjectionCount: 248 + 6 + 3,
+    availableExecutionOperationCount: 282 + 8 + 4,
     unavailableExecutionOperationCount: 173,
-    executionTargetPlanDigest: EDITION_EXECUTION_SHA256,
-    internalOperationCount: 82,
-    externalDeniedInternalOperationCount: 82,
+    executionTargetPlanDigest: PRACTICE_EXECUTION_SHA256,
+    internalOperationCount: 82 + 2,
+    externalDeniedInternalOperationCount: 82 + 2,
     canonicalProjectionMatches: true,
   });
   assert.equal(FROZEN_EXECUTION_TARGET_PLAN_SHA256, 'ac47c98abfe336687491f4e86e864460a89b5701446e522cabcc3df25394a875');
-  assert.equal(report.summary.executionTargetPlanDigest, 'd984c18a56824a4791caa634bde037fd45b80a46c6c9e416c5a3dcde8e770e8b');
+  const study=priorPracticePolicy(fragment[extension]);
+  assert.equal(executionTargetPlanDigest(priorStudyPolicy(study)), 'd984c18a56824a4791caa634bde037fd45b80a46c6c9e416c5a3dcde8e770e8b');
+  assert.equal(executionTargetPlanDigest(study), 'bbdc099c2526c4824cba50fc77e04959009e7ccce68d28109327f0b23f3a7f72');
+  assert.equal(report.summary.executionTargetPlanDigest, 'a1f3ceb1904159a0f03b7c50675d834cc8c6408b8708484268f91a47f4c6cb03');
 });
 
 test('Gateway execution targets cannot drift to a different upstream owner or controller path', () => {
@@ -201,8 +206,11 @@ test('M2-001 compatibility promotion rejects every third-node health or wire-sha
 
 test('Gateway execution plan digest binds the reviewed finite target table', () => {
   const policy = fragment[extension];
-  assert.equal(executionTargetPlanDigest(policy), EDITION_EXECUTION_SHA256);
-  const original = structuredClone(policy);
+  assert.equal(executionTargetPlanDigest(policy), PRACTICE_EXECUTION_SHA256);
+  const prior=priorPracticePolicy(policy);
+  assert.equal(executionTargetPlanDigest(prior), STUDY_EXECUTION_SHA256);
+  const original = priorStudyPolicy(prior);
+  assert.equal(executionTargetPlanDigest(original), EDITION_EXECUTION_SHA256);
   const mailbox = original.routeExecutions.find(p=>p.ruleId==='iam-domain').projections.shift();
   assert.equal(mailbox.projectionId,'iam-domain.local-mailbox');
   assert.deepEqual(mailbox.methods,['GET','POST']);
@@ -347,14 +355,14 @@ test('M1-016 notification operations cannot be exposed under the public prefix',
 test('M1-017 has exactly eight public and nine internal operations with exact owner, security and authorization', () => {
   const report = validateGatewayContract({ root });
   assert.equal(report.result, 'PASS', report.errors.join('\n'));
-  assert.equal(report.summary.publicOperationCount, 421 + 34);
+  assert.equal(report.summary.publicOperationCount, 421 + 34 + 8 + 4);
   assert.equal(report.summary.routeRuleCount, 75 + 2);
   assert.equal(report.summary.executionPlanCount, 75 + 2);
-  assert.equal(report.summary.executionProjectionCount, 229 + 19);
-  assert.equal(report.summary.availableExecutionOperationCount, 248 + 34);
+  assert.equal(report.summary.executionProjectionCount, 229 + 19 + 6 + 3);
+  assert.equal(report.summary.availableExecutionOperationCount, 248 + 34 + 8 + 4);
   assert.equal(report.summary.unavailableExecutionOperationCount, 173);
-  assert.equal(report.summary.internalOperationCount, 75 + 7);
-  assert.equal(report.summary.executionTargetPlanDigest, EDITION_EXECUTION_SHA256);
+  assert.equal(report.summary.internalOperationCount, 75 + 7 + 2);
+  assert.equal(report.summary.executionTargetPlanDigest, PRACTICE_EXECUTION_SHA256);
 });
 
 test('M1-017 public operations cannot weaken owner or authorization', () => {
@@ -398,7 +406,7 @@ test('one extra public operationId fails the reviewed 421 plus thirty-two local 
     const extra = structuredClone(canonicalOpenApi.paths['/api/v1/learning/plans/current']);
     extra.get.operationId = 'extraPublicOperation';
     canonicalOpenApi.paths['/api/v1/learning/plans/current-extra'] = extra;
-  }, /public operation baseline drift: expected 455, got 456/);
+  }, /public operation baseline drift: expected 467, got 468/);
 });
 
 test('internal inventory cannot replace a reviewed operation id', () => {

@@ -69,7 +69,7 @@ export function newBrowserLearner(surface) {
   return {alias,identifier,password,registered};
 }
 
-export function localClient() {
+export function localClient({correlate=false}={}) {
   const ca = localCertificate();
   if (!ca) throw new Error('Prepare local IAM HTTPS first');
   let token, cookie;
@@ -78,6 +78,10 @@ export function localClient() {
     const auth = route.startsWith('/auth/');
     if (!/^\/[a-z][a-z0-9-]*\//.test(route) || route.includes('..')) throw new Error('Invalid local path');
     const headers = { Origin: learnerOrigin, 'x-client-platform': 'web', Accept: 'application/json' };
+    if (correlate) {
+      headers['X-Request-Id']='req-'+randomUUID().replaceAll('-','');
+      headers['X-Trace-Id']=randomUUID().replaceAll('-','');
+    }
     if (method !== 'GET') headers['Idempotency-Key'] = key;
     if (confirmation) {
       if (!/^\/admin\/ops\/tickets\/[^/]+\/transitions$/.test(route)) throw new Error('Unexpected confirmation target');
@@ -97,11 +101,18 @@ export function localClient() {
     if (token) headers.Authorization = 'Bearer ' + token;
     if (auth && cookie) headers.Cookie = cookie;
     const path = '/api/v1' + route;
+    const started=performance.now();
     const response = auth ? await iamRequest(path, { body, ca, method, headers })
       : await fetch(gatewayOrigin + path, { method, headers, body: JSON.stringify(body), redirect: 'error',
         signal: AbortSignal.timeout(15000) });
     const payload = await response.json().catch(() => null);
     calls.push({ method, route: route.replace(/\/[a-z0-9-]{24,}/gi, '/:id'), status: response.status });
+    if (correlate) {
+      // Only keep the IDs minted here. Arbitrary response headers never enter a test report.
+      const requestId=headers['X-Request-Id'],traceId=headers['X-Trace-Id'];
+      Object.assign(calls.at(-1),{requestId,traceId,elapsedMs:Math.round(performance.now()-started),
+        echoed:response.headers.get('x-request-id')===requestId&&response.headers.get('x-trace-id')===traceId});
+    }
     const code = payload?.error?.code;
     if (typeof code === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(code)) calls.at(-1).code = code;
     if (!accepted.includes(response.status)) throw new Error(method + ' ' + calls.at(-1).route + ' HTTP ' + response.status);

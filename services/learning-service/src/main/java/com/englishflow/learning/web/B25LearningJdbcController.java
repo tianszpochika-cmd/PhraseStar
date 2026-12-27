@@ -39,6 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.englishflow.learning.adapter.http.AssessmentMistakeQueueProjector;
 import com.englishflow.learning.adapter.http.BearerTokens;
+import com.englishflow.learning.adapter.http.LocalReadingContent;
 import com.englishflow.learning.adapter.http.VerifiedPracticeUpstreams;
 import com.englishflow.learning.domain.EmptyBook;
 import com.englishflow.learning.domain.IdempotencyKey;
@@ -314,29 +315,59 @@ public class B25LearningJdbcController {
     }
 
     /** Learner-owned vocabulary library; vocabulary bodies are resolved by content-service. */
+    private LocalReadingContent readingContent;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setReadingContent(LocalReadingContent owner) {
+        readingContent = owner;
+    }
+
     @GetMapping("/vocab/library")
     public Map<String, Object> library(Authentication authentication,
             @RequestParam(defaultValue = "20") int limit,
             @RequestParam(required = false) String itemType,
             @RequestParam(required = false) String collectionStatus,
-            @RequestParam(required = false) String sourceType) {
+            @RequestParam(required = false) String sourceType,
+            @RequestParam(required = false) String itemId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer pageSize) {
         Principal principal = principal(authentication, "learning.review.read");
-        int bounded = Math.max(1, Math.min(limit, 100));
-        List<Map<String, Object>> rows = jdbc.queryForList("""
+        int bounded = pageSize == null ? Math.max(1, Math.min(limit, 100)) : pageSize;
+        if (bounded < 1 || bounded > 100 || (itemId != null && (itemId.isBlank() || itemId.length() > 128))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid library query");
+        }
+        StringBuilder query = new StringBuilder("""
                 SELECT entry_id, item_type, item_id, source_type, collection_status, created_at, updated_at
                   FROM b25_learning_library_entry
                  WHERE tenant_id = ? AND principal_id = ? AND collection_status <> 'REMOVED'
-                 ORDER BY entry_id DESC LIMIT ?
-                """, TENANT, principal.subject(), bounded);
-        List<Map<String, Object>> items = rows.stream()
-                .filter(row -> itemType == null || itemType.isBlank() || itemType.equalsIgnoreCase(text(row.get("item_type"))))
-                .filter(row -> collectionStatus == null || collectionStatus.isBlank() || collectionStatus.equalsIgnoreCase(text(row.get("collection_status"))))
-                .filter(row -> sourceType == null || sourceType.isBlank() || sourceType.equalsIgnoreCase(text(row.get("source_type"))))
+                """);
+        var args = new ArrayList<Object>(List.of(TENANT, principal.subject()));
+        if (itemType != null && !itemType.isBlank()) { query.append(" AND item_type=?"); args.add(itemType); }
+        if (collectionStatus != null && !collectionStatus.isBlank()) { query.append(" AND collection_status=?"); args.add(collectionStatus); }
+        if (sourceType != null && !sourceType.isBlank()) { query.append(" AND source_type=?"); args.add(sourceType); }
+        if (itemId != null) { query.append(" AND BINARY item_id=BINARY ?"); args.add(itemId); }
+        if (cursor != null) {
+            if (!cursor.matches("[1-9][0-9]{0,18}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            query.append(" AND entry_id<?");
+            try { args.add(Long.parseLong(cursor)); }
+            catch (NumberFormatException invalid) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST); }
+        }
+        args.add(bounded + 1);
+        var rows = jdbc.queryForList(query + " ORDER BY entry_id DESC LIMIT ?", args.toArray());
+        List<Map<String, Object>> items = rows.stream().limit(bounded)
                 .map(B25LearningJdbcController::libraryView).toList();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("items", items);
         data.put("source", "mysql");
-        return pageEnvelope(data);
+        boolean more = rows.size() > bounded;
+        if (itemId != null || cursor != null || pageSize != null) {
+            return LocalReadingPages.page(items, bounded, more ? text(rows.get(bounded - 1).get("entry_id")) : null);
+        }
+        // Historical callers without cursor arguments read data.items.
+        var legacy = new LinkedHashMap<>(LocalReadingPages.page(data, bounded,
+                more ? text(rows.get(bounded - 1).get("entry_id")) : null));
+        legacy.put("source", "mysql");
+        return legacy;
     }
 
     @PostMapping("/vocab/library/entries")
@@ -350,21 +381,35 @@ public class B25LearningJdbcController {
         if (!List.of("VOCAB", "CHUNK", "EXPRESSION").contains(type)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "itemType is not supported");
         }
-        String itemId = itemId(body);
-        if (itemId.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "an item id is required");
+        boolean released = body.containsKey("vocabularyId");
+        String itemId = released ? text(body.get("vocabularyId")) : itemId(body);
+        if (itemId.isBlank() || itemId.length() > 128) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "an item id is required");
+        if (released || itemId.toLowerCase(java.util.Locale.ROOT).startsWith("lv_")) {
+            if (!released || !"VOCAB".equals(type) || !itemId.matches("lv_[0-9a-f]{32}")
+                    || !itemId.equals(body.get("vocabularyId"))
+                    || !Set.of("vocabularyId", "itemType", "sourceType", "collectionStatus").containsAll(body.keySet())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid published vocabulary reference");
+            }
+            if (readingContent == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            readingContent.requireVocabulary(((org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken)
+                    authentication).getToken().getTokenValue(), itemId);
+        }
         String source = text(body.get("sourceType"));
-        if (source.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sourceType is required");
+        if (source.isBlank() || source.length() > 64) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sourceType is required");
         String status = text(body.get("collectionStatus"));
         if (status.isBlank()) status = "SAVED";
         if (!List.of("NEW_WORD", "SAVED", "MASTERED").contains(status)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "collectionStatus is not supported");
         }
+        var operation = new LibraryOperation(jdbc, principal.subject(), key);
+        var prior = operation.begin("SAVE", type, itemId, source, status);
+        if (prior != null) return prior;
         jdbc.update("""
                 INSERT INTO b25_learning_library_entry
                     (principal_id, tenant_id, item_type, item_id, source_type, collection_status, idempotency_key)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE source_type = VALUES(source_type),
-                    collection_status = VALUES(collection_status), idempotency_key = VALUES(idempotency_key),
+                    collection_status = VALUES(collection_status),
                     updated_at = CURRENT_TIMESTAMP(6)
                 """, principal.subject(), TENANT, type, itemId, source, status, key);
         Map<String, Object> row = one("""
@@ -372,7 +417,8 @@ public class B25LearningJdbcController {
                   FROM b25_learning_library_entry
                  WHERE tenant_id = ? AND principal_id = ? AND item_type = ? AND item_id = ?
                 """, TENANT, principal.subject(), type, itemId);
-        return Map.of("source", "mysql", "data", libraryView(row));
+        if (row == null || !itemId.equals(row.get("item_id"))) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        return operation.finish(libraryView(row));
     }
 
     @DeleteMapping("/vocab/library/entries/{entryId}")
@@ -381,12 +427,15 @@ public class B25LearningJdbcController {
             @PathVariable long entryId,
             @RequestHeader("Idempotency-Key") String idempotencyKey) {
         Principal principal = principal(authentication, "learning.review.write");
-        requiredHeader(idempotencyKey, "Idempotency-Key");
-        jdbc.update("""
+        var operation = new LibraryOperation(jdbc, principal.subject(), requiredHeader(idempotencyKey, "Idempotency-Key"));
+        var prior = operation.begin("REMOVE", Long.toString(entryId));
+        if (prior != null) return prior;
+        int changed = jdbc.update("""
                 UPDATE b25_learning_library_entry SET collection_status = 'REMOVED', updated_at = CURRENT_TIMESTAMP(6)
-                 WHERE entry_id = ? AND tenant_id = ? AND principal_id = ?
+                 WHERE entry_id = ? AND tenant_id = ? AND principal_id = ? AND collection_status <> 'REMOVED'
                 """, entryId, TENANT, principal.subject());
-        return Map.of("source", "mysql", "data", Map.of("entryId", entryId, "status", "REMOVED"));
+        if (changed != 1) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "library entry not found");
+        return operation.finish(Map.of("entryId", entryId, "status", "REMOVED"));
     }
 
     /** B2 expression detail is also the reveal projection used by the learner Web card. */

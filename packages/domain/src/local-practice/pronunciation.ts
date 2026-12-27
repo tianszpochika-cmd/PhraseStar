@@ -24,6 +24,34 @@ export function pairQuestion(catalog: Catalog, state: Drill) {
 
 /** Only a published example or pair word can enter a local English voice. Never use learner text or a cloud voice. */
 export function bindPronunciation(state:Drill, catalog:() => Catalog) {
+  const {speak,stop}=bindLocalVoice(state,word=>{
+    const source = catalog()
+    return !!source && (source.items.some(item => item.exampleWord === word)
+      || source.pairs.some(pair => pair.leftWord === word || pair.rightWord === word))
+  })
+  function next() {
+    const pairs = catalog()?.pairs
+    stop()
+    if (!pairs?.length) return
+    const index = (state.pairIndex + 1) % pairs.length
+    state.left = index === state.pairIndex ? !state.left : Math.random() < 0.5
+    state.pairIndex = index
+    state.choice = null
+  }
+  function answer(id:number) {
+    const item = pairQuestion(catalog(),state)
+    if (!item || state.choice !== null || !item.options.some(option => option.phonemeId === id)) return
+    state.choice = id
+  }
+  function clear() {
+    stop()
+    Object.assign(state,newDrill())
+  }
+  return {speak,stop,next,answer,clear}
+}
+
+/** Only the caller's currently authorized word. Search queries and user input are ineligible. */
+export function bindLocalVoice(state:Pick<Drill,'voice'>, allowed:(word:string)=>boolean) {
   let active: SpeechSynthesisUtterance | null = null
   function stop() {
     if (active) {
@@ -34,9 +62,7 @@ export function bindPronunciation(state:Drill, catalog:() => Catalog) {
   }
   function speak(word:string) {
     stop()
-    const source = catalog()
-    if (!source || !(source.items.some(item => item.exampleWord === word)
-      || source.pairs.some(pair => pair.leftWord === word || pair.rightWord === word))) return
+    if (!allowed(word)) return
     try {
       const synth = window.speechSynthesis
       const voice = synth?.getVoices().find(candidate => candidate.localService === true && /^en(-|$)/i.test(candidate.lang))
@@ -57,23 +83,5 @@ export function bindPronunciation(state:Drill, catalog:() => Catalog) {
       synth.speak(utterance)
     } catch { active = null; state.voice = 'voiceUnavailable' }
   }
-  function next() {
-    const pairs = catalog()?.pairs
-    stop()
-    if (!pairs?.length) return
-    const index = (state.pairIndex + 1) % pairs.length
-    state.left = index === state.pairIndex ? !state.left : Math.random() < 0.5
-    state.pairIndex = index
-    state.choice = null
-  }
-  function answer(id:number) {
-    const item = pairQuestion(catalog(),state)
-    if (!item || state.choice !== null || !item.options.some(option => option.phonemeId === id)) return
-    state.choice = id
-  }
-  function clear() {
-    stop()
-    Object.assign(state,newDrill())
-  }
-  return {speak,stop,next,answer,clear}
+  return {speak,stop}
 }

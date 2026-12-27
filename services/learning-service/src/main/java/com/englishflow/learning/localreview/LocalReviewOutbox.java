@@ -37,20 +37,22 @@ public final class LocalReviewOutbox {
     private final Policy policy;
     private final Clock clock;
     private final LocalReviewChannel active;
+    private final LocalSrsQueue srs;
 
     public LocalReviewOutbox(JdbcTemplate jdbc, TransactionTemplate transactions, String run,
                              Set<String> synthetic, Policy policy, Clock clock) {
-        this(jdbc,transactions,run,synthetic,policy,clock,null);
+        this(jdbc,transactions,run,synthetic,policy,clock,null,null);
     }
 
     LocalReviewOutbox(JdbcTemplate jdbc, TransactionTemplate transactions, String run,
-                      Set<String> synthetic, Policy policy, Clock clock, LocalReviewChannel active) {
+                      Set<String> synthetic, Policy policy, Clock clock, LocalReviewChannel active, LocalSrsQueue srs) {
         if (!run.matches("[a-f0-9]{16}") || synthetic.isEmpty()
                 || !(active==null ? "learning_review_test_" + run : "learning_service")
                     .equals(jdbc.queryForObject("SELECT DATABASE()",String.class))) {
             throw new IllegalArgumentException("isolated learning test schema required");
         }
         this.active = active;
+        this.srs = srs;
         this.jdbc = jdbc;
         this.transactions = transactions;
         this.run = run;
@@ -65,7 +67,22 @@ public final class LocalReviewOutbox {
         checkOwner(owner);
         Source candidate = latest(owner, target, false);
         if (!"ACTIVE".equals(eligibility(owner, candidate))) return null;
-        Payload payload = payload(owner, candidate);
+        return issue(owner,payload(owner,candidate),consentBoundary,()->{
+            Source locked = latest(owner,target,true);
+            return candidate.equals(locked) && "ACTIVE".equals(eligibility(owner,locked)) ? locked.reference() : null;
+        });
+    }
+
+    String issueSrs(String owner,Function<String,String> consentBoundary) {
+        checkOwner(owner);
+        if (srs==null || active==null || !srs.hasReviews()) return null;
+        var candidate=srs.first(false);
+        if(candidate==null) return null;
+        return issue(owner,srs.payload(candidate),consentBoundary,
+                ()->candidate.equals(srs.first(true)) ? candidate.reference() : null);
+    }
+
+    private String issue(String owner,Payload payload,Function<String,String> consentBoundary,Supplier<String> lockSource) {
         String trace = UUID.randomUUID().toString().replace("-", "");
         Due event = new Due(UUID.randomUUID().toString(), constant("Due.eventName"), constant("Due.schema"), 1,
                 clock.instant(), constant("Due.aggregateType"), payload.queueItemId(), constant("Due.actorId"), trace,
@@ -74,13 +91,13 @@ public final class LocalReviewOutbox {
         if (!event.eventId().equals(decision.eventId()) || !payload.sourceDigest().equals(decision.sourceDigest())
                 || !"AUTHORIZED".equals(decision.status())) return null;
         return transactions.execute(status -> {
-            Source locked = latest(owner, target, true);
-            if (!candidate.equals(locked) || !"ACTIVE".equals(eligibility(owner, locked))) return null;
+            String reference=lockSource.get();
+            if(reference==null) return null;
             jdbc.update("""
                     INSERT INTO learning_local_review_outbox
                     (run_id,event_id,tenant_id,principal_id,practice_ref,queue_item_id,queue_version,event_json,status,created_at)
                     VALUES (?,?,?,?,?,?,?,?,'PENDING',?) ON DUPLICATE KEY UPDATE event_id=event_id
-                    """, run, event.eventId(), payload.tenantId(), owner, locked.reference(), payload.queueItemId(),
+                    """, run, event.eventId(), payload.tenantId(), owner, reference, payload.queueItemId(),
                     payload.queueVersion(), JSON.writeValueAsString(event), Timestamp.from(event.occurredAt()));
             return jdbc.queryForObject("""
                     SELECT event_id FROM learning_local_review_outbox
@@ -124,7 +141,7 @@ public final class LocalReviewOutbox {
         String principal = active==null ? check.principalId() : synthetic.iterator().next();
         checkOwner(principal);
         var rows = jdbc.queryForList("""
-                SELECT o.event_json, p.target_id FROM learning_local_review_outbox o
+                SELECT o.event_json, o.practice_ref, p.target_id FROM learning_local_review_outbox o
                   JOIN learning_verified_practice p ON p.practice_ref=o.practice_ref
                    AND p.principal_id=o.principal_id AND p.tenant_id=o.tenant_id
                  WHERE o.run_id=? AND o.event_id=? AND o.tenant_id=? AND o.principal_id=?
@@ -133,6 +150,10 @@ public final class LocalReviewOutbox {
         if (rows.size()!=1) return "STALE";
         Due event = JSON.readValue(String.valueOf(rows.getFirst().get("event_json")),Due.class);
         if (!request(event).equals(check)) return "STALE";
+        if ("SRS".equals(check.verificationStage())) {
+            return srs==null ? "STALE" : srs.recheck(event.payload(),
+                    String.valueOf(rows.getFirst().get("practice_ref")),clock.instant());
+        }
         Source current = latest(principal,String.valueOf(rows.getFirst().get("target_id")),false);
         return eligibility(principal,current,event.payload());
     }
@@ -192,7 +213,7 @@ public final class LocalReviewOutbox {
     private static Check request(Due event) {
         Payload p = event.payload();
         return new Check(event.eventId(),p.tenantId(),p.principalId(),p.queueItemId(),p.queueVersion(),
-                p.sourceDigest(),hash(JSON.writeValueAsString(event)));
+                p.sourceDigest(),hash(JSON.writeValueAsString(event)),p.verificationStage());
     }
 
     private void checkOwner(String owner) {

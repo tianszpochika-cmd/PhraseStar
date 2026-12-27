@@ -73,6 +73,18 @@
       "types": "./src/local-outline.ts",
       "import": "./src/local-outline.ts"
     },
+    "./local-reading": {
+      "types": "./src/local-reading.ts",
+      "import": "./src/local-reading.ts"
+    },
+    "./local-lexicon": {
+      "types": "./src/local-lexicon.ts",
+      "import": "./src/local-lexicon.ts"
+    },
+    "./local-grammar": {
+      "types": "./src/local-grammar.ts",
+      "import": "./src/local-grammar.ts"
+    },
     "./local-ticket": {
       "types": "./src/local-ticket.ts",
       "import": "./src/local-ticket.ts"

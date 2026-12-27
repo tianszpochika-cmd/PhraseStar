@@ -20,6 +20,34 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LocalCurriculumClockTest {
+    @Test
+    void srsControlIsAnExplicitBoundPairAndCannotBeSwapped(@TempDir Path tmp) throws IOException {
+        var folder=Files.createDirectories(tmp.resolve(".runtime/curriculum-clock-010101010101"));
+        var first=PlanningInputAssembler.sha256("control");
+        var second=PlanningInputAssembler.sha256("advanced");
+        var nonce="aabbccddeeff0011";
+        Files.writeString(folder.resolve("owners.txt"),first+"\n"+second);
+        Files.writeString(folder.resolve("day.txt"),"8");
+        Files.writeString(folder.resolve("repair-only.txt"),"D0,D1,D7");
+        Files.writeString(folder.resolve("transport.txt"),nonce);
+        var env=new MockEnvironment().withProperty("content.curriculum.local.enabled","true")
+                .withProperty("learning.local.repair.delay.enabled","true")
+                .withProperty("learning.repair.clock.enabled","true")
+                .withProperty("learning.repair.clock.directory",folder.toString())
+                .withProperty("local.review.srs.enabled","true");
+        env.setActiveProfiles("local-real");
+        assertThrows(IllegalArgumentException.class,()->LocalCurriculumClock.configure(BASE,env));
+        Files.writeString(folder.resolve("srs-real-control.txt"),
+                PlanningInputAssembler.sha256("srs-control-v1|"+nonce+"|"+first+"|"+second));
+        var clock=LocalCurriculumClock.configure(BASE,env);
+        assertEquals(BASE.instant(),clock.now("control"));
+        assertEquals(BASE.instant(),clock.now("ordinary"));
+        assertEquals(BASE.instant().plus(8,ChronoUnit.DAYS),clock.now("advanced"));
+        Files.writeString(folder.resolve("owners.txt"),second+"\n"+first);
+        assertThrows(IllegalArgumentException.class,()->LocalCurriculumClock.configure(BASE,env));
+        env.setProperty("learning.repair.clock.enabled","false");
+        assertEquals(BASE.instant(),LocalCurriculumClock.configure(BASE,env).now("advanced"));
+    }
     private static final Clock BASE = Clock.fixed(Instant.parse("2026-01-01T06:00:00Z"), ZoneOffset.UTC);
 
     @Test

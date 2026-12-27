@@ -570,7 +570,7 @@ export type ReviewEventRequest = { snapshotId?: number; snapshotItemId: number; 
 /**
  * Generated from the contract source.
  */
-export type LibraryEntryCreateRequest = { itemType: ItemType; vocabId?: number; chunkId?: number; expressionId?: number; sourceType: string; collectionStatus?: "NEW_WORD" | "SAVED" | "MASTERED"; };
+export type LibraryEntryCreateRequest = { itemType: ItemType; vocabId?: number; vocabularyId?: string; chunkId?: number; expressionId?: number; sourceType: string; collectionStatus?: "NEW_WORD" | "SAVED" | "MASTERED"; };
 
 /**
  * Generated from the contract source.
@@ -775,7 +775,7 @@ export type B3ProgressRequest = { articleId?: B3Id; sessionId?: string; contentV
 /**
  * Generated from the contract source.
  */
-export type B3ReadingBlock = { blockId: string; blockIndex: number; text: string; translation?: string; tokens?: ReadonlyArray<B3TimelineToken>; branchChoices?: ReadonlyArray<{ choiceCode: string; label: string; nextBlockId: string; }>; };
+export type B3ReadingBlock = { blockId: string; blockIndex: number; text: string; translation?: string; tokens?: ReadonlyArray<B3TimelineToken>; branchChoices?: ReadonlyArray<{ choiceCode: string; label: string; nextBlockId: string; }>; sentenceNotes?: ReadonlyArray<{ quote: string; explanation: string; }>; };
 
 /**
  * Generated from the contract source.
@@ -890,7 +890,7 @@ export type B3OfflinePackageSyncRequest = { deviceId: string; items: ReadonlyArr
 /**
  * Generated from the contract source.
  */
-export type B3DictionaryEntry = { tokenId: string; lemma: string; partOfSpeech?: string; meaningCn: string; exampleText?: string; contentVersionId: B3Id; };
+export type B3DictionaryEntry = { tokenId: string; lemma: string; partOfSpeech?: string; meaningCn: string; exampleText?: string; contentVersionId: B3Id; exampleTranslation?: string; vocabularyId?: string; };
 
 /**
  * Generated from the contract source.
@@ -4460,7 +4460,7 @@ export type LocalSkillRule = { skill: "grammar" | "vocabulary" | "reading"; stem
 /**
  * Generated from the contract source.
  */
-export type LocalSkillMaterials = { phonetics?: LocalSkillPhonetics; repairs?: LocalSkillRepairMaterials; version: "local-skills-v1"; scope: "LOCAL_SYNTHETIC_ONLY"; dictation: readonly [string, string, string]; writing: readonly [readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string]]; papers: { CET4: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; CET6: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; checkpoint: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; }; };
+export type LocalSkillMaterials = { phonetics?: LocalSkillPhonetics; repairs?: LocalSkillRepairMaterials; practice?: LocalPracticeSource; version: "local-skills-v1"; scope: "LOCAL_SYNTHETIC_ONLY"; dictation: readonly [string, string, string]; writing: readonly [readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string], readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string]]; papers: { CET4: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; CET6: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; checkpoint: readonly [LocalSkillRule, LocalSkillRule, LocalSkillRule, LocalSkillRule]; }; };
 
 /**
  * Generated from the contract source.
@@ -4475,7 +4475,7 @@ export type LocalSkillResult = { attemptId: string; activity: "DICTATION" | "WRI
 /**
  * Generated from the contract source.
  */
-export type LocalSkillState = { phonetics?: LocalSkillPhonetics; progress?: LocalSkillProgress; speaking?: ReadonlyArray<{ attemptId: string; materialVersion: "local-skills-v1"; completedAt: number; activity: "REPEAT" | "SHADOW"; exerciseIndex: number; reflection: "again" | "done"; }>; revision: number; unlocked: boolean; history: ReadonlyArray<LocalSkillResult>; active?: LocalSkillRound; };
+export type LocalSkillState = { phonetics?: LocalSkillPhonetics; progress?: LocalSkillProgress; practice?: LocalPracticeState; speaking?: ReadonlyArray<{ attemptId: string; materialVersion: "local-skills-v1"; completedAt: number; activity: "REPEAT" | "SHADOW"; exerciseIndex: number; reflection: "again" | "done"; }>; revision: number; unlocked: boolean; history: ReadonlyArray<LocalSkillResult>; active?: LocalSkillRound; };
 
 /**
  * Generated from the contract source.
@@ -4483,9 +4483,9 @@ export type LocalSkillState = { phonetics?: LocalSkillPhonetics; progress?: Loca
 export type LocalSkillReceipt = { revision: number; attemptId: string; };
 
 /**
- * DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time.
+ * DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time for speaking. LISTEN_SAVE and COURSE_DICTATION require courseCode, courseVersion, exerciseIndex and respectively (positionMs, ratePct, favorite) or text. SOUND_ANSWER uses pairId, side and phonemeId. WRITE_DRAFT, WRITE_CLEAR and WRITE_REVIEW require promptId and promptPin. Only WRITE_DRAFT accepts draftText and savePrivateDraft=true. WRITE_REVIEW requires text and reflection and removes the draft on success.
  */
-export type LocalSkillCommand = { action: "DICTATION" | "WRITING" | "START" | "CHOOSE" | "PAUSE" | "RESUME" | "SUBMIT" | "REPAIR" | "REPEAT" | "SHADOW"; variantRef?: string; expectedRevision: number; exerciseIndex?: number; text?: string; reflection?: "again" | "done"; paper?: "CET4" | "CET6" | "checkpoint"; attemptId?: string; question?: number; option?: number; };
+export type LocalSkillCommand = { action: "DICTATION" | "WRITING" | "START" | "CHOOSE" | "PAUSE" | "RESUME" | "SUBMIT" | "REPAIR" | "REPEAT" | "SHADOW" | "LISTEN_SAVE" | "COURSE_DICTATION" | "SOUND_ANSWER" | "WRITE_DRAFT" | "WRITE_CLEAR" | "WRITE_REVIEW"; courseCode?: string; courseVersion?: number; positionMs?: number; ratePct?: 50 | 75 | 100 | 125 | 150 | 200; favorite?: boolean; pairId?: number; side?: "LEFT" | "RIGHT"; phonemeId?: number; promptId?: number; promptPin?: string; draftText?: string; savePrivateDraft?: true; variantRef?: string; expectedRevision: number; exerciseIndex?: number; text?: string; reflection?: "again" | "done"; paper?: "CET4" | "CET6" | "checkpoint"; attemptId?: string; question?: number; option?: number; };
 
 /**
  * Generated from the contract source.
@@ -4670,12 +4670,12 @@ export type LocalSupportObject = { objectId: string; status: "READY" | "REVOKED"
 /**
  * Generated from the contract source.
  */
-export type LocalReviewConsent = { available: boolean; granted: boolean; version: number; replayed: boolean; };
+export type LocalReviewConsent = { srsAvailable?: boolean; includeSrs?: boolean; available: boolean; granted: boolean; version: number; replayed: boolean; };
 
 /**
  * Generated from the contract source.
  */
-export type LocalReviewConsentCommand = { granted: boolean; expectedVersion: number; };
+export type LocalReviewConsentCommand = { includeSrs?: boolean; granted: boolean; expectedVersion: number; };
 
 /**
  * Generated from the contract source.
@@ -4785,22 +4785,22 @@ export type LocalOutlineBook = { title: string; chapters: readonly [LocalOutline
 /**
  * Generated from the contract source.
  */
-export type LocalOutlineVersion = { version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; title: string; };
+export type LocalOutlineVersion = { programDigest?: string; version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; title: string; };
 
 /**
  * Generated from the contract source.
  */
-export type LocalOutlineWorkspace = { revision: number; latest: number; active: number; selected: number; versions: ReadonlyArray<LocalOutlineVersion>; book: LocalOutlineBook; };
+export type LocalOutlineWorkspace = { program?: LocalOutlineProgram; programSources?: ReadonlyArray<LocalProgramSource>; revision: number; latest: number; active: number; selected: number; versions: ReadonlyArray<LocalOutlineVersion>; book: LocalOutlineBook; };
 
 /**
  * SAVE creates a new immutable snapshot based on current latest. RESTORE clones an older snapshot as a new draft. Only SAVE includes a book.
  */
-export type LocalOutlineCommand = { action: "SAVE" | "RESTORE" | "SUBMIT" | "APPROVE_FIRST" | "APPROVE_FINAL" | "REJECT" | "PUBLISH" | "WITHDRAW" | "ROLLBACK"; version: number; expectedRevision: number; book?: LocalOutlineBook; };
+export type LocalOutlineCommand = { program?: LocalOutlineProgram; action: "SAVE" | "RESTORE" | "SUBMIT" | "APPROVE_FIRST" | "APPROVE_FINAL" | "REJECT" | "PUBLISH" | "WITHDRAW" | "ROLLBACK"; version: number; expectedRevision: number; book?: LocalOutlineBook; };
 
 /**
  * Generated from the contract source.
  */
-export type LocalOutlineReceipt = { revision: number; active: number; version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; };
+export type LocalOutlineReceipt = { programDigest?: string; revision: number; active: number; version: number; status: "DRAFT" | "SUBMITTED" | "FIRST_APPROVED" | "FINAL_APPROVED" | "REJECTED" | "PUBLISHED" | "ARCHIVED" | "WITHDRAWN"; digest: string; };
 
 /**
  * Generated from the contract source.
@@ -4820,7 +4820,7 @@ export type LocalShelfLesson = { title: string; goal: string; contentCode: strin
 /**
  * Pass both version and contentCode to read one lesson. No question options, private rules or material from unapproved drafts.
  */
-export type LocalOutlineShelf = { version: number; title: string; chapters: readonly [LocalShelfChapter, LocalShelfChapter, LocalShelfChapter]; workbook?: { lesson: B9LearnerContentProjection; primaryQuestions: readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }] | readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }]; }; lesson?: LocalShelfLesson; };
+export type LocalOutlineShelf = { program?: LocalOutlineProgram; version: number; title: string; chapters: readonly [LocalShelfChapter, LocalShelfChapter, LocalShelfChapter]; workbook?: { lesson: B9LearnerContentProjection; primaryQuestions: readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }] | readonly [{ itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }, { itemCode: string; questionItemId: string; }]; }; lesson?: LocalShelfLesson; };
 
 /**
  * Generated from the contract source.
@@ -4866,6 +4866,211 @@ export type LocalGrowthMilestone = { code: "FIRST" | "ALL_FOUR" | "THREE_DAYS"; 
  * Generated from the contract source.
  */
 export type LocalGrowthMissions = { studyDay: string; policy: "LOCAL_GAME_TASKS_V1"; daily: readonly [LocalGrowthDailyTask, LocalGrowthDailyTask, LocalGrowthDailyTask]; weeklyTarget: 3; achievements: readonly [LocalGrowthMilestone, LocalGrowthMilestone, LocalGrowthMilestone]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalItemRevision = { stateVersion: number; availability: "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED"; kind: "QUESTION" | "EXAMPLE" | "GRAMMAR_POINT" | "PASSAGE" | "EXERCISE" | "DICTATION" | "SHADOWING"; stem: string; fields: { [key: string]: unknown; }; withheld: boolean; updatedAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalItemRevisions = { itemId: string; packCode: string; currentStateVersion: number; versions: ReadonlyArray<LocalItemRevision>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalLexiconExample = { en: string; cn: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalLexiconEntry = { vocabularyId: string; word: string; meaningCn: string; partOfSpeech: string; definitionEn?: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; examples: readonly [LocalLexiconExample, LocalLexiconExample]; collocations: ReadonlyArray<{ text: string; meaningCn: string; }>; forms: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; derivations: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; synonyms: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; confusables: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string, string, string, string, string]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalLexiconResults = { revision: number; items: ReadonlyArray<LocalLexiconEntry>; total: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalLexiconRelease = { revision: number; available: boolean; size: number; sourceDigest: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalLexiconCommand = { action: "PUBLISH_TRIAL" | "WITHDRAW_TRIAL"; expectedRevision: number; sourceDigest: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReadingUpdate = { articleId: number; contentVersionId: number; blockId: string; expectedRevision: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReadingPosition = { articleId: number; contentVersionId: number; blockId?: string; revision: number; updatedAt?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReadingHistoryItem = { articleId: number; contentVersionId: number; blockId: string; revision: number; updatedAt: string; title: string; cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalReadingHistory = { items: ReadonlyArray<LocalReadingHistoryItem>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalProgramSource = { contentCode: string; sourceVersion: string; sourceDigest: string; title: string; goal: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; kind: "BASE" | "WORKBOOK"; mediaCount: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalProgramLesson = { contentCode: string; sourceVersion: string; title: string; goal: string; minutes: number; prerequisites: readonly [] | readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string] | readonly [string, string, string, string, string, string, string, string, string, string, string, string]; sourceDigest?: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalProgramChapter = { chapterId: string; label: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; lessons: readonly [LocalProgramLesson, ...Array<LocalProgramLesson>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalProgramCourse = { courseId: string; title: string; goal: string; chapters: readonly [LocalProgramChapter, ...Array<LocalProgramChapter>]; };
+
+/**
+ * Ordered, independently pinned course arrangement. A source may be linked once only. Each prerequisite must occur earlier. Omitting this optional layer on legacy editions preserves their original book without conversion.
+ */
+export type LocalOutlineProgram = { courses: readonly [LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse] | readonly [LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse, LocalProgramCourse]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarOption = { id: string; label: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarExercise = { prompt: string; options?: readonly [LocalGrammarOption, LocalGrammarOption, ...Array<LocalGrammarOption>]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarRule = { prompt: string; options?: readonly [LocalGrammarOption, LocalGrammarOption, ...Array<LocalGrammarOption>]; accepted: readonly [string] | readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string] | readonly [string, string, string, string, string, string]; explanation: string; errorCategory: "AGREEMENT" | "VERB_FORM" | "WORD_ORDER" | "TENSE_ASPECT" | "MEANING" | "STRUCTURE"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarMaterialTopic = { topicCode: string; kind: "CHOICE" | "FILL_BLANK" | "ERROR_CORRECTION" | "TRANSFORM" | "REORDER" | "DISTINCTION"; cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; point: string; contentCode: string; contentVersionId: number; exercises: readonly [LocalGrammarRule, LocalGrammarRule, LocalGrammarRule]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarMaterials = { version: "local-grammar-v1"; scope: "LOCAL_SYNTHETIC_ONLY"; topics: ReadonlyArray<LocalGrammarMaterialTopic>; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarFeedback = { correct: boolean; example: string; explanation: string; errorCategory?: "AGREEMENT" | "VERB_FORM" | "WORD_ORDER" | "TENSE_ASPECT" | "MEANING" | "STRUCTURE"; completedAt: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarTopic = { topicCode: string; kind: "CHOICE" | "FILL_BLANK" | "ERROR_CORRECTION" | "TRANSFORM" | "REORDER" | "DISTINCTION"; cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; point: string; contentCode: string; contentVersionId: number; answered: number; correct: number; dueAt?: string; reviewStage: "NONE" | "IMMEDIATE" | "NEXT_DAY" | "WEEK" | "COMPLETED"; latest?: LocalGrammarFeedback; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarCurrent = { topicCode: string; review: boolean; exercise: LocalGrammarExercise; feedback?: LocalGrammarFeedback; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarState = { version: "local-grammar-v1"; revision: number; phase: "IDLE" | "QUESTION" | "FEEDBACK"; current?: LocalGrammarCurrent; topics: ReadonlyArray<LocalGrammarTopic>; serverTime: string; };
+
+/**
+ * Exactly one response field according to the active exercise. Closed choices and ordered tokens use issued IDs. No client score or evidence is accepted.
+ */
+export type LocalGrammarAnswer = { selectedOptionId?: string; text?: string; orderedTokenIds?: readonly [string, string, ...Array<string>]; };
+
+/**
+ * ANSWER requires an answer. For every other action an answer is forbidden. Topic and current owner version must match. Review is available only for a due weak point.
+ */
+export type LocalGrammarCommand = { action: "OPEN" | "ANSWER" | "NEXT" | "REVIEW" | "CLOSE"; expectedRevision: number; topicCode: string; contentVersionId: number; answer?: LocalGrammarAnswer; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalGrammarReceipt = { revision: number; action: "OPEN" | "ANSWER" | "NEXT" | "REVIEW" | "CLOSE"; topicCode: string; contentVersionId: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillAudioGrant = { clipId: string; contentDigest: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSkillAudio = { clipId: string; contentDigest: string; format: "audio/wav"; language: "en-US"; wavBase64: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeLesson = { courseCode: string; courseVersion: number; title: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeSegment = { text: string; translation: string; clipId: string; contentDigest: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeCourse = { courseCode: string; courseVersion: number; title: string; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; segments: readonly [LocalPracticeSegment, LocalPracticeSegment, LocalPracticeSegment]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeWriting = { promptId: number; level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"; mode: "TRANSLATE" | "IMITATE" | "CORRECT"; prompt: string; promptEn: string; references: readonly [string, string] | readonly [string, string, string] | readonly [string, string, string, string] | readonly [string, string, string, string, string]; tip: string; tipEn: string; promptPin: string; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeSource = { edition: "local-course-skills-v1"; courses: ReadonlyArray<LocalPracticeLesson>; course?: LocalPracticeCourse; writing: readonly [LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting, LocalPracticeWriting]; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeBookmark = { courseCode: string; courseVersion: number; exerciseIndex: number; positionMs: number; ratePct: 50 | 75 | 100 | 125 | 150 | 200; favorite: boolean; updatedAt: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalSoundProgress = { pairId: number; side: "LEFT" | "RIGHT"; attempts: number; misses: number; needsRetry: boolean; updatedAt: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalWritingDraft = { promptId: number; promptPin: string; draftText: string; updatedAt: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeResult = { activity: "SOUND_ANSWER" | "COURSE_DICTATION" | "WRITE_REVIEW"; attemptId: string; courseCode?: string; courseVersion?: number; exerciseIndex?: number; pairId?: number; side?: "LEFT" | "RIGHT"; promptId?: number; promptPin?: string; reflection?: "again" | "done"; matched: boolean; completedAt: number; };
+
+/**
+ * Generated from the contract source.
+ */
+export type LocalPracticeState = { source: LocalPracticeSource; bookmarks: ReadonlyArray<LocalPracticeBookmark>; sounds: ReadonlyArray<LocalSoundProgress>; drafts: ReadonlyArray<LocalWritingDraft>; recent: ReadonlyArray<LocalPracticeResult>; };
+
+/**
+ * Ordered opaque references to the most recent incomplete run on the current authorized version. An empty array means that no run can be resumed. No responses, options, prompts, answers or scores.
+ */
+export type LocalWorkbookResume = { contentCode: string; contentVersionId: number; sessions: readonly [] | readonly [B10SessionId] | readonly [B10SessionId, B10SessionId] | readonly [B10SessionId, B10SessionId, B10SessionId] | readonly [B10SessionId, B10SessionId, B10SessionId, B10SessionId] | readonly [B10SessionId, B10SessionId, B10SessionId, B10SessionId, B10SessionId]; };
 
 export interface CanonicalIdRegistry {
   userId: CanonicalInt64Id;
@@ -4995,7 +5200,7 @@ export interface ApiOperationRegistry {
   submitB3Dictation: { method: "POST"; path: "/api/v1/listening/sessions/{sessionId}/dictation"; request: B3DictationRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
   updateB3ListeningProgress: { method: "PUT"; path: "/api/v1/listening/sessions/{sessionId}/progress"; request: B3ProgressRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
   listB3ReadingArticles: { method: "GET"; path: "/api/v1/reading/articles"; request: never; response: ApiCursorPageEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
-  getB3ReadingArticle: { method: "GET"; path: "/api/v1/reading/articles/{articleId}"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
+  getB3ReadingArticle: { method: "GET"; path: "/api/v1/reading/articles/{articleId}"; request: never; response: ApiSuccessEnvelope & { data: B3ReadingArticle; }; idempotent: false };
   updateB3ReadingProgress: { method: "PUT"; path: "/api/v1/reading/progress"; request: B3ProgressRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
   createB3SentenceMining: { method: "POST"; path: "/api/v1/reading/mining"; request: B3MiningRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
   getB3PhoneticsCatalog: { method: "GET"; path: "/api/v1/phonetics/catalog"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
@@ -5029,7 +5234,7 @@ export interface ApiOperationRegistry {
   getB3OfflinePackage: { method: "GET"; path: "/api/v1/listening/offline-packages/{packageId}"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
   downloadB3OfflineAsset: { method: "GET"; path: "/api/v1/listening/offline-packages/{packageId}/assets/{assetId}"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
   syncB3OfflinePackage: { method: "POST"; path: "/api/v1/listening/offline-packages/{packageId}/sync"; request: B3OfflinePackageSyncRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
-  getB3ReadingDictionaryEntry: { method: "GET"; path: "/api/v1/reading/articles/{articleId}/dictionary"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
+  getB3ReadingDictionaryEntry: { method: "GET"; path: "/api/v1/reading/articles/{articleId}/dictionary"; request: never; response: ApiSuccessEnvelope & { data: B3DictionaryEntry; }; idempotent: false };
   getB3ReadingStory: { method: "GET"; path: "/api/v1/reading/articles/{articleId}/story"; request: never; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
   listB3ReadingQuestions: { method: "GET"; path: "/api/v1/reading/questions"; request: never; response: ApiCursorPageEnvelope & { data: { [key: string]: unknown; }; }; idempotent: false };
   submitB3ReadingAttempt: { method: "POST"; path: "/api/v1/reading/attempts"; request: B3ReadingAttemptRequest; response: ApiSuccessEnvelope & { data: { [key: string]: unknown; }; }; idempotent: true };
@@ -5423,6 +5628,20 @@ export interface ApiOperationRegistry {
   readLocalOutlineShelf: { method: "GET"; path: "/api/v1/content/learner/curriculum/outline"; request: never; response: { data: LocalOutlineShelf; }; idempotent: false };
   readLocalMailboxStatus: { method: "GET"; path: "/api/v1/iam/local-email-confirmation"; request: never; response: ApiSuccessEnvelope & { data: LocalMailboxStatus; }; idempotent: false };
   changeLocalMailboxStatus: { method: "POST"; path: "/api/v1/iam/local-email-confirmation"; request: LocalMailboxCommand; response: ApiSuccessEnvelope & { data: LocalMailboxStatus; }; idempotent: true };
+  listLocalItemRevisions: { method: "GET"; path: "/api/v1/admin/content-commands/items/revisions"; request: never; response: ApiCursorPageEnvelope & { data: LocalItemRevisions; }; idempotent: false };
+  searchLocalLexicon: { method: "GET"; path: "/api/v1/content/learner/lexicon/search"; request: never; response: ApiCursorPageEnvelope & { data: LocalLexiconResults; }; idempotent: false };
+  readLocalLexiconRelease: { method: "GET"; path: "/api/v1/admin/content-commands/curriculum/lexicon"; request: never; response: { data: LocalLexiconRelease; }; idempotent: false };
+  changeLocalLexiconRelease: { method: "POST"; path: "/api/v1/admin/content-commands/curriculum/lexicon"; request: LocalLexiconCommand; response: { data: LocalLexiconRelease; }; idempotent: true };
+  getLocalReadingProgress: { method: "GET"; path: "/api/v1/learning/reading/local/progress"; request: never; response: { data: LocalReadingPosition; }; idempotent: false };
+  updateLocalReadingProgress: { method: "PUT"; path: "/api/v1/learning/reading/local/progress"; request: LocalReadingUpdate; response: { data: LocalReadingPosition; }; idempotent: true };
+  listLocalReadingHistory: { method: "GET"; path: "/api/v1/learning/reading/local/history"; request: never; response: ApiCursorPageEnvelope & { data: LocalReadingHistory; }; idempotent: false };
+  bindLocalCurriculumReading: { method: "POST"; path: "/api/v1/admin/content-commands/curriculum/bind-reading"; request: B9ReadingBindingRequest; response: B9ReadingBindingResponse; idempotent: true };
+  getLocalGrammarState: { method: "GET"; path: "/api/v1/assessment/local-grammar"; request: never; response: { data: LocalGrammarState; }; idempotent: false };
+  applyLocalGrammarCommand: { method: "POST"; path: "/api/v1/assessment/local-grammar"; request: LocalGrammarCommand; response: { data: LocalGrammarReceipt; }; idempotent: true };
+  getLocalGrammarMaterials: { method: "GET"; path: "/internal/v1/content/local-grammar-materials/{version}"; request: never; response: { data: LocalGrammarMaterials; }; idempotent: false };
+  getLocalSkillAudio: { method: "GET"; path: "/api/v1/media/local-skill-audio/{clipId}"; request: never; response: { data: LocalSkillAudio; }; idempotent: false };
+  authorizeLocalSkillAudio: { method: "GET"; path: "/internal/v1/content/learner/local-skill-audio/{clipId}"; request: never; response: { data: LocalSkillAudioGrant; }; idempotent: false };
+  readLocalWorkbookResume: { method: "GET"; path: "/api/v1/assessment/study-rounds/workbook-resume"; request: never; response: { data: LocalWorkbookResume; }; idempotent: false };
 }
 
 export type ApiOperationId = keyof ApiOperationRegistry;

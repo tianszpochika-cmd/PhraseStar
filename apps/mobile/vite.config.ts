@@ -34,10 +34,16 @@ export default defineConfig({
     // bundle can outlive a service restart and omit newly added exports.
     exclude: ['@englishflow/api-client', '@englishflow/design-tokens/mobile', '@englishflow/i18n/mobile-experience',
       '@englishflow/i18n/local-practice', '@englishflow/i18n/local-game', '@englishflow/i18n/local-ticket',
+      '@englishflow/i18n/local-reading', '@englishflow/i18n/local-lexicon',
+      '@englishflow/i18n/local-grammar',
       '@englishflow/i18n/local-commerce', '@englishflow/i18n/local-archive', '@englishflow/i18n/local-outline'],
   },
   resolve: {
     alias: {
+      // uni-app preserves workspace junctions. Vite treats a URL under
+      // node_modules as immutable even after the real client has changed.
+      // Resolve the workspace source itself so H5 observes auth updates.
+      '@englishflow/api-client': path.resolve(__dirname, '../../packages/api-client/src/index.ts'),
       // Resolve Pinia at its real package location so its transitive imports work
       // with uni-app's preserved symlinks on Windows/pnpm.
       pinia: require.resolve('pinia/dist/pinia.mjs'),

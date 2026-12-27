@@ -31,6 +31,8 @@ public final class LocalReviewRefreshService {
     private final TransactionTemplate tx;
     private final JdbcNotificationFactStore facts;
     private final String directory;
+    @Value("${local.review.srs.enabled:false}")
+    private boolean srsEnabled;
     private final JsonMapper json=JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
 
     public LocalReviewRefreshService(JdbcTemplate jdbc, TransactionTemplate tx,
@@ -41,18 +43,22 @@ public final class LocalReviewRefreshService {
         this.facts=new JdbcNotificationFactStore(jdbc,json);
     }
 
-    record Grant(int version,String decision) {}
+    record Grant(int version,String decision,boolean includeSrs) {
+        boolean permits(String stage) { return !"SRS".equals(stage) || includeSrs; }
+    }
 
     private Grant grant(NotificationPrincipalContext owner, boolean lock) {
         var rows=jdbc.queryForList("""
-                SELECT version_no,granted FROM notification_local_review_consent
+                SELECT version_no,granted,include_srs FROM notification_local_review_consent
                  WHERE tenant_id=? AND principal_id=? ORDER BY version_no DESC LIMIT 1
                 """ + (lock ? " FOR UPDATE" : ""),owner.tenantId(),owner.principalId());
-        if (rows.isEmpty()) return new Grant(0,"DECLINED");
+        if (rows.isEmpty()) return new Grant(0,"DECLINED",false);
         var value=rows.getFirst();
         int version=((Number)value.get("version_no")).intValue();
         var allowed=value.get("granted");
-        if (!(Boolean.TRUE.equals(allowed) || allowed instanceof Number n && n.intValue()==1)) return new Grant(version,"DECLINED");
+        if (!(Boolean.TRUE.equals(allowed) || allowed instanceof Number n && n.intValue()==1)) return new Grant(version,"DECLINED",false);
+        var choice=value.get("include_srs");
+        boolean includeSrs=srsEnabled && (Boolean.TRUE.equals(choice) || choice instanceof Number n && n.intValue()==1);
         if (lock) jdbc.queryForList("""
                 SELECT enabled FROM notification_preference
                  WHERE tenant_id=? AND principal_id=? AND category='REVIEW' AND channel='IN_APP' FOR UPDATE
@@ -60,9 +66,9 @@ public final class LocalReviewRefreshService {
         var pref=facts.findPreference(owner.tenantId(),owner.principalId(),NotificationCategory.REVIEW,NotificationChannel.IN_APP)
                 .orElse(null);
         if (pref==null || !pref.enabled() || pref.frequencyPolicy()!=NotificationFrequencyPolicy.IMMEDIATE) {
-            return new Grant(version,"DECLINED");
+            return new Grant(version,"DECLINED",false);
         }
-        return new Grant(version,pref.dndWindow().contains(LocalTime.now(ZoneId.of("Asia/Shanghai"))) ? "QUIET" : "AUTHORIZED");
+        return new Grant(version,pref.dndWindow().contains(LocalTime.now(ZoneId.of("Asia/Shanghai"))) ? "QUIET" : "AUTHORIZED",includeSrs);
     }
 
     Consent authorize(NotificationPrincipalContext owner, Check check) {
@@ -70,7 +76,9 @@ public final class LocalReviewRefreshService {
         if (!channel.alias().equals(check.principalId()) || !owner.tenantId().equals(check.tenantId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
-        return new Consent(check.eventId(),check.sourceDigest(),Instant.now(),grant(owner,false).decision());
+        var consent=grant(owner,false);
+        return new Consent(check.eventId(),check.sourceDigest(),Instant.now(),
+                consent.permits(check.verificationStage()) ? consent.decision() : "DECLINED");
     }
 
     private String eligibility(JwtAuthenticationToken user, LocalReviewChannel channel, Due due) {
@@ -120,6 +128,21 @@ public final class LocalReviewRefreshService {
             if (cursor==null || end<cursor || end-cursor>100) throw unavailable();
             reader.seek(partition,cursor);
             var deliveries=new ArrayList<Delivery>();
+            // Retire a daily summary on a confirmed completion/withdrawal,
+            // not just when the original Kafka record first arrives. A failed
+            // recheck leaves both the delivery decision and cursor unchanged.
+            if(consent.includeSrs()) {
+                var prior=jdbc.queryForList("""
+                        SELECT event_json FROM notification_local_review_delivery
+                         WHERE run_id=? AND tenant_id=? AND principal_id=? AND decision='APPLIED'
+                           AND notification_id LIKE 'lr-srs-%' ORDER BY updated_at LIMIT 8
+                        """,channel.run(),owner.tenantId(),owner.principalId());
+                for(var row:prior) {
+                    var event=json.readValue(String.valueOf(row.get("event_json")),Due.class);
+                    String status=eligibility(user,channel,event);
+                    if(!"ACTIVE".equals(status)) deliveries.add(new Delivery(event,status));
+                }
+            }
             long next=cursor;
             long deadline=System.nanoTime()+Duration.ofSeconds(5).toNanos();
             while (next<end && System.nanoTime()<deadline) {
@@ -145,9 +168,16 @@ public final class LocalReviewRefreshService {
             if (!grant(owner,true).equals(consent)) throw conflict();
             for (var delivery:deliveries) {
                 Due event=delivery.due();
-                String decision=delivery.decision();
+                String stage=event.payload().verificationStage();
+                String decision=consent.permits(stage) ? delivery.decision() : "DECLINED";
+                if ("SRS".equals(stage) && !"ACTIVE".equals(decision)) {
+                    jdbc.update("""
+                            UPDATE notification_local_review_delivery SET decision=?,updated_at=CURRENT_TIMESTAMP(6)
+                             WHERE run_id=? AND tenant_id=? AND principal_id=? AND event_id=? AND decision='APPLIED'
+                            """,decision,channel.run(),owner.tenantId(),owner.principalId(),event.eventId());
+                }
                 if ("STALE".equals(decision)) continue;
-                String messageId="ACTIVE".equals(decision) ? "lr-"+event.eventId() : null;
+                String messageId="ACTIVE".equals(decision) ? ("SRS".equals(stage)?"lr-srs-":"lr-")+event.eventId() : null;
                 int inserted=jdbc.update("""
                         INSERT INTO notification_local_review_delivery
                         (run_id,event_id,tenant_id,principal_id,queue_item_id,queue_version,notification_id,event_json,decision,updated_at)
@@ -155,7 +185,13 @@ public final class LocalReviewRefreshService {
                         """,channel.run(),event.eventId(),owner.tenantId(),owner.principalId(),
                         event.aggregateId(),event.payload().queueVersion(),messageId,json.writeValueAsString(event),
                         messageId==null ? decision : "APPLIED");
-                if (inserted>0 && messageId!=null && facts.findMessage(owner.tenantId(),owner.principalId(),messageId).isEmpty()) {
+                var stored=jdbc.queryForMap("""
+                        SELECT event_json,notification_id,decision FROM notification_local_review_delivery
+                         WHERE run_id=? AND tenant_id=? AND principal_id=? AND queue_item_id=? AND queue_version=? FOR UPDATE
+                        """,channel.run(),owner.tenantId(),owner.principalId(),event.aggregateId(),event.payload().queueVersion());
+                if(!event.equals(json.readValue(String.valueOf(stored.get("event_json")),Due.class))) throw conflict();
+                if (inserted>0 && messageId!=null && messageId.equals(stored.get("notification_id"))
+                        && "APPLIED".equals(stored.get("decision")) && facts.findMessage(owner.tenantId(),owner.principalId(),messageId).isEmpty()) {
                     Instant now=Instant.now();
                     facts.saveMessage(NotificationMessage.trustedTemplate(messageId,owner.tenantId(),owner.principalId(),
                             "learning.review.due",NotificationChannel.IN_APP,"learning.review.due","v1","zh-CN",
@@ -177,14 +213,15 @@ public final class LocalReviewRefreshService {
     public boolean visible(NotificationPrincipalContext owner, JwtAuthenticationToken user, String messageId) {
         if (!messageId.startsWith("lr-")) return true;
         var channel=LocalReviewChannel.resolve(directory,owner.principalId());
-        if (!"AUTHORIZED".equals(grant(owner,false).decision())) return false;
+        var consent=grant(owner,false);
+        if (!"AUTHORIZED".equals(consent.decision())) return false;
         var rows=jdbc.queryForList("""
                 SELECT event_json FROM notification_local_review_delivery
                  WHERE run_id=? AND tenant_id=? AND principal_id=? AND notification_id=? AND decision='APPLIED'
                 """,channel.run(),owner.tenantId(),owner.principalId(),messageId);
         if (rows.isEmpty()) return false;
         var event=json.readValue(String.valueOf(rows.getFirst().get("event_json")),Due.class);
-        return "ACTIVE".equals(eligibility(user,channel,event));
+        return consent.permits(event.payload().verificationStage()) && "ACTIVE".equals(eligibility(user,channel,event));
     }
 
     private static Map<String,Object> receipt(String status,int count,boolean replayed) {

@@ -69,10 +69,16 @@ public class B9PublishedReadingBindingController {
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             HttpHeaders headers,
             @RequestBody(required = false) Map<String, Object> body) {
+        return bind(authentication, idempotencyKey, headers, body, false);
+    }
+
+    ResponseEntity<Map<String, Object>> bind(Authentication authentication, String idempotencyKey,
+            HttpHeaders headers, Map<String, Object> body, boolean workbook) {
         Map<String, Object> meta = meta(headers);
         try {
             ContentActor actor = principal(authentication);
-            Map<String, Object> receipt = bindings.bind(command(actor.subjectId(), idempotencyKey, body));
+            Command command = command(actor.subjectId(), idempotencyKey, body);
+            Map<String, Object> receipt = workbook ? bindings.bindWorkbook(command) : bindings.bind(command);
             Map<String, Object> success = new LinkedHashMap<>();
             success.put("data", receipt);
             success.put("meta", meta);

@@ -69,15 +69,22 @@ public final class ContentItemCommandService {
         String stem = text(input.get("stem"));
         Map<String, Object> fields = fieldsOf(input);
         Map<String, Object> validated = ContentItem.validatedFields(kind, fields);
-        return idempotency.execute(
-                scope(actor, "item.upsert"), key, fingerprint(packCode, kind, stem, validated),
+        return durable(
+                scope(actor, "item.upsert"), key,
+                expectedStateVersion == null && (itemId == null || itemId.isBlank())
+                        ? fingerprint(packCode, kind, stem, validated)
+                        : commandDigest(expectedStateVersion, packCode, itemId, input),
                 () -> {
                     Instant now = clock.instant();
+                    ContentItemRules.validate(items, packCode, kind, itemId, stem, validated);
                     if (itemId != null && !itemId.isBlank()) {
                         ContentItem existing = items.findById(itemId.trim())
                                 .orElseThrow(() -> ContentOperationException.notFound("ITEM_NOT_FOUND",
                                         "item does not exist"));
                         assertExpectedPack(existing, packCode);
+                        if (!kind.equals(existing.kind())) {
+                            throw ContentOperationException.conflict("ITEM_KIND_CONFLICT", "an item's kind is immutable");
+                        }
                         if (expectedStateVersion != null && expectedStateVersion != existing.stateVersion()) {
                             throw ContentOperationException.conflict("ITEM_VERSION_CONFLICT",
                                     "stale stateVersion: expected " + expectedStateVersion
@@ -102,11 +109,16 @@ public final class ContentItemCommandService {
 
     public ItemResult submit(String packCode, String itemId, ContentActor actor,
             ContentIdempotencyKey key, ContentRequestContext context) {
+        return submit(packCode, itemId, actor, key, context, null);
+    }
+
+    public ItemResult submit(String packCode, String itemId, ContentActor actor,
+            ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         requireEditor(actor);
-        return idempotency.execute(
-                scope(actor, "item.submit"), key, fingerprint(packCode, itemId),
+        return durable(
+                scope(actor, "item.submit"), key, commandDigest(expected, packCode, itemId),
                 () -> {
-                    ContentItem item = owned(packCode, itemId, actor);
+                    ContentItem item = checked(packCode, itemId, actor, expected);
                     Instant now = clock.instant();
                     item.submit(actor.subjectId(), now);
                     items.save(item);
@@ -122,12 +134,17 @@ public final class ContentItemCommandService {
 
     public ItemResult reviewFirst(String packCode, String itemId, ReviewDecision decision, String reviewNote,
             ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context) {
+        return reviewFirst(packCode, itemId, decision, reviewNote, actor, key, context, null);
+    }
+
+    public ItemResult reviewFirst(String packCode, String itemId, ReviewDecision decision, String reviewNote,
+            ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         if (!actor.canReviewFirst()) {
             throw ContentOperationException.forbidden("ITEM_REVIEW_REQUIRED", "first-review permission is required");
         }
-        return idempotency.execute(
-                scope(actor, "item.review-first"), key, fingerprint(packCode, itemId, decision, reviewNote),
-                () -> decide(packCode, itemId, ReviewStage.FIRST_REVIEW, decision, reviewNote, actor, context));
+        return durable(
+                scope(actor, "item.review-first"), key, commandDigest(expected, packCode, itemId, decision, reviewNote),
+                () -> decide(packCode, itemId, ReviewStage.FIRST_REVIEW, decision, reviewNote, actor, context, expected));
     }
 
     public ItemResult reviewFinal(String packCode, String itemId, ReviewDecision decision,
@@ -137,22 +154,32 @@ public final class ContentItemCommandService {
 
     public ItemResult reviewFinal(String packCode, String itemId, ReviewDecision decision, String reviewNote,
             ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context) {
+        return reviewFinal(packCode, itemId, decision, reviewNote, actor, key, context, null);
+    }
+
+    public ItemResult reviewFinal(String packCode, String itemId, ReviewDecision decision, String reviewNote,
+            ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         if (!actor.canReviewFinal()) {
             throw ContentOperationException.forbidden("ITEM_REVIEW_REQUIRED", "final-review permission is required");
         }
-        return idempotency.execute(
-                scope(actor, "item.review-final"), key, fingerprint(packCode, itemId, decision, reviewNote),
-                () -> decide(packCode, itemId, ReviewStage.FINAL_REVIEW, decision, reviewNote, actor, context));
+        return durable(
+                scope(actor, "item.review-final"), key, commandDigest(expected, packCode, itemId, decision, reviewNote),
+                () -> decide(packCode, itemId, ReviewStage.FINAL_REVIEW, decision, reviewNote, actor, context, expected));
     }
 
     public ItemResult publish(String packCode, String itemId, String reasonCode,
             ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context) {
+        return publish(packCode, itemId, reasonCode, actor, key, context, null);
+    }
+
+    public ItemResult publish(String packCode, String itemId, String reasonCode,
+            ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         requirePublisher(actor);
         requireReason(reasonCode);
-        return idempotency.execute(
-                scope(actor, "item.publish"), key, fingerprint(packCode, itemId, reasonCode),
+        return durable(
+                scope(actor, "item.publish"), key, commandDigest(expected, packCode, itemId, reasonCode),
                 () -> {
-                    ContentItem item = owned(packCode, itemId, actor);
+                    ContentItem item = checked(packCode, itemId, actor, expected);
                     Instant now = clock.instant();
                     item.publish(actor.subjectId(), now);
                     items.save(item);
@@ -170,12 +197,17 @@ public final class ContentItemCommandService {
 
     public ItemResult unpublish(String packCode, String itemId, String reasonCode,
             ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context) {
+        return unpublish(packCode, itemId, reasonCode, actor, key, context, null);
+    }
+
+    public ItemResult unpublish(String packCode, String itemId, String reasonCode,
+            ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         requirePublisher(actor);
         requireReason(reasonCode);
-        return idempotency.execute(
-                scope(actor, "item.unpublish"), key, fingerprint(packCode, itemId, reasonCode),
+        return durable(
+                scope(actor, "item.unpublish"), key, commandDigest(expected, packCode, itemId, reasonCode),
                 () -> {
-                    ContentItem item = owned(packCode, itemId, actor);
+                    ContentItem item = checked(packCode, itemId, actor, expected);
                     Instant now = clock.instant();
                     item.unpublish(actor.subjectId(), now);
                     items.save(item);
@@ -192,12 +224,17 @@ public final class ContentItemCommandService {
 
     public ItemResult archive(String packCode, String itemId, String reasonCode,
             ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context) {
+        return archive(packCode, itemId, reasonCode, actor, key, context, null);
+    }
+
+    public ItemResult archive(String packCode, String itemId, String reasonCode,
+            ContentActor actor, ContentIdempotencyKey key, ContentRequestContext context, Long expected) {
         requireEditor(actor);
         requireReason(reasonCode);
-        return idempotency.execute(
-                scope(actor, "item.archive"), key, fingerprint(packCode, itemId, reasonCode),
+        return durable(
+                scope(actor, "item.archive"), key, commandDigest(expected, packCode, itemId, reasonCode),
                 () -> {
-                    ContentItem item = owned(packCode, itemId, actor);
+                    ContentItem item = checked(packCode, itemId, actor, expected);
                     item.archive(actor.subjectId(), clock.instant());
                     items.save(item);
                     return resultOf(item);
@@ -222,6 +259,7 @@ public final class ContentItemCommandService {
         ContentItem.requirePackForKind(packCode.trim(), kind);
         String stem = text(input.get("stem"));
         Map<String, Object> validated = ContentItem.validatedFields(kind, fieldsOf(input));
+        ContentItemRules.validate(items, packCode, kind, null, stem, validated);
         String contentKey = ContentPayloadHash.sha256(Map.of("kind", kind, "stem", stem.trim(), "fields", validated));
         String duplicate = items.search(packCode.trim(), kind, stem.isBlank() ? null : stem.trim(), null, 100, null)
                 .stream()
@@ -260,6 +298,30 @@ public final class ContentItemCommandService {
         }
     }
 
+    private ContentItem checked(String packCode, String itemId, ContentActor actor, Long expected) {
+        ContentItem item = owned(packCode, itemId, actor);
+        if (expected != null && expected != item.stateVersion()) {
+            throw ContentOperationException.conflict("ITEM_VERSION_CONFLICT", "the item version changed");
+        }
+        return item;
+    }
+
+    private ItemResult durable(String scope, ContentIdempotencyKey key, String digest,
+            java.util.function.Supplier<ItemResult> write) {
+        Map<String, Object> recorded = idempotency.executeMap(scope, key, digest, () -> {
+            ItemResult result = write.get();
+            return Map.of("itemId", result.itemId(), "stateVersion", result.stateVersion(),
+                    "availability", result.availability().name());
+        });
+        return new ItemResult((String) recorded.get("itemId"), ((Number) recorded.get("stateVersion")).longValue(),
+                ItemAvailability.parse((String) recorded.get("availability")));
+    }
+
+    private static String commandDigest(Long expected, Object... parts) {
+        if (expected == null) return fingerprint(parts);
+        return ContentPayloadHash.sha256(Map.of("expectedStateVersion", expected, "command", java.util.Arrays.asList(parts)));
+    }
+
     private static ItemResult resultOf(ContentItem item) {
         return new ItemResult(item.itemId(), item.stateVersion(), item.availability());
     }
@@ -289,11 +351,11 @@ public final class ContentItemCommandService {
     }
 
     private ItemResult decide(String packCode, String itemId, ReviewStage stage, ReviewDecision decision,
-            String reviewNote, ContentActor actor, ContentRequestContext context) {
+            String reviewNote, ContentActor actor, ContentRequestContext context, Long expected) {
         if (decision == null) {
             throw ContentOperationException.badRequest("ITEM_REVIEW_DECISION_INVALID", "reviewDecision is required");
         }
-        ContentItem item = owned(packCode, itemId, actor);
+        ContentItem item = checked(packCode, itemId, actor, expected);
         Instant now = clock.instant();
         if (decision == ReviewDecision.APPROVED) {
             if (stage == ReviewStage.FIRST_REVIEW) {

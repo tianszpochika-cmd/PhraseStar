@@ -150,8 +150,15 @@ public final class CurriculumSchedule {
         if (minuteMode) {
             List<Seed> fresh = ordered(subject,goal,start,weakness,eligible).stream()
                     .filter(seed->!occupied.contains(seed.id()) && !consumed.contains(seed.itemCode())).toList();
+            // A retired course or a different published version cannot reserve
+            // capacity for tomorrow. Keep the original SRS facts untouched.
+            var currentStates = states.stream().filter(s -> {
+                Seed seed=byId.get(s.id());
+                return seed!=null && seed.skill()==Skill.VOCABULARY && s.version()==seed.version()
+                        && s.course().equals(seed.course());
+            }).toList();
             return MinuteSchedule.allocate(minutes,goal,resume,reviews,List.copyOf(dueChecks.values()),fresh,
-                    history,verifiedToday,states,dayStart,now,!eligible.isEmpty() || !dueChecks.isEmpty(),selected);
+                    history,verifiedToday,currentStates,dayStart,now,!eligible.isEmpty() || !dueChecks.isEmpty(),selected);
         }
 
         var ready = new ArrayList<Task>();

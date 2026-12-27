@@ -1,0 +1,254 @@
+{
+  "edition": "local-course-skills-v1",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "writing": [
+    {
+      "promptId": 1,
+      "level": "A1",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。我妹妹每天七点吃早饭。",
+      "promptEn": "Translate into English. 我妹妹每天七点吃早饭。",
+      "references": [
+        "My sister has breakfast at seven every day.",
+        "My younger sister eats breakfast at seven every day.",
+        "Every day my sister eats breakfast at seven.",
+        "My sister eats breakfast at seven every day."
+      ],
+      "tip": "第三人称单数用 eats 或 has，具体时间前用 at。",
+      "tipEn": "Use eats or has with a singular subject and at before a clock time."
+    },
+    {
+      "promptId": 2,
+      "level": "A1",
+      "mode": "IMITATE",
+      "prompt": "仿照 There is a lamp on the desk. 表达“桌子下有两把椅子”。",
+      "promptEn": "Follow “There is a lamp on the desk.” Describe two chairs under the table.",
+      "references": [
+        "There are two chairs under the table.",
+        "There are two chairs beneath the table.",
+        "There are two chairs under the desk."
+      ],
+      "tip": "两把椅子是复数，there 后用 are。",
+      "tipEn": "Use there are for two chairs."
+    },
+    {
+      "promptId": 3,
+      "level": "A1",
+      "mode": "CORRECT",
+      "prompt": "改正句子，保留原意。My parents lives near the station.",
+      "promptEn": "Correct the sentence without changing its meaning. My parents lives near the station.",
+      "references": [
+        "My parents live near the station.",
+        "My parents live close to the station."
+      ],
+      "tip": "parents 是复数，谓语用 live。",
+      "tipEn": "Parents is plural. Use live."
+    },
+    {
+      "promptId": 4,
+      "level": "A2",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。昨天我忘了带钥匙。",
+      "promptEn": "Translate into English. 昨天我忘了带钥匙。",
+      "references": [
+        "I forgot to bring my keys yesterday.",
+        "Yesterday I forgot to bring my keys.",
+        "I forgot to take my keys yesterday."
+      ],
+      "tip": "忘了去做某事用 forgot to 加动词原形。",
+      "tipEn": "Use forgot to followed by the base form for an action you did not do."
+    },
+    {
+      "promptId": 5,
+      "level": "A2",
+      "mode": "IMITATE",
+      "prompt": "仿照 I was reading when the phone rang. 描述门铃响时你正在做饭。",
+      "promptEn": "Follow “I was reading when the phone rang.” The doorbell rang while you were cooking.",
+      "references": [
+        "I was cooking when the doorbell rang.",
+        "When the doorbell rang, I was cooking.",
+        "I was making dinner when the doorbell rang."
+      ],
+      "tip": "用过去进行时表背景，用一般过去时表突然发生的动作。",
+      "tipEn": "Use the past continuous for the background and the simple past for the interruption."
+    },
+    {
+      "promptId": 6,
+      "level": "A2",
+      "mode": "CORRECT",
+      "prompt": "改正句子，保留原意。We didn’t went to the concert last night.",
+      "promptEn": "Correct the sentence without changing its meaning. We didn’t went to the concert last night.",
+      "references": [
+        "We didn’t go to the concert last night.",
+        "We did not go to the concert last night."
+      ],
+      "tip": "did 已经表示过去，接动词原形 go。",
+      "tipEn": "Did carries the past tense. Use go after it."
+    },
+    {
+      "promptId": 7,
+      "level": "B1",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。即使下雨，比赛也会照常进行。",
+      "promptEn": "Translate into English. 即使下雨，比赛也会照常进行。",
+      "references": [
+        "Even if it rains, the match will go ahead as planned.",
+        "The game will go ahead as scheduled even if it rains.",
+        "Even if it rains, the game will go ahead as planned."
+      ],
+      "tip": "even if 引导真实条件时可用一般现在时表示将来。",
+      "tipEn": "The present tense can express a future condition after even if."
+    },
+    {
+      "promptId": 8,
+      "level": "B1",
+      "mode": "IMITATE",
+      "prompt": "仿照 The person who helped me was a nurse. 描述修好你自行车的那个人是邻居。",
+      "promptEn": "Follow “The person who helped me was a nurse.” Mention that a neighbor fixed your bike.",
+      "references": [
+        "The person who fixed my bike was a neighbor.",
+        "The person who repaired my bicycle was my neighbor.",
+        "The person who fixed my bike was my neighbor."
+      ],
+      "tip": "关系代词 who 在从句中作主语，不再重复人称代词。",
+      "tipEn": "Who is the subject of the relative clause. No extra subject pronoun is needed."
+    },
+    {
+      "promptId": 9,
+      "level": "B1",
+      "mode": "CORRECT",
+      "prompt": "改正句子，保留原意。I have lived here since three years.",
+      "promptEn": "Correct the sentence without changing its meaning. I have lived here since three years.",
+      "references": [
+        "I have lived here for three years.",
+        "I have been living here for three years."
+      ],
+      "tip": "for 接一段时间，since 接起点。",
+      "tipEn": "Use for with a period of time and since with a starting point."
+    },
+    {
+      "promptId": 10,
+      "level": "B2",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。如果我早知道座位有限，就会提前订票。",
+      "promptEn": "Translate into English. 如果我早知道座位有限，就会提前订票。",
+      "references": [
+        "If I had known that seats were limited, I would have booked in advance.",
+        "Had I known there were so few seats, I would have booked my ticket earlier.",
+        "If I had known seats were limited, I would have booked in advance."
+      ],
+      "tip": "过去的相反假设用 had done，过去结果用 would have done。",
+      "tipEn": "Use the past perfect in the condition and would have with a past participle for the result."
+    },
+    {
+      "promptId": 11,
+      "level": "B2",
+      "mode": "IMITATE",
+      "prompt": "仿照 Despite the delay, we met the deadline. 表达尽管有大雾，航班仍准时抵达。",
+      "promptEn": "Follow “Despite the delay, we met the deadline.” Describe an on-time flight arrival in heavy fog.",
+      "references": [
+        "Despite the heavy fog, the flight arrived on time.",
+        "Despite heavy fog, the plane arrived on schedule.",
+        "Despite heavy fog, the flight arrived on time."
+      ],
+      "tip": "despite 后可直接接名词短语。",
+      "tipEn": "Despite takes a noun phrase here."
+    },
+    {
+      "promptId": 12,
+      "level": "B2",
+      "mode": "CORRECT",
+      "prompt": "改正句子，保留原意。The map, that was printed last year, is out of date.",
+      "promptEn": "Correct the sentence without changing its meaning. The map, that was printed last year, is out of date.",
+      "references": [
+        "The map, which was printed last year, is out of date.",
+        "The map, printed last year, is out of date."
+      ],
+      "tip": "非限定性定语从句指物用 which，也可改为过去分词短语。",
+      "tipEn": "Use which in the nonrestrictive clause or reduce it to a participial phrase."
+    },
+    {
+      "promptId": 13,
+      "level": "C1",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。直到第二次审计，委员会才发现这笔费用被重复计算了。",
+      "promptEn": "Translate into English. 直到第二次审计，委员会才发现这笔费用被重复计算了。",
+      "references": [
+        "Not until the second audit did the committee discover that the fee had been counted twice.",
+        "The committee did not realize until the second audit that the expense had been counted twice.",
+        "It was not until the second audit that the committee realized the expense had been counted twice."
+      ],
+      "tip": "否定时间状语前置时主句倒装，重复计算发生得更早。",
+      "tipEn": "Fronted not until triggers inversion. Use the past perfect for the earlier error."
+    },
+    {
+      "promptId": 14,
+      "level": "C1",
+      "mode": "IMITATE",
+      "prompt": "仿照 What matters is how the data are used. 强调真正重要的是谁能查阅档案。",
+      "promptEn": "Follow “What matters is how the data are used.” Emphasize who can access the records.",
+      "references": [
+        "What matters is who can access the records.",
+        "What really matters is who has access to the files.",
+        "What really matters is who can access the records."
+      ],
+      "tip": "强调结构中嵌入的疑问从句采用陈述语序。",
+      "tipEn": "Use statement word order in the embedded question."
+    },
+    {
+      "promptId": 15,
+      "level": "C1",
+      "mode": "CORRECT",
+      "prompt": "改正悬垂修饰语。Having examined the samples, the discrepancy was obvious to the technicians.",
+      "promptEn": "Repair the dangling modifier. Having examined the samples, the discrepancy was obvious to the technicians.",
+      "references": [
+        "Having examined the samples, the technicians immediately noticed the discrepancy.",
+        "After the technicians examined the samples, the discrepancy was obvious to them.",
+        "Having examined the samples, the technicians noticed the discrepancy."
+      ],
+      "tip": "让分词动作和主句共享逻辑主语，或改用完整从句。",
+      "tipEn": "Make the technicians the subject of both actions or use a full subordinate clause."
+    },
+    {
+      "promptId": 16,
+      "level": "C2",
+      "mode": "TRANSLATE",
+      "prompt": "把这句话译成英语。那项研究远未解决争议，反倒让最初的假设受到质疑。",
+      "promptEn": "Translate into English. 那项研究远未解决争议，反倒让最初的假设受到质疑。",
+      "references": [
+        "Far from settling the dispute, the study called the original hypothesis into question.",
+        "Rather than resolving the controversy, the study cast doubt on the initial assumption.",
+        "Far from resolving the controversy, the study cast doubt on the original hypothesis."
+      ],
+      "tip": "用 far from 加动名词突出结果与预期相反。",
+      "tipEn": "Far from followed by a gerund brings out the contrast between expectation and outcome."
+    },
+    {
+      "promptId": 17,
+      "level": "C2",
+      "mode": "IMITATE",
+      "prompt": "仿照 Much as I admire the design, I cannot endorse the cost. 认可论证严谨，但不接受其结论。",
+      "promptEn": "Follow “Much as I admire the design, I cannot endorse the cost.” Recognize the rigor of an argument while rejecting its conclusion.",
+      "references": [
+        "Much as I admire the rigor of the argument, I cannot accept its conclusion.",
+        "Much as I appreciate the rigor of the argument, I do not accept its conclusion.",
+        "Much as I respect the rigor of the argument, I cannot endorse its conclusion."
+      ],
+      "tip": "用 Much as 引导让步，从论证严密转到结论不被接受。",
+      "tipEn": "Use much as to concede the strength of the argument before stating the objection."
+    },
+    {
+      "promptId": 18,
+      "level": "C2",
+      "mode": "CORRECT",
+      "prompt": "改正句子，保留倒装与紧接的动作。No sooner had the verdict been announced when the appeal was filed.",
+      "promptEn": "Retain inversion and the immediate sequence. No sooner had the verdict been announced when the appeal was filed.",
+      "references": [
+        "No sooner had the verdict been announced than the appeal was filed.",
+        "Hardly had the verdict been announced when the appeal was filed."
+      ],
+      "tip": "搭配分别是 no sooner … than 和 hardly … when。",
+      "tipEn": "Pair no sooner with than or hardly with when."
+    }
+  ]
+}

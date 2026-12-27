@@ -7,7 +7,8 @@ import {catalog,publishedRows} from './local-workbook-fixtures.mjs'
 import {practiceUnits,workbookPracticeUnits} from '../content/local-practice-units.mjs'
 import {workbooks} from '../content/practice-workbooks.mjs'
 
-assert.equal(process.argv.length,2)
+const pressure=process.argv[2]==='--pressure'
+assert.equal(process.argv.length,pressure?3:2)
 checkDocker()
 const mysql=containers(['mysql']).mysql
 assert(mysql?.healthy)
@@ -27,10 +28,10 @@ for(const [,version,,,,,level,keys,order,definitions] of rows){
 }
 const cp=join(root,'services/learning-service/target/classes')
 const run=spawnSync('java',['-Xmx384m','-XX:ActiveProcessorCount=2','--class-path',cp,
-  join(root,'scripts/dev/LocalBudgetReplay.java')],{input:lines.join('\n'),encoding:'utf8',windowsHide:true,timeout:150000})
+  join(root,'scripts/dev/LocalBudgetReplay.java'),...(pressure?['--pressure']:[])],{input:lines.join('\n'),encoding:'utf8',windowsHide:true,timeout:150000})
 if(run.status!==0){console.error(run.stderr);process.exitCode=1}
 else {
-  assert.equal(run.stdout.trim().split(/\r?\n/).length,12)
+  assert.equal(run.stdout.trim().split(/\r?\n/).length,pressure?36:12)
   console.log(JSON.stringify({scope:'ALGORITHM_ONLY',...summary}))
   console.log(run.stdout.trim())
 }

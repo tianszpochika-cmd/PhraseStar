@@ -1,0 +1,33 @@
+const zh={
+  title:'课程目录与练习册',enable:'建立统一编排',intro:'可将已有课程和已发布练习册编入同一个目录。保存为独立草稿，通过审核和发布后才向学员展示。',
+  old:'原课词法与阅读',course:'课程',chapter:'章节',unit:'课时',addCourse:'新增课程',addChapter:'新增章节',addUnit:'关联课时',
+  name:'名称',goal:'学习目标',order:'位置',move:'移动',remove:'从目录移除',add:'加入',source:'已授权来源',
+  available:'可用来源',linked:'已关联',media:'媒体引用',rights:'已核验本机试学权限',details:'来源与课时预览',minutes:'预计分钟',
+  durationNote:'预计分钟供选课参考。调整目录不改变今日任务或已记录成绩。',
+  titleNew:'新课程',goalNew:'填写课程目标',chapterNew:'新章节',choose:'选择同级已发布课时',noMore:'本级可用课时已全部关联。',
+  before:'先修课时',skip:'无先修要求',read:'阅读课文',practice:'进入练习',reference:'来源版本',moveTo:'移到其他同级章节',
+  invalid:'请检查名称、目标、级别、标识和字符。',needCourse:'请保留 1 到 12 门课程。',needChapter:'每门课程需有 1 到 24 个章节。',
+  needUnit:'每章需有 1 到 100 个课时。',duration:'每个课时的预计时长需为 1 到 180 分钟。',duplicate:'课时重复或总数超过 271。',
+  sequence:'先修课程须排在当前课之前，不能重复或成环。',changed:'来源版本、许可或级别不匹配。请重新加载。',
+  confirmRemove:'从本次编排移除所选内容？已发布的来源及历史学习记录仍会保留。',inUse:'所选内容仍是其他课时的先修条件，请先解除关联。',
+  noConversion:'导入文件与当前目录结构不符。请使用包含完整编排的备份。',everyday:'通过原课阅读和词汇逐步学习日常英语。',
+  workbooks:'分级语法与阅读',review:'从 A1 到 C2 选取语法与阅读练习。',preview:'学员视图预览',edit:'继续编排',
+  noSelection:'先选择课程和章节，再添加课时。',label:'级别',count:'课',noMedia:'无已绑定媒体',current:'当前发布',signed:'版本校验通过',
+}
+const en:typeof zh={
+  title:'Courses and workbooks',enable:'Create a combined outline',intro:'Arrange published lessons and workbooks together. Learners see the new outline after review and publication.',
+  old:'Original vocabulary and reading',course:'Course',chapter:'Chapter',unit:'Lesson',addCourse:'Add course',addChapter:'Add chapter',addUnit:'Link lesson',
+  name:'Name',goal:'Goal',order:'Position',move:'Move',remove:'Remove from outline',add:'Add',source:'Licensed source',
+  available:'Available sources',linked:'Linked lessons',media:'Media references',rights:'Local trial rights checked',details:'Lesson and source preview',minutes:'Estimated minutes',
+  durationNote:'Time estimates help learners choose a lesson. Changing the outline keeps daily tasks and recorded results intact.',
+  titleNew:'New course',goalNew:'Enter a course goal',chapterNew:'New chapter',choose:'Select a published lesson at this level',noMore:'All available lessons at this level are linked.',
+  before:'Prerequisites',skip:'No prerequisites',read:'Read passage',practice:'Start practice',reference:'Source edition',moveTo:'Move to another chapter at this level',
+  invalid:'Check titles, goals, levels and identifiers.',needCourse:'Keep between 1 and 12 courses.',needChapter:'Each course needs 1 to 24 chapters.',
+  needUnit:'Each chapter needs 1 to 100 lessons.',duration:'Estimate 1 to 180 minutes per lesson.',duplicate:'A lesson is repeated or there are more than 271.',
+  sequence:'Prerequisites must appear earlier in the outline. Remove duplicate or circular links.',changed:'The source edition, rights or level has changed. Reload this outline.',
+  confirmRemove:'Remove this selection from the outline? Published sources and learning history are kept.',inUse:'Unlink dependent lessons before removing this selection.',
+  noConversion:'The file does not match the current outline. Import a full backup.',everyday:'Learn everyday English through vocabulary and reading.',
+  workbooks:'Graded grammar and reading',review:'Choose grammar and reading exercises from A1 through C2.',preview:'Preview learner view',edit:'Continue editing',
+  noSelection:'Choose a course and chapter before adding a lesson.',label:'Level',count:'lessons',noMedia:'No linked media',current:'Published',signed:'Version verified',
+}
+export const programText=(locale:string)=>locale.startsWith('en')?en:zh

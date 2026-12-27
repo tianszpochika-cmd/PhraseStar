@@ -79,6 +79,47 @@ class ContentItemCommandServiceTest {
     }
 
     @Test
+    void versionedCommandsReplayInsideTransactionAndRejectReusedPins() {
+        var created=commands.upsert(PACK,input(),null,0L,editor(),key(),REQUEST);
+        var updateKey=key();
+        var update=commands.upsert(PACK,input(),created.itemId(),1L,editor(),updateKey,REQUEST);
+        assertEquals(update,commands.upsert(PACK,input(),created.itemId(),1L,editor(),updateKey,REQUEST));
+        assertThrows(ContentOperationException.class,
+                ()->commands.upsert(PACK,input(),created.itemId(),2L,editor(),updateKey,REQUEST));
+        assertThrows(ContentOperationException.class,
+                ()->commands.submit(PACK,created.itemId(),editor(),key(),REQUEST,1L));
+        var submitKey=key();
+        var submitted=commands.submit(PACK,created.itemId(),editor(),submitKey,REQUEST,2L);
+        assertEquals(submitted,commands.submit(PACK,created.itemId(),editor(),submitKey,REQUEST,2L));
+        assertThrows(ContentOperationException.class,
+                ()->commands.reviewFirst(PACK,created.itemId(),ReviewDecision.APPROVED,null,reviewerL1(),key(),REQUEST,2L));
+        assertEquals(3L,items.findById(created.itemId()).orElseThrow().stateVersion());
+    }
+
+    @Test
+    void authoredQuestionsPinTheirPassageAndEachCompatibleVariant() {
+        var passage=commands.upsert(PACK,Map.of("kind","PASSAGE","stem","Text",
+                "fields",Map.of("paragraphs",List.of("First."))),null,editor(),key(),REQUEST);
+        var details=new java.util.LinkedHashMap<String,Object>(Map.of("questionType","CHOICE","options",List.of("a","b"),
+                "answerIndex",0,"cefr","A2","skill","reading"));
+        var other=commands.upsert(PACK,Map.of("kind","QUESTION","stem","Other","fields",Map.copyOf(details)),
+                null,editor(),key(),REQUEST);
+        details.put("variantIds",List.of(other.itemId()));
+        details.put("variantVersions",List.of(1));
+        details.put("passageId",passage.itemId());
+        details.put("passageVersion",1);
+        details.put("evidenceBlockId","block-1");
+        var material=Map.<String,Object>of("kind","QUESTION","stem","Try","fields",details);
+        commands.upsert(PACK,material,null,editor(),key(),REQUEST);
+        for(var change:Map.<String,Object>of("passageVersion",2,"evidenceBlockId","block-2","answerIndex",2,
+                "skill","listening","variantVersions",List.of(3),"options",List.of("a","A")).entrySet()){
+            var previous=details.put(change.getKey(),change.getValue());
+            assertThrows(ContentOperationException.class,()->commands.upsert(PACK,material,null,editor(),key(),REQUEST));
+            details.put(change.getKey(),previous);
+        }
+    }
+
+    @Test
     void fullLifecycleDraftToPublished() {
         ContentItemCommandService.ItemResult created =
                 commands.upsert(PACK, input(), null, editor(), key(), REQUEST);

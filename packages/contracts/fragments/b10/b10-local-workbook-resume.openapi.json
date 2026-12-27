@@ -1,0 +1,146 @@
+{
+  "paths": {
+    "/api/v1/assessment/study-rounds/workbook-resume": {
+      "get": {
+        "summary": "Check the signed-in learner’s resumable local workbook after choosing a lesson",
+        "operationId": "readLocalWorkbookResume",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "b10-assessment"
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "consumer": "learner-web, mobile",
+          "readOnly": true,
+          "access": "Authenticated adult learner only. Check consent, ownership, current publication, material pin, question sequence and version. Reading references cannot open or grade a practice."
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "contentRights",
+            "resourceOwner",
+            "consent"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "contentCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current owner’s resume references. Cache-Control no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalWorkbookResume"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalWorkbookResume": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "contentVersionId",
+          "sessions"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$",
+            "maxLength": 128
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sessions": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/B10SessionId"
+            }
+          }
+        },
+        "description": "Ordered opaque references to the most recent incomplete run on the current authorized version. An empty array means that no run can be resumed. No responses, options, prompts, answers or scores."
+      }
+    }
+  }
+}

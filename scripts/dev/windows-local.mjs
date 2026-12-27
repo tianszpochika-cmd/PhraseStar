@@ -20,9 +20,30 @@ function experiment(command, value) {
 
 // This profile never enables a simulated clock or grants IAM rights.
 function experience(withAi) {
+  // A verified local inventory may be pinned by the operator for this
+  // checkout. Never pick the newest directory or expose paths to Vite.
+  const recordingManifest=path.join(local,'skill-audio.json');
+  if (!process.env.MEDIA_LOCAL_SKILL_AUDIO_ENABLED && !process.env.PHRASESTAR_REHEARSAL_ID
+      && fs.existsSync(recordingManifest)) {
+    safeDirectory(local);
+    const info=fs.lstatSync(recordingManifest);
+    assert(info.isFile() && info.nlink===1 && info.size<=256,'Invalid local audio selection');
+    const chosen=readJson(recordingManifest);
+    assert.deepEqual(Object.keys(chosen).sort(),['digest','id']);
+    assert(typeof chosen.id==='string' && /^[a-f0-9]{12}$/.test(chosen.id)
+      && typeof chosen.digest==='string' && /^[a-f0-9]{64}$/.test(chosen.digest));
+    const directory=path.join(root,'.runtime','local-skill-audio-'+chosen.id);
+    safeDirectory(directory);
+    Object.assign(process.env,{MEDIA_LOCAL_SKILL_AUDIO_ENABLED:'true', MEDIA_LOCAL_SKILL_AUDIO_DIRECTORY:directory,
+      MEDIA_LOCAL_SKILL_AUDIO_DIGEST:chosen.digest});
+  }
   Object.assign(process.env, {
+    VITE_LOCAL_SKILL_AUDIO: process.env.MEDIA_LOCAL_SKILL_AUDIO_ENABLED==='true' ? '1' : '0',
     CONTENT_PLACEMENT_LOCAL_ENABLED: 'true', CONTENT_CURRICULUM_LOCAL_ENABLED: 'true',
     CONTENT_OUTLINE_LOCAL_ENABLED: 'true', VITE_LOCAL_OUTLINE: '1',
+    CONTENT_LEXICON_LOCAL_ENABLED: 'true', VITE_LOCAL_LEXICON: '1',
+    ASSESSMENT_LOCAL_GRAMMAR_ENABLED: 'true', VITE_LOCAL_GRAMMAR: '1',
+    CONTENT_LOCAL_READING_ENABLED: 'true', LEARNING_LOCAL_READING_ENABLED: 'true', VITE_LOCAL_READING: '1',
     VITE_LOCAL_MAILBOX: '1',
     ASSESSMENT_PROTECTED_READING_ENABLED: 'true', ASSESSMENT_LOCAL_SKILLS_ENABLED: 'true',
     LEARNING_LOCAL_STUDY_TIME_ENABLED: 'true',

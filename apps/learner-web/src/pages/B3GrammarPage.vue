@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
+import { useSessionStore } from '../stores/session'
+import { useRoute } from 'vue-router'
 import B10PracticeQuestion from '../components/b10/B10PracticeQuestion.vue'
 import B10StatePanel from '../components/b10/B10StatePanel.vue'
 import CanonicalBridge from '../components/CanonicalBridge.vue'
@@ -14,6 +16,14 @@ import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import '../platform/b10-i18n'
 
 const ui = useLearningUi()
+const session = useSessionStore()
+const route = useRoute()
+const LocalGrammarDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAMMAR === '1'
+  && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalGrammarDesk.vue')) : null
+const localOwner = computed(() => LocalGrammarDesk && session.isLearningReady && !session.learningConsentWithdrawn
+  && !session.deletionPending ? session.userId : null)
+const point = computed(() => typeof route.query.point==='string' ? route.query.point : undefined)
 const store = useB10Store()
 const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
 const graphEnabled = computed(() => store.performanceLevel !== 'Performance')
@@ -44,7 +54,7 @@ watch(orderedBlocks, (value) => { if (store.grammarSentence) store.saveGrammarBl
 watch(slotValues, (value) => { if (store.grammarSentence) store.saveGrammarImitationSlots(store.grammarSentence.sentenceId, value) }, { deep: true })
 watch(() => selectedExercise.value?.exerciseId, (exerciseId) => { exerciseAnswer.value = exerciseId === undefined ? undefined : store.grammarExerciseAnswer(exerciseId) }, { immediate: true })
 
-onMounted(() => { store.restore(); void store.loadGrammar() })
+onMounted(() => { if (!LocalGrammarDesk) { store.restore(); void store.loadGrammar() } })
 function retry(): void { void store.loadGrammar() }
 function sync(): void { void store.syncOffline() }
 function performance(level: B10PerformanceLevel): void { store.setPerformanceLevel(level) }
@@ -62,7 +72,12 @@ function submitImitation(): void { void store.submitImitation(slotValues.value) 
 </script>
 
 <template>
-<section class="b10-page v2-page v2-page--b3grammar" :data-performance="store.performanceLevel" aria-labelledby="grammar-title">
+<section v-if="LocalGrammarDesk" class="b10-page v2-page v2-page--b3grammar" :data-performance="store.performanceLevel" aria-labelledby="grammar-lab-title">
+    <ExperienceHeader class="v2-b3grammar-head" page="Grammar" icon="spark" title-id="grammar-lab-title" />
+    <LocalGrammarDesk v-if="localOwner" :key="session.authGeneration" :initial="point" />
+    <p v-else role="alert">{{ ui.t('b10.state.forbidden') }}</p>
+</section>
+<section v-else class="b10-page v2-page v2-page--b3grammar" :data-performance="store.performanceLevel" aria-labelledby="grammar-title">
     <ExperienceHeader class="v2-b3grammar-head" page="Grammar" icon="spark" title-id="grammar-title" />
     <B10StatePanel class="v2-b3grammar-state" v-if="store.grammarStatus !== 'ready' || store.grammarMessage" :status="store.grammarStatus" :message="store.grammarMessage" :queue-count="store.queueCount" module-label="语法" :performance-level="store.performanceLevel" @retry="retry" @sync="sync" @performance="performance" />
     <div class="v2-b3grammar-body"><div class="v2-b3grammar-main">

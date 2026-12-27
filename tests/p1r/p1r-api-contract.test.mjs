@@ -39,6 +39,8 @@ const m1016AddedExternalListOperations = [
 ];
 
 const laterCursorLists = [
+  ['/api/v1/admin/content-commands/items/revisions', 'listLocalItemRevisions'],
+  ['/api/v1/learning/reading/local/history', 'listLocalReadingHistory'],
   ['/api/v1/admin/ops/local-lab', 'listLocalOperationCases'],
   ['/api/v1/admin/recovery/local-lab', 'listLocalRecoveryTasks'],
   ['/api/v1/admin/recovery/recoveries', 'listRecentWorkflowRecoveries'],
@@ -126,7 +128,12 @@ test('canonical external API fixture passes the P1R governance gate', () => {
   }
   const additions = m1016AddedExternalListOperations.length + laterCursorLists.length;
   assert.equal(report.summary.listOperationCount, preM1016ExternalListOperationCount + additions);
-  assert.equal(report.summary.cursorPaginatedOperationCount, preM1016CursorPaginatedOperationCount + additions);
+  const search=document.paths['/api/v1/content/learner/lexicon/search'].get;
+  assert.equal(search.operationId,'searchLocalLexicon');
+  assert.equal(search['x-pagination'].mode,'cursor');
+  assert.deepEqual(search.parameters.filter(p=>p.$ref).map(p=>p.$ref),
+    ['#/components/parameters/Cursor','#/components/parameters/PageSize']);
+  assert.equal(report.summary.cursorPaginatedOperationCount, preM1016CursorPaginatedOperationCount + additions + 1);
 });
 
 test('missing canonical error response and correlation headers fail closed', () => {

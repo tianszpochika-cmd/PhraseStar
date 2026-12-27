@@ -26,19 +26,22 @@ final class LocalCurriculumClock {
     private final Set<String> owners;
     private final Path offset;
     private final long pausedSeconds;
+    private final String realControl;
     private final AtomicInteger last = new AtomicInteger();
     private final LocalCurriculumClock next;
 
     private LocalCurriculumClock(Clock base, Set<String> owners, Path offset, LocalCurriculumClock next) {
-        this(base, owners, offset, next, 0);
+        this(base, owners, offset, next, 0, null);
     }
 
-    private LocalCurriculumClock(Clock base, Set<String> owners, Path offset, LocalCurriculumClock next, long pausedSeconds) {
+    private LocalCurriculumClock(Clock base, Set<String> owners, Path offset, LocalCurriculumClock next,
+                                 long pausedSeconds, String realControl) {
         this.base = base;
         this.owners = owners;
         this.offset = offset;
         this.next = next;
         this.pausedSeconds = pausedSeconds;
+        this.realControl = realControl;
     }
 
     static boolean local(Environment env) {
@@ -51,17 +54,18 @@ final class LocalCurriculumClock {
         LocalCurriculumClock runs = null;
         if (env.getProperty("learning.local.repair.delay.enabled", Boolean.class, false)
                 && env.getProperty("learning.repair.clock.enabled", Boolean.class, false)) {
-            runs = directory(base, env.getRequiredProperty("learning.repair.clock.directory"), null);
+            runs = directory(base, env.getRequiredProperty("learning.repair.clock.directory"), null,
+                    env.getProperty("local.review.srs.enabled", Boolean.class, false));
         }
         if (env.getProperty("learning.extended.clock.enabled", Boolean.class, false)) {
-            runs = directory(base, env.getRequiredProperty("learning.extended.clock.directory"), runs);
+            runs = directory(base, env.getRequiredProperty("learning.extended.clock.directory"), runs,false);
         }
         return env.getProperty("learning.curriculum.clock.enabled", Boolean.class, false)
-                ? directory(base, env.getRequiredProperty("learning.curriculum.clock.directory"), runs)
+                ? directory(base, env.getRequiredProperty("learning.curriculum.clock.directory"), runs,false)
                 : new LocalCurriculumClock(base, Set.of(), null, runs);
     }
 
-    private static LocalCurriculumClock directory(Clock base, String directory, LocalCurriculumClock runs) {
+    private static LocalCurriculumClock directory(Clock base, String directory, LocalCurriculumClock runs,boolean withControl) {
         Path root = Path.of(directory).normalize();
         if (!root.isAbsolute() || root.getParent() == null || root.getParent().getFileName() == null
                 || !".runtime".equals(root.getParent().getFileName().toString())
@@ -72,6 +76,17 @@ final class LocalCurriculumClock {
             var hashes = lines(root.resolve("owners.txt"), 160).lines().toList();
             if (hashes.size() != 2 || hashes.stream().distinct().count() != 2
                     || hashes.stream().anyMatch(hash -> !hash.matches("[a-f0-9]{64}"))) throw new IOException();
+            // Only a separately provisioned SRS run may leave the first of
+            // its two owners on wall time. Keep both in overlap detection.
+            String control=null;
+            Path marker=root.resolve("srs-real-control.txt");
+            if (withControl) {
+                String nonce=lines(root.resolve("transport.txt"),20);
+                if(!nonce.matches("[a-f0-9]{16}") || !"D0,D1,D7".equals(lines(root.resolve("repair-only.txt"),16))
+                        || !lines(marker,68).equals(PlanningInputAssembler.sha256(
+                                "srs-control-v1|"+nonce+"|"+hashes.get(0)+"|"+hashes.get(1)))) throw new IOException();
+                control=hashes.getFirst();
+            } else if (!Files.notExists(marker,LinkOption.NOFOLLOW_LINKS)) throw new IOException();
             for (var other = runs; other != null; other = other.next) {
                 if (!java.util.Collections.disjoint(hashes, other.owners)
                         || Files.isSameFile(root, other.offset.getParent())
@@ -88,7 +103,7 @@ final class LocalCurriculumClock {
                 if (!text.matches("0|[1-9][0-9]{0,6}")) throw new IOException();
                 paused = Long.parseLong(text);
             }
-            var clock = new LocalCurriculumClock(base, Set.copyOf(hashes), root.resolve("day.txt"), runs, paused);
+            var clock = new LocalCurriculumClock(base, Set.copyOf(hashes), root.resolve("day.txt"), runs, paused,control);
             if (paused > Duration.ofDays(clock.offsetDays()).toSeconds()) {
                 throw new IllegalArgumentException("pause exceeds simulated learning time");
             }
@@ -117,6 +132,7 @@ final class LocalCurriculumClock {
 
     Instant now(String subject) {
         Instant now = base.instant();
+        if (realControl!=null && realControl.equals(PlanningInputAssembler.sha256(subject))) return now;
         if (offset != null && owners.contains(PlanningInputAssembler.sha256(subject))) {
             return now.plus(offsetDays(), ChronoUnit.DAYS).minusSeconds(pausedSeconds);
         }

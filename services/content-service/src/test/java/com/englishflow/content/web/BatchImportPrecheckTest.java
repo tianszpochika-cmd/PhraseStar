@@ -136,6 +136,21 @@ class BatchImportPrecheckTest {
     }
 
     @Test
+    void namedItemUpdatesNeedTheSameVersionDuringPrecheckAndWrite() {
+        var created = entry(run(List.of(itemEntry("first")), false, "item-version-create"), 0);
+        var named = new LinkedHashMap<>(itemEntry("second"));
+        named.put("itemId", created.get("itemId"));
+        assertEquals("INVALID", entry(run(List.of(named), true, "item-precheck-missing"), 0).get("status"));
+        assertEquals("FAILED", entry(run(List.of(named), false, "item-update-missing"), 0).get("status"));
+        named.put("expectedStateVersion", 1);
+        assertEquals("READY", entry(run(List.of(named), true, "item-precheck-current"), 0).get("status"));
+        assertEquals("ACCEPTED", entry(run(List.of(named), false, "item-update-current"), 0).get("status"));
+        assertEquals("ACCEPTED", entry(run(List.of(named), false, "item-update-current"), 0).get("status"));
+        assertEquals("ITEM_VERSION_CONFLICT", entry(run(List.of(named), false, "item-update-stale"), 0).get("errorCode"));
+        assertEquals(2L, itemRepo.findById((String)created.get("itemId")).orElseThrow().stateVersion());
+    }
+
+    @Test
     void failedApplyEntryCarriesAMessage() {
         Map<String, Object> data = run(List.of(Map.of("contentCode", PACK, "item", Map.of("kind", "NOPE"))),
                 false, "batch-fail-key-00001");

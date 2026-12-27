@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed,onBeforeUnmount,onMounted,reactive,ref,shallowRef,watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
-import type { LocalOutlineBook,LocalOutlineCommand,LocalOutlineReceipt,LocalOutlineWorkspace } from '@englishflow/contracts'
+import type { LocalOutlineBook,LocalOutlineCommand,LocalOutlineReceipt,LocalOutlineWorkspace,LocalOutlineProgram } from '@englishflow/contracts'
+import { sourceIndex,programIssue,type Program,type Source } from '../../../../packages/domain/src/local-program'
+import { programText } from '../../../../packages/i18n/src/local-program'
+import LocalProgramEditor from './LocalProgramEditor.vue'
 import { localOutlineCopy } from '@englishflow/i18n/local-outline'
 import { localWordFields,localWordProblem,outlineFailure,validateWord } from '../../../../packages/domain/src/local-outline'
 import { authLocale } from '../auth/i18n'
@@ -21,11 +24,15 @@ const can=(permission:string)=>session.isAuthenticated && session.can('content:'
 const copy=computed(()=>localOutlineCopy(authLocale.value))
 const workspace=shallowRef<LocalOutlineWorkspace>()
 const book=ref<Book>()
+const program=ref<Program>()
+const sources=shallowRef<ReadonlyMap<string,Source>>(new Map())
+const programError=computed(()=>program.value && programIssue(program.value,sources.value))
 const busy=ref(false)
 const feedback=ref<'saved'|'staged'|ReturnType<typeof outlineFailure>>()
 const pending=shallowRef<{body:LocalOutlineCommand,key:string}>()
 const current=computed(()=>workspace.value?.versions.find(entry=>entry.version===workspace.value?.selected))
-const dirty=computed(()=>!!book.value && JSON.stringify(book.value)!==JSON.stringify(workspace.value?.book))
+const dirty=computed(()=>!!book.value && (JSON.stringify(book.value)!==JSON.stringify(workspace.value?.book)
+  || JSON.stringify(program.value)!==JSON.stringify(workspace.value?.program)))
 useUnsavedChanges(dirty)
 const locked=computed(()=>busy.value || !!pending.value)
 const editable=computed(()=>!locked.value && can('write') && workspace.value?.latest===workspace.value?.selected)
@@ -51,7 +58,7 @@ const actions=computed(()=>{
   const state=current.value?.status
   const list:Action[]=[]
   if(locked.value || !workspace.value) return list
-  if(editable.value) list.push('SAVE')
+  if(editable.value && !programError.value) list.push('SAVE')
   if(dirty.value) return list
   if(!editable.value && can('write') && current.value) list.push('RESTORE')
   if(state==='PUBLISHED' && can('publish')) list.push('WITHDRAW')
@@ -105,7 +112,8 @@ function exportCopy() {
   if(!book.value || !workspace.value) return
   try {
     valid(book.value,workspace.value.book)
-    downloadFile(new TextEncoder().encode(JSON.stringify({book:book.value},null,2)),'application/json','local-outline.json')
+    check(!programError.value)
+    downloadFile(new TextEncoder().encode(JSON.stringify({book:book.value,program:program.value},null,2)),'application/json','local-outline.json')
   } catch { feedback.value='invalid' }
 }
 async function importCopy() {
@@ -118,7 +126,10 @@ async function importCopy() {
     check(selected.size>0 && selected.size<=maxReviewBytes && /\.json$/i.test(selected.name))
     const text=new TextDecoder('utf-8',{fatal:true}).decode(await selected.arrayBuffer())
     if(!alive()) return
-    const parsed=JSON.parse(text) as {book?:Book,curriculum?:unknown}
+    const parsed=JSON.parse(text) as {book?:Book,curriculum?:unknown,program?:Program}
+    if(parsed.program!==undefined) {
+      check(!parsed.curriculum && !programIssue(parsed.program,sources.value))
+    } else check(!program.value && !workspace.value.program)
     let candidate:Book
     if(parsed.curriculum){
       const track=reviewCopy(text).book.tracks.find(item=>item.goal==='DAILY_ENGLISH')
@@ -143,9 +154,10 @@ async function importCopy() {
           return {...original,words,title:item.title,goal:item.goal,prerequisites:item.prerequisites.map(code)}
         })
       }
-    } else { check(parsed.book && Object.keys(parsed).length===1); candidate=parsed.book }
+    } else { check(parsed.book && Object.keys(parsed).length===(parsed.program?2:1)); candidate=parsed.book }
     valid(candidate,workspace.value.book)
     book.value=candidate
+    program.value=parsed.program
     feedback.value='staged'
     ci.value=ui.value=wi.value=0
   } catch { feedback.value='invalid' }
@@ -169,13 +181,19 @@ async function refresh(version?:number) {
     if(!alive()) return
     const next=clone(data.book)
     valid(next,data.book)
+    const available=sourceIndex(data.programSources??[])
+    if(data.program)check(!programIssue(data.program,available))
     workspace.value=data
     book.value=next
+    sources.value=available
+    program.value=data.program?clone(data.program):undefined
   } catch(reason) {
     const problem=outlineFailure(reason)
     feedback.value=problem
     if(problem!=='unavailable') pending.value=undefined
-    if(problem==='denied'||problem==='missing') { book.value=undefined; workspace.value=undefined }
+    if(problem==='denied'||problem==='missing') {
+      book.value=undefined; workspace.value=undefined;program.value=undefined;sources.value=new Map()
+    }
   } finally { busy.value=false }
 }
 async function command(action:Action) {
@@ -185,6 +203,8 @@ async function command(action:Action) {
   if(action==='SAVE') {
     try { valid(book.value,workspace.value.book) } catch { feedback.value='invalid';return }
     body.book=JSON.parse(JSON.stringify(book.value)) as LocalOutlineBook
+    if(program.value)body.program=JSON.parse(JSON.stringify(program.value)) as LocalOutlineProgram
+    else if(workspace.value.program){feedback.value='invalid';return}
   } else {
     try { await ElMessageBox.confirm(copy.value.action[action]+' · '+version,copy.value.title,
       {confirmButtonText:copy.value.confirm,cancelButtonText:copy.value.cancel,type:'warning'}) } catch {return}
@@ -194,7 +214,7 @@ async function command(action:Action) {
   await refresh()
 }
 onMounted(()=>refresh())
-onBeforeUnmount(()=>{ closed=true;book.value=workspace.value=pending.value=undefined })
+onBeforeUnmount(()=>{ closed=true;book.value=workspace.value=pending.value=program.value=undefined;sources.value=new Map() })
 </script>
 
 <template>
@@ -211,7 +231,8 @@ onBeforeUnmount(()=>{ closed=true;book.value=workspace.value=pending.value=undef
         <span>{{ copy.active }} · {{ workspace.active }} / {{ copy.latest }} · {{ workspace.latest }}</span>
         <el-select :model-value="workspace.selected" :disabled="locked" :aria-label="copy.selected" class="select-version" data-outline-version @change="refresh">
           <el-option :value="0" :label="copy.draft" />
-          <el-option v-for="item in workspace.versions" :key="item.version" :value="item.version" :label="copy.version+' '+item.version+' · '+copy.state[item.status]" />
+          <el-option v-for="item in workspace.versions" :key="item.version" :value="item.version"
+            :data-outline-version-option="item.version" :label="copy.version+' '+item.version+' · '+copy.state[item.status]" />
         </el-select>
         <el-tag v-if="dirty" type="warning">{{ copy.newer }}</el-tag>
         <el-button v-for="action in actions" :key="action" :data-outline-command="action" :type="action==='REJECT'||action==='WITHDRAW'?'warning':'primary'" @click="command(action)">{{ copy.action[action] }}</el-button>
@@ -220,7 +241,9 @@ onBeforeUnmount(()=>{ closed=true;book.value=workspace.value=pending.value=undef
         <input ref="file" type="file" hidden accept=".json,application/json" @change="importCopy" />
       </el-space>
       <el-card shadow="never">
-        <el-form label-position="top" class="outline-grid">
+      <LocalProgramEditor v-if="sources.size" v-model="program" :book="workspace.book" :sources="sources" :editable="editable"/>
+      <h3 v-if="program">{{ programText(authLocale).old }}</h3>
+      <el-form label-position="top" class="outline-grid">
           <el-form-item :label="copy.heading"><el-input v-model="book.title" maxlength="160" :disabled="!editable" data-outline-title /></el-form-item>
           <el-form-item :label="copy.chapters"><el-select v-model="ci"><el-option v-for="(group,i) in book.chapters" :key="group.level" :label="group.level" :value="i" /></el-select></el-form-item>
           <el-form-item :label="copy.chapter"><el-input v-model="chapter.label" maxlength="140" :disabled="!editable" /></el-form-item>

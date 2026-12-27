@@ -177,3 +177,23 @@ export function printMigrationPlan(migrations) {
     process.stdout.write(`${migration.version} ${migration.file} sha256=${migration.checksumSha256}\n`);
   }
 }
+
+// Shared by the owner migration writer and read-only Windows preflight.
+export function ownerMigrationFiles(owner, root = repositoryRoot) {
+  const directory = path.join(root, path.dirname(owner.migrationPath));
+  if (!fs.existsSync(directory)) throw new Error(`${owner.id} migration directory is missing: ${path.dirname(owner.migrationPath)}`);
+  const files = fs.readdirSync(directory).filter((name) => /^V\d+__.+\.sql$/i.test(name));
+  if (files.length === 0) throw new Error(`${owner.id} has no versioned migrations in ${path.dirname(owner.migrationPath)}`);
+  return files
+    .map((name) => {
+      const sql = fs.readFileSync(path.join(directory, name), 'utf8');
+      return {
+        name,
+        version: String(Number(name.match(/^V(\d+)__/i)[1])),
+        // Normalised to LF so a Windows checkout and a Linux checkout of the same migration agree.
+        checksum: crypto.createHash('sha256').update(sql.replaceAll('\r\n', '\n')).digest('hex'),
+        sql
+      };
+    })
+    .sort((left, right) => Number(left.version) - Number(right.version));
+}

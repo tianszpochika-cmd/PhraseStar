@@ -99,6 +99,12 @@ public final class B3ContentJdbcController {
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
+    private LocalReadingAssets localReader;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void enableReading(LocalReadingAssets assets) {
+        localReader = assets;
+    }
 
     public B3ContentJdbcController(JdbcTemplate jdbc, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
@@ -337,16 +343,58 @@ public final class B3ContentJdbcController {
         return envelope(Map.of("items", List.of(), "source", "mysql", "availability", "NOT_READY"));
     }
 
+    public Map<String, Object> readingArticles(Authentication authentication,
+            int limit) {
+        return readingArticles(authentication, limit, null, null, null, new HttpHeaders());
+    }
+
     @GetMapping("/reading/articles")
     public Map<String, Object> readingArticles(Authentication authentication,
-            @RequestParam(defaultValue = "20") int limit) {
+            @RequestParam(defaultValue = "20") int limit, @RequestParam(required = false) Integer pageSize,
+            @RequestParam(required = false) String cursor, @RequestParam(required = false) String cefrLevel,
+            @RequestHeader HttpHeaders headers) {
         principal(authentication);
-        return list("READING", "READING_ARTICLE", limit, null, null);
+        int size = pageSize == null ? boundedLimit(limit) : pageSize;
+        if (size < 1 || size > MAX_PAGE_SIZE || (cefrLevel != null && !CEFR_LEVELS.contains(cefrLevel))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid reading filters");
+        }
+        var sql = new StringBuilder("SELECT b.resource_key, b.experience_id, b.payload_json, b.content_version_id, "
+                + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id ")
+                .append(ELIGIBLE_CONTENT).append(readingGuard("READING"))
+                .append(" AND b.domain_code='READING' AND b.resource_type='READING_ARTICLE'");
+        var args = new ArrayList<Object>(List.of(TENANT));
+        if (cefrLevel != null) {
+            sql.append(" AND JSON_UNQUOTE(JSON_EXTRACT(b.payload_json, '$.cefrLevel')) = ?");
+            args.add(cefrLevel);
+        }
+        String scope = cefrLevel == null ? "all:" : cefrLevel + ":";
+        CursorPosition after = decodeCursor(cursor);
+        if (after != null) {
+            if (!after.resourceKey().startsWith(scope) || !after.resourceKey().substring(scope.length()).matches("[1-9][0-9]{0,15}")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "reading filter changed");
+            }
+            String key = after.resourceKey().substring(scope.length());
+            sql.append(" AND (b.resource_key > ? OR (b.resource_key=? AND b.experience_id>?))");
+            args.addAll(List.of(key, key, after.experienceId()));
+        }
+        sql.append(" ORDER BY b.resource_key, b.experience_id LIMIT ?");
+        args.add(size + 1);
+        var result = jdbc.queryForList(sql.toString(), args.toArray());
+        boolean more = result.size() > size;
+        var items = result.stream().limit(size).map(this::publishedRow).toList();
+        Map<String, Object> tail = more ? result.get(size - 1) : Map.of();
+        var data = new LinkedHashMap<String, Object>();
+        data.put("items", items);
+        data.put("source", "mysql");
+        versionIfPresent(items, data);
+        return cursorPage(data, more, more ? encodeCursor(scope + tail.get("resource_key"),
+                String.valueOf(tail.get("experience_id"))) : null, size, requestContext(headers));
     }
 
     @GetMapping("/reading/articles/{articleId}")
     public Map<String, Object> readingArticle(@PathVariable String articleId, Authentication authentication) {
-        return one("READING", "READING_ARTICLE", articleId, authentication);
+        var article = payload("READING", "READING_ARTICLE", articleId, authentication);
+        return envelope(localReader == null ? article : localReader.annotate(article));
     }
 
     /** Reading story projection derived from the published article payload. */
@@ -391,6 +439,10 @@ public final class B3ContentJdbcController {
     @GetMapping("/reading/articles/{articleId}/dictionary")
     public Map<String, Object> dictionary(@PathVariable String articleId,
             @RequestParam String tokenId, Authentication authentication) {
+        if (localReader != null) {
+            var article = payload("READING", "READING_ARTICLE", articleId, authentication);
+            if (LocalReadingAssets.workbook(article)) return envelope(localReader.lookup(article, tokenId));
+        }
         return one("READING", "DICTIONARY_ENTRY", articleId + ":" + tokenId, authentication);
     }
 
@@ -409,7 +461,7 @@ public final class B3ContentJdbcController {
         // page afterwards would drop the requested article's own questions.
         return itemEnvelope(jdbc.queryForList("SELECT b.payload_json, b.content_version_id, "
                 + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id "
-                + ELIGIBLE_CONTENT
+                + ELIGIBLE_CONTENT + readingGuard("READING")
                 + " AND b.domain_code = ? AND b.resource_type = ?"
                 + " AND JSON_UNQUOTE(JSON_EXTRACT(b.payload_json, '$.articleId')) = ?"
                 + " ORDER BY b.resource_key LIMIT ?",
@@ -466,11 +518,25 @@ public final class B3ContentJdbcController {
         return Math.max(1, Math.min(limit <= 0 ? 20 : limit, 100));
     }
 
+    private String readingGuard(String domain) {
+        if (!"READING".equals(domain)) return "";
+        String ordinary = "(g.content_code NOT LIKE 'lab.practice.%' AND v.rights_source_code <> 'LOCAL-SYNTHETIC-COURSE-V1')";
+        if (localReader == null) return " AND " + ordinary;
+        return " AND (" + ordinary + " OR " + """
+                (g.content_code LIKE 'lab.practice.workbook.%' AND c.content_code=g.content_code
+                  AND v.rights_source_code='LOCAL-SYNTHETIC-COURSE-V1' AND v.rights_license_code='LOCAL-TEST-ONLY'
+                  AND v.authorization_evidence_ref REGEXP '^local-test-only:synthetic:[a-f0-9]{64}$'
+                  AND JSON_CONTAINS(v.rights_permitted_channels, '"LEARNER"')
+                  AND JSON_CONTAINS(v.rights_permitted_channels, '"ASSESSMENT"')
+                  AND v.archived_at IS NULL))
+                """;
+    }
+
     private List<Map<String, Object>> rows(String domain, String resourceType, int limit, String ignored) {
         int bounded = boundedLimit(limit);
         return jdbc.queryForList("SELECT b.payload_json, b.content_version_id, "
                 + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id "
-                + ELIGIBLE_CONTENT
+                + ELIGIBLE_CONTENT + readingGuard(domain)
                 + " AND b.domain_code = ? AND b.resource_type = ? ORDER BY b.resource_key LIMIT ?",
                 TENANT, domain, resourceType, bounded).stream().map(this::publishedRow).toList();
     }
@@ -484,7 +550,7 @@ public final class B3ContentJdbcController {
         principal(authentication);
         return jdbc.queryForList("SELECT b.payload_json, b.content_version_id, "
                 + "g.content_code AS binding_content_code, g.question_item_id AS binding_question_item_id "
-                + ELIGIBLE_CONTENT
+                + ELIGIBLE_CONTENT + readingGuard(domain)
                 + " AND b.domain_code = ? AND b.resource_type = ? AND b.resource_key = ?",
                 TENANT, domain, resourceType, resourceKey).stream().findFirst()
                 .map(this::publishedRow)

@@ -375,7 +375,9 @@ function loadPage(relativePage, hash, extras = []) {
   const script = source.match(/<script setup lang="ts">([\s\S]*?)<\/script>/)?.[1]
   assert.ok(script, `${relativePage} script`)
   const extraFields = extras.length ? `, ${extras.join(', ')}` : ''
-  const compiled = ts.transpileModule(`${script}
+  // This CommonJS harness models the default release. Vite normally replaces these expressions.
+  const releaseScript = script.replaceAll('import.meta.env', '({DEV:false})')
+  const compiled = ts.transpileModule(`${releaseScript}
 module.exports.__fixture = { state, article, questionCount, blockIndex, fontPercent, bodyPx, translationPx, selection, graded, routeId: ROUTE_ID, routePath: ROUTE_PATH, load, changeFont, moveParagraph, chooseWord${extraFields} }
 `, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const module = { exports: {} }

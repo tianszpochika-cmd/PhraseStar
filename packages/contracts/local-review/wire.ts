@@ -4,7 +4,7 @@ export type Payload = {
   readonly principalId: string
   readonly queueItemId: string
   readonly queueVersion: number
-  readonly verificationStage: "D1" | "D7"
+  readonly verificationStage: "D1" | "D7" | "SRS"
   readonly dueAt: string
   readonly sourceDigest: string
 }
@@ -33,6 +33,7 @@ export type Check = {
   readonly queueVersion: number
   readonly sourceDigest: string
   readonly eventDigest: string
+  readonly verificationStage: "D1" | "D7" | "SRS"
 }
 
 export type Eligibility = {

@@ -55,6 +55,50 @@ class B9PublishedReadingBindingControllerTest {
     private final VerifiedContentPrincipalFactory principals = new VerifiedContentPrincipalFactory();
 
     @Test
+    void workbookOnlyProjectsInitialReadingItemsAndRechecksRightsOnReplay() throws Exception {
+        Database db = database();
+        String code = "lab.practice.workbook.b1.1";
+        var actor = new LocalReadingBindingController(db.controller);
+        var questions = new java.util.ArrayList<Map<String, Object>>();
+        var items = new java.util.ArrayList<Map<String, Object>>();
+        for (int i = 0; i < 5; i++) {
+            long id = 8800101L + i * 3;
+            boolean reading = i >= 3;
+            items.add(Map.of("itemCode", code + ".skill." + (i + 1), "itemType", reading ? "QUESTION" : "GRAMMAR",
+                    "definition", Map.of("skill", reading ? "READING" : "BASIC_GRAMMAR", "questionIds", List.of(id, id+1, id+2))));
+            for (int rank = 0; rank < 3; rank++) {
+                var entry = new LinkedHashMap<>(question(id + rank, reading
+                        ? "Small routines make progress\nReview keeps it visible\n\n" + (rank == 0 ? "Initial?" : "Reserve?")
+                        : "Not for reading"));
+                if (reading) entry.put("evidenceBlockId", "block-1");
+                questions.add(entry);
+            }
+        }
+        var payload = new LinkedHashMap<>(jsonMap(articlePayload(article(88001L), questions)));
+        payload.put("items", items);
+        payload.put("targetLevel", "B1");
+        var fixture = new Fixture(mapper.writeValueAsString(payload));
+        fixture.code = code;
+        fixture.source = "LOCAL-SYNTHETIC-COURSE-V1";
+        fixture.license = "LOCAL-TEST-ONLY";
+        fixture.evidence = "local-test-only:synthetic:" + HASH;
+        insertPublished(db, fixture);
+        var body = request(code, 1001L, HASH, 4L);
+        assertEquals(403, actor.bindLocalCurriculumReading(publisher(), KEY, headers(),
+                request("reading.unit.v1", 1001L, HASH, 4L)).getStatusCode().value());
+        assertEquals(403, call(db, KEY, body).getStatusCode().value());
+        var first = actor.bindLocalCurriculumReading(publisher(), KEY, headers(), body);
+        assertEquals(200, first.getStatusCode().value(), () -> String.valueOf(first.getBody()));
+        assertEquals(List.of("8800110", "8800113"), data(first).get("questionItemIds"));
+        assertEquals(true, data(actor.bindLocalCurriculumReading(publisher(), KEY, headers(), body)).get("replayed"));
+        String published = dump(db, "SELECT payload_json FROM b3_content_experience");
+        assertTrue(published.contains("Initial?"));
+        assertFalse(published.contains("Reserve?") || published.contains("Not for reading") || published.contains("correctOption"));
+        db.jdbc.update("UPDATE content_version SET rights_allows_learning = FALSE");
+        assertEquals(403, actor.bindLocalCurriculumReading(publisher(), KEY, headers(), body).getStatusCode().value());
+    }
+
+    @Test
     void onlyAnExistingEvidenceReferenceProjectsWithoutTheAnswerRule() throws Exception {
         Database db = database();
         var withEvidence = new LinkedHashMap<>(question(88011L, "Which sentence?"));

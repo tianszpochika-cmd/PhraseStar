@@ -38,7 +38,8 @@
           "type": "string",
           "enum": [
             "D1",
-            "D7"
+            "D7",
+            "SRS"
           ]
         },
         "dueAt": {
@@ -134,7 +135,8 @@
         "queueItemId",
         "queueVersion",
         "sourceDigest",
-        "eventDigest"
+        "eventDigest",
+        "verificationStage"
       ],
       "properties": {
         "eventId": {
@@ -167,6 +169,14 @@
         "eventDigest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "verificationStage": {
+          "type": "string",
+          "enum": [
+            "D1",
+            "D7",
+            "SRS"
+          ]
         }
       }
     },
@@ -326,6 +336,13 @@
     ],
     "principalId": "learning_verified_practice.principal_id",
     "tenantId": "learning_verified_practice.tenant_id"
+  },
+  "x-srs-source": {
+    "eligibility": "Separate per-owner opt-in. Today's actionable, published, assigned vocabulary reviews only.",
+    "scope": "One queue per local run, principal, plan and Beijing study day. Suppress on completion or revoked consent.",
+    "queueVersion": 1,
+    "dueAt": "b25_learning_srs_state.due_at of the original anchor",
+    "sourceDigest": "Local course version, source item and settled practice receipt. Recheck the current owner and active publication before delivery and readback."
   },
   "x-data-minimization": "For an authenticated local run principalId is an opaque UUID derived from the run and the subject. Do not place the account UUID, title, question, answers, session ID or credentials on Kafka."
 }

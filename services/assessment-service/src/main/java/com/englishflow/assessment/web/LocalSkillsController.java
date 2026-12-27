@@ -33,10 +33,16 @@ public class LocalSkillsController {
         this.materials = materials;
     }
 
+    public ResponseEntity<Map<String,Object>> read(Authentication authentication,String include) {
+        return read(authentication,include,null);
+    }
+
     @GetMapping
     public ResponseEntity<Map<String,Object>> read(Authentication authentication,
-            @RequestParam(required = false) String include) {
+            @RequestParam(required = false) String include,@RequestParam(required=false) String courseCode) {
         var actor = AssessmentHttpPrincipals.require(authentication,"assessment.session.read");
+        if ("practice".equals(include)) return reply(skills.practice(actor.subject(),courseCode));
+        if (courseCode!=null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         if ("progress".equals(include)) return reply(skills.progress(actor.subject()));
         if (include != null && !"phonetics".equals(include)) {
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);

@@ -185,6 +185,49 @@ public class B3PublishedContentGateJdbcTest {
         assertEquals(List.of(), data(controller.grammarPoints(learner, cursor, 20, null, headers)).get("items"));
     }
 
+    @Test
+    void localWorkbookRequiresMatchingOwnerAndLiveGrantOnEveryPageAndWord() throws Exception {
+        jdbc.execute("ALTER TABLE content_definition ADD content_code VARCHAR(128)");
+        jdbc.execute("ALTER TABLE content_version ADD archived_at TIMESTAMP NULL");
+        for (int i = 1; i <= 3; i++) {
+            String code = "lab.practice.workbook.a1." + i;
+            String key = "66000" + i;
+            jdbc.update("INSERT INTO content_definition VALUES (?, 'platform', ?, ?)", code, 501 + i, code);
+            publishVersion(501 + i, code);
+            jdbc.update("""
+                    UPDATE content_version SET rights_source_code='LOCAL-SYNTHETIC-COURSE-V1',
+                       rights_license_code='LOCAL-TEST-ONLY', rights_permitted_channels='["LEARNER","ASSESSMENT"]',
+                       authorization_evidence_ref=?
+                    """, "local-test-only:synthetic:" + "c".repeat(64));
+            jdbc.update("INSERT INTO b3_content_experience VALUES (?, 'platform', 'READING', 'READING_ARTICLE', ?, ?, 'PUBLISHED', ?)",
+                    key, key, 501 + i, new ObjectMapper().writeValueAsString(Map.of("articleId", Integer.valueOf(key),
+                            "cefrLevel", i == 3 ? "B1" : "A1", "blocks", List.of(Map.of("blockId", "block-1",
+                                    "text", i == 1 ? "Two bags are on a seat at the bus station." : "Other text.")))));
+            jdbc.update("""
+                    INSERT INTO content_b3_item_binding(tenant_id,b3_domain,b3_resource_type,b3_resource_key,
+                      b3_experience_id,content_code,content_version_id,question_item_id)
+                      VALUES ('platform','READING','READING_ARTICLE',?,?,?,?,'8801')
+                    """, key, key, code, 501 + i);
+        }
+        assertEquals(List.of(), data(controller.readingArticles(learner, 20)).get("items"));
+        controller.enableReading(new LocalReadingAssets(java.util.Optional.empty(), new ObjectMapper()));
+        var first = controller.readingArticles(learner, 20, 1, null, "A1", new HttpHeaders());
+        var cursor = (String) ((Map<?, ?>) first.get("meta")).get("nextCursor");
+        assertEquals(true, ((Map<?, ?>) first.get("meta")).get("hasMore"));
+        var next = controller.readingArticles(learner, 20, 1, cursor, "A1", new HttpHeaders());
+        assertEquals(false, ((Map<?, ?>) next.get("meta")).get("hasMore"));
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> controller.readingArticles(learner, 20, 1, cursor, "B1", new HttpHeaders())).getStatusCode());
+        var annotated = data(controller.readingArticle("660001", learner));
+        assertEquals(false, annotated.toString().contains("sentenceNotes"), "A matching prefix is insufficient");
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> controller.dictionary("660001", "unknown", learner)).getStatusCode());
+        jdbc.update("UPDATE content_version SET rights_permitted_channels='[\"LEARNER\"]'");
+        assertEquals(List.of(), data(controller.readingArticles(learner, 20)).get("items"));
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ResponseStatusException.class,
+                () -> controller.dictionary("660001", "station", learner)).getStatusCode());
+    }
+
     private void publishVersion(long id, String contentId) {
         jdbc.update("""
                 INSERT INTO content_version

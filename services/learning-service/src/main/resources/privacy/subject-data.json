@@ -33,6 +33,9 @@
     {"table":"learning_practice_signal","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"learning_daily_archive","action":"DELETE","where":"principal_id = :subject","export":true},
     {"table":"learning_daily_assignment","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_local_reading_position","action":"DELETE","where":"principal_id = :subject","export":true},
+    {"table":"learning_local_reading_operation","action":"DELETE","where":"principal_id = :subject"},
+    {"table":"learning_library_operation","action":"DELETE","where":"principal_id = :subject"},
     {"table":"mastery_projection","action":"DELETE","where":"subject_id = :subject","export":true}
   ]
 }

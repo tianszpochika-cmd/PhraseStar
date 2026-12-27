@@ -1104,8 +1104,7 @@
                       ],
                       "properties": {
                         "data": {
-                          "type": "object",
-                          "additionalProperties": true
+                          "$ref": "#/components/schemas/B3ReadingArticle"
                         }
                       }
                     }
@@ -3343,8 +3342,7 @@
                       ],
                       "properties": {
                         "data": {
-                          "type": "object",
-                          "additionalProperties": true
+                          "$ref": "#/components/schemas/B3DictionaryEntry"
                         }
                       }
                     }
@@ -4969,6 +4967,27 @@
                 }
               }
             }
+          },
+          "sentenceNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "quote",
+                "explanation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "description": "Verbatim passage from this authorized block."
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Teaching note scoped to this passage, not an answer explanation."
+                }
+              }
+            }
           }
         }
       },
@@ -5854,6 +5873,13 @@
           },
           "contentVersionId": {
             "$ref": "#/components/schemas/B3Id"
+          },
+          "exampleTranslation": {
+            "type": "string"
+          },
+          "vocabularyId": {
+            "type": "string",
+            "description": "Optional stable identifier of a published vocabulary item, suitable for the learner library."
           }
         }
       },

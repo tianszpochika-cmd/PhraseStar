@@ -5,7 +5,7 @@ import StarArt from '../../components/StarArt.vue'
 import { useNotice } from '../../platform/notice'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onUnmounted, ref, watch } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import type { PerformanceLevel } from '@englishflow/performance'
@@ -42,6 +42,22 @@ const exampleIndex = ref(0)
 const submitting = ref(false)
 const completed = ref(false)
 const visible = ref(false)
+const grammarAllowed = ref<number>()
+const initialPoint = ref<string>()
+// #ifdef H5
+const LocalGrammarDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_GRAMMAR === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalGrammarDesk.vue')) : null
+// #endif
+const localOwner = computed(() => {
+  // #ifdef H5
+  return LocalGrammarDesk && visible.value && grammarAllowed.value===session.identityRevision
+    && session.isLearningReady && !session.learningConsentWithdrawn && !session.deletionPending ? session.verifiedSubject : null
+  // #endif
+  // #ifndef H5
+  return null
+  // #endif
+})
 const screen = ref<GrammarViewName>(grammarInitialView())
 const catalogOnly = ref(false)
 let grammarSelectionRequest = 0
@@ -129,6 +145,9 @@ function openDetail(point: B10GrammarPoint): void {
   screen.value = 'detail'; status.value = 'ready'; message.value = null
 }
 async function load(): Promise<void> {
+  // #ifdef H5
+  if (LocalGrammarDesk) return
+  // #endif
   const scope = accountScope(); if (!isCurrent(scope)) return
   const requestId = ++grammarSelectionRequest
   status.value = 'loading'; message.value = null; points.value = []; sessionCache.clear(); clearTransient()
@@ -246,11 +265,14 @@ function retry(): void { if (status.value === 'forbidden') { getUniRuntime().nav
 watch(() => session.identityRevision, () => { clearPage(); if (visible.value && session.isAuthenticated) void load() }, { flush: 'sync' })
 watch([status, screen, () => exercise.value?.exerciseId ?? 0, () => points.value.length], () => { void nextTick(bindGrammarFocus) })
 onLoad((query) => {
+  const point = (query as {point?:unknown}|undefined)?.point
+  if (typeof point==='string' && /^[abc][12]-[a-z]+$/.test(point)) initialPoint.value=point
   const source = query as { grammarPointId?: unknown } | undefined
   const raw = typeof source?.grammarPointId === 'string' ? source.grammarPointId : ''
   deeplinkPointId = /^[1-9]\d*$/u.test(raw) ? Number(raw) : null
 })
 onShow(async () => {
+  grammarAllowed.value = undefined
   visible.value = true
   bindBackCapture()
   status.value = 'loading'; message.value = null
@@ -258,6 +280,12 @@ onShow(async () => {
   await session.restore()
   if (!session.isAuthenticated) { getUniRuntime().navigateTo({ url: '/pages/login/login' }); status.value = 'forbidden'; return }
   if (!routeAllowsPaint()) { status.value = 'idle'; return }
+  // #ifdef H5
+  if (LocalGrammarDesk) {
+    grammarAllowed.value = session.identityRevision
+    return
+  }
+  // #endif
   draft = readDraft()
   await load()
 })
@@ -269,6 +297,10 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
   <view class="yx-page v2-grammar-page" :class="themeClass" :style="experienceStyle" :data-motion="experienceMotion" :data-grammar-state="status" :data-grammar-view="screen" :data-grammar-catalog="catalogOnly ? 'true' : 'false'">
     <MobilePageHeader tone="blue" page="b3-grammar" :title="grammarT('navTitle')" :show-settings="false" />
       <StudyEntry kind="grammar" />
+    <!-- #ifdef H5 -->
+    <LocalGrammarDesk v-if="localOwner" :key="session.identityRevision" :initial="initialPoint" />
+    <!-- #endif -->
+    <template v-if="!localOwner">
     <view class="grammar-scroll">
       <SkeletonScreen v-if="status === 'loading'" kind="cards" :label="grammarT('loading')" />
       <view v-else-if="status === 'forbidden'" class="grammar-state grammar-glass star-state" role="alert"><StarArt :name="status === 'forbidden' ? 'lock' : 'alert'" :size="140" live /><text class="grammar-state-title grammar-heading" role="heading" aria-level="2" tabindex="-1">{{ grammarT('permission') }}</text><button class="grammar-button" type="button" tabindex="0" role="button" @click="retry"><AppIcon name="back" :size="18" />{{ grammarT('back') }}</button></view>
@@ -377,6 +409,7 @@ onUnmounted(() => { grammarSelectionRequest += 1; unbindBackCapture(); unsubscri
       <button v-if="feedback" class="grammar-button grammar-primary" type="button" tabindex="0" role="button" @click="nextExercise">{{ completed ? grammarT('done') : grammarT('next') }}<AppIcon name="arrow" :size="18" /></button>
       <button v-else class="grammar-button grammar-primary" type="button" tabindex="0" role="button" :aria-disabled="answerBusy || !selectedOption" @click="submitChoice"><AppIcon name="check" :size="18" />{{ submitting ? grammarT('submitting') : grammarT('submit') }}</button>
     </view>
+    </template>
   </view>
 </template>
 

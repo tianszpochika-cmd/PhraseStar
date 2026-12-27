@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { runtimeOwners } from '../../database/lib/owner-manifest.mjs';
+import { ownerMigrationFiles } from '../../database/lib/migration-utils.mjs';
 import { checkDocker, containers, docker, infra, local, preparePrivateDirectory, readJson, root, run, safeDirectory } from './local.mjs';
 
 const schemas = runtimeOwners(root).map(owner => owner.schema).sort();
@@ -21,6 +22,39 @@ const query = (id, sql) => docker('exec', id, 'sh', '-ec', mysql + '-e "$1"', '-
 
 export function requireOwners(current) {
   assert.deepEqual(current, schemas, 'Missing owner schemas, check the local development guide');
+}
+
+export function migrationState(files,history) {
+  assert(files.length>0 && new Set(files.map(f=>Number(f.version))).size===files.length,'Missing or duplicate migration version');
+  const recorded=new Map();
+  for(const row of history.split(/\r?\n/).filter(Boolean)) {
+    const [version,checksum,...extra]=row.split('\t');
+    assert(!extra.length && /^[1-9]\d*$/.test(version) && /^[a-f0-9]{64}$/.test(checksum)
+      && !recorded.has(Number(version)),'Invalid migration history');
+    recorded.set(Number(version),checksum);
+  }
+  const pending=[], changed=[];
+  for(const file of files) {
+    const version=Number(file.version);
+    if(!recorded.has(version))pending.push(version);
+    else if(recorded.get(version)!==file.checksum)changed.push(version);
+    recorded.delete(version);
+  }
+  return {pending,changed,unrecognized:[...recorded.keys()]};
+}
+
+// Check every externally migrated schema before Java can advertise readiness.
+// IAM is self-migrating. This function never baselines, applies DDL or changes grants.
+export function requireAppliedMigrations(container) {
+  const issues=[];
+  for(const owner of runtimeOwners(root).filter(row=>row.migrationMode==='external')) {
+    assert(schemas.includes(owner.schema));
+    const files=ownerMigrationFiles(owner);
+    const history=query(container,'SELECT version,checksum FROM '+owner.schema+'.p1r_schema_history ORDER BY version');
+    const state=migrationState(files,history);
+    if(Object.values(state).some(v=>v.length))issues.push({service:owner.id,...state});
+  }
+  if(issues.length)throw new Error('Owner migration preflight failed. Check the recorded history and local development guide. '+JSON.stringify(issues));
 }
 
 export function backupDirectory(id) {

@@ -126,11 +126,11 @@ pnpm local:windows stop
 $env:MYSQL_RUNTIME_MODE='docker'
 $env:MYSQL_COMPOSE_FILE='infra/docker/docker-compose.dev.yml'
 $env:MYSQL_COMPOSE_SERVICE='mysql'
-foreach ($owner in @('content-service','learning-service','assessment-service')) {
+foreach ($owner in @('content-service','learning-service','assessment-service','notification-service')) {
   node scripts/database/reconcile-owner-schemas.mjs --apply --service $owner --migrations-only
   if ($LASTEXITCODE) { throw '请先核对迁移历史' }
 }
-pnpm services:build -- --service "api-gateway,iam-service,content-service,learning-service,assessment-service"
+pnpm services:build -- --service "api-gateway,iam-service,content-service,learning-service,assessment-service,notification-service,media-service"
 if ($LASTEXITCODE) { throw '本机集成构建失败' }
 pnpm local:windows start --experience
 ```
@@ -216,6 +216,18 @@ pnpm local:windows start --experience
 - 真实学习建议需要专项里有可用的本人记录。在独立实验中选择预算、查看汇总并确认，再由开发代理重新读取本人数据。教研出题只允许经编辑者预检、确认后创建独立待审稿，重复确认同一份稿件不新增版本，常规教学界面不能读到该草稿。
 
 #### 开发复核
+
+启动前先确认已有业务库的历史。Windows 启动器在启动 Java 前对外部迁移逐个核对版本和校验值，IAM 由自身管理。如果提示缺少新迁移，先备份和关停应用，按[本机集成试学](#本机集成试学)使用 `--migrations-only`。同一命令去掉 `--apply` 可只读列出待应用版本和校验差异。校验值不一致时保留数据库和脚本现场，禁止改旧脚本或重置历史。
+
+| 功能 | 入口与复验方式 |
+|---|---|
+| 对照原任务 | `node scripts/dev/local-acceptance-inventory.mjs --summary` 对照状态和计划。用 `--json` 获取每条卡号、验收条件和两个来源行号。结果只证明清单一致 |
+| 认证关联 | 在本机专用环境执行 `node scripts/dev/local-auth-lifecycle.mjs --verify` 和 `node scripts/dev/local-auth-browser.mjs --verify`。后者按设备分组等待实际限流窗口。日志只用受控 requestId、traceId、阶段和耗时，不复制用户信息或认证头 |
+| 词典 | 登录完成定级的合成学员后，打开 [Web](http://127.0.0.1:18180/vocabulary?localLexicon=1) 或 [H5](http://127.0.0.1:18183/#/pages/b2-vocabulary/b2-vocabulary?localLexicon=1)。`node apps/learner-web/tests/local-lexicon-browser.mjs --verify` 另建合成账号，`--readback <别名>` 复查，本机已启用合成音频时也可用 `--audio <别名>` 检查实际播放 |
+| 词库版本 | 已发布时只需 `node scripts/dev/local-lexicon-release.mjs --verify`。首次发布需独立核对候选摘要，使用 `--preflight`、`--publish`，受控撤回为 `--withdraw`。操作只允许已登记的专用合成发布者，和课序、题库、阅读绑定命令串行，保留原 DRAFT 不变 |
+| 阅读 | [Web](http://127.0.0.1:18180/reading) 和 [H5](http://127.0.0.1:18183/#/pages/b11-reading/b11-reading)。已绑定时使用 `node scripts/dev/local-reading-bindings.mjs --readback`，只复核原文和题目。初次绑定需逐项确认源版本、合法发布角色与只读材料摘要，用同脚本的 `--inspect`、`--bind-first`、`--bind`，不得替换为其他主体或直接写业务表 |
+| 复习 | `node scripts/dev/local-budget-replay.mjs --pressure` 为算法验证。普通 SRS 提醒为独立选项，在专用名单下另设 `LOCAL_REVIEW_SRS_ENABLED=true`。先启用指定主体的站内提醒并单独同意，进入今日页后在线自动检测。历史授权不自动扩大，勿将模拟日界用于普通启动 |
+| 本地语音 | 仅本机合成音频。以 `node scripts/dev/local-skill-audio.mjs --check 8e55d47b290a` 核对本机试验目录和清单。受管体验从受保护的 `.runtime/windows-local/skill-audio.json` 读取 `id` 和 `digest`，只接受固定格式和经核验的本机素材。内容授权按请求实时核对。无材料时使用设备上已有英语合成音或文字降级。用户录音不可作为素材 |
 
 在仓库根目录运行 `pnpm lint` 检查四端及共享源码。用 `node scripts/dev/isolated-mysql-suites.mjs --isolated all` 在 Docker 临时环境运行带开关的数据库测试，要求本机已有 Maven、MySQL 和清单中的 Kafka 镜像，且 Maven 缓存已齐。游戏集成测试在断开外网的临时命名空间内使用同一回环地址，核对独立集群身份后才开始发送。不改业务进程的主题、偏移或数据库。用 `--summary` 加按次输出的编号核对测试类、失败、跳过与源文件摘要。
 

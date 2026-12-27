@@ -32,6 +32,9 @@ const py = spawnSync(process.env.PYTHON ?? 'python', ['-c', [
   '  for field in example: assert not validator.is_valid({k:v for k,v in example.items() if k!=field})',
   '  assert not validator.is_valid(dict(example,answer="forbidden"))',
   '  if "payload" in example: assert not validator.is_valid(dict(example,payload=dict(example["payload"],title="untrusted")))',
+  '  if "payload" in example and "verificationStage" in example["payload"]:',
+  '    for stage in ["D1","D7","SRS"]: validator.validate(dict(example,payload=dict(example["payload"],verificationStage=stage)))',
+  '    assert not validator.is_valid(dict(example,payload=dict(example["payload"],verificationStage="DUE")))',
 ].join('\n')],{input:JSON.stringify(contract),encoding:'utf8',windowsHide:true});
 assert.equal(py.status,0,py.stderr || 'Python jsonschema is required');
 assert.equal(contract['x-internal-operations'].length, 3);
@@ -40,6 +43,10 @@ for (const op of contract['x-internal-operations']) {
   assert.ok(schemas[op.request] && schemas[op.response]);
 }
 assert.deepEqual(Object.keys(contract['x-source-fields']).sort(),Object.keys(schemas.Payload.properties).sort());
+assert.deepEqual(schemas.Payload.properties.verificationStage.enum,['D1','D7','SRS']);
+assert.ok(schemas.Check.required.includes('verificationStage'));
+assert.deepEqual(schemas.Check.properties.verificationStage,schemas.Payload.properties.verificationStage);
+assert.equal(contract['x-srs-source'].queueVersion,1);
 const learning = join(root,'services/learning-service/src/main');
 const migrations = ['V16__verified_learning_practice.sql','V22__verified_repair_schedule.sql']
   .map(file => readFileSync(join(learning,'resources/db/migration',file),'utf8')).join('\n');

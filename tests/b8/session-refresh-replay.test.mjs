@@ -114,3 +114,46 @@ test('a native app keeps the attempt in the store it passes, not in localStorage
   assert.deepEqual(sent, ['refresh-1']);
   assert.equal(native.size, 0);
 });
+
+test('browser lock covers the attempt read and the reply, with no retry on refusal',async t=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator')
+  t.after(()=>{
+    if(original) Object.defineProperty(globalThis,'navigator',original)
+    else delete globalThis.navigator
+    delete globalThis.localStorage
+  })
+  const {kept,newKey}=browser()
+  const server=iam()
+  let queue=Promise.resolve(),busy=0,peak=0,locks=0
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks:{
+    request(name,options,action){
+      assert.equal(name,'yx.iam.cookie-rotation')
+      assert.equal(options.mode,'exclusive')
+      locks++
+      const job=queue.then(action)
+      queue=job.catch(()=>{})
+      return job
+    },
+  }}})
+  const a=await openPage(),b=await openPage()
+  const rotate=async key=>{
+    busy++;peak=Math.max(peak,busy)
+    const value=server.handle(key)
+    await new Promise(resolve=>setTimeout(resolve,10))
+    server.cookie=value
+    busy--
+    return value
+  }
+  assert.deepEqual(await Promise.all([a,b,a,b].map(tab=>tab.refreshWithReplay(rotate,{newKey,statusOf}))),
+    ['r1','r2','r3','r4'])
+  assert.equal(peak,1)
+  assert.equal(server.revoked,false)
+  assert.equal(kept.size,0)
+  let sends=0
+  await assert.rejects(a.refreshWithReplay(async()=>{sends++;throw new HttpError(401)},{newKey,statusOf}),{status:401})
+  assert.equal(sends,1)
+  assert.equal(locks,5)
+  assert.equal(kept.size,0)
+  assert.equal(await b.refreshWithReplay(server.send,{newKey,statusOf,store:globalThis.localStorage}),'r5')
+  assert.equal(locks,5)
+})

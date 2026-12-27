@@ -6,6 +6,9 @@ import { useNotice } from '../../platform/notice'
 import { refreshFailed } from '../../platform/touch'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue';
+// #ifdef H5
+import LocalSrsSignal from '../../components/LocalSrsSignal.vue'
+// #endif
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow, onLoad } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
@@ -53,6 +56,7 @@ let requestedTask=''
 if(typeof onLoad==='function')onLoad((params)=>{requestedTask=typeof params?.practice==='string'?params.practice:''})
 let pageEpoch = 0
 let visible = false
+const reviewVisible = ref(false)
 let activeEntry: { epoch: number; promise: Promise<void> } | null = null
 
 function todayT(key: string, values?: Record<string, unknown>): string {
@@ -169,11 +173,13 @@ async function enterToday(runEpoch: number): Promise<void> {
 
 onShow(() => {
   visible = true
+  reviewVisible.value = true
   const runEpoch = ++pageEpoch
   void enterToday(runEpoch)
 })
 onHide(() => {
   visible = false
+  reviewVisible.value = false
   pageEpoch += 1
   activeEntry = null
 })
@@ -215,6 +221,9 @@ function taskMeta(task: MobileTask): string {
     <view class="today-column">
       <view class="today-pad">
         <MobilePageHeader page="today" :title="todayT('navTitle')" :show-settings="false" />
+        <!-- #ifdef H5 -->
+        <LocalSrsSignal v-if="reviewVisible && !practiceTaskId && store.planQueueStatus==='ready'" />
+        <!-- #endif -->
         <view v-if="budgetLines.length && !practiceTaskId" class="today-summary" data-daily-estimate>
           <text>{{ budgetLines[0] }}</text>
           <view v-for="line in budgetLines.slice(1)" :key="line" data-catch-up>{{ line }}</view>

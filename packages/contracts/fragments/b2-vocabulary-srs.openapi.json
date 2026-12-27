@@ -491,6 +491,16 @@
         ],
         "parameters": [
           {
+            "name": "itemId",
+            "in": "query",
+            "description": "Exact item identifier within the authenticated learner's library. Applied before pagination.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
             "name": "itemType",
             "in": "query",
             "schema": {
@@ -2240,12 +2250,20 @@
           "itemType",
           "sourceType"
         ],
+        "not": {
+          "required": ["vocabId", "vocabularyId"]
+        },
         "properties": {
           "itemType": {
             "$ref": "#/components/schemas/ItemType"
           },
           "vocabId": {
             "type": "integer"
+          },
+          "vocabularyId": {
+            "type": "string",
+            "pattern": "^lv_[0-9a-f]{32}$",
+            "description": "For a locally published VOCAB entry only. Mutually exclusive with vocabId and other item identifiers."
           },
           "chunkId": {
             "type": "integer"

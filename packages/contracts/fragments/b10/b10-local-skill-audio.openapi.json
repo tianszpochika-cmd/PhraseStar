@@ -1,0 +1,272 @@
+{
+  "paths": {
+    "/api/v1/media/local-skill-audio/{clipId}": {
+      "get": {
+        "operationId": "getLocalSkillAudio",
+        "summary": "Play one local synthetic course, pronunciation or dictionary clip",
+        "tags": [
+          "b10-media"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "x-contract": {
+          "readOnly": true,
+          "access": "Local-real pre-generated synthetic English audio. No recordings, uploads or arbitrary filenames.",
+          "owner": "media-service",
+          "consumer": "learner-web/mobile"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission",
+            "adultGate",
+            "consent"
+          ],
+          "requiredPermission": "media:read"
+        },
+        "responses": {
+          "200": {
+            "description": "Freshly authorized local practice material. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillAudio"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/content/learner/local-skill-audio/{clipId}": {
+      "get": {
+        "operationId": "authorizeLocalSkillAudio",
+        "summary": "Recheck the current local teaching source for this clip",
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WORD",
+                "COURSE",
+                "REFERENCE",
+                "SOUND",
+                "PAIR"
+              ]
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            }
+          }
+        ],
+        "x-contract": {
+          "readOnly": true,
+          "access": "Local-real pre-generated synthetic English audio. No recordings, uploads or arbitrary filenames.",
+          "owner": "content-service",
+          "consumer": "media-service",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission",
+            "adultGate",
+            "consent"
+          ],
+          "requiredPermission": "content.read"
+        },
+        "responses": {
+          "200": {
+            "description": "Freshly authorized local practice material. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillAudioGrant"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalSkillAudioGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "clipId",
+          "contentDigest"
+        ]
+      },
+      "LocalSkillAudio": {
+        "x-sensitive-fields": ["wavBase64"],
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "audio/wav"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en-US"
+            ]
+          },
+          "wavBase64": {
+            "description": "仅限已授权合成音频，禁止返回学员录音、写入日志或事件。",
+            "type": "string",
+            "minLength": 60,
+            "maxLength": 7100000
+          }
+        },
+        "required": [
+          "clipId",
+          "contentDigest",
+          "format",
+          "language",
+          "wavBase64"
+        ]
+      }
+    }
+  }
+}

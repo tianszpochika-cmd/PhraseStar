@@ -1,0 +1,2143 @@
+{
+  "version": "local-grammar-v1",
+  "scope": "LOCAL_SYNTHETIC_ONLY",
+  "topics": [
+    {
+      "topicCode": "a1-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.1",
+      "exercises": [
+        {
+          "prompt": "I have a red hat. That red hat is ___.",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "hat 已出现，空处要独立表示“我的帽子”。mine 可以单独用，my 后还要接名词。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "my"
+            },
+            {
+              "id": "b",
+              "label": "mine"
+            },
+            {
+              "id": "c",
+              "label": "me"
+            }
+          ]
+        },
+        {
+          "prompt": "You have the red maps. We have the blue maps. The blue ones are ___.",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "ours 相当于 our maps。us 是宾格，our 不能单独作这里的表语。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "us"
+            },
+            {
+              "id": "b",
+              "label": "our"
+            },
+            {
+              "id": "c",
+              "label": "ours"
+            }
+          ]
+        },
+        {
+          "prompt": "You own this bike. It is ___.",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "yours 表示“你的那辆车”。your 修饰名词，you 指人本身。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "yours"
+            },
+            {
+              "id": "b",
+              "label": "you"
+            },
+            {
+              "id": "c",
+              "label": "your"
+            }
+          ]
+        }
+      ],
+      "point": "独立使用的物主代词",
+      "sourceRef": "local-test-only:synthetic:b53db25d0d2c111ef60040765862b6e1a40f9e1e42ab7e2a3652d3fdd953471f"
+    },
+    {
+      "topicCode": "a1-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.2",
+      "exercises": [
+        {
+          "prompt": "Two ___ are in the yard.（child 的复数）",
+          "accepted": [
+            "children"
+          ],
+          "explanation": "two 后用复数。child 的复数是不规则形式 children。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "I can see three ___ by the wall.（mouse 的复数）",
+          "accepted": [
+            "mice"
+          ],
+          "explanation": "表示动物时，mouse 变复数要改变元音，写作 mice。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "My left foot is cold. Both ___ are wet.（foot 的复数）",
+          "accepted": [
+            "feet"
+          ],
+          "explanation": "both 指两只脚。foot 中的 oo 变成 ee，得到 feet。",
+          "errorCategory": "STRUCTURE"
+        }
+      ],
+      "point": "常见不规则复数的词干变化",
+      "sourceRef": "local-test-only:synthetic:5aeb0dc3fdaa1a31a10285b7537622253a11f581354d3a4462f9bb52a1bb53f8"
+    },
+    {
+      "topicCode": "a1-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.8",
+      "exercises": [
+        {
+          "prompt": "只改方括号里的词。The twins [was] at the pool yesterday.",
+          "accepted": [
+            "were"
+          ],
+          "explanation": "The twins 指两人，过去时的 be 用 were。",
+          "errorCategory": "AGREEMENT"
+        },
+        {
+          "prompt": "只改方括号里的词。My lunch [were] cold at noon yesterday.",
+          "accepted": [
+            "was"
+          ],
+          "explanation": "主语是单数 lunch。过去描述它的状态要用 was。",
+          "errorCategory": "AGREEMENT"
+        },
+        {
+          "prompt": "只改方括号里的词。You [was] at the library on Monday.",
+          "accepted": [
+            "were"
+          ],
+          "explanation": "过去时里，you 作主语搭配 were，即使指一个人也一样。",
+          "errorCategory": "AGREEMENT"
+        }
+      ],
+      "point": "过去状态中的 was 与 were",
+      "sourceRef": "local-test-only:synthetic:cb51f919c35d09b9e3c80189c82a1185c687d12af903a067cd2bffce406152b9"
+    },
+    {
+      "topicCode": "a1-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.12",
+      "exercises": [
+        {
+          "prompt": "改成一般疑问句，保留原词。The lamp is on.",
+          "accepted": [
+            "Is the lamp on?"
+          ],
+          "explanation": "把 is 提到主语 the lamp 前，表示询问灯开着没有。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "改成一般疑问句，保留原词。Your shoes are clean.",
+          "accepted": [
+            "Are your shoes clean?"
+          ],
+          "explanation": "复数主语 your shoes 对应 are，提问时把 are 放在最前面。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "改成一般疑问句，保留原词。This box is empty.",
+          "accepted": [
+            "Is this box empty?"
+          ],
+          "explanation": "把 is 放在 this box 之前，empty 仍放在主语后说明状态。",
+          "errorCategory": "WORD_ORDER"
+        }
+      ],
+      "point": "形容物品状态的 be 动词一般疑问句",
+      "sourceRef": "local-test-only:synthetic:35a34f17265d743b31c275085ad02b565aad903898436c26b94211b16f2724e1"
+    },
+    {
+      "topicCode": "a1-order",
+      "kind": "REORDER",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.14",
+      "exercises": [
+        {
+          "prompt": "以 Please 开头，采用双宾语结构，表达“请寄给我一张明信片”。",
+          "accepted": [
+            "c d a b"
+          ],
+          "explanation": "请求用 Please send 开头。收件人 me 放在物品 a postcard 前面。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "me"
+            },
+            {
+              "id": "b",
+              "label": "a postcard."
+            },
+            {
+              "id": "c",
+              "label": "Please"
+            },
+            {
+              "id": "d",
+              "label": "send"
+            }
+          ]
+        },
+        {
+          "prompt": "按“主语、动词、接收者、物品”排列，表达给弟弟一条围巾。",
+          "accepted": [
+            "d c a b"
+          ],
+          "explanation": "gave 后先说谁收到礼物，再说礼物是什么，两个宾语之间不用 to。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "my brother"
+            },
+            {
+              "id": "b",
+              "label": "a scarf."
+            },
+            {
+              "id": "c",
+              "label": "gave"
+            },
+            {
+              "id": "d",
+              "label": "I"
+            }
+          ]
+        },
+        {
+          "prompt": "按双宾语结构排列，表达给我们看一张照片。",
+          "accepted": [
+            "d c b a"
+          ],
+          "explanation": "showed 后第一个宾语 us 指看照片的人，第二个宾语 a photo 指展示的东西。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "a photo."
+            },
+            {
+              "id": "b",
+              "label": "us"
+            },
+            {
+              "id": "c",
+              "label": "showed"
+            },
+            {
+              "id": "d",
+              "label": "Maya"
+            }
+          ]
+        }
+      ],
+      "point": "give、send 和 show 的两个宾语",
+      "sourceRef": "local-test-only:synthetic:83422b4749bfe1ee580a22f1cd40c2be7bf9d435003217d101a164f896f4a274"
+    },
+    {
+      "topicCode": "a1-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "A1",
+      "contentCode": "lab.practice.workbook.a1.13",
+      "exercises": [
+        {
+          "prompt": "桌上有一副手套。想问手套属于谁，选哪一句？",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "whose 询问归属。who's wearing 是在问谁戴着手套。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Whose gloves are these?"
+            },
+            {
+              "id": "b",
+              "label": "Who's wearing gloves?"
+            },
+            {
+              "id": "c",
+              "label": "Who needs gloves?"
+            }
+          ]
+        },
+        {
+          "prompt": "听见敲门声，想知道来人是谁，选哪一句？",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "Who's 是 Who is 的缩写，用来问门外人的身份。whose 问物品的主人。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Whose door is this?"
+            },
+            {
+              "id": "b",
+              "label": "Who's at the door?"
+            },
+            {
+              "id": "c",
+              "label": "Whose key is this?"
+            }
+          ]
+        },
+        {
+          "prompt": "想知道自行车是谁的，不是问谁在骑车。",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "whose 后接 bike 询问车的归属。on the bike 只说明人在车上。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Who's on the bike?"
+            },
+            {
+              "id": "b",
+              "label": "Who can ride?"
+            },
+            {
+              "id": "c",
+              "label": "Whose bike is this?"
+            }
+          ]
+        }
+      ],
+      "point": "区分询问归属的 whose 和询问身份的 who's",
+      "sourceRef": "local-test-only:synthetic:bd06b899c69fa0a0f00e6742e5c8ea8e71a25781da44d74de30139e0978f2e29"
+    },
+    {
+      "topicCode": "a2-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.4",
+      "exercises": [
+        {
+          "prompt": "The lecture was so ___ that half the audience fell asleep.",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "这里要描写讲座让人产生的感受。boring 表示令人厌烦，bored 描述感到无聊的人。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "bored"
+            },
+            {
+              "id": "b",
+              "label": "bore"
+            },
+            {
+              "id": "c",
+              "label": "boring"
+            }
+          ]
+        },
+        {
+          "prompt": "After three hours on the bus, I felt ___.",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "felt 后说的是我感受到的疲倦。tired 描写人的状态，tiring 描写使人疲倦的事物。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "tired"
+            },
+            {
+              "id": "b",
+              "label": "tiring"
+            },
+            {
+              "id": "c",
+              "label": "tire"
+            }
+          ]
+        },
+        {
+          "prompt": "The children were ___ by the unexpected invitation.",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "孩子是产生惊讶感受的人，were surprised by 表示因某事而惊讶。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "surprising"
+            },
+            {
+              "id": "b",
+              "label": "surprised"
+            },
+            {
+              "id": "c",
+              "label": "surprise"
+            }
+          ]
+        }
+      ],
+      "point": "区分引起感受和表达感受的形容词",
+      "sourceRef": "local-test-only:synthetic:aca23ef091c9bcd1587775d221e1dd815569ab7d482ba8f4b1bed41ea84b1509"
+    },
+    {
+      "topicCode": "a2-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.1",
+      "exercises": [
+        {
+          "prompt": "I fixed the broken shelf by ___.（填反身代词）",
+          "accepted": [
+            "myself"
+          ],
+          "explanation": "主语 I 指说话者，by myself 表示靠我自己完成。",
+          "errorCategory": "AGREEMENT"
+        },
+        {
+          "prompt": "The two girls made these hats by ___.（填反身代词）",
+          "accepted": [
+            "themselves"
+          ],
+          "explanation": "主语是第三人称复数，反身代词用 themselves。",
+          "errorCategory": "AGREEMENT"
+        },
+        {
+          "prompt": "We taught ___ to play chess.（填反身代词）",
+          "accepted": [
+            "ourselves"
+          ],
+          "explanation": "教的人和学习的人都是 we，作宾语时用 ourselves。",
+          "errorCategory": "AGREEMENT"
+        }
+      ],
+      "point": "动作回到自己身上的反身代词",
+      "sourceRef": "local-test-only:synthetic:575959b2552cf3f35e93ade988fa33b677f1907e0dc8d3c44a1e966f814e9a84"
+    },
+    {
+      "topicCode": "a2-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.25",
+      "exercises": [
+        {
+          "prompt": "只改方括号里的部分。Would you mind [open] the gate?",
+          "accepted": [
+            "opening"
+          ],
+          "explanation": "Would you mind 后接动名词。open 加 ing 构成 opening。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号里的部分。Would you mind [to wait] outside?",
+          "accepted": [
+            "waiting"
+          ],
+          "explanation": "礼貌请求使用 mind doing。去掉 to，把 wait 改为 waiting。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号里的部分。Would you mind [move] your chair?",
+          "accepted": [
+            "moving"
+          ],
+          "explanation": "mind 后需要动名词，move 先去掉词尾 e 再加 ing。",
+          "errorCategory": "VERB_FORM"
+        }
+      ],
+      "point": "用 Would you mind doing 礼貌请求对方行动",
+      "sourceRef": "local-test-only:synthetic:77945073c5e12b93056ad8ebe83e0178393bcc522a5ab3937da9c73fe6a4d099"
+    },
+    {
+      "topicCode": "a2-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.19",
+      "exercises": [
+        {
+          "prompt": "用 It takes me 开头和 to walk 改写，保留 ten minutes 与地点。I spend ten minutes walking to work.",
+          "accepted": [
+            "It takes me ten minutes to walk to work."
+          ],
+          "explanation": "It takes 后按“人、时间、动作”组织，动作用 to walk 表达。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "用 It takes us 开头和 to wash 改写，保留原时长和宾语。We spend an hour washing the car.",
+          "accepted": [
+            "It takes us an hour to wash the car.",
+            "It takes us one hour to wash the car."
+          ],
+          "explanation": "把 we 换成宾格 us，接着写 an hour，再用 to wash the car 说明做什么。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "用 It takes Tom 开头和 to cook 改写，保留原时长和宾语。Tom spends half an hour cooking dinner.",
+          "accepted": [
+            "It takes Tom half an hour to cook dinner."
+          ],
+          "explanation": "It 是形式主语，takes 保持单数。Tom 后接时长，最后是不定式。",
+          "errorCategory": "STRUCTURE"
+        }
+      ],
+      "point": "用 It takes someone time to do 说明耗时",
+      "sourceRef": "local-test-only:synthetic:38290f7f065f58021a92d6f7893f7d64e835b714ab2a3e2b74eb3a9ea77819de"
+    },
+    {
+      "topicCode": "a2-order",
+      "kind": "REORDER",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.28",
+      "exercises": [
+        {
+          "prompt": "补全附和句，先说前半句，再表示“我也会”。",
+          "accepted": [
+            "c b e d a"
+          ],
+          "explanation": "肯定附和用 so 加情态动词再加主语。前句有 can，后句直接沿用。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "I."
+            },
+            {
+              "id": "b",
+              "label": "and"
+            },
+            {
+              "id": "c",
+              "label": "Eva can swim,"
+            },
+            {
+              "id": "d",
+              "label": "can"
+            },
+            {
+              "id": "e",
+              "label": "so"
+            }
+          ]
+        },
+        {
+          "prompt": "补全附和句，先说前半句，再表示“我也没去”。",
+          "accepted": [
+            "b c d a e"
+          ],
+          "explanation": "否定附和用 neither。did 已体现过去时，不再加 not。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "did"
+            },
+            {
+              "id": "b",
+              "label": "Leo didn't go,"
+            },
+            {
+              "id": "c",
+              "label": "and"
+            },
+            {
+              "id": "d",
+              "label": "neither"
+            },
+            {
+              "id": "e",
+              "label": "I."
+            }
+          ]
+        },
+        {
+          "prompt": "补全附和句，先说前半句，再表示“我们也是”。",
+          "accepted": [
+            "a e c b d"
+          ],
+          "explanation": "肯定的 be 动词句用 so 加 be 加主语。we 对应 are。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "The boys are ready,"
+            },
+            {
+              "id": "b",
+              "label": "are"
+            },
+            {
+              "id": "c",
+              "label": "so"
+            },
+            {
+              "id": "d",
+              "label": "we."
+            },
+            {
+              "id": "e",
+              "label": "and"
+            }
+          ]
+        }
+      ],
+      "point": "用 So 和 Neither 加助动词再接主语表示附和",
+      "sourceRef": "local-test-only:synthetic:ae752aa2b5d183aaa6d8db50a40b8624d073afb8a6e93d6524e89255c9963f2d"
+    },
+    {
+      "topicCode": "a2-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "A2",
+      "contentCode": "lab.practice.workbook.a2.20",
+      "exercises": [
+        {
+          "prompt": "要说“这本书当时卖十美元”，哪一句用物品作主语且搭配正确？",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "cost 可以由物品作主语。pay 和 spend 通常由花钱的人作主语。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "The book paid ten dollars."
+            },
+            {
+              "id": "b",
+              "label": "The book cost ten dollars."
+            },
+            {
+              "id": "c",
+              "label": "The book spent ten dollars."
+            }
+          ]
+        },
+        {
+          "prompt": "要说“我为那双鞋付了三十美元”，哪一句里的动词和介词搭配正确？",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "pay 加金额再加 for 和物品。用 spend 时可以接 on the shoes 或 buying the shoes。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "I cost thirty dollars for the shoes."
+            },
+            {
+              "id": "b",
+              "label": "I spent thirty dollars for to buy the shoes."
+            },
+            {
+              "id": "c",
+              "label": "I paid thirty dollars for the shoes."
+            }
+          ]
+        },
+        {
+          "prompt": "要说“我们在车票上花了五十欧元”，哪句的 spend 搭配自然？",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "spend 的直接宾语是金额，介词 on 引出花钱的项目。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "We spent fifty euros on tickets."
+            },
+            {
+              "id": "b",
+              "label": "We spent tickets fifty euros."
+            },
+            {
+              "id": "c",
+              "label": "We spent on fifty euros tickets."
+            }
+          ]
+        }
+      ],
+      "point": "用 cost、pay 和 spend 区分价格与花费",
+      "sourceRef": "local-test-only:synthetic:329b45e055c9b43d9a04af47b543bf03b20b5ef9e3a468d78d65b6481da30e8e"
+    },
+    {
+      "topicCode": "b1-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.7",
+      "exercises": [
+        {
+          "prompt": "There is ___ milk left, enough for two cups of tea.",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "下文说还够用，需强调仍有一些。milk 不可数，因此用 a little。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "a little"
+            },
+            {
+              "id": "b",
+              "label": "little"
+            },
+            {
+              "id": "c",
+              "label": "a few"
+            }
+          ]
+        },
+        {
+          "prompt": "___ of the invitations received a reply, so we had to call almost everyone.（强调极少）",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "invitations 可数且为复数。Few 表示几乎没有几个，符合后文几乎要逐个打电话。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "A little"
+            },
+            {
+              "id": "b",
+              "label": "Little"
+            },
+            {
+              "id": "c",
+              "label": "Few"
+            }
+          ]
+        },
+        {
+          "prompt": "We still have ___ minutes before boarding, enough to buy a sandwich.",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "minutes 可数。a few 强调还有几分钟可用，符合 enough 的语气。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "a little"
+            },
+            {
+              "id": "b",
+              "label": "a few"
+            },
+            {
+              "id": "c",
+              "label": "few"
+            }
+          ]
+        }
+      ],
+      "point": "few 与 a few、little 与 a little 的语气",
+      "sourceRef": "local-test-only:synthetic:776a329b6c12a09d9409906f8a8729011526baced25ce6359abd93e81605174b"
+    },
+    {
+      "topicCode": "b1-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.8",
+      "exercises": [
+        {
+          "prompt": "The old cinema ___ into a library.（用 turn 的现在完成时被动，填完整谓语）",
+          "accepted": [
+            "has been turned"
+          ],
+          "explanation": "单数主语 cinema 配 has。现在完成时的被动结构为 has been 加过去分词。",
+          "errorCategory": "TENSE_ASPECT"
+        },
+        {
+          "prompt": "Both files ___ to the client.（用 send 的现在完成时被动，填完整谓语）",
+          "accepted": [
+            "have been sent"
+          ],
+          "explanation": "files 是复数，配 have been。send 的过去分词是 sent。",
+          "errorCategory": "TENSE_ASPECT"
+        },
+        {
+          "prompt": "My request ___ twice already.（用 refuse 的现在完成时被动，填完整谓语）",
+          "accepted": [
+            "has been refused"
+          ],
+          "explanation": "request 承受拒绝动作，用单数形式 has been refused。",
+          "errorCategory": "TENSE_ASPECT"
+        }
+      ],
+      "point": "现在完成时的被动语态",
+      "sourceRef": "local-test-only:synthetic:d69a9e0ac032dbf70cf0b50cb550b88837165b26a9ddcd785f9fb99c18d24879"
+    },
+    {
+      "topicCode": "b1-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.11",
+      "exercises": [
+        {
+          "prompt": "只改方括号中的动词，用 have 表示请人服务。I had my jacket [clean] yesterday.",
+          "accepted": [
+            "cleaned"
+          ],
+          "explanation": "被清洗的是夹克。have 加物品再加过去分词，表示请别人处理。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号中的动词，用 have 表示请人服务。We had the sign [paint] last week.",
+          "accepted": [
+            "painted"
+          ],
+          "explanation": "sign 是被刷漆的物品，需用过去分词 painted 指明接受的服务。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号中的动词，用 have 表示请人服务。She had her portrait [draw] at the fair.",
+          "accepted": [
+            "drawn"
+          ],
+          "explanation": "portrait 是画出来的对象，draw 的过去分词为 drawn。",
+          "errorCategory": "VERB_FORM"
+        }
+      ],
+      "point": "have 加物品和过去分词表示请人服务",
+      "sourceRef": "local-test-only:synthetic:f2b25313b8d8df13e21d3da365923dd7c1084df0945a075acfe943d0c3a9e19a"
+    },
+    {
+      "topicCode": "b1-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.16",
+      "exercises": [
+        {
+          "prompt": "将两句合成一句，以 I met a singer whose 开头，不增加其他词。I met a singer. Her sister teaches math.",
+          "accepted": [
+            "I met a singer whose sister teaches math."
+          ],
+          "explanation": "whose 把歌手和她的姐姐或妹妹联系起来，后面直接接 sister，不再保留 her。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "将两句合成一句，以 We visited a writer whose 开头，不增加其他词。We visited a writer. His books sell well.",
+          "accepted": [
+            "We visited a writer whose books sell well."
+          ],
+          "explanation": "whose 已包含所属关系，books 是从句的复数主语，谓语保留 sell。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "将两句合成一句，以 She helped a boy whose 开头，不增加其他词。She helped a boy. His bike was broken.",
+          "accepted": [
+            "She helped a boy whose bike was broken."
+          ],
+          "explanation": "用 whose bike 代替 his bike，bike 仍是从句的主语。",
+          "errorCategory": "STRUCTURE"
+        }
+      ],
+      "point": "用 whose 在定语从句中建立所属关系",
+      "sourceRef": "local-test-only:synthetic:f645a72c7d70204e013bfb4e655461a335334ff181d7a5f7319e576b7ef6bf3c"
+    },
+    {
+      "topicCode": "b1-order",
+      "kind": "REORDER",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.31",
+      "exercises": [
+        {
+          "prompt": "排列成“我们发现区分这两种声音很难”。",
+          "accepted": [
+            "c d e f a b"
+          ],
+          "explanation": "find 后用 it 占住宾语位置，形容词 difficult 说明评价，不定式补充实际动作。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "to tell"
+            },
+            {
+              "id": "b",
+              "label": "the two sounds apart."
+            },
+            {
+              "id": "c",
+              "label": "We"
+            },
+            {
+              "id": "d",
+              "label": "find"
+            },
+            {
+              "id": "e",
+              "label": "it"
+            },
+            {
+              "id": "f",
+              "label": "difficult"
+            }
+          ]
+        },
+        {
+          "prompt": "排列成“他发现独自在家工作很放松”。",
+          "accepted": [
+            "d c a b f e"
+          ],
+          "explanation": "finds it relaxing 先给出感受，再用 to work 引出实际使人感到放松的事。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "it"
+            },
+            {
+              "id": "b",
+              "label": "relaxing"
+            },
+            {
+              "id": "c",
+              "label": "finds"
+            },
+            {
+              "id": "d",
+              "label": "He"
+            },
+            {
+              "id": "e",
+              "label": "alone at home."
+            },
+            {
+              "id": "f",
+              "label": "to work"
+            }
+          ]
+        },
+        {
+          "prompt": "排列成“我发现仔细核查每个地址很有用”。",
+          "accepted": [
+            "a e c d b f"
+          ],
+          "explanation": "found it useful 后接不定式，it 在这里指向核查每个地址这一行为。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "I"
+            },
+            {
+              "id": "b",
+              "label": "to check"
+            },
+            {
+              "id": "c",
+              "label": "it"
+            },
+            {
+              "id": "d",
+              "label": "useful"
+            },
+            {
+              "id": "e",
+              "label": "found"
+            },
+            {
+              "id": "f",
+              "label": "each address carefully."
+            }
+          ]
+        }
+      ],
+      "point": "find it 加形容词和不定式",
+      "sourceRef": "local-test-only:synthetic:b1e7ab3e097231021c8b56df7e7600bb6700d4fab433c1f369e74650ed7c04e2"
+    },
+    {
+      "topicCode": "b1-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "B1",
+      "contentCode": "lab.practice.workbook.b1.12",
+      "exercises": [
+        {
+          "prompt": "Which sentence says the driver paused the journey in order to make a call?",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "stop to do 指停下手头的事去做另一件事，此处打电话是停车的目的。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "She stopped making calls."
+            },
+            {
+              "id": "b",
+              "label": "She stopped to make a call."
+            },
+            {
+              "id": "c",
+              "label": "She kept making calls."
+            }
+          ]
+        },
+        {
+          "prompt": "Which sentence means the band no longer played that song?",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "stop doing 指结束正在做的事或不再做某事。playing 是被停止的行为。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "They stopped playing that song."
+            },
+            {
+              "id": "b",
+              "label": "They stopped to play that song."
+            },
+            {
+              "id": "c",
+              "label": "They began playing that song."
+            }
+          ]
+        },
+        {
+          "prompt": "Which sentence means the hikers took a break so that they could drink water?",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "to drink water 说明停下来的目的。stopped drinking water 会表示停止喝水。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "They stopped drinking water."
+            },
+            {
+              "id": "b",
+              "label": "They avoided drinking water."
+            },
+            {
+              "id": "c",
+              "label": "They stopped to drink water."
+            }
+          ]
+        }
+      ],
+      "point": "stop doing 与 stop to do 的不同动作关系",
+      "sourceRef": "local-test-only:synthetic:da966730cb5969e60bb9ea2ab786acc793946128a0ab777762160c9db15bd52c"
+    },
+    {
+      "topicCode": "b2-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.1",
+      "exercises": [
+        {
+          "prompt": "At the exact moment we interrupted the work, the mural ___ by two artists.（过去进行时被动）",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "mural 承受绘制动作。过去某一时刻动作正在进行，用 was being 加过去分词。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "had painted"
+            },
+            {
+              "id": "b",
+              "label": "was being painted"
+            },
+            {
+              "id": "c",
+              "label": "was painting"
+            }
+          ]
+        },
+        {
+          "prompt": "As we entered the square, the stalls ___ by the vendors.（过去进行时被动）",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "stalls 是被拆的对象，且为复数。过去进行时的被动形式以 were being 开头。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "were being dismantled"
+            },
+            {
+              "id": "b",
+              "label": "were dismantling"
+            },
+            {
+              "id": "c",
+              "label": "had dismantled"
+            }
+          ]
+        },
+        {
+          "prompt": "Why ___ when the lights failed?（指设备当时正在接受检验）",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "equipment 是不可数名词，应用 was。被检测的进行状态用 being tested，疑问词后把 was 提到主语前。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "did the equipment test"
+            },
+            {
+              "id": "b",
+              "label": "was the equipment testing"
+            },
+            {
+              "id": "c",
+              "label": "was the equipment being tested"
+            }
+          ]
+        }
+      ],
+      "point": "过去进行时的被动语态",
+      "sourceRef": "local-test-only:synthetic:1d301780e7249ab164759e36f38f343d59e6de99b963b647a605fe797465d2dc"
+    },
+    {
+      "topicCode": "b2-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.14",
+      "exercises": [
+        {
+          "prompt": "By the end of next month, the team ___ its survey.（用 complete 的将来完成时，不缩写）",
+          "accepted": [
+            "will have completed"
+          ],
+          "explanation": "By 引出将来的截止时间。will 后用 have 原形，再接 completed 表示届时已经完成。",
+          "errorCategory": "TENSE_ASPECT"
+        },
+        {
+          "prompt": "By the time the judges arrive tomorrow, the ink ___ completely.（用 dry 的将来完成时，不缩写）",
+          "accepted": [
+            "will have dried"
+          ],
+          "explanation": "时间从句用 arrive 表将来，主句用 will have dried 表示到那时墨水已经干了。",
+          "errorCategory": "TENSE_ASPECT"
+        },
+        {
+          "prompt": "By noon tomorrow, the last train ___ the station.（用 leave 的将来完成时，不缩写）",
+          "accepted": [
+            "will have left"
+          ],
+          "explanation": "截止点是明天中午。leave 的过去分词为 left，完整谓语是 will have left。",
+          "errorCategory": "TENSE_ASPECT"
+        }
+      ],
+      "point": "将来完成时的截止参照",
+      "sourceRef": "local-test-only:synthetic:eebd69626f2d1a6605945dbddd58b8db5ffc16d4a52218ebe991a472b7746ee2"
+    },
+    {
+      "topicCode": "b2-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.23",
+      "exercises": [
+        {
+          "prompt": "只改方括号的部分。A locked gate prevented us from [enter] the courtyard.",
+          "accepted": [
+            "entering"
+          ],
+          "explanation": "from 是介词。prevent someone from 后的动作须用动名词 entering。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号的部分。Thick gloves kept my hands from [get] cold.",
+          "accepted": [
+            "getting"
+          ],
+          "explanation": "keep ... from 后接动名词。get 在加 ing 前双写末尾的 t。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改方括号的部分。The screen prevents insects from [to fly] indoors.",
+          "accepted": [
+            "flying"
+          ],
+          "explanation": "from 后不能直接接带 to 的不定式。fly 变动名词时保留 y。",
+          "errorCategory": "VERB_FORM"
+        }
+      ],
+      "point": "prevent 与 keep 后用 from doing 表示阻止",
+      "sourceRef": "local-test-only:synthetic:4a22d91c828d28b66417d482b757882fc95aab7cf9e14ac19255b1694e8a207f"
+    },
+    {
+      "topicCode": "b2-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.5",
+      "exercises": [
+        {
+          "prompt": "将 The panel awarded Mia a prize. 改为以 Mia 开头的被动句，保留 by 短语和其他原词。",
+          "accepted": [
+            "Mia was awarded a prize by the panel."
+          ],
+          "explanation": "把间接宾语 Mia 提为主语，时态保持过去时，直接宾语 a prize 留在 awarded 后面。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "将 The guide showed us the exit. 改为以 We 开头的被动句，保留 by 短语和其他原词。",
+          "accepted": [
+            "We were shown the exit by the guide."
+          ],
+          "explanation": "us 变成主格 we，配 were。show 的过去分词为 shown，the exit 仍是直接宾语。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "将 The clerk offered me a refund. 改为以 I 开头的被动句，保留 by 短语和其他原词。",
+          "accepted": [
+            "I was offered a refund by the clerk."
+          ],
+          "explanation": "接收者 me 可以作被动句主语，改用 I。was offered 保留原句的过去时。",
+          "errorCategory": "STRUCTURE"
+        }
+      ],
+      "point": "被动语态与带双宾语的动词",
+      "sourceRef": "local-test-only:synthetic:c4b3ce0cfb9cf5e4b76da1687b9c4c4e576dd901f3e951b2f693154241fe5c45"
+    },
+    {
+      "topicCode": "b2-order",
+      "kind": "REORDER",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.11",
+      "exercises": [
+        {
+          "prompt": "用介词前置的关系从句，表达“我曾工作过的那家银行已经搬迁”。",
+          "accepted": [
+            "c b e d a"
+          ],
+          "explanation": "从 I worked for the bank 得出介词 for，放在 which 前。先行词 The bank 是主句主语。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "has moved."
+            },
+            {
+              "id": "b",
+              "label": "for"
+            },
+            {
+              "id": "c",
+              "label": "The bank"
+            },
+            {
+              "id": "d",
+              "label": "I worked"
+            },
+            {
+              "id": "e",
+              "label": "which"
+            }
+          ]
+        },
+        {
+          "prompt": "用介词前置的关系从句，表达“我们赖以取水的那口井已经干涸”。",
+          "accepted": [
+            "b c d a e"
+          ],
+          "explanation": "depend 与 on 搭配。介词移到 which 前面后，depend 末尾不再加 on。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "we depend"
+            },
+            {
+              "id": "b",
+              "label": "The well"
+            },
+            {
+              "id": "c",
+              "label": "on"
+            },
+            {
+              "id": "d",
+              "label": "which"
+            },
+            {
+              "id": "e",
+              "label": "has dried up."
+            }
+          ]
+        },
+        {
+          "prompt": "用介词前置的关系从句，表达“我把文章寄给的那位编辑回复了”。",
+          "accepted": [
+            "a e c b d"
+          ],
+          "explanation": "send the article to the editor 中的 to 移到关系词前。先行词是人，介词后用 whom。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "The editor"
+            },
+            {
+              "id": "b",
+              "label": "I sent the article"
+            },
+            {
+              "id": "c",
+              "label": "whom"
+            },
+            {
+              "id": "d",
+              "label": "replied."
+            },
+            {
+              "id": "e",
+              "label": "to"
+            }
+          ]
+        }
+      ],
+      "point": "关系从句中介词前置与句尾保留",
+      "sourceRef": "local-test-only:synthetic:3884bf6b3db5da46d5c77a1c997f79575723793098be3536339f5dd70dc1dc36"
+    },
+    {
+      "topicCode": "b2-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "B2",
+      "contentCode": "lab.practice.workbook.b2.21",
+      "exercises": [
+        {
+          "prompt": "We know that the theater was full. Which version explicitly concedes that fact?",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "even though 把从句内容作为事实承认。if 和 unless 只提出条件，不在句中确认事实。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Even though the theater was full, the lobby was quiet."
+            },
+            {
+              "id": "b",
+              "label": "If the theater was full, the lobby was quiet."
+            },
+            {
+              "id": "c",
+              "label": "Unless the theater was full, the lobby was quiet."
+            }
+          ]
+        },
+        {
+          "prompt": "No forecast is available. Which wording says the parade will go ahead even in the event of rain, without claiming that it will rain?",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "even if 引出尚未确定的可能情况，强调即使下雨也不改变结论。另两项都把下雨当作事实。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Although it is raining, the parade will go ahead."
+            },
+            {
+              "id": "b",
+              "label": "Since it is raining, the parade will go ahead."
+            },
+            {
+              "id": "c",
+              "label": "Even if it rains, the parade will go ahead."
+            }
+          ]
+        },
+        {
+          "prompt": "Which clause means “whether or not the fee is refunded, I will attend”?",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "even if the fee is not refunded 表明不退款也会参加，另外两项都把退款设为必要条件。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "Only if the fee is refunded will I attend."
+            },
+            {
+              "id": "b",
+              "label": "Even if the fee is not refunded, I will attend."
+            },
+            {
+              "id": "c",
+              "label": "Unless the fee is refunded, I will stay home."
+            }
+          ]
+        }
+      ],
+      "point": "even though 和 even if 的事实与假设",
+      "sourceRef": "local-test-only:synthetic:a0006e65328bb8a499c6742922e377963c20e7c8f3a1cf0dc97ca5f69857065f"
+    },
+    {
+      "topicCode": "c1-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.22",
+      "exercises": [
+        {
+          "prompt": "The number of cyclists crossing the bridge ___ steadily since June.",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "the number of 的中心词是 number，谓语用单数。since June 又提示变化延续到现在。",
+          "errorCategory": "AGREEMENT",
+          "options": [
+            {
+              "id": "a",
+              "label": "have risen"
+            },
+            {
+              "id": "b",
+              "label": "are rising"
+            },
+            {
+              "id": "c",
+              "label": "has risen"
+            }
+          ]
+        },
+        {
+          "prompt": "A number of the proposals ___ already been withdrawn.",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "a number of 表示若干，谓语按复数 proposals 确定。have been withdrawn 表示提案已被撤回。",
+          "errorCategory": "AGREEMENT",
+          "options": [
+            {
+              "id": "a",
+              "label": "have"
+            },
+            {
+              "id": "b",
+              "label": "has"
+            },
+            {
+              "id": "c",
+              "label": "is"
+            }
+          ]
+        },
+        {
+          "prompt": "The number of volunteers available for weekend shifts ___ lower than expected last autumn.",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "available for weekend shifts 修饰 volunteers。主语中心仍是 number，过去状态用 was。",
+          "errorCategory": "AGREEMENT",
+          "options": [
+            {
+              "id": "a",
+              "label": "were"
+            },
+            {
+              "id": "b",
+              "label": "was"
+            },
+            {
+              "id": "c",
+              "label": "have been"
+            }
+          ]
+        }
+      ],
+      "point": "the number of 与 a number of 的主谓一致",
+      "sourceRef": "local-test-only:synthetic:9629d9eb968ed1359308b6d78dde8bd087665ccc2da6c417f80de5648e82c1c9"
+    },
+    {
+      "topicCode": "c1-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.3",
+      "exercises": [
+        {
+          "prompt": "Hardly ___ we taken our seats when the lights went out.（补一个助动词，突出两个过去动作紧接发生）",
+          "accepted": [
+            "had"
+          ],
+          "explanation": "Hardly 前置时把过去完成时的 had 提到主语前，when 从句用一般过去时。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "Hardly had the last boat departed ___ a second request for transport arrived.（填与 hardly 搭配的常用时间连词，首字母 w）",
+          "accepted": [
+            "when"
+          ],
+          "explanation": "Hardly had ... when 表示前一事件刚发生就出现后一事件。than 通常和 no sooner 配合。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "Hardly ___ the lecture begun when someone pulled the alarm.（用过去完成时，补一个词）",
+          "accepted": [
+            "had"
+          ],
+          "explanation": "先开始的讲座用过去完成时。Hardly 在句首时，助动词 had 位于主语 the lecture 之前。",
+          "errorCategory": "WORD_ORDER"
+        }
+      ],
+      "point": "Hardly had 与 when 表示两事紧接发生",
+      "sourceRef": "local-test-only:synthetic:419a3ebd80b37050e1fc057c24e82ed15ffee7dd37f891277abd80fab2ddccb3"
+    },
+    {
+      "topicCode": "c1-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.10",
+      "exercises": [
+        {
+          "prompt": "只修改方括号内的部分，用 had better 给出明确否定建议。You had better [to not touch] the wet paint.",
+          "accepted": [
+            "not touch"
+          ],
+          "explanation": "had better 的否定形式是 had better not 加动词原形，不能插入 to。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "只修改方括号内的部分，用 had better 给出明确否定建议。We had better [don't mention] the surprise.",
+          "accepted": [
+            "not mention"
+          ],
+          "explanation": "这里的否定直接由 not 表达，不需要另加助动词 do。mention 保持原形。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "只修改方括号内的部分，用 had better 给出明确否定建议。The team had better [not to delay] the launch.",
+          "accepted": [
+            "not delay"
+          ],
+          "explanation": "had better 后跟不带 to 的不定式，否定词 not 放在 delay 前。",
+          "errorCategory": "WORD_ORDER"
+        }
+      ],
+      "point": "had better 的紧迫建议及否定位置",
+      "sourceRef": "local-test-only:synthetic:082d55682aa2e6af07774e5503d27cf432940e703b0ad435a34d8ed5f024e5d0"
+    },
+    {
+      "topicCode": "c1-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.2",
+      "exercises": [
+        {
+          "prompt": "以 Not until 开头改写，保留原有实词和时态。I did not notice the crack until the glass cooled.",
+          "accepted": [
+            "Not until the glass cooled did I notice the crack."
+          ],
+          "explanation": "把整个 until 从句放在句首，倒装只发生在主句，用 did I notice。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "以 Not until 开头改写，不缩写。The gates did not open until dawn.",
+          "accepted": [
+            "Not until dawn did the gates open."
+          ],
+          "explanation": "Not until dawn 前置，主句用 did 加主语加动词原形 open。",
+          "errorCategory": "WORD_ORDER"
+        },
+        {
+          "prompt": "以 Not until 开头改写，不缩写。We will not know the result until Friday.",
+          "accepted": [
+            "Not until Friday will we know the result."
+          ],
+          "explanation": "原句已有情态助动词 will，主句直接把 will 移至 we 前面，know 保持原形。",
+          "errorCategory": "WORD_ORDER"
+        }
+      ],
+      "point": "句首 Not until 的时间界限和主句倒装",
+      "sourceRef": "local-test-only:synthetic:cb3304217503ad63255b31aedf7dce1574bb29c24264ba321ab6436aa8b75027"
+    },
+    {
+      "topicCode": "c1-order",
+      "kind": "REORDER",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.7",
+      "exercises": [
+        {
+          "prompt": "用省略 if 的条件倒装，表达“如需帮助，请按蓝色按钮”。",
+          "accepted": [
+            "c d e b a"
+          ],
+          "explanation": "Should 提到主语前代替 if 条件式，need 保持原形。逗号后用祈使句提出操作。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "the blue button."
+            },
+            {
+              "id": "b",
+              "label": "please press"
+            },
+            {
+              "id": "c",
+              "label": "Should"
+            },
+            {
+              "id": "d",
+              "label": "you"
+            },
+            {
+              "id": "e",
+              "label": "need help,"
+            }
+          ]
+        },
+        {
+          "prompt": "用省略 if 的条件倒装，表达“如有空位，我们会联系您”。",
+          "accepted": [
+            "d c a b e"
+          ],
+          "explanation": "should 后先出现主语 a vacancy，再接不带 to 的 arise。这个条件仍然有可能实现。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "arise,"
+            },
+            {
+              "id": "b",
+              "label": "we will"
+            },
+            {
+              "id": "c",
+              "label": "a vacancy"
+            },
+            {
+              "id": "d",
+              "label": "Should"
+            },
+            {
+              "id": "e",
+              "label": "contact you."
+            }
+          ]
+        },
+        {
+          "prompt": "用省略 if 的条件倒装，表达“若航班延误，请通知接待处”。",
+          "accepted": [
+            "a e c d b"
+          ],
+          "explanation": "延误的是航班，被动式需用 be delayed。should 虽然移到句首，be 仍保持原形。",
+          "errorCategory": "WORD_ORDER",
+          "options": [
+            {
+              "id": "a",
+              "label": "Should"
+            },
+            {
+              "id": "b",
+              "label": "reception."
+            },
+            {
+              "id": "c",
+              "label": "be delayed,"
+            },
+            {
+              "id": "d",
+              "label": "notify"
+            },
+            {
+              "id": "e",
+              "label": "the flight"
+            }
+          ]
+        }
+      ],
+      "point": "省略 if 的 Should 条件倒装",
+      "sourceRef": "local-test-only:synthetic:4e51456403d8248363e1a979c2959859e5b9c8d01c5974108263d70230ba462e"
+    },
+    {
+      "topicCode": "c1-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "C1",
+      "contentCode": "lab.practice.workbook.c1.29",
+      "exercises": [
+        {
+          "prompt": "Which sentence says that I printed the tickets and later discovered the printing was unnecessary?",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "needn't have done 通常用于已经做过的多余动作。must not 表禁止，was unable to 表未能做到。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "I must not print the tickets."
+            },
+            {
+              "id": "b",
+              "label": "I needn't have printed the tickets."
+            },
+            {
+              "id": "c",
+              "label": "I was unable to print the tickets."
+            }
+          ]
+        },
+        {
+          "prompt": "Which statement leaves it open whether a taxi was actually ordered?",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "didn't need to 直接否定当时的必要性，本身没有明确说明做没做。needn't have ordered 则预设订过车。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "We ordered a taxi in vain."
+            },
+            {
+              "id": "b",
+              "label": "We needn't have ordered a taxi."
+            },
+            {
+              "id": "c",
+              "label": "We didn't need to order a taxi."
+            }
+          ]
+        },
+        {
+          "prompt": "Which wording conveys an unnecessary action already completed, rather than an action forbidden beforehand?",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "needn't have wrapped 说明已经包好了，但本可以不必这样做。must not 和这里的 cannot 针对当前限制。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "You needn't have wrapped each cup separately."
+            },
+            {
+              "id": "b",
+              "label": "You must not wrap each cup separately."
+            },
+            {
+              "id": "c",
+              "label": "You cannot wrap each cup separately here."
+            }
+          ]
+        }
+      ],
+      "point": "needn't have done 对已经发生的多余动作作判断",
+      "sourceRef": "local-test-only:synthetic:262aca04643677b07b1ac46d10e0031a22ca2c7d29689d0ffc360e79cb79c0cc"
+    },
+    {
+      "topicCode": "c2-choice",
+      "kind": "CHOICE",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.1",
+      "exercises": [
+        {
+          "prompt": "If the conservator had discarded that negative in 1982, we ___ no record of the mural today.（用 would 表示与现在相反的结果）",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "had discarded 把未发生的原因置于过去，today 将结果锚定在现在。would have 中 have 是表示拥有的实义动词。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "would have had"
+            },
+            {
+              "id": "b",
+              "label": "will have"
+            },
+            {
+              "id": "c",
+              "label": "would have"
+            }
+          ]
+        },
+        {
+          "prompt": "If the tenants had declined the offer last winter, the building ___ vacant now.（用 would 表示当前状态）",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "过去的选择影响当前的状态。now 所指的结果用 would 加原形 be，不能机械地照搬过去完成式。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "would be"
+            },
+            {
+              "id": "b",
+              "label": "would have been"
+            },
+            {
+              "id": "c",
+              "label": "will be"
+            }
+          ]
+        },
+        {
+          "prompt": "Had the committee rejected the merger in May, these two offices ___ independently today.（用 would 和进行体表达此刻的情形）",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "Had the committee rejected 是省略 if 的过去反事实条件。当前正在持续的结果用 would be operating。",
+          "errorCategory": "TENSE_ASPECT",
+          "options": [
+            {
+              "id": "a",
+              "label": "would have operated"
+            },
+            {
+              "id": "b",
+              "label": "would be operating"
+            },
+            {
+              "id": "c",
+              "label": "will be operating"
+            }
+          ]
+        }
+      ],
+      "point": "跨时间条件句中的过去原因与现在结果",
+      "sourceRef": "local-test-only:synthetic:8c49c6fd8cf6b247489b7c0b5f5dc726d93f93c876f4b4081eafee53cfb9c7a3"
+    },
+    {
+      "topicCode": "c2-fill",
+      "kind": "FILL_BLANK",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.19",
+      "exercises": [
+        {
+          "prompt": "The appeal was to ___ heard in March, but the court never sat.（用完成式标出落空的原定安排，补两个词）",
+          "accepted": [
+            "have been"
+          ],
+          "explanation": "was to 后接完成式，hear 的被动形式需保留 been。was to have been heard 说明按原定安排本该已开庭。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "The archive was to ___ its doors by June, yet no staff had been appointed.（填 open 的完成式，不加 to）",
+          "accepted": [
+            "have opened"
+          ],
+          "explanation": "这里要表达到了过去的参照点本应完成的动作。was to 后用 have opened，说明原计划和实际进度有落差。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "The trustees were to ___ a successor by the end of May, but they postponed the vote.（填 elect 的完成式，不加 to）",
+          "accepted": [
+            "have elected"
+          ],
+          "explanation": "were to have elected 指向原本应当选出继任者的截止点。完成式由 have 加过去分词组成。",
+          "errorCategory": "VERB_FORM"
+        }
+      ],
+      "point": "was to have done 标记截至过去参照点本应完成的安排",
+      "sourceRef": "local-test-only:synthetic:3b246821b85b9a7748b8ef7e162264ea0a68a411cf9ed5dd8d48357f13c808f5"
+    },
+    {
+      "topicCode": "c2-repair",
+      "kind": "ERROR_CORRECTION",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.8",
+      "exercises": [
+        {
+          "prompt": "只改括号中的部分，使用完成式被动分词。Having [sealed] for a century, the vault was finally opened.",
+          "accepted": [
+            "been sealed"
+          ],
+          "explanation": "vault 是封存的对象。Having been sealed 既表示被动，又表明封存发生在开启之前。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改括号中的部分，使用完成式被动分词。Having [been mistake] for a forgery, the drawing was left in storage.",
+          "accepted": [
+            "been mistaken"
+          ],
+          "explanation": "be mistaken for 表示被误认为。Having 后接 been 和过去分词 mistaken，与 drawing 构成被动关系。",
+          "errorCategory": "VERB_FORM"
+        },
+        {
+          "prompt": "只改括号中的部分，使用完成式被动分词。Having [reject] twice, the proposal was revised again.",
+          "accepted": [
+            "been rejected"
+          ],
+          "explanation": "proposal 承受 reject 的动作，且两次否决都早于修改，所以要用完成式被动分词。",
+          "errorCategory": "VERB_FORM"
+        }
+      ],
+      "point": "完成被动分词 Having been done 交代在先经历",
+      "sourceRef": "local-test-only:synthetic:371d9481eb76df6961930d361cb4707d608ac663fcc245f60b5146fcf77e032f"
+    },
+    {
+      "topicCode": "c2-rewrite",
+      "kind": "TRANSFORM",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.2",
+      "exercises": [
+        {
+          "prompt": "把条件部分改为 Had it not been for 引导的倒装结构，主句不变。If it had not been for the tide, the boat would have grounded.",
+          "accepted": [
+            "Had it not been for the tide, the boat would have grounded."
+          ],
+          "explanation": "去掉 if，把 had 提到 it 之前。not 的位置仍在 it 之后。for 后保留发挥关键作用的条件。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "把条件部分改为 Had it not been for 引导的倒装结构，主句不变。If it had not been for that footnote, I would have missed the connection.",
+          "accepted": [
+            "Had it not been for that footnote, I would have missed the connection."
+          ],
+          "explanation": "Had it not been for 加名词短语，意为若非当时有这个条件。主句的 would have missed 无需改变。",
+          "errorCategory": "STRUCTURE"
+        },
+        {
+          "prompt": "把条件部分改为 Had it not been for 引导的倒装结构，主句不变。If it had not been for the delay, we might have met.",
+          "accepted": [
+            "Had it not been for the delay, we might have met."
+          ],
+          "explanation": "had 提到 it 前构成过去反事实条件。主句保留 might，以免把可能会面改成必然会面。",
+          "errorCategory": "STRUCTURE"
+        }
+      ],
+      "point": "用 Had it not been for 回顾起决定作用的过去条件",
+      "sourceRef": "local-test-only:synthetic:da5a950ee2e4f567760ebd5c2fcd1f8ea0321747e7a6351516682566dca80c19"
+    },
+    {
+      "topicCode": "c2-order",
+      "kind": "REORDER",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.24",
+      "exercises": [
+        {
+          "prompt": "按原意重组，强调“她连最起码的签名都没留下就走了”。",
+          "accepted": [
+            "c b e f a d"
+          ],
+          "explanation": "without so much as 后接动名词，表示连通常至少会做的动作也没有做。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "signing"
+            },
+            {
+              "id": "b",
+              "label": "left"
+            },
+            {
+              "id": "c",
+              "label": "She"
+            },
+            {
+              "id": "d",
+              "label": "her name."
+            },
+            {
+              "id": "e",
+              "label": "without"
+            },
+            {
+              "id": "f",
+              "label": "so much as"
+            }
+          ]
+        },
+        {
+          "prompt": "重组为“他们连看都没看就扔掉了样品”，以 They 开头。",
+          "accepted": [
+            "b c d a f e"
+          ],
+          "explanation": "so much as 把 looking at it 标为最低限度的检查，without 否定整个行为。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "so much as"
+            },
+            {
+              "id": "b",
+              "label": "They"
+            },
+            {
+              "id": "c",
+              "label": "discarded the sample"
+            },
+            {
+              "id": "d",
+              "label": "without"
+            },
+            {
+              "id": "e",
+              "label": "at it."
+            },
+            {
+              "id": "f",
+              "label": "looking"
+            }
+          ]
+        },
+        {
+          "prompt": "重组为“他甚至连一句告别都没说就离开了”，以 He 开头。",
+          "accepted": [
+            "a e c b d f"
+          ],
+          "explanation": "without 后接动名词短语，so much as 强调连一句告别这样小的事也没有发生。",
+          "errorCategory": "STRUCTURE",
+          "options": [
+            {
+              "id": "a",
+              "label": "He"
+            },
+            {
+              "id": "b",
+              "label": "so much as"
+            },
+            {
+              "id": "c",
+              "label": "without"
+            },
+            {
+              "id": "d",
+              "label": "saying"
+            },
+            {
+              "id": "e",
+              "label": "walked away"
+            },
+            {
+              "id": "f",
+              "label": "goodbye."
+            }
+          ]
+        }
+      ],
+      "point": "without so much as 强调连最起码的动作也未发生",
+      "sourceRef": "local-test-only:synthetic:8ddb911dc1c2427b6a04598b8d0ea52312fd389d9c51e95cbada98c2c222e4d0"
+    },
+    {
+      "topicCode": "c2-contrast",
+      "kind": "DISTINCTION",
+      "cefrLevel": "C2",
+      "contentCode": "lab.practice.workbook.c2.20",
+      "exercises": [
+        {
+          "prompt": "Which sentence presents a delay as a real possibility, without recommending a course of action?",
+          "accepted": [
+            "b"
+          ],
+          "explanation": "may well 表示某事很可能发生。might as well 则在缺少更好选择时建议采取某个行动。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "We might as well postpone the gala."
+            },
+            {
+              "id": "b",
+              "label": "The repairs may well take another month."
+            },
+            {
+              "id": "c",
+              "label": "We ought to postpone the repairs."
+            }
+          ]
+        },
+        {
+          "prompt": "A train is not due for two hours. Which remark suggests a sensible use of the wait?",
+          "accepted": [
+            "a"
+          ],
+          "explanation": "might as well 提出眼下值得顺便做的事。后两句的 may well 只判断可能性。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "We might as well visit the gallery."
+            },
+            {
+              "id": "b",
+              "label": "The gallery may well close early."
+            },
+            {
+              "id": "c",
+              "label": "The exhibition may well be popular."
+            }
+          ]
+        },
+        {
+          "prompt": "Which sentence expresses a speaker's assessment of likelihood, rather than reluctant agreement to a proposed action?",
+          "accepted": [
+            "c"
+          ],
+          "explanation": "may well be overturned 表示说话人估计裁决很可能被推翻。might as well 主要用于在当前条件下提出或接受一种行动。",
+          "errorCategory": "MEANING",
+          "options": [
+            {
+              "id": "a",
+              "label": "We might as well leave it there."
+            },
+            {
+              "id": "b",
+              "label": "You might as well file a formal complaint."
+            },
+            {
+              "id": "c",
+              "label": "The decision may well be overturned."
+            }
+          ]
+        }
+      ],
+      "point": "may well 与 might as well 的语用区别",
+      "sourceRef": "local-test-only:synthetic:859072828b2fba509b3cc96a33ba417506d871a163868ef5c67a7c31fe09aa48"
+    }
+  ]
+}

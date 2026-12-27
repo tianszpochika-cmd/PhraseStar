@@ -7333,6 +7333,16 @@
         ],
         "parameters": [
           {
+            "name": "itemId",
+            "in": "query",
+            "description": "Exact item identifier within the authenticated learner's library. Applied before pagination.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
             "name": "itemType",
             "in": "query",
             "schema": {
@@ -10694,8 +10704,7 @@
                       ],
                       "properties": {
                         "data": {
-                          "type": "object",
-                          "additionalProperties": true
+                          "$ref": "#/components/schemas/B3ReadingArticle"
                         }
                       }
                     }
@@ -13029,8 +13038,7 @@
                       ],
                       "properties": {
                         "data": {
-                          "type": "object",
-                          "additionalProperties": true
+                          "$ref": "#/components/schemas/B3DictionaryEntry"
                         }
                       }
                     }
@@ -42853,8 +42861,18 @@
               "type": "string",
               "enum": [
                 "phonetics",
-                "progress"
+                "progress",
+                "practice"
               ]
+            }
+          },
+          {
+            "name": "courseCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
             }
           }
         ],
@@ -43092,8 +43110,18 @@
               "type": "string",
               "enum": [
                 "phonetics",
-                "repairs"
+                "repairs",
+                "practice"
               ]
+            }
+          },
+          {
+            "name": "courseCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
             }
           }
         ],
@@ -46032,6 +46060,1480 @@
                 "$ref": "#/components/schemas/LocalMailboxCommand"
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/content-commands/items/revisions": {
+      "get": {
+        "summary": "Read a page of immutable row-level editorial snapshots",
+        "operationId": "listLocalItemRevisions",
+        "tags": [
+          "local-item-revisions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Local editorial workspace, exact tenant and pack. Requires admin.content.read, admin.content.write and content:write together. Restoring uses the existing version-checked draft command and the original review path.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "allOfPermissions": [
+            "admin.content.read",
+            "admin.content.write",
+            "content:write"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "packCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private editor-only page, newest first. Cache-Control no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalItemRevisions"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      }
+    },
+    "/api/v1/content/learner/lexicon/search": {
+      "get": {
+        "summary": "Search the active local vocabulary release",
+        "operationId": "searchLocalLexicon",
+        "tags": [
+          "local-lexicon"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Local-real, independently verified synthetic vocabulary copies only. No production license or learner records.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "content.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "B1",
+                "B2",
+                "C1",
+                "C2"
+              ]
+            }
+          },
+          {
+            "name": "vocabularyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^lv_[a-f0-9]{32}$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local vocabulary response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalLexiconResults"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      }
+    },
+    "/api/v1/admin/content-commands/curriculum/lexicon": {
+      "get": {
+        "summary": "Inspect local vocabulary release metadata",
+        "operationId": "readLocalLexiconRelease",
+        "tags": [
+          "local-lexicon"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Local-real, independently verified synthetic vocabulary copies only. No production license or learner records.",
+          "consumer": "admin-web",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "anyOfPermissions": [
+            "content:write",
+            "content:review:first",
+            "content:review:final",
+            "content:publish"
+          ]
+        },
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local vocabulary response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalLexiconRelease"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Publish or withdraw the controlled local vocabulary copy",
+        "operationId": "changeLocalLexiconRelease",
+        "tags": [
+          "local-lexicon"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "access": "Local-real, independently verified synthetic vocabulary copies only. No production license or learner records.",
+          "consumer": "admin-web",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "content:publish",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "subject-synthetic-lexicon-revision",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same key and request returns a metadata-only receipt. Conflicting payloads and stale revisions fail.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalLexiconCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Local vocabulary response. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalLexiconRelease"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/learning/reading/local/progress": {
+      "get": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "getLocalReadingProgress",
+        "summary": "Read the current block of one authorized article version",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.read",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Revision zero with no block or updatedAt for unseen content. Never return a different article version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReadingPosition"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "updateLocalReadingProgress",
+        "summary": "Save a reading block with optimistic revision control",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.write",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Original committed revision for this request. No elapsed time, XP or grades are awarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReadingPosition"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "learner-reading-position",
+          "replayBehavior": "Original result returned on same payload.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalReadingUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/learning/reading/local/history": {
+      "get": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "listLocalReadingHistory",
+        "summary": "List recently read articles with current access and version checks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.read",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Current active revisions only. Unpublished rows are omitted and may yield a short page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalReadingHistory"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      }
+    },
+    "/api/v1/admin/content-commands/curriculum/bind-reading": {
+      "post": {
+        "tags": [
+          "b9-content-admin"
+        ],
+        "operationId": "bindLocalCurriculumReading",
+        "summary": "Bind a released local workbook and its initial reading questions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "permission": "content:publish",
+          "authorization": "Opt-in local synthetic workbook only. The verified original publisher, active source and license, four distinct actors, exact version, content hash and state version are mandatory. Never publishes content or exposes repair variants."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B9IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "content-reading-binding",
+          "keyHeader": "Idempotency-Key",
+          "scope": "verified content:publish subject equal to the stored publisher, the Idempotency-Key, and the byte digest of contentCode, contentVersionId, expectedHash, and expectedStateVersion",
+          "replayBehavior": "First commit is the only write of the binding. It returns replayed false and stores replayed false. A same-key replay is the same verified publisher, the same Idempotency-Key, and the same request digest: it writes nothing, leaves the stored receipt, experience rows, binding rows, and payload digest unchanged, and the returned replayed flag changes to true while every other returned field stays the stored receipt. The stored replayed value does not change. The same Idempotency-Key with a different digest returns 409 READING_BINDING_IDEMPOTENCY_CONFLICT, writes nothing, and returns no replayed flag.",
+          "returnedReplayedFlag": "false only on first commit. On same-key replay the returned flag changes to true and the stored flag stays false. A different digest does not return the flag. An exact current-version byte match under a new Idempotency-Key also writes no experience or binding row and returns replayed true, only when x-cross-owner allows that match."
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/B9ReadingBindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "First commit returns replayed false. A same-key replay, or an exact current-version byte match, returns the stored receipt with only the returned replayed flag changed to true. Stored rows and the payload digest are not rewritten.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request syntax or closed-field validation failed. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "IAM access token is missing, invalid, expired, or revoked. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actual verified content:publish and the same stored publisher are both required. Role-only authorization, invalid stored four-actor facts, or the reading rights predicate failed. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CAS, identity, idempotency, stored article, stored questions, reserved key, different-version key, mismatched experience, type, or status, or cross-owner key failed. Writes nothing. The old row is not flipped to REVOKED and is not reused in place.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessment/local-grammar": {
+      "get": {
+        "summary": "Read personal grammar exercises, current checkpoint and weak points",
+        "operationId": "getLocalGrammarState",
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized state for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarState"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Open one named exercise, submit a response or resume targeted review",
+        "operationId": "applyLocalGrammarCommand",
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.write",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "learner-grammar-operation",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same subject, key and request digest return the original receipt. All other reuses conflict.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalGrammarCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized receipt for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/content/local-grammar-materials/{version}": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "operationId": "getLocalGrammarMaterials",
+        "summary": "Read current released workbook grammar pins and sealed local exercise rules",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "assessment-service",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false,
+          "readOnly": true,
+          "answerProtection": "Local-real opt-in. Private reference strings never reach an active paper. Not a learner route or a catalog publication."
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "content:answer-rules:read",
+          "workloadClientId": "assessment-service",
+          "tokenType": "service",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "service_id",
+            "token_type",
+            "permission"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "local-grammar-v1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized materials for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarMaterials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/media/local-skill-audio/{clipId}": {
+      "get": {
+        "operationId": "getLocalSkillAudio",
+        "summary": "Play one local synthetic course, pronunciation or dictionary clip",
+        "tags": [
+          "b10-media"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "x-contract": {
+          "readOnly": true,
+          "access": "Local-real pre-generated synthetic English audio. No recordings, uploads or arbitrary filenames.",
+          "owner": "media-service",
+          "consumer": "learner-web/mobile"
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission",
+            "adultGate",
+            "consent"
+          ],
+          "requiredPermission": "media:read"
+        },
+        "responses": {
+          "200": {
+            "description": "Freshly authorized local practice material. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillAudio"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/content/learner/local-skill-audio/{clipId}": {
+      "get": {
+        "operationId": "authorizeLocalSkillAudio",
+        "summary": "Recheck the current local teaching source for this clip",
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "clipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WORD",
+                "COURSE",
+                "REFERENCE",
+                "SOUND",
+                "PAIR"
+              ]
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,127}$"
+            }
+          }
+        ],
+        "x-contract": {
+          "readOnly": true,
+          "access": "Local-real pre-generated synthetic English audio. No recordings, uploads or arbitrary filenames.",
+          "owner": "content-service",
+          "consumer": "media-service",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "permission",
+            "adultGate",
+            "consent"
+          ],
+          "requiredPermission": "content.read"
+        },
+        "responses": {
+          "200": {
+            "description": "Freshly authorized local practice material. No cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalSkillAudioGrant"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/assessment/study-rounds/workbook-resume": {
+      "get": {
+        "summary": "Check the signed-in learner’s resumable local workbook after choosing a lesson",
+        "operationId": "readLocalWorkbookResume",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "b10-assessment"
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "consumer": "learner-web, mobile",
+          "readOnly": true,
+          "access": "Authenticated adult learner only. Check consent, ownership, current publication, material pin, question sequence and version. Reading references cannot open or grade a practice."
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "contentRights",
+            "resourceOwner",
+            "consent"
+          ],
+          "defaultDecision": "DENY",
+          "serviceSidePepRequired": true
+        },
+        "parameters": [
+          {
+            "name": "contentCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current owner’s resume references. Cache-Control no-store.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalWorkbookResume"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/B10ContentUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
           }
         }
       }
@@ -53434,12 +54936,23 @@
           "itemType",
           "sourceType"
         ],
+        "not": {
+          "required": [
+            "vocabId",
+            "vocabularyId"
+          ]
+        },
         "properties": {
           "itemType": {
             "$ref": "#/components/schemas/ItemType"
           },
           "vocabId": {
             "type": "integer"
+          },
+          "vocabularyId": {
+            "type": "string",
+            "pattern": "^lv_[0-9a-f]{32}$",
+            "description": "For a locally published VOCAB entry only. Mutually exclusive with vocabId and other item identifiers."
           },
           "chunkId": {
             "type": "integer"
@@ -55131,6 +56644,27 @@
                 }
               }
             }
+          },
+          "sentenceNotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "quote",
+                "explanation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "description": "Verbatim passage from this authorized block."
+                },
+                "explanation": {
+                  "type": "string",
+                  "description": "Teaching note scoped to this passage, not an answer explanation."
+                }
+              }
+            }
           }
         }
       },
@@ -56079,6 +57613,13 @@
           },
           "contentVersionId": {
             "$ref": "#/components/schemas/B3Id"
+          },
+          "exampleTranslation": {
+            "type": "string"
+          },
+          "vocabularyId": {
+            "type": "string",
+            "description": "Optional stable identifier of a published vocabulary item, suitable for the learner library."
           }
         }
       },
@@ -93039,6 +94580,9 @@
           "repairs": {
             "$ref": "#/components/schemas/LocalSkillRepairMaterials"
           },
+          "practice": {
+            "$ref": "#/components/schemas/LocalPracticeSource"
+          },
           "version": {
             "type": "string",
             "enum": [
@@ -93299,6 +94843,9 @@
           "progress": {
             "$ref": "#/components/schemas/LocalSkillProgress"
           },
+          "practice": {
+            "$ref": "#/components/schemas/LocalPracticeState"
+          },
           "speaking": {
             "type": "array",
             "maxItems": 20,
@@ -93391,7 +94938,8 @@
       "LocalSkillCommand": {
         "type": "object",
         "x-sensitive-fields": [
-          "text"
+          "text",
+          "draftText"
         ],
         "additionalProperties": false,
         "required": [
@@ -93411,7 +94959,79 @@
               "SUBMIT",
               "REPAIR",
               "REPEAT",
-              "SHADOW"
+              "SHADOW",
+              "LISTEN_SAVE",
+              "COURSE_DICTATION",
+              "SOUND_ANSWER",
+              "WRITE_DRAFT",
+              "WRITE_CLEAR",
+              "WRITE_REVIEW"
+            ]
+          },
+          "courseCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
+          },
+          "courseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "positionMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120000
+          },
+          "ratePct": {
+            "type": "integer",
+            "enum": [
+              50,
+              75,
+              100,
+              125,
+              150,
+              200
+            ]
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "pairId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "phonemeId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "promptId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "promptPin": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "draftText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "仅本人明确选择保存的英语练习草稿，禁止写入日志、事件和回执。"
+          },
+          "savePrivateDraft": {
+            "type": "boolean",
+            "enum": [
+              true
             ]
           },
           "variantRef": {
@@ -93463,7 +95083,7 @@
             "maximum": 2
           }
         },
-        "description": "DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time."
+        "description": "DICTATION and WRITING accept exerciseIndex and text. WRITING also accepts a self-reflection, never a score. START accepts paper. CHOOSE accepts attemptId, question and option. PAUSE, RESUME and SUBMIT require attemptId. REPAIR requires paper, question, variantRef and option. All indexes start at zero. Unknown or inapplicable fields are rejected. Time and outcome are owned by assessment. REPEAT and SHADOW accept exerciseIndex and reflection only. No audio, text, score or client time for speaking. LISTEN_SAVE and COURSE_DICTATION require courseCode, courseVersion, exerciseIndex and respectively (positionMs, ratePct, favorite) or text. SOUND_ANSWER uses pairId, side and phonemeId. WRITE_DRAFT, WRITE_CLEAR and WRITE_REVIEW require promptId and promptPin. Only WRITE_DRAFT accepts draftText and savePrivateDraft=true. WRITE_REVIEW requires text and reflection and removes the draft on success."
       },
       "B10RepairProgress": {
         "type": "object",
@@ -95050,6 +96670,12 @@
           "replayed"
         ],
         "properties": {
+          "srsAvailable": {
+            "type": "boolean"
+          },
+          "includeSrs": {
+            "type": "boolean"
+          },
           "available": {
             "type": "boolean"
           },
@@ -95074,6 +96700,9 @@
           "expectedVersion"
         ],
         "properties": {
+          "includeSrs": {
+            "type": "boolean"
+          },
           "granted": {
             "type": "boolean"
           },
@@ -95974,6 +97603,11 @@
           "title"
         ],
         "properties": {
+          "programDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          },
           "version": {
             "type": "integer",
             "minimum": 0,
@@ -96015,6 +97649,17 @@
           "book"
         ],
         "properties": {
+          "program": {
+            "$ref": "#/components/schemas/LocalOutlineProgram"
+          },
+          "programSources": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 271,
+            "items": {
+              "$ref": "#/components/schemas/LocalProgramSource"
+            }
+          },
           "revision": {
             "type": "integer",
             "minimum": 0,
@@ -96057,6 +97702,9 @@
           "expectedRevision"
         ],
         "properties": {
+          "program": {
+            "$ref": "#/components/schemas/LocalOutlineProgram"
+          },
           "action": {
             "type": "string",
             "enum": [
@@ -96098,6 +97746,11 @@
           "digest"
         ],
         "properties": {
+          "programDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          },
           "revision": {
             "type": "integer",
             "minimum": 0,
@@ -96279,6 +97932,9 @@
           "chapters"
         ],
         "properties": {
+          "program": {
+            "$ref": "#/components/schemas/LocalOutlineProgram"
+          },
           "version": {
             "type": "integer",
             "minimum": 0,
@@ -96743,6 +98399,1776 @@
             }
           }
         }
+      },
+      "LocalItemRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stateVersion",
+          "availability",
+          "kind",
+          "stem",
+          "fields",
+          "withheld",
+          "updatedAt"
+        ],
+        "properties": {
+          "stateVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "IN_REVIEW",
+              "APPROVED",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUESTION",
+              "EXAMPLE",
+              "GRAMMAR_POINT",
+              "PASSAGE",
+              "EXERCISE",
+              "DICTATION",
+              "SHADOWING"
+            ]
+          },
+          "stem": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Editorial fields for this snapshot. Only supported scalar values and lists are returned. Never contains a grading rule, answer seal, external credentials, author or audit identity."
+          },
+          "withheld": {
+            "type": "boolean",
+            "description": "True if any source field was omitted. This revision cannot be restored from its filtered view."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalItemRevisions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "packCode",
+          "currentStateVersion",
+          "versions"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "maxLength": 128
+          },
+          "packCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "maxLength": 128
+          },
+          "currentStateVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "versions": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalItemRevision"
+            }
+          }
+        }
+      },
+      "LocalLexiconExample": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 450
+          },
+          "cn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 450
+          }
+        },
+        "required": [
+          "en",
+          "cn"
+        ]
+      },
+      "LocalLexiconEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vocabularyId": {
+            "type": "string",
+            "pattern": "^lv_[a-f0-9]{32}$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaningCn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "partOfSpeech": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definitionEn": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "examples": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/LocalLexiconExample"
+            }
+          },
+          "collocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 450
+                },
+                "meaningCn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 450
+                }
+              },
+              "required": [
+                "text",
+                "meaningCn"
+              ]
+            }
+          },
+          "forms": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 450
+            }
+          },
+          "derivations": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 450
+            }
+          },
+          "synonyms": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 450
+            }
+          },
+          "confusables": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 450
+            }
+          }
+        },
+        "required": [
+          "vocabularyId",
+          "word",
+          "meaningCn",
+          "partOfSpeech",
+          "level",
+          "examples",
+          "collocations",
+          "forms",
+          "derivations",
+          "synonyms",
+          "confusables"
+        ]
+      },
+      "LocalLexiconResults": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalLexiconEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "revision",
+          "items",
+          "total"
+        ]
+      },
+      "LocalLexiconRelease": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "revision",
+          "available",
+          "size",
+          "sourceDigest"
+        ]
+      },
+      "LocalLexiconCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "PUBLISH_TRIAL",
+              "WITHDRAW_TRIAL"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "action",
+          "expectedRevision",
+          "sourceDigest"
+        ]
+      },
+      "LocalReadingUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "blockId",
+          "expectedRevision"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalReadingPosition": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "revision"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalReadingHistoryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "blockId",
+          "revision",
+          "updatedAt",
+          "title",
+          "cefrLevel"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        }
+      },
+      "LocalReadingHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalReadingHistoryItem"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      "LocalProgramSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "sourceVersion",
+          "sourceDigest",
+          "title",
+          "goal",
+          "level",
+          "kind",
+          "mediaCount"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BASE",
+              "WORKBOOK"
+            ]
+          },
+          "mediaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        }
+      },
+      "LocalProgramLesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "sourceVersion",
+          "title",
+          "goal",
+          "minutes",
+          "prerequisites"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "prerequisites": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^lab[.]practice[.][a-z0-9._-]{1,100}$"
+            },
+            "uniqueItems": true
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64,
+            "description": "Required for editor writes. Omitted in the learner projection."
+          }
+        }
+      },
+      "LocalProgramChapter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chapterId",
+          "label",
+          "level",
+          "lessons"
+        ],
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9._-]{1,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "lessons": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/LocalProgramLesson"
+            }
+          }
+        }
+      },
+      "LocalProgramCourse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseId",
+          "title",
+          "goal",
+          "chapters"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9._-]{1,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "chapters": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/LocalProgramChapter"
+            }
+          }
+        }
+      },
+      "LocalOutlineProgram": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courses"
+        ],
+        "properties": {
+          "courses": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LocalProgramCourse"
+            }
+          }
+        },
+        "description": "Ordered, independently pinned course arrangement. A source may be linked once only. Each prerequisite must occur earlier. Omitting this optional layer on legacy editions preserves their original book without conversion."
+      },
+      "LocalGrammarOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "pattern": "^[a-z][0-9]{0,2}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "LocalGrammarExercise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarOption"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          }
+        },
+        "x-sensitive-fields": [
+          "prompt"
+        ]
+      },
+      "LocalGrammarRule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt",
+          "accepted",
+          "explanation",
+          "errorCategory"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarOption"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          },
+          "accepted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "errorCategory": {
+            "type": "string",
+            "enum": [
+              "AGREEMENT",
+              "VERB_FORM",
+              "WORD_ORDER",
+              "TENSE_ASPECT",
+              "MEANING",
+              "STRUCTURE"
+            ]
+          }
+        },
+        "x-sensitive-fields": [
+          "prompt",
+          "accepted"
+        ]
+      },
+      "LocalGrammarMaterialTopic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "kind",
+          "cefrLevel",
+          "point",
+          "contentCode",
+          "contentVersionId",
+          "exercises"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHOICE",
+              "FILL_BLANK",
+              "ERROR_CORRECTION",
+              "TRANSFORM",
+              "REORDER",
+              "DISTINCTION"
+            ]
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarRule"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "LocalGrammarMaterials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "scope",
+          "topics"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-grammar-v1"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SYNTHETIC_ONLY"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarMaterialTopic"
+            },
+            "minItems": 0,
+            "maxItems": 36
+          }
+        }
+      },
+      "LocalGrammarFeedback": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "correct",
+          "example",
+          "explanation",
+          "completedAt"
+        ],
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "errorCategory": {
+            "type": "string",
+            "enum": [
+              "AGREEMENT",
+              "VERB_FORM",
+              "WORD_ORDER",
+              "TENSE_ASPECT",
+              "MEANING",
+              "STRUCTURE"
+            ]
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalGrammarTopic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "kind",
+          "cefrLevel",
+          "point",
+          "contentCode",
+          "contentVersionId",
+          "answered",
+          "correct",
+          "reviewStage"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHOICE",
+              "FILL_BLANK",
+              "ERROR_CORRECTION",
+              "TRANSFORM",
+              "REORDER",
+              "DISTINCTION"
+            ]
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "answered": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewStage": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "IMMEDIATE",
+              "NEXT_DAY",
+              "WEEK",
+              "COMPLETED"
+            ]
+          },
+          "latest": {
+            "$ref": "#/components/schemas/LocalGrammarFeedback"
+          }
+        }
+      },
+      "LocalGrammarCurrent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "review",
+          "exercise"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "review": {
+            "type": "boolean"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/LocalGrammarExercise"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/LocalGrammarFeedback"
+          }
+        }
+      },
+      "LocalGrammarState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "revision",
+          "phase",
+          "topics",
+          "serverTime"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-grammar-v1"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "IDLE",
+              "QUESTION",
+              "FEEDBACK"
+            ]
+          },
+          "current": {
+            "$ref": "#/components/schemas/LocalGrammarCurrent"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarTopic"
+            },
+            "minItems": 0,
+            "maxItems": 36
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalGrammarAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "selectedOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "orderedTokenIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "minItems": 2,
+            "maxItems": 20,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          }
+        },
+        "description": "Exactly one response field according to the active exercise. Closed choices and ordered tokens use issued IDs. No client score or evidence is accepted.",
+        "x-sensitive-fields": [
+          "text",
+          "selectedOptionId",
+          "orderedTokenIds"
+        ]
+      },
+      "LocalGrammarCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "expectedRevision",
+          "topicCode",
+          "contentVersionId"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ANSWER",
+              "NEXT",
+              "REVIEW",
+              "CLOSE"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "answer": {
+            "$ref": "#/components/schemas/LocalGrammarAnswer",
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          }
+        },
+        "description": "ANSWER requires an answer. For every other action an answer is forbidden. Topic and current owner version must match. Review is available only for a due weak point.",
+        "x-sensitive-fields": [
+          "answer"
+        ]
+      },
+      "LocalGrammarReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "action",
+          "topicCode",
+          "contentVersionId"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ANSWER",
+              "NEXT",
+              "REVIEW",
+              "CLOSE"
+            ]
+          },
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "LocalSkillAudioGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "clipId",
+          "contentDigest"
+        ]
+      },
+      "LocalSkillAudio": {
+        "x-sensitive-fields": [
+          "wavBase64"
+        ],
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clipId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "audio/wav"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en-US"
+            ]
+          },
+          "wavBase64": {
+            "description": "仅限已授权合成音频，禁止返回学员录音、写入日志或事件。",
+            "type": "string",
+            "minLength": 60,
+            "maxLength": 7100000
+          }
+        },
+        "required": [
+          "clipId",
+          "contentDigest",
+          "format",
+          "language",
+          "wavBase64"
+        ]
+      },
+      "LocalPracticeLesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseCode",
+          "courseVersion",
+          "title",
+          "level"
+        ],
+        "properties": {
+          "courseCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
+          },
+          "courseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        }
+      },
+      "LocalPracticeSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-sensitive-fields": [
+          "text",
+          "translation"
+        ],
+        "required": [
+          "text",
+          "translation",
+          "clipId",
+          "contentDigest"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "仅返回当前有权学习的教材原文，禁止写入日志和事件。"
+          },
+          "translation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500,
+            "description": "授权的段落译文，禁止写入日志和事件。"
+          },
+          "clipId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contentDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "LocalPracticeCourse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseCode",
+          "courseVersion",
+          "title",
+          "level",
+          "segments"
+        ],
+        "properties": {
+          "courseCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
+          },
+          "courseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalPracticeSegment"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "LocalPracticeWriting": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-sensitive-fields": [
+          "prompt",
+          "promptEn",
+          "references"
+        ],
+        "required": [
+          "promptId",
+          "level",
+          "mode",
+          "prompt",
+          "promptEn",
+          "references",
+          "tip",
+          "tipEn",
+          "promptPin"
+        ],
+        "properties": {
+          "promptId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "TRANSLATE",
+              "IMITATE",
+              "CORRECT"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1100,
+            "description": "自练写作题面，禁止写入日志和事件。"
+          },
+          "promptEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1100,
+            "description": "自练英文题面，禁止写入日志和事件。"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 480
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "description": "写作对照范文，禁止写入日志和事件。"
+          },
+          "tip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 480
+          },
+          "tipEn": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 480
+          },
+          "promptPin": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "LocalPracticeSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edition",
+          "courses",
+          "writing"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "local-course-skills-v1"
+            ]
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalPracticeLesson"
+            },
+            "minItems": 0,
+            "maxItems": 400
+          },
+          "course": {
+            "$ref": "#/components/schemas/LocalPracticeCourse"
+          },
+          "writing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalPracticeWriting"
+            },
+            "minItems": 18,
+            "maxItems": 18
+          }
+        }
+      },
+      "LocalPracticeBookmark": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseCode",
+          "courseVersion",
+          "exerciseIndex",
+          "positionMs",
+          "ratePct",
+          "favorite",
+          "updatedAt"
+        ],
+        "properties": {
+          "courseCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
+          },
+          "courseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "positionMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120000
+          },
+          "ratePct": {
+            "type": "integer",
+            "enum": [
+              50,
+              75,
+              100,
+              125,
+              150,
+              200
+            ]
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalSoundProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pairId",
+          "side",
+          "attempts",
+          "misses",
+          "needsRetry",
+          "updatedAt"
+        ],
+        "properties": {
+          "pairId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "misses": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "needsRetry": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalWritingDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-sensitive-fields": [
+          "draftText"
+        ],
+        "required": [
+          "promptId",
+          "promptPin",
+          "draftText",
+          "updatedAt"
+        ],
+        "properties": {
+          "promptId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "promptPin": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "draftText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "敏感草稿仅本人可读，提交或删除即清除，禁止写入日志、事件、回执。"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalPracticeResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activity",
+          "attemptId",
+          "matched",
+          "completedAt"
+        ],
+        "properties": {
+          "activity": {
+            "type": "string",
+            "enum": [
+              "SOUND_ANSWER",
+              "COURSE_DICTATION",
+              "WRITE_REVIEW"
+            ]
+          },
+          "attemptId": {
+            "type": "string",
+            "pattern": "^skill_[0-9a-f]{32}$"
+          },
+          "courseCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.][a-z0-9.-]{1,105}$"
+          },
+          "courseVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "exerciseIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "pairId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "promptId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "promptPin": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reflection": {
+            "type": "string",
+            "enum": [
+              "again",
+              "done"
+            ]
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "completedAt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalPracticeState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "bookmarks",
+          "sounds",
+          "drafts",
+          "recent"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/LocalPracticeSource"
+          },
+          "bookmarks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalPracticeBookmark"
+            },
+            "minItems": 0,
+            "maxItems": 1200
+          },
+          "sounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalSoundProgress"
+            },
+            "minItems": 0,
+            "maxItems": 96
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalWritingDraft"
+            },
+            "minItems": 0,
+            "maxItems": 18
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalPracticeResult"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          }
+        }
+      },
+      "LocalWorkbookResume": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentCode",
+          "contentVersionId",
+          "sessions"
+        ],
+        "properties": {
+          "contentCode": {
+            "type": "string",
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$",
+            "maxLength": 128
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sessions": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/B10SessionId"
+            }
+          }
+        },
+        "description": "Ordered opaque references to the most recent incomplete run on the current authorized version. An empty array means that no run can be resumed. No responses, options, prompts, answers or scores."
       }
     },
     "requestBodies": {},
@@ -98498,6 +101924,58 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "admin-content.local-item-revisions",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/items/revisions",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/items/revisions",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/ContentItemRevisionController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/items/revisions"
+            }
+          },
+          {
+            "projectionId": "admin-content.local-bind-reading",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/bind-reading",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/bind-reading",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalReadingBindingController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum"
+            }
+          },
+          {
+            "projectionId": "admin-content.local-lexicon",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/lexicon",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/lexicon",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalLexiconAdminController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum/lexicon"
+            }
+          },
+          {
             "projectionId": "admin-content.local-outline",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/outline",
@@ -99837,6 +103315,23 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "content-domain.local-lexicon",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/content/learner/lexicon/search",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/learner/lexicon/search",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalLexiconLearnerController.java",
+              "requestMapping": "/internal/v1/content/learner/lexicon/search"
+            }
+          },
+          {
             "projectionId": "content-domain.local-outline",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/content/learner/curriculum/outline",
@@ -100450,6 +103945,41 @@
             }
           },
           {
+            "projectionId": "learning-domain.local-reading-progress",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/reading/local/progress",
+            "methods": [
+              "GET",
+              "PUT"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learning/reading/local/progress",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LocalReadingProgressController.java",
+              "requestMapping": "/internal/v1/learning/reading/local"
+            }
+          },
+          {
+            "projectionId": "learning-domain.local-reading-history",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/reading/local/history",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learning/reading/local/history",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LocalReadingProgressController.java",
+              "requestMapping": "/internal/v1/learning/reading/local"
+            }
+          },
+          {
             "projectionId": "learning-domain.study-time",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/learning/stats/study-time",
@@ -100672,6 +104202,24 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "assessment-domain.local-grammar",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/local-grammar",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/local-grammar",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/LocalGrammarController.java",
+              "requestMapping": "/internal/v1/assessment/local-grammar"
+            }
+          },
+          {
             "projectionId": "assessment-domain.local-skills",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/assessment/local-skills",
@@ -100839,6 +104387,23 @@
             "targetPathTemplate": "/internal/v1/assessment/daily-stream",
             "controllerEvidence": {
               "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B25AssessmentJdbcController.java",
+              "requestMapping": "/internal/v1/assessment"
+            }
+          },
+          {
+            "projectionId": "assessment-domain.workbook-resume",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/study-rounds/workbook-resume",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/study-rounds/workbook-resume",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B10AssessmentJdbcController.java",
               "requestMapping": "/internal/v1/assessment"
             }
           },
@@ -101044,6 +104609,23 @@
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "media-domain.local-skill-audio",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/media/local-skill-audio/{clipId}",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "media-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.media",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/media/local-skill-audio/{clipId}",
+            "controllerEvidence": {
+              "sourcePath": "services/media-service/src/main/java/com/englishflow/media/web/LocalSkillAudioController.java",
+              "requestMapping": "/internal/v1/media/local-skill-audio"
+            }
+          },
           {
             "projectionId": "media-domain.asset",
             "status": "AVAILABLE",

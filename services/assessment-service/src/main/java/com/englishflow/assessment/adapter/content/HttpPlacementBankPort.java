@@ -11,6 +11,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -230,20 +232,32 @@ public final class HttpPlacementBankPort implements P1PlacementSourcePort {
     }
 
     private Map<String, Object> getData(URI uri, String bearer, String what) {
-        HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout)
-                .header("Authorization", "Bearer " + bearer)
-                .header("Accept", "application/json").GET().build();
+        String requestId=correlation("X-Request-Id");
+        String traceId=correlation("X-Trace-Id");
+        var builder = HttpRequest.newBuilder(uri).timeout(timeout)
+                .header("Authorization", "Bearer " + bearer).header("Accept", "application/json");
+        if(requestId!=null) builder.header("X-Request-Id",requestId);
+        if(traceId!=null) builder.header("X-Trace-Id",traceId);
+        HttpRequest request=builder.GET().build();
         HttpResponse<String> response;
+        long start=System.nanoTime();
         try {
             response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (IOException | InterruptedException failed) {
             if (failed instanceof InterruptedException) Thread.currentThread().interrupt();
-            log.warn("{} call failed: {}", what, failed.toString());
+            String outcome=failed instanceof java.net.http.HttpTimeoutException ? "TIMEOUT"
+                    : failed instanceof InterruptedException ? "INTERRUPTED" : "UNREACHABLE";
+            log.warn("placement_source target={} requestId={} traceId={} status=0 outcome={} elapsedMs={} limitMs={}",
+                    what,requestId,traceId,outcome,Duration.ofNanos(System.nanoTime()-start).toMillis(),timeout.toMillis());
             throw unavailable(what + " is unreachable");
+        }
+        long ms=Duration.ofNanos(System.nanoTime()-start).toMillis();
+        if(localEditions || ms>=1000 || response.statusCode()!=200) {
+            log.info("placement_source target={} requestId={} traceId={} status={} outcome=RESPONSE elapsedMs={} limitMs={}",
+                    what,requestId,traceId,response.statusCode(),ms,timeout.toMillis());
         }
         if (response.statusCode() == 404) return null;
         if (response.statusCode() != 200) {
-            log.warn("{} answered {}", what, response.statusCode());
             throw unavailable(what + " answered " + response.statusCode());
         }
         try {
@@ -261,6 +275,14 @@ public final class HttpPlacementBankPort implements P1PlacementSourcePort {
             throw unavailable(what + " payload is invalid");
         }
         throw unavailable(what + " payload has no data");
+    }
+
+    private static String correlation(String name) {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes servlet)) return null;
+        String value=servlet.getRequest().getHeader(name);
+        if(value==null) return null;
+        if("X-Trace-Id".equals(name)) return value.matches("[a-f0-9]{32}") ? value : null;
+        return value.matches("req[-_][a-f0-9]{32}") ? value : null;
     }
 
     private String bearerToken() {

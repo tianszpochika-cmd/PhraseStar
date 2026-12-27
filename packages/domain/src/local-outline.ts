@@ -1,4 +1,4 @@
-import type { LocalOutlineShelf,LocalOutlineWord,LocalShelfUnit } from '../../contracts/generated/openapi'
+import type { LocalOutlineShelf,LocalOutlineWord,LocalShelfUnit,LocalOutlineProgram } from '../../contracts/generated/openapi'
 
 export const localWordFields = ['forms','derivations','collocations','synonyms','examples'] as const
 export function localWordProblem(field:typeof localWordFields[number],values:readonly string[]) {
@@ -29,12 +29,16 @@ export function validateWord(row:unknown): asserts row is LocalOutlineWord {
   }
 }
 
-export function shelfSnapshot(raw:unknown,pin?:{version:number,unit:LocalShelfUnit}):LocalOutlineShelf {
+type ProgramCheck=(value:unknown)=>LocalOutlineProgram|undefined
+export function shelfSnapshot(raw:unknown,pin?:{version:number,unit:LocalShelfUnit},checkProgram?:ProgramCheck):LocalOutlineShelf {
   const data=object(raw)?raw.data:null
-  fields(data,pin?['version','title','chapters','lesson']:['version','title','chapters'])
+  const hasProgram=object(data)&&Object.hasOwn(data,'program')
+  fields(data,['version','title','chapters',...(pin?['lesson']:[]),...(hasProgram?['program']:[])])
   ensure(text(data.title) && typeof data.version==='number' && Number.isSafeInteger(data.version) && data.version>0)
   ensure(Array.isArray(data.chapters) && data.chapters.length===3)
   const seen=new Set<string>()
+  const sourceLevels=new Map<string,string>()
+  const sourceVersions=new Map<string,string>()
   for(const [index,chapter] of data.chapters.entries()) {
     fields(chapter,['level','label','lessons'])
     ensure(chapter.level===['A1','A2','B1'][index] && text(chapter.label) && Array.isArray(chapter.lessons) && chapter.lessons.length===30)
@@ -44,7 +48,20 @@ export function shelfSnapshot(raw:unknown,pin?:{version:number,unit:LocalShelfUn
         && typeof item.sourceVersion==='string' && /^[1-9]\d{0,18}$/.test(item.sourceVersion)
         && Array.isArray(item.prerequisites) && item.prerequisites.every(previous => seen.has(previous)))
       seen.add(item.contentCode)
+      sourceLevels.set(item.contentCode,chapter.level)
+      sourceVersions.set(item.contentCode,item.sourceVersion)
     }
+  }
+  if(hasProgram){
+    const program=checkProgram?.(data.program)
+    ensure(program)
+    let pinned=false
+    for(const course of program.courses)for(const chapter of course.chapters)for(const unit of chapter.lessons) {
+      if(!unit.contentCode.startsWith('lab.practice.workbook.'))ensure(
+        sourceLevels.get(unit.contentCode)===chapter.level && sourceVersions.get(unit.contentCode)===unit.sourceVersion)
+      if(pin && unit.contentCode===pin.unit.contentCode)pinned=true
+    }
+    if(pin)ensure(pinned)
   }
   if(pin) {
     const row=data.lesson
@@ -71,7 +88,7 @@ export type OutlineReader = {
   data?:LocalOutlineShelf
   error?:ReturnType<typeof outlineFailure>
 }
-export function outlineReader(model:OutlineReader,fetch:(path:string)=>Promise<unknown>) {
+export function outlineReader(model:OutlineReader,fetch:(path:string)=>Promise<unknown>,checkProgram?:ProgramCheck) {
   let generation=0
   let closed=false
   const path='/content/learner/curriculum/outline'
@@ -84,7 +101,7 @@ export function outlineReader(model:OutlineReader,fetch:(path:string)=>Promise<u
     model.data=undefined
     try {
       const response=await fetch(path+(pin?'?version='+pin.version+'&contentCode='+encodeURIComponent(pin.unit.contentCode):''))
-      if(next===generation) model.data=shelfSnapshot(response,pin)
+      if(next===generation) model.data=shelfSnapshot(response,pin,checkProgram)
     } catch (error) {
       if(next===generation) model.error=outlineFailure(error)
     } finally { if(next===generation) model.busy=false }

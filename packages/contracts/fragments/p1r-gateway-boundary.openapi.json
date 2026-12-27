@@ -1755,6 +1755,58 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "admin-content.local-item-revisions",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/items/revisions",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/items/revisions",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/ContentItemRevisionController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/items/revisions"
+            }
+          },
+          {
+            "projectionId": "admin-content.local-bind-reading",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/bind-reading",
+            "methods": [
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/bind-reading",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalReadingBindingController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum"
+            }
+          },
+          {
+            "projectionId": "admin-content.local-lexicon",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/lexicon",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/admin-commands/curriculum/lexicon",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalLexiconAdminController.java",
+              "requestMapping": "/internal/v1/content/admin-commands/curriculum/lexicon"
+            }
+          },
+          {
             "projectionId": "admin-content.local-outline",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/admin/content-commands/curriculum/outline",
@@ -3094,6 +3146,23 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "content-domain.local-lexicon",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/content/learner/lexicon/search",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "content-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.content",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/content/learner/lexicon/search",
+            "controllerEvidence": {
+              "sourcePath": "services/content-service/src/main/java/com/englishflow/content/web/LocalLexiconLearnerController.java",
+              "requestMapping": "/internal/v1/content/learner/lexicon/search"
+            }
+          },
+          {
             "projectionId": "content-domain.local-outline",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/content/learner/curriculum/outline",
@@ -3707,6 +3776,41 @@
             }
           },
           {
+            "projectionId": "learning-domain.local-reading-progress",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/reading/local/progress",
+            "methods": [
+              "GET",
+              "PUT"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learning/reading/local/progress",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LocalReadingProgressController.java",
+              "requestMapping": "/internal/v1/learning/reading/local"
+            }
+          },
+          {
+            "projectionId": "learning-domain.local-reading-history",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/learning/reading/local/history",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "learning-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.learning",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/learning/reading/local/history",
+            "controllerEvidence": {
+              "sourcePath": "services/learning-service/src/main/java/com/englishflow/learning/web/LocalReadingProgressController.java",
+              "requestMapping": "/internal/v1/learning/reading/local"
+            }
+          },
+          {
             "projectionId": "learning-domain.study-time",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/learning/stats/study-time",
@@ -3929,6 +4033,24 @@
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
           {
+            "projectionId": "assessment-domain.local-grammar",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/local-grammar",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/local-grammar",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/LocalGrammarController.java",
+              "requestMapping": "/internal/v1/assessment/local-grammar"
+            }
+          },
+          {
             "projectionId": "assessment-domain.local-skills",
             "status": "AVAILABLE",
             "publicPathTemplate": "/api/v1/assessment/local-skills",
@@ -4096,6 +4218,23 @@
             "targetPathTemplate": "/internal/v1/assessment/daily-stream",
             "controllerEvidence": {
               "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B25AssessmentJdbcController.java",
+              "requestMapping": "/internal/v1/assessment"
+            }
+          },
+          {
+            "projectionId": "assessment-domain.workbook-resume",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/assessment/study-rounds/workbook-resume",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "assessment-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.assessment",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/assessment/study-rounds/workbook-resume",
+            "controllerEvidence": {
+              "sourcePath": "services/assessment-service/src/main/java/com/englishflow/assessment/web/B10AssessmentJdbcController.java",
               "requestMapping": "/internal/v1/assessment"
             }
           },
@@ -4301,6 +4440,23 @@
         "defaultStatus": "UNAVAILABLE",
         "defaultReason": "no_exact_canonical_execution_target",
         "projections": [
+          {
+            "projectionId": "media-domain.local-skill-audio",
+            "status": "AVAILABLE",
+            "publicPathTemplate": "/api/v1/media/local-skill-audio/{clipId}",
+            "methods": [
+              "GET"
+            ],
+            "executionKind": "UPSTREAM",
+            "upstreamOwner": "media-service",
+            "targetUriConfig": "gateway.b14.service-base-urls.media",
+            "pathStrategy": "REWRITE_PATH",
+            "targetPathTemplate": "/internal/v1/media/local-skill-audio/{clipId}",
+            "controllerEvidence": {
+              "sourcePath": "services/media-service/src/main/java/com/englishflow/media/web/LocalSkillAudioController.java",
+              "requestMapping": "/internal/v1/media/local-skill-audio"
+            }
+          },
           {
             "projectionId": "media-domain.asset",
             "status": "AVAILABLE",

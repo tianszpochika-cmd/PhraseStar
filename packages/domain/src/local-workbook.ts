@@ -1,4 +1,4 @@
-import type { B10CreateAssessmentSessionRequest, B10SubmitAttemptRequest } from '../../contracts/generated/openapi'
+import type { B10CreateAssessmentSessionRequest, B10SubmitAttemptRequest, LocalWorkbookResume } from '../../contracts/generated/openapi'
 import type { PracticeReview } from '../../api-client/src/verified-practice'
 import type { StudyTransport } from '../../api-client/src/study-round'
 
@@ -82,10 +82,12 @@ export type WorkbookState = {
   page:number
   error?:Failure
   hasBookmark?:boolean
+  offer?:{unit:WorkbookUnit;sessions:string[]}
   round?:Round
 }
 export type WorkbookIO = StudyTransport & {
   catalog:()=>Promise<unknown>
+  order?:(units:WorkbookUnit[],raw:unknown)=>WorkbookUnit[]
   parseReview:(raw:unknown,id:string)=>PracticeReview|null
   remember:(marker:string|null)=>void
   recall:()=>string|null
@@ -180,9 +182,11 @@ const shelf='/content/learner/curriculum/outline'
 export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
   let closed=false
   let edition=0
+  let unified=false
   const active=()=>!closed && io.active()
   const ready=()=>check(active())
   function hide() {
+    model.offer=undefined
     model.round=undefined
     model.page=0
   }
@@ -242,11 +246,14 @@ export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
     try {ids=JSON.parse(saved)} catch {throw {status:409}}
     if(!Array.isArray(ids) || ids.length<1 || ids.length>5 || new Set(ids).size!==ids.length
         || ids.some(id=>typeof id!=='string'||!/^asess_[a-f0-9]{32}$/.test(id))) throw {status:409}
+    await hydrate(ids as string[])
+  }
+  async function hydrate(ids:string[],expected?:WorkbookUnit) {
     const replies=await Promise.all(ids.map(id=>io.read(sessions+'/'+id)))
     ready()
     const pin=row(row(row(replies[0]).data).pin)
     const unit=model.units.find(item=>item.code===pin.contentCode && item.version===positive(pin.contentVersionId))
-    if(!unit)throw {status:409}
+    if(!unit || expected && (unit.code!==expected.code||unit.version!==expected.version))throw {status:409}
     const binding=await detail(unit)
     const questions=replies.map((reply,index)=>{
       const question=workbookSession(reply,binding,index)
@@ -258,6 +265,9 @@ export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
     model.level=unit.level
     model.page=questions.length-1
     model.round={...binding,questions}
+    model.offer=undefined
+    io.remember(JSON.stringify(ids))
+    model.hasBookmark=true
   }
   function load() {
     return perform(async()=>{
@@ -267,15 +277,31 @@ export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
       const [raw,outline]=await Promise.all([io.catalog(),io.read(shelf)])
       ready()
       edition=positive(row(row(outline).data).version)
-      model.units=workbookUnits(raw)
+      const program=row(row(outline).data).program
+      unified=program!==undefined
+      const available=workbookUnits(raw)
+      if(program!==undefined&&!io.order)throw {status:409}
+      model.units=io.order?io.order(available,program):available
       await restore()
     })
   }
   async function start(binding:PublishedUnit,prior:Question[]) {
     const index=prior.length
-    const raw=await io.write(sessions,workbookRequest(binding,index),'workbook-open-'+io.newKey())
+    const request=workbookRequest(binding,index)
+    if(unified)request.clientSessionRef='workbook-ordered'
+    const key=unified && prior.length?'workbook-open-next-'+prior[0].session+'-'+index:'workbook-open-'+io.newKey()
+    const raw=await io.write(sessions,request,key)
     ready()
-    const question=workbookSession(raw,binding,index)
+    let question=workbookSession(raw,binding,index)
+    if(unified && prior.length) {
+      // Idempotent opens return the original creation receipt. A peer may
+      // have submitted the next item already, so recheck the live session.
+      const live=await io.read(sessions+'/'+question.session)
+      ready()
+      const checked=workbookSession(live,binding,index)
+      check(checked.session===question.session)
+      question=checked
+    }
     check(!prior.some(item=>item.session===question.session))
     const questions=[...prior,question]
     io.remember(JSON.stringify(questions.map(q=>q.session)))
@@ -283,12 +309,42 @@ export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
     if(question.report)await feedback(question)
     ready()
     model.round={...binding,questions}
+    model.offer=undefined
+    model.level=binding.unit.level
     model.page=index
+  }
+  async function resumeRefs(unit:WorkbookUnit) {
+    const path='/assessment/study-rounds/workbook-resume?contentCode='+encodeURIComponent(unit.code)+'&contentVersionId='+unit.version
+    const raw=row(row(await io.read(path)).data)
+    ready()
+    check(Object.keys(raw).length===3 && raw.contentCode===unit.code && raw.contentVersionId===unit.version
+      && Array.isArray(raw.sessions) && raw.sessions.length<=5 && new Set(raw.sessions).size===raw.sessions.length
+      && raw.sessions.every(id=>typeof id==='string'&&/^asess_[a-f0-9]{32}$/.test(id)))
+    return [...(raw as LocalWorkbookResume).sessions]
   }
   function open(unit:WorkbookUnit) {
     return perform(async()=>{
       check(!model.round && model.units.some(u=>u.code===unit.code && u.version===unit.version))
-      await start(await detail(unit),[])
+      const binding=await detail(unit)
+      if(unified) {
+        const previous=await resumeRefs(unit)
+        if(previous.length) {
+          check(previous.length<=binding.primary.length)
+          model.offer={unit,sessions:previous}
+          return
+        }
+      }
+      await start(binding,[])
+    })
+  }
+  function chooseRun(resume:boolean) {
+    return perform(async()=>{
+      const offer=model.offer
+      check(offer && !model.round)
+      if(!resume)return start(await detail(offer.unit),[])
+      const fresh=await resumeRefs(offer.unit)
+      if(fresh.join(',')!==offer.sessions.join(','))throw {status:409}
+      await hydrate(fresh,offer.unit)
     })
   }
   async function current(round:Round) {
@@ -347,5 +403,5 @@ export function bindWorkbooks(model:WorkbookState,io:WorkbookIO) {
     if(!model.units.length)return load()
   }
   function dispose() {closed=true;model.round=undefined;model.units=[]}
-  return {load,open,submit,page,next,select,back,revalidate,retryReview,dispose}
+  return {load,open,chooseRun,submit,page,next,select,back,revalidate,retryReview,dispose}
 }

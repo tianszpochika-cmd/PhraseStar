@@ -1,4 +1,5 @@
 import { adminClient, AdminApiError } from './client'
+import type { ApiCursorPageMeta, LocalItemRevisions } from '@englishflow/contracts'
 import { adminT } from '../platform/admin-i18n'
 import { LEXEME_PACK } from './lexeme'
 import { readReviewTrail, toContentCommandError, type ReviewTrailView } from '../platform/content-review'
@@ -129,6 +130,7 @@ export function upsertItem(
   item: { itemId?: string; kind: ItemKind; stem: string; fields?: Record<string, unknown> },
   /** stateVersion of the row the editor opened (optimistic lock); omit when creating. */
   baseStateVersion?: number,
+  intent?: string,
 ): Promise<Row> {
   return sendCommand({
     command: 'ITEM_UPSERT',
@@ -136,7 +138,32 @@ export function upsertItem(
     expectedStateVersion: baseStateVersion ?? 0,
     itemId: item.itemId ?? '',
     item: { kind: item.kind, stem: item.stem, fields: item.fields ?? {} },
-  })
+  },intent)
+}
+
+/** Editor-only, private and capped. Never infer a version from the visible list position. */
+export async function itemRevisions(item: ContentItemRow, cursor?: string) {
+  const params = new URLSearchParams({packCode:item.packCode,itemId:item.itemId,pageSize:'20'})
+  if (cursor !== undefined) params.set('cursor',cursor)
+  const reply = await adminClient.request<{data:LocalItemRevisions;meta:ApiCursorPageMeta}>('/admin/content-commands/items/revisions?'+params,
+    {handleForbiddenLocally:true})
+  const data=reply.data
+  let previous=Number.MAX_SAFE_INTEGER
+  if (!data || data.itemId!==item.itemId || data.packCode!==item.packCode ||
+      !Number.isSafeInteger(data.currentStateVersion) || data.currentStateVersion<1 ||
+      !Array.isArray(data.versions) || data.versions.length>20) throw new Error('ITEM_HISTORY_INVALID')
+  for(const version of data.versions){
+    if(!Number.isSafeInteger(version.stateVersion) || version.stateVersion<1 ||
+        version.stateVersion>data.currentStateVersion || version.stateVersion>=previous ||
+        version.kind!==item.kind || typeof version.stem!=='string' || !isRecord(version.fields) ||
+        typeof version.withheld!=='boolean' || !Number.isFinite(Date.parse(version.updatedAt))) throw new Error('ITEM_HISTORY_INVALID')
+    previous=version.stateVersion
+  }
+  const meta=reply.meta
+  if(!meta || meta.pageSize!==20 || typeof meta.hasMore!=='boolean' ||
+    (meta.hasMore?(data.versions.length!==20||typeof meta.nextCursor!=='string'||!meta.nextCursor||cursor===meta.nextCursor):meta.nextCursor!=null))
+    throw new Error('ITEM_HISTORY_INVALID')
+  return {...data,nextCursor:meta.nextCursor??undefined}
 }
 
 export function itemLifecycle(

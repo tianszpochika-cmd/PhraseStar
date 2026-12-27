@@ -1,0 +1,570 @@
+{
+  "paths": {
+    "/api/v1/learning/reading/local/progress": {
+      "get": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "getLocalReadingProgress",
+        "summary": "Read the current block of one authorized article version",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.read",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Revision zero with no block or updatedAt for unseen content. Never return a different article version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReadingPosition"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "contentVersionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "updateLocalReadingProgress",
+        "summary": "Save a reading block with optimistic revision control",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.write",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Original committed revision for this request. No elapsed time, XP or grades are awarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalReadingPosition"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "keyHeader": "Idempotency-Key",
+          "strategy": "learner-reading-position",
+          "replayBehavior": "Original result returned on same payload.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalReadingUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/learning/reading/local/history": {
+      "get": {
+        "tags": [
+          "b10-learning-plan"
+        ],
+        "operationId": "listLocalReadingHistory",
+        "summary": "List recently read articles with current access and version checks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "learning-service",
+          "permission": "learning.progress.read",
+          "authorization": "Opt-in local learner, verified identity and active content-service article with matching version. Subject and tenant come only from the authenticated principal. No article text or grade persisted."
+        },
+        "responses": {
+          "200": {
+            "description": "Current active revisions only. Unpublished rows are omitted and may yield a short page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiCursorPageEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/LocalReadingHistory"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiConflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ],
+        "x-pagination": {
+          "mode": "cursor",
+          "cursorParameter": "#/components/parameters/Cursor",
+          "pageSizeParameter": "#/components/parameters/PageSize",
+          "responseMeta": "#/components/schemas/ApiCursorPageMeta"
+        }
+      }
+    },
+    "/api/v1/admin/content-commands/curriculum/bind-reading": {
+      "post": {
+        "tags": [
+          "b9-content-admin"
+        ],
+        "operationId": "bindLocalCurriculumReading",
+        "summary": "Bind a released local workbook and its initial reading questions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "permission": "content:publish",
+          "authorization": "Opt-in local synthetic workbook only. The verified original publisher, active source and license, four distinct actors, exact version, content hash and state version are mandatory. Never publishes content or exposes repair variants."
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B9IdempotencyKey"
+          }
+        ],
+        "x-idempotency": {
+          "required": true,
+          "strategy": "content-reading-binding",
+          "keyHeader": "Idempotency-Key",
+          "scope": "verified content:publish subject equal to the stored publisher, the Idempotency-Key, and the byte digest of contentCode, contentVersionId, expectedHash, and expectedStateVersion",
+          "replayBehavior": "First commit is the only write of the binding. It returns replayed false and stores replayed false. A same-key replay is the same verified publisher, the same Idempotency-Key, and the same request digest: it writes nothing, leaves the stored receipt, experience rows, binding rows, and payload digest unchanged, and the returned replayed flag changes to true while every other returned field stays the stored receipt. The stored replayed value does not change. The same Idempotency-Key with a different digest returns 409 READING_BINDING_IDEMPOTENCY_CONFLICT, writes nothing, and returns no replayed flag.",
+          "returnedReplayedFlag": "false only on first commit. On same-key replay the returned flag changes to true and the stored flag stays false. A different digest does not return the flag. An exact current-version byte match under a new Idempotency-Key also writes no experience or binding row and returns replayed true, only when x-cross-owner allows that match."
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/B9ReadingBindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "First commit returns replayed false. A same-key replay, or an exact current-version byte match, returns the stored receipt with only the returned replayed flag changed to true. Stored rows and the payload digest are not rewritten.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request syntax or closed-field validation failed. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "IAM access token is missing, invalid, expired, or revoked. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Actual verified content:publish and the same stored publisher are both required. Role-only authorization, invalid stored four-actor facts, or the reading rights predicate failed. Writes nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CAS, identity, idempotency, stored article, stored questions, reserved key, different-version key, mismatched experience, type, or status, or cross-owner key failed. Writes nothing. The old row is not flipped to REVOKED and is not reused in place.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/B9ReadingBindingErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalReadingUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "blockId",
+          "expectedRevision"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "LocalReadingPosition": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "revision"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalReadingHistoryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "articleId",
+          "contentVersionId",
+          "blockId",
+          "revision",
+          "updatedAt",
+          "title",
+          "cefrLevel"
+        ],
+        "properties": {
+          "articleId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "blockId": {
+            "type": "string",
+            "pattern": "^block-[1-9][0-9]{0,3}$"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        }
+      },
+      "LocalReadingHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalReadingHistoryItem"
+            },
+            "maxItems": 100
+          }
+        }
+      }
+    }
+  }
+}

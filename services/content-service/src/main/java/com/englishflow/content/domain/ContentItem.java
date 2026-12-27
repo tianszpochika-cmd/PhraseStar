@@ -55,6 +55,9 @@ public final class ContentItem {
     private String stem;
     private ItemAvailability availability;
     private long stateVersion;
+    // The optimistic write must match the snapshot that was actually read.
+    // Zero only represents an aggregate created locally but not inserted yet.
+    private long storedVersion;
     private final String createdBy;
     private String updatedBy;
     private String firstReviewer;
@@ -83,6 +86,7 @@ public final class ContentItem {
         this.stem = stem == null ? "" : stem;
         this.availability = Objects.requireNonNull(availability, "availability is required");
         this.stateVersion = stateVersion;
+        this.storedVersion = stateVersion;
         this.createdBy = requireCode(createdBy, "createdBy");
         this.updatedBy = updatedBy;
         this.firstReviewer = firstReviewer;
@@ -99,9 +103,11 @@ public final class ContentItem {
             String itemId, String tenantId, String packCode, String kind, String stem,
             Map<String, Object> fields, String sourceCode, String licenseCode,
             String createdBy, Instant now) {
-        return new ContentItem(itemId, tenantId, packCode, kind, stem,
+        ContentItem item = new ContentItem(itemId, tenantId, packCode, kind, stem,
                 ItemAvailability.DRAFT, 1L, createdBy, createdBy,
                 null, null, null, sourceCode, licenseCode, fields, now, now);
+        item.storedVersion = 0;
+        return item;
     }
 
     public String itemId() {
@@ -130,6 +136,14 @@ public final class ContentItem {
 
     public long stateVersion() {
         return stateVersion;
+    }
+
+    public long storedVersion() {
+        return storedVersion;
+    }
+
+    public void persisted() {
+        storedVersion = stateVersion;
     }
 
     public String createdBy() {

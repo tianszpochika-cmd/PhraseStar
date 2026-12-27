@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
 import CanonicalBridge from '../components/CanonicalBridge.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import { useSessionStore } from '../stores/session'
 import { useLearningUi } from '../platform/learning-ui'
 import { userFacingError } from '../platform/user-facing-error'
 import { useB10Store } from '../stores/b10'
@@ -9,6 +10,12 @@ import type { B10ReadingQuestion } from '../domain/b10'
 import '../platform/b11-i18n'
 
 const ui = useLearningUi()
+const session = useSessionStore()
+const LocalReadingDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_READING === '1'
+  && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../components/LocalReadingDesk.vue')) : null
+const readerOwner = computed(() => LocalReadingDesk && session.isLearningReady && !session.learningConsentWithdrawn
+  && !session.deletionPending ? session.userId : null)
 const store = useB10Store()
 const fontSize = ref(18)
 const showTranslation = ref(true)
@@ -16,14 +23,19 @@ const progress = computed(() => store.readingArticle?.blocks.length ? Math.round
 const statusTitle = computed(() => ['loading', 'empty', 'offline', 'error', 'forbidden', 'stale', 'recovering'].includes(store.readingStatus) ? ui.t(`b11.state.${store.readingStatus === 'stale' ? 'expired' : store.readingStatus}`) : ui.t('b11.state.ready'))
 const displayMessage = computed(() => userFacingError(store.readingMessage, ui.t(`b11.state.${store.readingStatus === 'stale' ? 'expired' : store.readingStatus}`)))
 
-onMounted(() => { store.restore(); void store.loadReading() })
+onMounted(() => { if (!LocalReadingDesk) { store.restore(); void store.loadReading() } })
 function nextBlock(): void { const article = store.readingArticle; if (!article) return; const index = Math.min(article.blocks.length - 1, store.readingActiveBlock + 1); store.readingActiveBlock = index; const block = article.blocks[index]; if (block) void store.saveCurrentReadingProgress(block.blockId, Math.round(((index + 1) / article.blocks.length) * 100), index + 1) }
 function selectBlock(index: number): void { store.readingActiveBlock = index; const article = store.readingArticle; const block = article?.blocks[index]; if (article && block) void store.saveCurrentReadingProgress(block.blockId, Math.round(((index + 1) / article.blocks.length) * 100), index + 1) }
 function submitQuestion(question: B10ReadingQuestion): void { const answer = store.readingAnswers[question.questionId]; if (answer) void store.submitReadingQuestion(question, answer) }
 </script>
 
 <template>
-  <section class="b11-page v2-page v2-page--b11reading" :data-performance="store.performanceLevel" aria-labelledby="b11-reading-title">
+  <section v-if="LocalReadingDesk" class="b11-page v2-page v2-page--b11reading" :data-performance="store.performanceLevel" aria-labelledby="reader-title">
+    <ExperienceHeader class="v2-b11reading-head" page="Reading" icon="book" title-id="reader-title" />
+    <LocalReadingDesk v-if="readerOwner" :key="readerOwner" />
+    <p v-else role="alert">{{ ui.t('b11.state.forbidden') }}</p>
+  </section>
+  <section v-else class="b11-page v2-page v2-page--b11reading" :data-performance="store.performanceLevel" aria-labelledby="b11-reading-title">
     <ExperienceHeader class="v2-b11reading-head" page="Reading" icon="book" title-id="b11-reading-title" />
     <section v-if="store.readingStatus !== 'ready' || store.queueCount" class="state-panel v2-b11reading-state" :class="`state-panel--${store.readingStatus}`" role="status" aria-live="polite"><div class="state-copy"><span class="eyebrow">阅读练习<span class="v2-sr-only">阅读</span></span><strong>{{ statusTitle }}</strong><span>{{ displayMessage || (store.queueCount ? `${ui.t('b11.common.offline')} · ${store.queueCount}` : '') }}</span><small>{{ ui.t('b11.common.performance', { level: store.performanceLevel }) }}</small></div><div class="state-actions"><button v-if="['offline', 'error', 'forbidden', 'stale', 'recovering'].includes(store.readingStatus)" class="secondary-button" type="button" @click="void store.loadReading()">{{ ui.t('b11.common.retry') }}</button><button v-if="store.queueCount" class="secondary-button" type="button" @click="void store.syncOffline()">{{ ui.t('b11.common.sync') }}（{{ store.queueCount }}）</button><select :value="store.performanceLevel" aria-label="Performance level" @change="store.setPerformanceLevel(($event.target as HTMLSelectElement).value as 'Ultra' | 'High' | 'Medium' | 'Performance')"><option>Ultra</option><option>High</option><option>Medium</option><option>Performance</option></select></div></section>
     <div class="v2-b11reading-body"><div class="v2-b11reading-main"><section v-if="store.readingStatus === 'loading'" class="empty-panel v2-b11reading-empty" role="status">{{ ui.t('b11.state.loading') }}</section>

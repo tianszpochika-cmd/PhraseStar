@@ -6,6 +6,7 @@ import com.englishflow.content.domain.ContentOperationException;
 import com.englishflow.content.domain.ContentPayloadHash;
 import com.englishflow.content.port.ContentIdempotencyPort;
 import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Set;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 import static com.englishflow.content.web.LocalOutlineSources.*;
+import static com.englishflow.content.web.LocalOutlinePrograms.validateProgram;
 
 @Component
 @Profile("local-real & !prod & !production")
@@ -25,6 +27,7 @@ final class LocalOutlineEditions {
     private final LocalOutlineSources sources;
     private final ContentIdempotencyPort idempotency;
     private final TransactionTemplate transaction;
+    private final LocalOutlinePrograms programs;
 
     LocalOutlineEditions(JdbcTemplate jdbc,ObjectMapper mapper,LocalOutlineSources sources,
                          ContentIdempotencyPort idempotency,TransactionTemplate transaction) {
@@ -33,10 +36,11 @@ final class LocalOutlineEditions {
         this.sources=sources;
         this.idempotency=idempotency;
         this.transaction=transaction;
+        this.programs=new LocalOutlinePrograms(jdbc,mapper);
     }
 
     private record Head(int revision,int latest,int active) {}
-    private record Edition(int version,String editor,String digest,String json,String status) {}
+    private record Edition(int version,String editor,String digest,String json,String status,String programDigest) {}
 
     Map<String,Object> workspace(ContentActor actor,Integer version) {
         requireActor(actor);
@@ -45,16 +49,26 @@ final class LocalOutlineEditions {
             int selected=version==null ? head.latest : version;
             if (selected<0 || selected>head.latest) throw invalid();
             var current=sources.current();
-            var book=selected==0 ? seed(current) : read(version(selected,head),current);
+            var edition=selected==0?null:version(selected,head);
+            var book=edition==null?seed(current):read(edition,current);
+            var materials=sources.catalog(current);
+            var program=edition==null?null:programs.read(selected,edition.programDigest,edition.digest);
             var versions=jdbc.query("""
-                    SELECT v.version_no,v.title,v.payload_hash,
+                    SELECT v.version_no,v.title,v.payload_hash,v.program_hash,
                       (SELECT a.status FROM content_local_outline_action a WHERE a.version_no=v.version_no
                         ORDER BY a.revision DESC LIMIT 1) AS stage
                       FROM content_local_outline_version v ORDER BY v.version_no DESC LIMIT 50
-                    """,(row,n) -> Map.of("version",row.getInt(1),"title",row.getString(2),
-                            "digest",row.getString(3),"status",stage(row.getInt(1),head,row.getString(4))));
-            return Map.of("revision",head.revision,"latest",head.latest,"active",head.active,"selected",selected,
-                    "versions",versions,"book",book);
+                    """,(row,n) -> {
+                        var summary=new LinkedHashMap<String,Object>(Map.of("version",row.getInt(1),"title",row.getString(2),
+                                "digest",row.getString(3),"status",stage(row.getInt(1),head,row.getString(5))));
+                        if(row.getString(4)!=null)summary.put("programDigest",row.getString(4));
+                        return summary;
+                    });
+            var workspace=new LinkedHashMap<String,Object>(Map.of("revision",head.revision,"latest",head.latest,
+                    "active",head.active,"selected",selected,"versions",versions,"book",book));
+            workspace.put("programSources",materials.values().stream().toList());
+            if(program!=null)workspace.put("program",validateProgram(program,materials,false,null));
+            return workspace;
         });
     }
 
@@ -70,7 +84,10 @@ final class LocalOutlineEditions {
             // Supplementary workbooks have their own live content version.
             // They do not modify the published chapters or their prerequisites.
             String lesson = code!=null && code.startsWith("lab.practice.workbook.") ? null : code;
-            return shelf(read(selected,current),current,selected.version,lesson);
+            var view=new LinkedHashMap<>(shelf(read(selected,current),current,selected.version,lesson));
+            var program=programs.read(selected.version,selected.programDigest,selected.digest);
+            if(program!=null)view.put("program",validateProgram(program,sources.catalog(current),true,code));
+            return view;
         });
     }
 
@@ -87,41 +104,60 @@ final class LocalOutlineEditions {
             default -> throw invalid();
         };
         if (!allowed) throw denied();
-        if (!body.keySet().equals(action.equals("SAVE") ? Set.of("action","version","expectedRevision","book")
-                : Set.of("action","version","expectedRevision"))) throw invalid();
+        Set<String> keys=Set.of("action","version","expectedRevision");
+        if(action.equals("SAVE")) {
+            if(body.containsKey("program") && body.get("program")==null)throw invalid();
+            keys=body.containsKey("program")?Set.of("action","version","expectedRevision","book","program")
+                    :Set.of("action","version","expectedRevision","book");
+        }
+        if(!body.keySet().equals(keys))throw invalid();
         int version=number(body.get("version")),revision=number(body.get("expectedRevision"));
         String author=ContentPayloadHash.sha256(Map.of("subject",actor.subjectId(),"scope","local-outline"));
         String fingerprint=ContentPayloadHash.sha256(body);
         return idempotency.executeMap("course-outline:" + author,
                 new ContentIdempotencyKey(ContentPayloadHash.sha256(Map.of("key",key))),fingerprint,
-                () -> apply(actor,author,action,version,revision,body.get("book"),fingerprint));
+                () -> apply(actor,author,action,version,revision,body.get("book"),body.get("program"),fingerprint));
     }
 
     private Map<String,Object> apply(ContentActor actor,String author,String action,int target,int expected,
-                                     Object raw,String fingerprint) {
+                                     Object raw,Object candidate,String fingerprint) {
         Head head=head(true);
         if (head.revision!=expected || target>head.latest) throw conflict();
         int latest=head.latest,active=head.active;
-        String status,digest;
+        String status,digest,programDigest;
         if (action.equals("SAVE") || action.equals("RESTORE")) {
             boolean restore=action.equals("RESTORE");
             if (!restore && target!=latest || restore && target==0) throw conflict();
             var current=sources.current();
-            var book=restore ? read(version(target,head),current) : validate(raw,current);
+            var parent=target==0?null:version(target,head);
+            var book=restore ? read(parent,current) : validate(raw,current);
+            var prior=parent==null?null:programs.read(parent.version,parent.programDigest,parent.digest);
+            if(!restore && prior!=null && candidate==null)throw conflict();
+            Object requested=restore?prior:candidate;
+            var program=requested==null?null:validateProgram(requested,sources.catalog(current),false,null);
             String json=mapper.writeValueAsString(book);
             digest=ContentPayloadHash.sha256(book);
+            var snapshot=LocalOutlinePrograms.snapshot(program,digest);
+            programDigest=snapshot.hash();
             jdbc.update("""
                     INSERT INTO content_local_outline_version
-                     (version_no,parent_no,editor_hash,title,payload_hash,book_json) VALUES (?,?,?,?,?,?)
-                    """,latest+1,target,author,book.get("title"),digest,json);
+                     (version_no,parent_no,editor_hash,title,payload_hash,book_json,program_hash) VALUES (?,?,?,?,?,?,?)
+                    """,latest+1,target,author,book.get("title"),digest,json,programDigest);
+            programs.append(latest+1,snapshot);
             target=++latest;
             status="DRAFT";
         } else {
             if (target==0) throw invalid();
             var edition=version(target,head);
             digest=edition.digest;
+            programDigest=edition.programDigest;
             // Withdrawal must remain available even if a source grant has expired.
-            if (!action.equals("WITHDRAW") && !action.equals("REJECT")) read(edition,sources.current());
+            if (!action.equals("WITHDRAW") && !action.equals("REJECT")) {
+                var current=sources.current();
+                read(edition,current);
+                var program=programs.read(edition.version,edition.programDigest,edition.digest);
+                if(program!=null)validateProgram(program,sources.catalog(current),false,null);
+            }
             if (action.equals("WITHDRAW")) {
                 if (active!=target || !edition.status.equals("PUBLISHED")) throw conflict();
                 status="WITHDRAWN";
@@ -162,7 +198,10 @@ final class LocalOutlineEditions {
         jdbc.update("""
                 UPDATE content_local_outline SET revision=?,latest_version=?,active_version=? WHERE tenant_id='platform'
                 """,revision,latest,active);
-        return Map.of("revision",revision,"active",active,"version",target,"status",status,"digest",digest);
+        var result=new LinkedHashMap<String,Object>(Map.of("revision",revision,"active",active,"version",target,
+                "status",status,"digest",digest));
+        if(programDigest!=null)result.put("programDigest",programDigest);
+        return result;
     }
 
     private void independent(Edition edition,String actor) {
@@ -186,11 +225,11 @@ final class LocalOutlineEditions {
 
     private Edition version(int version,Head head) {
         return jdbc.query("""
-                SELECT v.editor_hash,v.payload_hash,v.book_json,a.status
+                SELECT v.editor_hash,v.payload_hash,v.book_json,a.status,v.program_hash
                   FROM content_local_outline_version v JOIN content_local_outline_action a ON a.version_no=v.version_no
                  WHERE v.version_no=? ORDER BY a.revision DESC LIMIT 1
                 """,(row,n) -> new Edition(version,row.getString(1),row.getString(2),row.getString(3),
-                stage(version,head,row.getString(4))),version).stream().findFirst().orElseThrow(LocalOutlineSources::unavailable);
+                stage(version,head,row.getString(4)),row.getString(5)),version).stream().findFirst().orElseThrow(LocalOutlineSources::unavailable);
     }
 
     private static String stage(int version,Head head,String status) {

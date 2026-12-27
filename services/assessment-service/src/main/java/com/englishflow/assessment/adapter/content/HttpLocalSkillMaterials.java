@@ -2,6 +2,7 @@ package com.englishflow.assessment.adapter.content;
 
 import com.englishflow.assessment.domain.LocalSkillMaterials;
 import com.englishflow.assessment.domain.LocalSkillPhonetics;
+import com.englishflow.assessment.domain.LocalPracticeSource;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -74,15 +75,34 @@ public final class HttpLocalSkillMaterials implements Supplier<LocalSkillMateria
     }
 
     private tools.jackson.databind.JsonNode load(URI url) {
+        return load(url,65536);
+    }
+
+    public LocalPracticeSource practice(String code) {
+        if(code!=null && !LocalPracticeSource.validCode(code)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        try {
+            var url=URI.create(source+"?include=practice"+(code==null?"":"&courseCode="+code));
+            var payload=load(url,196608);
+            if (!LocalSkillMaterials.VERSION.equals(payload.path("version").asString())
+                    || !"LOCAL_SYNTHETIC_ONLY".equals(payload.path("scope").asString())) throw unavailable();
+            var practice=mapper.treeToValue(payload.path("practice"),LocalPracticeSource.class);
+            if(code!=null && (practice.course()==null || !code.equals(practice.course().courseCode()))) throw unavailable();
+            return practice;
+        } catch(ResponseStatusException issued) { throw issued; }
+        catch(RuntimeException invalid) { throw unavailable(); }
+    }
+
+    private tools.jackson.databind.JsonNode load(URI url,int maxBytes) {
         try {
             String bearer = token.get();
             if (bearer == null || bearer.isBlank()) throw unavailable();
             var request = HttpRequest.newBuilder(url).timeout(Duration.ofSeconds(4))
                     .header("Accept","application/json").header("Authorization","Bearer " + bearer).GET().build();
-            var response = http.send(request,HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofByteArray(),65536));
+            var response = http.send(request,HttpResponse.BodyHandlers.limiting(HttpResponse.BodyHandlers.ofByteArray(),maxBytes));
             if (response.statusCode() == 401 || response.statusCode() == 403) {
                 if (token instanceof IamServiceTokenSupplier iam) iam.invalidate();
             }
+            if (maxBytes>65536 && response.statusCode()==404) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             if (response.statusCode() != 200) throw unavailable();
             var payload = mapper.readTree(response.body()).path("data");
             if (!payload.isObject()) throw unavailable();
@@ -90,7 +110,8 @@ public final class HttpLocalSkillMaterials implements Supplier<LocalSkillMateria
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw unavailable();
-        } catch (java.io.IOException | RuntimeException failed) {
+        } catch (ResponseStatusException issued) { throw issued; }
+        catch (java.io.IOException | RuntimeException failed) {
             throw unavailable();
         }
     }

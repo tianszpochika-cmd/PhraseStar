@@ -1,4 +1,6 @@
 const zh={
+  offer:'此课有未完成练习，可从上次进度继续。选择从头开始会保留已有成绩。',restart:'从头开始',
+  pendingLesson:'已恢复上次练习。请先完成或主动结束，再选择其他课时。',
   shelf:'分级练习册',library:'返回分章阅读',title:'语法与阅读',lessons:'课',
   scope:'每课先练三道语法题，再读短文。逐题作答后可看讲解，错题记入错题本。此处练习不抵扣今日任务。',
   start:'开始练习',back:'返回练习册',leave:'仅清除本标签页的续读引用，未提交的选择会丢失。已提交的成绩和错题仍保留在账号中。',discard:'清除本页续读引用',later:'已收到答题回执，讲解暂时无法读取。可稍后重试，或继续下一题。',retryNote:'重新读取讲解',cancel:'取消',refresh:'刷新书架',retry:'重新核对',resume:'继续上次练习',
@@ -11,6 +13,8 @@ const zh={
   finish:'完成练习',saved:'成绩已记录'
 }
 const en:typeof zh={
+  offer:'You have unfinished work in this lesson. Continue where you left off or start again. Your recorded results will be kept.',restart:'Start again',
+  pendingLesson:'Your previous lesson has resumed. Finish or leave it before starting another lesson.',
   shelf:'Graded workbooks',library:'Back to chapter reader',title:'Grammar and reading',lessons:'lessons',
   scope:'Each lesson starts with three grammar questions and a passage. Review explanations after submission. Incorrect answers go to your mistakes. Daily tasks remain separate.',
   start:'Start practice',back:'Back to workbooks',leave:'Clear resume references in this tab? Unsubmitted choices will be lost. Results and mistakes remain in your account.',discard:'Clear resume references',later:'Answer received. The explanation is unavailable. Retry later or continue to the next question.',retryNote:'Retry explanation',cancel:'Cancel',refresh:'Refresh books',retry:'Check again',resume:'Resume practice',

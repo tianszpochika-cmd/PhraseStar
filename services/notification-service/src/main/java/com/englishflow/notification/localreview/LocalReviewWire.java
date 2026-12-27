@@ -31,7 +31,7 @@ public final class LocalReviewWire {
                     || !queueItemId.matches("^rq_[a-f0-9]{32}$")
                     || queueVersion < 1
                     || verificationStage == null
-                    || !Set.of("D1", "D7").contains(verificationStage)
+                    || !Set.of("D1", "D7", "SRS").contains(verificationStage)
                     || dueAt == null
                     || sourceDigest == null
                     || !sourceDigest.matches("^[a-f0-9]{64}$")) throw new IllegalArgumentException("invalid Payload");
@@ -84,7 +84,8 @@ public final class LocalReviewWire {
             String queueItemId,
             int queueVersion,
             String sourceDigest,
-            String eventDigest) {
+            String eventDigest,
+            String verificationStage) {
         public Check {
             if (eventId == null
                     || !eventId.matches("^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$")
@@ -98,7 +99,9 @@ public final class LocalReviewWire {
                     || sourceDigest == null
                     || !sourceDigest.matches("^[a-f0-9]{64}$")
                     || eventDigest == null
-                    || !eventDigest.matches("^[a-f0-9]{64}$")) throw new IllegalArgumentException("invalid Check");
+                    || !eventDigest.matches("^[a-f0-9]{64}$")
+                    || verificationStage == null
+                    || !Set.of("D1", "D7", "SRS").contains(verificationStage)) throw new IllegalArgumentException("invalid Check");
         }
     }
 

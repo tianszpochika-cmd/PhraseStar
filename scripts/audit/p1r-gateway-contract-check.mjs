@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { integratedBindings } from '../contracts/local-curriculum-projection.mjs';
+import { priorStudyPolicy, studyOperations, STUDY_EXECUTION_SHA256 } from '../contracts/local-study-projection.mjs';
+import { priorPracticePolicy, practicePublic, practiceInternal, PRACTICE_EXECUTION_SHA256 } from '../contracts/local-practice-projection.mjs';
 
 const DEFAULT_INPUT = path.join('packages', 'contracts', 'fragments', 'p1r-gateway-boundary.openapi.json');
 const DEFAULT_CANONICAL = path.join('packages', 'contracts', 'openapi', 'v1', 'openapi.json');
@@ -1186,7 +1188,7 @@ function checkRouteExecutions(policy, canonicalOpenApi, ownerById, sourceRoot, e
       add(errors, plan?.defaultStatus === 'UNAVAILABLE', `Gateway unavailable operation must not fall back upstream: ${operation.method} ${operation.route}`);
     }
   }
-  const expectedAvailable = EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT + EDITION_PUBLIC.length;
+  const expectedAvailable = EXPECTED_AVAILABLE_EXECUTION_OPERATION_COUNT + EDITION_PUBLIC.length + studyOperations.length + practicePublic.length;
   add(errors, availableOperationCount === expectedAvailable, `Gateway available execution operation count must be ${expectedAvailable}, got ${availableOperationCount}`);
   return {
     planCount: planByRuleId.size,
@@ -1308,7 +1310,7 @@ function checkRouteRules(policy, canonicalOpenApi, ownerById, errors) {
   checkReviewedOperationInventory(
     publicOperations,
     FROZEN_PUBLIC_OPERATION_BASELINE,
-    [...REVIEWED_PUBLIC_OPERATION_ADDITIONS, ...EDITION_PUBLIC],
+    [...REVIEWED_PUBLIC_OPERATION_ADDITIONS, ...EDITION_PUBLIC, ...studyOperations, ...practicePublic],
     FROZEN_PUBLIC_BASELINE_OPERATION_ID_SHA256,
     'public',
     errors,
@@ -1361,7 +1363,7 @@ function checkInternalPolicy(policy, canonicalOpenApi, errors) {
   checkReviewedOperationInventory(
     internalOperations,
     FROZEN_INTERNAL_OPERATION_BASELINE,
-    [...REVIEWED_INTERNAL_OPERATION_ADDITIONS, ...EDITION_INTERNAL],
+    [...REVIEWED_INTERNAL_OPERATION_ADDITIONS, ...EDITION_INTERNAL, ...practiceInternal],
     FROZEN_INTERNAL_BASELINE_OPERATION_ID_SHA256,
     'internal',
     errors,
@@ -1602,7 +1604,9 @@ export function validateGatewayContractData({ document, canonicalOpenApi, root =
   checkExecutionTargetPolicy(policy, errors);
   const executionSummary = checkRouteExecutions(policy, canonicalOpenApi, owners, root, errors);
   const executionTargetDigest = executionTargetPlanDigest(policy);
-  const originalPolicy = structuredClone(policy);
+  const studyPolicy=priorPracticePolicy(policy);
+  const edition = studyPolicy && priorStudyPolicy(studyPolicy);
+  const originalPolicy = structuredClone(edition ?? policy);
   if (Array.isArray(originalPolicy.routeExecutions)) {
     originalPolicy.routeExecutions = originalPolicy.routeExecutions.filter(plan=>!isolatedRules.includes(plan?.ruleId));
   }
@@ -1617,7 +1621,9 @@ export function validateGatewayContractData({ document, canonicalOpenApi, root =
     errors,
     FROZEN_EXECUTION_TARGET_PLAN_SHA256 !== 'PENDING_M2_001_EXECUTION_TARGET_PLAN_SHA256'
       && executionTargetPlanDigest(originalPolicy) === FROZEN_EXECUTION_TARGET_PLAN_SHA256
-      && executionTargetDigest === EDITION_EXECUTION_SHA256,
+      && edition && executionTargetPlanDigest(edition) === EDITION_EXECUTION_SHA256
+      && studyPolicy && executionTargetPlanDigest(studyPolicy) === STUDY_EXECUTION_SHA256
+      && executionTargetDigest === PRACTICE_EXECUTION_SHA256,
     'Gateway execution target plan digest drifted from the frozen M2-001 source binding',
   );
   const internalSummary = checkInternalPolicy(policy, canonicalOpenApi, errors);

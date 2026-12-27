@@ -271,6 +271,8 @@
           "replayed"
         ],
         "properties": {
+          "srsAvailable": { "type": "boolean" },
+          "includeSrs": { "type": "boolean" },
           "available": {
             "type": "boolean"
           },
@@ -295,6 +297,7 @@
           "expectedVersion"
         ],
         "properties": {
+          "includeSrs": { "type": "boolean" },
           "granted": {
             "type": "boolean"
           },

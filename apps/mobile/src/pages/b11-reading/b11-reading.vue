@@ -6,7 +6,7 @@ import StarArt from '../../components/StarArt.vue'
 import SlideFx from '../../components/SlideFx.vue'
 import SkeletonScreen from '../../components/SkeletonScreen.vue'
 import StudyEntry from '../../components/StudyEntry.vue'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { interpolate } from '@englishflow/i18n'
 import type { B10ReadingArticle } from '../../domain/b10'
@@ -57,6 +57,23 @@ const ROUTE_PATH = '/pages/b11-reading/b11-reading'
 const titleKey = 'titleGraded'
 
 const session = useSessionStore()
+const readerAllowed = ref<number>()
+// #ifdef H5
+const LocalReadingDesk = import.meta.env.DEV && import.meta.env.VITE_LOCAL_READING === '1'
+  && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(() => import('../../components/LocalReadingDesk.vue')) : null
+const readerOwner = computed(() => LocalReadingDesk && session.isLearningReady && !session.learningConsentWithdrawn
+  && !session.deletionPending && pageVisible.value && readerAllowed.value === session.identityRevision
+  ? session.verifiedSubject : null)
+// #endif
+const readerActive = computed(() => {
+  // #ifdef H5
+  return Boolean(readerOwner.value)
+  // #endif
+  // #ifndef H5
+  return false
+  // #endif
+})
 const { experienceStyle, experienceMotion, theme } = useMobileExperience()
 const state = ref<ReadingViewState>('idle')
 const article = ref<ReadingArticleInput | null>(null)
@@ -111,6 +128,7 @@ function livePermit(requestEpoch: number, requestId: number, subject: string, re
   }
 }
 function concealContent(): void {
+  readerAllowed.value = undefined
   pageEpoch += 1
   loadRequest += 1
   state.value = 'idle'
@@ -214,6 +232,12 @@ async function load(): Promise<void> {
     return
   }
   if (!privateReadAllowed(requestEpoch, requestId, subject, revision)) return
+  // #ifdef H5
+  if (LocalReadingDesk) {
+    readerAllowed.value = revision
+    return
+  }
+  // #endif
   const context = { uiLocale: b10UiLocale.value, contentLocale: b10ContentLocale.value }
   let listed: B10ReadingArticle[]
   try {
@@ -474,7 +498,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <view
+  <!-- #ifdef H5 -->
+  <view v-if="readerOwner" class="reading-page" :class="themeClass" :style="pageStyle" :data-route="ROUTE_ID" :data-theme="theme">
+    <StarSky tone="green" page />
+    <view class="reading-canvas">
+      <TopNotice />
+      <view class="reading-nav reader-nav ios-nav">
+        <button class="reading-hit ios-round" :aria-label="t('back')" @click="backMobile"><AppIcon name="back" :size="24" /></button>
+        <text class="reading-nav-title ios-nav-title" role="heading" aria-level="1">{{ t(titleKey) }}</text>
+        <view class="reading-nav-end" aria-hidden="true"></view>
+      </view>
+      <LocalReadingDesk :key="readerOwner + '-' + session.identityRevision" />
+    </view>
+  </view>
+  <!-- #endif -->
+  <view v-if="!readerActive"
     ref="pageRoot"
     class="reading-page"
     :class="themeClass"
@@ -639,6 +677,8 @@ onBeforeUnmount(() => {
   padding: calc(4px + var(--ios-top)) 18px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .reading-nav-end { flex: 0 0 32px; }
+/* Keep the grade reader's navigation in flow even when reduced motion suppresses glass opacity. */
+.reading-page .reading-canvas .reader-nav.ios-nav { position: relative; top: auto; }
 .reading-hit,
 .reading-font,
 .reading-toggle,

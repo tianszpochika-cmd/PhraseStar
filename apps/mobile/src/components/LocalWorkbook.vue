@@ -2,12 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { parsePracticeReview, practiceExplanation, readCatalogPages } from '@englishflow/api-client'
 import { bindWorkbooks, workbookLevels, type WorkbookState } from '../../../../packages/domain/src/local-workbook'
+import { workbookOrder } from '../../../../packages/domain/src/local-program'
 import { workbookCopy } from '../../../../packages/i18n/src/local-workbook'
 import { useSessionStore } from '../stores/session'
 import { mobileApiClient } from '../api/client'
 import { createClientId } from '../platform/client-id'
 import { b10UiLocale as locale } from '../platform/b10-foundation'
 
+const props=defineProps<{startCode?:string}>()
 const emit=defineEmits<{close:[]}>()
 const copy=computed(()=>workbookCopy(locale.value))
 const session=useSessionStore()
@@ -19,7 +21,7 @@ const active=()=>!!owner && owner===session.verifiedSubject && generation===sess
 const model=reactive<WorkbookState>({units:[],busy:false,level:'A1',page:0})
 const read=(path:string)=>mobileApiClient.request<unknown>(path)
 const book=bindWorkbooks(model,{
-  active,read,catalog:()=>readCatalogPages('/content/learner/catalog?pageSize=100',read,active),
+  active,read,order:workbookOrder,catalog:()=>readCatalogPages('/content/learner/catalog?pageSize=100',read,active),
   write:(path,body,key)=>mobileApiClient.request<unknown>(path,{method:'POST',data:body,header:{'Idempotency-Key':key}}),
   newKey:()=>createClientId('book'),parseReview:parsePracticeReview,
   remember(value){try{if(value)sessionStorage.setItem(marker,value);else sessionStorage.removeItem(marker)}catch{/* session can still be reopened through Assessment */}},
@@ -48,7 +50,13 @@ let timer:ReturnType<typeof setInterval>|undefined
 onMounted(()=>{
   document.addEventListener('visibilitychange',refresh)
   timer=setInterval(refresh,60000)
-  void book.load()
+  void book.load().then(async()=>{
+    if(!active() || !props.startCode || model.error || model.round)return
+    const unit=model.units.find(row=>row.code===props.startCode)
+    if(!unit){model.error='withdrawn';return}
+    model.level=unit.level
+    await book.open(unit)
+  })
 })
 onBeforeUnmount(()=>{
   document.removeEventListener('visibilitychange',refresh)
@@ -77,8 +85,18 @@ onBeforeUnmount(()=>{
       <button data-book-retry :disabled="model.busy" @click="confirmLeave=false;book.load()">{{ copy.retry }}</button>
     </view>
     <text v-else-if="model.busy" role="status">{{ copy.loading }}</text>
+    <view v-else-if="model.offer" class="workbook-panel" data-book-offer>
+      <text>{{ model.offer.unit.level }} · {{ model.offer.unit.title }}</text>
+      <text>{{ copy.offer }}</text>
+      <view class="workbook-nav">
+        <button data-book-continue @click="book.chooseRun(true)">{{ copy.resume }}</button>
+        <button data-book-restart @click="book.chooseRun(false)">{{ copy.restart }}</button>
+        <button data-book-cancel-offer @click="book.back">{{ copy.cancel }}</button>
+      </view>
+    </view>
     <view v-else-if="round && question" class="workbook-panel" :data-book-round="round.unit.code">
       <text class="workbook-strong">{{ round.unit.level }} · {{ round.unit.title }}</text>
+      <text v-if="startCode && startCode!==round.unit.code" role="status" class="muted">{{ copy.pendingLesson }}</text>
       <text v-if="question.type==='GRAMMAR'" class="muted">{{ round.topic }}</text>
       <text v-if="reviewed===total" data-book-score role="status">{{ copy.saved }} · {{ copy.score }} {{ correct }}/{{ total }}</text>
       <text v-else-if="answered===total" data-book-received>{{ copy.saved }} · {{ answered }}/{{ total }}</text>

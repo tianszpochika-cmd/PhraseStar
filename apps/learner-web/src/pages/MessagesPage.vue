@@ -18,6 +18,21 @@ let generation = 0
 const state = ref<ViewState>('loading')
 const lastError = ref<string | null>(null)
 const messages = ref<InboxMessage[]>([])
+// A withdrawn row must disappear even if a previous list request arrives
+// late or the follow-up refresh fails. Leave unrelated inbox messages alone.
+let hiddenPrefix = ''
+function allowed(row: InboxMessage): boolean {
+  return !hiddenPrefix || !row.messageId.startsWith(hiddenPrefix)
+}
+function withdraw(prefix:string): void {
+  hiddenPrefix = prefix
+  messages.value = messages.value.filter(allowed)
+  if (state.value === 'ready' && !messages.value.length) state.value = 'empty'
+}
+function refreshScope(prefix:string): void {
+  hiddenPrefix = prefix
+  void load()
+}
 const busy = ref(false)
 const channelLabels: Record<string, string> = { IN_APP: '站内', PUSH: '推送', EMAIL: '邮件', SMS: '短信' }
 function channelLabel(value: string | null): string { return channelLabels[value ?? ''] ?? '站内' }
@@ -38,8 +53,8 @@ async function load(): Promise<void> {
   try {
     const msgs = await listInboxMessages()
     if (current !== generation) return
-    messages.value = msgs
-    state.value = msgs.length ? 'ready' : 'empty'
+    messages.value = msgs.filter(allowed)
+    state.value = messages.value.length ? 'ready' : 'empty'
   } catch (error) {
     if (current !== generation) return
     state.value = stateFrom(error)
@@ -86,7 +101,7 @@ onMounted(() => { void load() })
   <section class="page-stack v2-page v2-page--messages">
     <ExperienceHeader page="Messages" icon="bell" />
     <div class="v2-messages-body"><div class="v2-messages-main">
-    <LocalReviewReminders @changed="load" />
+    <LocalReviewReminders @changed="refreshScope" @withdraw="withdraw" />
     <LocalTicketReplies />
     <StatePanel
       v-if="state !== 'ready'"
@@ -102,9 +117,9 @@ onMounted(() => { void load() })
         <p v-if="!messages.length" class="yx-fact-tag">暂无消息。</p>
         <ul v-else class="yx-msg-list">
           <li v-for="msg in messages" :key="msg.messageId" :data-review-message="msg.messageId.startsWith('lr-') ? String(msg.read) : undefined" :class="{ 'yx-msg-list__unread': !msg.read }">
-            <div><strong>{{ msg.messageId.startsWith('lr-') ? copy('reminderReady') : msg.title ?? '通知' }}</strong><span class="yx-pill" :class="msg.read ? 'yx-pill--muted' : 'yx-pill--warning'">{{ msg.read ? '已读' : '未读' }}</span></div>
+            <div><strong>{{ msg.messageId.startsWith('lr-srs-') ? copy('reminderVocabulary') : msg.messageId.startsWith('lr-') ? copy('reminderReady') : msg.title ?? '通知' }}</strong><span class="yx-pill" :class="msg.read ? 'yx-pill--muted' : 'yx-pill--warning'">{{ msg.read ? '已读' : '未读' }}</span></div>
             <span class="yx-fact-tag">{{ channelLabel(msg.channel) }}<template v-if="messageTime(msg.createdAt)"> · {{ messageTime(msg.createdAt) }}</template></span>
-            <p v-if="msg.messageId.startsWith('lr-')">{{ copy('reminderBody') }} <RouterLink to="/today">{{ copy('reminderGo') }}</RouterLink></p>
+            <p v-if="msg.messageId.startsWith('lr-')" :data-local-review-type="msg.messageId.startsWith('lr-srs-')?'SRS':'FOLLOWUP'">{{ copy(msg.messageId.startsWith('lr-srs-')?'reminderVocabularyBody':'reminderBody') }} <RouterLink to="/today">{{ copy('reminderGo') }}</RouterLink></p>
             <p v-else-if="msg.safeBody">{{ msg.safeBody }}</p>
             <button v-if="!msg.read" class="button button--ghost" type="button" :disabled="busy" @click="read(msg.messageId)">标为已读</button>
           </li>

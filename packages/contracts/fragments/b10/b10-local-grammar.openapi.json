@@ -1,0 +1,800 @@
+{
+  "paths": {
+    "/api/v1/assessment/local-grammar": {
+      "get": {
+        "summary": "Read personal grammar exercises, current checkpoint and weak points",
+        "operationId": "getLocalGrammarState",
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": true
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.read",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized state for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarState"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      },
+      "post": {
+        "summary": "Open one named exercise, submit a response or resume targeted review",
+        "operationId": "applyLocalGrammarCommand",
+        "tags": [
+          "b10-assessment"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-contract": {
+          "owner": "assessment-service",
+          "access": "Explicitly enabled local-real synthetic account training. No official placement, grade or entitlement.",
+          "consumer": "learner-web/mobile",
+          "readOnly": false
+        },
+        "x-authorization": {
+          "requiredPermission": "assessment.session.write",
+          "trustedFacts": [
+            "subject",
+            "tenant",
+            "adultGate",
+            "consent",
+            "resourceOwner"
+          ],
+          "defaultDecision": "DENY",
+          "serverDerivedResourceOwner": true,
+          "serviceSidePepRequired": true
+        },
+        "x-idempotency": {
+          "required": true,
+          "strategy": "learner-grammar-operation",
+          "keyHeader": "Idempotency-Key",
+          "replayBehavior": "Same subject, key and request digest return the original receipt. All other reuses conflict.",
+          "sameKeyDifferentPayload": "CONFLICT_409"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/B10IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalGrammarCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized receipt for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarReceipt"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "X-Trace-Id": {
+                "$ref": "#/components/headers/XTraceId"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/XApiVersion"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/B10Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiUnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/internal/v1/content/local-grammar-materials/{version}": {
+      "get": {
+        "tags": [
+          "b10-content-snapshot"
+        ],
+        "operationId": "getLocalGrammarMaterials",
+        "summary": "Read current released workbook grammar pins and sealed local exercise rules",
+        "security": [
+          {
+            "B8WorkloadIdentity": []
+          }
+        ],
+        "x-contract": {
+          "owner": "content-service",
+          "consumer": "assessment-service",
+          "gateway": "NOT_PROJECTED",
+          "publicRoute": false,
+          "readOnly": true,
+          "answerProtection": "Local-real opt-in. Private reference strings never reach an active paper. Not a learner route or a catalog publication."
+        },
+        "x-authorization": {
+          "defaultDecision": "DENY",
+          "requiredPermission": "content:answer-rules:read",
+          "workloadClientId": "assessment-service",
+          "tokenType": "service",
+          "serviceSidePepRequired": true,
+          "trustedFacts": [
+            "service_id",
+            "token_type",
+            "permission"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "local-grammar-v1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized materials for the local grammar edition. Do not cache.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocalGrammarMaterials"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/B10BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/B10Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/B10Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/B10NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ApiServiceUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocalGrammarOption": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "pattern": "^[a-z][0-9]{0,2}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "LocalGrammarExercise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarOption"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          }
+        },
+        "x-sensitive-fields": [
+          "prompt"
+        ]
+      },
+      "LocalGrammarRule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt",
+          "accepted",
+          "explanation",
+          "errorCategory"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 640,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarOption"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          },
+          "accepted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "errorCategory": {
+            "type": "string",
+            "enum": [
+              "AGREEMENT",
+              "VERB_FORM",
+              "WORD_ORDER",
+              "TENSE_ASPECT",
+              "MEANING",
+              "STRUCTURE"
+            ]
+          }
+        },
+        "x-sensitive-fields": [
+          "prompt",
+          "accepted"
+        ]
+      },
+      "LocalGrammarMaterialTopic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "kind",
+          "cefrLevel",
+          "point",
+          "contentCode",
+          "contentVersionId",
+          "exercises"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHOICE",
+              "FILL_BLANK",
+              "ERROR_CORRECTION",
+              "TRANSFORM",
+              "REORDER",
+              "DISTINCTION"
+            ]
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarRule"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      "LocalGrammarMaterials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "scope",
+          "topics"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-grammar-v1"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "LOCAL_SYNTHETIC_ONLY"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarMaterialTopic"
+            },
+            "minItems": 0,
+            "maxItems": 36
+          }
+        }
+      },
+      "LocalGrammarFeedback": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "correct",
+          "example",
+          "explanation",
+          "completedAt"
+        ],
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "example": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "errorCategory": {
+            "type": "string",
+            "enum": [
+              "AGREEMENT",
+              "VERB_FORM",
+              "WORD_ORDER",
+              "TENSE_ASPECT",
+              "MEANING",
+              "STRUCTURE"
+            ]
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalGrammarTopic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "kind",
+          "cefrLevel",
+          "point",
+          "contentCode",
+          "contentVersionId",
+          "answered",
+          "correct",
+          "reviewStage"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CHOICE",
+              "FILL_BLANK",
+              "ERROR_CORRECTION",
+              "TRANSFORM",
+              "REORDER",
+              "DISTINCTION"
+            ]
+          },
+          "cefrLevel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "contentCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^lab[.]practice[.]workbook[.][abc][12][.][1-9][0-9]?$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "answered": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewStage": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "IMMEDIATE",
+              "NEXT_DAY",
+              "WEEK",
+              "COMPLETED"
+            ]
+          },
+          "latest": {
+            "$ref": "#/components/schemas/LocalGrammarFeedback"
+          }
+        }
+      },
+      "LocalGrammarCurrent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topicCode",
+          "review",
+          "exercise"
+        ],
+        "properties": {
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "review": {
+            "type": "boolean"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/LocalGrammarExercise"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/LocalGrammarFeedback"
+          }
+        }
+      },
+      "LocalGrammarState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "revision",
+          "phase",
+          "topics",
+          "serverTime"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "enum": [
+              "local-grammar-v1"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "IDLE",
+              "QUESTION",
+              "FEEDBACK"
+            ]
+          },
+          "current": {
+            "$ref": "#/components/schemas/LocalGrammarCurrent"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalGrammarTopic"
+            },
+            "minItems": 0,
+            "maxItems": 36
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LocalGrammarAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "selectedOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          },
+          "orderedTokenIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "minItems": 2,
+            "maxItems": 20,
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          }
+        },
+        "description": "Exactly one response field according to the active exercise. Closed choices and ordered tokens use issued IDs. No client score or evidence is accepted.",
+        "x-sensitive-fields": [
+          "text",
+          "selectedOptionId",
+          "orderedTokenIds"
+        ]
+      },
+      "LocalGrammarCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "expectedRevision",
+          "topicCode",
+          "contentVersionId"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ANSWER",
+              "NEXT",
+              "REVIEW",
+              "CLOSE"
+            ]
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "answer": {
+            "$ref": "#/components/schemas/LocalGrammarAnswer",
+            "description": "Only authorized grammar processing in memory. No raw input in logs or assessment records. Persist only operation hash and derived outcomes."
+          }
+        },
+        "description": "ANSWER requires an answer. For every other action an answer is forbidden. Topic and current owner version must match. Review is available only for a due weak point.",
+        "x-sensitive-fields": [
+          "answer"
+        ]
+      },
+      "LocalGrammarReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "action",
+          "topicCode",
+          "contentVersionId"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ANSWER",
+              "NEXT",
+              "REVIEW",
+              "CLOSE"
+            ]
+          },
+          "topicCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[abc][12]-[a-z]+$"
+          },
+          "contentVersionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { localCertificate } from '../local-iam.mjs';
 import { prepareManagedIamTls } from '../../redesign/r3-local-https/prepare-iam-tls.mjs';
 import { checkCertificateDates, checkDocker, containers, infra, local, readJson, root, run, safeDirectory, startedHere, verifyPorts } from './local.mjs';
-import { ownerSchemas, requireOwners } from './mysql.mjs';
+import { ownerSchemas, requireOwners, requireAppliedMigrations } from './mysql.mjs';
 
 const [id, mode] = process.argv.slice(2);
 assert(/^[0-9a-f-]{36}$/.test(id) && ['start', 'bootstrap'].includes(mode));
@@ -85,6 +85,8 @@ function prepare() {
     packageStep('services:build', '--', '--all');
   }
   requireOwners(ownerSchemas(current.mysql.id));
+  step('Checking owner migration versions and checksums');
+  requireAppliedMigrations(current.mysql.id);
   step('Checking private MinIO bucket');
   run('docker', ['compose', '-f', infra.composeFile, 'run', '--rm', '--no-deps', 'minio-init'], long);
   ports(current);

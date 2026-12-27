@@ -46,6 +46,7 @@ public final class JdbcLocalSkills {
     private final Supplier<LocalSkillMaterials> materials;
     private final Supplier<LocalSkillRepairs> repairs;
     private final TransactionTemplate transaction;
+    private final LocalPracticeJournal journal;
 
     @org.springframework.beans.factory.annotation.Autowired
     public JdbcLocalSkills(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock, AssessmentOutboxPort outbox,
@@ -65,6 +66,15 @@ public final class JdbcLocalSkills {
 
     public JdbcLocalSkills(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock, AssessmentOutboxPort outbox,
                            Supplier<LocalSkillMaterials> materials,Supplier<LocalSkillRepairs> repairs, Environment env) {
+        this(jdbc,mapper,clock,outbox,materials,repairs,env,
+                materials instanceof HttpLocalSkillMaterials http
+                        ? new LocalPracticeJournal(jdbc,mapper,http::practice,http::phonetics) : null);
+    }
+
+    JdbcLocalSkills(JdbcTemplate jdbc,ObjectMapper mapper,Clock clock,AssessmentOutboxPort outbox,
+                    Supplier<LocalSkillMaterials> materials,Supplier<LocalSkillRepairs> repairs,
+                    Environment env,LocalPracticeJournal journal) {
+        this.journal=journal;
         this.repairClock = LocalSkillRepairClock.configure(env);
         this.repairs=repairs;
         this.jdbc = jdbc;
@@ -137,6 +147,16 @@ public final class JdbcLocalSkills {
         });
     }
 
+    public Map<String,Object> practice(String subject,String courseCode) {
+        if(journal==null) throw unavailable();
+        return transaction.execute(tx->{
+            var view=new LinkedHashMap<>(read(subject));
+            if(view.containsKey("active")) throw conflict();
+            view.put("practice",journal.view(subject,courseCode));
+            return view;
+        });
+    }
+
     private long repairNow(String subject) {
         long now=clock.millis();
         if (!repairClock.includes(subject)) return now;
@@ -201,6 +221,14 @@ public final class JdbcLocalSkills {
     }
 
     private String execute(String subject, State state, String action, Map<String,Object> input) {
+        if(LocalPracticeJournal.COMMANDS.contains(action)) {
+            if(journal==null) throw unavailable();
+            if(state.id!=null) throw conflict();
+            String id=newId();
+            journal.apply(subject,state.revision+1,clock.millis(),id,action,input);
+            save(subject,new State(state.revision+1,state.unlocked,null,null,null,null,null,null));
+            return id;
+        }
         if ("REPAIR".equals(action)) {
             if (state.id!=null) throw conflict();
             long at=repairNow(subject);
@@ -384,9 +412,10 @@ public final class JdbcLocalSkills {
             case "REPAIR" -> Set.of("action","expectedRevision","paper","question","option","variantRef");
             case "CHOOSE" -> Set.of("action","expectedRevision","attemptId","question","option");
             case "SUBMIT","PAUSE","RESUME" -> Set.of("action","expectedRevision","attemptId");
-            default -> throw invalid();
+            default -> LocalPracticeJournal.fields(action);
         };
         if (!fields.equals(input.keySet())) throw invalid();
+        if(LocalPracticeJournal.COMMANDS.contains(action)) LocalPracticeJournal.validate(action,input);
         if (fields.contains("variantRef") && (!(input.get("variantRef") instanceof String pin)
                 || !pin.matches("[a-f0-9]{64}"))) throw invalid();
         if (fields.contains("exerciseIndex")) number(input.get("exerciseIndex"),2);

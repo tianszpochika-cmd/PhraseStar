@@ -32,6 +32,8 @@ public final class LocalReviewPublisher {
     private final CurriculumPractice curriculum;
     private final String directory;
     private final ObjectMapper mapper;
+    @Value("${local.review.srs.enabled:false}")
+    private boolean srsEnabled;
 
     public LocalReviewPublisher(JdbcTemplate jdbc, TransactionTemplate tx, CurriculumPractice curriculum,
             @Value("${LEARNING_REPAIR_CLOCK_DIRECTORY}") String directory, ObjectMapper mapper) {
@@ -53,14 +55,17 @@ public final class LocalReviewPublisher {
                  WHERE tenant_id='platform' AND principal_id=? AND status='ACTIVE'
                 """,String.class,owner);
         var targets=new LinkedHashMap<String,String>();
+        LocalSrsQueue srs=null;
+        var now=curriculum.now(owner);
         if (!plans.isEmpty()) {
             var day=curriculum.read(owner,user.getToken().getTokenValue(),plans.getFirst());
             for (var check:day.checks()) targets.put(check.target(),check.original());
+            if(srsEnabled && day.budget()!=null) srs=new LocalSrsQueue(jdbc,channel,owner,plans.getFirst(),now,day.ready());
         }
         var outbox = new LocalReviewOutbox(jdbc,tx,channel.run(),Set.of(owner),
                 (subject,code,version,source,catalog) -> targets.containsValue(source)
                         ? LocalReviewOutbox.Access.ACTIVE : LocalReviewOutbox.Access.WITHDRAWN,
-                Clock.fixed(curriculum.now(owner), ZoneOffset.UTC),channel);
+                Clock.fixed(now, ZoneOffset.UTC),channel,srs);
         return new Scope(owner,channel,outbox,List.copyOf(targets.keySet()));
     }
 
@@ -73,16 +78,20 @@ public final class LocalReviewPublisher {
         }
         LearningHttpPrincipals.require(user, "learning.mastery.write");
         var scope = scope(user);
+        var events=new ArrayList<String>();
+        for(String target:scope.targets()) {
+            String event=scope.outbox().issue(scope.owner(),target,raw->LocalReviewChannel.post(user,"authorization",raw));
+            if(event!=null) events.add(event);
+        }
+        String srs=scope.outbox().issueSrs(scope.owner(),raw->LocalReviewChannel.post(user,"authorization",raw));
+        if(srs!=null) events.add(srs);
         int count=0;
-        if (!scope.targets().isEmpty()) {
+        if (!events.isEmpty()) {
             var props=Map.<String,Object>of("bootstrap.servers","127.0.0.1:19092","acks","all","enable.idempotence",true,
                     "max.block.ms",5000,"request.timeout.ms",4000,"delivery.timeout.ms",6000,"linger.ms",1);
             var producer=new KafkaProducer<String,String>(props,new StringSerializer(),new StringSerializer());
             try {
-                for (String target:scope.targets()) {
-                    String event = scope.outbox().issue(scope.owner(),target,
-                            raw -> LocalReviewChannel.post(user,"authorization",raw));
-                    if (event==null) continue;
+                for (String event:events) {
                     scope.outbox().publish(event,(id,json) -> {
                         try {
                             var receipt=producer.send(new ProducerRecord<>(scope.channel().topic(),0,id,json))

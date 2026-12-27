@@ -1,15 +1,24 @@
-// L33. Only the four existing laboratory actor names and their one expected
-// permission are supported. No principal or credential is stored in the journal.
+// L33/L52. Four existing laboratory actors. Each can receive only their
+// original single permission or that same permission plus its fixed UI grants.
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync,writeFileSync,renameSync,lstatSync} from 'node:fs'
 import {join,dirname,resolve} from 'node:path'
 import {createHash,randomUUID} from 'node:crypto'
 import {local,root,safeDirectory} from './windows/local.mjs'
 
-export const courseActors=[
+export const courseActors=Object.freeze([
   ['lab-course-author','content:write'],['lab-course-first','content:review:first'],
   ['lab-course-final','content:review:final'],['lab-course-publisher','content:publish']
-]
+].map(Object.freeze))
+export const itemActors=Object.freeze(courseActors.map(([alias,permission])=>{
+  const action=permission==='content:write'?'admin.content.write':permission==='content:publish'?'admin.content.publish':null
+  return Object.freeze([alias,['admin.dashboard.read','admin.content.read',action,permission].filter(Boolean).join(',')])
+}))
+export const outlineActors=Object.freeze(courseActors.map(([alias,permission])=>
+  Object.freeze([alias,'admin.dashboard.read,'+permission])))
+function allowed(alias,permission){
+  return [courseActors,itemActors,outlineActors].some(roster=>roster.some(([name,grant])=>name===alias&&grant===permission))
+}
 const digest=s=>createHash('sha256').update(s).digest('hex')
 function paths(alias){
   assert(courseActors.some(([name])=>name===alias))
@@ -35,7 +44,8 @@ export function verifyActors(sql,{recover=false,requireAll=false}={}){
       const stat=lstatSync(journal)
       assert(stat.isFile()&&stat.nlink===1&&stat.size<1024)
       const proof=JSON.parse(readFileSync(journal,'utf8'))
-      restore(sql,alias,permission,proof)
+      assert(allowed(alias,proof.permission),'Unexpected course grant')
+      restore(sql,alias,proof.permission,proof)
       recovered++
     }
     if(!existsSync(marker)&&!requireAll)continue
@@ -48,7 +58,7 @@ export function verifyActors(sql,{recover=false,requireAll=false}={}){
   return {verified,recovered}
 }
 export function scopedRestore(alias,permission,proof,email){
-  assert(courseActors.some(([n,p])=>n===alias&&p===permission))
+  assert(allowed(alias,permission))
   assert(new RegExp('^lab-'+alias+'-[0-9a-f]{10}@local[.]invalid$').test(email))
   assert(proof.version===1&&proof.alias===alias&&proof.permission===permission&&
     /^[a-f0-9]{64}$/.test(proof.owner)&&/^[a-f0-9]{64}$/.test(proof.original)&&
@@ -70,7 +80,7 @@ function restore(sql,alias,permission,proof){
   renameSync(journal,archive)
 }
 export function grantCourseRole(sql,cleanups,alias,permission,principalId){
-  assert(courseActors.some(([n,p])=>n===alias&&p===permission))
+  assert(allowed(alias,permission))
   assert(/^[a-f0-9-]{36}$/.test(principalId))
   const marker=fixture(alias)
   const where="principal_id='"+principalId+"' AND identifier='"+marker+"' AND roles='learner'"

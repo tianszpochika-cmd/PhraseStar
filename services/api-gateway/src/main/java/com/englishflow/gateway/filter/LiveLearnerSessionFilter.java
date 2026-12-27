@@ -6,6 +6,9 @@ import com.englishflow.gateway.support.GatewayAuthenticationFailureHandler;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+import static com.englishflow.gateway.filter.LocalSessionDiagnostics.Verdict;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -47,17 +50,43 @@ final class LiveLearnerSessionFilter implements GlobalFilter, Ordered {
                 .map(JwtAuthenticationToken::getToken)
                 .filter(jwt -> jwt.getClaim("roles") instanceof Collection<?> roles
                         ? roles.contains("learner") : "learner".equals(jwt.getClaim("roles")))
-                .flatMap(this::verify)
+                .flatMap(jwt -> verify(jwt,exchange))
                 .defaultIfEmpty(true) // non-learner routes retain their own PEP
                 .flatMap(ok -> ok ? chain.filter(exchange) : denied.commence(exchange, null));
     }
 
-    private Mono<Boolean> verify(Jwt jwt) {
-        return client.get().uri(uri).headers(headers -> headers.setBearerAuth(jwt.getTokenValue()))
-                .exchangeToMono(response -> response.statusCode().value() == 200
-                        ? response.bodyToMono(JsonNode.class).map(node -> matches(jwt, node.path("data")))
-                        : Mono.just(false))
-                .timeout(Duration.ofSeconds(3)).defaultIfEmpty(false).onErrorReturn(false);
+    private Mono<Boolean> verify(Jwt jwt,ServerWebExchange exchange) {
+        long start=System.nanoTime();
+        var status=new AtomicInteger(0);
+        return client.get().uri(uri).headers(headers -> {
+                    headers.setBearerAuth(jwt.getTokenValue());
+                    for (String name:java.util.List.of("X-Request-Id","X-Trace-Id")) {
+                        String value=exchange.getRequest().getHeaders().getFirst(name);
+                        if (value!=null) headers.set(name,value);
+                    }
+                })
+                .exchangeToMono(response -> {
+                    int code=response.statusCode().value();
+                    status.set(code);
+                    if (code!=200) return Mono.just(rejected(code));
+                    return response.bodyToMono(JsonNode.class)
+                            .map(node -> matches(jwt,node.path("data")) ? Verdict.ACTIVE : Verdict.MISMATCH);
+                })
+                .timeout(Duration.ofSeconds(3)).defaultIfEmpty(Verdict.EMPTY)
+                .onErrorResume(failure -> Mono.just(failure instanceof TimeoutException ? Verdict.TIMEOUT
+                        : status.get()==200 ? Verdict.INVALID_DATA : Verdict.UNREACHABLE))
+                .map(verdict -> {
+                    LocalSessionDiagnostics.checked(exchange,verdict,status.get(),start);
+                    return verdict==Verdict.ACTIVE;
+                });
+    }
+
+    static Verdict rejected(int status) {
+        return switch(status) {
+            case 401,403 -> Verdict.REFUSED;
+            case 429 -> Verdict.RATE_LIMIT;
+            default -> Verdict.IAM_ERROR;
+        };
     }
 
     static boolean matches(Jwt token, JsonNode fact) {

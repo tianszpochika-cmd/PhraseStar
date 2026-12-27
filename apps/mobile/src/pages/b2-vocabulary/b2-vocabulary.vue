@@ -13,7 +13,7 @@ import { mobileApiClient } from '../../api/client'
 import { mobileExperienceEngine, mobileT, useMobileExperience } from '../../platform/experience'
 const { experienceStyle, experienceMotion } = useMobileExperience()
 
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onUnmounted, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { mapVocabularyPage, type VocabularyNotice, type VocabularyPageView } from '../../domain/vocabulary-page'
 import { useB10LearningStore } from '../../stores/b10-learning'
@@ -25,6 +25,17 @@ import { vocabPlayable } from '../../domain/closed-practice'
 
 const store = useB10LearningStore()
 const session = useSessionStore()
+// #ifdef H5
+const LocalLexicon = import.meta.env.DEV && import.meta.env.VITE_LOCAL_LEXICON === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(()=>import('../../components/LocalLexicon.vue')) : null
+const lexiconVisible = ref(false)
+function directLexicon() {
+  return !!LocalLexicon && new URLSearchParams(window.location.hash.split('?')[1]||'').get('localLexicon')==='1'
+}
+const lexiconRequested = ref(directLexicon())
+const lexiconOwner = computed(()=>lexiconVisible.value && session.isLearningReady ? verifiedOwner()?.subject : undefined)
+// #endif
 const gradedReview = ref(false)
 /** Set when the server has no word due, so the page can say so instead of offering a review. */
 const nothingDue = ref(false)
@@ -107,6 +118,9 @@ const view = computed(() => {
 // The legacy self-rating batch is deliberately closed. It cannot describe
 // availability of the separate, server-graded practice request.
 const onlyVerifiedReview = computed(() => session.isLearningReady
+  // #ifdef H5
+  && !lexiconRequested.value
+  // #endif
   && store.batch?.reasonCode === 'UNTRUSTED_REVIEW_EVIDENCE'
   && !store.currentCard && !store.srsQueueCount && store.status==='stale')
 // Coming here is the choice to review, so the question opens without another button.
@@ -353,8 +367,16 @@ onShow(async () => {
   if (!owner) return
   if (prior && (prior.subject !== owner.subject || prior.revision !== owner.revision)) return
   ownerRevision.value = owner.revision
+  // #ifdef H5
+  lexiconRequested.value=directLexicon()
+  if (lexiconRequested.value) gradedReview.value=false
+  lexiconVisible.value=true
+  // #endif
   await Promise.all([reloadOwned(epoch, owner), readLatest()])
 })
+// #ifdef H5
+onHide(()=>{lexiconVisible.value=false})
+// #endif
 onHide(() => { nothingDue.value = false; showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation() })
 onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFrontPresentation(); unsubscribeQuality() })
 </script>
@@ -382,6 +404,10 @@ onUnmounted(() => { showEpoch += 1; generation += 1; latestRead += 1; clearFront
     <MobilePageHeader tone="orange" page="b2-vocabulary" :title="mobileT('vocabularyPage.navTitle')" :show-settings="false" />
 
     <view class="vocab-body">
+      <!-- #ifdef H5 -->
+      <LocalLexicon v-if="LocalLexicon && lexiconOwner" :key="lexiconOwner+':'+ownerRevision"
+        :owner="lexiconOwner" :initial="lexiconRequested" />
+      <!-- #endif -->
       <view v-if="latest" class="vocab-card vocab-glass vocab-latest-review" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
         <text class="vocab-title">{{ mobileT('verifiedPractice.latestScore') }} {{ latest.effectiveQuality }}/3</text>
         <text class="vocab-copy">{{ mobileT('verifiedPractice.nextDue') }} {{ nextReviewDate }}</text>

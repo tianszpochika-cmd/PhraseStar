@@ -73,6 +73,7 @@ export function plan(classes, secret) {
         Object.assign(env,{ LEARNING_RELAY_TEST_JDBC_URL:jdbc('learning_service'),
           LEARNING_RELAY_TEST_JDBC_USER:'root', LEARNING_RELAY_TEST_JDBC_PASSWORD:secret });
         break;
+      case 'learning.reading.integration':
       case 'learning.archive.integration':
       case 'learning.curriculum.integration': {
         const topic=entry.property.split('.')[1];

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ExperienceHeader from '../components/ExperienceHeader.vue'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { parseLatestVocabularyReview, type LatestVerifiedVocabularyReview } from '@englishflow/api-client'
 import { verifiedPracticeCopy } from '@englishflow/i18n/verified-practice'
 import CanonicalBridge from '../components/CanonicalBridge.vue'
@@ -18,6 +18,12 @@ import '../platform/b10-i18n'
 const ui = useLearningUi()
 const store = useB10Store()
 const session = useSessionStore()
+const LocalLexicon = import.meta.env.DEV && import.meta.env.VITE_LOCAL_LEXICON === '1'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  ? defineAsyncComponent(()=>import('../components/LocalLexicon.vue')) : null
+const lexiconOpen = !!LocalLexicon && new URLSearchParams(window.location.search).get('localLexicon')==='1'
+const lexiconOwner = computed(()=>LocalLexicon && session.isLearningReady && !session.learningConsentWithdrawn
+  && !session.deletionPending ? session.userId : undefined)
 const gradedReview = ref(false)
 const latest = ref<LatestVerifiedVocabularyReview | null>(null)
 let latestRead = 0
@@ -56,6 +62,8 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
 <template>
   <section class="b10-page v2-page v2-page--vocab" :data-performance="store.performanceLevel" aria-labelledby="vocabulary-title">
     <ExperienceHeader class="v2-vocab-head" page="Vocabulary" icon="cards" title-id="vocabulary-title" />
+    <LocalLexicon v-if="LocalLexicon && lexiconOwner" :key="lexiconOwner+':'+session.authGeneration"
+      :owner="lexiconOwner" :initial="lexiconOpen" />
     <section v-if="latest" class="v2-vocab-empty" :data-last-review-item="latest.itemId" :data-last-review-score="latest.effectiveQuality">
       <strong>{{ practiceCopy.latestScore }} {{ latest.effectiveQuality }}/3</strong>
       <span>{{ practiceCopy.nextDue }} {{ nextDate }}</span>

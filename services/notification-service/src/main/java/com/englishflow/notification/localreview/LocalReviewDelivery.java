@@ -79,6 +79,8 @@ public final class LocalReviewDelivery {
     }
 
     private String permission(Check check) {
+        // The standalone follow-up rehearsal has no separate SRS opt-in.
+        if ("SRS".equals(check.verificationStage())) return "DECLINED";
         String owner = check.principalId();
         if (!consents.findConsent(check.tenantId(),owner,NotificationChannel.IN_APP).orElse(false)) return "DECLINED";
         var preference = messages.findPreference(check.tenantId(),owner,NotificationCategory.REVIEW,
@@ -205,7 +207,8 @@ public final class LocalReviewDelivery {
         try {
             String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(JSON.writeValueAsString(event).getBytes(StandardCharsets.UTF_8)));
-            return new Check(event.eventId(),p.tenantId(),p.principalId(),p.queueItemId(),p.queueVersion(),p.sourceDigest(),digest);
+            return new Check(event.eventId(),p.tenantId(),p.principalId(),p.queueItemId(),p.queueVersion(),
+                    p.sourceDigest(),digest,p.verificationStage());
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
     }
 

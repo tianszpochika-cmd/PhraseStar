@@ -371,10 +371,10 @@ public final class B9ContentAdminController {
             }
             case "ITEM_UPSERT" -> {
                 requireEditor(actor);
-                checkItemVersion(contentCode, text(input.get("itemId")), input, actor);
+                Long expected = itemVersion(input, text(input.get("itemId")).isBlank());
                 ContentItemCommandService.ItemResult outcome = contentItems.upsert(
                         contentCode, record(input.get("item")), text(input.get("itemId")),
-                        expectedVersion(input), actor, key(key + ":item:upsert"), context);
+                        expected, actor, key(key + ":item:upsert"), context);
                 Map<String, Object> itemResult = new LinkedHashMap<>();
                 itemResult.put("commandId", commandId(key));
                 itemResult.put("command", command);
@@ -390,33 +390,32 @@ public final class B9ContentAdminController {
             case "ITEM_SUBMIT_REVIEW" -> {
                 requireEditor(actor);
                 String itemId = required(input, "itemId");
-                checkItemVersion(contentCode, itemId, input, actor);
                 ContentItemCommandService.ItemResult outcome = contentItems.submit(
-                        contentCode, itemId, actor, key(key + ":item:submit"), context);
+                        contentCode, itemId, actor, key(key + ":item:submit"), context, itemVersion(input, false));
                 return itemAccepted(key, command, contentCode, outcome);
             }
             case "ITEM_REVIEW_FIRST", "ITEM_REVIEW_FINAL" -> {
                 String itemId = required(input, "itemId");
-                checkItemVersion(contentCode, itemId, input, actor);
+                Long expected = itemVersion(input, false);
                 ReviewDecision decision = reviewDecision(input.get("reviewDecision"));
                 ContentItemCommandService.ItemResult outcome = "ITEM_REVIEW_FIRST".equals(command)
                         ? contentItems.reviewFirst(contentCode, itemId, decision, reviewNote(input), actor,
-                                key(key + ":item:review:first"), context)
+                                key(key + ":item:review:first"), context, expected)
                         : contentItems.reviewFinal(contentCode, itemId, decision, reviewNote(input), actor,
-                                key(key + ":item:review:final"), context);
+                                key(key + ":item:review:final"), context, expected);
                 return itemAccepted(key, command, contentCode, outcome);
             }
             case "ITEM_PUBLISH", "ITEM_UNPUBLISH", "ITEM_ARCHIVE" -> {
                 String itemId = required(input, "itemId");
                 String reasonCode = required(input, "reasonCode");
-                checkItemVersion(contentCode, itemId, input, actor);
+                Long expected = itemVersion(input, false);
                 ContentItemCommandService.ItemResult outcome = switch (command) {
                     case "ITEM_PUBLISH" -> contentItems.publish(contentCode, itemId, reasonCode, actor,
-                            key(key + ":item:publish"), context);
+                            key(key + ":item:publish"), context, expected);
                     case "ITEM_UNPUBLISH" -> contentItems.unpublish(contentCode, itemId, reasonCode, actor,
-                            key(key + ":item:unpublish"), context);
+                            key(key + ":item:unpublish"), context, expected);
                     default -> contentItems.archive(contentCode, itemId, reasonCode, actor,
-                            key(key + ":item:archive"), context);
+                            key(key + ":item:archive"), context, expected);
                 };
                 ResponseEntity<Map<String, Object>> accepted = itemAccepted(key, command, contentCode, outcome);
                 if (phonetics == null || !ContentItem.isPhoneticsPack(contentCode)) {
@@ -817,9 +816,9 @@ public final class B9ContentAdminController {
                                             return skip;
                                         }
                                     }
-                                    checkItemVersion(contentCode, itemId, item, actor);
+                                    Long observed = itemId.isBlank() ? null : itemVersion(item, false);
                                     ContentItemCommandService.ItemResult outcome = contentItems.upsert(
-                                            contentCode, itemFields, itemId,
+                                            contentCode, itemFields, itemId, observed,
                                             actor, key(subKey + ":content-item"), context);
                                     return Map.of("status", "ACCEPTED", "itemId", outcome.itemId(),
                                             "stateVersion", outcome.stateVersion());
@@ -1099,7 +1098,7 @@ public final class B9ContentAdminController {
         List<ContentItem> rows = contentItems.search(pack, itemKind, query, status, size + 1, after, actor);
         boolean hasMore = rows.size() > size;
         List<Map<String, Object>> items =
-                rows.stream().limit(size).map(B9ContentAdminController::itemState).toList();
+                rows.stream().limit(size).map(item -> itemState(item, actor)).toList();
         String nextCursor = hasMore ? rows.get(size - 1).itemId() : null;
         return ResponseEntity.ok(cursorPage(items, hasMore, nextCursor, size, context));
     }
@@ -1177,26 +1176,24 @@ public final class B9ContentAdminController {
     }
 
     private void checkItemVersion(String packCode, String itemId, Map<String, Object> input, ContentActor actor) {
-        Object expected = input.get("expectedStateVersion");
-        if (!(expected instanceof Number number) || number.longValue() <= 0) {
-            return;
-        }
-        if (itemId == null || itemId.isBlank()) {
-            return;
-        }
-        ContentItem current;
-        try {
-            current = contentItems.current(packCode, itemId, actor);
-        } catch (ContentOperationException missing) {
-            if ("ITEM_NOT_FOUND".equals(missing.code())) {
-                return;
-            }
-            throw missing;
-        }
-        if (current.stateVersion() != number.longValue()) {
+        long expected = itemVersion(input, false);
+        ContentItem current = contentItems.current(packCode, itemId, actor);
+        if (current.stateVersion() != expected) {
             throw ContentOperationException.conflict("ITEM_VERSION_CONFLICT",
-                    "stale stateVersion: expected " + number.longValue() + " but current is " + current.stateVersion());
+                    "stale stateVersion: expected " + expected + " but current is " + current.stateVersion());
         }
+        if (!current.kind().equalsIgnoreCase(text(record(input.get("item")).get("kind"))))
+            throw ContentOperationException.conflict("ITEM_KIND_CONFLICT", "an item's kind is immutable");
+    }
+
+    private static long itemVersion(Map<String, Object> input, boolean create) {
+        validateVersionNumber(input.get("expectedStateVersion"), 0, Long.MAX_VALUE);
+        Long expected = expectedVersion(input);
+        if (expected == null || (create ? expected != 0 : expected < 1)) {
+            throw ContentOperationException.badRequest("EXPECTED_STATE_VERSION_REQUIRED",
+                    "a new item needs version zero and changes need the observed version");
+        }
+        return expected;
     }
 
     private static Instant scheduledAt(Map<String, Object> schedule) {
@@ -1212,7 +1209,7 @@ public final class B9ContentAdminController {
         throw ContentOperationException.badRequest("SCHEDULE_TIME_INVALID", "schedule.scheduledAt is required");
     }
 
-    private static Map<String, Object> itemState(ContentItem item) {
+    private static Map<String, Object> itemState(ContentItem item, ContentActor actor) {
         Map<String, Object> projection = new LinkedHashMap<>();
         projection.put("availability",
                 item.isLive() ? "PUBLISHED" : "UNPUBLISHED");
@@ -1228,7 +1225,7 @@ public final class B9ContentAdminController {
         record.put("packCode", item.packCode());
         record.put("availability", item.availability().name());
         record.put("stateVersion", item.stateVersion());
-        record.put("fields", item.fields());
+        record.put("fields", ContentItemRevisionController.currentFields(item,actor));
         record.put("sourceCode", item.sourceCode());
         record.put("licenseCode", item.licenseCode());
         record.put("createdBy", item.createdBy());

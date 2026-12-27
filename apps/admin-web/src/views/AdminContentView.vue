@@ -5,6 +5,9 @@ import AdminPageIntro from "../components/AdminPageIntro.vue";
 import ReleaseSchedule from "../components/ReleaseSchedule.vue";
 import AdminReleasePanel from "../components/AdminReleasePanel.vue";
 import ReadingEvidenceEditor from "../components/ReadingEvidenceEditor.vue";
+import EditorialReadingBuilder from "../components/EditorialReadingBuilder.vue";
+import { editorialItems } from "../../../../packages/i18n/src/editorial-items";
+import { authLocale } from "../auth/i18n";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
@@ -416,6 +419,10 @@ async function saveDraft(): Promise<void> {
   }
   const payload = parsePayload();
   if (!payload) return;
+  if (["readingArticle","gradableQuestions","readingRuleSeal","preserveSealedMaterial"].some(key=>Object.hasOwn(payload,key))) {
+    ElMessage.error(editorialItems(authLocale.value).preserve);
+    return;
+  }
   await runCommand("save", async () => {
     const receipt = await contentServiceCommandAdapter.saveDraft(
       selectedContentId.value,
@@ -593,10 +600,15 @@ async function newDraft(): Promise<void> {
   if (!(await confirmDiscard(dirty.value))) return;
   selectedContentId.value = "";
   contentCode.value = "";
+  contentType.value = "UNIT";
   title.value = "";
   contentHash.value = "";
   sourceCode.value = "";
   licenseCode.value = "";
+  authorizationEvidenceRef.value = "";
+  permittedChannels.value = [];
+  allowsLearning.value = false;
+  backfillError.value = null;
   payloadText.value = "{}";
   editorDraft.value = null;
   revisionMode.value = false;
@@ -636,7 +648,7 @@ onMounted(() => {
       ><el-button
         type="primary"
         :disabled="!canWrite || !!busyAction"
-        @click="newDraft"
+        data-editorial-new @click="newDraft"
         >新建内容</el-button
       ><el-button :loading="viewState === 'loading'" @click="retryAfterFailure"
         >刷新</el-button>
@@ -766,6 +778,7 @@ onMounted(() => {
                   ><el-form-item label="内容编码"
                     ><el-input
                       v-model="contentCode"
+                      data-editorial-code
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @input="markDirty" /></el-form-item
                 ></el-col>
@@ -780,6 +793,7 @@ onMounted(() => {
                   ><el-form-item label="标题"
                     ><el-input
                       v-model="title"
+                      data-editorial-title
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @input="markDirty" /></el-form-item
                 ></el-col>
@@ -787,6 +801,7 @@ onMounted(() => {
                   ><el-form-item label="内容校验值（SHA-256）"
                     ><el-input
                       v-model="contentHash"
+                      data-editorial-hash
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @input="markDirty" /></el-form-item
                 ></el-col>
@@ -794,6 +809,7 @@ onMounted(() => {
                   ><el-form-item label="来源编码"
                     ><el-input
                       v-model="sourceCode"
+                      data-editorial-source
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @input="markDirty" /></el-form-item
                 ></el-col>
@@ -801,6 +817,7 @@ onMounted(() => {
                   ><el-form-item label="版权编码"
                     ><el-input
                       v-model="licenseCode"
+                      data-editorial-license
                       :disabled="!canWrite || !!busyAction || selectedVersionMissing"
                       @input="markDirty" /></el-form-item
                 ></el-col>
@@ -848,6 +865,8 @@ onMounted(() => {
                 class="content-command-note"
                 :title="`原稿载入失败：${backfillError}`"
               />
+              <EditorialReadingBuilder v-if="!selectedContentId && canWrite" :key="session.authGeneration"
+                :code="contentCode" :source="payloadText" :disabled="!!busyAction" @apply="updateReadingEvidence"/>
               <el-form-item label="内容配置（JSON）"
                 ><el-input
                   v-model="payloadText"
@@ -864,7 +883,7 @@ onMounted(() => {
                   type="primary"
                   :loading="isBusy('create')"
                   :disabled="!canWrite || !!busyAction || !!selectedContentId"
-                  @click="createDraft"
+                  data-editorial-create @click="createDraft"
                   >创建草稿</el-button
                 ><el-button
                   v-if="canStartRevision"

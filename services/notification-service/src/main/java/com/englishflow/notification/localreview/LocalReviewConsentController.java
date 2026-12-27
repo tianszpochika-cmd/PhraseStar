@@ -34,6 +34,8 @@ public class LocalReviewConsentController {
     private final NotificationAccessPolicy access;
     private final Set<String> owners;
     private LocalReviewRefreshService reminders;
+    @Value("${local.review.srs.enabled:false}")
+    private boolean srsEnabled;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setReminders(LocalReviewRefreshService reminders) { this.reminders = reminders; }
@@ -75,7 +77,7 @@ public class LocalReviewConsentController {
         access.requirePermission(owner,"notification.preference.read.self");
         if (!allowed(owner.principalId())) return response(false,false,0,false);
         var rows = jdbc.queryForList("""
-                SELECT version_no, granted FROM notification_local_review_consent
+                SELECT version_no, granted, include_srs FROM notification_local_review_consent
                  WHERE tenant_id=? AND principal_id=? ORDER BY version_no DESC LIMIT 1
                 """,owner.tenantId(),owner.principalId());
         if (rows.isEmpty()) return response(true,false,0,false);
@@ -112,18 +114,24 @@ public class LocalReviewConsentController {
         var owner = principals.require(authentication);
         access.requirePermission(owner,"notification.preference.write.self");
         if (!allowed(owner.principalId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        if (!key.matches("[a-zA-Z0-9][a-zA-Z0-9._:-]{15,127}") || !body.keySet().equals(Set.of("granted","expectedVersion"))
+        boolean includeSrs=Boolean.TRUE.equals(body.get("includeSrs"));
+        if (!key.matches("[a-zA-Z0-9][a-zA-Z0-9._:-]{15,127}")
+                || !(body.keySet().equals(Set.of("granted","expectedVersion"))
+                   || body.keySet().equals(Set.of("granted","expectedVersion","includeSrs")) && body.get("includeSrs") instanceof Boolean)
                 || !(body.get("granted") instanceof Boolean grant) || !(body.get("expectedVersion") instanceof Integer expected)
+                || includeSrs && !grant
                 || expected < 0 || expected == Integer.MAX_VALUE || !expected.toString().equals(match)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"invalid reminder choice");
         }
+        if (includeSrs && (!srsEnabled || reminders==null)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var previous = jdbc.queryForList("""
-                SELECT version_no, granted FROM notification_local_review_consent
+                SELECT version_no, granted, include_srs FROM notification_local_review_consent
                  WHERE tenant_id=? AND principal_id=? AND request_key=?
                 """,owner.tenantId(),owner.principalId(),key);
         if (!previous.isEmpty()) {
             var row = previous.getFirst();
-            if (granted(row.get("granted")) != grant || number(row.get("version_no")) != expected+1) throw conflict();
+            if (granted(row.get("granted")) != grant || granted(row.get("include_srs"))!=includeSrs
+                    || number(row.get("version_no")) != expected+1) throw conflict();
             return receipt(row,true);
         }
         var versions = jdbc.queryForList("""
@@ -134,19 +142,23 @@ public class LocalReviewConsentController {
         try {
             jdbc.update("""
                     INSERT INTO notification_local_review_consent
-                        (tenant_id,principal_id,version_no,granted,request_key,accepted_at)
-                    VALUES (?,?,?,?,?,CURRENT_TIMESTAMP(6))
-                    """,owner.tenantId(),owner.principalId(),expected+1,grant,key);
+                        (tenant_id,principal_id,version_no,granted,request_key,accepted_at,include_srs)
+                    VALUES (?,?,?,?,?,CURRENT_TIMESTAMP(6),?)
+                    """,owner.tenantId(),owner.principalId(),expected+1,grant,key,includeSrs);
         } catch (DuplicateKeyException race) { throw conflict(); }
         if (!grant) jdbc.update("""
                 UPDATE notification_local_review_delivery SET decision='DECLINED',updated_at=CURRENT_TIMESTAMP(6)
                  WHERE tenant_id=? AND principal_id=? AND decision='APPLIED'
                 """,owner.tenantId(),owner.principalId());
-        return response(true,grant,expected+1,false);
+        else if (!includeSrs) jdbc.update("""
+                UPDATE notification_local_review_delivery SET decision='DECLINED',updated_at=CURRENT_TIMESTAMP(6)
+                 WHERE tenant_id=? AND principal_id=? AND decision='APPLIED' AND notification_id LIKE 'lr-srs-%'
+                """,owner.tenantId(),owner.principalId());
+        return response(true,grant,expected+1,false,includeSrs);
     }
 
-    private static Map<String,Object> receipt(Map<String,Object> row,boolean replayed) {
-        return response(true,granted(row.get("granted")),number(row.get("version_no")),replayed);
+    private Map<String,Object> receipt(Map<String,Object> row,boolean replayed) {
+        return response(true,granted(row.get("granted")),number(row.get("version_no")),replayed,granted(row.get("include_srs")));
     }
 
     private static boolean granted(Object value) {
@@ -155,7 +167,14 @@ public class LocalReviewConsentController {
 
     private static int number(Object value) { return ((Number)value).intValue(); }
 
-    private static Map<String,Object> response(boolean available,boolean granted,int version,boolean replayed) {
+    private Map<String,Object> response(boolean available,boolean granted,int version,boolean replayed) {
+        return response(available,granted,version,replayed,false);
+    }
+
+    private Map<String,Object> response(boolean available,boolean granted,int version,boolean replayed,boolean includeSrs) {
+        if (srsEnabled && available && reminders!=null) return Map.of("data",Map.of(
+                "available",true,"granted",granted,"version",version,"replayed",replayed,
+                "srsAvailable",true,"includeSrs",granted && includeSrs));
         return Map.of("data",Map.of("available",available,"granted",granted,"version",version,"replayed",replayed));
     }
 
