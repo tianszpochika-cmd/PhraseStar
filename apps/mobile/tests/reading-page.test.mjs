@@ -139,7 +139,7 @@ test('reading copy keeps both locales aligned and does not claim a server receip
   assert.equal(copyZh.emptyTitle, '暂时没有可读的文章')
   assert.match(copyZh.writesClosed, /没有开放/)
   assert.match(copyZh.noServerReceipt, /没有服务器保存回执/)
-  assert.equal(copyZh.continuePublished, '继续这版已发布练习')
+  assert.equal(copyZh.continuePublished, '继续做阅读题')
   assert.equal(copyEn.continuePublished, 'Continue this published practice')
   assert.doesNotMatch(`${copyZh.continuePublished}\n${copyEn.continuePublished}`, /FULL|ZERO|%|\d/)
   const joined = `${Object.values(copyZh).join('\n')}\n${Object.values(copyEn).join('\n')}`
@@ -738,7 +738,7 @@ test('reading runtime refuses unsupported writes, foreign receipts and private r
     assert.equal(handoff.fixture.questionCount.value, 1)
     assert.equal(handoff.fixture.blockIndex.value, 1)
     assert.equal(handoff.fixture.practiceReady.value, true)
-    assert.equal(handoff.fixture.practiceLabel.value, '继续这版已发布练习')
+    assert.equal(handoff.fixture.practiceLabel.value, '继续做阅读题')
     assert.equal(handoff.calls.list, 1)
     assert.equal(handoff.calls.get, 1)
     assert.equal(handoff.calls.questions, 1)

@@ -17,6 +17,7 @@ import {
   type LexemeRow,
 } from "../api/lexeme";
 import { useAdminStore } from "../stores/admin";
+import { contentStatusText } from "../domain/content-status";
 import {
   decisionLabel,
   explainContentError,
@@ -629,7 +630,7 @@ onMounted(() => {
           <el-option
             v-for="item in STATES"
             :key="item"
-            :label="item || '全部'"
+            :label="item ? contentStatusText(item) : '全部'"
             :value="item"
           />
         </el-select>
@@ -698,6 +699,21 @@ onMounted(() => {
         stripe
       >
         <el-table-column prop="headword" label="单词" min-width="140" />
+        <el-table-column prop="availability" label="状态" width="110">
+          <template #default="scope"
+            ><el-tag :type="stateTag(scope.row.availability)" effect="plain">{{
+              contentStatusText(scope.row.availability)
+            }}</el-tag>
+            <el-tag
+              v-if="scope.row.reviewTrail.revisionOfLive"
+              type="warning"
+              effect="plain"
+              size="small"
+              title="这是已发布内容的修订稿；学员仍看到旧版，直到修订稿重新发布"
+              >修订中</el-tag
+            ></template
+          >
+        </el-table-column>
         <el-table-column prop="language" label="语言" width="90" />
         <el-table-column prop="packCode" label="词包" min-width="150" />
         <el-table-column prop="cefr" label="CEFR" width="80" />
@@ -709,21 +725,6 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="发音" width="110">
           <template #default="scope">{{ pronSummary(scope.row) }}</template>
-        </el-table-column>
-        <el-table-column prop="availability" label="状态" width="120">
-          <template #default="scope"
-            ><el-tag :type="stateTag(scope.row.availability)" effect="plain">{{
-              scope.row.availability
-            }}</el-tag>
-            <el-tag
-              v-if="scope.row.reviewTrail.revisionOfLive"
-              type="warning"
-              effect="plain"
-              size="small"
-              title="这是已发布内容的修订稿；学员仍看到旧版，直到修订稿重新发布"
-              >修订中</el-tag
-            ></template
-          >
         </el-table-column>
         <el-table-column label="审核意见" min-width="200">
           <template #default="scope">

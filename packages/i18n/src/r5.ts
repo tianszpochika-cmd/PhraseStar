@@ -92,7 +92,7 @@ const consoleZh = {
   DRAFT:'草稿', IN_REVIEW:'待审核', APPROVED:'已通过双审', PUBLISHED:'已发布', PUBLISHING:'待同步目录', SYNC_FAILED:'同步失败',
   UNPUBLISHED:'已下架', FORCE_OFFLINE:'强制停止', submitReview:'送审', REVIEW_L1:'初审', REVIEW_L2:'终审', PUBLISH:'发布', SYNC:'同步目录', UNPUBLISH:'普通下架',
   release:'内容与审核', count:'审核记录', modeLabel:'审核模式', DUAL:'双审', SIMPLE:'简审', readOnly:'当前账号仅能查看该阶段。请由有权的同事处理。', missing:'提交前需补全', none:'当前没有符合条件的内容。', reason:'操作原因',
-  loadError:'未能读取最新状态。请刷新重试。', notFound:'找不到这份稿件，请核实内容编码。', needCode:'请输入编码和标题。', saved:'操作成功，已重新读取服务端状态。', uncertain:'请求结果待核实。可使用原请求重试，或刷新最新状态。', retry:'核对原请求',
+  loadError:'未能读取最新状态。请刷新重试。', notFound:'找不到这份稿件，请核实内容编码。', needCode:'请输入编码和标题。', saved:'操作成功，页面已更新。', uncertain:'请求结果待核实。可使用原请求重试，或刷新最新状态。', retry:'核对原请求',
   rights:'版权凭据编号', report:'审核报告编号', bindRights:'绑定版权', bindReport:'绑定报告', check:'请核对本次操作的内容和版本。', updates:'最近操作', published:'学员目录已同步', version:'版本', action:'操作', diff:'查看改动', unchanged:'没有未保存的改动。', latest:'当前版本', draft:'拟修改为', status:'状态', schedule:'排期', read:'只读', home:'工作台', allDone:'当前没有待办。', recheck:'请先读取最新状态。', conflict:'版本或流程已经变化。请刷新后再核对。', reviewNote:'初审、终审和发布由不同的有权人员完成。',
 }
 const consoleEn:typeof consoleZh={
@@ -117,9 +117,9 @@ const revisionZh={
   savingPlan:'正在生成初始安排…', retryPlan:'重新生成安排', adjustPlan:'保存并重排未开始的任务', impact:'调整每天的时间会重排未开始的任务，保留已完成的练习及复习时间。', retryAdjust:'目标已保存，计划还没有更新。请重试。', skip:'暂不定级，先开始学习', skipHint:'按目标生成保守的初始安排，不产生等级或分数。',
   previewChanged:'学习记录有变化，尚未分享。请查看最新摘要并重新确认。',
   recheckDay:'今日进度待核对，请查看今日任务', noDue:'今天没有到期复习', nextReview:'下次到期时会自动加入今日任务。',
-  required:'今天的学习任务', dailyResult:'查看今日日报', todayGo:'开始今日任务', remaining:'待完成', extra:'额外练习', extraRule:'加练有独立的测评记录，不计入今日任务。', complete:'今日学习已完成',
+  required:'今天的学习任务', dailyResult:'查看今日日报', todayGo:'开始今日任务', remaining:'待完成', extra:'额外练习', extraRule:'加练单独记录，不算今日任务。', complete:'今日学习已完成',
   original:'原题重练', example:'正确例句', chosen:'你的选择', similar:'同类补练', returnSource:'回到原题', proof:'原文依据', noProof:'这道题还没有关联依据段落，可在原文中查找。', returnQuestion:'回到第', question:'题',
-  previous:'原阅读位置', history:'首次与最近成绩由服务端保存，回练不覆盖首次成绩。', unavailable:'成绩暂未核实，请重新读取。', later:'稍后再查', waiting:'待确认的作答', resumeCheck:'核对原提交', awaitingReceipt:'请先核对原提交。查不到结果时，需要重新选择答案。', resend:'没有查到已交卷记录，请重新选择后提交。', recheck:'重新核对',
+  previous:'原阅读位置', history:'第一次的结果会保留，再练不会改变它。', unavailable:'成绩暂未核实，请重新读取。', later:'稍后再查', waiting:'待确认的作答', resumeCheck:'核对原提交', awaitingReceipt:'请先核对原提交。查不到结果时，需要重新选择答案。', resend:'没有查到已交卷记录，请重新选择后提交。', recheck:'重新核对',
   card:'回看原词', flip:'翻开释义', free:'回顾不计分，也不会改变复习日期。', due:'到期复习作答', dueNote:'到期作答由系统判分，结果会更新下次复习时间。', continueAt:'续读第', report:'日报与周报分享', returnRecap:'回到本轮复盘', daily:'今天的日报',
   public:'分享范围', audience:'任何持有链接的人都能只读查看以下摘要。链接 7 天后失效，撤销后无法再打开。', noDetail:'不展示账号、作答内容或具体错题。', newCount:'新学', reviewCount:'复习', range:'统计区间', nextStep:'下一步建议', duration:'学习时长', none:'暂无记录', minutes:'分钟', create:'生成只读链接', invalid:'没有可以公开的本期报告。', suggestion:'官网建议每天学习', preference:'通过成人确认后可调整，已有学习目标优先。', try:'返回免注册试学', faq:'试学会计入学习进度吗？', notice:'试学只在当前页面提供反馈。正式学习记录从学习端开始。', fix:'换一个选项再试。', historyLink:'查看学习报告',
 }
@@ -128,7 +128,7 @@ const revisionEn:typeof revisionZh={
   previewChanged:'Your report changed. Nothing was shared. Review the updated summary and confirm again.',
   recheckDay:'Check today’s tasks to confirm progress', noDue:'No reviews due', nextReview:'Your next review will appear here when due.',
   required:'Today’s learning',dailyResult:'View daily report',todayGo:'Start today’s task',remaining:'remaining',extra:'Extra practice',extraRule:'Extra practice is graded separately and does not count towards today’s tasks.',complete:'All tasks complete',
-  original:'Retry the same question',example:'Correct example',chosen:'Your choice',similar:'Similar practice',returnSource:'Back to original',proof:'Evidence',noProof:'No passage is linked. Check the text.',returnQuestion:'Back to question ',question:'',previous:'Reading position',history:'First and latest results are saved. Practice keeps your first result.',unavailable:'Could not verify results. Reload to retry.',later:'Check later',waiting:'Pending answers',awaitingReceipt:'Check the original submission. If no result is found, choose an answer again.', resumeCheck:'Check submission',resend:'No saved submission found. Choose again to submit.',recheck:'Check again',
+  original:'Retry the same question',example:'Correct example',chosen:'Your choice',similar:'Similar practice',returnSource:'Back to original',proof:'Evidence',noProof:'No passage is linked. Check the text.',returnQuestion:'Back to question ',question:'',previous:'Reading position',history:'Your first result is kept. Practising again does not change it.',unavailable:'Could not verify results. Reload to retry.',later:'Check later',waiting:'Pending answers',awaitingReceipt:'Check the original submission. If no result is found, choose an answer again.', resumeCheck:'Check submission',resend:'No saved submission found. Choose again to submit.',recheck:'Check again',
   card:'Review this word',flip:'Reveal meaning',free:'This review does not affect scores or scheduling.',due:'Graded review',dueNote:'A graded answer will update the next review time.',continueAt:'Continue from paragraph ',report:'Share daily or weekly reports',returnRecap:'Return to recap',daily:'Daily report',
   public:'What others will see',audience:'Anyone with the link can view this summary for 7 days. Revoke it to stop access.',noDetail:'Account details, responses and specific errors stay private.',newCount:'New',reviewCount:'Reviewed',range:'Period',nextStep:'Next step',duration:'Study time',none:'No record',minutes:'min',create:'Create read-only link',invalid:'No report available to share.',suggestion:'Suggested daily target',preference:'Adjust later. Your existing target takes priority.',try:'Back to the free trial',faq:'Does the trial count towards my progress?',notice:'The trial gives feedback on this page only. Start in the learning app to save progress.',fix:'Try a different option.',historyLink:'Learning reports',
 }
@@ -144,7 +144,8 @@ export function publicReportSummary(value:unknown, locale:string) {
     ? new Intl.NumberFormat(locale).format(Number(source[field])):label.none
   const start=clean('periodStart').slice(0,10)
   const end=Date.parse(clean('periodEndExclusive').slice(0,10)+'T00:00:00Z')
-  const range=start && Number.isFinite(end) ? start+' – '+new Date(end-86400000).toISOString().slice(0,10) : label.none
+  const last=Number.isFinite(end) ? new Date(end-86400000).toISOString().slice(0,10) : ''
+  const range=start && last ? (start===last ? start : start+' – '+last) : label.none
   const duration=source.durationStatus==='COUNTED' && typeof source.activeMillis==='number'
     ? new Intl.NumberFormat(locale,{maximumFractionDigits:1}).format(source.activeMillis/60000)+' '+label.minutes
     : null // Study time is not measured yet, so callers leave the line out.

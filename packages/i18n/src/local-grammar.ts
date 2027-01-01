@@ -1,5 +1,5 @@
 const zh={
-  title:'语法专项', note:'本机合成练习 · 单独记录进度，不改变定级或每日任务。', loading:'正在读取练习…', empty:'暂无可用练习。',
+  title:'语法专项', note:'单独记录进度，不影响定级和每日任务。', loading:'正在读取练习…', empty:'暂无可用练习。',
   retry:'重试', refresh:'刷新进度', submit:'提交答案', finish:'返回知识点', leave:'退出本题', repair:'再练一题', practice:'开始练习',
   wrong:'再看看这条规则', correct:'答对了', reference:'参考答案', reason:'解析', label:'错误类型', answer:'输入英文答案',
   tip:'只输入题目要求的部分。允许大小写和末尾句号的差异。', instruction:'依次点选词块组成句子。再次点选可移回。', reset:'重新排列',

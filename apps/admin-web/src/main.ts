@@ -1,6 +1,8 @@
 import '@englishflow/design-tokens/r5.css'
-import { createApp } from "vue";
-import ElementPlus from "element-plus";
+import { createApp, h } from "vue";
+import ElementPlus, { ElConfigProvider } from "element-plus";
+import zhCn from "element-plus/es/locale/lang/zh-cn";
+import en from "element-plus/es/locale/lang/en";
 import "element-plus/dist/index.css";
 import { router } from "./router";
 import { pinia } from "./stores/admin";
@@ -10,6 +12,7 @@ import "./styles/v2-tokens.css";
 import "./styles/v2-console.css";
 import "./platform/motion";
 import {
+  adminI18n,
   adminI18nAdapter,
   adminThemeAdapter,
   adminThemeController,
@@ -18,7 +21,10 @@ import {
 adminI18nAdapter.restore();
 adminThemeController.restore();
 
-const app = createApp(App);
+// Pagination, dialogs and date pickers follow the language of the console.
+const app = createApp({
+  render: () => h(ElConfigProvider, { locale: adminI18n.locale.startsWith("en") ? en : zhCn }, () => h(App)),
+});
 app.use(pinia);
 app.use(router);
 app.use(ElementPlus);

@@ -232,7 +232,14 @@ function taskMeta(task: MobileTask): string {
         <text v-if="store.planQueueStatus === 'ready' && store.planQueue?.completedTodayCount !== undefined"
           class="today-summary" :data-completed-today="store.planQueue.completedTodayCount">{{ todayT('completedCount', { count: store.planQueue.completedTodayCount }) }}</text>
         <LearningPracticePanel v-if="practiceTaskId" :key="practiceTaskId" :kind="practiceTaskId.startsWith('ltask_due_') ? 'today' : 'repair'" :target-id="practiceTaskId"
-          :has-next="!!nextPractice" @saved="practiceSaved" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''" />
+          :has-next="!!nextPractice" @saved="practiceSaved" @next="practiceTaskId = nextPractice" @close="practiceTaskId = ''">
+          <template v-if="store.planQueueStatus === 'ready'" #finished>
+            <button v-if="launchTask" type="button" role="button" tabindex="0" class="today-cta today-finished" data-today-go-on
+              @click="viewTask(launchTask)">{{ todayT('continueLabel', { title: launchTask.title }) }}<AppIcon name="arrow" :size="18" /></button>
+            <button v-else type="button" role="button" tabindex="0" class="today-cta today-finished" data-today-finished
+              @click="openUniPage('/pages/b10-report/b10-report?view=daily')">{{ todayT('openDaily') }}<AppIcon name="arrow" :size="18" /></button>
+          </template>
+        </LearningPracticePanel>
         <template v-else>
         <view v-if="visual === 'loading'" class="today-scroll"><SkeletonScreen :label="todayT('loading')" /></view>
         <view v-else-if="message && (visual === 'offline' || visual === 'error' || visual === 'forbidden' || visual === 'plan-failed')" class="today-scroll today-scroll--center">
@@ -385,6 +392,7 @@ function taskMeta(task: MobileTask): string {
 }
 .today-link::after { border: 0; }
 .today-cta::after { border: 0; }
+.today-finished { width: 100%; margin-top: 20px; }
 .today-link:focus-visible, .today-cta:focus-visible, .today-row:focus-visible { outline: none; box-shadow: var(--v2-focus); }
 .today-facts { display: grid; gap: 8px; }
 .empty { color: var(--v2-mut); font-size: 15px; line-height: 24px; overflow-wrap: anywhere; }

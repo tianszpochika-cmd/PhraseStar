@@ -42,7 +42,7 @@ const remediationId = computed(() => mistakes.value.find((item) => item.remediat
 const mistakeFilter = ref<'all' | 'pending' | 'verify'>('all')
 const repairTarget = ref('')
 const pendingLabels: Record<string, string> = {
-  PENDING_RETRY: '待补救', DELAY_VERIFY_D1: '待次日验证', DELAY_VERIFY_D7: '待七日验证',
+  PENDING_RETRY: '待巩固', DELAY_VERIFY_D1: '待次日复测', DELAY_VERIFY_D7: '待七日复测',
   REOPENED: '重新打开', OPEN: '待处理', NEW: '新错题',
 }
 function mistakeClosure(status: string | null): string {
@@ -99,7 +99,7 @@ onMounted(() => { void load() })
       @action="load"
     />
     <section v-else class="info-card v2-mistakes" aria-label="错题列表">
-      <div class="v2-mistakes-filter" role="group" aria-label="筛选错题"><button v-for="option in [{ key: 'all', label: '全部' }, { key: 'pending', label: '待补救' }, { key: 'verify', label: '待验证' }] as const" :key="option.key" type="button" class="v2-chip" :class="{ active: mistakeFilter === option.key }" :aria-pressed="mistakeFilter === option.key" @click="mistakeFilter = option.key">{{ option.label }}</button></div>
+      <div class="v2-mistakes-filter" role="group" aria-label="筛选错题"><button v-for="option in [{ key: 'all', label: '全部' }, { key: 'pending', label: '待巩固' }, { key: 'verify', label: '待复测' }] as const" :key="option.key" type="button" class="v2-chip" :class="{ active: mistakeFilter === option.key }" :aria-pressed="mistakeFilter === option.key" @click="mistakeFilter = option.key">{{ option.label }}</button></div>
       <ul class="yx-mistake-list v2-mistakes-grid">
         <li v-for="item in filteredMistakes" :key="String(item.interactionId ?? item.resourceKey)" class="v2-mistake-card" :data-mistake-item="item.resourceKey">
           <div class="v2-mistake-head"><span class="yx-pill yx-pill--warning v2-mistake-status" data-closure>{{ mistakeClosure(item.mistakeStatus) }}</span><strong :lang="item.stem ? 'en' : undefined">{{ item.stem ?? practiceCopy.noStem }}</strong></div>
@@ -142,7 +142,6 @@ onMounted(() => { void load() })
   border-radius: 12px;
   background: var(--yx-color-surface-card);
 }
-.yx-mistake-list li > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .yx-mistake-list p { margin: 0; color: var(--yx-color-text-secondary); font-size: 13px; line-height: 1.6; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 </style>

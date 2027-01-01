@@ -301,7 +301,7 @@ test('mobile placement page does not promise local or offline completion', () =>
   assert.match(page, /role="progressbar"/)
   assert.match(page, /role="heading" aria-level="2"/)
   assert.match(locale, /checkpoint: 'Your progress is saved on the server\. Read again to continue after the last answer received\.'/)
-  assert.match(locale, /checkpoint: '测评进度已保存在服务端，重新读取会从最后已接收答案之后继续。'/)
+  assert.match(locale, /checkpoint: '测评进度已保存，重新读取后从下一题继续。'/)
   assert.match(locale, /introduction: 'Answer 10 questions to understand your current English starting point\.'/)
   assert.match(locale, /introduction: '共 10 道题，了解你现在的英语起点。'/)
   assert.match(locale, /questionCount: 'Question \{current\} of \{total\}'/)

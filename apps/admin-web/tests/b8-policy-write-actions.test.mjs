@@ -76,10 +76,10 @@ test('support view surfaces unavailable Chinese reason for hash-only tickets', (
 
 test('governance domain reflects open disposition copy', () => {
   const mod = load('src/domain/it7-closure.ts', {})
-  assert.match(mod.governanceNotice({ casesState: 'HAS_CASES', dispositionOpen: true }), /处置写链已打开/)
-  assert.match(mod.governanceNotice({ casesState: 'HAS_CASES', dispositionOpen: false }), /处置写链没有打开/)
+  assert.match(mod.governanceNotice({ casesState: 'HAS_CASES', dispositionOpen: true }), /处置功能已开放/)
+  assert.match(mod.governanceNotice({ casesState: 'HAS_CASES', dispositionOpen: false }), /处置功能没有开放/)
   assert.equal(mod.legacyDispositionRefusal({ dispositionOpen: true }), '')
-  assert.match(mod.legacyDispositionRefusal({ dispositionOpen: false }), /处置写链没有打开/)
+  assert.match(mod.legacyDispositionRefusal({ dispositionOpen: false }), /处置功能没有开放/)
 })
 
 test('ticket actions require support.ticket.manage; governance writes require write permission', () => {

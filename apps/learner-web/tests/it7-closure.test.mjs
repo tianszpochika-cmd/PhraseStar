@@ -50,8 +50,8 @@ for (const [name, api] of [['web', web], ['mobile', mobile]]) {
 test('admin closure copy separates empty, frozen writes and audit', () => {
   assert.equal(admin.governanceNotice({ casesState: 'NO_CASES' }).includes('没有权限'), false)
   assert.equal(admin.governanceNotice({ casesState: 'FORBIDDEN' }).includes('没有查看'), true)
-  assert.equal(admin.governanceNotice({ casesState: 'HAS_CASES' }).includes('处置写链没有打开'), true)
-  assert.equal(admin.legacyDispositionRefusal({ dispositionOpen: false }).includes('处置写链没有打开'), true)
+  assert.equal(admin.governanceNotice({ casesState: 'HAS_CASES' }).includes('处置功能没有开放'), true)
+  assert.equal(admin.legacyDispositionRefusal({ dispositionOpen: false }).includes('处置功能没有开放'), true)
   assert.equal(admin.legacyDispositionRefusal({ dispositionOpen: true }), '')
   assert.equal(admin.legacyDispositionRefusal(null).includes('已关闭'), true)
   assert.equal(admin.routeNotice({ independentRiskRoute: false }).includes('/risk'), true)
@@ -61,7 +61,7 @@ test('admin closure copy separates empty, frozen writes and audit', () => {
     observation: { productionReady: false, anySchemaRollback: false },
   })
   assert.equal(audit.includes('不能标成已可生产发布'), true)
-  assert.equal(audit.includes('不能承诺任意数据库变更'), true)
+  assert.equal(audit.includes('数据库变更不一定都能直接回滚'), true)
   assert.equal(audit.includes('不提供给学习端'), true)
 })
 
@@ -78,7 +78,7 @@ test('learner and admin pages render the closure desk', () => {
   const joined = files.map((path) => readFileSync(resolve(path), 'utf8')).join('\n')
   assert.equal(joined.includes('it7-closure'), true)
   assert.equal(joined.includes('path: "/risk"'), true)
-  assert.equal(joined.includes('收口只读'), true)
+  assert.equal(joined.includes('处置说明'), true)
   const governance = readFileSync(resolve('apps/admin-web/src/views/AdminB12GovernanceView.vue'), 'utf8')
   assert.equal(governance.includes('legacyDispositionRefusal'), true)
   assert.equal(governance.includes('dispositionWritesOpen && risk.canWrite()'), true)

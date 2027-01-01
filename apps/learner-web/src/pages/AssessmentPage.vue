@@ -78,7 +78,7 @@ async function retest(): Promise<void> {
   <article v-else-if="guidePending && !isLoading && !hasError" class="info-card"><h3>开始定级</h3><p>共 10 道题。用来了解你现在的英语起点，方便安排后面的学习。</p><p>{{ reviewCopy.before }}</p><button class="button button--primary" type="button" @click="begin">开始</button></article>
   <article v-else-if="isLoading" class="info-card" role="status"><h3>正在准备测评</h3><p>请稍候。</p></article>
   <article v-else-if="hasError" class="info-card" role="alert"><h3>测评暂时不可用</h3><p>{{ userFacingError(store.lastError, '暂时无法读取测评，请稍后重试。') }}</p><button class="button button--primary" type="button" @click="retry">重试</button></article>
-  <article v-else-if="heldCheckpoint" class="info-card" role="status"><h3>定级进度在服务端</h3><p>重新读取会从已接收检查点的下一题继续，不会新开一套题。</p><button class="button button--primary" type="button" @click="retry">重新读取</button></article>
+  <article v-else-if="heldCheckpoint" class="info-card" role="status"><h3>已保存你的定级进度</h3><p>重新读取后，从下一题继续，不会换一套题。</p><button class="button button--primary" type="button" @click="retry">重新读取</button></article>
   <article v-else class="info-card"><h3>暂无可用测评</h3><p>目前没有可用题目，可以稍后重试。</p><button class="button button--primary" type="button" @click="retry">重新读取</button></article>
   <PlacementReview v-if="isDone && !isRestricted && !baseline && store.placementReport" :report-id="store.placementReport.reportId" />
   <p v-if="store.planNotice" class="r5-notice" role="alert">{{ store.planNotice }}</p>

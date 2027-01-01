@@ -90,7 +90,7 @@ async function loadClosure(): Promise<void> {
     closure.value = await readClosureBoard();
     closureNotice.value = "";
   } catch (error) {
-    closureNotice.value = error instanceof Error ? error.message : "收口区暂时读不到。";
+    closureNotice.value = error instanceof Error ? error.message : "处置说明暂时读不到。";
   }
 }
 
@@ -197,7 +197,7 @@ watch(
     <el-card shadow="never" class="risk-card">
       <template #header>
         <div class="risk-heading">
-          <span>风险案件（并入治理页，无独立路由）</span>
+          <span>风险案件</span>
           <div class="risk-actions">
             <el-button size="small" :loading="risk.busy" @click="risk.load">刷新</el-button>
             <el-button
@@ -220,7 +220,7 @@ watch(
       <el-alert v-if="risk.viewState === 'permission'" title="当前账号没有风险案件读取权限。" type="warning" :closable="false" show-icon />
       <el-alert v-else-if="risk.viewState === 'error'" :title="risk.lastError ?? '风险队列读取失败。'" type="error" :closable="false" show-icon />
       <el-alert v-else-if="risk.viewState === 'loading'" title="风险队列读取中。" type="info" :closable="false" show-icon />
-      <el-empty v-else-if="risk.viewState === 'empty'" description="暂无风险案件：队列诚实为空。" />
+      <el-empty v-else-if="risk.viewState === 'empty'" description="暂无风险案件。" />
       <el-table v-else-if="risk.viewState === 'ready'" :data="pagedCases" stripe style="width: 100%">
         <el-table-column prop="caseId" label="案件" min-width="200" />
         <el-table-column prop="category" label="类别" min-width="130" />
@@ -276,8 +276,8 @@ watch(
       </el-dialog>
     </el-card>
 
-    <section class="it7-closure" aria-label="收口只读">
-      <h3>收口只读</h3>
+    <section class="it7-closure" aria-label="处置说明">
+      <h3>处置说明</h3>
       <p>{{ governanceNotice(closure) }}</p>
       <p>{{ routeNotice(closure) }}</p>
       <p v-if="closureNotice">{{ closureNotice }}</p>

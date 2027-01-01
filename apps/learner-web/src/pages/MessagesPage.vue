@@ -107,7 +107,7 @@ onMounted(() => { void load() })
       v-if="state !== 'ready'"
       :state="state"
       title="消息中心"
-      :description="state === 'empty' ? '暂无消息，也没有可调的通知偏好。' : state === 'permission' ? '当前会话没有消息读取权限。' : (lastError ?? '消息暂时不可用。')"
+      :description="state === 'empty' ? '还没有新消息。学习提醒和账号通知会出现在这里。' : state === 'permission' ? '当前会话没有消息读取权限。' : (lastError ?? '消息暂时不可用。')"
       :action-label="state === 'error' ? '重试' : ''"
       @action="load"
     />

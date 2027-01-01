@@ -83,8 +83,28 @@ test('the panel tells the page when nothing is due, and a failed read is not tak
 test('a question takes the place of the list it was opened from, and vocabulary review opens by itself', () => {
   const page = (name) => fs.readFileSync(path.join(src, `pages/${name}/${name}.vue`), 'utf8')
   assert.match(page('b10-report'), /<LearningPracticePanel v-if="repairing"[\s\S]{0,260}?\/>\s*<template v-else>/)
-  assert.match(page('today'), /<LearningPracticePanel v-if="practiceTaskId"[\s\S]{0,340}?\/>\s*<template v-else>/)
+  assert.match(page('today'), /<LearningPracticePanel v-if="practiceTaskId"[\s\S]{0,1200}?<\/LearningPracticePanel>\s*<template v-else>/)
   assert.match(page('b2-vocabulary'), /watch\(onlyVerifiedReview, \(only\) => \{ if \(only && !nothingDue\.value\) gradedReview\.value = true \}, \{ immediate: true \}\)/)
+})
+
+test('the last question of the day leads on to the daily report, or to the next task while one is open', () => {
+  const today = fs.readFileSync(path.join(src, 'pages/today/today.vue'), 'utf8')
+  assert.match(today, /#finished>\s*<button v-if="launchTask"[\s\S]{0,200}?viewTask\(launchTask\)[\s\S]{0,300}?<button v-else[\s\S]{0,200}?b10-report\?view=daily/)
+  const panel = fs.readFileSync(path.join(src, 'components/b10/LearningPracticePanel.vue'), 'utf8')
+  assert.match(panel, /v-if="hasNext"[\s\S]{0,260}?<slot v-else name="finished" \/>/)
+})
+
+test('an address the H5 router does not know leads to Home', () => {
+  const code = files.find(({ name }) => name === 'auth/navigation.ts').text
+  const part = (name) => code.slice(code.indexOf(`export function ${name}`), code.indexOf('\n}', code.indexOf(`export function ${name}`)) + 2).replace('export ', '')
+  const js = ts.transpileModule(`const HOME_PATH = '/pages/home/home'\n${part('normalizeMobilePagePath')}\n${part('homeWhenUnknown')}\nhomeWhenUnknown`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
+  const homeWhenUnknown = (0, eval)(`(() => { ${js.replace(/homeWhenUnknown;?\s*$/, 'return homeWhenUnknown')} })()`)
+  const routes = [{ path: '/', alias: '/pages/home/home' }, { path: '/pages/learn/learn' }]
+  for (const known of ['', '#/', '#/pages/home/home', '#/pages/learn/learn?tab=word']) assert.equal(homeWhenUnknown(known, routes), null, known)
+  for (const unknown of ['#/pages/nope/nope', '#/pages/learn', '#nope']) assert.equal(homeWhenUnknown(unknown, routes), '#/', unknown)
+  // Without a page list nothing is moved.
+  assert.equal(homeWhenUnknown('#/pages/nope/nope', []), null)
+  assert.match(fs.readFileSync(path.join(src, 'main.ts'), 'utf8'), /#ifdef H5[\s\S]*homeWhenUnknown\(window\.location\.hash, routes\)/)
 })
 
 test('nothing links to the old practice hub, which only repeated the practice tab', () => {

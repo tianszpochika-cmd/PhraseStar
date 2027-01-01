@@ -14,11 +14,14 @@ import { useExperienceText } from '../platform/experience-ui'
 import { useLearningUi } from '../platform/learning-ui'
 import { userFacingError } from '../platform/user-facing-error'
 import { useSessionStore } from '../stores/session'
+import { courseSubject } from '../../../../packages/domain/src/course-subject'
+import { subjectsCopy } from '@englishflow/i18n/subjects'
 const router = useRouter()
 const store = useLearnerContentStore()
 const session = useSessionStore()
 const t = useExperienceText()
 const ui = useLearningUi()
+const subjects = computed(() => subjectsCopy(ui.locale.value === 'en-US'))
 const isRestricted = computed(() => session.adultGate === 'REJECTED')
 const guideReady = ref(false)
 const guideAction = ONBOARDING_GUIDE_ACTION
@@ -143,7 +146,7 @@ onBeforeUnmount(() => stopLearningDay?.())
       </aside>
     </div>
     <section class="home-explore"><div class="section-heading"><div><span class="card-kicker">找到你的节奏</span><h2>{{ t('explore') }}</h2></div><p>{{ t('exploreDescription') }}</p></div><div class="activity-grid"><RouterLink v-for="(activity, index) in activities" :key="activity.key" class="activity-card" :data-tone="index % 3" :to="{ name: activity.name }"><span class="activity-card__icon"><AppIcon :name="activity.icon" :size="25" /></span><span><strong>{{ t(activity.key) }}</strong><small>{{ t(activity.hint) }}</small></span><AppIcon name="arrow" :size="17" /></RouterLink></div></section>
-    <section v-if="content.length" class="home-books"><div class="section-heading"><h2>{{ t('bookshelf') }}</h2><RouterLink class="text-link" :to="{ name: 'courses' }">{{ t('viewAll') }}<AppIcon name="arrow" :size="16" /></RouterLink></div><div class="book-row"><RouterLink v-for="(item, index) in content.slice(0,3)" :key="item.contentId" class="book-card" :to="{ name: 'learn-session', query: { contentId: item.contentId } }"><span class="book-card__cover" :data-tone="index % 3"><AppIcon name="book" :size="32" /><small>{{ item.contentLocale }}</small></span><div><small>{{ t('availableContent') }}</small><h3>{{ item.title }}</h3><p>{{ item.description || t('courseFallback') }}</p></div><AppIcon name="arrow" :size="18" /></RouterLink></div></section>
+    <section v-if="content.length" class="home-books"><div class="section-heading"><h2>{{ t('bookshelf') }}</h2><RouterLink class="text-link" :to="{ name: 'courses' }">{{ t('viewAll') }}<AppIcon name="arrow" :size="16" /></RouterLink></div><div class="book-row"><RouterLink v-for="(item, index) in content.slice(0,3)" :key="item.contentId" class="book-card" :to="{ name: 'learn-session', query: { contentId: item.contentId } }"><span class="book-card__cover" :data-tone="index % 3"><AppIcon name="book" :size="32" /></span><div><small>{{ subjects[courseSubject({ contentCode: item.contentId, contentType: item.kind })] }}</small><h3>{{ item.title }}</h3><p v-if="item.description">{{ item.description }}</p></div><AppIcon name="arrow" :size="18" /></RouterLink></div></section>
   </section>
 </template>
 <style scoped>

@@ -1,17 +1,6 @@
-import type { SpotName } from '../theme/spots'
+import { COURSE_SUBJECTS, courseSubject, type CourseRef, type CourseSubject } from '../../../../packages/domain/src/course-subject'
 
-/** What a course is about. It decides the planet, the color and the filter a course stands under. */
-export const COURSE_SUBJECTS = ['word', 'coach', 'grammar', 'reading', 'course'] as const satisfies readonly SpotName[]
-export type CourseSubject = (typeof COURSE_SUBJECTS)[number]
-interface CourseRef { contentCode: string; contentType: string }
-
-const KINDS: Record<string, CourseSubject> = { VOCABULARY: 'word', PHRASE: 'word', GRAMMAR: 'grammar', SENTENCE: 'grammar', COURSE_UNIT: 'reading' }
-/** The kind the server sends comes first. Units are told apart by code, the same way as in the study round of api-client. */
-export function courseSubject({ contentCode, contentType }: CourseRef): CourseSubject {
-  if (contentType !== 'COURSE_UNIT') return KINDS[contentType] ?? 'course'
-  if (contentCode.startsWith('coach.')) return 'coach'
-  return contentCode.startsWith('first-word.') || contentCode.endsWith('.phrases') ? 'word' : KINDS.COURSE_UNIT
-}
+export { COURSE_SUBJECTS, courseSubject, type CourseSubject }
 
 /** The subjects a list really has, in their fixed order. */
 export function subjectsIn(list: readonly CourseRef[]): CourseSubject[] {

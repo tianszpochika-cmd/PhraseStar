@@ -556,7 +556,7 @@ async function run() {
       await page.waitForSelector('[data-grammar-view="list"]', { timeout: 20000 })
       const list = await bodyText(page)
       check('390: list shows the real point, count, and three notes', list.includes(POINT_TITLE) && list.includes('1 个') && list.includes('句子实验室') && list.includes('拆解结构、调整语序，把语法变成表达的底气。') && list.includes('从掌握度低的开始') && list.includes('每个语法点都包含') && list.includes('掌握度会随练习更新'), list.slice(0, 400))
-      check('390: list hides detail, practice, and answers', !list.includes(FORMULA) && !list.includes(PROMPT) && !list.includes('本地练习预览') && !list.includes('服务端已确认') && await page.locator('#grammar-exercise,.grammar-option').count() === 0, list.slice(0, 300))
+      check('390: list hides detail, practice, and answers', !list.includes(FORMULA) && !list.includes(PROMPT) && !list.includes('本地练习预览') && !list.includes('已确认') && await page.locator('#grammar-exercise,.grammar-option').count() === 0, list.slice(0, 300))
       check('390: list has not fetched exercises, graph, or assessment', state.exerciseGets === 0 && state.graphRequests === 0 && state.sessionPosts.length === 0, JSON.stringify(posts(state)))
       await audit(page, '390-list')
       await shot(page, '01-list')
@@ -589,7 +589,7 @@ async function run() {
       await page.keyboard.press('Enter')
       await page.keyboard.press('Space')
       await sleep(300)
-      const afterKey = await submit.evaluate((el) => ({ ariaDisabled: el.getAttribute('aria-disabled'), text: document.body.innerText.includes('服务端已确认') }))
+      const afterKey = await submit.evaluate((el) => ({ ariaDisabled: el.getAttribute('aria-disabled'), text: document.body.innerText.includes('已确认') }))
       check('390: empty submit does not post assessment', afterKey.ariaDisabled === 'true' && afterKey.text === false && state.sessionPosts.length === 0 && state.attemptPosts.length === 0, JSON.stringify(posts(state)))
       await page.locator('.grammar-option').first().click()
       const chosen = await page.evaluate(() => {
@@ -608,7 +608,7 @@ async function run() {
       const feedback = await bodyText(page)
       const sessionOk = state.sessionPosts.length === 1 && state.sessionPosts[0].numericItemId && state.sessionPosts[0].hasIdempotencyKey
       const attemptOk = state.attemptPosts.length === 1 && state.attemptPosts[0].numericItemId && state.attemptPosts[0].hasIdempotencyKey
-      check('390: server receipt is shown after one numeric idempotent post', feedback.includes('服务端已确认') && feedback.includes('receipt-1') && feedback.includes('服务端已判定为正确') && sessionOk && attemptOk, JSON.stringify(posts(state)))
+      check('390: server receipt is shown after one numeric idempotent post', feedback.includes('已确认') && feedback.includes('receipt-1') && feedback.includes('服务端已判定为正确') && sessionOk && attemptOk, JSON.stringify(posts(state)))
       await shot(page, '01-receipt')
       const posted = posts(state)
       await page.locator('.mobile-back').click()
@@ -720,7 +720,7 @@ async function run() {
       await page.locator('.grammar-button.grammar-primary').click()
       await page.waitForSelector('[data-grammar-state="error"],[data-grammar-state="offline"]', { timeout: 10000 })
       const text = await bodyText(page)
-      check('390-receipt-missing: unconfirmed feedback stays hidden', !text.includes('服务端已确认') && !text.includes('receipt-1') && await page.locator('.grammar-feedback').count() === 0 && state.attemptPosts.length === 1, text.slice(0, 300))
+      check('390-receipt-missing: unconfirmed feedback stays hidden', !text.includes('已确认') && !text.includes('receipt-1') && await page.locator('.grammar-feedback').count() === 0 && state.attemptPosts.length === 1, text.slice(0, 300))
     })
 
     await mainCase(browser, '390-auth401', { mode: 'auth401', allowedResourceStatuses: [401] }, async (page) => {

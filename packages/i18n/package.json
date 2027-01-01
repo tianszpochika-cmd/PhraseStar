@@ -33,6 +33,10 @@
       "types": "./src/mobile-experience.ts",
       "import": "./src/mobile-experience.ts"
     },
+    "./subjects": {
+      "types": "./src/mobile-resources/subjects.ts",
+      "import": "./src/mobile-resources/subjects.ts"
+    },
     "./verified-practice": {
       "types": "./src/mobile-resources/verified-practice.ts",
       "import": "./src/mobile-resources/verified-practice.ts"

@@ -19,3 +19,5 @@
 如需上述命令、启用严格引擎校验或新增依赖路径，先重新评估 Node 基线与上游兼容版本。上游发布兼容修复后移除相应覆盖，重新生成锁文件。使用 `pnpm install --frozen-lockfile`、`node scripts/dev/check-overrides.mjs`、`pnpm audit --json`、官网生产构建和远端供应链作业验证。回退时同步恢复两个版本文件并重新审计，存在高危或严重告警时停止交付。
 
 2026-12-24 更新：`domutils` 4.0.2 及以下有高危漏洞，svgo 4.1.0 仍要求 css-select 6。增加两条构建期覆盖：`svgo>css-select` 7.0.0，`css-select>domutils` 4.1.2。svgo 实际压缩和官网构建通过。上游更新依赖后删除。
+
+2027-01-01 更新：CI 的依赖检查报告 `node-forge` 和 `ws` 有高危漏洞。`listhen>node-forge` 升到 1.5.0，`@nuxt/devtools>ws` 升到 8.23.4，范围和原主版本不变。依赖检查和官网构建通过。

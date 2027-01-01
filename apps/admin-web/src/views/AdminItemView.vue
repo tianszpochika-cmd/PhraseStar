@@ -25,6 +25,7 @@ import { LEXEME_PACK as DEFAULT_PACK } from "../api/lexeme";
 import { localDraftPack } from "../platform/local-draft-pack";
 import { parseItemBatch, batchFileLimit, canApplyItems } from "../platform/item-import";
 import { useAdminStore } from "../stores/admin";
+import { contentStatusText } from "../domain/content-status";
 import SchedulePanel from "../components/SchedulePanel.vue";
 
 type ViewState = "loading" | "ready" | "empty" | "permission" | "error";
@@ -402,7 +403,7 @@ onMounted(() => {
               'ARCHIVED',
             ]"
             :key="s"
-            :label="s"
+            :label="contentStatusText(s)"
             :value="s" /></el-select
         ><el-button
           :loading="state === 'loading'"
@@ -443,7 +444,7 @@ onMounted(() => {
         :data="rows"
         stripe
       >
-        <el-table-column prop="kind" label="类型" width="130" />
+        <el-table-column label="类型" width="90"><template #default="scope">{{ KINDS.find((item) => item.value === scope.row.kind)?.label ?? scope.row.kind }}</template></el-table-column>
         <el-table-column
           prop="stem"
           label="题干/例句"
@@ -452,7 +453,7 @@ onMounted(() => {
         />
         <el-table-column prop="availability" label="状态" width="130">
           <template #default="scope"
-            >{{ scope.row.availability }}
+            >{{ contentStatusText(scope.row.availability) }}
             <el-tag
               v-if="scope.row.reviewTrail.revisionOfLive"
               type="warning"

@@ -577,7 +577,7 @@ async function layout() {
     if (mode === 'goal' && width === 390) {
       await page.locator('[data-goal-code=FOUNDATION]').click();
       assert.equal(await page.locator('[data-goal-code=FOUNDATION]').getAttribute('aria-pressed'), 'true');
-      await page.getByText('这个选择还只在本页，保存后才会写入服务端。', { exact: true }).waitFor();
+      await page.getByText('点「保存并继续」后生效。', { exact: true }).waitFor();
       assert.equal(current.state.counts.targetPut, 0);
     }
     await page.screenshot({ path: path.join(OUT, `${mode}-${width}-layout.png`), fullPage: true });

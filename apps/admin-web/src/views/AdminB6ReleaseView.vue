@@ -109,7 +109,7 @@ onMounted(() => {
       ></AdminPageIntro
     >
     <el-alert
-      description="本页为既有代码基线摘要，不代表当前环境构建成功、零告警或已通过上线验收。"
+      description="这里汇总已登记的检查结果，不代表当前环境已通过上线验收。"
       title="发布前请完成质量检查与实际设备验证"
       type="warning"
       :closable="false"
@@ -124,7 +124,7 @@ onMounted(() => {
       ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"
           ><span>告警</span><strong>{{ dashboard.alerts.length }}</strong
-          ><small>历史代码基线，非实时监控</small></el-card
+          ><small>已登记的结果，不是实时监控</small></el-card
         ></el-col
       ><el-col :xs="12" :span="6"
         ><el-card shadow="never" class="metric-card"

@@ -158,6 +158,7 @@ onUnmounted(() => { generation += 1; void timer?.finish() })
         {{ copy('score') }} {{ receipt.effectiveQuality }}/3
       </text>
       <button v-if="hasNext" type="button" class="verified-practice-submit verified-practice-next" data-next-practice @click="emit('next')">{{ copy('next') }}<AppIcon name="arrow" :size="18" /></button>
+      <slot v-else name="finished" />
     </view>
     <view v-else-if="assignment" class="verified-practice-question">
       <button v-if="timer && status==='ready' && !assessed" class="verified-practice-close" type="button"
@@ -190,7 +191,7 @@ onUnmounted(() => { generation += 1; void timer?.finish() })
 .verified-practice-feedback { display: block; margin-top: 6px; }
 .verified-practice-result { color: var(--v2-bad); font-weight: 700; }
 .verified-practice-result[data-correct='true'] { color: var(--v2-ok); }
-.verified-practice-next { width: 100%; margin-top: 12px; }
+.verified-practice-next { width: 100%; margin-top: 20px; }
 .verified-practice-option, .verified-practice-submit, .verified-practice-close { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; padding: 5px 12px; font: inherit; color: inherit; border: 1px solid var(--v2-line); border-radius: 10px; background: transparent; }
 .verified-practice-option { justify-content: flex-start; gap: 12px; min-height: 58px; padding: 12px 16px; border: 2px solid transparent; border-radius: 16px; background: var(--ios-fill); text-align: left; }
 .verified-practice-key { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ios-fill); color: var(--ios-accent); font-size: 14px; font-weight: 700; }
@@ -198,6 +199,8 @@ onUnmounted(() => { generation += 1; void timer?.finish() })
 .verified-practice-art { position: relative; width: 112px; margin: 0 auto 6px; }
 .verified-practice-option::after, .verified-practice-submit::after, .verified-practice-close::after { border: 0; }
 .verified-practice-option[aria-pressed='true'] { border-color: var(--ios-accent); background: var(--ios-violet-soft); font-weight: 650; }
-.verified-practice-submit { border-color: currentColor; font-weight: 700; }
-.verified-practice-option:focus-visible, .verified-practice-submit:focus-visible, .verified-practice-close:focus-visible { outline: 2px solid currentColor; }
+.verified-practice-submit { gap: 8px; min-height: 52px; margin-top: 8px; border-color: transparent; border-radius: 26px; color: var(--ios-on-accent); background: var(--ios-accent-fill); font-weight: 700; }
+.verified-practice-submit[disabled] { opacity: .5; }
+.verified-practice-option:focus-visible, .verified-practice-close:focus-visible { outline: 2px solid currentColor; }
+.verified-practice-submit:focus-visible { outline: 3px solid var(--ios-accent); outline-offset: 3px; }
 </style>

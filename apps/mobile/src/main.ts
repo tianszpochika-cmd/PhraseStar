@@ -1,6 +1,9 @@
 import '@englishflow/design-tokens/r5.css'
 import { createSSRApp } from 'vue'
 import App from './App.vue'
+// #ifdef H5
+import { homeWhenUnknown } from './auth/navigation'
+// #endif
 import { installMobileKeyboard } from './platform/experience'
 import { installUniPageLifecycle } from './compat/page-lifecycle'
 import './theme/base.scss'
@@ -32,6 +35,13 @@ export function createApp() {
     Object.defineProperty(existingUni, name, { value, writable: true, enumerable: true, configurable: true })
   }
   browserRuntime.uni = existingUni
+  const routes = (globalThis as typeof globalThis & { __uniRoutes?: Array<{ path: string; alias?: string }> }).__uniRoutes ?? []
+  const first = homeWhenUnknown(window.location.hash, routes)
+  if (first) window.history.replaceState(window.history.state, '', first)
+  window.addEventListener('hashchange', () => {
+    const next = homeWhenUnknown(window.location.hash, routes)
+    if (next) window.location.replace(next)
+  })
   // #endif
   mobileI18nAdapter.restore()
   mobileThemeController.restore()

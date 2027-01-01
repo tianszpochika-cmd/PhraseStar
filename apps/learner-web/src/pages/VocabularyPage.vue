@@ -24,7 +24,10 @@ const LocalLexicon = import.meta.env.DEV && import.meta.env.VITE_LOCAL_LEXICON =
 const lexiconOpen = !!LocalLexicon && new URLSearchParams(window.location.search).get('localLexicon')==='1'
 const lexiconOwner = computed(()=>LocalLexicon && session.isLearningReady && !session.learningConsentWithdrawn
   && !session.deletionPending ? session.userId : undefined)
-const gradedReview = ref(false)
+// Open the due word at once. The panel says so itself when nothing is due.
+const gradedReview = ref(!lexiconOpen)
+const nothingDue = ref(false)
+function reviewEmpty(): void { nothingDue.value = true; gradedReview.value = false }
 const latest = ref<LatestVerifiedVocabularyReview | null>(null)
 let latestRead = 0
 const practiceCopy = computed(() => verifiedPracticeCopy(ui.locale.value === 'en-US'))
@@ -50,7 +53,7 @@ async function readLatest(): Promise<void> {
     if (run === latestRead && generation === session.authGeneration) latest.value = null
   }
 }
-watch(() => session.authGeneration, () => { latest.value = null; gradedReview.value = false })
+watch(() => session.authGeneration, () => { latest.value = null; gradedReview.value = false; nothingDue.value = false })
 onUnmounted(() => { latestRead += 1 })
 onMounted(() => { store.restore(); void store.loadVocabulary(); void readLatest() })
 function retry(): void { void store.loadVocabulary() }
@@ -68,8 +71,8 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
       <strong>{{ practiceCopy.latestScore }} {{ latest.effectiveQuality }}/3</strong>
       <span>{{ practiceCopy.nextDue }} {{ nextDate }}</span>
     </section>
-    <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" />
-    <button v-else class="primary-button" type="button" data-start-graded-vocabulary @click="gradedReview = true">{{ practiceCopy.vocabulary }}</button>
+    <LearningPracticePanel v-if="gradedReview" kind="vocabulary" target-id="next" @saved="readLatest" @close="gradedReview = false" @empty="reviewEmpty" />
+    <button v-else-if="!nothingDue" class="primary-button" type="button" data-start-graded-vocabulary @click="gradedReview = true">{{ practiceCopy.vocabulary }}</button>
     <template v-if="!gradedReview">
     <B10StatePanel v-if="(status !== 'ready' && status !== 'empty') || store.queueCount" class="v2-vocab-state" :status="status" :message="store.vocabularyMessage" :queue-count="store.queueCount" :cached="store.vocabularyCached" module-label="单词复习" :performance-level="store.performanceLevel" @retry="retry" @sync="sync" @performance="performance" />
     <section v-if="card" class="vocabulary-layout v2-vocab-layout">
@@ -87,7 +90,7 @@ function rate(value: B10ReviewQuality): void { void store.rateCard(value) }
       </article>
       <aside class="side-panel v2-vocab-side"><h3>{{ ui.t('b10.vocabulary.title') }}</h3><p>{{ card.position + 1 }} / {{ card.total || store.cards.length }}</p><p v-if="card.srs?.dueLocalDate">到期：{{ card.srs.dueLocalDate }}</p><p v-if="card.srs?.nextReviewLocalDate">下次复习：{{ card.srs.nextReviewLocalDate }}</p><p>复习次数：{{ card.srs?.reviewCount ?? 0 }}</p><p class="v2-sr-only">{{ ui.t('b10.common.version', { version: card.contentVersionId ?? '—' }) }}</p><button class="secondary-button" type="button" @click="sync">{{ ui.t('b10.common.sync') }}（{{ store.queueCount }}）</button></aside>
     </section>
-    <section v-else-if="status === 'empty'" class="empty-panel v2-vocab-empty"><strong>{{ practiceCopy.reviewEmptyTitle }}</strong><p>{{ practiceCopy.reviewEmptyBody }}</p><CanonicalBridge /></section>
+    <section v-else-if="nothingDue && status === 'empty'" class="empty-panel v2-vocab-empty"><strong>{{ practiceCopy.reviewEmptyTitle }}</strong><p>{{ practiceCopy.reviewEmptyBody }}</p><CanonicalBridge /></section>
     </template>
   </section>
 </template>

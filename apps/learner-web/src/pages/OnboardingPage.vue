@@ -70,7 +70,9 @@ async function loadConsentPublication(): Promise<void> {
   }
 }
 const stepLabel = computed(() => step.value === 'gate' ? '确认成人身份' : step.value === 'consent' ? '必要同意' : step.value === 'assessment' ? '目标已保存' : '选择学习目标')
-const progressLabel = computed(() => store.onboardingResume ? onboardingProgressLabel(store.onboardingResume) : '正在读取已保存进度')
+// The saved facts are read on entry, so right after the age step they still ask for the age.
+const progressLabel = computed(() => step.value === 'consent' && store.onboardingResume?.adultGate !== 'PASSED' ? '还需要完成必要同意'
+  : store.onboardingResume ? onboardingProgressLabel(store.onboardingResume) : '正在读取已保存进度')
 const stepRank = computed(() => step.value === 'gate' ? 0 : step.value === 'consent' ? 1 : step.value === 'goal' ? 2 : 3)
 const primaryLabel = computed(() => {
   if (saving.value && step.value !== 'assessment') return step.value === 'goal' ? '正在保存…' : '正在确认…'
@@ -211,7 +213,7 @@ async function cancel(): Promise<void> {
           <img src="/r5/logo.png" alt="" width="42" height="42" />
           <span class="setup-wordmark">语学星<small>PhraseStar</small></span>
         </div>
-        <p class="eyebrow">按已保存进度继续</p>
+        <p class="eyebrow">三步完成设置</p>
         <h1 id="onboarding-title">欢迎来到语学星</h1>
         <p class="lead">{{ progressLabel }}</p>
 
@@ -237,8 +239,8 @@ async function cancel(): Promise<void> {
         <form v-if="step === 'gate'" key="gate" class="setup-card v2-onboard-card" @submit.prevent="next">
           <p class="setup-card__kicker">{{ stepLabel }}</p>
           <h2>确认成人身份</h2>
-          <p class="setup-card__description">只收集出生年份，用来判断是否已满 18 岁。现有成人门不需要月和日，所以不收集完整生日。成人门还没通过时，停在这一步。</p>
-          <p class="policy-note">如果没有通过，仍可前往账号设置、帮助与反馈或退出登录。这里不提供再试一次，也不提供改年份。</p>
+          <p class="setup-card__description">只收集出生年份，用来判断是否已满 18 岁，不需要填写完整生日。</p>
+          <p class="policy-note">如果没有通过，仍可前往账号设置、帮助与反馈或退出登录。年份提交后不能在这里修改。</p>
           <label class="field-label" for="adult-birth-year">
             出生年份
             <input id="adult-birth-year" v-model.number="birthYear" type="number" min="1900" :max="birthYearMax" autocomplete="bday-year" required />
@@ -247,7 +249,7 @@ async function cancel(): Promise<void> {
           <div v-else class="consent-list">
             <label class="check"><input v-model="ageConfirmed" type="checkbox" required /> <span>我确认自己已满 18 周岁</span></label>
           </div>
-          <p class="policy-note">本页还没提交的内容只留在这一页，离开后不会保留。</p>
+          <p class="policy-note">还没提交的内容离开这一页后不会保留。</p>
           <p v-if="resumeError" class="setup-error" role="alert">{{ resumeError }}</p>
           <p v-if="session.lastError" class="setup-error" role="alert">{{ userFacingError(session.lastError, '身份确认未完成，请重试。本页还没提交的内容，离开后不会保留。') }}</p>
           <div class="setup-actions">
@@ -258,7 +260,7 @@ async function cancel(): Promise<void> {
         <form v-else-if="step === 'consent'" key="consent" class="setup-card v2-onboard-card" @submit.prevent="next">
           <p class="setup-card__kicker">{{ stepLabel }}</p>
           <h2>完成必要同意</h2>
-          <p class="setup-card__description">账号条款、隐私说明和成人学习资格要逐项看见。开始时不勾选，也不默认全选。</p>
+          <p class="setup-card__description">请逐项阅读并勾选。这三项默认都不勾选，也没有全选。</p>
           <div class="consent-list">
             <div v-for="item in requiredConsentItems" :key="item.purpose" class="consent-item" :data-consent-purpose="item.purpose">
               <label class="check">
@@ -274,10 +276,10 @@ async function cancel(): Promise<void> {
               </details>
             </div>
           </div>
-          <p v-if="!consentsAlreadyCurrent && !requiredConsentsChecked" class="policy-note">未勾选时，受影响的是学习资格，不是把账号设置、帮助与反馈和退出登录一起禁掉。</p>
-          <p v-if="!consentsAlreadyCurrent && !consentPublication" class="policy-note">版本未读到。已发布版本暂时读不到，这一步先不提交同意。</p>
+          <p v-if="!consentsAlreadyCurrent && !requiredConsentsChecked" class="policy-note">三项都勾选后才能开始学习。不勾选也可以使用账号设置、帮助与反馈，或退出登录。</p>
+          <p v-if="!consentsAlreadyCurrent && !consentPublication" class="policy-note">暂时读不到协议版本，请重新读取后再同意。</p>
           <button v-if="!consentsAlreadyCurrent && !consentPublication" class="button button--ghost" type="button" :disabled="saving" @click="loadResume">重新读取版本</button>
-          <p class="policy-note">本页还没提交的内容只留在这一页，离开后不会保留。</p>
+          <p class="policy-note">还没提交的内容离开这一页后不会保留。</p>
           <p v-if="resumeError" class="setup-error" role="alert">{{ resumeError }}</p>
           <p v-if="store.lastError" class="setup-error" role="alert">{{ userFacingError(store.lastError, '必要同意尚未保存。本页还没提交的内容，离开后不会保留。') }}</p>
           <p v-if="session.lastError" class="setup-error" role="alert">{{ userFacingError(session.lastError, '登录凭证未能更新，请退出后重新登录。') }}</p>
@@ -290,8 +292,8 @@ async function cancel(): Promise<void> {
         <form v-else key="goal" class="setup-card v2-onboard-card" @submit.prevent="next">
           <p class="setup-card__kicker">{{ stepLabel }}</p>
           <h2>{{ step === 'assessment' ? '目标已保存' : '你想先解决什么？' }}</h2>
-          <p class="setup-card__description">{{ step === 'assessment' ? '已保存的目标仍在服务端。没有改目标的话，直接开始定级，不必重填。' : '选一个目标并保存后，进入现有定级入口。' }}</p>
-          <p v-if="targetUnreadable" class="policy-note" role="status">学习目标暂时无法读取。本页不会把读失败当成没有目标。</p>
+          <p class="setup-card__description">{{ step === 'assessment' ? '目标已经保存，可以直接开始定级。' : '选好目标和每天的时长，接着做十道定级题。' }}</p>
+          <p v-if="targetUnreadable" class="policy-note" role="status">学习目标暂时读不到，请稍后重新打开这一页。</p>
 
           <fieldset class="setup-fieldset">
             <legend>学习目标</legend>
@@ -317,7 +319,7 @@ async function cancel(): Promise<void> {
             </div>
           </fieldset>
 
-          <p class="policy-note">本页还没提交的内容只留在这一页，离开后不会保留。可选重点还不能单独保存，离开本页后不会保留。</p>
+          <p class="policy-note">可选重点目前只用于本页，不会保存。</p>
           <p v-if="store.lastError" class="setup-error" role="alert">{{ userFacingError(store.lastError, '学习目标尚未保存。本页还没提交的内容，离开后不会保留。') }}</p>
           <div class="setup-actions">
             <button v-if="step === 'goal'" class="button button--ghost" type="button" :disabled="saving" @click="back">上一步</button>

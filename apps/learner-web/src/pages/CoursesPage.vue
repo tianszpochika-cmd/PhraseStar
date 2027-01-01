@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useSessionStore } from '../stores/session'
+import { useLearningUi } from '../platform/learning-ui'
+import { COURSE_SUBJECTS, courseSubject, type CourseSubject } from '../../../../packages/domain/src/course-subject'
+import { subjectsCopy } from '@englishflow/i18n/subjects'
 import { useRouter } from 'vue-router'
 import StudyEntry from '../components/StudyEntry.vue'
 import ExperienceHeader from '../components/ExperienceHeader.vue'
@@ -23,13 +26,15 @@ const outlineOwner = computed(() => LocalOutline && router.currentRoute.value.qu
 const store = useLearnerContentStore()
 const t = useExperienceText()
 const query = ref('')
-const kind = ref('')
+const kind = ref<CourseSubject | ''>('')
 const content = computed(() => (store.home?.content ?? []).filter((item) => isAccessibleContent(item)))
 const contentStatus = computed(() => store.home?.contentStatus ?? 'EMPTY')
-const kinds = computed(() => [...new Set(content.value.map(item => item.kind))])
-const labels: Record<string, string> = { VOCAB: 'vocabulary', VOCABULARY: 'vocabulary', VOCAB_PACK: 'vocabulary', LISTENING: 'listening', READING: 'reading', SPEAKING: 'speaking', GRAMMAR: 'grammar', WRITING: 'writing' }
-const kindLabel = (value: string) => labels[value] ? t(labels[value]) : t('availableContent')
-const results = computed(() => content.value.filter(item => (!kind.value || item.kind === kind.value) && (item.title + ' ' + (item.description ?? '')).toLowerCase().includes(query.value.trim().toLowerCase())))
+const kinds = computed(() => { const found = new Set(content.value.map(subjectOf)); return COURSE_SUBJECTS.filter(value => found.has(value)) })
+const ui = useLearningUi()
+const subjects = computed(() => subjectsCopy(ui.locale.value === 'en-US'))
+const subjectOf = (item: { contentId: string; kind: string }) => courseSubject({ contentCode: item.contentId, contentType: item.kind })
+const kindLabel = (value: CourseSubject) => subjects.value[value]
+const results = computed(() => content.value.filter(item => (!kind.value || subjectOf(item) === kind.value) && (item.title + ' ' + (item.description ?? '')).toLowerCase().includes(query.value.trim().toLowerCase())))
 const shelfFailed = computed(() => Boolean(store.lastError) || contentStatus.value === 'UNAVAILABLE' || store.homeStatus === 'offline' || store.homeStatus === 'error')
 const shelf = computed(() => shelfSearchState(content.value.length, results.value.length, shelfFailed.value))
 const activeContinue = computed(() => continueCheckpoint(store.home?.continueContext ?? null))
@@ -58,8 +63,8 @@ function resumeActive(): void {
     <StatePanel v-else-if="shelf === 'error'" state="error" title="内容暂时没能加载" :description="userFacingError(store.lastError, '请检查网络后重试。')" action-label="重新加载" @action="retry" />
     <StatePanel v-else-if="shelf === 'catalog-empty'" state="empty" title="书架正在准备中" description="有可学习的内容时，会出现在这里。你也可以先调整学习目标。" :action-label="t('setGoal')" @action="router.push({ name: 'onboarding' })" />
     <StatePanel v-else-if="shelf === 'no-matches'" state="empty" :title="t('noResults')" :action-label="t('clearFilter')" @action="() => { query = ''; kind = '' }" />
-    <div v-else class="library-grid v2-courses-grid"><button v-for="(item, index) in results" :key="item.contentId" type="button" class="library-card v2-course-card" @click="openCourse(item.contentId)"><span class="library-card__art" :data-tone="index % 3"><span class="library-card__edition">{{ String(index + 1).padStart(2, '0') }}</span><AppIcon name="book" :size="62" /><span class="library-card__language">{{ item.contentLocale }}</span><i></i></span><span class="library-card__body"><small>{{ kindLabel(item.kind) }}</small><strong>{{ item.title }}</strong>
-      <span v-if="progress && progress.code===item.contentId && progress.version===Number(item.contentVersionId)" data-book-progress>{{ progress.label }}</span><span>{{ item.description || t('courseFallback') }}</span><span class="library-card__cta">{{ t('openCourse') }}<AppIcon name="arrow" :size="18" /></span></span></button></div>
+    <div v-else class="library-grid v2-courses-grid"><button v-for="(item, index) in results" :key="item.contentId" type="button" class="library-card v2-course-card" @click="openCourse(item.contentId)"><span class="library-card__art" :data-tone="index % 3"><span class="library-card__edition">{{ String(index + 1).padStart(2, '0') }}</span><AppIcon name="book" :size="62" /><i></i></span><span class="library-card__body"><small>{{ kindLabel(subjectOf(item)) }}</small><strong>{{ item.title }}</strong>
+      <span v-if="progress && progress.code===item.contentId && progress.version===Number(item.contentVersionId)" data-book-progress>{{ progress.label }}</span><span v-if="item.description">{{ item.description }}</span><span class="library-card__cta">{{ t('openCourse') }}<AppIcon name="arrow" :size="18" /></span></span></button></div>
   </section>
 </template>
 

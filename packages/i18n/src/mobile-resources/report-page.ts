@@ -120,7 +120,7 @@ export function reportPageCopy(en: boolean) {
   },
   "loading": "Reading…"
 } : {
-  "status": { "PENDING_RETRY": "待巩固", "DELAY_VERIFY_D1": "待次日验证", "DELAY_VERIFY_D7": "待七日验证", "MASTERED": "本次补救已通过", "REOPENED": "重新打开" },
+  "status": { "PENDING_RETRY": "待巩固", "DELAY_VERIFY_D1": "待次日复测", "DELAY_VERIFY_D7": "待七日复测", "MASTERED": "本次补救已通过", "REOPENED": "重新打开" },
   "mastery": { "NEW": "刚学", "LEARNING": "巩固中", "REVIEW": "待复习", "MASTERED": "已掌握", "CONSOLIDATED": "已巩固" },
   "title": "错题与报告",
   "subtitle": "按错误原因巩固；完成后会更新错题状态。",
@@ -142,11 +142,11 @@ export function reportPageCopy(en: boolean) {
     "retry": "重练这题",
     "recordRetry": "登记订正",
     "retrying": "正在创建订正…",
-    "retryAccepted": "已登记订正，当前没有可作答的补救题。",
+    "retryAccepted": "已登记订正，这道题暂时没有配套练习。",
     "retryFailed": "订正没有完成，请稍后重试。",
     "close": "关闭",
     "reason": "错因",
-    "retryBlocked": "这道题已完成补救。"
+    "retryBlocked": "这道错题已订正。"
   },
   "report": {
     "dailyTitle": "今日学习",

@@ -15,7 +15,7 @@ test("B3 Web grammar renders a text input when a fill-blank exercise has no opti
     source,
     /selectedExercise\.type === 'FILL_BLANK' && selectedExercise\.options\.length === 0/u,
   );
-  assert.match(source, /填写空格后提交，由服务端规则判定/u);
+  assert.match(source, /填好空格后提交/u);
   assert.match(
     source,
     /item\.nodeId === blockId \|\| item\.role\.toLowerCase\(\) === blockId\.toLowerCase\(\)/u,

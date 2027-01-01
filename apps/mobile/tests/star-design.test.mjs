@@ -20,7 +20,7 @@ function load(file, modules = {}) {
 const icons = load('theme/v2-icons.ts')
 const { SPOTS, drawSky, drawSpot } = load('theme/spots.ts', { './v2-icons': icons })
 const { subjectsCopy } = load(path.join(packages, 'i18n/src/mobile-resources/subjects.ts'))
-const courses = load('domain/course-subject.ts')
+const courses = load('domain/course-subject.ts', { '../../../../packages/domain/src/course-subject': load(path.join(packages, 'domain/src/course-subject.ts')) })
 
 test('each drawing uses a known icon and only colors of the current theme', () => {
   const styles = fs.readFileSync(path.join(packages, 'design-tokens/src/mobile.ts'), 'utf8')

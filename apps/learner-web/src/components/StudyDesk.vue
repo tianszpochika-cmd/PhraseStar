@@ -302,7 +302,7 @@ onUnmounted(()=>{ generation++ })
         <button v-if="material.word && word.answered" class="plain" @click="showCard">{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
         <button v-for="(question,i) in deck" :key="questionKey(question)" class="row" :data-replay="i" @click="review(i)">
           <span class="symbol">{{ i+1 }}</span><span>{{ question.stem }}</span>
-          <span>{{ state.answers[questionKey(question)]?.first?.bucket==='FULL' ? '✓' : '↻' }} {{ t.retry }}</span>
+          <span v-if="state.answers[questionKey(question)]?.first">{{ state.answers[questionKey(question)]?.first?.bucket==='FULL' ? '✓' : '↻' }} {{ t.retry }}</span><span v-else>{{ t.drill }} →</span>
         </button>
         <div class="r5-controls">
           <button class="r5-control" @click="go('report')">{{ ux.report }} ↗</button>

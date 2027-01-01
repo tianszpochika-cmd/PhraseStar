@@ -36,6 +36,12 @@ export function normalizeMobilePagePath(value: unknown, fallback = HOME_PATH): s
   return path.startsWith('/') ? path : `/${path}`
 }
 
+/** The H5 router shows nothing for an address it does not know, so send such an address to Home. */
+export function homeWhenUnknown(hash: string, routes: ReadonlyArray<{ path: string; alias?: string }>): string | null {
+  const path = normalizeMobilePagePath(hash.replace(/^#/, ''), '/')
+  return path === '/' || !routes.length || routes.some(route => route.path === path || route.alias === path) ? null : '#/'
+}
+
 export function currentMobilePagePath(fallback = HOME_PATH): string {
   if (typeof window !== 'undefined' && window.location) {
     const hashPath = normalizeMobilePagePath(window.location.hash.replace(/^#/, ''), '')

@@ -185,7 +185,7 @@ const periodText = computed(() => {
   if (!value) return ''
   const start = mobileI18n.formatDate(value.start, { month: 'short', day: 'numeric', timeZone: 'UTC' })
   const end = mobileI18n.formatDate(value.end, { month: 'short', day: 'numeric', timeZone: 'UTC' })
-  return reportT('period.range', { start, end })
+  return start === end ? start : reportT('period.range', { start, end })
 })
 const periodZone = computed(() => {
   const zone = period.value?.learningDayZone
@@ -759,4 +759,7 @@ onHide(() => {
 .share-shade { position:fixed; inset:0; z-index:1000; display:grid; align-items:center; justify-items:center; background:var(--ios-scrim); padding:18px; }
 .share-shade .r5-panel { display:grid; gap:16px; width:min(480px,100%); max-height:85vh; overflow:auto; }
 .share-shade button { margin:0; line-height:1.5; }
+/* The page gives every button a plain card look, so the sheet names its two buttons again. */
+.share-shade .r5-controls .r5-control { border-color:transparent; color:var(--ios-on-accent); background:var(--ios-accent-fill); font-weight:700; }
+.share-shade .r5-controls .r5-control.alt { color:var(--ios-accent); background:var(--ios-fill); }
 </style>

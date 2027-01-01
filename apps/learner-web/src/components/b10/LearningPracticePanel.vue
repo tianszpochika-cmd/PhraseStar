@@ -14,7 +14,7 @@ import { browserAccountClock, type TimerView } from '../../../../../packages/dom
 import { useSessionStore } from '../../stores/session'
 
 const props = defineProps<{ kind: VerifiedPracticeKind; targetId: string; hasNext?: boolean }>()
-const emit = defineEmits<{ saved: []; close: []; next: [] }>()
+const emit = defineEmits<{ saved: []; close: []; next: []; empty: [] }>()
 const session = useSessionStore()
 const ui = useLearningUi()
 const assignment = ref<B10VerifiedPracticeAssignment | null>(null)
@@ -60,6 +60,7 @@ async function open(): Promise<void> {
   } catch (error) {
     if (run !== generation) return
     state.value = error instanceof ApiError && (error.status === 404 || error.status === 410) ? 'empty' : 'error'
+    if (state.value === 'empty') emit('empty')
   }
 }
 
@@ -190,5 +191,10 @@ onUnmounted(() => { generation += 1; void timer?.finish() })
 .verified-practice__form { display: grid; justify-items: start; gap: 12px; }
 .verified-practice fieldset { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
 .verified-practice legend { padding: 0 0 10px; font-weight: 600; }
-.verified-practice label { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.verified-practice fieldset { width: 100%; }
+.verified-practice label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border: 1px solid var(--v2-line); border-radius: var(--v2-radius-md); cursor: pointer; }
+.verified-practice label:hover { border-color: var(--v2-brand); }
+.verified-practice label:has(input:checked) { border-color: var(--v2-brand); background: var(--v2-soft); font-weight: 600; }
+.verified-practice label:has(input:focus-visible) { outline: 2px solid var(--v2-brand); outline-offset: 2px; }
+.verified-practice label input { accent-color: var(--v2-brand); }
 </style>

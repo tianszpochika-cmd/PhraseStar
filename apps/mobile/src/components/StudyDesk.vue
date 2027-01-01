@@ -370,7 +370,8 @@ onUnmounted(()=>{ generation++; emit('focus',false) })
         <button type="button" tabindex="0" role="button" v-if="material.word && word.answered" class="plain" @click="showCard"><AppIcon name="eye" :size="18" />{{ ux.card }} · {{ material.word.blocks[0].text }}</button>
         <button type="button" role="button" tabindex="0" v-for="(question,i) in deck" :key="questionKey(question)" class="row" :data-replay="i" @click="review(i)">
           <text class="symbol">{{ i+1 }}</text><text>{{ question.stem }}</text>
-          <AppIcon :class="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'done' : 'redo'" :name="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'check' : 'refresh'" :size="20" :label="t.retry" />
+          <AppIcon v-if="!state.answers[questionKey(question)]?.first" name="arrow" :size="20" :label="t.drill" />
+          <AppIcon v-else :class="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'done' : 'redo'" :name="state.answers[questionKey(question)]?.first?.bucket==='FULL' ? 'check' : 'refresh'" :size="20" :label="t.retry" />
         </button>
         <view class="r5-controls">
           <button type="button" role="button" tabindex="0" class="r5-control" @click="go('report')"><AppIcon name="chart" :size="18" />{{ mobileT('pages.b10-report.short') }}</button>

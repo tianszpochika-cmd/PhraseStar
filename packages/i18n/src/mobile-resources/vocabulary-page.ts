@@ -91,7 +91,7 @@ export function vocabularyPageCopy(en: boolean) {
     retryAudio: '再试一次发音',
     ratePrompt: '这张卡记得怎么样？',
     nextReview: '下次复习',
-    noMeaning: '服务端没有返回释义',
+    noMeaning: '暂时没有释义',
     doneKicker: '复习完成了',
     doneBody: '这一批里的每张卡都已确认。',
     reviewed: '已复习',

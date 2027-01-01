@@ -61,7 +61,7 @@ async function saveAndExit(): Promise<void> {
   <section class="page-stack v2-page v2-page--learn" aria-labelledby="session-title">
     <ExperienceHeader page="Session" icon="book" title-id="session-title" />
     <StatePanel v-if="loading" state="loading" title="正在读取课程内容" description="正在准备你的学习内容，请稍候。" />
-    <StatePanel v-else-if="error || !content" state="error" title="课程暂时不可用" :description="error ?? '服务端没有返回课程内容。'" action-label="返回课程" @action="router.push({ name: 'courses' })" />
+    <StatePanel v-else-if="error || !content" state="error" title="课程暂时不可用" :description="error ?? '没有读到课程内容，请稍后重试。'" action-label="返回课程" @action="router.push({ name: 'courses' })" />
     <template v-else>
       <div class="v2-learn-layout">
         <nav class="v2-learn-toc" aria-label="学习单元目录"><p class="card-kicker">本课目录</p><a v-for="(item, index) in content.items" :key="`toc-${item.itemId}`" :href="`#unit-${index + 1}`">{{ index + 1 }}. {{ ({ DIALOGUE: '对话', VOCAB: '词汇', CHOICE: '选择题', LESSON: '讲解', READING: '阅读', LISTENING: '听力' } as Record<string, string>)[item.itemType] ?? '学习内容' }}</a></nav>
